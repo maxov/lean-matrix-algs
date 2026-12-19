@@ -21,6 +21,13 @@ def main (args : List String) : IO Unit := do
   let (root, targets) ← match args with
     | [] | ["Discrepancy"] => pure (`Discrepancy, discrepancyTargets)
     | ["RealRAM"] => pure (`RealRAM, #[`RealRAM.VectorAdd.exactRun,
+        `RealRAM.Clients.dense_bound, `RealRAM.Clients.sparse_bound,
+        `RealRAM.Random.Sample.algorithm, `RealRAM.Rational.agreement,
+        `RealRAM.Freivalds.sound, `RealRAM.Flat.linear, `RealRAM.Flat.sampler_failure,
+        `RealRAM.Bit.paired, `RealRAM.Bit.sameDot, `RealRAM.Wire.priced,
+        `RealRAM.Wire.twoMachines, `RealRAM.Wire.fractionRun, `RealRAM.Code.reads_sound,
+        `RealRAM.Richardson.denseFlat, `RealRAM.Richardson.sparseFlat,
+        `RealRAM.Richardson.counts, `RealRAM.Flat.sampler_finite,
         `RealRAM.VectorAdd.noFreeAddition, `RealRAM.VectorAdd.twiceComputable,
         `RealRAM.Bilinear.dense_linear, `RealRAM.Bilinear.sparse_linear])
     | ["UniformCut"] => pure (`UniformCut, #[`UniformCut.RAM.reference,

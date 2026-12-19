@@ -8,6 +8,7 @@ import RealRAM.Extrema
 import RealRAM.GaussJordan
 import RealRAM.Interfaces
 import RealRAM.PhaseOneChecks
+import RealRAM.PhaseTwo
 import RealRAM.Regression
 import RealRAM.Regularity
 import RealRAM.SimpleGraph

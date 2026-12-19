@@ -5,37 +5,42 @@ open Matrix Finset
 noncomputable section
 
 /-- Address j + c*i uses the inner and outer counter. No integer division. -/
-def accumulate : Cmd 2 :=
-  .store 3 (.index 1) (.add (.load 3 (.index 1))
-    (.mul (.load 0 (.add (.index 0) (.mul (.load 0 (.lit 1)) (.index 1))))
-      (.load 1 (.index 0))))
+def accumulateAt (w x o : ℕ) : Cmd 2 :=
+  .store o (.index 1) (.add (.load o (.index 1))
+    (.mul (.load w (.add (.index 0) (.mul (.load 0 (.lit 1)) (.index 1))))
+      (.load x (.index 0))))
 
-def row : Cmd 1 :=
-  .store 3 (.index 0) .zero ;; .forRange (.load 0 (.lit 1)) accumulate
+def rowAt (w x o : ℕ) : Cmd 1 :=
+  .store o (.index 0) .zero ;; .forRange (.load 0 (.lit 1)) (accumulateAt w x o)
 
-def denseProgram : Program := .forRange (.load 0 (.lit 0)) row
+def denseAt (w x o : ℕ) : Program := .forRange (.load 0 (.lit 0)) (rowAt w x o)
+
+def accumulate := accumulateAt 0 1 3
+def row := rowAt 0 1 3
+def denseProgram := denseAt 0 1 3
 
 def denseCost (a : Input Dense.Mat) := 3 + a.rows * (3 + (3 + a.cols * 17) + 2)
 
-private def rowsDone (a : Input Dense.Mat) (s : Memory) (k : ℕ) (t : Memory) :=
-  ScalarFrame 3 s t ∧ ∀ j : Fin a.rows, j.val < k → t.scalar 3 j = (a.data *ᵥ a.x) j
+private def rowsDone (o : ℕ) (a : Input Dense.Mat) (s : Memory) (k : ℕ) (t : Memory) :=
+  ScalarFrame o s t ∧ ∀ j : Fin a.rows, j.val < k → t.scalar o j = (a.data *ᵥ a.x) j
 
-private theorem row_spec (a : Input Dense.Mat) (s : Memory) (hs : (inputs dense).holds a s)
+private theorem row_spec {wgt src o : ℕ} (hw : wgt ≠ o) (hx : src ≠ o) (a : Input Dense.Mat) (s : Memory) (hc : s.nat 0 1 = a.cols)
+    (mat : Holds wgt (Dense.flat a.data) s) (vec : Holds src a.x s)
     (i : Fin a.rows) :
-    Hoare row (rowsDone a s i) (rowsDone a s (i.val+1))
+    Hoare (rowAt wgt src o) (rowsDone o a s i) (rowsDone o a s (i.val+1))
       (3 + (3 + a.cols * 17)) (push i emptyEnv) := by
   let w : Vec a.cols := fun j => a.data i j * a.x j
   let I : ℕ → Assertion := fun k t =>
-    rowsDone a s i t ∧ t.scalar 3 i = ∑ j ∈ range k, pad w j
-  have init : Hoare (ext := false) (.store 3 (.index 0) .zero)
-      (rowsDone a s i) (I 0) 3 (push i emptyEnv) := by
+    rowsDone o a s i t ∧ t.scalar o i = ∑ j ∈ range k, pad w j
+  have init : Hoare (ext := false) (.store o (.index 0) .zero)
+      (rowsDone o a s i) (I 0) 3 (push i emptyEnv) := by
     rintro t ⟨f,h⟩
     refine ⟨?_, le_rfl⟩
-    change I 0 (t.write 3 i 0)
+    change I 0 (t.write o i 0)
     refine ⟨⟨f.write _ _,fun j hj => ?_⟩, by simp⟩
     rw [read_write, if_neg (ne_of_lt hj), h j hj]
   apply init.seq
-  apply (Hoare.loop_const (p := accumulate) (e := push i emptyEnv) (P := I 0)
+  apply (Hoare.loop_const (p := accumulateAt wgt src o) (e := push i emptyEnv) (P := I 0)
     (.load 0 (.lit 1)) a.cols I 15 ?_ ?_).post
   · rintro t ⟨⟨f,h⟩,sum⟩
     refine ⟨f,fun j hj => ?_⟩
@@ -47,34 +52,40 @@ private theorem row_spec (a : Input Dense.Mat) (s : Memory) (hs : (inputs dense)
       rfl
     exact h j (by omega)
   · intro t ht
-    exact ⟨(congrFun (congrFun ht.1.1.nat 0) 1).trans hs.2.1, ht⟩
+    exact ⟨(congrFun (congrFun ht.1.1.nat 0) 1).trans hc, ht⟩
   · rintro k hk t ⟨⟨f,h⟩,sum⟩
     let j : Fin a.cols := ⟨k,hk⟩
-    let v := t.scalar 3 i + t.scalar 0 (k + t.nat 0 1 * i.val) * t.scalar 1 k
+    let v := t.scalar o i + t.scalar wgt (k + t.nat 0 1 * i.val) * t.scalar src k
     refine ⟨?_, le_rfl⟩
-    change I (k+1) (t.write 3 i v)
+    change I (k+1) (t.write o i v)
     refine ⟨⟨f.write _ _,fun l hl => ?_⟩, ?_⟩
     · rw [read_write, if_neg (ne_of_lt hl), h l hl]
     rw [read_write, if_pos rfl, sum_range_succ]
-    have mat : Holds 0 (Dense.flat a.data) s := hs.2.2.1
-    have entry : t.scalar 0 (k + a.cols * i.val) = a.data i j :=
-      Dense.cell (f.keep (by decide) mat) i j
-    have x : t.scalar 1 k = a.x j := f.keep (by decide) hs.2.2.2.1 j
+    have entry : t.scalar wgt (k + a.cols * i.val) = a.data i j :=
+      Dense.cell (f.keep hw mat) i j
+    have x : t.scalar src k = a.x j := f.keep hx vec j
     unfold v
-    rw [sum, f.nat, hs.2.1, entry, x]
+    rw [sum, f.nat, hc, entry, x]
     exact congrArg (_ + ·) (pad_val w j).symm
+
+theorem denseAt_spec {wgt src o : ℕ} (hw : wgt ≠ o) (hx : src ≠ o)
+    (a : Input Dense.Mat) (s : Memory) (hr : s.nat 0 0 = a.rows) (hc : s.nat 0 1 = a.cols)
+    (mat : Holds wgt (Dense.flat a.data) s) (vec : Holds src a.x s) :
+    Hoare (denseAt wgt src o) (· = s)
+      (fun t => ScalarFrame o s t ∧ Holds o (a.data *ᵥ a.x) t) (denseCost a) := by
+  apply (Hoare.loop_const (p := rowAt wgt src o) (P := (· = s)) (e := emptyEnv)
+    (.load 0 (.lit 0)) a.rows (rowsDone o a s) (3 + (3 + a.cols * 17)) ?_
+    (fun i hi => row_spec hw hx a s hc mat vec ⟨i,hi⟩)).post
+  · exact fun _ h => ⟨h.1, fun i => h.2 i i.isLt⟩
+  · rintro _ rfl
+    exact ⟨hr, ScalarFrame.refl _ _, fun _ h => by omega⟩
 
 theorem denseImplementation : Implements denseProgram (inputs dense) (vectorLayout 3)
     (GraphOf (product dense)) denseCost (scalarBank 3) := by
-  intro a s hs
-  have loop : Hoare denseProgram (· = s) (rowsDone a s a.rows) (denseCost a) := by
-    apply Hoare.loop_const _ a.rows (rowsDone a s) (3 + (3 + a.cols * 17))
-    · rintro _ rfl
-      exact ⟨hs.1, ScalarFrame.refl _ _, fun _ h => by omega⟩
-    exact fun i hi => row_spec a s hs ⟨i,hi⟩
-  obtain ⟨⟨f,v⟩,tm⟩ := loop s rfl
-  exact ⟨⟨f.frame, _, rfl, (congrFun (congrFun f.nat 0) 0).trans hs.1,
-    fun i => v i i.isLt⟩, tm⟩
+  rintro a s ⟨hr,hc,mat,x,_⟩
+  obtain ⟨⟨f,v⟩,tm⟩ := denseAt_spec (wgt := 0) (src := 1) (o := 3)
+    (by decide) (by decide) a s hr hc mat x s rfl
+  exact ⟨⟨f.frame, _, rfl, (congrFun (congrFun f.nat 0) 0).trans hr, v⟩, tm⟩
 
 def denseMV : MatVec dense denseCost := ⟨denseProgram, denseImplementation⟩
 def denseAlgorithm := algorithm dense denseMV

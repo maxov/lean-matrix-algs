@@ -12,6 +12,8 @@ Lean 4 proofs of correctness and running time for finite, uniform, structured Re
 
 The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](RealRAM/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
+For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import RealRAM.PhaseTwo`. They cover reusable operators, Richardson iteration, finite random tapes, the bounded-word compiler and the separate bit machines.
+
 ## Phase 1 graph optimization
 
 Use `import RealRAM` for the [four verified algorithms and their exact tests](ROADMAP.md#phase-1). All four programs start from a weighted edge list. The bounds count structured RAM steps, including scratch initialization and output recovery.
