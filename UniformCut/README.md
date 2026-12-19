@@ -29,9 +29,20 @@ For a `RealRAM.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [C
 | [RAM.sweep_halves](SweepRAM.lean) | For a valid walk and a nonzero centered iterate meeting the energy bound, sort the vertices, build ranks and return a cut of expansion at most half the incumbent in $O(m+n\log n)$. [RAM.scan_halves](SweepRAM.lean) handles supplied ranks and a threshold witness. |
 | [Valid.load_formula](Electrical.lean) | Identify the stopped-walk kernel with the matrix inverse in `RealRAM.Electrical`. For each edge, some cut attains its normalized current bound. |
 | [RAM.solve_spec](DenseSolve.lean) | Assemble $L+\operatorname{diag}(d)$ from the graph and the positive diagonal, then solve exactly in $43+49n+69n^2+75n^3+96m$ instructions under `SDD.Bounds`. The program reuses the edge-count header as a matrix dimension. |
+| [RAM.dominant_solve](SparseSolve.lean) | Under $d_i\ge\deg_w(i)$, compute a diagonal preconditioner and reach relative energy accuracy $2^{-p}$ in $O((p+1)(n+m+1))$ steps. |
+| [RAM.sparse_query](SparseSolve.lean) | With a good supplied factor of $q$ elimination operations, reach the same accuracy in $O((p+1)(n+m+q+1))$ steps. [The sparse solver guide](../SPARSE_SOLVER.md) describes the assumptions and tests. |
+| [RAM.Exact.sdd_solve](ExactElimination.lean) | From any positive shifts and edge list, build the factor and solve exactly in $O(1+m+n^3)$ steps. A subsequent query takes $15+22n+50q$ steps at most. |
+| [RAM.Exact.lap_solve](ExactElimination.lean) | With zero shifts and consistent demand, solve the original Laplacian at the same cost, including disconnected graphs. |
+| [RAM.sampled_solve](SampledSolve.lean) | Build the projected factor from the graph, shifts and exact-real tickets, then query it. The [expected setup bound](../RealRAM/IncidenceMeasured.lean) covers all RAM steps. Accuracy requires small total perturbation. [A singleton check](SampledChecks.lean) proves accuracy for every tape. |
+| [RAM.sampled_trial](SampledTrial.lean) | For $k>0$, use $8k(n+1)(1+\mathrm{clog}_2 n)$ copies per edge. With probability at least $1-2/k$, build and solve within the stated step budget for every right-hand side. |
+| [RAM.checked_trial](CheckedTrial.lean) | On loop-free inputs with sufficient precision, recompute the residual, set an accept bit and retain the same probability guarantee. [The path test](TrialChecks.lean) uses the sharper harmonic sum. |
+| [RAM.checked_within](CheckedAlgorithm.lean) | A typed `Realization` takes a sampled problem and threshold and returns a vector and an accept bit. [RAM.expected_checked](CheckedTrial.lean) bounds the average number of executed steps, including rejections. |
+| [RAM.near_trial](NearLinearTrial.lean) | With $1024(1+\mathrm{clog}_2 n+\mathrm{clog}_2 k)^2$ copies per edge, the solve meets its accuracy and step bounds for all right-hand sides and precisions with probability at least $1-2/k$. |
+| [RAM.expected_near and RAM.near_bigO](NearLinearWork.lean) | Setup, query and verification cost $O((m+n+1)h^3(h+p))$ in expectation and with the same probability, where $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$. |
+| [RAM.rate_trial and RAM.walk_trial](PaperSolve.lean) | Instantiate the checked program at the cut algorithm's bit schedule, with the rate or walk bounds and the corresponding RHS norm limit. |
 | [SparseTests.scatterRAM_spec](SparseTests.lean) | Given stored keys and increments, initialize $k$ destinations and accumulate $u$ updates in exactly $6+5k+11u$ instructions. Repeated keys are allowed. |
 
-These instruction counts apply to individual kernels. The probabilistic controller uses the block costs below. Its event sweep fixes a particular tie order, while the RAM sweep proves the improvement for a minimizing threshold cut. The dense solver supplies a cubic baseline. The near-linear work theorem requires a faster solver.
+The probabilistic controller uses the block costs below. Its event sweep fixes a particular tie order, while the RAM sweep proves the improvement for a minimizing threshold cut. The dense solver supplies a cubic baseline. The sampled solver now covers general positive shifts under the finite ticket law. The remaining work includes enforcing a cap and composing the trials with the controller.
 
 ## Graph and approximation ratio
 
@@ -103,7 +114,7 @@ The slower reference uses $K_g=1+2m^2n^7$. With setup and each solve charged at 
 
 - The reference construction is mathematical and uses classical choice, real arithmetic and exact solves on rounded inputs. It supplies its own policy and probability law. The project does not extract executable near-linear software.
 - The fast theorem depends on the partition and routing primitive. The project proves the reduction from polynomial integer capacities and the union rule. It leaves construction of a sufficiently good family and its cost to an external algorithm.
-- [RateWalk.lean](RateWalk.lean) and [Precision.lean](Precision.lean) turn relative energy guarantees into legal rates and residuals. For $p\ge b$ and right-hand side norm at most $2^{pj}$, the sufficient relative accuracy in the stated systems is $2^{-p(92+j)}$. A concrete fast SDD implementation, its work guarantees and its integration into the full approximate trace remain external.
+- [RateWalk.lean](RateWalk.lean) and [Precision.lean](Precision.lean) turn relative energy guarantees into legal rates and residuals. For $p\ge b$ and right-hand side norm at most $2^{pj}$, the sufficient relative accuracy in the stated systems is $2^{-p(92+j)}$. [The sampled program](PaperSolve.lean) meets these tolerances on individual systems. The adaptive trace still needs a conditional sampling law, a timeout mechanism and composition with the other RAM kernels.
 - The model assumes unit-cost scalar operations and ideal real samples. Bounds on input codes and solver tolerances do not establish total bit complexity or provide a finite-bit sampler.
 
 ## Build and audit

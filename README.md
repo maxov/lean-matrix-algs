@@ -29,6 +29,10 @@ For a short example of composing algorithms, [`Sweep.scored_spec`](RealRAM/Sweep
 
 ## Uniform sparsest cut
 
+The [sparse solver guide](SPARSE_SOLVER.md) covers positive diagonal plus Laplacian systems. [Exact elimination](UniformCut/ExactElimination.lean) constructs a reusable factor from the edge list in O(1 + m + n³) steps. It also solves unshifted Laplacians for consistent right-hand sides. For p bits of relative energy accuracy, the standalone iterative solver takes O((n + m + 1)(p + 1)) steps when each shift dominates the weighted degree.
+
+The [sampled solver](UniformCut/NearLinearTrial.lean) reads a weighted edge list, positive shifts and exact-real tickets. For $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$, [Lean proves](UniformCut/NearLinearWork.lean) $O((m+n+1)h^3(h+p))$ expected steps through the residual test. With probability at least $1-2/k$ the same step bound and relative accuracy $2^{-p}$ hold for every right-hand side and precision. The [spectral proof](RealRAM/StoppedElimination.lean) controls both signs of the error simultaneously. The [paper-specific guarantees](UniformCut/PaperSolve.lean) cover individual rate and walk solves. Generating exact-real tickets and enforcing a hard timeout remain separate tasks.
+
 Use `import UniformCut` for [uniform sparsest cut by pricing random walks](UniformCut/README.md). [The reference theorem](UniformCut/Reference.lean) bounds the probability of timeout or a poor cut on a `RealRAM.Graph`. The library also verifies RAM programs for [scoring a vertex list](UniformCut/ListScore.lean), [sorting and sweeping](UniformCut/SweepRAM.lean) and [solving a shifted Laplacian system](UniformCut/DenseSolve.lean). The [near-linear work bound](UniformCut/Complete.lean) assumes efficient routing setup and sparse solves.
 
 ## Nonuniform sparsest cut

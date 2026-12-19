@@ -77,6 +77,21 @@ def Good : Prop := ∀ u,
   quad A (run (transposed F.ops) u) ≤ diagEnergy F.pivot u ∧
   diagEnergy F.pivot u ≤ 3 * quad A (run (transposed F.ops) u)
 
+def doubled : Factor n := ⟨F.ops, fun i => 2 * F.pivot i, fun i => mul_pos (by norm_num) (F.pos i)⟩
+
+/-- The builder may output twice its pivot weights to absorb the damping
+factor. This statement only relates the mathematical factor specifications. -/
+theorem doubled_good (half : ∀ u, let e := quad A (run (transposed F.ops) u)
+    e/2 ≤ diagEnergy F.pivot u ∧ diagEnergy F.pivot u ≤ 3*e/2) :
+    Good (doubled F) A := by
+  intro u
+  have eq : diagEnergy (doubled F).pivot u = 2 * diagEnergy F.pivot u := by
+    simp only [diagEnergy, doubled, Finset.mul_sum, mul_assoc]
+  rw [eq]
+  change quad A (run (transposed F.ops) u) ≤ _ ∧ _ ≤ 3 * quad A (run (transposed F.ops) u)
+  obtain ⟨lo,hi⟩ := half u
+  constructor <;> linarith only [lo,hi]
+
 def divide (d r : Vec n) : Vec n := fun i => r i / d i
 
 def correct (r : Vec n) := run (transposed F.ops) (divide F.pivot (run F.ops r))

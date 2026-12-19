@@ -56,7 +56,7 @@ theorem dense_solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
 def shiftDiagonal : Extended 0 := scatter (header 0) 1 (Dense.offset (header 0) idx idx)
   (.sub (.load 4 idx) .one)
 
-private theorem shiftDiagonal_spec {s : Memory} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
+theorem shiftDiagonal_spec {s : Memory} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
     (mat : Holds 1 (Dense.flat (1 + G.lap)) s) :
     Hoare shiftDiagonal (· = s)
       (fun t => ScalarFrame 1 s t ∧ Holds 1 (Dense.flat (diagonal d + G.lap)) t)

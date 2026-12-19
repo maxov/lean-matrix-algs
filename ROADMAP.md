@@ -40,6 +40,8 @@ The tests use the unit path $1–2–3–4$ with zero-based indices in Lean.
 
 ## Further proof milestones
 
+The [sparse solver](SPARSE_SOLVER.md) implements the relative energy guarantee needed in milestone 11. Phase A gives an [exact RAM builder](UniformCut/ExactElimination.lean) with dense updates. Phase B gives a [sparse builder](RealRAM/IncidenceBuilder.lean) with a [measured expected setup bound](RealRAM/IncidenceMeasured.lean) under the finite sampling law. Phase C gives [simultaneous spectral concentration](RealRAM/LogarithmicSplit.lean) with a square-logarithmic split count and [exponential work tails](RealRAM/DrawTail.lean). The [checked program](UniformCut/NearLinearWork.lean) has nearly linear expected and high-probability step bounds at logarithmic precision using supplied exact-real tickets. [Rate and walk trials](UniformCut/PaperSolve.lean) cover individual systems. Enforcing a step cap and integrating these trials into the adaptive trace remain open.
+
 The following rows retain the original acceptance criteria. See the [uniform cut results](UniformCut/README.md) for current coverage and hypotheses.
 
 | Order | Target | Acceptance criterion |

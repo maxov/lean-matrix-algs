@@ -43,6 +43,22 @@ theorem sparse_query (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
   apply (program_spec G d rhs F p).post
   exact fun _ h => ⟨h.2.1, h.1, _, h.2.2, factor_approx G box rhs F good p⟩
 
+/-- Compose any successful factor builder with the query program. The list
+can vary by execution. Its length and construction time are both charged. -/
+theorem build_and_query (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
+    (build : Extended 0) (initial : Assertion) (setup q p : ℕ)
+    (builder : Hoare build initial (fun t => Input G d rhs t ∧ t.nat 0 2 = p ∧
+      ∃ F, Stored F t ∧ Good F (system G d) ∧ F.ops.length ≤ q) setup) :
+    Hoare (build ;; program) initial (approximateOutput G d rhs ((2:ℝ)^p)⁻¹)
+      (setup + time n m q p) := by
+  apply builder.bind
+  rintro t ⟨h,hp,F,stored,good,len⟩
+  apply (sparse_query G box rhs F good p).weaken _ (fun _ ht => ht.2)
+  · unfold time
+    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
+  · rintro u rfl
+    exact ⟨h,stored,hp⟩
+
 /-- Specialize to exactly the accuracy required by the rate and walk lemmas. -/
 theorem sparse_precision (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
     (F : Factor n) (good : Good F (system G d)) (p j : ℕ) :

@@ -1,7 +1,17 @@
 import UniformCut.Checks
 import UniformCut.Complete
 import UniformCut.DenseSolve
+import UniformCut.ExactChecks
+import UniformCut.ExactElimination
 import UniformCut.Reference
+import UniformCut.SampledChecks
+import UniformCut.SampledSolve
+import UniformCut.CheckedTrial
+import UniformCut.CheckedAlgorithm
+import UniformCut.TrialChecks
+import UniformCut.NearLinearWork
+import UniformCut.NearLinearChecks
+import UniformCut.PaperSolve
 import UniformCut.SparseChecks
 import UniformCut.SparseSolve
 import UniformCut.SweepRAM
