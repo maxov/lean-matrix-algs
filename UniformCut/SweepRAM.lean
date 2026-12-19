@@ -72,7 +72,7 @@ theorem scan_halves (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (scale : ∀ e, H * c e = 2 * A * G.weight e)
     (good : Sweep.Good (List.finRange n) (List.finRange m) G.src G.dst c A
       (Sweep.side b (fun i => x i - a) r)) :
-    Triple RealRAM.Sweep.scan (RealRAM.Sweep.Table G x π)
+    Hoare RealRAM.Sweep.scan (RealRAM.Sweep.Table G x π)
       (Improved G H) (RealRAM.Sweep.scanTime n m) := by
   obtain ⟨U, hs, price⟩ := candidate (G := G) g good
   exact (RealRAM.Sweep.scan_signed_spec G x π sorted (nonconstant hs)).weaken
@@ -88,7 +88,7 @@ theorem sweep_halves (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (hH : 0 < H) (scale : ∀ e, H * w.c e = 2 * A * G.weight e)
     (center : ∑ i, x i = 0) (pos : 0 < dotProduct x x)
     (energy : v.rateGraph.energy x ≤ dotProduct x x) :
-    Triple RealRAM.Sweep.program (fun s => G.Stored s ∧ Holds 1 x s)
+    Hoare RealRAM.Sweep.program (fun s => G.Stored s ∧ Holds 1 x s)
       (Improved G H) (RealRAM.Sweep.time n m) := by
   obtain ⟨a,b,r,_,good⟩ := Slow.cheap _ _ _ _ w.c w.w lam w.h x w.alpha w.beta A ell
     g.allV (fun e => (v.capPos e).le) v.incidence v.ratePos v.occupation v.rate v.dominates

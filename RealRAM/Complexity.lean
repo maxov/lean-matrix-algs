@@ -1,4 +1,4 @@
-import RealRAM.Rules
+import RealRAM.Frames
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Data.Nat.Log
 
@@ -6,147 +6,191 @@ namespace RealRAM
 open Filter Asymptotics
 noncomputable section
 
-abbrev Rep (α : Type) := α → Assertion
+abbrev Rep (X : Type) := X → Assertion
+def Unambiguous {X : Type} (A : Rep X) : Prop := ∀ x y s, A x s → A y s → x = y
 
-variable {α β γ : Type}
+structure Layout (X : Type) where
+  holds : Rep X
+  total : ∀ x, ∃ s, holds x s
+  unique : Unambiguous holds
 
-def Rep.pair (A : Rep α) (B : Rep β) : Rep (α × β) :=
-  fun x s => A x.1 s ∧ B x.2 s
+variable {X Y Z : Type} {ext : Bool}
+def Layout.restrict (A : Layout X) (P : X → Prop) : Layout {x // P x} where
+  holds x := A.holds x.val
+  total x := A.total x.val
+  unique _ _ s h k := Subtype.ext (A.unique _ _ s h k)
 
-def Unambiguous (A : Rep α) : Prop := ∀ x y s, A x s → A y s → x = y
+def GraphOf (f : X → Y) (x : X) (y : Y) := y = f x
 
-/-- Witness-level interface. A relation may depend on the input, and
-the postcondition is checked on the actual final machine state. -/
-def Solves (p : Cmd) (A : Rep α) (B : Rep β) (pre : α → Prop)
-    (spec : α → β → Prop) (T : α → ℕ) : Prop :=
-  ∀ x, pre x → Triple p (A x) (fun s => ∃ y, spec x y ∧ B y s) (T x)
+def Implements (p : Code ext 0) (A : Layout X) (B : Layout Y)
+    (R : X → Y → Prop) (T : X → ℕ) (W : Region) : Prop :=
+  ∀ x, Triple p emptyEnv (A.holds x)
+    (fun s t => Frame W s t ∧ ∃ y, R x y ∧ B.holds y t) (T x)
 
-def Computes (p : Cmd) (A : Rep α) (B : Rep β) (f : α → β) (T : α → ℕ) : Prop :=
-  ∀ x, Triple p (A x) (B (f x)) (T x)
+structure Algorithm (A : Layout X) (B : Layout Y)
+    (R : X → Y → Prop) (T : X → ℕ) (W : Region) (ext : Bool := false) where
+  program : Code ext 0
+  correct : Implements program A B R T W
 
-/-- A single finite program, independent of x. Admissible inputs must
-be representable, and a physical output must determine a unique value. -/
-def SolvableInTime (A : Rep α) (B : Rep β) (pre : α → Prop)
-    (spec : α → β → Prop) (T : α → ℕ) : Prop :=
-  (∀ x, pre x → ∃ s, A x s) ∧ Unambiguous B ∧ ∃ p, Solves p A B pre spec T
+def ComputableWithin (A : Layout X) (B : Layout Y)
+    (R : X → Y → Prop) (T : X → ℕ) (ext : Bool := false) : Prop :=
+  ∃ W, Nonempty (Algorithm A B R T W ext)
 
-def ComputableInTime (A : Rep α) (B : Rep β) (f : α → β) (T : α → ℕ) : Prop :=
-  SolvableInTime A B (fun _ => True) (fun x y => y = f x) T
+def ComputableInO (A : Layout X) (B : Layout Y) (R : X → Y → Prop)
+    (L : Filter X) (G : X → ℕ) (ext : Bool := false) : Prop :=
+  ∃ T, ComputableWithin A B R T ext ∧ (fun x => (T x : ℝ)) =O[L] (fun x => (G x : ℝ))
 
-variable {A : Rep α} {B : Rep β} {C : Rep γ} {p q : Cmd}
-  {f : α → β} {g : β → γ} {T : α → ℕ} {U : β → ℕ}
+variable {A : Layout X} {B : Layout Y} {C : Layout Z} {W V : Region}
+  {R : X → Y → Prop} {S : Y → Z → Prop} {T : X → ℕ} {U : Y → ℕ}
+  {f : X → Y} {g : Y → Z}
 
-theorem computable_iff : ComputableInTime A B f T ↔
-    (∀ x, ∃ s, A x s) ∧ Unambiguous B ∧ ∃ p, Computes p A B f T := by
-  simp [ComputableInTime, SolvableInTime, Solves, Computes, Triple]
+theorem Algorithm.computable (p : Algorithm A B R T W ext) : ComputableWithin A B R T ext :=
+  ⟨W, ⟨p⟩⟩
 
-theorem Computes.comp (hg : Computes q B C g U) (hf : Computes p A B f T) :
-    Computes (p ;; q) A C (g ∘ f) (fun x => T x + U (f x)) :=
-  fun x => (hf x).seq (hg (f x))
+/-- Package a kernel with its statically inferred write region. -/
+def Algorithm.ofHoare (p : Code ext 0) (h : ∀ x, Hoare p (A.holds x) (B.holds (f x)) (T x)) :
+    Algorithm A B (GraphOf f) T p.writes ext :=
+  ⟨p, fun x s hs => ⟨⟨p.frame _ _, f x, rfl, (h x s hs).1⟩, (h x s hs).2⟩⟩
 
-theorem ComputableInTime.comp (hg : ComputableInTime B C g U) (hf : ComputableInTime A B f T) :
-    ComputableInTime A C (g ∘ f) (fun x => T x + U (f x)) := by
-  obtain ⟨_, u, q, hq⟩ := computable_iff.mp hg
-  obtain ⟨t, _, p, hp⟩ := computable_iff.mp hf
-  exact computable_iff.mpr ⟨t, u, _, hq.comp hp⟩
+def Algorithm.relComp (q : Algorithm B C S U V ext) (p : Algorithm A B R T W ext)
+    (budget : X → ℕ) (bound : ∀ x y, R x y → T x + U y ≤ budget x) :
+    Algorithm A C (fun x z => ∃ y, R x y ∧ S y z) budget (Region.union W V) ext where
+  program := p.program ;; q.program
+  correct := by
+    intro x s hs
+    obtain ⟨⟨hp, y, hy, hb⟩, tp⟩ := p.correct x s hs
+    obtain ⟨⟨hq, z, hz, hc⟩, tq⟩ := q.correct y _ hb
+    exact ⟨⟨hp.union hq, z, ⟨y,hy,hz⟩, hc⟩, (Nat.add_le_add tp tq).trans (bound x y hy)⟩
 
-/-- Pass an intermediate by reference. The first program must preserve A. -/
-theorem Computes.letBind (hf : Computes p A (Rep.pair A B) (fun x => (x, f x)) T)
-    {g : α × β → γ} {V : α × β → ℕ} (hg : Computes q (Rep.pair A B) C g V) :
-    Computes (p ;; q) A C (fun x => g (x, f x)) (fun x => T x + V (x, f x)) :=
-  hg.comp hf
+/-- A view change is free only with evidence about the same final cells.
+The entry layout and frame allow live data to pass through a call. -/
+def Algorithm.view (p : Algorithm A B R T W ext) (C : Layout Z) (H : X → Z → Prop)
+    (adapt : ∀ x y s t, A.holds x s → Frame W s t → R x y → B.holds y t →
+      ∃ z, H x z ∧ C.holds z t) : Algorithm A C H T W ext where
+  program := p.program
+  correct := by
+    intro x s hs
+    obtain ⟨⟨hp, y, hy, hb⟩, tp⟩ := p.correct x s hs
+    exact ⟨⟨hp, adapt x y s _ hs hp hy hb⟩, tp⟩
 
-theorem Computes.fst (A : Rep α) (B : Rep β) :
-    Computes .skip (Rep.pair A B) A Prod.fst (fun _ => 0) :=
-  fun _ _ h => ⟨h.1, le_rfl⟩
+def Algorithm.comp (q : Algorithm B C (GraphOf g) U V ext)
+    (p : Algorithm A B (GraphOf f) T W ext) :
+    Algorithm A C (GraphOf (g ∘ f)) (fun x => T x + U (f x)) (Region.union W V) ext :=
+  (q.relComp p _ (fun _ _ h => by rw [show _ = _ from h])).view _ _
+    (by rintro x z s t _ _ ⟨y, rfl, rfl⟩ hz; exact ⟨_, rfl, hz⟩)
 
-theorem Computes.snd (A : Rep α) (B : Rep β) :
-    Computes .skip (Rep.pair A B) B Prod.snd (fun _ => 0) :=
-  fun _ _ h => ⟨h.2, le_rfl⟩
+def Algorithm.mono (p : Algorithm A B R T W ext) {T' : X → ℕ} (le : ∀ x, T x ≤ T' x) :
+    Algorithm A B R T' W ext :=
+  ⟨p.program, fun x => (p.correct x).consequence (fun _ => id) (fun _ _ _ => id) (le x)⟩
 
-/-- Pairing requires a preservation proof for the second computation. -/
-theorem Computes.pair (hf : Computes p A (Rep.pair A B) (fun x => (x, f x)) T)
-    {h : α → γ} {V : α → ℕ}
-    (hq : ∀ x, Triple q (fun s => A x s ∧ B (f x) s)
-      (fun s => B (f x) s ∧ C (h x) s) (V x)) :
-    Computes (p ;; q) A (Rep.pair B C) (fun x => (f x, h x)) (fun x => T x + V x) :=
-  fun x => (hf x).seq (hq x)
+def Algorithm.iterate {f : X → X} (p : Algorithm A A (GraphOf f) T W ext)
+    (count : NatExpr 0 ext) (k c : X → ℕ)
+    (read : ∀ x s, A.holds x s → count.read emptyEnv s = k x)
+    (bound : ∀ x i, i < k x → T (f^[i] x) ≤ c x) :
+    Algorithm A A (GraphOf fun x => f^[k x] x)
+      (fun x => count.cost + 1 + k x * (c x + 2)) W ext where
+  program := .times count p.program
+  correct := by
+    intro x
+    let I : ℕ → Post := fun i s t => Frame W s t ∧ A.holds (f^[i] x) t
+    apply Triple.consequence (Triple.loop_const (body := .block p.program)
+      (P := A.holds x) (e := emptyEnv) count (k x) I (c x)
+      (fun s hs => ⟨read x s hs, Frame.refl _ _, hs⟩) ?_)
+      (fun _ => id) (fun _ _ _ h => ⟨h.1, _, rfl, h.2⟩) le_rfl
+    intro i hi s _ t ht
+    obtain ⟨⟨fr, y, hy, out⟩, tm⟩ := p.correct (f^[i] x) t ht.2
+    change y = _ at hy
+    subst y
+    exact ⟨⟨ht.1.trans fr, by rw [Function.iterate_succ_apply']; exact out⟩, tm.trans (bound _ _ hi)⟩
 
-/-- A bound on all inputs, with its growth measured along a chosen filter. -/
-def ComputableInO (A : Rep α) (B : Rep β) (f : α → β) (L : Filter α) (G : α → ℕ) : Prop :=
-  ∃ T, ComputableInTime A B f T ∧ (fun x => (T x : ℝ)) =O[L] (fun x => (G x : ℝ))
+def Algorithm.fixed {f : X → X} {c : ℕ} (p : Algorithm A A (GraphOf f) (fun _ => c) W ext)
+    (k : ℕ) : Algorithm A A (GraphOf (f^[k])) (fun _ => 2 + k * (c + 2)) W ext :=
+  p.iterate (.lit k) (fun _ => k) (fun _ => c) (fun _ _ _ => rfl) (fun _ _ _ => le_rfl)
 
-def ComputableInSoftO (A : Rep α) (B : Rep β) (f : α → β) (L : Filter α)
-    (G size : α → ℕ) : Prop :=
-  ∃ d : ℕ, ComputableInO A B f L (fun x => G x * (1 + Nat.log 2 (size x + 1)) ^ d)
+theorem ComputableWithin.comp (q : ComputableWithin B C (GraphOf g) U ext)
+    (p : ComputableWithin A B (GraphOf f) T ext) :
+    ComputableWithin A C (GraphOf (g ∘ f)) (fun x => T x + U (f x)) ext := by
+  obtain ⟨_,⟨p⟩⟩ := p
+  obtain ⟨_,⟨q⟩⟩ := q
+  exact (q.comp p).computable
 
-theorem bigO_of_le {G : α → ℕ} (L : Filter α) (c : ℕ)
-    (h : ∀ x, T x ≤ c * G x) :
+theorem ComputableWithin.relComp (q : ComputableWithin B C S U ext)
+    (p : ComputableWithin A B R T ext) (budget : X → ℕ)
+    (bound : ∀ x y, R x y → T x + U y ≤ budget x) :
+    ComputableWithin A C (fun x z => ∃ y, R x y ∧ S y z) budget ext := by
+  obtain ⟨_,⟨p⟩⟩ := p
+  obtain ⟨_,⟨q⟩⟩ := q
+  exact (q.relComp p budget bound).computable
+
+theorem ComputableWithin.iterate {f : X → X} (p : ComputableWithin A A (GraphOf f) T ext)
+    (count : NatExpr 0 ext) (k c : X → ℕ)
+    (read : ∀ x s, A.holds x s → count.read emptyEnv s = k x)
+    (bound : ∀ x i, i < k x → T (f^[i] x) ≤ c x) :
+    ComputableWithin A A (GraphOf fun x => f^[k x] x)
+      (fun x => count.cost + 1 + k x * (c x + 2)) ext := by
+  obtain ⟨_,⟨p⟩⟩ := p
+  exact (p.iterate count k c read bound).computable
+
+theorem ComputableWithin.fixed {f : X → X} {c : ℕ}
+    (p : ComputableWithin A A (GraphOf f) (fun _ => c) ext) (k : ℕ) :
+    ComputableWithin A A (GraphOf (f^[k])) (fun _ => 2 + k * (c + 2)) ext := by
+  obtain ⟨_,⟨p⟩⟩ := p
+  exact (p.fixed k).computable
+
+/-- The guard is executable syntax. The budget charges the selected arm. -/
+def Algorithm.branch {g : X → Y} {U : X → ℕ}
+    (yes : Algorithm A B (GraphOf f) T W ext) (no : Algorithm A B (GraphOf g) U V ext)
+    (test : Test 0 ext) (cond : X → Bool)
+    (guard : ∀ x s, A.holds x s → test.read emptyEnv s = cond x) :
+    Algorithm A B (GraphOf fun x => if cond x then f x else g x)
+      (fun x => test.cost + 1 + if cond x then T x else U x) (Region.union W V) ext where
+  program := .branch test yes.program no.program
+  correct := by
+    intro x s hs
+    cases h : cond x
+    · obtain ⟨⟨fr,_,rfl,out⟩,tm⟩ := no.correct x s hs
+      simp only [run, Test.eval, guard x s hs, h, Bool.false_eq_true, if_false,
+        GraphOf, Usage.append, add_le_add_iff_left]
+      exact ⟨⟨fr.mono (fun _ => Or.inr), _, rfl, out⟩, tm⟩
+    · obtain ⟨⟨fr,_,rfl,out⟩,tm⟩ := yes.correct x s hs
+      simp only [run, Test.eval, guard x s hs, h, if_true, GraphOf, Usage.append, add_le_add_iff_left]
+      exact ⟨⟨fr.mono (fun _ => Or.inl), _, rfl, out⟩, tm⟩
+
+theorem ComputableWithin.branch {g : X → Y} {U : X → ℕ}
+    (yes : ComputableWithin A B (GraphOf f) T ext) (no : ComputableWithin A B (GraphOf g) U ext)
+    (test : Test 0 ext) (cond : X → Bool)
+    (guard : ∀ x s, A.holds x s → test.read emptyEnv s = cond x) :
+    ComputableWithin A B (GraphOf fun x => if cond x then f x else g x)
+      (fun x => test.cost + 1 + if cond x then T x else U x) ext := by
+  obtain ⟨_,⟨p⟩⟩ := yes
+  obtain ⟨_,⟨q⟩⟩ := no
+  exact (p.branch q test cond guard).computable
+
+/-- Keep the region in the hypothesis until the live-input proof is discharged. -/
+theorem ComputableWithin.view (p : Nonempty (Algorithm A B R T W ext))
+    (C : Layout Z) (H : X → Z → Prop)
+    (adapt : ∀ x y s t, A.holds x s → Frame W s t → R x y → B.holds y t →
+      ∃ z, H x z ∧ C.holds z t) : ComputableWithin A C H T ext := by
+  obtain ⟨p⟩ := p
+  exact (p.view C H adapt).computable
+
+theorem bigO_of_le {G : X → ℕ} (L : Filter X) (c : ℕ) (h : ∀ x, T x ≤ c * G x) :
     (fun x => (T x : ℝ)) =O[L] (fun x => (G x : ℝ)) := by
   apply IsBigO.of_bound (c : ℝ)
   filter_upwards with x
   simp only [Real.norm_natCast]
   exact_mod_cast h x
 
-theorem ComputableInTime.bigO (h : ComputableInTime A B f T) (L : Filter α)
-    (G : α → ℕ) (c : ℕ) (bound : ∀ x, T x ≤ c * G x) : ComputableInO A B f L G :=
+theorem ComputableWithin.bigO (h : ComputableWithin A B R T ext) (L : Filter X)
+    (G : X → ℕ) (c : ℕ) (bound : ∀ x, T x ≤ c * G x) : ComputableInO A B R L G ext :=
   ⟨T, h, bigO_of_le L c bound⟩
 
-end
-end RealRAM
+def ComputableInSoftO (A : Layout X) (B : Layout Y) (R : X → Y → Prop) (L : Filter X)
+    (G size : X → ℕ) (ext : Bool := false) : Prop :=
+  ∃ d : ℕ, ComputableInO A B R L (fun x => G x * (1 + Nat.log 2 (size x + 1)) ^ d) ext
 
-namespace RealRAM
-noncomputable section
-
-/-- Iterate a represented endomorphism a data-dependent number of times.
-Only the entry state has to store the count. The cost envelope may depend
-on that same input, even if the actual intermediate cost varies. -/
-theorem ComputableInTime.iterate {α : Type} {A : Rep α} {f : α → α} {T : α → ℕ}
-    (h : ComputableInTime A A f T) (count : Addr) (k c : α → ℕ)
-    (read : ∀ x s, A x s → count.eval [] s = k x)
-    (bound : ∀ x i, i < k x → T (f^[i] x) ≤ c x) :
-    ComputableInTime A A (fun x => f^[k x] x)
-      (fun x => count.cost + 1 + k x * (c x + 2)) := by
-  obtain ⟨total, unique, p, hp⟩ := computable_iff.mp h
-  refine computable_iff.mpr ⟨total, unique, Cmd.times count p, ?_⟩
-  intro x
-  apply Triple.times count (k x) (fun i => A (f^[i] x)) (c x)
-    (fun s hs => ⟨read x s hs, hs⟩)
-  intro i hi
-  rw [Function.iterate_succ_apply']
-  exact (hp _).mono (bound x i hi)
-
-theorem ComputableInTime.fixed {α : Type} {A : Rep α} {f : α → α} {c : ℕ}
-    (h : ComputableInTime A A f (fun _ => c)) (k : ℕ) :
-    ComputableInTime A A (f^[k]) (fun _ => 2 + k * (c + 2)) :=
-  h.iterate (.lit k) (fun _ => k) (fun _ => c) (fun _ _ _ => rfl) (fun _ _ _ => le_rfl)
-
-end
-end RealRAM
-
-namespace RealRAM
-noncomputable section
-
-variable {α β : Type} {A : Rep α} {B : Rep β} {f g : α → β} {T U : α → ℕ}
-
-/-- Only a machine test may select the runtime branch. -/
-theorem ComputableInTime.branch (yes : ComputableInTime A B f T)
-    (no : ComputableInTime A B g U) (test : Test) (cond : α → Bool)
-    (guard : ∀ x s, A x s → test.eval [] s = cond x) :
-    ComputableInTime A B (fun x => if cond x then f x else g x)
-      (fun x => test.cost + 1 + if cond x then T x else U x) := by
-  obtain ⟨tot, uniq, p, hp⟩ := computable_iff.mp yes
-  obtain ⟨_, _, q, hq⟩ := computable_iff.mp no
-  refine computable_iff.mpr ⟨tot, uniq, .branch test p q, ?_⟩
-  intro x s hs
-  cases h : cond x with
-  | true => simpa only [Cmd.run, guard x s hs, h, if_true, add_le_add_iff_left] using hp x s hs
-  | false => simpa only [Cmd.run, guard x s hs, h, Bool.false_eq_true, if_false,
-      add_le_add_iff_left] using hq x s hs
-
-theorem ComputableInO.soft {L : Filter α} (h : ComputableInO A B f L T) (size : α → ℕ) :
-    ComputableInSoftO A B f L T size := by
-  exact ⟨0, by simpa using h⟩
+theorem ComputableInO.soft {L : Filter X} (h : ComputableInO A B R L T ext) (size : X → ℕ) :
+    ComputableInSoftO A B R L T size ext := ⟨0, by simpa using h⟩
 
 end
 end RealRAM

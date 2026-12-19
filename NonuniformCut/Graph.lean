@@ -31,10 +31,10 @@ theorem graph_cut_cost (S : Finset (Fin n)) :
   simp [cost_graphWeights, cut, Cut.capacity, mul_ite]
 
 /-- A stored membership vector suffices to evaluate one cut weight in one pass. -/
-theorem graph_cut_spec {s : Mem} {a out : Bank} {S : Finset (Fin n)}
+theorem graph_cut_spec {s : Memory} {a out : BankId} {S : Finset (Fin n)}
     (hg : G.Stored s) (hw : 0 ≠ out) (ha : a ≠ out) (hx : Holds a (Cut.indicator S) s) :
-    Triple (Graph.quadratic a out) (· = s)
-      (fun t => Frame out s t ∧ t.real out 0 = cost (graphWeights G) (cut S))
+    Hoare (Graph.quadratic a out) (· = s)
+      (fun t => ScalarFrame out s t ∧ t.scalar out 0 = cost (graphWeights G) (cut S))
       (3 + (3 + m * 25)) := by
   rw [graph_cut_cost, ← Cut.energy_eq_capacity]
   exact Graph.quadratic_spec hg hw ha hx

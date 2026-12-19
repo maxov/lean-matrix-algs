@@ -6,20 +6,20 @@ strict gaps compete. The winning smaller side is materialized once. -/
 namespace RealRAM.Sweep
 noncomputable section
 open Finset
-variable {n m : ℕ} {G : Graph n m} {x : Vec n} {π : Order n} {s : Mem}
+variable {n m : ℕ} {G : Graph n m} {x : Vec n} {π : Order n} {s : Memory}
 
 /-- The suffix bit is one iff the vertex's rank is at least the prefix
 length. Subtraction on address words truncates at zero. -/
-def suffixBit := Addr.sub (.lit 1) (.sub winner (.load 4 idx))
+def suffixBit : NatExpr 1 true := NatExpr.sub (.lit 1) (.sub winner (.load 4 idx))
 def suffixOut := tabulate (header 0) 4 (.cast suffixBit)
 def prefixOut := tabulate (header 0) 4 (.cast (.sub (.lit 1) suffixBit))
-def flipTest := Test.lt (header 0) (.add winner winner)
-def reconstruct := Cmd.branch flipTest suffixOut prefixOut
+def flipTest : Test 0 true := Test.lt (header 0) (.add winner winner)
+def reconstruct := Code.branch flipTest suffixOut prefixOut
 
 theorem suffix_spec (h : Table G x π s) :
-    Triple suffixOut (· = s)
-      (fun t => Frame 4 s t ∧ Holds 4 (Cut.indicator (pref π (s.nat 5 0))ᶜ) t) (3+n*12) := by
-  refine tabulate_spec [] s (header 0) 4 (.cast suffixBit) _ h.graph.vertices ?_
+    Hoare suffixOut (· = s)
+      (fun t => ScalarFrame 4 s t ∧ Holds 4 (Cut.indicator (pref π (s.nat 5 0))ᶜ) t) (3+n*12) := by
+  refine tabulate_spec emptyEnv s (header 0) 4 (.cast suffixBit) _ h.graph.vertices ?_
   intro i t f _
   change ((1 - (t.nat 5 0 - t.nat 4 i) : ℕ) : ℝ) = _
   rw [f.nat, h.rank]
@@ -30,9 +30,9 @@ theorem suffix_spec (h : Table G x π s) :
   · rw [show 1 - (s.nat 5 0 - (π.symm i).val) = 0 by omega, Nat.cast_zero]
 
 theorem prefix_spec (h : Table G x π s) :
-    Triple prefixOut (· = s)
-      (fun t => Frame 4 s t ∧ Holds 4 (Cut.indicator (pref π (s.nat 5 0))) t) (3+n*14) := by
-  refine tabulate_spec [] s (header 0) 4 (.cast (.sub (.lit 1) suffixBit)) _ h.graph.vertices ?_
+    Hoare prefixOut (· = s)
+      (fun t => ScalarFrame 4 s t ∧ Holds 4 (Cut.indicator (pref π (s.nat 5 0))) t) (3+n*14) := by
+  refine tabulate_spec emptyEnv s (header 0) 4 (.cast (.sub (.lit 1) suffixBit)) _ h.graph.vertices ?_
   intro i t f _
   change ((1 - (1 - (t.nat 5 0 - t.nat 4 i)) : ℕ) : ℝ) = _
   rw [f.nat, h.rank]
@@ -46,8 +46,8 @@ def Result (G : Graph n m) (x : Vec n) : Assertion :=
   fun t => G.Stored t ∧ ∃ S, Best G x S ∧ (∃ μ, Median x μ ∧ BestAt G x μ S) ∧ Holds 4 (Cut.indicator S) t
 
 theorem reconstruct_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j) :
-    Triple reconstruct (State G x π (n-1)) (Result G x) (9+(3+n*14)) := by
-  have get (u : Mem) (h : State G x π (n-1) u) :
+    Hoare reconstruct (State G x π (n-1)) (Result G x) (9+(3+n*14)) := by
+  have get (u : Memory) (h : State G x π (n-1) u) :
       Best G x (side π (u.nat 5 0)) ∧
         ∃ μ, Median x μ ∧ BestAt G x μ (side π (u.nat 5 0)) := by
     obtain ⟨k,hk⟩ := exists_gap sorted nonconst
@@ -59,8 +59,8 @@ theorem reconstruct_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i
     let z : Fin n := ⟨n/2,by omega⟩
     have hm := median_at sorted z rfl
     exact ⟨hb, _, hm, gap.threshold sorted z rfl, fun U hu => hb.2 U (hu.candidate hm)⟩
-  refine (Triple.branch (a := 3+n*12) (b := 3+n*14) (P := State G x π (n-1))
-    (Q := Result G x) (e := []) (p := suffixOut) (q := prefixOut) flipTest ?_ ?_).mono ?_
+  refine (Hoare.branch (a := 3+n*12) (b := 3+n*14) (P := State G x π (n-1))
+    (Q := Result G x) (e := emptyEnv) (p := suffixOut) (q := prefixOut) flipTest ?_ ?_).mono ?_
   · rintro u ⟨h,ht⟩
     have out := suffix_spec h.1.toTable u rfl
     have hb := get u h
@@ -85,7 +85,7 @@ def scanTime (n m : ℕ) := 35 + 87*n + 60*m
 Strict gaps implicitly enumerate them, including both signs. -/
 theorem scan_signed_spec (G : Graph n m) (x : Vec n) (π : Order n)
     (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j) :
-    Triple scan (fun s => G.Stored s ∧ Holds 1 x s ∧
+    Hoare scan (fun s => G.Stored s ∧ Holds 1 x s ∧
       (∀ i : Fin n, s.nat 3 i = (π i).val) ∧ (∀ i : Fin n, s.nat 4 i = (π.symm i).val))
       (Result G x) (scanTime n m) := by
   apply ((difference_spec G x π).seq ((fill_spec G x π).seq ((select_spec G x π).seq
@@ -97,7 +97,7 @@ theorem scan_signed_spec (G : Graph n m) (x : Vec n) (π : Order n)
 
 theorem scan_spec (G : Graph n m) (x : Vec n) (π : Order n)
     (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j) :
-    Triple scan (fun s => G.Stored s ∧ Holds 1 x s ∧
+    Hoare scan (fun s => G.Stored s ∧ Holds 1 x s ∧
       (∀ i : Fin n, s.nat 3 i = (π i).val) ∧ (∀ i : Fin n, s.nat 4 i = (π.symm i).val))
       (fun t => ∃ S, Best G x S ∧ Holds 4 (Cut.indicator S) t) (scanTime n m) :=
   (scan_signed_spec G x π sorted nonconst).post fun _ h =>

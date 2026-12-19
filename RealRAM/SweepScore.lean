@@ -12,7 +12,7 @@ def scored := program ;; copyVec 4 1 ;; Cut.evaluate
 def scoredTime (n m : ℕ) := time n m + ((3 + n*6) + Cut.time n m)
 
 theorem scored_spec (G : Graph n m) (x : Vec n) (nonconst : ∃ i j, x i < x j) :
-    Triple scored (fun s => G.Stored s ∧ Holds 1 x s)
+    Hoare scored (fun s => G.Stored s ∧ Holds 1 x s)
       (fun t => G.Stored t ∧ ∃ S, Best G x S ∧ (∃ μ, Median x μ ∧ BestAt G x μ S) ∧
         Holds 1 (Cut.indicator S) t ∧ Cut.output (Cut.score G S) t)
       (scoredTime n m) := by

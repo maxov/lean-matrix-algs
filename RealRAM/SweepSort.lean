@@ -13,8 +13,8 @@ def program := Tournament.sort ;; scan
 def time (n m : ℕ) := Tournament.sortTime n + scanTime n m
 
 theorem program_spec (G : Graph n m) (x : Vec n) (nonconst : ∃ i j, x i < x j) :
-    Triple program (fun s => G.Stored s ∧ Holds 1 x s) (Result G x) (time n m) := by
-  apply liftTriple
+    Hoare program (fun s => G.Stored s ∧ Holds 1 x s) (Result G x) (time n m) := by
+  apply liftHoare
   rintro s ⟨h,hx⟩
   apply (Tournament.sort_spec s x h.vertices hx).bind
   rintro t ⟨p,π,mono,rank,inv⟩
@@ -22,8 +22,8 @@ theorem program_spec (G : Graph n m) (x : Vec n) (nonconst : ∃ i j, x i < x j)
     ⟨p.size h.vertices, by rw [p.nat 0 (by decide),h.edges],
      fun i => by rw [p.nat 1 (by decide),h.src i],
      fun i => by rw [p.nat 2 (by decide),h.dst i],
-     fun i => by rw [p.real,h.weight i]⟩
-  have xt : Holds 1 x t := fun i => by rw [p.real,hx i]
+     fun i => by rw [p.scalar,h.weight i]⟩
+  have xt : Holds 1 x t := fun i => by rw [p.scalar,hx i]
   apply (scan_signed_spec G x π mono nonconst).weaken _ (fun _ => id) le_rfl
   rintro u hu
   subst u
@@ -42,16 +42,31 @@ def correct (a : Request) (out : Packed) :=
   ∃ S, Best a.graph a.x S ∧ (∃ μ, Median a.x μ ∧ BestAt a.graph a.x μ S) ∧
     out = ⟨a.n, Cut.indicator S⟩
 
-theorem solvable : SolvableInTime input (vectorRep 4) (fun _ => True) correct
-    (fun a => time a.n a.m) := by
-  refine ⟨?_, vector_unique 4, program, ?_⟩
-  · intro a _
+def inputLayout : Layout Request where
+  holds := input
+  total a := by
     obtain ⟨s,h,hx,_⟩ := SystemInput.total ⟨a.n,a.m,a.graph,a.x,0⟩
     exact ⟨s,h,hx⟩
-  intro a _
-  apply (program_spec a.graph a.x a.nonconst).post
-  rintro t ⟨g,S,b,med,hout⟩
-  exact ⟨_,⟨S,b,med,rfl⟩,g.vertices,hout⟩
+  unique := by
+    rintro ⟨n,m,G,x,_⟩ ⟨u,v,H,y,_⟩ s ⟨g,hx⟩ ⟨h,hy⟩
+    have en : n = u := g.vertices.symm.trans h.vertices
+    have em : m = v := g.edges.symm.trans h.edges
+    subst u v
+    have eg : G = H := g.unique h
+    have ex := Holds.unique x y s hx hy
+    subst H y
+    rfl
+
+def algorithm : Algorithm inputLayout (vectorLayout 4) correct (fun a => time a.n a.m)
+    program.writes true where
+  program := program
+  correct := by
+    intro a s hs
+    obtain ⟨⟨g,S,b,med,hout⟩,tm⟩ := program_spec a.graph a.x a.nonconst s hs
+    exact ⟨⟨program.frame _ _, _, ⟨S,b,med,rfl⟩,g.vertices,hout⟩,tm⟩
+
+theorem solvable : ComputableWithin inputLayout (vectorLayout 4) correct
+    (fun a => time a.n a.m) true := algorithm.computable
 
 theorem time_bound (n m : ℕ) :
     time n m ≤ 46 + 305*n + 93*(n*Nat.log 2 n) + 60*m := by

@@ -9,7 +9,7 @@ open RealRAM RealRAM.SparseFactor Matrix
 /-- With shift two the four-vertex path needs no supplied factor.
 The caller supplies only d, b, the weighted graph and the precision. -/
 theorem standalone_path (rhs : Vec 4) :
-    Triple standalone (fun s => Input Electrical.path (fun _ => 2) rhs s ∧ s.nat 0 2 = 3)
+    Hoare standalone (fun s => Input Electrical.path (fun _ => 2) rhs s ∧ s.nat 0 2 = 3)
       (RAM.approximateOutput Electrical.path (fun _ => 2) rhs (1/8)) 3849 := by
   have box : SDD.Bounds (fun _ : Fin 4 => 2) Electrical.path.weight 2 2 1 :=
     ⟨by norm_num, by norm_num, by norm_num, fun _ => ⟨le_rfl, le_rfl⟩,
@@ -37,9 +37,9 @@ def factor : Factor 3 :=
     by intro i; fin_cases i <;> norm_num⟩
 
 theorem exact_factor (x : Vec 3) :
-    quad (system chain 1) (run (transposed factor.ops) x) = diagEnergy factor.pivot x := by
+    quad (system chain 1) (RealRAM.SparseFactor.run (transposed factor.ops) x) = diagEnergy factor.pivot x := by
   rw [system_energy, RealRAM.Graph.energy_eq]
-  simp (config := { decide := true }) [diagEnergy, chain, factor, run, transposed, Edit.swap,
+  simp (config := { decide := true }) [diagEnergy, chain, factor, RealRAM.SparseFactor.run, transposed, Edit.swap,
     Edit.apply, Fin.sum_univ_three, Fin.sum_univ_two, Pi.single_apply,
     show (![2,5/2,8/5] : Vec 3) 2 = 8/5 by rfl]
   ring
@@ -52,7 +52,7 @@ theorem chain_good : Good factor (system chain 1) := by
   exact ⟨le_rfl, by linarith⟩
 
 theorem supplied_chain (rhs : Vec 3) :
-    Triple program (fun s => Input chain 1 rhs s ∧ Stored factor s ∧ s.nat 0 2 = 3)
+    Hoare program (fun s => Input chain 1 rhs s ∧ Stored factor s ∧ s.nat 0 2 = 3)
       (fun t => Stored factor t ∧ RAM.approximateOutput chain 1 rhs (1/8) t) 3935 := by
   have box : SDD.Bounds (1 : Vec 3) chain.weight 1 1 1 :=
     ⟨one_pos, one_pos, zero_le_one, fun _ => ⟨le_rfl, le_rfl⟩,

@@ -87,7 +87,7 @@ theorem gaussJordan_map_mul {F : Type*} [Field F] (f : K →+* F) (inv : IsUnit 
 /-- The dense RAM solver on cast inputs returns exactly the cast of the
 executable solution. The bound includes inversion and the final product. -/
 theorem solve_cast (f : K →+* ℝ) (inv : IsUnit A.det) (b : Fin n → K) :
-    Triple solve (Input (A.map f) (f ∘ b))
+    Hoare solve (Input (A.map f) (f ∘ b))
       (fun s => s.nat 0 0 = n ∧ Holds 6 (f ∘ (gaussJordan A *ᵥ b)) s) (solveTime n) := by
   have h := gaussJordan_map_mul A f inv
   have he : f ∘ (gaussJordan A *ᵥ b) = (A.map f)⁻¹ *ᵥ (f ∘ b) := by

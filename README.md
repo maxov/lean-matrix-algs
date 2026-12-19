@@ -1,6 +1,16 @@
 # RealRAM
 
-Lean 4 proofs of correctness and running time for finite, uniform, structured Real RAM programs. Start with [the worked examples](RealRAM/Examples.lean) and [the design notes](DESIGN.md).
+Lean 4 proofs of correctness and running time for finite, uniform, structured Real RAM programs. Start with the [model, step table and worked tutorial](MODEL.md). The project pins Lean and Mathlib to `v4.26.0-rc2`.
+
+| Core theorem | Guarantee |
+|---|---|
+| [`VectorAdd.exactRun`](RealRAM/VectorAdd.lean) | Exact time 3 + 9n and peak natural value at most max(n, 3) |
+| [`VectorAdd.twiceComputable`](RealRAM/VectorAdd.lean) | x + 2y in at most 6 + 18n steps by composition |
+| [`Bilinear.computable`](RealRAM/Bilinear.lean) | yᵀAx using any certified matrix-vector implementation in M(a) + 6 + 12r steps |
+| [`Bilinear.dense_linear`](RealRAM/DenseBilinear.lean) | O(rc + r + 1) from row-major input |
+| [`Bilinear.sparse_linear`](RealRAM/Bilinear.lean) | O(m + r + 1) from m supplied coordinate entries |
+
+The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](RealRAM/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
 ## Phase 1 graph optimization
 
@@ -29,12 +39,14 @@ Use `import Discrepancy` for the [signing theorem and rational rounding algorith
 
 ## Build and audit
 
-The project pins Lean and Mathlib to `v4.26.0-rc2`. The Lake manifest pins the transitive dependencies. The Nix shell supplies the upstream Lean and Lake binaries with release hashes checked. On a fresh checkout, run
+The Lake manifest pins the transitive dependencies. The Nix shell supplies the upstream Lean and Lake binaries with release hashes checked. On a fresh checkout, run
 
 ```sh
 nix-shell
 lake exe cache get
 lake build
+lake env lean RealRAM/Regression.lean
+lake env lean --run Replay.lean RealRAM
 lake env lean Audit.lean
 ```
 
@@ -44,34 +56,32 @@ After building, run `lake env lean --run Replay.lean UniformCut` for a fresh ker
 
 ## A composition proof
 
-A layout tells Lean which cells represent a mathematical value. If the first program produces exactly the layout the next program needs, the time bounds add.
+Both calls must agree on the intermediate layout. The output relation, time and allowed write banks follow from the two contracts. The caller can inspect the resulting sequence.
 
 ```lean
 import RealRAM
 open RealRAM
 
-example {α β γ : Type} {A : Rep α} {B : Rep β} {C : Rep γ}
-    {f : α → β} {g : β → γ} {T : α → ℕ} {U : β → ℕ}
-    (hf : ComputableInTime A B f T) (hg : ComputableInTime B C g U) :
-    ComputableInTime A C (g ∘ f) (fun x => T x + U (f x)) :=
-  hg.comp hf
+example {X Y Z : Type} {A : Layout X} {B : Layout Y} {C : Layout Z}
+    {f : X → Y} {g : Y → Z} {T : X → ℕ} {U : Y → ℕ} {W V : Region}
+    (p : Algorithm A B (GraphOf f) T W) (q : Algorithm B C (GraphOf g) U V) :
+    Algorithm A C (GraphOf (g ∘ f)) (fun x => T x + U (f x)) (Region.union W V) :=
+  q.comp p
 ```
 
-For example, `PairInput.squared_sum` computes the sum once and passes the same bank as both arguments to the dot product. `Triple.times` gives a loop with cost `count.cost + 1 + k * (c + 2)` from an invariant and a body proof with budget c. See `Solver.program_spec` for the full application. `energy_of_sum` connects addition, edge-list multiplication and the inner product in one proof.
+Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](RealRAM/Bilinear.lean). [`PairInput.squared_sum`](RealRAM/Examples.lean) passes the same bank twice to an inner product.
 
-For a represented endomorphism, the same rule is available directly on the existential predicate.
+`Algorithm.iterate` requires a readable count and a step bound on all reachable states. `Algorithm.fixed` specializes it to a literal count. The corresponding existence lemmas work directly on `ComputableWithin`.
 
 ```lean
 import RealRAM
 open RealRAM
 
-example {α : Type} {A : Rep α} {step : α → α} {c : ℕ}
-    (h : ComputableInTime A A step (fun _ => c)) (k : ℕ) :
-    ComputableInTime A A (step^[k]) (fun _ => 2 + k * (c + 2)) :=
+example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
+    (h : ComputableWithin A A (GraphOf step) (fun _ => c)) (k : ℕ) :
+    ComputableWithin A A (GraphOf (step^[k])) (fun _ => 2 + k * (c + 2)) :=
   h.fixed k
 ```
-
-Use `ComputableInTime.iterate` for an input-dependent count. It requires a proof that the program can read the count and a bound on each reachable step. The small [`ram_time` tactic](RealRAM/Automation.lean) tries composition, fixed iteration and sequencing using local hypotheses. In the first example, `by ram_time` also closes the goal.
 
 ## Scope
 
@@ -79,7 +89,8 @@ Use `ComputableInTime.iterate` for an input-dependent count. It requires a proof
 | --- | --- |
 | [Machine](RealRAM/Machine.lean) | Finite syntax, total semantics, exact costs, zero-cost preservation |
 | [Rules](RealRAM/Rules.lean) | Sequencing, branches, bounded loops, early stopping, potential and recurrence bounds |
-| [Complexity](RealRAM/Complexity.lean) | Relational and functional specifications, explicit preconditions, shared inputs, filter-based big O and a soft-O predicate |
+| [Frames](RealRAM/Frames.lean) and [Layouts](RealRAM/Layouts.lean) | Tagged bank preservation, inferred write regions and literal vector layouts |
+| [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
 | [Vector](RealRAM/Vector.lean) and [Extrema](RealRAM/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, minimum and maximum on nonempty vectors |
 | [Dense](RealRAM/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |

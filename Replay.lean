@@ -20,10 +20,13 @@ def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let (root, targets) ← match args with
     | [] | ["Discrepancy"] => pure (`Discrepancy, discrepancyTargets)
+    | ["RealRAM"] => pure (`RealRAM, #[`RealRAM.VectorAdd.exactRun,
+        `RealRAM.VectorAdd.noFreeAddition, `RealRAM.VectorAdd.twiceComputable,
+        `RealRAM.Bilinear.dense_linear, `RealRAM.Bilinear.sparse_linear])
     | ["UniformCut"] => pure (`UniformCut, #[`UniformCut.RAM.reference,
         `UniformCut.Work.measured, `UniformCut.RAM.solve_spec, `UniformCut.RAM.sweep_halves,
         `UniformCut.SparseTests.scatterRAM_time, `UniformCut.Checks.path_list])
-    | _ => throw <| IO.userError "Usage: lake env lean --run Replay.lean [Discrepancy|UniformCut]"
+    | _ => throw <| IO.userError "Usage: lake env lean --run Replay.lean [RealRAM|Discrepancy|UniformCut]"
   let source ← importModules #[{ module := root }] {}
   let mut deps : Array Import := #[]
   let mut count := 0

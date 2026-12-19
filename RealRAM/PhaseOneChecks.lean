@@ -24,7 +24,7 @@ theorem path_score : Cut.score path left = ⟨1,2,1/2⟩ := by
 /-- Any input memory with the indicated layout works, even with dirty
 scratch cells. This specializes the running time as well as the output. -/
 theorem path_evaluator :
-    Triple Cut.evaluate (fun s => path.Stored s ∧ Holds 1 (Cut.indicator left) s)
+    Hoare Cut.evaluate (fun s => path.Stored s ∧ Holds 1 (Cut.indicator left) s)
       (Cut.output ⟨1,2,1/2⟩) 142 := by
   rw [← path_score]
   exact Cut.evaluate_spec path left
@@ -103,7 +103,7 @@ theorem path_time : Sweep.time 4 3 = 2108 := by
 
 /-- The RAM must sort the scores and construct both rank arrays itself. -/
 theorem path_sweep_ram :
-    Triple Sweep.program (fun s => path.Stored s ∧ Holds 1 signal s)
+    Hoare Sweep.program (fun s => path.Stored s ∧ Holds 1 signal s)
       (fun t => ∃ S, Holds 4 (Cut.indicator S) t ∧ Cut.expansion path S = 1/2)
       2108 := by
   rw [← path_time]
@@ -114,9 +114,9 @@ theorem path_sweep_ram :
 /-- The indicator survives scoring. The extra 169 steps cover a four-entry
 copy and the complete cut evaluator. -/
 theorem path_scored :
-    Triple Sweep.scored (fun s => path.Stored s ∧ Holds 1 signal s)
+    Hoare Sweep.scored (fun s => path.Stored s ∧ Holds 1 signal s)
       (fun t => (∃ S, Sweep.Best path signal S ∧ Holds 1 (Cut.indicator S) t) ∧
-        t.real 4 0 = 1/2) 2277 := by
+        t.scalar 4 0 = 1/2) 2277 := by
   have h := Sweep.scored_spec path signal signal_gap
   rw [Sweep.scoredTime, path_time] at h
   apply h.post
@@ -155,7 +155,7 @@ theorem one_step :
     ext i; fin_cases i <;> norm_num [Graph.gather, Graph.flux, edge, Fin.sum_univ_one]
 
 theorem one_step_ram :
-    Triple Smoothing.program (fun s => edge.Stored s ∧ Holds 1 ![1,-1] s ∧ s.nat 0 2 = 1)
+    Hoare Smoothing.program (fun s => edge.Stored s ∧ Holds 1 ![1,-1] s ∧ s.nat 0 2 = 1)
       (Holds 2 ![1/3,-1/3]) 200 := by
   have h := Smoothing.program_spec edge ![1,-1] 1
   rw [one_step.1, Smoothing.time_eq] at h
@@ -163,8 +163,8 @@ theorem one_step_ram :
 
 /-- No read of a nonexistent maximum degree is needed for empty input. -/
 theorem empty_setup (G : Graph 0 0) :
-    Triple Smoothing.program (fun s => G.Stored s ∧ Holds 1 (0 : Vec 0) s ∧ s.nat 0 2 = 0)
-      (fun t => t.real 4 0 = 1) 38 := by
+    Hoare Smoothing.program (fun s => G.Stored s ∧ Holds 1 (0 : Vec 0) s ∧ s.nat 0 2 = 0)
+      (fun t => t.scalar 4 0 = 1) 38 := by
   have h := Smoothing.program_spec G 0 0
   rw [Smoothing.time_eq] at h
   apply h.post

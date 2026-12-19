@@ -17,7 +17,7 @@ Lean verifies the following four tests. All step counts are upper bounds for uni
 
 The [smoothing program](RealRAM/SmoothingRAM.lean) computes $B=1+2\max_i d_i^w$ and performs $y\gets y-(y+L_wy-x)/B$. The convergence proof also works with any larger $B$. For a cut indicator, `Smoothing.cut_minimum` identifies the minimum objective with the total escape mass. The number of iterations needed for a given accuracy depends on $B$.
 
-The [tournament sort](RealRAM/Sort.lean) builds both rank arrays. [`Triple.countdown`](RealRAM/Countdown.lean) charges each repair for the path to the root. Given ranks, the [scan](RealRAM/Sweep.lean) adds each edge to an interval of prefix boundaries, scores only strict gaps, then reconstructs the winner once. It uses at most $35+87n+60m$ steps. [`Sweep.scored_spec`](RealRAM/SweepScore.lean) also returns the winner's numerical score, charging $3+6n$ for a copy plus the cut evaluator.
+The [tournament sort](RealRAM/Sort.lean) builds both rank arrays. [`Hoare.countdown`](RealRAM/Countdown.lean) charges each repair for the path to the root. Given ranks, the [scan](RealRAM/Sweep.lean) adds each edge to an interval of prefix boundaries, scores only strict gaps, then reconstructs the winner once. It uses at most $35+87n+60m$ steps. [`Sweep.scored_spec`](RealRAM/SweepScore.lean) also returns the winner's numerical score, charging $3+6n$ for a copy plus the cut evaluator.
 
 ### Electrical guarantees and assumptions
 

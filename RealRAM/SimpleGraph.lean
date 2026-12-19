@@ -56,10 +56,10 @@ theorem simple_lap (H : SimpleGraph (Fin n)) [DecidableRel H.Adj]
   rfl
 
 theorem simple_spec (H : SimpleGraph (Fin n)) [DecidableRel H.Adj]
-    (lists : G.adjacency = H.adjMatrix ℝ) (s : Mem) (x : Vec n) (hg : G.Stored s)
+    (lists : G.adjacency = H.adjMatrix ℝ) (s : Memory) (x : Vec n) (hg : G.Stored s)
     (hx : Holds 1 x s) :
-    Triple (applyLap 1 2) (· = s)
-      (fun t => Frame 2 s t ∧ Holds 2 (H.lapMatrix ℝ *ᵥ x) t) (lapTime n m) := by
+    Hoare (applyLap 1 2) (· = s)
+      (fun t => ScalarFrame 2 s t ∧ Holds 2 (H.lapMatrix ℝ *ᵥ x) t) (lapTime n m) := by
   rw [← G.simple_lap H lists]
   exact lap_spec hg (by decide) (by decide) hx
 

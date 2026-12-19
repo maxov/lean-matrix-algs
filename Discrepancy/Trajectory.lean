@@ -124,21 +124,21 @@ end State
 
 /-- Compare the decrease in potential against the required improvement.
 Bank 0 holds the two potentials and threshold. Equality counts as success. -/
-def trialTest : RealRAM.Cmd :=
+def trialTest : RealRAM.Extended 0 :=
   .branch (.below (.sub (.load 0 (.lit 0)) (.load 0 (.lit 1))) (.load 0 (.lit 2)))
     (.store 1 (.lit 0) .zero) (.store 1 (.lit 0) .one)
 
 open RealRAM in
 theorem trialTest_spec (v w c : ℚ) :
-    Triple trialTest
-      (fun s => s.real 0 0 = v ∧ s.real 0 1 = w ∧ s.real 0 2 = c)
-      (fun s => s.real 1 0 = if c ≤ v - w then 1 else 0) 12 := by
+    Hoare trialTest
+      (fun s => s.scalar 0 0 = v ∧ s.scalar 0 1 = w ∧ s.scalar 0 2 = c)
+      (fun s => s.scalar 1 0 = if c ≤ v - w then 1 else 0) 12 := by
   rintro s ⟨hv,hw,hc⟩
-  simp only [trialTest, Cmd.run, Test.eval, Expr.eval, Addr.eval, hv, hw, hc,
+  simp only [trialTest, Code.run, NatExpr.eval, ScalarExpr.eval, Test.eval, Usage.append, Test.read, ScalarExpr.read, NatExpr.read, hv, hw, hc,
     ← Rat.cast_sub, Rat.cast_lt, decide_eq_true_eq]
   by_cases h : c ≤ v - w
-  · simp [h, not_lt.mpr h, Mem.write, Test.cost, Expr.cost, Addr.cost]
-  · simp [h, lt_of_not_ge h, Mem.write, Test.cost, Expr.cost, Addr.cost]
+  · simp [h, not_lt.mpr h, Memory.write, Test.cost, ScalarExpr.cost, NatExpr.cost]
+  · simp [h, lt_of_not_ge h, Memory.write, Test.cost, ScalarExpr.cost, NatExpr.cost]
 
 namespace Input
 variable (a : Input n d r)
@@ -164,9 +164,9 @@ theorem trial_test (pick : a.Choose) {y : a.Space}
     ∃ v w c : ℚ, (v : ℝ) = y.pot ∧ (w : ℝ) = t.2.pot ∧
       (c : ℝ) = (if t.1 then 1 else step k ^ 2 / (500 * (limit n d : ℝ))) ∧
       ((a.searcher pick).test y k t = true ↔ c ≤ v - w) ∧
-      RealRAM.Triple trialTest
-        (fun s => s.real 0 0 = v ∧ s.real 0 1 = w ∧ s.real 0 2 = c)
-        (fun s => s.real 1 0 = if (a.searcher pick).test y k t then 1 else 0) 12 := by
+      RealRAM.Hoare trialTest
+        (fun s => s.scalar 0 0 = v ∧ s.scalar 0 1 = w ∧ s.scalar 0 2 = c)
+        (fun s => s.scalar 1 0 = if (a.searcher pick).test y k t then 1 else 0) 12 := by
   have s := a.visited_rational pick hy
   obtain ⟨v,hv⟩ := s.potential
   obtain ⟨w,hw⟩ := (s.candidate (parameters n d r) pick ht).potential

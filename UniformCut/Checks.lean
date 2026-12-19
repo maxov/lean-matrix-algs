@@ -11,7 +11,7 @@ private def reversedLeft : Sides.Side ℝ (List.finRange 4) :=
 /-- Store vertices 1 then 0 in bank 3. The budget includes constructing the
 membership vector and evaluating the cut, for arbitrary initial scratch cells. -/
 theorem path_list :
-    Triple scoreList (fun s => path.Stored s ∧ s.nat 0 2 = 2 ∧ s.nat 3 0 = 1 ∧ s.nat 3 1 = 0)
+    Hoare scoreList (fun s => path.Stored s ∧ s.nat 0 2 = 2 ∧ s.nat 3 0 = 1 ∧ s.nat 3 1 = 0)
       (Cut.output ⟨1, 2, 1/2⟩) 208 := by
   have spec := scoreList_spec path reversedLeft
   rw [show reversedLeft.val.toFinset = left by decide, path_score] at spec

@@ -14,28 +14,30 @@ structure Problem where
   valid : ∀ d, Query d → Prop
   correct : ∀ d, Query d → Output d → Prop
 
-structure Service (P : Problem) where
-  input : Rep P.Data
-  request : ∀ d, Rep (P.Query d)
-  result : ∀ d, Rep (P.Output d)
+/-- Separate total layouts may share headers. The joint totality field
+ensures every valid data/query pair fits at once. Prepared state is an
+internal invariant and need not encode the entire original data. -/
+structure Service (P : Problem) (ext : Bool := false) where
+  input : Layout P.Data
+  request : ∀ d, Layout (P.Query d)
+  result : ∀ d, Layout (P.Output d)
   ready : Rep P.Data
-  build : Cmd
-  query : Cmd
+  build : Code ext 0
+  query : Code ext 0
   setupTime : P.Data → ℕ
   queryTime : ∀ d, P.Query d → ℕ
-  total : ∀ d, P.admissible d → ∀ q, P.valid d q → ∃ s, input d s ∧ request d q s
-  unique : ∀ d, Unambiguous (result d)
+  total : ∀ d, P.admissible d → ∀ q, P.valid d q → ∃ s, input.holds d s ∧ (request d).holds q s
   setup : ∀ d, P.admissible d → ∀ q, P.valid d q →
-    Triple build (fun s => input d s ∧ request d q s)
-      (fun s => ready d s ∧ request d q s) (setupTime d)
+    Hoare build (fun s => input.holds d s ∧ (request d).holds q s)
+      (fun s => ready d s ∧ (request d).holds q s) (setupTime d)
   run : ∀ d, P.admissible d → ∀ q, P.valid d q →
-    Triple query (fun s => ready d s ∧ request d q s)
-      (fun t => ready d t ∧ ∃ y, P.correct d q y ∧ result d y t) (queryTime d q)
+    Hoare query (fun s => ready d s ∧ (request d).holds q s)
+      (fun t => ready d t ∧ ∃ y, P.correct d q y ∧ (result d).holds y t) (queryTime d q)
 
-theorem Service.first {P : Problem} (S : Service P) (d : P.Data) (hd : P.admissible d)
+theorem Service.first {P : Problem} {ext : Bool} (S : Service P ext) (d : P.Data) (hd : P.admissible d)
     (q : P.Query d) (hq : P.valid d q) :
-    Triple (S.build ;; S.query) (fun s => S.input d s ∧ S.request d q s)
-      (fun t => S.ready d t ∧ ∃ y, P.correct d q y ∧ S.result d y t)
+    Hoare (S.build ;; S.query) (fun s => S.input.holds d s ∧ (S.request d).holds q s)
+      (fun t => S.ready d t ∧ ∃ y, P.correct d q y ∧ (S.result d).holds y t)
       (S.setupTime d + S.queryTime d q) :=
   (S.setup d hd q hq).seq (S.run d hd q hq)
 

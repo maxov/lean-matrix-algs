@@ -2,6 +2,8 @@ import UniformCut.Checks
 import UniformCut.Complete
 import UniformCut.DenseSolve
 import UniformCut.Reference
+import UniformCut.SparseChecks
+import UniformCut.SparseSolve
 import UniformCut.SweepRAM
 
 /-! Uniform sparsest cut by pricing random walks.

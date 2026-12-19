@@ -10,8 +10,8 @@ noncomputable section
 
 /-- The output scalar is the limiting escape mass of the finite-horizon process. -/
 theorem Measured.escape_limit {n m : ℕ} {D : ShiftedSolver} {G : Graph n m}
-    {S : Finset (Fin n)} {t : Mem} (h : Measured D G S t) :
-    Tendsto (fun k => ∑ i ∈ S, ∑ j ∈ Sᶜ, stopped G k i j) atTop (𝓝 (t.real 8 0)) := by
+    {S : Finset (Fin n)} {t : Memory} (h : Measured D G S t) :
+    Tendsto (fun k => ∑ i ∈ S, ∑ j ∈ Sᶜ, stopped G k i j) atTop (𝓝 (t.scalar 8 0)) := by
   rw [h.escape_prob]
   exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ => endpoint_law G i j
 
@@ -27,7 +27,7 @@ def layout : Rep Instance := fun a s =>
 theorem total (a : Instance) : ∃ s, layout a s := by
   let src := pad (fun i => (a.graph.src i).val)
   let dst := pad (fun i => (a.graph.dst i).val)
-  let s : Mem := ⟨fun b => if b = 0 then (fun i => if i = 0 then a.n else a.m)
+  let s : Memory := ⟨fun b => if b = 0 then (fun i => if i = 0 then a.n else a.m)
       else if b = 1 then src else dst,
     fun b => if b = 0 then pad a.graph.weight else pad (Cut.indicator a.side)⟩
   refine ⟨s, ⟨rfl, rfl, fun i => ?_, fun i => ?_, fun i => ?_⟩, fun i => ?_⟩ <;>
@@ -46,7 +46,7 @@ def answer (a : Instance) : Answer :=
 
 def output : Rep Answer := fun z t =>
   t.nat 0 0 = z.n ∧ t.nat 0 1 = z.m ∧ Holds 6 z.voltage t ∧
-    Holds 7 z.flow t ∧ t.real 8 0 = z.mass
+    Holds 7 z.flow t ∧ t.scalar 8 0 = z.mass
 
 theorem output_unique : Unambiguous output := by
   rintro ⟨n,m,x,j,v⟩ ⟨n',m',x',j',v'⟩ s ⟨hn, hm, hx, hj, hv⟩ ⟨kn, km, kx, kj, kv⟩
@@ -58,23 +58,50 @@ theorem output_unique : Unambiguous output := by
   have ev : v = v' := hv.symm.trans kv
   rw [ex, ej, ev]
 
-theorem computes (D : ShiftedSolver) : ComputableInTime layout output answer
-    (fun a => D.setupCost a.n a.m + responseCost D a.n a.m) := by
-  refine computable_iff.mpr ⟨total, output_unique, program D, ?_⟩
+def inputLayout : Layout Instance where
+  holds := layout
+  total := total
+  unique := by
+    rintro ⟨n,m,G,X⟩ ⟨u,v,H,Y⟩ s ⟨g,hx⟩ ⟨h,hy⟩
+    have en : n = u := g.vertices.symm.trans h.vertices
+    have em : m = v := g.edges.symm.trans h.edges
+    subst u v
+    have eg : G = H := g.unique h
+    have eq : Cut.indicator X = Cut.indicator Y := Holds.unique _ _ s hx hy
+    have es : X = Y := by
+      ext j
+      have val := congrFun eq j
+      by_cases a : j ∈ X <;> by_cases b : j ∈ Y <;> simp [Cut.indicator, a, b] at val ⊢
+    subst H Y
+    rfl
+
+def outputLayout : Layout Answer where
+  holds := output
+  total z := by
+    refine ⟨⟨fun _ i => if i = 0 then z.n else z.m, fun b => if b = 6 then pad z.voltage else
+      if b = 7 then pad z.flow else fun _ => z.mass⟩, rfl, rfl, fun i => ?_, fun i => ?_, rfl⟩ <;> simp
+  unique := output_unique
+
+def algorithm (D : ShiftedSolver) : Algorithm inputLayout outputLayout (GraphOf answer)
+    (fun a => D.setupCost a.n a.m + responseCost D a.n a.m) (program D).writes true := by
+  apply Algorithm.ofHoare
   intro a
   exact (program_spec D a.graph a.side).post fun _ h =>
     ⟨h.graph.vertices, h.graph.edges, h.voltage, h.flow, h.escape_prob⟩
 
+theorem computes (D : ShiftedSolver) : ComputableWithin inputLayout outputLayout (GraphOf answer)
+    (fun a => D.setupCost a.n a.m + responseCost D a.n a.m) true := (algorithm D).computable
+
 theorem solver_bound (D : ShiftedSolver) (L : Filter Instance) :
-    ComputableInO layout output answer L
-      (fun a => D.setupCost a.n a.m + D.callCost a.n a.m + a.n + a.m + 1) := by
+    ComputableInO inputLayout outputLayout (GraphOf answer) L
+      (fun a => D.setupCost a.n a.m + D.callCost a.n a.m + a.n + a.m + 1) true := by
   apply (computes D).bigO L _ 15
   intro a
   rw [response_cost]
   omega
 
 theorem dense_bound (L : Filter Instance) :
-    ComputableInO layout output answer L (fun a => a.n^3 + a.m + 1) := by
+    ComputableInO inputLayout outputLayout (GraphOf answer) L (fun a => a.n^3 + a.m + 1) true := by
   apply (computes dense).bigO L _ 187
   intro a
   rw [dense_setup_cost, dense_response_cost]

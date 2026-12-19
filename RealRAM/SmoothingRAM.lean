@@ -23,14 +23,14 @@ def iterate (x : Vec n) (B : ℝ) : ℕ → Vec n
 
 /-- The maximum kernel needs a nonempty input. Pay for a branch and
 write zero in the empty case. -/
-def peak : Cmd :=
+def peak : Extended 0 :=
   .branch (.lt (.lit 0) (header 0)) (extremum .max 3 4) (.store 4 (.lit 0) .zero)
 
-theorem peak_spec (s : Mem) (hn : s.nat 0 0 = n) (hd : Holds 3 G.degree s) :
-    Triple peak (· = s) (fun t => Frame 4 s t ∧ t.real 4 0 = maxDegree G)
+theorem peak_spec (s : Memory) (hn : s.nat 0 0 = n) (hd : Holds 3 G.degree s) :
+    Hoare peak (· = s) (fun t => ScalarFrame 4 s t ∧ t.scalar 4 0 = maxDegree G)
       (5 + (4 + (3 + n*10))) := by
   rw [← max_self (4 + (3 + n*10))]
-  apply Triple.branch (a := 4 + (3 + n*10)) (b := 4 + (3 + n*10))
+  apply Hoare.branch (a := 4 + (3 + n*10)) (b := 4 + (3 + n*10))
   · rintro t ⟨ht, pos⟩
     subst t
     change decide (0 < s.nat 0 0) = true at pos
@@ -46,68 +46,68 @@ theorem peak_spec (s : Mem) (hn : s.nat 0 0 = n) (hd : Holds 3 G.degree s) :
     simp [hn] at empty
     clear hn
     subst n
-    refine ⟨⟨(Frame.refl 4 s).write 0 0, ?_⟩, ?_⟩
-    · change (s.write 4 0 0).real 4 0 = maxDegree G
+    refine ⟨⟨(ScalarFrame.refl 4 s).write 0 0, ?_⟩, ?_⟩
+    · change (s.write 4 0 0).scalar 4 0 = maxDegree G
       simp [maxDegree]
     · exact le_of_lt (show 3 < 4 + (3 + 0*10) by decide)
 
 /-- Reuse the cell that held the maximum degree. -/
-def reciprocal : Cmd := .store 4 (.lit 0)
+def reciprocal : Extended 0 := .store 4 (.lit 0)
   (.div .one (.add .one (.add (.load 4 (.lit 0)) (.load 4 (.lit 0)))))
 
-theorem reciprocal_spec (s : Mem) (h : s.real 4 0 = maxDegree G) :
-    Triple reciprocal (· = s) (fun t => Frame 4 s t ∧ t.real 4 0 = (bound G)⁻¹) 11 := by
+theorem reciprocal_spec (s : Memory) (h : s.scalar 4 0 = maxDegree G) :
+    Hoare reciprocal (· = s) (fun t => ScalarFrame 4 s t ∧ t.scalar 4 0 = (bound G)⁻¹) 11 := by
   rintro t ht
   subst t
-  let r := 1 / (1 + (s.real 4 0 + s.real 4 0))
-  refine ⟨⟨(Frame.refl 4 s).write 0 r, ?_⟩, le_rfl⟩
-  change (s.write 4 0 r).real 4 0 = (bound G)⁻¹
+  let r := 1 / (1 + (s.scalar 4 0 + s.scalar 4 0))
+  refine ⟨⟨(ScalarFrame.refl 4 s).write 0 r, ?_⟩, le_rfl⟩
+  change (s.write 4 0 r).scalar 4 0 = (bound G)⁻¹
   simp [r, h, bound]
 
 /-- Bank 1 holds the data, bank 2 the iterate, bank 3 the temporary
 Laplacian product (reusing the degree buffer), and cell (4,0) the step size.
 Fuse the pointwise arithmetic into one in-place pass. -/
-def update : Expr :=
+def update : ScalarExpr 1 true :=
   .sub (.load 2 idx) (.mul (.load 4 (.lit 0))
     (.sub (.add (.load 2 idx) (.load 3 idx)) (.load 1 idx)))
 
 def body := Graph.applyLap 2 3 ;; tabulate (header 0) 2 update
 
 def invariant (x y : Vec n) (B : ℝ) : Assertion :=
-  fun s => G.Stored s ∧ Holds 1 x s ∧ Holds 2 y s ∧ s.real 4 0 = B⁻¹
+  fun s => G.Stored s ∧ Holds 1 x s ∧ Holds 2 y s ∧ s.scalar 4 0 = B⁻¹
 
 def stepTime (n m : ℕ) := Graph.lapTime n m + (3 + n*18)
 
 theorem body_spec (x y : Vec n) (B : ℝ) :
-    Triple body (invariant G x y B) (invariant G x (step G x B y) B) (stepTime n m) := by
-  apply liftTriple
+    Hoare body (invariant G x y B) (invariant G x (step G x B y) B) (stepTime n m) := by
+  apply liftHoare
   rintro s ⟨g, hx, hy, hB⟩
   apply (Graph.lap_spec (out := 3) g (by decide) (by decide) hy).bind
   rintro u ⟨hu, lap⟩
   have gu := g.keep hu (by decide)
   have xu := hu.keep (by decide) hx
   have yu := hu.keep (by decide) hy
-  have bu : u.real 4 0 = B⁻¹ := by rw [hu.real 4 (by decide), hB]
-  apply (tabulate_spec [] u (header 0) 2 update (step G x B y) gu.vertices ?_).post
+  have bu : u.scalar 4 0 = B⁻¹ := by rw [hu.scalar 4 (by decide), hB]
+  apply (tabulate_spec emptyEnv u (header 0) 2 update (step G x B y) gu.vertices ?_).post
   · rintro t ⟨ht, value⟩
     exact ⟨gu.keep ht (by decide), ht.keep (by decide) xu, value,
-      by rw [ht.real 4 (by decide), bu]⟩
+      by rw [ht.scalar 4 (by decide), bu]⟩
   intro i t f same
-  change t.real 2 i - t.real 4 0 * (t.real 2 i + t.real 3 i - t.real 1 i) = _
-  rw [same, yu i, f.real 4 (by decide), bu, f.keep (by decide) lap i, f.keep (by decide) xu i]
+  change t.scalar 2 i - t.scalar 4 0 * (t.scalar 2 i + t.scalar 3 i - t.scalar 1 i) = _
+  rw [same, yu i, f.scalar 4 (by decide), bu, f.keep (by decide) lap i, f.keep (by decide) xu i]
   rfl
 
 def program :=
-  Graph.degrees 3 ;; peak ;; reciprocal ;; zeros (header 0) 2 ;; Cmd.times (header 2) body
+  Graph.degrees 3 ;; peak ;; reciprocal ;; zeros (header 0) 2 ;; Code.times (header 2) body
 
 def time (n m k : ℕ) :=
   ((3 + n*5) + ((3 + m*11) + (3 + m*11))) +
     ((5 + (4 + (3 + n*10))) + (11 + ((3 + n*5) + (3 + k * (stepTime n m + 2)))))
 
 theorem program_spec (x : Vec n) (k : ℕ) :
-    Triple program (fun s => G.Stored s ∧ Holds 1 x s ∧ s.nat 0 2 = k)
+    Hoare program (fun s => G.Stored s ∧ Holds 1 x s ∧ s.nat 0 2 = k)
       (invariant G x (iterate G x (bound G) k) (bound G)) (time n m k) := by
-  apply liftTriple
+  apply liftHoare
   rintro s ⟨g, hx, hk⟩
   apply (Graph.degrees_spec (out := 3) g (by decide)).bind
   rintro u ⟨fu, hu⟩
@@ -121,12 +121,12 @@ theorem program_spec (x : Vec n) (k : ℕ) :
   have xw := f.keep (by decide) (fu.keep (by decide) hx)
   apply (zeros_spec w (header 0) 2 gw.vertices).bind
   rintro t ⟨ft, ht⟩
-  apply Triple.times (header 2) k
+  apply Hoare.times (header 2) k
     (fun i => invariant G x (iterate G x (bound G) i) (bound G)) (stepTime n m)
   · rintro a ha
     subst a
     exact ⟨show t.nat 0 2 = k by rw [ft.nat, f.nat, fu.nat, hk],
-      gw.keep ft (by decide), ft.keep (by decide) xw, ht, by rw [ft.real 4 (by decide), hw]⟩
+      gw.keep ft (by decide), ft.keep (by decide) xw, ht, by rw [ft.scalar 4 (by decide), hw]⟩
   intro i _
   rw [iterate]
   exact body_spec G x _ _
@@ -139,15 +139,18 @@ theorem time_eq (n m k : ℕ) :
 def output (a : SystemInput) : Packed :=
   ⟨a.n, iterate a.graph a.b (bound a.graph) a.k⟩
 
-theorem computes : ComputableInTime SystemInput.layout (vectorRep 2) output
-    (fun a => time a.n a.m a.k) := by
-  refine computable_iff.mpr ⟨SystemInput.total, vector_unique 2, program, ?_⟩
+def algorithm : Algorithm SystemInput.layout (vectorLayout 2) (GraphOf output)
+    (fun a => time a.n a.m a.k) program.writes true := by
+  apply Algorithm.ofHoare
   intro a
   exact (program_spec a.graph a.b a.k).post fun _ h => ⟨h.1.vertices, h.2.2.1⟩
 
+theorem computes : ComputableWithin SystemInput.layout (vectorLayout 2) (GraphOf output)
+    (fun a => time a.n a.m a.k) true := algorithm.computable
+
 theorem linear (L : Filter SystemInput) :
-    ComputableInO SystemInput.layout (vectorRep 2) output L
-      (fun a => (a.k+1) * (a.n+a.m+1)) := by
+    ComputableInO SystemInput.layout (vectorLayout 2) (GraphOf output) L
+      (fun a => (a.k+1) * (a.n+a.m+1)) true := by
   apply computes.bigO L _ 40
   intro a
   rw [time_eq]

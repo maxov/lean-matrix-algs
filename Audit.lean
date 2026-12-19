@@ -5,11 +5,35 @@ import NonuniformCut
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
-#print axioms RealRAM.Cmd.unchanged_of_free
-#print axioms RealRAM.ComputableInTime.comp
-#print axioms RealRAM.Triple.times
-#print axioms RealRAM.Triple.amortized_loop
-#print axioms RealRAM.Triple.early
+#print axioms RealRAM.zeroSteps
+#print axioms RealRAM.NatExpr.le_peak
+#print axioms RealRAM.Code.frame
+#print axioms RealRAM.Triple.loop
+#print axioms RealRAM.Triple.loop_peak
+#print axioms RealRAM.Triple.withPeak
+#print axioms RealRAM.Algorithm.comp
+#print axioms RealRAM.Algorithm.relComp
+#print axioms RealRAM.Algorithm.view
+#print axioms RealRAM.Algorithm.iterate
+#print axioms RealRAM.VectorAdd.exactRun
+#print axioms RealRAM.VectorAdd.computable
+#print axioms RealRAM.VectorAdd.linear
+#print axioms RealRAM.VectorAdd.undercharge
+#print axioms RealRAM.VectorAdd.noFreeAddition
+#print axioms RealRAM.VectorAdd.twiceComputable
+#print axioms RealRAM.VectorAdd.preserves
+#print axioms RealRAM.Dot.algorithm
+#print axioms RealRAM.Bilinear.computable
+#print axioms RealRAM.Bilinear.preserves
+#print axioms RealRAM.Bilinear.dense_linear
+#print axioms RealRAM.Bilinear.sparse_linear
+#print axioms RealRAM.Regression.wrongBank
+#print axioms RealRAM.Regression.clobber
+#print axioms RealRAM.Regression.duplicateResult
+#print axioms RealRAM.ComputableWithin.comp
+#print axioms RealRAM.Hoare.times
+#print axioms RealRAM.Hoare.amortized_loop
+#print axioms RealRAM.Hoare.early
 #print axioms RealRAM.divide_bound
 #print axioms RealRAM.PairInput.add_linear
 #print axioms RealRAM.PairInput.dot_linear
@@ -41,9 +65,9 @@ import Lean.Elab.Command
 #print axioms RealRAM.Dense.solve_cubic
 #print axioms RealRAM.Graph.simple_spec
 #print axioms RealRAM.COO.transpose_copy
-#print axioms RealRAM.ComputableInTime.iterate
+#print axioms RealRAM.ComputableWithin.iterate
 #print axioms RealRAM.energy_of_sum
-#print axioms RealRAM.ComputableInTime.branch
+#print axioms RealRAM.ComputableWithin.branch
 #print axioms RealRAM.ComputableInO.soft
 
 -- Phase 1 of the graph optimization tests.
@@ -58,7 +82,7 @@ import Lean.Elab.Command
 #print axioms RealRAM.Smoothing.converges
 #print axioms RealRAM.Smoothing.program_error
 #print axioms RealRAM.Smoothing.linear
-#print axioms RealRAM.Triple.countdown
+#print axioms RealRAM.Hoare.countdown
 #print axioms RealRAM.Tournament.repair_spec
 #print axioms RealRAM.Tournament.sort_spec
 #print axioms RealRAM.Tournament.sort_bound

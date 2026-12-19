@@ -7,17 +7,17 @@ also for parallel edges and self-loops. -/
 namespace RealRAM.Electrical.Assembly
 open Dense Matrix Finset
 noncomputable section
-variable {n m : ℕ} (G : Graph n m) {s : Mem}
+variable {n m : ℕ} (G : Graph n m) {s : Memory}
 
-def row := Addr.quot idx (header 0)
-def col := Addr.rem idx (header 0)
-def delta := Expr.cast (.sub (.lit 1) (.add (.sub row col) (.sub col row)))
+def row : NatExpr 1 true := NatExpr.quot idx (header 0)
+def col : NatExpr 1 true := NatExpr.rem idx (header 0)
+def delta := ScalarExpr.cast (.sub (.lit 1) (.add (.sub row col) (.sub col row)))
 def identity := tabulate (.mul (header 0) (header 0)) 1 delta
 
 theorem identity_spec (h : G.Stored s) :
-    Triple identity (· = s) (fun t => Frame 1 s t ∧ Holds 1 (flat (1 : Mat n n)) t)
+    Hoare identity (· = s) (fun t => ScalarFrame 1 s t ∧ Holds 1 (flat (1 : Mat n n)) t)
       (6 + n*n*26) := by
-  refine tabulate_spec [] s (.mul (header 0) (header 0)) 1 delta _
+  refine tabulate_spec emptyEnv s (.mul (header 0) (header 0)) 1 delta _
     (congrArg₂ (· * ·) h.vertices h.vertices) ?_
   intro k t f _
   change ((1 - (k.val / t.nat 0 0 - k.val % t.nat 0 0 +
@@ -36,13 +36,13 @@ def endpoint (a : Bool) := if a then G.src else G.dst
 def address (a : Bool) := if a then Graph.leftAddr else Graph.rightAddr
 
 theorem read_endpoint (h : G.Stored s) (a : Bool) (i : Fin m) :
-    (address a).eval [i.val] s = (endpoint G a i).val := by
+    (address a).read (RealRAM.push i.val emptyEnv) s = (endpoint G a i).val := by
   cases a
   · exact h.dst i
   · exact h.src i
 
 def dest (a b : Bool) := offset (header 0) (address a) (address b)
-def value (a b : Bool) : Expr := if a = b then .load 0 idx else Graph.negative (.load 0 idx)
+def value (a b : Bool) : ScalarExpr 1 true := if a = b then .load 0 idx else Graph.negative (.load 0 idx)
 def pass (a b : Bool) := scatter (header 1) 1 (dest a b) (value a b)
 
 def contribution (a b : Bool) : Vec (n*n) := fun k => ∑ i,
@@ -50,19 +50,19 @@ def contribution (a b : Bool) : Vec (n*n) := fun k => ∑ i,
   then (if a = b then G.weight i else -G.weight i) else 0
 
 theorem pass_spec (h : G.Stored s) (a b : Bool) {v : Vec (n*n)} (hv : Holds 1 v s) :
-    Triple (pass a b) (· = s)
-      (fun t => Frame 1 s t ∧ Holds 1 (v + contribution G a b) t)
+    Hoare (pass a b) (· = s)
+      (fun t => ScalarFrame 1 s t ∧ Holds 1 (v + contribution G a b) t)
       (scatterCost (header 1) m (dest a b) (value a b)) := by
-  refine scatter_spec [] s (header 1) 1 (dest a b) (value a b)
+  refine scatter_spec emptyEnv s (header 1) 1 (dest a b) (value a b)
     (fun i => finProdFinEquiv (endpoint G a i, endpoint G b i))
     (fun i => if a = b then G.weight i else -G.weight i) v h.edges hv ?_
   intro i t f
   have ht := h.keep f (by decide)
   constructor
-  · change (address b).eval [i.val] t + t.nat 0 0 * (address a).eval [i.val] t = _
+  · change (address b).read (RealRAM.push i.val emptyEnv) t + t.nat 0 0 * (address a).read (RealRAM.push i.val emptyEnv) t = _
     rw [ht.vertices, read_endpoint G ht b i, read_endpoint G ht a i]
     rfl
-  · by_cases e : a = b <;> simp [value, e, Graph.negative, Expr.eval, idx, Addr.eval, ht.weight i]
+  · by_cases e : a = b <;> simp [value, e, Graph.negative, ScalarExpr.read, idx, RealRAM.push, NatExpr.read, ht.weight i]
 
 theorem formula :
     flat (1 + G.lap) = flat (1 : Mat n n) + contribution G true true +
@@ -88,7 +88,7 @@ def build := identity ;; pass true true ;; pass false false ;; pass true false ;
 def cost (n m : ℕ) := (6 + n*n*26) + ((3 + m*23) + ((3 + m*23) + ((3 + m*25) + (3 + m*25))))
 
 theorem build_spec (h : G.Stored s) :
-    Triple build (· = s) (fun t => Frame 1 s t ∧ Holds 1 (flat (1 + G.lap)) t)
+    Hoare build (· = s) (fun t => ScalarFrame 1 s t ∧ Holds 1 (flat (1 + G.lap)) t)
       (cost n m) := by
   rw [formula]
   apply (identity_spec G h).bind

@@ -73,7 +73,7 @@ open RealRAM in
 /-- Interpolate either component once the grid and that sample vector are in memory. -/
 theorem interpolate_spec (n : ℕ) (y : Fin (n+1) → ℚ) :
     let f := Rat.castHom ℝ
-    Triple Dense.solve (Dense.Input ((gridMatrix n).map f) (f ∘ y))
+    Hoare Dense.solve (Dense.Input ((gridMatrix n).map f) (f ∘ y))
       (fun s => s.nat 0 0 = n+1 ∧ Holds 6 (f ∘ (Dense.gaussJordan (gridMatrix n) *ᵥ y)) s)
       (Dense.solveTime (n+1)) :=
   Dense.solve_cast _ _ (gridMatrix_unit n) y

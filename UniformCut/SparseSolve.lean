@@ -37,7 +37,7 @@ def approximateOutput (d rhs : Vec n) (ε : ℝ) : Assertion := fun t =>
 The factor and the input survive for future right-hand sides. -/
 theorem sparse_query (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
     (F : Factor n) (good : Good F (system G d)) (p : ℕ) :
-    Triple program (fun s => Input G d rhs s ∧ Stored F s ∧ s.nat 0 2 = p)
+    Hoare program (fun s => Input G d rhs s ∧ Stored F s ∧ s.nat 0 2 = p)
       (fun t => Stored F t ∧ approximateOutput G d rhs ((2:ℝ)^p)⁻¹ t)
       (time n m F.ops.length p) := by
   apply (program_spec G d rhs F p).post
@@ -46,7 +46,7 @@ theorem sparse_query (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
 /-- Specialize to exactly the accuracy required by the rate and walk lemmas. -/
 theorem sparse_precision (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
     (F : Factor n) (good : Good F (system G d)) (p j : ℕ) :
-    Triple program (fun s => Input G d rhs s ∧ Stored F s ∧
+    Hoare program (fun s => Input G d rhs s ∧ Stored F s ∧
         s.nat 0 2 = Conditioning.solverBits p j)
       (fun t => Stored F t ∧ approximateOutput G d rhs (Conditioning.accuracy p j) t)
       (time n m F.ops.length (Conditioning.solverBits p j)) :=
@@ -56,7 +56,7 @@ theorem sparse_precision (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
 every sparse residual and correction are included in the budget. -/
 theorem dominant_solve (box : SDD.Bounds d G.weight L D W) (dom : ∀ i, G.degree i ≤ d i)
     (rhs : Vec n) (p : ℕ) :
-    Triple standalone (fun s => Input G d rhs s ∧ s.nat 0 2 = p)
+    Hoare standalone (fun s => Input G d rhs s ∧ s.nat 0 2 = p)
       (approximateOutput G d rhs ((2:ℝ)^p)⁻¹)
       (23 + 22*n + 22*m + 4*p*(26 + 40*n + 40*m)) := by
   rw [show 23 + 22*n + 22*m + 4*p*(26 + 40*n + 40*m) = setupTime n m + time n m 0 p by

@@ -59,9 +59,9 @@ theorem test_iff (s : Finset (Fin n)) :
 rejections and the empty row basis. -/
 theorem test_spec (s : Finset (Fin n)) :
     let M := (packedRows J s).map (Rat.castHom ℝ)
-    Triple Dense.gramCheck
+    Hoare Dense.gramCheck
       (fun u => u.nat 0 0 = s.card ∧ u.nat 0 1 = d ∧ Holds 7 (Dense.flat M) u)
-      (fun t => t.real 6 0 = if test J s then 1 else 0) (Dense.gramTime s.card d) := by
+      (fun t => t.scalar 6 0 = if test J s then 1 else 0) (Dense.gramTime s.card d) := by
   intro M
   let B := packedRows J s
   have hd : (M * Mᵀ).det = ((B * Bᵀ).det : ℝ) := by

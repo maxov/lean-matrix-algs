@@ -38,7 +38,7 @@ def solveOutput (d rhs : Vec n) : Assertion := fun t =>
 
 /-- Bank 1 already contains the dense matrix and bank 5 the right-hand side. -/
 theorem dense_solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
-    Triple Dense.solve (Dense.Input (diagonal d + G.lap) rhs)
+    Hoare Dense.solve (Dense.Input (diagonal d + G.lap) rhs)
       (solveOutput G d rhs) (Dense.solveTime n) := by
   apply (Dense.solve_spec (sdd_isUnit G b) rhs).post
   rintro t ⟨y, hy, sol⟩
@@ -53,15 +53,15 @@ theorem dense_solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
   · simpa [SDD.Passes, sol, Spectral.dot, CutCertificate.total_finRange] using mul_self_nonneg τ
 
 /-- Replace the unit shift in the assembled matrix by the diagonal in bank 4. -/
-def shiftDiagonal := scatter (header 0) 1 (Dense.offset (header 0) idx idx)
+def shiftDiagonal : Extended 0 := scatter (header 0) 1 (Dense.offset (header 0) idx idx)
   (.sub (.load 4 idx) .one)
 
-private theorem shiftDiagonal_spec {s : Mem} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
+private theorem shiftDiagonal_spec {s : Memory} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
     (mat : Holds 1 (Dense.flat (1 + G.lap)) s) :
-    Triple shiftDiagonal (· = s)
-      (fun t => Frame 1 s t ∧ Holds 1 (Dense.flat (diagonal d + G.lap)) t)
+    Hoare shiftDiagonal (· = s)
+      (fun t => ScalarFrame 1 s t ∧ Holds 1 (Dense.flat (diagonal d + G.lap)) t)
       (3 + n * 21) := by
-  apply (scatter_spec [] s (header 0) 1 (Dense.offset (header 0) idx idx)
+  apply (scatter_spec emptyEnv s (header 0) 1 (Dense.offset (header 0) idx idx)
     (.sub (.load 4 idx) .one) (fun i => finProdFinEquiv (i, i))
     (fun i => d i - 1) _ hn mat ?_).post
   · rintro t ⟨f, out⟩
@@ -79,7 +79,7 @@ private theorem shiftDiagonal_spec {s : Mem} (hn : s.nat 0 0 = n) (hd : Holds 4 
       ring
     · simp [p, h, Ne.symm h, ite_and]
   intro i t f
-  change i.val + t.nat 0 0 * i.val = _ ∧ t.real 4 i - 1 = _
+  change i.val + t.nat 0 0 * i.val = _ ∧ t.scalar 4 i - 1 = _
   rw [f.nat, hn, f.keep (by decide) hd i]
   exact ⟨rfl, rfl⟩
 
@@ -91,26 +91,26 @@ def solve := Electrical.Assembly.build ;; shiftDiagonal ;;
 /-- One exact solve from the graph, diagonal in bank 4 and RHS in bank 5.
     The budget includes the dense assembly, header change and elimination. -/
 theorem solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
-    Triple solve (fun s => G.Stored s ∧ Holds 4 d s ∧ Holds 5 rhs s)
+    Hoare solve (fun s => G.Stored s ∧ Holds 4 d s ∧ Holds 5 rhs s)
       (solveOutput G d rhs) (43 + 49*n + 69*n^2 + 75*n^3 + 96*m) := by
   rw [show 43 + 49*n + 69*n^2 + 75*n^3 + 96*m =
     Electrical.Assembly.cost n m + ((3 + n*21) + (4 + Dense.solveTime n)) by
       unfold Electrical.Assembly.cost
       rw [Dense.solve_polynomial]
       ring]
-  apply liftTriple
+  apply liftHoare
   rintro s ⟨g, hd, hx⟩
   apply (Electrical.Assembly.build_spec G g).bind
   rintro t ⟨f, mat⟩
   apply (shiftDiagonal_spec G (g.keep f (by decide)).vertices (f.keep (by decide) hd) mat).bind
   rintro u ⟨k, shifted⟩
-  refine Triple.seq ?_ (dense_solve_spec G b rhs)
+  refine Hoare.seq ?_ (dense_solve_spec G b rhs)
   intro v hv
   subst v
   refine ⟨?_, le_rfl⟩
   change Dense.Input _ rhs (u.writeNat 0 1 (u.nat 0 0))
   have hn : u.nat 0 0 = n := (g.keep (f.trans k) (by decide)).vertices
-  exact ⟨by simp [Mem.writeNat, hn], by simp [Mem.writeNat, hn], shifted,
+  exact ⟨by simp [Memory.writeNat, hn], by simp [Memory.writeNat, hn], shifted,
     (f.trans k).keep (by decide) hx⟩
 
 end
