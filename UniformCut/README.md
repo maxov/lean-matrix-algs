@@ -1,0 +1,137 @@
+# Uniform sparsest cut by pricing random walks
+
+The reference controller gives an $O(\sqrt{\log n})$ approximation under the graph assumptions below. Start with [RAM.reference](Reference.lean) for the repository's edge-list graphs or [Work.reference](Results.lean) for arbitrary finite vertex and edge types. The [measured controller](Complete.lean) has a separate near-linear work bound conditional on efficient graph primitives.
+
+```lean
+import UniformCut
+open UniformCut
+
+#check RAM.reference
+#check RAM.scoreList_spec
+#check Work.measured
+```
+
+| Question | Declaration | What Lean checks |
+|---|---|---|
+| Do we obtain an approximation without a routing oracle? | [Work.reference](Results.lean) | For each input graph and each natural $c$, one causal policy on all tapes has failure probability at most $n^{-c}$. It uses singleton cuts and at most $5n^{39}$ outer calls. |
+| How much does that policy cost? | [Work.reference_measured](SingleWork.lean) | Under polynomial prices for setup and each solve, a polynomial work bound holds on every tape. |
+| What changes with a good partition family? | [Work.fast](Results.lean) | A polylogarithmic round bound, the same approximation and failure guarantee, and a work bound for any sequence of frames within the cap. |
+| Does the measured replay produce the right cut? | [Work.measured](Complete.lean) | The probability bound is about the vertex list produced by that replay, with the original-graph fallback. It includes small integer codes for every probe used by the schedule. The block count holds even on bad tapes. |
+| Can a solver fail or time out? | [Work.capped](Capped.lean) | A transfer theorem for causal implementations using approximate, randomized solves. A valid numerical trace is required only after successful setup, accepted trials and bounded draws. |
+
+## Using the Real RAM library
+
+For a `RealRAM.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [CutEval.lean](CutEval.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.
+
+| Proof | What the program or identity provides |
+|---|---|
+| [RAM.scoreList_spec](ListScore.lean) | Build the membership vector from a vertex list in any order, then call `RealRAM.Cut.evaluate`. The budget is $37+24n+25m$ instructions. |
+| [RAM.sweep_halves](SweepRAM.lean) | For a valid walk and a nonzero centered iterate meeting the energy bound, sort the vertices, build ranks and return a cut of expansion at most half the incumbent in $O(m+n\log n)$. [RAM.scan_halves](SweepRAM.lean) handles supplied ranks and a threshold witness. |
+| [Valid.load_formula](Electrical.lean) | Identify the stopped-walk kernel with the matrix inverse in `RealRAM.Electrical`. For each edge, some cut attains its normalized current bound. |
+| [RAM.solve_spec](DenseSolve.lean) | Assemble $L+\operatorname{diag}(d)$ from the graph and the positive diagonal, then solve exactly in $43+49n+69n^2+75n^3+96m$ instructions under `SDD.Bounds`. The program reuses the edge-count header as a matrix dimension. |
+| [SparseTests.scatterRAM_spec](SparseTests.lean) | Given stored keys and increments, initialize $k$ destinations and accumulate $u$ updates in exactly $6+5k+11u$ instructions. Repeated keys are allowed. |
+
+These instruction counts apply to individual kernels. The probabilistic controller uses the block costs below. Its event sweep fixes a particular tie order, while the RAM sweep proves the improvement for a minimizing threshold cut. The dense solver supplies a cubic baseline. The near-linear work theorem requires a faster solver.
+
+## Graph and approximation ratio
+
+Let a finite, connected, loop-free undirected graph have positive real edge capacities, $n \ge 2$ vertices and $m$ edges. Choose an arbitrary orientation for each edge. The code uses duplicate-free lists enumerating the vertex and edge types. A `Side` is a duplicate-free list of vertices with strictly positive smaller-side size. Define
+
+$$
+b(S)=\min(|S|,n-|S|),\qquad
+\phi(S)=\frac{u(\delta S)}{b(S)},\qquad
+\sigma(S)=\frac{n u(\delta S)}{|S|(n-|S|)}.
+$$
+
+Here $\sigma$ is the uniform sparsity with demand $1/n$ per unordered pair. Lean proves $\phi\le\sigma\le 2\phi$. Changing the common demand by a positive factor leaves approximation ratios unchanged.
+
+Assume $m\le n^2$. This holds for simple graphs. The code also permits parallel edges within the size bound. Preprocessing a general graph to these hypotheses is outside the theorem.
+
+The comparison used by the game is equation (7) of the notes. For every target cut $S$ and every zero-sum scalar demand $d$, **some** test cut $U$ satisfies
+
+$$
+\frac{|d(S)|}{u(\delta S)}\le K\frac{|d(U)|}{u(\delta U)}.
+$$
+
+The witness $U$ may depend on $d$ and $S$. This is `CutCertificate.Covers`. The proof of `Start.comparison` rescales the centered indicator to obtain the starting bound $H_0\le K\,\mathrm{OPT}$.
+
+With $A=3\sqrt{\log(2n)}$, set $C=(1+n^{-3})\,8528 A$. After clipping and comparison with the fallback cut in the original graph, `RealCut.Accurate` means that the returned cut $Z$ satisfies **simultaneously** for every nontrivial $S$
+
+$$
+\phi(Z)\le C\phi(S),\qquad \sigma(Z)\le 2C\sigma(S).
+$$
+
+The constants are loose. The noisy update gives capped score 258. The proof uses $\sqrt{258}\le17$ and $16(17+2\cdot258)=8528$. The extra $1+n^{-3}$ is the clipping loss.
+
+## How the probability proof works
+
+For a game parameter $K_g$, let $N$ count all tests, including the individual edge tests. A sweep halves the incumbent without resetting the weights or consuming an update. An update consumes one label. The cap in `Observed.limit` is
+
+$$
+L=\lceil K_g^2\log(2N)\rceil+\lfloor\log_2 K_g\rfloor.
+$$
+
+1. **Fix the walk before sampling.** The Gaussian power test uses a centered unit direction witnessing a small gap. The Gaussian projection bound and Markov's inequality control a miss. For an edge, stability makes the measured drop a multiple of a standard Cauchy variable. The proof controls the two tails of the sample median separately. Edges may share probes.
+2. **Construct the sampling law.** [CauchyDensity.lean](CauchyDensity.lean) constructs the distribution from its density. [CauchyFourier.lean](CauchyFourier.lean) and [InverseLaw.lean](InverseLaw.lean) use Fourier inversion to prove the characteristic function. [Draws.lean](Draws.lean) builds the independent product tape. `Cauchy.standard` discharges the scalar specification.
+3. **Construct a causal policy.** The state at index $k$ depends only on draws with larger indices. The tape counts down. The controller in [Tape.lean](Tape.lean) takes the first successful power test, sweeps by sorting events and otherwise updates from the probe medians. It may time out. [Snapped.lean](Snapped.lean) rounds the draws before solving. The rounding error fits the residual tolerances on the original tape. Every finite rounded tape has countable range, so even the classically selected solver witnesses lead to a measurable output.
+4. **Bound all failures.** [TapeRisk.lean](TapeRisk.lean) resamples one coordinate at a time and integrates backward. With $J$ power solves, $q$ probes and $2^J B+4^J(4\tau)\le3^J a$, the per-call bound is $a+n/B^2+2m\exp(-q/18)$. On the good events the persistent game finishes within $L$. The final comparison with the fallback uses the original capacities.
+
+For integer parameters $d\ge1$ and $c\ge0$, write $b=1+\lfloor\log_2 n\rfloor$, $P=b^d$, $H=3d+c+4$ and $r=Hb$. The schedule fixes $J=6r$, $q=72r$, $\tau=2^{-(7r+3)}$ and $a=2^{-r}$. An oversized input has some relevant coordinate larger than $2^{5r}$ in absolute value. The combined probability of an oversized input, timeout or loss of either approximation guarantee is at most $n^{-c}$. On the good event each grid code has magnitude at most $2^{54r+1}$.
+
+## What the work bound counts
+
+The fast result takes a clipping certificate, a nonempty family of parts from at most $P$ partition levels and `Routing.Routes` on the rounded integer graph with $2K\le P$. The routing condition says every zero-sum demand respecting the test bounds admits a flow of congestion at most $K$. Rounding doubles the game parameter to $K_g=2K$. A certificate exists by `Clipping.exists_certificate`. Efficient construction of the certificate and the family is part of setup.
+
+| Item | Bound for the fast controller |
+|---|---|
+| Outer calls | $5P^3$ |
+| SDD solves | $400HP^4$ |
+| Setup allowance and allowance for each solve | $(n+m)P$ each |
+| Total charged work on every tape | $30000H^2mP^5$ |
+
+The model is explicit in [WorkModel.lean](WorkModel.lean) and [Metered.lean](Metered.lean). A frame records a sweep or update with the numerical results of the solves. The model charges the actual sparse incidences, sorting comparisons, event visits and number of systems in that branch. It uses fixed blocks for local arithmetic, sampling and passes over the data. [MatchTurn.lean](MatchTurn.lean) proves the measured state changes, tie breaking and returned vertex list agree with the reference controller. The Lean evaluator itself can do much more work than the model charges.
+
+The slower reference uses $K_g=1+2m^2n^7$. With setup and each solve charged at most $(n+m)n^{13}$, the checked bounds are $400(43+c)n^{52}$ systems and $10000(43+c)^2(n+m)n^{65}$ blocks. These coarse exponents make the dependencies explicit.
+
+## From expected solver time to a tail bound
+
+[VerifySolve.lean](VerifySolve.lean) checks the residual criterion before recentering. Given conditional mean time at most $F>0$ and probability at least $3/4$ of meeting the requested accuracy, a time limit of $4F$ and a residual check reject with probability at most $1/2$. The two failure modes may be correlated. [Retries.lean](Retries.lean) assumes the same bounds on the event of reaching each retry. For $Q$ solve slots and $k$ trials per slot, exhaustion has probability at most $Q2^{-k}$. `Retry.attempts` chooses $k$ logarithmic in $n$ for fixed $d,c$. `Retry.overhead` bounds the additional charged work, including verification and unused slots.
+
+[UnionTests.lean](UnionTests.lean) checks that one good family suffices in a union and that the level counts add. `Work.capped` uses exponent $c+2$ separately for the cut analysis, setup failure and exhausted solves, leaving total failure at most $n^{-c}$. It takes a fixed valid layout and routing guarantee. An implementation must also supply the stated setup and conditional trial bounds, a measurable failure event, causality and a valid trace when these components succeed. It need not provide a trace on aborted runs.
+
+## Scope and remaining obligations
+
+- The reference construction is mathematical and uses classical choice, real arithmetic and exact solves on rounded inputs. It supplies its own policy and probability law. The project does not extract executable near-linear software.
+- The fast theorem depends on the partition and routing primitive. The project proves the reduction from polynomial integer capacities and the union rule. It leaves construction of a sufficiently good family and its cost to an external algorithm.
+- [RateWalk.lean](RateWalk.lean) and [Precision.lean](Precision.lean) turn relative energy guarantees into legal rates and residuals. For $p\ge b$ and right-hand side norm at most $2^{pj}$, the sufficient relative accuracy in the stated systems is $2^{-p(92+j)}$. A concrete fast SDD implementation, its work guarantees and its integration into the full approximate trace remain external.
+- The model assumes unit-cost scalar operations and ideal real samples. Bounds on input codes and solver tolerances do not establish total bit complexity or provide a finite-bit sampler.
+
+## Build and audit
+
+Use the [repository setup](../README.md#build-and-audit) with Lean and Mathlib `v4.26.0-rc2`. Run these commands from the project root.
+
+```sh
+lake build UniformCut
+lake build
+lake env lean Audit.lean
+lake env lean --run Replay.lean UniformCut
+```
+
+The first command builds just this library and its dependencies. The default build includes all libraries needed by [Audit.lean](../Audit.lean). The audit checks source coverage and rejects transitive axioms outside `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](../Replay.lean) rechecks this library and its imported RAM modules in a fresh kernel environment.
+
+[Checks.lean](Checks.lean) reuses the repository's path and parallel-edge examples to check list conversion, scores and the path's instruction budget.
+
+## A guide to the files
+
+| Topic | Main declarations |
+|---|---|
+| Finite linear systems and walk kernel | `Rates.solve`, `Network.exists_resolvent`, `Network.symmetric`, `Network.positive_definite` |
+| Rates, residuals and occupation | `Rates.of_residual`, `Rates.floor_all`, `RateGlue.build`, `WalkChoice.valid`, `UniformCut.exists_walk` |
+| Information bound | `ExactEntropy.pinsker`, `ExactEntropy.row`, `ExactEntropy.price`, `UniformCut.priced` |
+| Slow walk and sweep | `Ground.bound`, `Sweep.coarea`, `Sweep.finite_grid`, `Slow.cheap_at`, `Sides.good_side` |
+| Escape, currents and prices | `Escape.fast_bound`, `Current.concrete`, `Weights.regret`, `Game.capped`, `CutCertificate.certificate` |
+| Scale and initialization | `Start.initial`, `Persistent.Run.extract`, `Persistent.persistent`, `RealCut.single_game` |
+| Preprocessing and transfer | `Clipping.exists_certificate`, `Clipping.transfer`, `Routing.clipped`, `RealCut.singleton_cover` |
+| Real-number guarantees | `RealCut.from_routing`, `RealCut.reference_game`, `RealCut.pair_comparison` |
+| Spectral and probe analysis | `RealCut.slow_eigenvector`, `RealCut.gaussian_sweep`, `RealCut.cauchy_projection`, `RealCut.cauchy_sketch`, `Concentration.estimate_failure` |
+| Whole numerical run | `Observed.safe_run`, `Observed.replay`, `Observed.one_call`, `Observed.sampled` |

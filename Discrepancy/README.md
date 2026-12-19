@@ -1,0 +1,58 @@
+# Low-rank matrix discrepancy
+
+Import `Discrepancy` to use the existence theorem, the rounding proof and the exact arithmetic routines. For Hermitian matrices $A_1,\ldots,A_n$ of size $d$ and rank at most $r\ge 1$, put $p=\max\{2,\lceil\log_2(2r)\rceil\}$. Given $z\in[-1,1]^n$, [the signing theorem](../Discrepancy.lean) gives signs $s_i\in\{-1,1\}$ satisfying
+
+$$
+\left\|\sum_i(s_i-z_i)A_i\right\|_{\rm op}
+\le 32\sqrt p\,\sqrt{\left\|\sum_i A_i^2\right\|_{\rm op}} .
+$$
+
+```lean
+import Discrepancy
+
+open MatrixDiscrepancy
+
+#check signing_operatorNorm
+#check Algorithm.Input.round_correct
+#check Algorithm.Input.directions_unique
+
+-- The second row is redundant. The scan returns its first admissible column.
+#eval (RationalProjector.RowSelect.scanColumns
+  (!![(1 : ℚ), 0; 2, 0]) (fun _ => 1) 0).2  -- 2 columns tested
+```
+
+## Two proofs of the bound
+
+The [existence proof](Existence.lean) allows arbitrary complex Hermitian matrices and real starting coordinates. A feasible state carries a positive definite margin. Minimizing the potential forces at least one coordinate to reach an endpoint, since an interior minimizer would have a direction of negative curvature. [Deleting that coordinate](Faces.lean) preserves the remaining constraints. Induction recovers every sign.
+
+The [rounding algorithm](Column.lean) takes rational starting coordinates and matrices whose real and imaginary parts are rational. It achieves the same bound, including when the variance is zero.
+
+1. [Initialization](Start.lean) clips the rank bound to the dimension, pairs each matrix with its negative and uses a dyadic approximation to the variance scale. [The exact comparison](Charpoly.lean) checks signs of characteristic polynomial coefficients.
+2. [The grid](GridSlopes.lean) supplies supporting slopes. [Row selection](RowSelect.lean) keeps independent constraints. [The column scan](ColumnScan.lean) tests the columns of the [weighted projector](ProjectorRun.lean) in order and normalizes the first admissible one.
+3. [The search](Search.lean) tries the two rounded orientations or freezes a coordinate near an endpoint. [Rationality](Trajectory.lean) persists through both operations. [Uniqueness](Unique.lean) proves that the scan determines the chosen direction at every reachable nonterminal state.
+4. [The run](Solve.lean) terminates and reconstructs the signs. For $B=18+4d+16n$, there are at most $2000B^{66}$ updates, one final stopping check, at most $32\lceil\log_2 B\rceil$ halving levels per update and at most two candidates per level.
+
+## What is timed
+
+| Result | Scope |
+| --- | --- |
+| [`RowSelect.test_spec`](RowSelect.lean) | Starting with packed rows, [`Dense.gramCheck`](../RealRAM/Regularity.lean) forms their Gram matrix and returns the same decision as rational elimination. |
+| [`RowSelect.cost_bound`](RowSelect.lean) | For an $n$ by $d$ constraint matrix, the sum of the $n$ test budgets is at most `n * Dense.gramTime n d`. Packing and selection bookkeeping are excluded. |
+| [`Gaussian.Exact.interpolate_spec`](Charpoly.lean) | With the Vandermonde matrix and one component of the samples in memory, [`Dense.solve_cast`](../RealRAM/GaussJordan.lean) gives the corresponding coefficients within `Dense.solveTime (n+1)` for a degree-$n$ polynomial. The executable routine shares the inverse across both components. |
+| [`Gaussian.samples_ops`](Charpoly.lean) | An arithmetic count for the pivoted determinant calls used to generate the samples. |
+| [`Input.trial_test`](Trajectory.lean) | Every generated candidate has rational comparison operands. Once both potentials and the required decrease are in memory, the RAM compares them and writes the decision in at most 12 steps. |
+| [`StepCount.counts_bound`](Costs.lean) | Counts stopping checks, levels, candidates and tests along the accepted path. |
+
+The full search is a mathematical function that uses classical choice for rational representatives and certified branches. The executable routines cover individual operations. The search counts alone give no end-to-end RAM time or bit complexity bound.
+
+## Verification
+
+From the repository root, use the [project toolchain](../README.md#build-and-audit). The default build runs the [exact arithmetic checks](Examples.lean). To repeat the checks for this library and replay its declarations with their imported RealRAM dependencies, run
+
+```sh
+lake build Discrepancy
+lake env lean -DwarningAsError=true Discrepancy/Examples.lean
+lake env lean --run Replay.lean
+```
+
+[`Audit.lean`](../Audit.lean) checks the axiom dependencies of all four libraries after a full build.
