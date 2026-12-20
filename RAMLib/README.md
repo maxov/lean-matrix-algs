@@ -37,15 +37,23 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
 | Combine arbitrary relations or collect changed locations | [`Realizes.comp`, `Realizes.compFrame`](GenericRAM/Composition.lean) |
 | Return a register and charge the final halt | [`Realizes.executes`](GenericRAM/Realization.lean) |
+| Update field registers or multiply checked words | [Arithmetic](Algebraic/Arithmetic.lean) |
+| Read or write a field array with checked addressing | [Array](Algebraic/Array.lean) |
+| Scan a range with a fixed bound on the body cost | [`Algebraic.scan`](Algebraic/Scan.lean) |
+| Assemble a block returning a readable encoding | [`Realizes.executesSlice`](Algebraic/Function.lean) |
 
 **Scope.** A representation is a predicate. An impossible input predicate makes a block contract vacuous, and an uninformative output predicate proves little. For a complete computation theorem, establish the input representation on actual encoded inputs and recover the mathematical answer from the output. `Realizes.executes` requires a represented state, valid control labels and a valid result register. It adds one instruction for halt. Frontier's function-level theorems also require encoding and word-width guarantees.
+
+## A complete scalar computation
+
+The [graph energy proof](../RealRAM/FrontierEnergy.lean) uses `compFrame` twice. Setup costs 8 instructions, the scan costs at most `m * (15 + 2) + 2`, and writing the scalar at address zero takes one more. The block contract `MatrixAlgorithms.energy_spec` therefore bounds the total by `17m + 11` and preserves every other memory cell. `energy_time` adds the halt, and `energy_work` exports the result as Frontier's `RealComputableInO`.
 
 ## Migration plan
 
 | Stage | Deliverable |
 | --- | --- |
 | 1. Generic contracts (implemented) | Compose blocks with instruction bounds and preservation proofs. Check an assembled program on the exact-real RAM. |
-| 2. Algebraic RAM | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
+| 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
 | 3. Vector kernels | Start `MatrixAlgorithms` with addition, scaling and dot products. Prove bounds including empty inputs and export Frontier complexity theorems. |
 | 4. Dense matrices | Verify matrix-vector multiplication with explicit layouts and scratch requirements. |
 | 5. Iterative algorithms | Compose the kernels into Richardson iteration and prove its total cost, including loop overhead. |

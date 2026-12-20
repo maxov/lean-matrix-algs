@@ -1,7 +1,9 @@
 module
 
-import RAMLib.GenericRAM.Composition
-import CslibFrontier.Computability.GenericRAM.Algebraic
+import RAMLib.Algebraic.Arithmetic
+import RAMLib.Algebraic.Array
+import RAMLib.Algebraic.Function
+import RAMLib.Algebraic.Scan
 
 /-!
 # A two-instruction example on Frontier's exact-real RAM
@@ -106,6 +108,26 @@ example : ¬ Realizes save (fun _ x s => s.regs 1 = .inr x) output id (fun _ => 
   | op ho =>
     change none = some t at ho
     contradiction
+
+open RAMLib.Algebraic
+
+-- An empty scan never attempts its body, even if the body would fault.
+example (body : Code real 2) (w : ℕ) (s : Data real 2) (h : s.regs 0 = .inl 0) :
+    ∃ t, ExecWithin w (.loop (belowLength 0 0) body) s t 2 ∧ t = s := by
+  obtain ⟨t, run, ht, _⟩ := scan (body := body) (b := 0) 0 0 (Nat.two_pow_pos w)
+    (fun i t => t = s ∧ i = 0) (by rintro i t ⟨rfl, rfl⟩; exact ⟨h, h⟩)
+    ⟨rfl, rfl⟩ (by intro i _ _ hi; omega)
+  exact ⟨t, run, ht⟩
+
+-- Address 3 is the last representable address at width 2. The index is also the
+-- destination, and the temporary can overwrite the base after calculating the address.
+example {s : Data real 2} (x : ℝ) (a : s.regs 0 = .inl 2) (i : s.regs 1 = .inl 1)
+    (v : s.mem 3 = .inr x) :
+    Exec (M := real) 2 (loadAt 1 0 0 1) s ((s.set 0 (.inl 3)).set 1 (.inr x)) 2 :=
+  exec_loadFieldAt a i (by decide) v
+
+example (x : ℝ) : evalOp (K := ℝ) .div ![.inr x, .inr 0] = none := by
+  simp [evalOp]
 
 end
 end RAMLib.Regression

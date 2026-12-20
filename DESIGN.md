@@ -4,7 +4,7 @@
 
 | Claim | Execution model | Proof |
 |---|---|---|
-| `MatrixAlgorithms.energy_work` and `Cut.capacity_work` | Frontier’s exact-real RAM, one fixed flat program | [Loop invariant](RealRAM/Frontier.lean) and [edge scan](RealRAM/FrontierEnergy.lean) |
+| `MatrixAlgorithms.energy_work` and `Cut.capacity_work` | Frontier’s exact-real RAM, one fixed flat program | [RAMLib scan rule](RAMLib/Algebraic/Scan.lean) and [edge scan](RealRAM/FrontierEnergy.lean) |
 | `RealRAM.Algorithm` | Structured code on banks with exact charges, including address arithmetic | [Interpreter](RealRAM/Machine.lean) and [contracts](RealRAM/Complexity.lean) |
 | `RealRAM.Flat.algorithm` and `Flat.everyTape` | Frontier’s assembler instantiated with the bank and tape instructions | [Deterministic transfer](RealRAM/FlatTransfer.lean) and [randomized transfer](RealRAM/FlatSampler.lean) |
 

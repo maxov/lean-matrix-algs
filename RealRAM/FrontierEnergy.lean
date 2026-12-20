@@ -87,7 +87,7 @@ theorem complete (a : EnergyInput) : a.partialEnergy a.m = a.graph.energy a.x :=
 end EnergyInput
 
 namespace Energy
-open Scan
+open Scan RAMLib.Algebraic
 /-- Cursor 5 traverses the three cells of an edge. Register 6 points at
 the first vertex value after the second length header. -/
 def setup : Block :=
@@ -119,14 +119,9 @@ structure Inv (a : EnergyInput) (i : ℕ) (d : D) extends Header a.m i d where
 
 variable {w : ℕ} {a : EnergyInput}
 
-private theorem tick {o : Op real 12} {s : D} (r : Fin 12) (v : ℕ ⊕ ℝ)
-    (h : o.eval w s = some (s.set r v)) :
-    Exec (M := real) w (.op o) s (s.set r v) 1 := Cslib.Program.Exec.op h
-
 private theorem thenDo {c b : Block} {s y t : D} {k : ℕ} (n : ℕ)
     (h : Exec w c s y k) (g : Exec w b y t n) : Exec w (.seq c b) s t (k+n) := h.seq g
 
-set_option maxHeartbeats 800000 in
 theorem start (len : a.m*3+2 < 2^w) (wide : 3 < 2^w) :
     ∃ d, Exec w setup (initial a.cells) d 8 ∧ Inv a 0 d := by
   have head : (initial a.cells).mem 0 = .inl a.m := by
@@ -136,21 +131,16 @@ theorem start (len : a.m*3+2 < 2^w) (wide : 3 < 2^w) :
   have h1 : 1 < 2^w := by omega
   have mul : a.m*3 < 2^w := by omega
   have add : a.m*3+1 < 2^w := by omega
+  have hz : (initial a.cells).regs 0 = .inl 0 := rfl
   unfold setup
-  refine ⟨_,thenDo 7 (tick 1 (.inl a.m) ?_) <|
-    thenDo 6 (tick 3 (.inl 1) ?_) <|
-    thenDo 5 (tick 4 (.inr 0) ?_) <|
-    thenDo 4 (tick 5 (.inl 1) ?_) <|
-    thenDo 3 (tick 6 (.inl 3) ?_) <|
-    thenDo 2 (tick 6 (.inl (a.m*3)) ?_) <|
-    thenDo 1 (tick 6 (.inl (a.m*3+1)) ?_) (tick 6 (.inl (a.m*3+2)) ?_), ?_⟩
-  · have hz : (initial a.cells).regs 0 = .inl 0 := rfl
-    simp [Op.eval,real,model,address,hz,head,Data.move,admissible,hm]
+  refine ⟨_, thenDo 7 (exec_read hz head (Nat.two_pow_pos _) (decide_eq_true hm)) <|
+    thenDo 6 (exec_word h1) <| thenDo 5 exec_zero <| thenDo 4 (exec_word h1) <|
+    thenDo 3 (exec_word wide) <| thenDo 2 (exec_wordMul ?_ ?_ hm wide mul) <|
+    thenDo 1 (exec_wordAdd ?_ ?_ add) (exec_wordAdd (v := 1) ?_ ?_ len), ?_⟩
   all_goals first
-    | solve | simp! [Op.eval,real,model,constant,Data.put,admissible,Data.set,
-        Function.update,evalOp,Fin.forall_fin_two,hm,h1,wide,mul,add,len]
-    | refine ⟨⟨Nat.zero_le _,rfl,rfl,rfl,rfl⟩,rfl,?_,rfl,rfl⟩
-      simp [Data.set,Function.update,EnergyInput.partialEnergy]
+    | rfl
+    | exact ⟨⟨Nat.zero_le _, rfl, rfl, rfl, rfl⟩, rfl,
+        by simp [Data.set, Function.update, EnergyInput.partialEnergy], rfl, rfl⟩
 
 theorem vertexRead {d : D} {p b t : ℕ} {z : ℝ}
     (r : Fin 12) (hr : r = 7 ∨ r = 8)
@@ -164,15 +154,11 @@ theorem vertexRead {d : D} {p b t : ℕ} {z : ℝ}
   have h6' : (d.set r (.inl t)).regs 6 = .inl b := by
     rcases hr with rfl|rfl <;> simp! [Data.set,Function.update,h6]
   have hr' : (d.set r (.inl t)).regs r = .inl t := by simp [Data.set]
-  have read := exec_loadAt (tmp := 10) (dst := r) h6' hr' ht
-    (by change admissible w (d.mem (b+t)) = true; rw [val]; rfl)
-  change Exec _ _ _ (((d.set r _).set _ _).set r (d.mem (b+t))) _ at read
-  rw [val] at read
-  refine thenDo 3 (tick r (.inl t) ?_) (thenDo 1 read (exec_wordAdd (a := 5) (b := 3) ?_ ?_ hp))
-  · simp [Op.eval,real,model,address,h5,hp',Data.move,src,admissible,ht']
+  have read := exec_loadFieldAt (tmp := 10) (dst := r) h6' hr' ht val
+  refine thenDo 3 (exec_read h5 src hp' (decide_eq_true ht'))
+    (thenDo 1 read (exec_wordAdd (a := 5) (b := 3) ?_ ?_ hp))
   all_goals rcases hr with rfl|rfl <;> simp! [Data.set,Function.update,h5,h3]
 
-set_option maxHeartbeats 1600000 in
 theorem next (fit : a.cells.length ≤ 2^w) (i : ℕ) (d : D) (h : Inv a i d) (hi : i < a.m) :
     ∃ e, Exec w body d e 15 ∧ Inv a (i+1) e := by
   let j : Fin a.m := ⟨i,hi⟩
@@ -198,29 +184,38 @@ theorem next (fit : a.cells.length ≤ 2^w) (i : ℕ) (d : D) (h : Inv a i d) (h
   have nxt : a.partialEnergy (i+1) = a.partialEnergy i + z * (q*q) := by
     simp [EnergyInput.partialEnergy, Finset.sum_range_succ, EnergyInput.term, hi,
       pow_two,q,z,u,v,j]
-  rw [h.mem] at x2
   unfold body
-  refine ⟨_,thenDo 11 first <| thenDo 7 second <|
-    thenDo 6 (tick 9 (.inr z) ?_) <| thenDo 5 (tick 7 (.inr q) ?_) <|
-    thenDo 4 (tick 7 (.inr (q*q)) ?_) <| thenDo 3 (tick 7 (.inr (z*(q*q))) ?_) <|
-    thenDo 2 (tick 4 (.inr (a.partialEnergy i + z*(q*q))) ?_) <|
-    thenDo 1 (exec_wordAdd (dst := 5) (a := 5) (b := 3) ?_ ?_ inc)
-      (exec_wordAdd (dst := 2) (a := 2) (b := 3) ?_ ?_ hk), ?_⟩
-  all_goals try refine ⟨⟨hi,?_,?_,?_,?_⟩,?_,?_,?_,?_⟩
-  all_goals simp! [Op.eval,real,model,Data.set,Function.update,Data.put,Data.move,
-    evalOp,address,admissible,Fin.forall_fin_two,h.acc,h.idx,h.one,h.zero,h.len,h.base,
-    h.mem,x2,hz,nxt,q,show (i+1)*3+1 = i*3+1+1+1+1 by omega]
+  refine ⟨_, thenDo 11 first <| thenDo 7 second <|
+    thenDo 6 (exec_read ?_ ?_ hz (v := .inr z) rfl) <|
+    thenDo 5 (exec_sub (x := a.x u) (y := a.x v) ?_ ?_) <|
+    thenDo 4 (exec_mul (x := q) (y := q) ?_ ?_) <|
+    thenDo 3 (exec_mul (x := z) (y := q*q) ?_ ?_) <|
+    thenDo 2 (exec_add (x := a.partialEnergy i) (y := z*(q*q)) ?_ ?_) <|
+    thenDo 1 (exec_wordAdd ?_ ?_ inc) (exec_wordAdd ?_ ?_ hk), ?_⟩
+  all_goals first
+    | rfl
+    | exact x2
+    | exact h.acc
+    | exact h.one
+    | exact h.idx
+    | refine ⟨⟨hi, h.zero, h.len, rfl, h.one⟩, h.mem, ?_, ?_, h.base⟩
+  · rw [nxt]
+    rfl
+  · rw [show (i+1)*3+1 = i*3+1+1+1+1 by omega]
+    rfl
 
-end Energy
+open RAMLib
 
-def energy (a : EnergyInput) := a.graph.energy a.x
+/-- Pointers computed during setup must fit as well as the encoded input. -/
+def entry : Rep real 12 EnergyInput := fun w a s =>
+  6 ≤ w ∧ InputFits w a.cells ∧ s = initial a.cells
 
-/-- The same flat program works for all graph dimensions and fitting widths. -/
-def energyProgram := (Scan.program Energy.setup Energy.body).program 0
+/-- The setup establishes the loop invariant without writing memory. -/
+def ready : Rep real 12 EnergyInput := fun w a s =>
+  a.cells.length ≤ 2^w ∧ Inv a 0 s
 
-theorem energy_time (a : EnergyInput) (w : ℕ) (wide : 6 ≤ w) (hi : InputFits w a.cells) :
-    ∃ t, ExecutesSlice (M := real) w energyProgram (.initList (.inl 0) a.cells)
-      (encReal.encode (energy a)) t ∧ t ≤ 17*a.m+12 := by
+theorem setup_spec : Realizes setup entry ready id (fun _ => 8) (Frame Set.univ ∅) := by
+  rintro w a _ ⟨wide, hi, rfl⟩
   have room : (2:ℕ)^6 ≤ 2^w := Nat.pow_le_pow_right (by decide) wide
   have fit := hi.1
   rw [a.size] at fit
@@ -229,12 +224,45 @@ theorem energy_time (a : EnergyInput) (w : ℕ) (wide : 6 ≤ w) (hi : InputFits
     · omega
     · have := (a.graph.src ⟨0,Nat.pos_of_ne_zero h⟩).isLt
       omega
+  obtain ⟨s, run, inv⟩ := start (a := a) len (by omega)
+  exact ⟨s, run.within, ⟨hi.1, inv⟩, Frame.of_no_store run.within (by simp [setup])⟩
+
+theorem loop_spec : Realizes (.loop test body) ready (scalarRegs 0 4)
+    (fun a => a.graph.energy a.x) (fun a => a.m * 17 + 2) (Frame Set.univ ∅) := by
+  rintro w a s ⟨fit, hs⟩
+  have len : a.m < 2^w := by rw [a.size] at fit; omega
+  obtain ⟨t, run, inv⟩ := scan (body := body) (b := 15) 2 1 len (Inv a)
+    (fun _ _ h => ⟨h.idx, h.len⟩) hs (by
+      intro i d hd hi
+      obtain ⟨e, he, h⟩ := next fit i d hd hi
+      exact ⟨e, he.within, h⟩)
+  refine ⟨t, run, ⟨inv.zero, ?_⟩, ⟨by simp, fun j _ => ?_⟩⟩
+  · rw [inv.acc, a.complete]
+  · rw [inv.mem, hs.mem]
+
+end Energy
+
+def energy (a : EnergyInput) := a.graph.energy a.x
+
+/-- The same flat program works for all graph dimensions and fitting widths. -/
+def energyProgram := (Scan.program Energy.setup Energy.body).program 0
+
+/-- Only cell zero can change. The last halt belongs to the assembled program. -/
+theorem energy_spec : RAMLib.Realizes (Scan.program Energy.setup Energy.body) Energy.entry
+    (RAMLib.Algebraic.slice 0 encReal) energy (fun a => 17*a.m+11)
+    (RAMLib.Frame Set.univ {0}) := by
+  have h := Energy.setup_spec.compFrame
+    (Energy.loop_spec.compFrame (RAMLib.Algebraic.storeScalar 0 4))
+  simp only [Set.union_empty, Set.union_self, Set.empty_union, Function.comp_id, id] at h
+  exact h.mono (fun a => by omega)
+
+theorem energy_time (a : EnergyInput) (w : ℕ) (wide : 6 ≤ w) (hi : InputFits w a.cells) :
+    ∃ t, ExecutesSlice (M := real) w energyProgram (.initList (.inl 0) a.cells)
+      (encReal.encode (energy a)) t ∧ t ≤ 17*a.m+12 := by
   have pc : (Scan.program Energy.setup Energy.body).size < 2^w :=
-    lt_of_lt_of_le (by decide : (Scan.program Energy.setup Energy.body).size < 2^6) room
-  obtain ⟨t,ht,le⟩ := Scan.run (l := a.cells) (z := energy a) pc (by omega : a.m < 2^w)
-    (Energy.Inv a) (fun _ _ h => h.toHeader) (Energy.start (a := a) len (by omega))
-    (Energy.next (a := a) hi.1) (fun _ h => by rw [h.acc,a.complete]; rfl)
-  exact ⟨t,ht,by omega⟩
+    lt_of_lt_of_le (by decide : (Scan.program Energy.setup Energy.body).size < 2^6)
+      (Nat.pow_le_pow_right (by decide) wide)
+  exact energy_spec.executesSlice (a := a) (s := Scan.initial a.cells) ⟨wide, hi, rfl⟩ pc
 
 /-- Only the edge list is scanned. The whole input must fit in memory,
 including when the graph has isolated vertices and no edges. -/
