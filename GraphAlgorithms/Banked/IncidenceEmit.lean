@@ -6,6 +6,37 @@ noncomputable section
 open MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {a : Store (n+1)} {k : Fin n} {s : Memory} {ops : List (Edit n)}
 
+variable {t : Memory}
+
+structure Table (ops : List (Edit n)) (s : Memory) : Prop where
+  count : s.nat 0 3 = ops.length
+  dst : ∀ i (hi : i < ops.length), s.nat 3 i = ops[i].dst.val
+  src : ∀ i (hi : i < ops.length), s.nat 4 i = ops[i].src.val
+  weight : ∀ i (hi : i < ops.length), s.scalar 3 i = ops[i].weight
+
+theorem Table.keep {a : BankId} (h : Table ops s) (f : ScalarFrame a s t) (ha : 3 ≠ a) :
+    Table ops t :=
+  ⟨by rw [f.nat,h.count], fun i hi => by rw [f.nat,h.dst i hi],
+    fun i hi => by rw [f.nat,h.src i hi],fun i hi => by rw [f.scalar 3 ha,h.weight i hi]⟩
+
+def appendOp (s : Memory) (q : ℕ) (e : Edit n) :=
+  (((s.write 3 q e.weight).writeNat 3 q e.dst).writeNat 4 q e.src).writeNat 0 3 (q+1)
+
+theorem Table.append_edit (h : Table ops s) (e : Edit n) :
+    Table (ops ++ [e]) (appendOp s ops.length e) := by
+  constructor
+  · simp [appendOp,Memory.writeNat]
+  all_goals
+    intro i hi
+    by_cases lt : i < ops.length
+    · simp only [List.getElem_append_left lt]
+      simp [appendOp,Memory.writeNat,Memory.write,lt.ne,
+        h.dst i lt,h.src i lt,h.weight i lt]
+    · simp only [List.length_append,List.length_singleton] at hi
+      have : i = ops.length := by omega
+      subst i
+      simp [appendOp,Memory.writeNat,Memory.write]
+
 def total {d : ℕ} : ScalarExpr d true := .load 12 Quantile.count
 def writeOp : Extended 1 :=
   .store 3 (header 3) (.div (.load 9 idx) total) ;;
@@ -22,7 +53,7 @@ def Header (s t : Memory) := ∀ j : ℕ, j ≠ 3 → t.nat 0 j = s.nat 0 j
 structure EmitState (a : Store (n+1)) (k : Fin n) (ops : List (Edit n))
     (s t : Memory) : Prop where
   head : Header s t
-  table : Schur.RAM.Table ops t
+  table : Table ops t
   chosen : t.nat 18 0 = k.succ.val
   len : t.nat 8 0 = degree a.edges k.succ
   endpointAt : ∀ i : Fin (degree a.edges k.succ), t.nat 9 i = (endpoint a.edges k.succ i).val
@@ -48,14 +79,14 @@ theorem emitOp_spec (i : Fin (degree a.edges k.succ)) :
     show copyOp a k i = some e by simp [copyOp,e,z]]
   refine ⟨?_,le_rfl⟩
   change EmitState a k (ops ++ [e]) s (RealRAM.run writeOp (push i emptyEnv) t).value
-  have eq : (RealRAM.run writeOp (push i emptyEnv) t).value = Schur.RAM.append t ops.length e := by
-    simp [Schur.RAM.append,writeOp,Code.run,NatExpr.eval,ScalarExpr.eval,
+  have eq : (RealRAM.run writeOp (push i emptyEnv) t).value = appendOp t ops.length e := by
+    simp [appendOp,writeOp,Code.run,NatExpr.eval,ScalarExpr.eval,
       NatExpr.read,ScalarExpr.read,pivot,total,Quantile.count,idx,header,push,Memory.write,
       Memory.writeNat,h.chosen,h.denom,h.endpointAt i,h.weightAt i,h.table.count,e]
   rw [eq]
   refine ⟨?_,h.table.append_edit e,h.chosen,h.len,h.endpointAt,h.weightAt,h.denom⟩
   intro j hj
-  simpa [Schur.RAM.append,Memory.writeNat,hj] using! h.head j hj
+  simpa [appendOp,Memory.writeNat,hj] using! h.head j hj
 
 theorem emitOps_spec :
     Hoare emitOps (EmitState a k ops s) (EmitState a k (ops ++ rawColumn a k) s)
@@ -78,9 +109,9 @@ theorem emitOps_spec :
 theorem output_spec {M : ℕ} {w : Supply (n+1) M} {le : a.edges.length ≤ M}
     (zero : a.diag k.succ = 0) (chosen : s.nat 18 0 = k.succ.val)
     (src : (RAM.Source (n+1)).holds (input w k.succ le) s)
-    (table : Schur.RAM.Table ops s) :
+    (table : Table ops s) :
     let r := RealRAM.run output emptyEnv s
-    Header s r.value ∧ Schur.RAM.Table (ops ++ rawColumn a k) r.value ∧
+    Header s r.value ∧ Table (ops ++ rawColumn a k) r.value ∧
     (∀ i : Fin n, r.value.scalar 1 i =
       if i = k then 2 * a.pivot k.succ else s.scalar 1 i) ∧
     r.usage.steps ≤ 20 + degree a.edges k.succ * 47 := by

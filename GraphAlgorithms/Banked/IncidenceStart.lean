@@ -1,3 +1,4 @@
+import GraphAlgorithms.Banked.SparseSolve
 import GraphAlgorithms.Banked.IncidenceGround
 
 /-! Set up the live pivot pool and empty output in the same memory

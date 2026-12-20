@@ -73,6 +73,12 @@ def setupTime (n m z : ℕ) := assembleTime false n m+factorTime n z
 
 variable {a : System}
 
+theorem input_length (a : System) : (sysEnc.encode a).length = base a.n a.m := by
+  change (enc.encode a.toRequest ++ vectorEnc.encode (List.ofFn a.b)).length = _
+  rw [List.length_append,length,vector_length]
+  change stop a.n a.m+(a.n+1) = stop a.n a.m+1+a.n
+  omega
+
 theorem setup_spec (net : Network a.A) (zero : s.regs 0 = .inl 0)
     (data : OutputsSlice s.mem 0 (sysEnc.encode a)) (room : endAt a.n a.m < 2^w) :
     ∃ t, ExecWithin w setup s t (setupTime a.n a.m (raw a.A).ops.length) ∧
@@ -86,14 +92,9 @@ theorem setup_spec (net : Network a.A) (zero : s.regs 0 = .inl 0)
     (bound.trans_lt room)
   obtain ⟨t,run,out,vec,frame⟩ := factorize_spec net args
     ((Elimination.keeps init 0 (by decide)).trans zero) mat room
-  have eq : (sysEnc.encode a).length = base a.n a.m := by
-    change (enc.encode a.toRequest ++ vectorEnc.encode (List.ofFn a.b)).length = _
-    rw [List.length_append,length,vector_length]
-    change stop a.n a.m+(a.n+1) = stop a.n a.m+1+a.n
-    omega
   refine ⟨_,init.within.seq run,out,vec.trans src,keepSlice data ?_,?_⟩
   · intro i hi
-    rw [eq] at hi
+    rw [input_length] at hi
     simpa using (frame i (.inl hi)).trans (mem i (.inl hi))
   · intro j hj
     apply (frame j hj).trans

@@ -1,5 +1,5 @@
 import GraphAlgorithms.Banked.IncidenceTape
-import GraphAlgorithms.Banked.SchurEmit
+import GraphAlgorithms.ExactFactor
 
 /-! Emit one operation per live copy, skipping ground. This lets the
 machine avoid sorting or aggregating parallel edges. -/

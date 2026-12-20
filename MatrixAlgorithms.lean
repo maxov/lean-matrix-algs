@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Compact
 import MatrixAlgorithms.GramChecks
 import MatrixAlgorithms.SolvePair
 import MatrixAlgorithms.InverseChecks

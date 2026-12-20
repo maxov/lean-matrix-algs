@@ -5,4 +5,3 @@ import GraphAlgorithms.Banked.IncidenceChecks
 import GraphAlgorithms.Banked.Interfaces
 import GraphAlgorithms.Banked.RawQuery
 import GraphAlgorithms.Banked.SamplingChecks
-import GraphAlgorithms.Banked.SchurBuild

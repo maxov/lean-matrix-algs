@@ -191,7 +191,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.ElectricalCut` † — `balance_le`, `fast_outflow`
 - [x] `GraphAlgorithms.Banked.ElectricalDense` † — `dense_response_cost`, `dense_spec`
 - [x] `GraphAlgorithms.Banked.ElectricalLoad` † — `cut_distance_eq`, `load_formula`
-- [ ] `GraphAlgorithms.Banked.ElectricalMatrix` † — `cost`, `build_spec`
+- [x] `GraphAlgorithms.Banked.ElectricalMatrix` † — `cost`, `build_spec`
 - [x] `GraphAlgorithms.Banked.ElectricalPath` † — `path_program`, `path_dense`
 - [x] `GraphAlgorithms.Banked.ElectricalRAM` † — `program_spec`, `response_cost`
 - [x] `GraphAlgorithms.Banked.ElectricalWalk` † — `endpoint_law`, `eventual_stop`
@@ -204,12 +204,12 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
 - [ ] `GraphAlgorithms.Banked.RawQuery` † — `body_cost`, `raw_query`
 - [x] `GraphAlgorithms.Banked.Schur` † — `separate_network`, `separate_strict`
-- [ ] `GraphAlgorithms.Banked.SchurBuild` † — `compile`, `compile_spec`
-- [ ] `GraphAlgorithms.Banked.SchurEmit` † — `column`, `column_spec`
+- [x] `GraphAlgorithms.Banked.SchurBuild` † — `compile`, `compile_spec`
+- [x] `GraphAlgorithms.Banked.SchurEmit` † — `column`, `column_spec`
 - [x] `GraphAlgorithms.Banked.SchurError` † — `Trace.good`, `Trace.preconditioner`
 - [x] `GraphAlgorithms.Banked.SchurGraph` † — `lap_of_zero_shift`, `graph_after_pivot`
 - [x] `GraphAlgorithms.Banked.SchurGround` † — `restrict_trace`, `grounded_preconditioner`
-- [ ] `GraphAlgorithms.Banked.SchurUpdate` † — `order`, `all_spec`
+- [x] `GraphAlgorithms.Banked.SchurUpdate` † — `order`, `all_spec`
 - [ ] `GraphAlgorithms.Banked.SparseSolve` † — `standalone_spec`, `growth`
 
 ### 10a
@@ -310,8 +310,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 11b
 
 - [x] `UniformCut.DenseSolve` † — `solve`, `solve_spec`
-- [ ] `UniformCut.ExactChecks` † — `singular`, `empty`
-- [ ] `UniformCut.ExactElimination` † — `sdd_solve`, `cubic`
+- [x] `UniformCut.ExactChecks` † — `singular`, `empty`
+- [x] `UniformCut.ExactElimination` † — `sdd_solve`, `cubic`
 - [ ] `UniformCut.SparseChecks` † — `chain_good`, `supplied_chain`
 - [ ] `UniformCut.SparseSolve` † — `sparse_precision`, `dominant_solve`
 
@@ -646,3 +646,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9f, Schur matrix pass. RankOne shares the nine-instruction row addition between Gauss–Jordan and the Schur update. Machine.replace_spec proves the exact separated matrix including the stored pivot and the memory frame in 24n²+10 instructions given the multipliers. It works at zero pivots. The column, edit table and outer scan are tracked separately. Full build, audit of 17,853 declarations and kernel replay of matrix (109) and graph (143) passed.
 - 9f, all pivot stages. SchurEdits filters each column to strictly negative off-diagonal entries and appends the three edit components in order. SchurWrite computes guarded multipliers and establishes the list and column invariants together. SchurStage.stages_spec (namespace Schur.Machine) proves the complete raw factor in 24n³+23n²+20n+2 instructions from a live matrix and empty table. Setup and compaction remain separate, as does retirement of the old ExactElimination client. Full build, audit of 17,985 declarations and replay of graph (146) passed.
 - 9f, packed builder. COO.compact_spec packs three variable-length arrays in place in 14q+15 instructions. Schur.Machine.setup_spec constructs the exact packed factor from graph cells and a shift vector, preserving the entire input including the RHS. Setup costs 24n³+27n²+43n+14q+62m+79. Zero pivots are checked before division and represented by one in the final vector. Full build, audit of 18,095 declarations and replay of matrix (109) and graph (149, including Compact) passed.
+- 9f and 11b, complete exact elimination. SchurCall restores the factor pointers, retains every input and returns a length-prefixed answer in 34q+20n+37 instructions. SchurWork and UniformCut.ExactElimination prove full Frontier search from edge arrays, diagonal and RHS through halt in 24n³+75n²+63n+62m+117, formerly 84n³+122n²+95n+96m+48. Logarithmic width uses constant 9 to fit the assembled code. The strict case meets every SDD tolerance and the nonnegative case solves any consistent singular system. The chain, four-vertex path, disconnected and empty cases take at most 1,753, 3,291, 1,691 and 117 steps. Removed banked Schur construction and ElectricalMatrix. IncidenceEmit still has its own banked edit table for sampled elimination. Audit protects ExactElimination, ExactChecks and Chain transitively. Full build, audit of 18,033 declarations and replay of graph (151), matrix (110), RealRAM (152) and UniformCut (288) passed.

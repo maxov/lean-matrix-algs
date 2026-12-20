@@ -12,7 +12,7 @@ structure Packed (V : Finset (Fin (n+1))) (a : Store (n+1)) (s : Memory) : Prop 
   nn : ∀ i, 0 ≤ a.diag i
   zero : ∀ i ∈ V, a.diag i = 0
   piv : ∀ i : Fin n, i.succ ∉ V → s.scalar 1 i = 2 * a.diag i.succ
-  ops : ∃ l : List (Edit n), Schur.RAM.Table l s ∧ l.length ≤ a.draws ∧
+  ops : ∃ l : List (Edit n), Table l s ∧ l.length ≤ a.draws ∧
     MatrixAlgorithms.SparseFactor.run l = MatrixAlgorithms.SparseFactor.run (a.ops.filterMap project)
 
 theorem Packed.frame (h : Packed V a s) (f : Frame W s t)

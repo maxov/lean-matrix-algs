@@ -1,20 +1,23 @@
 import UniformCut.ExactElimination
-import UniformCut.SparseChecks
+import UniformCut.Chain
+import GraphAlgorithms.ElectricalPath
 import GraphAlgorithms.SchurClique
 import GraphAlgorithms.SchurGraph
 
 /-! Regression checks from the input edge list, with no stored factor. -/
 namespace UniformCut.ExactChecks
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Matrix
+open GraphAlgorithms MatrixAlgorithms MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Matrix
 open SparseChecks (chain)
+open RAM.Exact
+variable {w : ℕ}
 
 /-- Removing the middle vertex turns the two unit edges into one edge
 of conductance one half. -/
 theorem middle_fill : weight (schur chain.lap 1) 0 2 = 1/2 := by
   rw [fill _ (by decide) (by decide) (by decide), chain.lap_eq]
-  simp only [weight, Matrix.sub_apply, diagonal_apply, RealRAM.Graph.degree, Pi.add_apply,
-    RealRAM.Graph.gather, GraphAlgorithms.Graph.adjacency, of_apply, Fin.sum_univ_two]
+  simp only [weight, Matrix.sub_apply, diagonal_apply, GraphAlgorithms.Graph.degree, Pi.add_apply,
+    GraphAlgorithms.Graph.gather, GraphAlgorithms.Graph.adjacency, of_apply, Fin.sum_univ_two]
   norm_num (config := {decide := true}) [chain]
 
 /-- Split one of the two edges into unequal copies before sampling. -/
@@ -35,40 +38,37 @@ theorem split_chain (x : Vec 3) :
 
 /-- The unit shift fails the degree test in SparseChecks. Exact setup
 constructs a factor for every right-hand side in this case too. -/
-theorem automatic_chain (b : Vec 3) :
-    Hoare RAM.Exact.program (Input chain 1 b) (RAM.solveOutput chain 1 b) 3891 :=
-  RAM.Exact.sdd_solve chain 1 b (fun _ => one_pos)
+theorem automatic_chain (b : Vec 3) (hw : Cslib.WordRAM.logWidth 9 29 ≤ w) :
+    ∃ y, Returns chain 1 b w y 1753 ∧ RAM.Correct chain 1 b y :=
+  sdd_solve chain 1 b (fun _ => one_pos) hw
 
-theorem path_voltage :
-    Hoare RAM.Exact.program (Input GraphAlgorithms.Electrical.path 1 (GraphAlgorithms.Cut.indicator GraphAlgorithms.Electrical.left))
-      (Holds 6 GraphAlgorithms.Electrical.pathVoltage) 8044 := by
-  apply (RAM.Exact.solve GraphAlgorithms.Electrical.path 1 (GraphAlgorithms.Cut.indicator GraphAlgorithms.Electrical.left)
-    (fun _ => one_pos)).post
-  rintro t ⟨_,y,hy,sol⟩
-  have eq : system GraphAlgorithms.Electrical.path 1 = 1 + GraphAlgorithms.Electrical.path.lap := by
+open GraphAlgorithms.Electrical
+
+theorem path_voltage (hw : Cslib.WordRAM.logWidth 9 67 ≤ w) :
+    Returns path 1 (Cut.indicator left) w pathVoltage 3291 := by
+  obtain ⟨y,run,sol⟩ := solve path 1 (Cut.indicator left) (fun _ => one_pos) hw
+  have eq : system path 1 = 1 + path.lap := by
     ext i j
     simp [system,Matrix.one_apply]
   rw [eq] at sol
-  rwa [← GraphAlgorithms.Electrical.path_voltage, ← GraphAlgorithms.Electrical.unique _ sol]
+  rwa [← Electrical.path_voltage, ← Electrical.unique _ sol]
 
-def disconnected : RealRAM.Graph 3 1 :=
+def disconnected : GraphAlgorithms.Graph 3 1 :=
   ⟨fun _ => 0, fun _ => 1, fun _ => 1, fun _ => zero_le_one⟩
 
-/-- The isolated vertex and the last vertex of the edge both give zero
-pivots. We only prescribe the demand, leaving the additive constants free. -/
-theorem singular :
-    Hoare RAM.Exact.program (Input disconnected 0 ![1,-1,0])
-      (fun t => ∃ y, Holds 6 y t ∧ disconnected.lap *ᵥ y = ![1,-1,0]) 3795 := by
-  apply RAM.Exact.lap_solve
+/-- The isolated vertex and the last vertex of the edge both give zero pivots. -/
+theorem singular (hw : Cslib.WordRAM.logWidth 9 28 ≤ w) :
+    ∃ y, Returns disconnected 0 ![1,-1,0] w y 1691 ∧ disconnected.lap *ᵥ y = ![1,-1,0] := by
+  apply lap_solve _ _ _ hw
   refine ⟨![1,0,0],?_⟩
   rw [disconnected.lap_apply, disconnected.transpose_apply]
   ext i
-  fin_cases i <;> simp (config := {decide := true}) [RealRAM.Graph.gather,
-    RealRAM.Graph.flux,disconnected]
+  fin_cases i <;> simp (config := {decide := true}) [GraphAlgorithms.Graph.gather,
+    GraphAlgorithms.Graph.flux,disconnected]
 
-theorem empty (G : RealRAM.Graph 0 0) (d b : Vec 0) :
-    Hoare RAM.Exact.program (Input G d b) (RAM.solveOutput G d b) 48 :=
-  RAM.Exact.sdd_solve G d b (fun i => Fin.elim0 i)
+theorem empty (G : GraphAlgorithms.Graph 0 0) (d b : Vec 0) (hw : Cslib.WordRAM.logWidth 9 0 ≤ w) :
+    ∃ y, Returns G d b w y 117 ∧ RAM.Correct G d b y :=
+  sdd_solve G d b (fun i => Fin.elim0 i) hw
 
 end
 end UniformCut.ExactChecks

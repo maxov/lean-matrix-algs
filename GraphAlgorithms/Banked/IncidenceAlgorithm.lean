@@ -43,7 +43,7 @@ structure Raw (n : ℕ) where
   piv : Vec n
 
 def factors (n : ℕ) : Layout (Raw n) where
-  holds y s := Schur.RAM.Table y.ops s ∧ Holds 1 y.piv s
+  holds y s := Table y.ops s ∧ Holds 1 y.piv s
   total := by
     rintro ⟨l,x⟩
     let dst := fun i : Fin l.length => (l.get i).dst.val
