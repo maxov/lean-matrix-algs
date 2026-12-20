@@ -1,5 +1,6 @@
 import GraphAlgorithms.ChooseWork
 import UniformCut.Score
+import UniformCut.SingletonCalls
 import UniformCut.Results
 
 /-! The reference policy on a weighted graph. The comparison quantifies over
@@ -88,8 +89,8 @@ theorem compared (F : Side ℝ (List.finRange n)) (out : Option (Side ℝ (List.
 
 /-- The policy is the rounded-tape singleton controller. The failure event
 includes timeout and either approximation failing on the original graph.
-This is a probability and call bound. Individual RAM kernels have separate
-instruction counts, including list conversion in `scoreList_spec`. -/
+The calls include the dense solve route with supplied walk plans and
+draws, followed on success by comparison with the original capacities. -/
 theorem reference (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
     (pos : ∀ e, 0 < G.weight e) (connected : ∀ S, Cut.Valid S → 0 < Cut.capacity G S)
     (density : m ≤ n^2) (c : ℕ) :
@@ -101,6 +102,8 @@ theorem reference (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
     ∃ t F i out, Clipping.Certificate vs es G.src G.dst G.weight t F ∧
       Tape.Produced (graph G loopfree) (Clipping.clip vs es t G.weight) vs
         (RealCut.singleton vs (by simp [vs, hn])) K i (72*r) (6*r) (Work.tolerance r) out ∧
+      Game.SingletonCalls (graph G loopfree) (by simp [hn]) (Clipping.clip vs es t G.weight)
+        i c out ∧
       (∀ z, Compared G F (out z)) ∧
       (tapeLaw (drawLaw (Fin n) Cauchy.law)).real
         {z | ¬ ∃ S, answer G F (out z) = some S ∧ Approximation G S} ≤ ((n:ℝ)^c)⁻¹ := by
@@ -108,7 +111,9 @@ theorem reference (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
     (by simpa using hn) ((connected_iff G loopfree pos).mpr connected) pos
     (by simpa using density) c
   simp only [List.length_finRange] at calls produced risk
-  refine ⟨calls, t, F, i, out, cert, produced, fun z => compared G F (out z), (measureReal_mono ?_).trans risk⟩
+  refine ⟨calls, t, F, i, out, cert, produced, ?_, fun z => compared G F (out z), (measureReal_mono ?_).trans risk⟩
+  · apply Game.singleton_calls (by simpa) density calls
+    simpa only [List.length_finRange] using produced
   intro z bad
   left
   rintro ⟨Z, hz, good⟩

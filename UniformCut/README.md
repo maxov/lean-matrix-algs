@@ -7,7 +7,7 @@ import UniformCut
 open UniformCut
 
 #check RAM.reference
-#check RAM.scoreList_spec
+#check RAM.scoreList_work
 #check Work.measured
 ```
 
@@ -28,15 +28,15 @@ For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fi
 | [RAM.scoreList_spec](ListScore.lean) | Copy the k vertex indices to scratch, clear the vector, mark the listed vertices and score the result. The bound through halt is $54+10n+17k+17m$ instructions. |
 | [RAM.sweep_halves](SweepRAM.lean) | For a valid walk and a nonzero centered iterate meeting the energy bound, sort the vertices, build ranks and return a cut of expansion at most half the incumbent in $O(m+n\log n)$. [RAM.scan_halves](SweepRAM.lean) handles supplied ranks and a threshold witness. |
 | [Valid.load_formula](Electrical.lean) | Identify the stopped-walk kernel with the matrix inverse in `GraphAlgorithms.Electrical`. For each edge, some cut attains its normalized current bound. |
-| [RAM.solve_spec](DenseSolve.lean) | Assemble $L+\operatorname{diag}(d)$ from the graph and the positive diagonal, then solve exactly in $43+49n+69n^2+75n^3+96m$ instructions under `SDD.Bounds`. The program reuses the edge-count header as a matrix dimension. |
+| [RAM.solve_spec](DenseSolve.lean) | Assemble $L+\operatorname{diag}(d)$ from the graph and the positive diagonal, then solve exactly in $48n^3+41n^2+38n+62m+74$ instructions under `SDD.Bounds`. |
 | [RAM.dominant_solve](SparseSolve.lean) | Under $d_i\ge\deg_w(i)$, compute a diagonal preconditioner and reach relative energy accuracy $2^{-p}$ in $O((p+1)(n+m+1))$ steps. |
 | [RAM.sparse_query](SparseSolve.lean) | With a good supplied factor of $q$ elimination operations, reach the same accuracy in $O((p+1)(n+m+q+1))$ steps. [The sparse solver guide](../SPARSE_SOLVER.md) describes the assumptions and tests. |
-| [RAM.Exact.sdd_solve](ExactElimination.lean) | From any positive shifts and edge list, build the factor and solve exactly in $O(1+m+n^3)$ steps. A subsequent query takes $15+22n+50q$ steps at most. |
+| [RAM.Exact.sdd_solve](ExactElimination.lean) | From any positive shifts and edge list, build the factor and solve exactly in $O(1+m+n^3)$ steps. A subsequent query takes $34q+20n+37$ steps at most. |
 | [RAM.Exact.lap_solve](ExactElimination.lean) | With zero shifts and consistent demand, solve the original Laplacian at the same cost, including disconnected graphs. |
-| [RAM.sampled_solve](SampledSolve.lean) | Build the projected factor from the graph, shifts and exact-real tickets, then query it. The [expected setup bound](../GraphAlgorithms/Banked/IncidenceMeasured.lean) covers all RAM steps. Accuracy requires small total perturbation. [A singleton check](SampledChecks.lean) proves accuracy for every tape. |
+| [RAM.sampled_solve](SampledSolve.lean) | Build the projected factor from the graph, shifts and exact-real tickets, then query it. The [builder](../GraphAlgorithms/SampleBuilder.lean) charges the actual elimination path. Accuracy requires small total perturbation. [A singleton check](SampledChecks.lean) proves accuracy for every tape. |
 | [RAM.sampled_trial](SampledTrial.lean) | For $k>0$, use $8k(n+1)(1+\mathrm{clog}_2 n)$ copies per edge. With probability at least $1-2/k$, build and solve within the stated step budget for every right-hand side. |
 | [RAM.checked_trial](CheckedTrial.lean) | On loop-free inputs with sufficient precision, recompute the residual, set an accept bit and retain the same probability guarantee. [The path test](TrialChecks.lean) uses the sharper harmonic sum. |
-| [RAM.checked_within](CheckedAlgorithm.lean) | A typed `Realization` takes a sampled problem and threshold and returns a vector and an accept bit. [RAM.expected_checked](CheckedTrial.lean) bounds the average number of executed steps, including rejections. |
+| [RAM.checked_within](CheckedAlgorithm.lean) | Frontier uniform search takes a sampled problem and threshold and returns a vector and an accept bit. [RAM.expected_checked](CheckedTrial.lean) bounds the average number of executed steps, including rejections. |
 | [RAM.near_trial](NearLinearTrial.lean) | With $1024(1+\mathrm{clog}_2 n+\mathrm{clog}_2 k)^2$ copies per edge, the solve meets its accuracy and step bounds for all right-hand sides and precisions with probability at least $1-2/k$. |
 | [RAM.expected_near and RAM.near_bigO](NearLinearWork.lean) | Setup, query and verification cost $O((m+n+1)h^3(h+p))$ in expectation and with the same probability, where $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$. |
 | [RAM.rate_trial and RAM.walk_trial](PaperSolve.lean) | Instantiate the checked program at the cut algorithm's bit schedule, with the rate or walk bounds and the corresponding RHS norm limit. |
@@ -44,7 +44,16 @@ For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fi
 
 [List input](Listed.lean) consists of the edge count, interleaved source, target and weight triples, vertex count and a length-prefixed list of vertex numbers. There is no membership vector on entry. The [marking pass](Mark.lean) replaces the list with its indicator. Distinctness ensures each marked entry equals one. Since k < n, the copy fits beyond the original input. The address space must hold 3m + 2 + n + max(3,k) cells. The result reuses the start of the copy. [A path check](Checks.lean) supplies vertices 1 and 0 in that order, obtaining (1, 2, 1/2) in at most 179 instructions.
 
-The probabilistic controller uses the block costs below. Its event sweep fixes a particular tie order, while the RAM sweep proves the improvement for a minimizing threshold cut. The dense solver supplies a cubic baseline. The sampled solver now covers general positive shifts under the finite ticket law. The remaining work includes enforcing a cap and composing the trials with the controller.
+### Execution on the controller's tapes
+
+[RAM.reference](Reference.lean) includes [Game.SingletonCalls](SingletonCalls.lean) for the singleton policy. [Game.verified](MeasuredWork.lean) covers the conditional fast policy. Each theorem links actual calls on the rounded tapes to the same engine and output used by the probability statement.
+
+* [Owners.build](OwnerWork.lean) takes the edge endpoints and the optional owner of each vertex at each of $k$ levels. It produces both packed membership arrays in the reference order in at most $34m(k+1)+7z+38$ instructions including halt for $z$ emitted pairs. This one-time pass is separate from the calls.
+* [Game.Calls](FrameWork.lean) computes the prices from weights and the raw membership stream. On a hit it sorts and chooses the [first strict break](FirstReplay.lean) in the reference order. On a miss it computes [the median sketches and new weights](FastWork.lean). Empty slots execute no program.
+* [Game.Exact](ExactWork.lean) adds dense executions using the supplied plan's walk rates. [Tape.first_time](PowerTrial.lean) stops at the first successful energy test or the iteration cap. [Tape.samples_time](SampleSketch.lean) solves all probe rows with a shared inverse only on a miss. The instruction total includes halt for each invocation. The near-linear bound in `Game.verified` covers pricing and postprocessing with solver outputs supplied. The dense bound pays separately for computing them.
+* On completion [RAM.compared](Reference.lean) returns the better indicator under the original capacities in at most $34m+26n+81$ instructions, keeping the candidate on ties.
+
+These bounds sum separately initialized programs. The engine supplies the plan at each reached state. The owner table, rounded draws, plan parameters, candidate indicators and placement of inputs between calls are explicit boundaries. The proofs do not assign an instruction count to arbitrary Lean functions producing plans or assume unit-cost instructions for real logarithms, square roots or continuous random draws. The conditional block model below retains its setup, routing and solver hypotheses.
 
 ## Graph and approximation ratio
 
