@@ -1,4 +1,4 @@
-import GraphAlgorithms.SparseCost
+import GraphAlgorithms.LocalSolve
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
