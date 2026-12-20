@@ -2,10 +2,8 @@ import RealRAM.WireChecks
 import RealRAM.FlatBalance
 import RealRAM.ReadFootprint
 import MatrixAlgorithms.Banked.DotAgreement
-import RealRAM.RandomChecks
 import RealRAM.BitTape
 import MatrixAlgorithms.Banked.BitDot
-import MatrixAlgorithms.Banked.Freivalds
 
 namespace RealRAM.PhaseTwo
 noncomputable section

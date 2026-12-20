@@ -14,8 +14,8 @@ The main `RealRAM` import includes this module. Names below are relative to
 | H | [`Preconditioned.program_spec`](MatrixAlgorithms/PreconditionedLoop.lean), [`solve_approx`](MatrixAlgorithms/PreconditionedWork.lean) | Richardson recurrence to Frontier | All compatible square direct operators and runtime n, k. Budget 23 + k(MA + MB + 21n + 23) given per-step envelopes. Convergence also needs a solution and contraction. |
 | I1 | [Tape.supply](RAMLib/Tape.lean), [Tape.prefix_eq](RAMLib/Rejection.lean) | Frontier randomized WordRAM and supplied bits | At most 6N + 7 instructions through halt to supply N fair bits. A fixed prefix of d bits has mass 2⁻ᵈ on every padded tape. |
 | I2 | [`RAMLib.Random.joint`, `amplify`, `conditional_union`](RAMLib/Random.lean) | Frontier probabilistic computations | Success at least s and time tail at most q give joint probability at least s − q. A conditional bound p on each reachable history gives pᵏ for all failures. |
-| I3 | [Sampler.realization](RAMLib/Algebraic/SamplerLaw.lean), [Freivalds.sound](MatrixAlgorithms/Banked/Freivalds.lean), [Freivalds.time](RealRAM/RandomChecks.lean) | Supplied bits for rejection and banked dense product verification | The sampler uses at most kb reads and 18 + 4b + k(7b + 9) instructions. The dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
-| J1 | [`Flat.linear`, `Flat.algorithm`](RealRAM/FlatTransfer.lean), [`Flat.everyTape`](RealRAM/FlatRandom.lean) | Both modes to bounded unsigned words and exact real cells | One translation per source program. At most 3T + 1 steps including halt if text length and source natural peak fit. |
+| I3 | [Sampler.realization](RAMLib/Algebraic/SamplerLaw.lean), [Freivalds.realization](MatrixAlgorithms/FreivaldsLaw.lean) | Exact-real RAM on supplied fair bits | The sampler uses at most kb reads and 18 + 4b + k(7b + 9) instructions. The dense product test for n ≥ 0 costs at most kn reads and 20 + k(27n² + 51n + 53) steps. |
+| J1 | [`Flat.linear`, `Flat.algorithm`](RealRAM/FlatTransfer.lean) | Both modes to bounded unsigned words and exact real cells | One translation per source program. At most 3T + 1 steps including halt if text length and source natural peak fit. |
 | J2 | [`Rational.agreement`](RealRAM/RationalRAM.lean), [`Rational.Fraction`](RealRAM/Fraction.lean) | Rational structured RAM to real structured RAM | Every rational memory, program, and environment in either mode. Equal decisions, steps and natural peak. Unreduced b- and c-bit components need b+c bits for products, division and cross products, b+c+1 for sums. |
 | J3 | [`Wire.transfer`, `Wire.priced`](RealRAM/WireBound.lean), [`Wire.twoMachines`](MatrixAlgorithms/Banked/WireDot.lean), [`Bit.tapeDot`](RealRAM/BitTape.lean) | Deterministic rational core to three binary tapes. Separate paired input to a streaming machine | Every finite table of naturals and rational triples. The general budget is computed by `Wire.limit` and includes dictionary scans. For integer magnitudes below 2ᵇ the streaming bound is 146(n+1)(b+⌈log₂(n+2)⌉)² tape ticks. |
 
@@ -68,15 +68,15 @@ k = 2, [Lean checks](RAMLib/SamplerChecks.lean) that each legal value
 has mass 5/16 and failure has mass 1/16. [Tape.no_third](RAMLib/Tape.lean)
 rules out infallible uniform thirds with bounded fair bits.
 
-Freivalds generates a fresh Boolean vector in each executed trial and uses
-three dense products. An equal product always passes. A false product passes
-with probability at most 2⁻ᵏ. Zero trials accept in six steps.
-`Freivalds.measured` and `sound` give separate path and probability
-theorems.
+[Freivalds](MatrixAlgorithms/FreivaldsWork.lean) reads a fresh Boolean vector in
+each executed trial and uses three dense products. Equal products pass on
+every tape. A false product passes with probability at most 2⁻ᵏ. Zero trials
+accept in 20 steps. The [cost proof](MatrixAlgorithms/FreivaldsLaw.lean)
+also bounds the expected reads by 2n for a false product.
 
 [Flat instructions](RealRAM/Flat.lean) each cost one step. These include
 literals, lexical indices, zero, one, word-to-real cast, natural and real
-loads and stores, arithmetic, comparisons, draw, enter, advance, leave,
+loads and stores, arithmetic, comparisons, enter, advance, leave,
 flag reset, early stop, conditional and unconditional jumps and halt.
 Frontier supplies the assembler and counts the jumps for each control path.
 Extended mode includes natural quotient and remainder, and real min and max.
@@ -84,7 +84,7 @@ The target uses the source's total division and truncated subtraction.
 A checked operation can fault. The PC and both address components must fit.
 Instruction literals live in the fixed program and are checked when used.
 [Register storage](RealRAM/FlatBalance.lean) is bounded by text length plus
-the condition flag. The read-only tape cursor is external accounting.
+the condition flag.
 
 `Flat.Represents` uses a source completion. `pack` retains the addressable
 region and reduces naturals modulo 2ʷ. Peak safety keeps every accessed
@@ -175,5 +175,4 @@ lake env lean --run Replay.lean RealRAM
 The project audit checks source coverage and transitive axiom dependencies.
 [Vector checks](MatrixAlgorithms/VectorChecks.lean) rule out undercharging.
 [Solver checks](MatrixAlgorithms/PreconditionedChecks.lean) exercise both
-scratch placements. [PhaseTwo](RealRAM/PhaseTwo.lean) checks random sampling
-and arithmetic edge cases.
+scratch placements. [Sampler checks](RAMLib/SamplerChecks.lean) and [Freivalds checks](MatrixAlgorithms/FreivaldsChecks.lean) cover early exits. [PhaseTwo](RealRAM/PhaseTwo.lean) checks arithmetic edge cases.

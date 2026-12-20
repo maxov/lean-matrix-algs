@@ -44,11 +44,13 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 [Laplacian refinement](GraphAlgorithms/SolverWork.lean) uses a prepared correction program on the same graph arrays. Its uniform search bound includes preparation and all k queries. For consistent systems the relative error in the energy seminorm is at most 2⁻ᵏ.
 
+[Freivalds verification](MatrixAlgorithms/FreivaldsLaw.lean) checks real matrix products with one-sided error at most 2⁻ᵏ on a fair tape. [Bounded sampling](RAMLib/Algebraic/SamplerLaw.lean) uses the same supplied-bit convention. The [WordRAM supplier](RAMLib/Tape.lean) has its own instruction and query bounds.
+
 ## Banked algorithms
 
-Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.Freivalds`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
+Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
 
-The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
+The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and supplied exact-real tickets. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
 
 The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The remaining banked applications use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
@@ -140,7 +142,6 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
 | [Vector](MatrixAlgorithms/Banked/Vector.lean) | Initialize, copy, coordinatewise arithmetic, inner product |
-| [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Elimination.lean), [Inverse](MatrixAlgorithms/Inverse.lean) and [SolveWork](MatrixAlgorithms/SolveWork.lean) | Gauss–Jordan elimination on the normal equations, checked inversion and solving in O(n³+1), including singularity detection |
 | [GaussJordan](MatrixAlgorithms/GaussJordan.lean) and [Gram](MatrixAlgorithms/Gram.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
 | [Graph](GraphAlgorithms/Banked/Graph.lean) | Laplacian application for sampled solver clients |

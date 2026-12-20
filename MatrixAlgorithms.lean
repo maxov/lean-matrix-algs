@@ -5,7 +5,7 @@ import MatrixAlgorithms.SolvePair
 import MatrixAlgorithms.InverseChecks
 import MatrixAlgorithms.Sort
 import MatrixAlgorithms.Application
-import MatrixAlgorithms.FreivaldsLoop
+import MatrixAlgorithms.FreivaldsChecks
 import MatrixAlgorithms.FactorChecks
 import MatrixAlgorithms.OperatorScalar
 import MatrixAlgorithms.SharedChecks

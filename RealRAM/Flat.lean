@@ -72,14 +72,10 @@ structure Reg where
   idx : List ℕ := []
   fuel : List ℕ := []
   flag : Bool := false
-  -- External accounting, inaccessible as addressable RAM registers.
-  tape : ℕ → Bool := fun _ => false
-  cursor : ℕ := 0
 
 abbrev State (w : ℕ) := Store w × Reg
 
 inductive Op where
-  | draw (b : ℕ)
   | lit (n : ℕ) | index (j : ℕ) | zero | one | cast
   | loadN (b : ℕ) | loadR (b : ℕ) | saveN (b : ℕ) | saveR (b : ℕ)
   | nat (f : NOp) | real (f : ROp)
@@ -96,13 +92,6 @@ def perform (m : Store w) (r : Reg) : Op → Option (State w)
   | .stop => match r.fuel with
     | _::fs => some (m,{r with flag := false, fuel := 0::fs})
     | [] => none
-  | .draw b => match r.ns with
-    | i::xs =>
-      let v := (r.tape r.cursor).toNat
-      if hb : b < 2^w then if hi : i < 2^w then if hv : v < 2^w then
-        some (m.putN (⟨b,hb⟩,⟨i,hi⟩) ⟨v,hv⟩,{r with ns := xs,cursor := r.cursor+1})
-        else none else none else none
-    | _ => none
   | .lit n => pushN m r n
   | .index j => r.idx[j]?.bind (pushN m r)
   | .zero => some (m,{r with rs := 0::r.rs})
@@ -156,7 +145,7 @@ def perform (m : Store w) (r : Reg) : Op → Option (State w)
       else some (m,{r with fuel := n::fs})
     | _ => none
 
-/- The bank and tape operations are specific to this instruction set.
+/- The bank operations are specific to this instruction set.
 Sequencing, branches, loops, their costs and assembly come from CSLib. -/
 inductive Check where | flag | done
 

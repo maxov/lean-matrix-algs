@@ -19,7 +19,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
 - [x] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
 - [x] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
-- [ ] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
+- [x] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
 - [ ] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
 - [ ] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
@@ -123,8 +123,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 8c
 
 - [x] `MatrixAlgorithms.Banked.Bilinear` † — `sparseAlgorithm`, `sparse_linear`
-- [ ] `MatrixAlgorithms.Banked.Dense` † — `mmTerm`, `mul_spec`
-- [ ] `MatrixAlgorithms.Banked.DenseBilinear` † — `denseAlgorithm`, `dense_linear`
+- [x] `MatrixAlgorithms.Banked.Dense` † — `mmTerm`, `mul_spec`
+- [x] `MatrixAlgorithms.Banked.DenseBilinear` † — `denseAlgorithm`, `dense_linear`
 - [x] `MatrixAlgorithms.Banked.FlatBilinear` † — `dense_flat`, `sparse_flat`
 
 ### 8d
@@ -215,9 +215,9 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 10a
 
 - [x] `RealRAM.Amplification` † — `amplify`, `reuse_counterexample`
-- [ ] `RealRAM.RandomChecks` † — `time`, `zeroTrials`
-- [ ] `RealRAM.RandomCode` † — `RandomizedAlgorithm`, `joint`
-- [ ] `RealRAM.RandomTree` † — `prob`, `union_bound`
+- [x] `RealRAM.RandomChecks` † — `time`, `zeroTrials`
+- [x] `RealRAM.RandomCode` † — `RandomizedAlgorithm`, `joint`
+- [x] `RealRAM.RandomTree` † — `prob`, `union_bound`
 - [x] `RealRAM.SampleBounds` † — `expectedBits`, `expectedTime`
 - [x] `RealRAM.SampleDraw` † — `expense`, `attempt_pay`
 - [x] `RealRAM.SampleLaw` † — `average`, `attempts_mean`
@@ -227,9 +227,9 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 10b
 
-- [ ] `MatrixAlgorithms.Banked.Freivalds` † — `rounds_sound`, `sound`
-- [ ] `MatrixAlgorithms.Banked.FreivaldsMath` † — `separates`, `one_sided`
-- [ ] `MatrixAlgorithms.Banked.FreivaldsTrial` † — `compareRows`, `comparison`
+- [x] `MatrixAlgorithms.Banked.Freivalds` † — `rounds_sound`, `sound`
+- [x] `MatrixAlgorithms.Banked.FreivaldsMath` † — `separates`, `one_sided`
+- [x] `MatrixAlgorithms.Banked.FreivaldsTrial` † — `compareRows`, `comparison`
 
 ### 10c
 
@@ -575,7 +575,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `RealRAM.FlatCompiler` † — `guardedSim`, `simulation`
 - [ ] `RealRAM.FlatControl` † — `earlyExit`, `continueBody`
 - [ ] `RealRAM.FlatExpr` † — `real_spec`, `test_spec`
-- [ ] `RealRAM.FlatRandom` † — `randomLoop`, `random_simulation`
+- [x] `RealRAM.FlatRandom` † — `randomLoop`, `random_simulation`
 - [x] `RealRAM.FlatSampler` † — `fails`, `sampler_failure`
 - [ ] `RealRAM.FlatTransfer` † — `wordWidth`, `vector`
 - [ ] `RealRAM.Machine` † — `Code.times`, `zeroSteps`
@@ -658,3 +658,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10a, sampler and retirement. Sampler.executes takes exactly 18+4b+u(7b+9) steps through halt with u≤k, b=⌈log₂ n⌉ and a supplied Boolean list. The previous block cap was 33+22b+k(14+18b). The price includes both output stores. For positive n the expected time is ≤36+18b (formerly 73+58b) and expected reads ≤2b. Sampler.realization, conditional and payoff connect every supported execution to the adaptive Frontier law and signed expectation. Tape.source proves literal word agreement of the separately priced generator. Tests include 3-way rejection, a singleton, zero attempts and exhaustion. Deleted all banked sampler modules and the randomized algorithm record. The generic flat transfer and tree support remain for Freivalds pending 10b. Full build, audit of 18,252 declarations and replay of RAMLib (25) and RealRAM (142) passed.
 - 10b, Freivalds law, input conversion and comparison. Reused Frontier's check and toOuterMeasure_mulVec_eq_le for the real ring. The upstream WordRAM implementation targets modular integers and runs all trials. The capped decoder stops on the first counterexample, accepts equal products for all tapes and has false acceptance probability ≤2⁻ᵏ, with at most two rounds on average for unequal products. The Frontier conversion costs 8n+5 per executed round. Squared distance costs at most 10n+7 and vanishes exactly at vector equality. Full build, audit of 18,286 declarations and matrix replay (112) passed.
 - 10b, product test loop. FreivaldsTrial composes B then A with Operator.compose and overwrites Bx with Cx. FreivaldsLoop pays at most 27n²+51n+53 per trial and two for the final exit. The cursor moves by exactly n words per executed trial, all three matrices survive and scratch is confined to three vectors. Full build, audit of 18,356 declarations and matrix replay (114) passed.
+- 10b, Freivalds through halt. For r ≤ k executed trials the time bound is 20+r(27n²+51n+53) including setup and output, replacing 60(1+k(n²+n+1)). Zero trials take 20 instructions (formerly six). Freivalds.realization covers every supported input, with at most 2n bits read and expected work ≤20+2(27n²+51n+53) on unequal products. Tests include a mismatch, the empty product and zero trials. Removed duplicate banked dense products, the old verifier, the flat draw instruction and random tree transfer. Full build, audit of 17,933 declarations and replays of MatrixAlgorithms (119) and RealRAM (132) passed.

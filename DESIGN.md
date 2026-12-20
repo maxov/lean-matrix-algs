@@ -8,7 +8,7 @@
 | `GraphAlgorithms.Cut.score_work` | Frontier’s exact-real RAM, including checked division | [Edge and vertex scans](GraphAlgorithms/Balance.lean) and [score output](GraphAlgorithms/CutScore.lean) |
 | `MatrixAlgorithms.Richardson.solve_approx` | Frontier’s exact-real RAM with one scratch vector | [Instruction bound and conditional error estimate](MatrixAlgorithms/RichardsonWork.lean) |
 | `RealRAM.Algorithm` | Structured code on banks with exact charges, including address arithmetic | [Interpreter](RealRAM/Machine.lean) and [contracts](RealRAM/Complexity.lean) |
-| `RealRAM.Flat.algorithm` and `Flat.everyTape` | Frontier’s assembler instantiated with the bank and tape instructions | [Deterministic transfer](RealRAM/FlatTransfer.lean) and [randomized transfer](RealRAM/FlatRandom.lean) |
+| `RealRAM.Flat.algorithm` | Frontier’s assembler instantiated with the bank instructions | [Deterministic transfer](RealRAM/FlatTransfer.lean) |
 
 In the first row, Frontier’s `RealComputableInO` quantifies over every allowed width at which the encoded input fits. The price parameter is the number of stored edges. The input contains a length, the triples (source, destination, weight), a vector length and the vector entries. Reading vertex entries by index avoids an initial pass over isolated vertices. Building this representation from a different layout would require a separate conversion proof.
 

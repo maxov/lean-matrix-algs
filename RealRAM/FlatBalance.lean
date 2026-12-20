@@ -1,4 +1,4 @@
-import RealRAM.FlatRandom
+import RealRAM.FlatTransfer
 
 namespace RealRAM.Flat
 noncomputable section
@@ -7,7 +7,7 @@ noncomputable section
 a remaining fuel register and space for an optional lexical index. -/
 def delta : Instr → ℤ
   | .op (.lit _) | .op (.index _) | .op .zero | .op .one => 1
-  | .op (.draw _) | .op (.nat _) | .op (.real _) | .op (.leave false) => -1
+  | .op (.nat _) | .op (.real _) | .op (.leave false) => -1
   | .op (.leave true) => -2
   | .op (.enter true) => 1
   | .op (.testN _) | .op (.testR _) | .op (.saveR _) | .op (.saveN _) => -2
@@ -149,14 +149,6 @@ theorem balanced (p : Code ext d) : Effect (compile p) 0 := by
       ((h.seq (Effect.op (.advance true))).loop.seq (Effect.op (.leave true)))
   | guardedLoop n g _ h => exact guardedGood n g h
 
-theorem randomBalanced (p : Random.RandomCode ext) : Effect (random p) 0 := by
-  induction p with
-  | embed p => exact balanced p
-  | seq _ _ h g => exact h.seq g
-  | branch t _ _ h g => exact (testSafe t).seq (((Effect.op .clear).seq h).branch g)
-  | bit b i => exact (natSafe i).seq (Effect.op (.draw b))
-  | loop n g _ h => exact guardedGood n g h
-
 def Safe (p : Text) := Marks p 0 p
 
 theorem Effect.safe (h : Effect b 0) : Safe (assemble b) := by
@@ -165,7 +157,6 @@ theorem Effect.safe (h : Effect b 0) : Safe (assemble b) := by
   exact (h loc).1.append (Marks.cons trivial (by intro _ _ h; simp at h))
 
 theorem safeText (p : Code ext 0) : Safe (text p) := (balanced p).safe
-theorem safeBinary (p : Random.RandomCode ext) : Safe (binary p) := (randomBalanced p).safe
 
 def slots (r : Reg) : ℤ := r.ns.length + r.rs.length + (r.fuel.length : ℤ) + r.idx.length
 
@@ -223,7 +214,7 @@ theorem net_le (x : Text) : net x ≤ x.length := by
     simp only [net,List.map_cons,List.sum_cons,List.length_cons,Nat.cast_add,Nat.cast_one] at ih ⊢; omega
 
 theorem registerBound {m : Store w} {t : State w} {j k : ℕ} (g : Safe p)
-    (ω : Random.Tape) (c : ℕ) (h : Steps p (0,m,start ω c) (j,t) k) :
+    (h : Steps p (0,m,({} : Reg)) (j,t) k) :
     slots t.2 ≤ p.length := by
   exact (pathLevel g (by rfl) h).le.trans (by
     unfold level

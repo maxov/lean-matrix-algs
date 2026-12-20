@@ -181,3 +181,9 @@ For [diagonal preconditioning](Preconditioners.lean), the entries of B are suppl
 lake build MatrixAlgorithms
 lake env lean --run Replay.lean MatrixAlgorithms
 ```
+
+## Freivalds verification
+
+The [input](FreivaldsInput.lean) supplies n, trial cap k, three square matrices as lists of rows, and a length-prefixed Boolean tape of at least kn bits. [The verifier](FreivaldsWork.lean) returns true if every attempted check passes. It converts n words to real entries of x, computes Bx and A(Bx), replaces Bx by Cx, and checks the squared distance. It stops at the first mismatch. The matrices and the tape are preserved. Zero trials accept in exactly 20 instructions through halt.
+
+For r executed trials the program uses rn bits and takes at most 20 + r(27n² + 51n + 53) instructions through halt. [The proof](FreivaldsLaw.lean) covers all supplied tapes. Equal products always pass. For a false product under the uniform law, acceptance has probability at most 2⁻ᵏ and the expected budget is at most 20 + 2(27n² + 51n + 53). Generating a full fair tape is charged separately by [RAMLib](../RAMLib/Tape.lean). [Regression checks](FreivaldsChecks.lean) cover a one-cell mismatch, early exit and empty matrices.
