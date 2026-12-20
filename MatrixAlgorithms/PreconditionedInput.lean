@@ -60,27 +60,75 @@ theorem offsets :
   dsimp
   split <;> omega
 
+/-- A caller may keep the iterate before or after the input arrays.
+Registers 21 and 22 may name the same buffer for the image and residual. -/
+structure Buffers where
+  out : ℕ
+  rhs : ℕ
+  mat : ℕ
+  aux : ℕ
+  image : ℕ
+  residual : ℕ
+  correction : ℕ
+  curReg : Reg
+  imgReg : Reg
+
+def standard : Buffers :=
+  ⟨0,(request z).right,(request z).base,pre A z,image A B z,residual A B reuse z,
+    correction A B reuse z,1,21⟩
+
+variable (buf : Buffers)
+
+def Separated : Prop :=
+  buf.out+1+z.n ≤ buf.image ∧ buf.rhs+z.n ≤ buf.image ∧
+  buf.mat+(A.cells z.a).length < buf.image ∧ buf.aux+(B.cells z.d).length < buf.image ∧
+  (buf.rhs+z.n ≤ buf.out ∨ buf.out+1+z.n ≤ buf.rhs) ∧
+  (buf.mat+(A.cells z.a).length ≤ buf.out ∨ buf.out+1+z.n ≤ buf.mat) ∧
+  (buf.aux+(B.cells z.d).length ≤ buf.out ∨ buf.out+1+z.n ≤ buf.aux) ∧
+  (buf.image = buf.residual ∨ buf.image+z.n = buf.residual) ∧
+  buf.residual+z.n = buf.correction
+
+theorem standard_separated : Separated A B z (standard A B reuse z) := by
+  have := offsets A B reuse z
+  simp only [Separated,standard]
+  omega
+
+/-- For a prepared query keep the result and both scratch vectors
+after the persistent data. The image becomes the residual in place. -/
+def trailing (n mat aux rhs out : ℕ) : Buffers :=
+  ⟨out,rhs,mat,aux,out+1+n,out+1+n,out+1+n+n,21,22⟩
+
+theorem trailing_separated {mat aux rhs out : ℕ} (ha : mat+(A.cells z.a).length ≤ out)
+    (hb : aux+(B.cells z.d).length ≤ out) (hr : rhs+z.n ≤ out) :
+    Separated A B z (trailing z.n mat aux rhs out) := by
+  simp [Separated,trailing,ha,hb,hr]
+  omega
+
 structure Registers (i : ℕ) (s : D) : Prop extends Header s z.n where
   rate : s.regs 15 = .inr z.rate
   count : s.regs 16 = .inl z.k
   idx : s.regs 17 = .inl i
-  mat : s.regs 18 = .inl (request z).base
-  precond : s.regs 19 = .inl (pre A z)
-  rhs : s.regs 20 = .inl (request z).right
-  img : s.regs 21 = .inl (image A B z)
-  res : s.regs 22 = .inl (residual A B reuse z)
-  corr : s.regs 23 = .inl (correction A B reuse z)
+  mat : s.regs 18 = .inl buf.mat
+  precond : s.regs 19 = .inl buf.aux
+  rhs : s.regs 20 = .inl buf.rhs
+  cur : s.regs buf.curReg = .inl (buf.out+1)
+  img : s.regs buf.imgReg = .inl buf.image
+  res : s.regs 22 = .inl buf.residual
+  corr : s.regs 23 = .inl buf.correction
 
-structure Fixed (w i : ℕ) (s : D) : Prop extends Registers A B reuse z i s where
-  len : s.mem 0 = .inl z.n
-  right : Holds s (request z).right z.b
-  data : OutputsSlice s.mem (request z).base (A.cells z.a)
-  aux : OutputsSlice s.mem (pre A z) (B.cells z.d)
-  room : correction A B reuse z + z.n < 2^w
+structure Fixed (w i : ℕ) (s : D) : Prop extends Registers z buf i s where
+  len : s.mem buf.out = .inl z.n
+  right : Holds s buf.rhs z.b
+  data : OutputsSlice s.mem buf.mat (A.cells z.a)
+  aux : OutputsSlice s.mem buf.aux (B.cells z.d)
+  room : buf.correction + z.n < 2^w
   fits : z.k < 2^w
+  sep : Separated A B z buf
+  saveCur : Live buf.curReg ∧ buf.curReg ≠ 17
+  saveImg : Live buf.imgReg ∧ buf.imgReg ≠ 17
 
 def live (i : ℕ) : Rep real 24 (Vec z.n) := fun w x s =>
-  Fixed A B reuse z w i s ∧ Holds s 1 x
+  Fixed A B z buf w i s ∧ Holds s (buf.out+1) x
 
 def setup (reuse : Bool) : Block :=
   .seq locate <| .seq (.op (.load 15 19)) <| .seq (.op (.alu .wordAdd 19 ![19,1])) <|
@@ -93,7 +141,7 @@ def setup (reuse : Bool) : Block :=
 theorem setup_spec {s : D} {w : ℕ} (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 ((enc A B).encode z))
     (room : correction A B reuse z + z.n < 2^w) (fits : z.k < 2^w) :
-    ∃ d, Exec w (setup reuse) s d 20 ∧ live A B reuse z 0 w z.x d ∧ d.mem = s.mem := by
+    ∃ d, Exec w (setup reuse) s d 20 ∧ live A B z (standard A B reuse z) 0 w z.x d ∧ d.mem = s.mem := by
   rw [layout] at stored
   obtain ⟨l,r⟩ := MatrixAlgorithms.split stored
   rw [zero_add,Request.length,outputsSlice_cons,outputsSlice_cons,outputsSlice_cons] at r
@@ -122,10 +170,12 @@ theorem setup_spec {s : D} {w : ℕ} (zero : s.regs 0 = .inl 0)
     thenDo 2 (exec_wordAdd (u := image A B z) (v := extra reuse z.n) rfl ?_ (by omega)) <|
     thenDo 1 (exec_wordAdd (u := residual A B reuse z) (v := z.n) rfl (by exact ptr.rows) (by omega))
       (exec_word (Nat.two_pow_pos w)),
-    ⟨⟨⟨⟨ptr.zero,ptr.one,ptr.rows⟩,rfl,rfl,rfl,ptr.matrix,rfl,ptr.rhs,rfl,rfl,rfl⟩,
+    ⟨⟨⟨⟨ptr.zero,ptr.one,ptr.rows⟩,rfl,rfl,rfl,ptr.matrix,rfl,ptr.rhs,ptr.one,rfl,rfl,rfl⟩,
       (congrFun mem _).trans data.cols,fun i => (congrFun mem _).trans (data.y i),
       fun i hi => (congrFun mem _).trans (data.data i hi),
-      fun i hi => (congrFun mem _).trans (r.2.2.2 i hi),room,fits⟩,
+      fun i hi => (congrFun mem _).trans (r.2.2.2 i hi),room,fits,
+      standard_separated A B reuse z,by change Live 1 ∧ (1 : Reg) ≠ 17; decide,
+      by change Live 21 ∧ (21 : Reg) ≠ 17; decide⟩,
       fun i => (congrFun mem _).trans (data.x i)⟩,mem⟩
   cases reuse
   · exact ptr.rows
