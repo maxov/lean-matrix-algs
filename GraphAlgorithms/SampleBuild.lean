@@ -61,25 +61,19 @@ theorem construct_spec (pos : ∀ i, 0 < a.x i) (hr : 0 < r)
     let z := outcome a.G a.x pos hr supply
     ∃ t, ExecWithin w construct s t (pathTime a.n a.m r z) ∧ Header x t ∧
       Packed ∅ z x.factor ((a.n+1)*((a.m+a.n)*r)) t ∧ z.draws ≤ (a.n+1)*((a.m+a.n)*r) ∧
-      OutputsSlice t.mem 0 (Refinement.enc.encode a) := by
+      (∀ j, j < x.pool → t.mem j = s.mem j) := by
   let x := arena a r
   let A := Schur.grounded a.G a.x (fun i => (pos i).le)
   let L := Elim.split A r hr
   have cap : L.length ≤ (a.m+a.n)*r := split_size A r hr
   obtain ⟨u,init,h,mem⟩ := initialize_spec pos hr zero data count tape wide fit
   obtain ⟨t,b,run,head,out,sz,low,pay⟩ := loop_spec h (Nat.le_succ a.n) cap fit
-  refine ⟨_,(init.seq run).mono ?_,head,out,sz,keepSlice data ?_⟩
+  refine ⟨_,(init.seq run).mono ?_,head,out,sz,fun j hj => (low _ hj).trans (mem _ hj)⟩
   · have p : potential L (Elim.active a.n) ≤ 2*L.length := handshake L _
     change b+credit (initial L) ≤ 19*potential L (Elim.active a.n)+
       loopTime a.n (outcome a.G a.x pos hr supply) at pay
     unfold pathTime
     omega
-  intro i hi
-  rw [Refinement.size] at hi
-  have eq := x.layout
-  have off : x.tickets = cache a+1+1 := rfl
-  have h₀ : 0+i < x.pool := by omega
-  exact (low _ h₀).trans (mem _ h₀)
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine

@@ -78,7 +78,7 @@ theorem query_spec (zero : s.regs 0 = .inl 0) (sys : OutputsSlice s.mem 0 (enc.e
     ∃ t, ExecWithin w query s t (cost a.n a.m f.ops.length a.bits) ∧
       slice 17 vectorEnc w (List.ofFn (answer a f)) t ∧
       OutputsSlice t.mem 0 (enc.encode a) ∧ OutputsSlice t.mem (cache a) (packed a f) ∧
-      Outside s t (resultPtr a f) (1+a.n+a.n+a.n) := by
+      Outside s t (resultPtr a f) (1+a.n+a.n+a.n) ∧ t.regs 17 = .inl (resultPtr a f) := by
   obtain ⟨d,init,h,mem⟩ := locate_spec a f zero sys stored fit
   obtain ⟨t,run,ptr,out,len,rest⟩ := fromZero_spec h rfl rfl
   have frame : Outside s t (resultPtr a f) (1+a.n+a.n+a.n) :=
@@ -86,7 +86,7 @@ theorem query_spec (zero : s.regs 0 = .inl 0) (sys : OutputsSlice s.mem 0 (enc.e
   have ok := fit.1
   have eq : (task a f).n = a.n := rfl
   refine ⟨_,(init.within.seq run).mono ?_,vector_result (x := answer a f) ptr (by omega) len out,
-    keepSlice sys ?_,keepSlice stored ?_,frame⟩
+    keepSlice sys ?_,keepSlice stored ?_,frame,ptr⟩
   · unfold cost
     have := loop_bound a f
     omega

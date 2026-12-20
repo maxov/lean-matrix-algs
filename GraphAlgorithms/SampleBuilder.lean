@@ -39,10 +39,12 @@ theorem builder_spec (pos : ∀ i, 0 < a.x i) (hr : 0 < r) (h : Source a r suppl
     construct_spec pos hr h.zero h.data h.count h.tape h.wide h.fit
   obtain ⟨t,F,pack,ok,stored,ret,zero,rest⟩ :=
     finish_spec (p := cache a) head rfl out cap h.fit
-  refine ⟨_,F,run.seq pack,ok,ok.length.trans cap,keepSlice data ?_,stored,ret,zero⟩
+  refine ⟨_,F,run.seq pack,ok,ok.length.trans cap,keepSlice h.data ?_,stored,ret,zero⟩
   intro i hi
   rw [Refinement.size] at hi
-  exact rest _ (by omega)
+  have eq := (arena a r).layout
+  have off : (arena a r).tickets = cache a+1+1 := rfl
+  exact (rest _ (by omega)).trans (data _ (by omega))
 
 theorem Represents.good {z : Store (n+1)} {f : Raw n n} {F : Factor n} {A : Mat n}
     (h : Represents z f) (ops : F.ops = z.ops.filterMap project)

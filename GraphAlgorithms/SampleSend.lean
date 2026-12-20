@@ -28,7 +28,8 @@ theorem send_spec (h : Send n f B p l.length s)
     (cap : l.length ≤ B) (sep : p+4 ≤ f) (fit : piv f B+n < 2^w) :
     ∃ t, Exec w send s t (21*l.length+7*n+29) ∧
       OutputsSlice t.mem p (cellsEnc.encode (cells l d)) ∧ t.regs 7 = .inl p ∧
-      t.regs 0 = .inl 0 ∧ (∀ j, j < p → t.mem j = s.mem j) := by
+      t.regs 0 = .inl 0 ∧ (∀ j, j < p → t.mem j = s.mem j) ∧
+      t.regs 4 = .inl (p+(cellsEnc.encode (cells l d)).length) := by
   have e : piv f B = f+1+B+B+B := rfl
   have count : COO.height l.length = l.length+1+1+l.length+1+l.length := rfl
   let size := 3*l.length+n+4
@@ -46,7 +47,7 @@ theorem send_spec (h : Send n f B p l.length s)
   let g := y.set 2 (.inl n)
   have py : Holds g (piv f B) d := fun i =>
     (mem _ (by omega)).trans ((old _ (by omega)).trans (diag i))
-  obtain ⟨t,run,_,len,vec,kt,mt⟩ := COO.appendArray_spec (s := g) (src := 21)
+  obtain ⟨t,run,last,len,vec,kt,mt⟩ := COO.appendArray_spec (s := g) (src := 21)
     (p := p+1+COO.height l.length) (x := fun i => .inr (d i))
     ⟨(k 1 (by decide) (by decide)).trans h.one,rfl⟩ next
     ((k 21 (by decide) (by decide)).trans h.pivot)
@@ -55,7 +56,10 @@ theorem send_spec (h : Send n f B p l.length s)
   refine ⟨_,put.seq (pack.seq (copy.seq run)),?_,
     (kt 7 (by decide) (by decide)).trans ((k 7 (by decide) (by decide)).trans h.ret),
     (kt 0 (by decide) (by decide)).trans ((k 0 (by decide) (by decide)).trans h.zero),
-    fun j hj => (mt _ (by omega)).trans ((mem _ (by omega)).trans (old _ hj.ne))⟩
+    fun j hj => (mt _ (by omega)).trans ((mem _ (by omega)).trans (old _ hj.ne)),by
+      rw [cells_encode,List.length_cons,cells_length,last]
+      congr 1
+      omega⟩
   rw [cells_encode,outputsSlice_cons,cells_length]
   refine ⟨(mt _ (by omega)).trans ((mem _ (by omega)).trans (Function.update_self _ _ _)),?_⟩
   unfold cells

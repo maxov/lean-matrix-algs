@@ -42,15 +42,14 @@ structure Represents (z : Store (n+1)) (F : Raw n n) : Prop where
     MatrixAlgorithms.SparseFactor.run (z.ops.filterMap project)
   pivot : ∀ i, F.pivot i = 2*z.diag i.succ
 
-theorem finish_spec {a : Store (n+1)} (h : Header x s) (off : x.tickets = p+1+1)
+theorem ready_to_send {a : Store (n+1)} (h : Header x s) (off : x.tickets = p+1+1)
     (packed : Packed ∅ a x.factor ((n+1)*M) s) (cap : a.draws ≤ (n+1)*M)
     (fit : x.high < 2^w) :
-    ∃ t, ∃ F : Raw n n, ExecWithin w finish s t (21*a.draws+7*n+53) ∧
-      Represents a F ∧ OutputsSlice t.mem p (cellsEnc.encode (cells F.ops F.pivot)) ∧
-      t.regs 7 = .inl p ∧ t.regs 0 = .inl 0 ∧ (∀ j, j < p → t.mem j = s.mem j) := by
+    ∃ t, ∃ F : Raw n n, Exec w prepare s t 24 ∧ Represents a F ∧
+      Send n x.factor ((n+1)*M) p F.ops.length t ∧ Edits x.factor ((n+1)*M) F.ops t ∧
+      Holds t (piv x.factor ((n+1)*M)) F.pivot ∧ t.mem = s.mem := by
   obtain ⟨l,table,sz,action⟩ := packed.ops
   obtain ⟨u,run,ready,mem⟩ := prepare_spec h off table.count (sz.trans cap) fit
-  have eq := x.layout
   let d : Vec n := fun i => 2*a.diag i.succ
   have mat : Edits x.factor ((n+1)*M) l u :=
     ⟨fun i => (congrFun mem _).trans (table.data.row i),
@@ -58,9 +57,20 @@ theorem finish_spec {a : Store (n+1)} (h : Header x s) (off : x.tickets = p+1+1)
      fun i => (congrFun mem _).trans (table.data.weight i)⟩
   have diag : Holds u (piv x.factor ((n+1)*M)) d :=
     fun i => (congrFun mem _).trans (packed.pivot i (by simp))
-  obtain ⟨t,work,out,ret,zero,rest⟩ := send_spec ready mat diag (sz.trans cap) (by omega)
+  exact ⟨_,⟨rfl,l,d⟩,run,⟨sz,action,fun _ => rfl⟩,ready,mat,diag,mem⟩
+
+theorem finish_spec {a : Store (n+1)} (h : Header x s) (off : x.tickets = p+1+1)
+    (packed : Packed ∅ a x.factor ((n+1)*M) s) (cap : a.draws ≤ (n+1)*M)
+    (fit : x.high < 2^w) :
+    ∃ t, ∃ F : Raw n n, ExecWithin w finish s t (21*a.draws+7*n+53) ∧
+      Represents a F ∧ OutputsSlice t.mem p (cellsEnc.encode (cells F.ops F.pivot)) ∧
+      t.regs 7 = .inl p ∧ t.regs 0 = .inl 0 ∧ (∀ j, j < p → t.mem j = s.mem j) := by
+  obtain ⟨u,F,run,ok,ready,mat,diag,mem⟩ := ready_to_send h off packed cap fit
+  have eq := x.layout
+  have sz := ok.length
+  obtain ⟨t,work,out,ret,zero,rest,_⟩ := send_spec ready mat diag (sz.trans cap) (by omega)
     (by omega : piv x.factor ((n+1)*M)+n < 2^w)
-  exact ⟨_,⟨rfl,l,d⟩,(run.seq work).within.mono (by omega),⟨sz,action,fun _ => rfl⟩,
+  exact ⟨_,F,(run.seq work).within.mono (by omega),ok,
     out,ret,zero,fun j hj => (rest j hj).trans (congrFun mem j)⟩
 
 end
