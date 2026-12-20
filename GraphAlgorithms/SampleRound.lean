@@ -41,8 +41,10 @@ theorem round_spec {v : Fin (q+1) → Fin (n+1)} (h : State x supply V v a dead 
     h.edges hk (h.fresh k hk) away (by omega) (by omega) le fit z
   have ty := h.tape.keep (t := y) (fun j hj => (my j (by omega)).trans (mu j (.inl hj)))
   have fy : Marked dead x.flags y := fun j => (my _ (by omega)).trans (fu j)
-  obtain ⟨d₀,g,third,hg,lg,ng,fg,out,mg⟩ := sample_spec (a := a) ry sy (ly.trans left)
-    len labels wt ty fy (by omega) le fit
+  obtain ⟨d₀,g,third,hg,lg,ng,fg,out,mg⟩ := sample_spec (L := a.edges)
+    (u := b.input.u) (v := b.input.v) (hu := b.input.hu) (hv := b.input.hv)
+    ry sy (ly.trans left) len labels wt (fun j => ty.u k (j.castLE bound))
+    (fun j => ty.v k (j.castLE bound)) fy (by omega) le fit
   have rg := ru.keep (t := g) (by omega) (fun j lo hi =>
     (mg j (by omega) (by omega)).trans (my j hi))
   obtain ⟨t,fourth,ht,num,base,rows,mt⟩ := commit_spec hg lg ng out rg

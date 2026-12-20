@@ -1,6 +1,4 @@
 import MatrixAlgorithms.Banked
-import GraphAlgorithms.Banked
-import GraphAlgorithms.Energy
 import RealRAM.PhaseTwo
 import RealRAM.Touches
 

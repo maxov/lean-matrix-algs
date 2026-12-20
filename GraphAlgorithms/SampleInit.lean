@@ -43,6 +43,29 @@ def clear : Block :=
   .seq (.op (.copy 13 2)) <| .seq (.op (.alu .wordAdd 2 ![23,23])) <|
   .seq clearRows (.op (.copy 2 13))
 
+theorem clearAt_spec {B : ℕ} (h : Bounds s m) (dim : s.regs 23 = .inl N)
+    (base : s.regs 4 = .inl p) (len : m < 2^w) (fit : p+N+N < 2^w) :
+    ∃ t, Exec w clear s t (1+(1+(1+((N+N)*6+2)+1))) ∧
+      Marked (N := N) ∅ p t ∧ Rows B (p+N) ([] : Bag N) t ∧
+      (∀ j, Retain j → t.regs j = s.regs j) ∧ Outside s t p (N+N) := by
+  let u := (s.set 13 (.inl m)).set 2 (.inl (N+(N)))
+  have copy := exec_copy (dst := 13) h.len len
+  have add := exec_wordAdd (x := s.set 13 (.inl m)) (a := 23) (b := 23)
+    (dst := 2) (u := N) (v := N) dim dim (by omega : N+(N) < 2^w)
+  obtain ⟨y,run,k,marked,rows,mem⟩ := clearRows_spec (s := u) ⟨h.one,rfl⟩ base
+    (by omega : p+(N)+(N) < 2^w)
+  have back := exec_copy (dst := 2) ((k 13 (by decide)).trans
+    (rfl : u.regs 13 = .inl m)) len
+  let t := y.set 2 (.inl m)
+  have regs (j) (hj : Retain j) : t.regs j = s.regs j := by
+    by_cases e : j = 2
+    · subst j; exact h.len.symm
+    have safe : ∀ j : Reg, Retain j → Protected j ∧ j ≠ 13 := by decide
+    change (y.set 2 (.inl m)).regs j = _
+    simp [Data.set,e,k _ (safe j hj).1,u,(safe j hj).2]
+  refine ⟨_,copy.seq (add.seq (run.seq back)),marked,fun i => ⟨rows i,?_⟩,regs,mem⟩
+  simp [star]
+
 theorem clear_spec (h : GroundData G d r ((n+1)*M) x.rows s)
     (sep : COO.width m+n ≤ x.flags) (base : s.regs 4 = .inl x.flags) (fit : x.high < 2^w) :
     ∃ t, Exec w clear s t (1+(1+(1+((n+1+(n+1))*6+2)+1))) ∧
@@ -54,25 +77,10 @@ theorem clear_spec (h : GroundData G d r ((n+1)*M) x.rows s)
     have space := h.space
     unfold COO.width COO.height COO.weights COO.columns at space
     omega
-  let u := (s.set 13 (.inl (m+n))).set 2 (.inl (n+1+(n+1)))
-  have copy := exec_copy (dst := 13) h.len len
-  have add := exec_wordAdd (x := s.set 13 (.inl (m+n))) (a := 23) (b := 23)
-    (dst := 2) (u := n+1) (v := n+1) h.dim h.dim (by omega : n+1+(n+1) < 2^w)
-  obtain ⟨y,run,k,marked,rows,mem⟩ := clearRows_spec (s := u) ⟨h.one,rfl⟩ base
-    (by omega : x.flags+(n+1)+(n+1) < 2^w)
-  have back := exec_copy (dst := 2) ((k 13 (by decide)).trans
-    (rfl : u.regs 13 = .inl (m+n))) len
-  let t := y.set 2 (.inl (m+n))
-  have regs (j) (hj : Retain j) : t.regs j = s.regs j := by
-    by_cases e : j = 2
-    · subst j; exact h.len.symm
-    have safe : ∀ j : Reg, Retain j → Protected j ∧ j ≠ 13 := by decide
-    change (y.set 2 (.inl (m+n))).regs j = _
-    simp [Data.set,e,k _ (safe j hj).1,u,(safe j hj).2]
-  have old : Outside s t x.flags (n+1+(n+1)) := mem
-  refine ⟨_,copy.seq (add.seq (run.seq back)),h.keep regs old sep,marked,fun i => ⟨rows i,?_⟩,
+  obtain ⟨t,run,flags,empty,regs,mem⟩ := clearAt_spec (B := (n+1)*M) ⟨h.one,h.len⟩ h.dim
+    base len (by omega)
+  exact ⟨_,run,h.keep regs mem sep,flags,empty,
     fun j hj => regs j ((show ∀ j : Reg, HighReg j → Retain j by decide) j hj),mem⟩
-  simp [star]
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine

@@ -23,6 +23,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [x] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
 - [x] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
+- [ ] 10f · Implement exact parallel-edge sparsification under the baseline edge-cap and energy contract.
 - [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
 - [x] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
 - [x] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
@@ -88,7 +89,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [ ] `RealRAM.Complexity` † — `ComputableInSoftO`, `ComputableInO.soft`
 - [ ] `RealRAM.Interfaces` † — `linearSolve`, `topVector`
-- [ ] `RealRAM.Realization` † — `iterate`, `iterateWithin`
+- [x] `RealRAM.Realization` † — `iterate`, `iterateWithin`
 
 ### 7b
 
@@ -141,7 +142,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 8e
 
-- [ ] `GraphAlgorithms.Banked.FactorPass` † — `correctionTime`, `correction_spec`
+- [x] `GraphAlgorithms.Banked.FactorPass` † — `correctionTime`, `correction_spec`
 - [x] `GraphAlgorithms.Banked.SparseFactor` † — `degree_energy`, `local_good`
 
 ### 9a
@@ -149,8 +150,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.Cut` †
 - [x] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
 - [x] `GraphAlgorithms.Banked.Examples` † — `iterations_O`, `energy_of_sum`
-- [ ] `GraphAlgorithms.Banked.Graph` † — `flowEnergy_spec`, `GraphAlgorithms.Graph.Stored.unique`
-- [ ] `GraphAlgorithms.Banked.Interfaces` † — `laplacianSolve`, `sparsify`
+- [x] `GraphAlgorithms.Banked.Graph` † — `flowEnergy_spec`, `GraphAlgorithms.Graph.Stored.unique`
+- [x] `GraphAlgorithms.Banked.Interfaces` † — `laplacianSolve`, `sparsify`
 - [x] `GraphAlgorithms.Banked.SimpleGraph` † — `simple_spec`
 
 ### 9b
@@ -202,7 +203,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [x] `GraphAlgorithms.Banked.ExactFactor` † — `solve`, `query`
 - [x] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
-- [ ] `GraphAlgorithms.Banked.RawQuery` † — `body_cost`, `raw_query`
+- [x] `GraphAlgorithms.Banked.RawQuery` † — `body_cost`, `raw_query`
 - [x] `GraphAlgorithms.Banked.Schur` † — `separate_network`, `separate_strict`
 - [x] `GraphAlgorithms.Banked.SchurBuild` † — `compile`, `compile_spec`
 - [x] `GraphAlgorithms.Banked.SchurEmit` † — `column`, `column_spec`
@@ -210,7 +211,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.SchurGraph` † — `lap_of_zero_shift`, `graph_after_pivot`
 - [x] `GraphAlgorithms.Banked.SchurGround` † — `restrict_trace`, `grounded_preconditioner`
 - [x] `GraphAlgorithms.Banked.SchurUpdate` † — `order`, `all_spec`
-- [ ] `GraphAlgorithms.Banked.SparseSolve` † — `standalone_spec`, `growth`
+- [x] `GraphAlgorithms.Banked.SparseSolve` † — `standalone_spec`, `growth`
 
 ### 10a
 
@@ -234,40 +235,40 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 10c
 
 - [x] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
-- [ ] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
+- [x] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
 - [x] `GraphAlgorithms.Banked.CliqueSample` † — `unbiased`, `sample_le`
 - [x] `GraphAlgorithms.Banked.Multiedges` † — `listed`, `star_energy`
-- [ ] `GraphAlgorithms.Banked.PivotPool` † — `measured`, `law`
-- [ ] `GraphAlgorithms.Banked.PivotRank` † — `go_spec`, `rank_spec`
-- [ ] `GraphAlgorithms.Banked.Quantile` † — `inputs`, `outputs`
+- [x] `GraphAlgorithms.Banked.PivotPool` † — `measured`, `law`
+- [x] `GraphAlgorithms.Banked.PivotRank` † — `go_spec`, `rank_spec`
+- [x] `GraphAlgorithms.Banked.Quantile` † — `inputs`, `outputs`
 - [x] `GraphAlgorithms.Banked.QuantileLaw` † — `event_eq`, `law`
-- [ ] `GraphAlgorithms.Banked.QuantileRAM` † — `algorithm`, `complexity`
-- [ ] `GraphAlgorithms.Banked.QuantileScan` † — `Table`, `scan_spec`
-- [ ] `GraphAlgorithms.Banked.QuantileSearch` † — `half`, `search_spec`
+- [x] `GraphAlgorithms.Banked.QuantileRAM` † — `algorithm`, `complexity`
+- [x] `GraphAlgorithms.Banked.QuantileScan` † — `Table`, `scan_spec`
+- [x] `GraphAlgorithms.Banked.QuantileSearch` † — `half`, `search_spec`
 - [x] `GraphAlgorithms.Banked.SchurClique` † — `replace_star`, `sampled_schur`
 
 ### 10d
 
-- [ ] `GraphAlgorithms.Banked.Incidence` † — `Rows.frame`, `Marked.frame`
-- [ ] `GraphAlgorithms.Banked.IncidenceAlgorithm` † — `implementation`, `within`
-- [ ] `GraphAlgorithms.Banked.IncidenceAppend` † — `scatter`, `scatter_spec`
+- [x] `GraphAlgorithms.Banked.Incidence` † — `Rows.frame`, `Marked.frame`
+- [x] `GraphAlgorithms.Banked.IncidenceAlgorithm` † — `implementation`, `within`
+- [x] `GraphAlgorithms.Banked.IncidenceAppend` † — `scatter`, `scatter_spec`
 - [x] `GraphAlgorithms.Banked.IncidenceBins` † — `slot_prepend`, `pairs_prepend`
-- [ ] `GraphAlgorithms.Banked.IncidenceBuilder` † — `builder_spec`, `Packed.good`
+- [x] `GraphAlgorithms.Banked.IncidenceBuilder` † — `builder_spec`, `Packed.good`
 - [x] `GraphAlgorithms.Banked.IncidenceChecks` † — `empty`, `three_vertices`
 - [x] `GraphAlgorithms.Banked.IncidenceColumn` † — `raw_action`, `transpose_action`
-- [ ] `GraphAlgorithms.Banked.IncidenceEmit` † — `emitOps_spec`, `output_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceGround` † — `insertEdge_spec`, `populate_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceInit` † — `load_spec`, `build_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceInput` † — `encode_spec`, `outcome_path`
+- [x] `GraphAlgorithms.Banked.IncidenceEmit` † — `emitOps_spec`, `output_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceGround` † — `insertEdge_spec`, `populate_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceInit` † — `load_spec`, `build_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceInput` † — `encode_spec`, `outcome_path`
 - [x] `GraphAlgorithms.Banked.IncidenceLaw` † — `erase_pool`, `average_le`
-- [ ] `GraphAlgorithms.Banked.IncidenceLoop` † — `repeated`, `loop_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceMeasured` † — `measured_steps`, `measured_cap`
-- [ ] `GraphAlgorithms.Banked.IncidenceRound` † — `Header.before`, `body_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceScan` † — `visit_spec`, `read_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceStart` † — `seed_spec`, `init_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceStep` † — `finish_batch`, `advance_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceTape` † — `updateRow`, `updateRow_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceWork` † — `expected_budget`, `budget_cap`
+- [x] `GraphAlgorithms.Banked.IncidenceLoop` † — `repeated`, `loop_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceMeasured` † — `measured_steps`, `measured_cap`
+- [x] `GraphAlgorithms.Banked.IncidenceRound` † — `Header.before`, `body_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceScan` † — `visit_spec`, `read_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceStart` † — `seed_spec`, `init_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceStep` † — `finish_batch`, `advance_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceTape` † — `updateRow`, `updateRow_spec`
+- [x] `GraphAlgorithms.Banked.IncidenceWork` † — `expected_budget`, `budget_cap`
 - [x] `GraphAlgorithms.Banked.SamplingChecks` † — `empty_batch`, `isolate_mass`
 - [x] `GraphAlgorithms.Banked.SamplingWork` † — `expected_charge`, `cap`
 
@@ -275,7 +276,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [x] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
 - [x] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
-- [ ] `GraphAlgorithms.Banked.CertifiedTrial` † — `built_of_accurate`, `builder_failure`
+- [x] `GraphAlgorithms.Banked.CertifiedTrial` † — `built_of_accurate`, `builder_failure`
 - [x] `GraphAlgorithms.Banked.DirectionalTrial` † — `directional_failure`, `directional_trial`
 - [x] `GraphAlgorithms.Banked.DrawTail` † — `drawLimit`, `draws_tail`
 - [x] `GraphAlgorithms.Banked.EdgeExponential` † — `drift`, `edge_mgf`
@@ -285,7 +286,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.ExponentialBarrier` † — `barrier_bad`, `barrier_step`
 - [x] `GraphAlgorithms.Banked.FillMatrix` † — `fill_bound`, `comp_delta`
 - [x] `GraphAlgorithms.Banked.Leverage` † — `Bounded.draw`, `Bounded.update`
-- [ ] `GraphAlgorithms.Banked.LogarithmicSplit` † — `log_spectral`, `log_builder`
+- [x] `GraphAlgorithms.Banked.LogarithmicSplit` † — `log_spectral`, `log_builder`
 - [x] `GraphAlgorithms.Banked.MatrixVariance` † — `pivot_reserve`, `next_reserve`
 - [x] `GraphAlgorithms.Banked.PivotExponential` † — `pivot_mgf`, `uniform_mgf`
 - [x] `GraphAlgorithms.Banked.PivotMoment` † — `graph_form`, `form_variance`
@@ -566,7 +567,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 12c
 
-- [ ] `GraphAlgorithms.Banked` †
+- [x] `GraphAlgorithms.Banked` †
 - [ ] `MatrixAlgorithms.Banked` †
 - [ ] `PhaseTwoSmoke` † — `check`, `main`
 - [ ] `RealRAM` †
@@ -674,3 +675,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11c, residual checker and threshold. Refinement.verify_spec uses the shifted operator, squared distance and a non-strict comparison. It returns the vector and verdict with no accuracy premise in ≤27n+38m+59 instructions. TargetBuilder saves the threshold above the working vectors for seven extra instructions, reusing the ticket length cell on input. The raw dimensions fix the ticket count and targetEnc proves unique decoding. Construct, packed conversion and query now expose their memory boundaries directly. Full build, audit of 19,331 declarations and graph replay (256) passed.
 - 11c, sampled solves through halt. TargetSolve proves both the unverified candidate and the checked pair on every tape, including preservation of the original problem and packed factor. Both programs charge the construction budget plus 4n+39+4p(58n+38m+34·draws+77) through halt. Verification adds 66+27n+38m (formerly 30+32n+40m). TargetWork gives pathwise executions and uniform search with worst-case bound 1000·S(1+⌈log₂ S⌉) at width 12(log₂ S+1) rounded down inside the parentheses, S=(1+p)U. RAMLib.Algebraic.search_work generalizes the proof from one run at the width threshold via widening. Full build, audit of 19,360 declarations and replays of RAMLib (27) and GraphAlgorithms (260) passed.
 - 11c, UniformCut. SampledSolve preserves the path perturbation identity and proves a uniform Frontier search bound. CheckedAlgorithm returns a vector and a flag equivalent to SDD.Passes for every input, including bad paths. CheckedTrial bounds actual steps through halt, proves absolute error on acceptance and handles the simultaneous event over all eligible right-hand sides. NearLinearTrial and PaperSolve retain both the spectral and work tails, the 2/k bound without independence, and the original precision schedules and hypotheses. Expected work remains ≤16,000,000(m+n+1)h³(h+p) with h=1+⌈log₂(m+n)⌉+⌈log₂ k⌉. The singleton costs ≤2,182 through halt (formerly 1,502). The chain trial mean allowance drops from 29,999,394 to 22,323,967, and the 1/4 failure test now uses 178,591,736 plus 223. Its logarithmic split bound drops from 28,765,144,304 to 22,449,020,158. Audit now excludes legacy dependencies throughout UniformCut. Full build, audit of 19,351 declarations and UniformCut replay (328) passed.
+- 10d and 12c, graph retirement. The shared populateFrom loop and clearAt give ordinary split rows in ≤9+12n+m(14+27r) from array pointers, in addition to the grounded application. RowStep.advance_spec applies a chosen pivot without any factor or pool. With h stored and d live neighbors, it uses two length-d prefixes and ≤29+19h+33d+batchCost(d) instructions. Removed all 30 banked graph files, and the orphaned RealRAM.Realization composition layer superseded by RAMLib. Graph.Relative and Graph.Sparsifies preserve the two abstract contracts independently of any machine. Exact.lap_relative covers every representative of a compatible system at every nonnegative tolerance. Sparsification had no baseline implementation. The concrete cap is tracked in 10f. Full build, audit of 18,514 declarations and kernel replay of GraphAlgorithms (263), RealRAM (42) and UniformCut (329) passed.

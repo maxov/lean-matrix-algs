@@ -1,4 +1,5 @@
 import GraphAlgorithms.SchurWork
+import GraphAlgorithms.Approximation
 import UniformCut.DenseSolve
 
 /-! Exact elimination starting from the graph, the shift vector and the
@@ -51,6 +52,12 @@ theorem lap_solve (compatible : ∃ x, G.lap *ᵥ x = b)
   have net := system_network G 0 (fun _ => le_rfl)
   have c : ∃ x, system G 0 *ᵥ x = b := by rw [z]; exact compatible
   exact ⟨_,execute (a := ⟨⟨n,m,G,0⟩,b⟩) net hw, by rw [← z]; exact packed_consistent net c⟩
+
+theorem lap_relative (compatible : ∃ x, G.lap *ᵥ x = b)
+    (hw : Cslib.WordRAM.logWidth 9 (n^3+m) ≤ w) :
+    ∃ y, Returns G 0 b w y (cost n m+1) ∧ ∀ ε : ℝ, 0 ≤ ε → G.Relative b y ε := by
+  obtain ⟨y,run,eq⟩ := lap_solve G b compatible hw
+  exact ⟨_,run,fun _ => G.relative_of_exact eq⟩
 
 theorem sdd_work : UniformSearchComputableInOLogWord LapMatrix.sysEnc vectorEnc
     (fun a => ∀ i, 0 < a.x i) (fun a l => ∃ y, l = List.ofFn y ∧ Correct a.G a.x a.b y)

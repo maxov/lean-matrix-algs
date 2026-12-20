@@ -17,12 +17,11 @@ run_cmd do
   -- Check every direct local import so this also holds for transitive dependencies.
   let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `RealRAM, `Discrepancy,
     `UniformCut, `NonuniformCut]
-  let banked (m : Name) := (`MatrixAlgorithms.Banked).isPrefixOf m ||
-    (`GraphAlgorithms.Banked).isPrefixOf m
+  let banked (m : Name) := (`MatrixAlgorithms.Banked).isPrefixOf m
   let layer (m : Name) :=
     if (`RAMLib).isPrefixOf m then 0
     else if (`MatrixAlgorithms).isPrefixOf m && !banked m then 1
-    else if (`GraphAlgorithms).isPrefixOf m && !banked m then 2
+    else if (`GraphAlgorithms).isPrefixOf m then 2
     else 3
   -- Imports precede their clients in the environment. Track indirect paths
   -- through the shared UniformCut mathematics as well as direct machine imports.

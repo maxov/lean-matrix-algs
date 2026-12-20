@@ -1,4 +1,7 @@
 import GraphAlgorithms.RowChecks
+import GraphAlgorithms.RowStep
+import GraphAlgorithms.PlainRows
+import GraphAlgorithms.Approximation
 import GraphAlgorithms.TargetWork
 import GraphAlgorithms.BuilderChecks
 import GraphAlgorithms.QuantileWork
