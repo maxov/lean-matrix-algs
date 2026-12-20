@@ -67,6 +67,14 @@ theorem storeScalar (ret acc : Fin r) :
   · simp [OutputsSlice, Data.write, value]
   · simp [admissible]
 
+/-- Discharge the final halt from a readable output slice. -/
+theorem slice.halt {p : Code (model K less) r} {w n : ℕ} {s t : Data (model K less) r}
+    {ret : Fin r} {enc : ValueEncoding (model K less) β} {b : β}
+    (out : slice ret enc w b t) (run : Exec w p s t n) (pc : p.size < 2 ^ w) :
+    ExecutesSlice w (p.program ret) ⟨0, s⟩ (enc.encode b) (n + 1) := by
+  obtain ⟨_, addr, fit, room, mem, valid⟩ := out
+  exact executesSlice_program run ret pc addr fit room mem valid
+
 end Algebraic
 
 /-- Assemble a verified block returning a slice. The valid label proof and the extra halt
@@ -79,7 +87,42 @@ theorem Realizes.executesSlice {p : Code (model K less) r}
     {w : ℕ} {a : α} {s : Data (model K less) r}
     (hs : A w a s) (pc : p.size < 2 ^ w) :
     ∃ n, ExecutesSlice w (p.program ret) ⟨0, s⟩ (enc.encode (f a)) n ∧ n ≤ T a + 1 := by
-  obtain ⟨_, ⟨_, hn, run⟩, ⟨_, addr, fit, room, mem, valid⟩, _⟩ := h w a s hs
-  exact ⟨_, executesSlice_program run ret pc addr fit room mem valid, Nat.add_le_add_right hn 1⟩
+  obtain ⟨_, ⟨_, hn, run⟩, out, _⟩ := h w a s hs
+  exact ⟨_, out.halt run pc, Nat.add_le_add_right hn 1⟩
+
+variable {p : Code (model K less) r} {A : Rep (model K less) r α}
+    {ret : Fin r} {enc : ValueEncoding (model K less) β} {input : ValueEncoding (model K less) α}
+    {T size : α → ℕ} {g : ℕ → ℕ} {k c : ℕ}
+    {F : Data (model K less) r → Data (model K less) r → Prop}
+
+/-- Export an assembled uniform search theorem. The caller must establish the entry
+predicate on Frontier's actual initial state, for every admitted fitting width. -/
+theorem Solves.work {valid : α → Prop} {R : α → β → Prop}
+    (h : Solves p A (Algebraic.slice ret enc) valid R T F)
+    (hk : 0 < k) (pc : p.size < 2^k) (hc : 0 < c)
+    (start : ∀ a w, valid a → Cslib.WordRAM.logWidth k (size a) ≤ w →
+      InputFits w (input.encode a) → A w a (State.initList (M := model K less) (.inl 0) (input.encode a)).data)
+    (bound : ∀ a, valid a → T a + 1 ≤ c * g (size a)) :
+    UniformSearchComputableInOLogWord input enc valid R size g := by
+  apply UniformSearchComputableInOLogWord.of_program (p.program ret) hk hc
+  intro a ha
+  obtain ⟨b, hab, spec⟩ := h a ha
+  refine ⟨b, hab, ?_⟩
+  intro w hw fit
+  obtain ⟨_, ⟨_, hn, run⟩, out, _⟩ := spec w _ (start a w ha hw fit)
+  have wide : k ≤ w := (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw
+  exact ⟨_, out.halt run (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)),
+    (Nat.add_le_add_right hn 1).trans (bound a ha)⟩
+
+/-- Function specialization with a standard input and an explicit halt charge. -/
+theorem Realizes.work {f : α → β}
+    (h : Realizes p A (Algebraic.slice ret enc) f T F)
+    (hk : 0 < k) (pc : p.size < 2^k) (hc : 0 < c)
+    (start : ∀ a w, Cslib.WordRAM.logWidth k (size a) ≤ w →
+      InputFits w (input.encode a) → A w a (State.initList (M := model K less) (.inl 0) (input.encode a)).data)
+    (bound : ∀ a, T a + 1 ≤ c * g (size a)) :
+    UniformComputableInOLogWord input enc f size g :=
+  (h.solves (valid := fun _ => True) (R := fun a b => b = f a) fun _ _ => rfl).work
+    hk pc hc (fun a w _ => start a w) (fun a _ => bound a)
 
 end RAMLib

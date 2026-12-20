@@ -79,18 +79,10 @@ theorem vector_result {s : D} {ret : Reg} {x : Vec n} (ptr : s.regs ret = .inl p
   · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
     rfl
 
-/-- Export a block with a uniform instruction estimate. The last instruction is halt. -/
-theorem work {p : Block} {ret : Reg} {a : ValueEncoding real α} {b : ValueEncoding real β}
-    {f : α → β} {T : α → ℕ} {F : D → D → Prop} {size : α → ℕ} {g : ℕ → ℕ} {c : ℕ}
-    (h : Realizes p (entry a) (RAMLib.Algebraic.slice ret b) f T F)
-    (pc : p.size < 2^8) (hc : 0 < c) (bound : ∀ x, T x + 1 ≤ c * g (size x)) :
-    UniformComputableInOLogWord a b f size g := by
-  apply UniformComputableInOLogWord.of_program (k := 8) (p.program ret) (by decide) hc
-  intro x w hw fit
-  have wide : 8 ≤ w := by unfold Cslib.WordRAM.logWidth at hw; omega
-  obtain ⟨n, run, le⟩ := h.executesSlice (w := w) (a := x) (s := initial (a.encode x))
-    ⟨wide, fit, rfl⟩ (pc.trans_le (Nat.pow_le_pow_right (by decide) wide))
-  exact ⟨n, run, le.trans (bound x)⟩
+theorem entry_init (enc : ValueEncoding real α) (size : α → ℕ) (x : α) (w : ℕ)
+    (hw : Cslib.WordRAM.logWidth 8 (size x) ≤ w) (fit : InputFits w (enc.encode x)) :
+    entry enc w x (initial (enc.encode x)) :=
+  ⟨(Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw, fit, rfl⟩
 
 end
 end MatrixAlgorithms

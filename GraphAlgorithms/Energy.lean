@@ -272,11 +272,9 @@ theorem energy_time (a : EnergyInput) (w : ℕ) (wide : 6 ≤ w) (hi : InputFits
 /-- Only the edge list is scanned. The whole input must fit in memory,
 including when the graph has isolated vertices and no edges. -/
 theorem energy_work : RealComputableInO energy (· + 1) EnergyInput.m := by
-  apply UniformComputableInOLogWord.of_program (k := 6) (c := 17) energyProgram
-    (by decide) (by decide)
-  intro a w hw hi
-  obtain ⟨t,ht,le⟩ := energy_time a w (by unfold Cslib.WordRAM.logWidth at hw; omega) hi
-  exact ⟨t,ht,by omega⟩
+  apply energy_spec.work (k := 6) (c := 17) (by decide) (by decide) (by decide)
+  · exact fun _ _ hw fit => ⟨(Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw, fit, rfl⟩
+  · intro a; omega
 
 namespace Cut
 def input (a : Instance) : EnergyInput := ⟨a.n,a.m,a.graph,indicator a.side⟩

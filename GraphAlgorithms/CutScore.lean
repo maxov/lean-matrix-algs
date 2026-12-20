@@ -130,11 +130,9 @@ def scoreSize (a : Instance) := a.m + a.n
 
 /-- The same program computes capacity, balance and expansion for every proper cut. -/
 theorem score_work : RealComputableInO evaluateScore (· + 1) scoreSize := by
-  apply UniformComputableInOLogWord.of_program (k := 6) (c := 25) (scoreProgram.program 0)
-    (by decide) (by decide)
-  intro a w hw hi
-  obtain ⟨t,ht,le⟩ := score_run a w (by unfold Cslib.WordRAM.logWidth at hw; omega) hi
-  exact ⟨t,ht,by unfold scoreSize; omega⟩
+  apply score_spec.work (k := 6) (c := 25) (by decide) (by decide) (by decide)
+  · exact fun _ _ hw fit => ⟨(Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw, fit, rfl⟩
+  · intro a; unfold scoreSize; omega
 
 end
 end GraphAlgorithms.Cut

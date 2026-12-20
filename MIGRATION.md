@@ -4,7 +4,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 
 ## Work and acceptance criteria
 
-- [ ] 7a · GenericRAM relational composition, branching and Frontier uniform search and function complexity.
+- [x] 7a · GenericRAM relational composition, branching and Frontier uniform search and function complexity.
 - [ ] 7b · Counted, variable, early-exit and amortized loops with Frontier execution potentials and folds.
 - [ ] 7c · Recover scratch allocation, read dependence, write confinement, reuse and framing on one tagged store.
 - [ ] 8a · Verify vector primitives, extrema, tabulate, scatter and gather, including overlap and zero length. Retire duplicate agreement proofs.
@@ -599,3 +599,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 ## Evidence and differences from the baseline
 
 - Initial inventory and baseline build complete. No migration credit for the baseline Frontier modules.
+- 7a implemented in `RAMLib.GenericRAM.Composition` and `RAMLib.Algebraic.Function`. A single answer must work at every admitted width. The existing vector, energy and score theorems now use the common export rule without changes to their constants. `lake build MatrixAlgorithms GraphAlgorithms` passed. The banked ledger entries remain open until the clients have migrated.

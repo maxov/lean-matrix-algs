@@ -36,6 +36,9 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Weaken a specification or increase its budget | [`Realizes.consequence`, `Realizes.mono`](GenericRAM/Realization.lean) |
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
 | Combine arbitrary relations or collect changed locations | [`Realizes.comp`, `Realizes.compFrame`](GenericRAM/Composition.lean) |
+| Choose a branch with path-specific costs | [`Realizes.branch`](GenericRAM/Composition.lean) |
+| Compose searches with a shared answer across widths | [`Realizes.solves`, `Solves.comp`](GenericRAM/Composition.lean) |
+| Export uniform search or function complexity including halt | [`Solves.work`, `Realizes.work`](Algebraic/Function.lean) |
 | Return a register and charge the final halt | [`Realizes.executes`](GenericRAM/Realization.lean) |
 | Update field registers or multiply checked words | [Arithmetic](Algebraic/Arithmetic.lean) |
 | Read or write a field array with checked addressing | [Array](Algebraic/Array.lean) |

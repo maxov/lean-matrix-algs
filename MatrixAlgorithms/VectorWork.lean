@@ -69,13 +69,16 @@ theorem dot_time : Realizes dotProgram (entry pairEnc) (slice 0 encReal) inner
   exact h.mono (fun a => by omega)
 
 theorem add_work : RealComputableInO sum (· + 1) PairInput.n :=
-  work (c := 10) add_time (by decide) (by decide) (fun _ => by omega)
+  add_time.work (k := 8) (c := 10) (by decide) (by decide) (by decide)
+    (entry_init pairEnc PairInput.n) (fun _ => by omega)
 
 theorem scale_work : RealComputableInO scaled (· + 1) ScaleInput.n :=
-  work (c := 9) scale_time (by decide) (by decide) (fun _ => by omega)
+  scale_time.work (k := 8) (c := 9) (by decide) (by decide) (by decide)
+    (entry_init scaleEnc ScaleInput.n) (fun _ => by omega)
 
 theorem dot_work : RealComputableInO inner (· + 1) PairInput.n :=
-  work (c := 11) dot_time (by decide) (by decide) (fun _ => by omega)
+  dot_time.work (k := 8) (c := 11) (by decide) (by decide) (by decide)
+    (entry_init pairEnc PairInput.n) (fun _ => by omega)
 
 end
 end MatrixAlgorithms.Vector
