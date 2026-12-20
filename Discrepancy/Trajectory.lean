@@ -2,7 +2,7 @@ import Discrepancy.Solve
 import Discrepancy.RationalDirection
 import Discrepancy.RationalData
 import Discrepancy.GridSlopes
-import RealRAM.Rules
+import Discrepancy.TrialTest
 
 /-! Rationality on the actual trajectory. A freeze removes a signed
 summand from the target. A move adds two rational mesh increments,
@@ -121,24 +121,6 @@ theorem visited {a : State δ goal p b} (s : a.RationalData m)
 end RationalData
 end State
 
-/-- Compare the decrease in potential against the required improvement.
-Bank 0 holds the two potentials and threshold. Equality counts as success. -/
-def trialTest : RealRAM.Extended 0 :=
-  .branch (.below (.sub (.load 0 (.lit 0)) (.load 0 (.lit 1))) (.load 0 (.lit 2)))
-    (.store 1 (.lit 0) .zero) (.store 1 (.lit 0) .one)
-
-open RealRAM in
-theorem trialTest_spec (v w c : ℚ) :
-    Hoare trialTest
-      (fun s => s.scalar 0 0 = v ∧ s.scalar 0 1 = w ∧ s.scalar 0 2 = c)
-      (fun s => s.scalar 1 0 = if c ≤ v - w then 1 else 0) 12 := by
-  rintro s ⟨hv,hw,hc⟩
-  simp only [trialTest, Code.run, NatExpr.eval, ScalarExpr.eval, Test.eval, Usage.append, Test.read, ScalarExpr.read, NatExpr.read, hv, hw, hc,
-    ← Rat.cast_sub, Rat.cast_lt, decide_eq_true_eq]
-  by_cases h : c ≤ v - w
-  · simp [h, not_lt.mpr h, Memory.write, Test.cost, ScalarExpr.cost, NatExpr.cost]
-  · simp [h, lt_of_not_ge h, Memory.write, Test.cost, ScalarExpr.cost, NatExpr.cost]
-
 namespace Input
 variable (a : Input n d r)
 
@@ -155,17 +137,27 @@ theorem visited_rational (pick : a.Choose) {y : a.Space}
     y.RationalData (degree n d r) :=
   (a.initial_rational.visited (parameters n d r) pick a.start_le hy).2
 
+open Cslib.GenericRAM (ExecutesSlice)
+open Cslib.GenericRAM.Algebraic
+
 /-- Both accepted and rejected candidates have rational comparison operands.
-The RAM bound starts with all three operands in memory. -/
+Both machines start with three operands in memory. The flag at address three
+includes equality as a success. The time bound includes the final halt. -/
 theorem trial_test (pick : a.Choose) {y : a.Space}
     (hy : Visited (a.searcher pick) (limit n d) a.initial y)
     {k : ℕ} {t : Bool × a.Space} (ht : t ∈ (a.searcher pick).trials y k) :
     ∃ v w c : ℚ, (v : ℝ) = y.pot ∧ (w : ℝ) = t.2.pot ∧
       (c : ℝ) = (if t.1 then 1 else step k ^ 2 / (500 * (limit n d : ℝ))) ∧
       ((a.searcher pick).test y k t = true ↔ c ≤ v - w) ∧
-      RealRAM.Hoare trialTest
-        (fun s => s.scalar 0 0 = v ∧ s.scalar 0 1 = w ∧ s.scalar 0 2 = c)
-        (fun s => s.scalar 1 0 = if (a.searcher pick).test y k t then 1 else 0) 12 := by
+      ∀ width ≥ 4,
+        (∃ ticks, ExecutesSlice (M := TrialTest.ordered ℚ) width (TrialTest.program.program 0)
+          (.initList (.inl 0) (TrialTest.enc.encode (v,w,c)))
+          (encField.encode (if (a.searcher pick).test y k t then (1:ℚ) else 0)) ticks ∧
+          ticks ≤ 12) ∧
+        (∃ ticks, ExecutesSlice (M := real) width (TrialTest.program.program 0)
+          (.initList (.inl 0) (TrialTest.enc.encode ((v:ℝ),(w:ℝ),(c:ℝ))))
+          (encReal.encode (if (a.searcher pick).test y k t then 1 else 0)) ticks ∧
+          ticks ≤ 12) := by
   have s := a.visited_rational pick hy
   obtain ⟨v,hv⟩ := s.potential
   obtain ⟨w,hw⟩ := (s.candidate (parameters n d r) pick ht).potential
@@ -176,7 +168,11 @@ theorem trial_test (pick : a.Choose) {y : a.Space}
     rw [← Rat.cast_le (K := ℝ), Rat.cast_sub, hv, hw, hc]
     exact (certified (parameters n d r) pick).exact_test y k t ht
   refine ⟨v,w,c,hv,hw,hc,he,?_⟩
-  simpa only [he] using trialTest_spec v w c
+  intro width wide
+  constructor
+  · simpa only [TrialTest.decision, he] using TrialTest.run (v,w,c) width wide
+  · simpa only [TrialTest.decision, he, ← Rat.cast_sub, Rat.cast_le] using
+      TrialTest.run ((v:ℝ),(w:ℝ),(c:ℝ)) width wide
 
 end Input
 end MatrixDiscrepancy.Algorithm

@@ -28,7 +28,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [ ] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
 - [ ] 11d · Keep independent uniform-cut mathematics. Connect schedules, tapes and operation counts to verified calls with explicit routing hypotheses.
 - [ ] 11e · Keep nonuniform gap and rounding mathematics. Replace banked graph certificate, verify rational computation and finite randomness.
-- [ ] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
+- [x] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
 - [ ] 11g · Use independent elimination mathematics and native Gram and solve bounds for row selection, projection and interpolation.
 - [ ] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
 - [ ] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
@@ -468,7 +468,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11f
 
-- [ ] `Discrepancy.Trajectory` † — `visited_rational`, `trial_test`
+- [x] `Discrepancy.Trajectory` † — `visited_rational`, `trial_test`
 
 ### 11g
 
@@ -604,3 +604,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 7c added memory replay, a bound on combined footprint size, and scratch allocation at 4n + 3 for an already supplied fill value, word one and cursor. The one-past pointer must fit. `lake build RAMLib` and kernel replay passed for all 12 modules.
 - 11e, graph subphase. Removed `NonuniformCut.Banked`. The graph cost theorem now calls `GraphAlgorithms.energyAt` on a stored input with arbitrary trailing memory and arbitrary registers except for the caller's output pointer. Only the destination changes. The block costs at most 17m + 13, replacing the banked 25m + 6. The fresh-input asymptotic theorem is unchanged. The audit rejects even indirect legacy imports from NonuniformCut. Rational rounding and finite-bit implementation obligations remain open.
 - Graph subphase verification passed the full build, the axiom audit (15,282 declarations), and kernel replay for GraphAlgorithms and NonuniformCut.
+- 11f replaced the trajectory's banked comparison with `Discrepancy.TrialTest`. `Input.trial_test` now gives assembled executions on both the rational and real algebraic RAM for every visited trial. The original 12-step upper bound covers input reads, the decision, the store and halt at widths ≥ 4. Inputs remain in place. Equality and strict rejection have regression proofs. Discrepancy built and kernel replay passed for 89 modules. The trajectory still imports banked elimination transitively via row selection and interpolation.
