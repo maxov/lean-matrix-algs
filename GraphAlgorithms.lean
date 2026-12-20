@@ -29,6 +29,7 @@ import GraphAlgorithms.FlowEnergy
 import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph
 import GraphAlgorithms.CutChecks
+import GraphAlgorithms.ChooseCheck
 import GraphAlgorithms.Checks
 import GraphAlgorithms.TicketLaw
 import GraphAlgorithms.PivotExponential

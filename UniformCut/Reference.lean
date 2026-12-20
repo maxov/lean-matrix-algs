@@ -1,3 +1,4 @@
+import GraphAlgorithms.ChooseWork
 import UniformCut.Score
 import UniformCut.Results
 
@@ -65,6 +66,26 @@ def answer (F : Side ℝ (List.finRange n)) (out : Option (Side ℝ (List.finRan
   out.map fun Z =>
     (Clipping.choose (List.finRange n) (List.finRange m) G.src G.dst G.weight Z F).val.toFinset
 
+open MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+
+/-- Include the comparison in the agreement with the returned set. Both
+side indicators are inputs, as is the original edge list. -/
+def Compared (F : Side ℝ (List.finRange n)) (out : Option (Side ℝ (List.finRange n))) : Prop :=
+  ∀ Z, out = some Z → ∀ w, Cslib.WordRAM.logWidth 8 (n+m+1) ≤ w →
+    ∃ S, answer G F out = some S ∧
+      ∃ j, ExecutesSlice (M := real) w (Cut.compareSides.program 16)
+        (.initList (.inl 0) (Cut.contestEnc.encode
+          ⟨n,m,G,Z.val.toFinset,F.val.toFinset⟩))
+        (vectorEnc.encode (List.ofFn (Cut.indicator S))) j ∧ j ≤ 34*m+26*n+81
+
+theorem compared (F : Side ℝ (List.finRange n)) (out : Option (Side ℝ (List.finRange n))) :
+    Compared G F out := by
+  intro Z h w wide
+  refine ⟨Cut.winner G Z.val.toFinset F.val.toFinset,?_,Cut.contestTime
+    ⟨n,m,G,Z.val.toFinset,F.val.toFinset⟩ wide⟩
+  rw [answer,h,Option.map_some,Clipping.choose,value_eq,value_eq,Cut.winner]
+  split <;> rfl
+
 /-- The policy is the rounded-tape singleton controller. The failure event
 includes timeout and either approximation failing on the original graph.
 This is a probability and call bound. Individual RAM kernels have separate
@@ -80,13 +101,14 @@ theorem reference (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
     ∃ t F i out, Clipping.Certificate vs es G.src G.dst G.weight t F ∧
       Tape.Produced (graph G loopfree) (Clipping.clip vs es t G.weight) vs
         (RealCut.singleton vs (by simp [vs, hn])) K i (72*r) (6*r) (Work.tolerance r) out ∧
+      (∀ z, Compared G F (out z)) ∧
       (tapeLaw (drawLaw (Fin n) Cauchy.law)).real
         {z | ¬ ∃ S, answer G F (out z) = some S ∧ Approximation G S} ≤ ((n:ℝ)^c)⁻¹ := by
   obtain ⟨t,F,cert,calls,i,out,_,_,produced,risk⟩ := Work.reference (graph G loopfree)
     (by simpa using hn) ((connected_iff G loopfree pos).mpr connected) pos
     (by simpa using density) c
   simp only [List.length_finRange] at calls produced risk
-  refine ⟨calls, t, F, i, out, cert, produced, (measureReal_mono ?_).trans risk⟩
+  refine ⟨calls, t, F, i, out, cert, produced, fun z => compared G F (out z), (measureReal_mono ?_).trans risk⟩
   intro z bad
   left
   rintro ⟨Z, hz, good⟩
