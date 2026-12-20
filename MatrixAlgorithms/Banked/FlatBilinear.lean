@@ -94,20 +94,5 @@ theorem sparse_bound (a : Input Entries) (s : Memory) (h : (inputs sparse).holds
   have := (a.data.list.col j).isLt
   omega
 
-variable {w : ℕ}
-theorem dense_flat (a : Input Dense.Mat) (m : Store w) (h : Represents (inputs dense) a m)
-    (space : max (text denseAlgorithm.program).length (densePeak a) < 2^w) :
-    ∃ t y, Halts (text denseAlgorithm.program) m t (3*(denseCost a+Dot.budget a.rows)+1) ∧
-      GraphOf (target dense) a y ∧ Represents (scalarLayout 4) y t :=
-  algorithm denseAlgorithm a m h (max_lt_iff.mp space).1 fun s hs =>
-    (dense_bound a s hs).trans_lt (max_lt_iff.mp space).2
-
-theorem sparse_flat (a : Input Entries) (m : Store w) (h : Represents (inputs sparse) a m)
-    (space : max (text sparseAlgorithm.program).length (sparsePeak a) < 2^w) :
-    ∃ t y, Halts (text sparseAlgorithm.program) m t (3*(sparseCost a+Dot.budget a.rows)+1) ∧
-      GraphOf (target sparse) a y ∧ Represents (scalarLayout 4) y t :=
-  algorithm sparseAlgorithm a m h (max_lt_iff.mp space).1 fun s hs =>
-    (sparse_bound a s hs).trans_lt (max_lt_iff.mp space).2
-
 end
 end RealRAM.Flat

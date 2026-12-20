@@ -1,3 +1,4 @@
+import MatrixAlgorithms.BilinearChecks
 import MatrixAlgorithms.Extrema
 import MatrixAlgorithms.IndexedChecks
 import MatrixAlgorithms.SparseChecks

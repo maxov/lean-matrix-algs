@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Banked.DenseBilinear
+import MatrixAlgorithms.Banked.Dot
 import MatrixAlgorithms.Banked.VectorAdd
 import Mathlib.Tactic.NormNum
 
@@ -75,62 +75,6 @@ theorem clobber :
   have bad := congrFun (fr.scalar 2 (by simp [scalarBank])) 0
   change (0 : ℝ) = 99 at bad
   norm_num at bad
-
-open Bilinear
-
-/-- The interface suffices to check a concrete result from arbitrary scratch. -/
-theorem answer {F : ℕ → ℕ → Type} {L : Storage F} {M : Input F → ℕ}
-    (mv : MatVec L M) (a : Input F) (s : Memory) (h : (inputs L).holds a s) :
-    (run (algorithm L mv).program emptyEnv s).value.scalar 4 0 = target L a := by
-  obtain ⟨⟨_,_,rfl,out⟩,_⟩ := (algorithm L mv).correct a s h
-  exact out
-
-example (r : ℕ) (v : Vec r) (scratch : ℕ → ℕ → ℝ) :
-    let s : Memory := ⟨fun _ j => if j = 0 then r else 0,
-      fun b => if b = 2 then pad v else scratch b⟩
-    (run denseAlgorithm.program emptyEnv s).value.scalar 4 0 = 0 := by
-  intro s
-  let a : Input Dense.Mat := ⟨r,0,0,0,v⟩
-  have hs : (inputs dense).holds a s := by
-    refine ⟨rfl,rfl,fun j => ?_,fun j => Fin.elim0 j,fun i => ?_⟩
-    · have : j.val < r*0 := j.isLt
-      omega
-    · simp [s,a]
-  apply (answer denseMV a s hs).trans
-  simp [target, dense, a]
-
-example (c : ℕ) (v : Vec c) (scratch : ℕ → ℕ → ℝ) :
-    let s : Memory := ⟨fun _ j => if j = 0 then 0 else c,
-      fun b => if b = 1 then pad v else scratch b⟩
-    (run denseAlgorithm.program emptyEnv s).value.scalar 4 0 = 0 := by
-  intro s
-  let a : Input Dense.Mat := ⟨0,c,0,v,0⟩
-  have hs : (inputs dense).holds a s := by
-    refine ⟨rfl,rfl,fun j => ?_,fun i => ?_,fun j => Fin.elim0 j⟩
-    · have : j.val < 0*c := j.isLt
-      omega
-    · simp [s,a]
-  apply (answer denseMV a s hs).trans
-  simp [target, a]
-
-def duplicates : Input Entries :=
-  ⟨1,1,⟨2,⟨fun _ => 0, fun _ => 0, fun _ => 3⟩⟩, fun _ => 2, fun _ => 5⟩
-
-theorem duplicateResult : target sparse duplicates = 60 := by
-  change dotProduct (fun _ : Fin 1 => (5 : ℝ))
-    (Matrix.mulVec (COO.mk (fun _ : Fin 2 => (0 : Fin 1)) (fun _ => (0 : Fin 1))
-      (fun _ => 3)).matrix (fun _ => 2)) = 60
-  norm_num [dotProduct, Fin.sum_univ_one, COO.mul_apply, Fin.sum_univ_two]
-
-example (scratch : ℕ → ℕ → ℝ) :
-    let s : Memory :=
-      ⟨fun b j => if b = 0 then (if j = 2 then 2 else 1) else 0,
-        fun b => if b = 0 then fun _ => 3 else if b = 1 then fun _ => 2
-          else if b = 2 then fun _ => 5 else scratch b⟩
-    (run sparseAlgorithm.program emptyEnv s).value.scalar 4 0 = 60 := by
-  intro s
-  exact (answer sparseMV duplicates s ⟨rfl,rfl,⟨rfl,fun _ => rfl,fun _ => rfl,fun _ => rfl⟩,
-    fun _ => rfl,fun _ => rfl⟩).trans duplicateResult
 
 end
 end RealRAM.Regression

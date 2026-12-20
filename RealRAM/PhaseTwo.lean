@@ -6,7 +6,6 @@ import MatrixAlgorithms.Banked.DotAgreement
 import RealRAM.RandomChecks
 import MatrixAlgorithms.Banked.CallTrace
 import RealRAM.BitTape
-import MatrixAlgorithms.Banked.FlatBilinear
 import MatrixAlgorithms.Banked.BitDot
 import MatrixAlgorithms.Banked.Freivalds
 import MatrixAlgorithms.Banked.Clients

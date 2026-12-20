@@ -97,22 +97,33 @@ variable {p : Code (model K less) r} {A : Rep (model K less) r α}
 
 /-- Export an assembled uniform search theorem. The caller must establish the entry
 predicate on Frontier's actual initial state, for every admitted fitting width. -/
+theorem Solves.workAt {extent : α → ℕ} {valid : α → Prop} {R : α → β → Prop}
+    (h : Solves p A (Algebraic.slice ret enc) valid R T F)
+    (pc : p.size < 2^k) (hc : 0 < c)
+    (start : ∀ a w, valid a → Cslib.WordRAM.logWidth k (extent a) ≤ w →
+      InputFits w (input.encode a) → A w a (State.initList (M := model K less) (.inl 0) (input.encode a)).data)
+    (bound : ∀ a, valid a → T a + 1 ≤ c * g (size a)) :
+    UniformSearchComputableInO input enc valid R size g
+      (fun a w => Cslib.WordRAM.logWidth k (extent a) ≤ w) := by
+  refine ⟨fun a _ => T a + 1, ⟨r, p.program ret, ?_⟩, c, 0, hc, fun a _ ha _ _ _ => bound a ha⟩
+  intro a ha
+  obtain ⟨b, hab, spec⟩ := h a ha
+  refine ⟨InputFits.exists_ge _ _, b, hab, ?_⟩
+  intro w hw fit
+  obtain ⟨_, ⟨_, hn, run⟩, out, _⟩ := spec w _ (start a w ha hw fit)
+  have wide : k ≤ w := (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw
+  exact ⟨_, out.halt run (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)),
+    Nat.add_le_add_right hn 1⟩
+
+/-- Use the same size for time and the logarithmic word threshold. -/
 theorem Solves.work {valid : α → Prop} {R : α → β → Prop}
     (h : Solves p A (Algebraic.slice ret enc) valid R T F)
     (hk : 0 < k) (pc : p.size < 2^k) (hc : 0 < c)
     (start : ∀ a w, valid a → Cslib.WordRAM.logWidth k (size a) ≤ w →
       InputFits w (input.encode a) → A w a (State.initList (M := model K less) (.inl 0) (input.encode a)).data)
     (bound : ∀ a, valid a → T a + 1 ≤ c * g (size a)) :
-    UniformSearchComputableInOLogWord input enc valid R size g := by
-  apply UniformSearchComputableInOLogWord.of_program (p.program ret) hk hc
-  intro a ha
-  obtain ⟨b, hab, spec⟩ := h a ha
-  refine ⟨b, hab, ?_⟩
-  intro w hw fit
-  obtain ⟨_, ⟨_, hn, run⟩, out, _⟩ := spec w _ (start a w ha hw fit)
-  have wide : k ≤ w := (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw
-  exact ⟨_, out.halt run (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)),
-    (Nat.add_le_add_right hn 1).trans (bound a ha)⟩
+    UniformSearchComputableInOLogWord input enc valid R size g :=
+  ⟨k, hk, h.workAt pc hc start bound⟩
 
 /-- Function specialization with a standard input and an explicit halt charge. -/
 theorem Realizes.work {f : α → β}
@@ -124,5 +135,17 @@ theorem Realizes.work {f : α → β}
     UniformComputableInOLogWord input enc f size g :=
   (h.solves (valid := fun _ => True) (R := fun a b => b = f a) fun _ _ => rfl).work
     hk pc hc (fun a w _ => start a w) (fun a _ => bound a)
+
+/-- Charge for work by `size` while reserving words for a possibly larger input or
+scratch layout. This includes the case where a sparse access reads a long vector. -/
+theorem Realizes.workAt {f : α → β} {extent : α → ℕ}
+    (h : Realizes p A (Algebraic.slice ret enc) f T F)
+    (pc : p.size < 2^k) (hc : 0 < c)
+    (start : ∀ a w, Cslib.WordRAM.logWidth k (extent a) ≤ w →
+      InputFits w (input.encode a) → A w a (State.initList (M := model K less) (.inl 0) (input.encode a)).data)
+    (bound : ∀ a, T a + 1 ≤ c * g (size a)) :
+    UniformComputableInO input enc f size g (fun a w => Cslib.WordRAM.logWidth k (extent a) ≤ w) :=
+  (h.solves (valid := fun _ => True) (R := fun a b => b = f a) fun _ _ => rfl).workAt
+    pc hc (fun a w _ => start a w) (fun a _ => bound a)
 
 end RAMLib

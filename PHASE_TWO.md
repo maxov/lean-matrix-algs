@@ -105,11 +105,12 @@ region and reduces naturals modulo 2ʷ. Peak safety keeps every accessed
 value exact. Include exposed layout extents and required contents in B
 when reading the result. With D = text length + 1, D(B+1) < 2ʷ suffices.
 `Flat.wordWidth` gives a logarithmic choice for polynomial B+1.
-`Flat.vector` uses max(n,3). [Bilinear transfers](MatrixAlgorithms/Banked/FlatBilinear.lean)
-use rc+r+c+4 for dense data and m+r+c+4 for sparse data.
+`Flat.vector` uses max(n,3). [The bilinear programs](MatrixAlgorithms/Bilinear.lean)
+now run directly on the algebraic RAM. They need space for the encoded input and
+the product buffer, including one cell for a scalar on an empty product.
 [Richardson.denseFlat and Richardson.sparseFlat](MatrixAlgorithms/Banked/RichardsonFlat.lean)
 transfer the same solver. Include k and the runtime parameter bank
-6 in the maximum along with the corresponding square bilinear peak. Both
+6 in the maximum along with the corresponding [square matrix peak](MatrixAlgorithms/Banked/FlatBilinear.lean). Both
 results pay at most three times the structured budget plus one.
 
 ## From signed vectors to tape ticks

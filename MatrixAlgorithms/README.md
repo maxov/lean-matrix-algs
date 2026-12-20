@@ -44,6 +44,17 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 `Dense.mv_work` proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
 
+## Bilinear forms
+
+Append a length-prefixed y to the matrix-vector input. [`Bilinear.compute`](Bilinear.lean) takes any verified kernel with the `MatVec` contract and computes yᵀAx. The product buffer starts after y. The dot product reuses the first cell of that buffer for the result. For zero rows it still needs one cell. All input cells are preserved, with no assumption about initial scratch contents.
+
+| Uniform theorem | Instructions including halt | Work parameter |
+| --- | --- | --- |
+| [`dense_linear`](DenseBilinear.lean) | ≤ 9mn + 20m + 24 | m(n + 1) |
+| [`sparse_linear`](SparseBilinear.lean) | ≤ 13m + 16z + 33 | m + z |
+
+The width threshold uses the full encoded length. [The regression proofs](BilinearChecks.lean) cover zero rows, zero columns and a duplicate entry whose two contributions give 60.
+
 ## Richardson iteration
 
 For a square matrix A, the [verified step](RichardsonStep.lean) computes

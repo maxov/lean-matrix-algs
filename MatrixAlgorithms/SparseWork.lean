@@ -38,22 +38,25 @@ theorem locate_spec (zero : s.regs 0 = .inl 0) (num : s.mem 0 = .inl z)
       (exec_wordAdd (u := height z) (v := 1) ?_ ?_ fit), ?_, rfl⟩
   all_goals first | rfl | exact ⟨⟨rfl,rfl⟩, zero, rfl,rfl,rfl,rfl,rfl⟩
 
-def setup : Block :=
+/-- Resolve the right operand and the first cell after it. Additional operands
+can follow, so no destination cell has been written yet. -/
+def prepare : Block :=
   .seq locate <| .seq (.op (.load 14 14)) <| .seq (.op (.load 16 12)) <|
-  .seq (.op (.alu .wordAdd 12 ![12,1])) <| .seq (.op (.alu .wordAdd 16 ![12,16])) <|
-  .seq (.op (.alu .wordAdd 4 ![16,1])) <| .seq (.op (.alu .wordAdd 13 ![16,1]))
-  (.op (.store 16 14))
+  .seq (.op (.alu .wordAdd 12 ![12,1])) (.op (.alu .wordAdd 16 ![12,16]))
 
-def program : Block := .seq setup product
+structure Prepared (a : Input) (d : D) : Prop extends Bounds d a.z where
+  zero : d.regs 0 = .inl 0
+  row : d.regs 7 = .inl 1
+  col : d.regs 5 = .inl (columns a.z)
+  val : d.regs 6 = .inl (weights a.z)
+  vec : d.regs 12 = .inl (width a.z+1)
+  rows : d.regs 14 = .inl a.m
+  endPtr : d.regs 16 = .inl (size a)
 
-theorem setup_spec (a : Input) (zero : s.regs 0 = .inl 0) (num : s.mem 0 = .inl a.z)
+theorem prepare_spec (a : Input) (zero : s.regs 0 = .inl 0) (num : s.mem 0 = .inl a.z)
     (hm : s.mem (height a.z) = .inl a.m) (hn : s.mem (width a.z) = .inl a.n)
     (fit : size a+1+a.m < 2^w) :
-    ∃ d, Exec w setup s d 17 ∧ Pointers d a.z 1 (columns a.z) (weights a.z)
-      (width a.z+1) (size a+1) ∧ d.regs 13 = .inl (size a+1) ∧ d.regs 14 = .inl a.m ∧
-      d.regs 16 = .inl (size a) ∧ d.mem (size a) = .inl a.m ∧
-      ∀ i ≠ size a, d.mem i = s.mem i := by
-  have endPtr : size a+1 < 2^w := by omega
+    ∃ d, Exec w prepare s d 14 ∧ Prepared a d ∧ d.mem = s.mem := by
   have wm : a.m < 2^w := by omega
   unfold size at fit
   have wn : a.n < 2^w := by omega
@@ -68,20 +71,40 @@ theorem setup_spec (a : Input) (zero : s.regs 0 = .inl 0) (num : s.mem 0 = .inl 
     (by exact h.w) (by exact h.one) (by omega : width a.z + 1 < 2^w)
   have endInput := exec_wordAdd (x := u.set 12 (.inl (width a.z+1))) (dst := 16)
     (a := 12) (b := 16) (u := width a.z+1) (v := a.n) rfl rfl
-    (by omega : size a < 2^w)
-  let v := (u.set 12 (.inl (width a.z+1))).set 16 (.inl (size a))
+    (by unfold size; omega : size a < 2^w)
+  exact ⟨_, start.seq (rows.seq (cols.seq (base.seq endInput))),
+    ⟨⟨h.one,h.len⟩,h.zero,h.row,h.col,h.val,rfl,rfl,rfl⟩,mem⟩
+
+def setup : Block :=
+  .seq prepare <|
+  .seq (.op (.alu .wordAdd 4 ![16,1])) <| .seq (.op (.alu .wordAdd 13 ![16,1]))
+  (.op (.store 16 14))
+
+def program : Block := .seq setup product
+
+theorem setup_spec (a : Input) (zero : s.regs 0 = .inl 0) (num : s.mem 0 = .inl a.z)
+    (hm : s.mem (height a.z) = .inl a.m) (hn : s.mem (width a.z) = .inl a.n)
+    (fit : size a+1+a.m < 2^w) :
+    ∃ d, Exec w setup s d 17 ∧ Pointers d a.z 1 (columns a.z) (weights a.z)
+      (width a.z+1) (size a+1) ∧ d.regs 13 = .inl (size a+1) ∧ d.regs 14 = .inl a.m ∧
+      d.regs 16 = .inl (size a) ∧ d.mem (size a) = .inl a.m ∧
+      ∀ i ≠ size a, d.mem i = s.mem i := by
+  obtain ⟨v,start,h,mem⟩ := prepare_spec a zero num hm hn fit
+  have endPtr : size a+1 < 2^w := by omega
+  have wm : a.m < 2^w := by omega
   have dest := exec_wordAdd (x := v) (dst := 4) (a := 16) (b := 1)
-    (u := size a) (v := 1) rfl (by exact h.one) endPtr
+    (u := size a) (v := 1) (by exact h.endPtr) (by exact h.one) endPtr
   have cur := exec_wordAdd (x := v.set 4 (.inl (size a+1))) (dst := 13) (a := 16) (b := 1)
-    (u := size a) (v := 1) rfl (by exact h.one) endPtr
+    (u := size a) (v := 1) (by exact h.endPtr) (by exact h.one) endPtr
   let d := (v.set 4 (.inl (size a+1))).set 13 (.inl (size a+1))
   have store := Exec.store (x := d) (k := w) (addr := 16) (src := 14) (a := size a)
-    (by change address w (.inl (size a) : ℕ ⊕ ℝ) = _; simp [address, show size a < 2^w by omega])
-    (decide_eq_true wm)
-  refine ⟨d.write (size a) (.inl a.m), start.seq (rows.seq (cols.seq
-    (base.seq (endInput.seq (dest.seq (cur.seq store)))))), ?_, rfl, rfl, rfl,
-    by simp [Data.write], ?_⟩
-  · exact ⟨⟨h.one,h.len⟩, h.row,h.col,h.val,rfl,rfl⟩
+    (by change address w (v.regs 16) = _; simp [address,h.endPtr, show size a < 2^w by omega])
+    (by change admissible w (v.regs 14) = true; rw [h.rows]; exact decide_eq_true wm)
+  refine ⟨d.write (size a) (.inl a.m), ?_, ?_, rfl, h.rows, h.endPtr, by simp [Data.write], ?_⟩
+  · have run := start.seq (dest.seq (cur.seq store))
+    change Exec w setup s (d.write (size a) (v.regs 14)) 17 at run
+    rwa [h.rows] at run
+  · exact ⟨⟨h.one,h.len⟩, h.row,h.col,h.val,h.vec,rfl⟩
   · intro i hi
     exact (Function.update_of_ne hi _ _).trans (congrFun mem i)
 
@@ -131,12 +154,8 @@ theorem mv_run (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 (extent a) �
       (Nat.pow_le_pow_right (by decide) (space_of_width hw).1))
 
 theorem mv_sparse : UniformComputableInO enc vectorEnc result (fun a => a.m+a.z) (· + 1)
-    (fun a w => Cslib.WordRAM.logWidth 8 (extent a) ≤ w) := by
-  refine ⟨fun a _ => 4*a.m + 16*a.z + 25, ⟨24, program.program 16, fun a _ =>
-    ⟨InputFits.exists_ge _ _, result a, rfl, fun _ hw => mv_run a hw⟩⟩, 25, 0, by decide, ?_⟩
-  intro a w _ _ _ _
-  dsimp
-  omega
+    (fun a w => Cslib.WordRAM.logWidth 8 (extent a) ≤ w) :=
+  mv_time.workAt (c := 25) (by decide) (by decide) (fun a _ => init a) (fun _ => by omega)
 
 theorem mv_work : RealComputableInO result (· + 1) extent := by
   apply mv_time.work (k := 8) (c := 25) (by decide) (by decide) (by decide)

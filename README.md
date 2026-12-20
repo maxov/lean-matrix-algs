@@ -34,6 +34,8 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
+[Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
+
 [Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector.
 
 ## Banked algorithms
@@ -46,9 +48,6 @@ The libraries below also use [banked arrays](MODEL.md) for in-place updates, fra
 |---|---|
 | [`VectorAdd.exactRun`](MatrixAlgorithms/Banked/VectorAdd.lean) | Exact time 3 + 9n and peak natural value at most max(n, 3) |
 | [`VectorAdd.twiceComputable`](MatrixAlgorithms/Banked/VectorAdd.lean) | x + 2y in at most 6 + 18n steps by composition |
-| [`Bilinear.computable`](MatrixAlgorithms/Banked/Bilinear.lean) | yᵀAx using any certified matrix-vector implementation in M(a) + 6 + 12r steps |
-| [`Bilinear.dense_linear`](MatrixAlgorithms/Banked/DenseBilinear.lean) | O(rc + r + 1) from row-major input |
-| [`Bilinear.sparse_linear`](MatrixAlgorithms/Banked/Bilinear.lean) | O(m + r + 1) from m supplied coordinate entries |
 
 The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](GraphAlgorithms/Banked/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
@@ -141,7 +140,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Frames](RealRAM/Frames.lean) and [Layouts](RealRAM/Layouts.lean) | Tagged bank preservation, inferred write regions and literal vector layouts |
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
-| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, minimum and maximum on nonempty vectors |
+| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, maximum used by smoothing |
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
