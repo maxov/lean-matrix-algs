@@ -1,12 +1,12 @@
-import GraphAlgorithms.Banked.EliminationWork
 import GraphAlgorithms.SampledFactor
-import GraphAlgorithms.Banked.PivotPool
+import GraphAlgorithms.PivotDraw
+import GraphAlgorithms.QuantileLaw
 
 /-! Expected work and a cap bound for the two sampling kernels. One
 uniform tape entry selects the vertex. Two independent blocks of length
 equal to its degree supply all pairs. Each call uses a fresh block. -/
 namespace GraphAlgorithms.Elim
-open RealRAM
+open MatrixAlgorithms (D Vec)
 noncomputable section
 open Finset MeasureTheory Quantile
 variable {n m : ℕ} {V : Finset (Fin n)}
@@ -39,20 +39,32 @@ theorem charge_step (s : Store n) (k : Fin n) (hk : k ∈ V) (t : Tape (degree s
 /-- The recurrence uses the laws of the actual command outputs.
 A separate encoder may be used for every newly selected star. -/
 theorem from_tapes (s : Store n) (f : Store n → ℝ) (v : Fin (m+1) → Fin n)
-    (pool : ℝ → Memory) (hp : ∀ u, u ∈ Set.Ico (0:ℝ) 1 →
-      Pool.Stored V v (pool u) ∧ (pool u).scalar 18 0 = u)
-    (init : Fin n → Input → Memory) (ok : ∀ k a, inputs.holds a (init k a)) :
+    {w p : ℕ} (pool : ℝ → D) (hp : ∀ u, u ∈ Set.Ico (0:ℝ) 1 →
+      Pool.Machine.Stored V v p (pool u) ∧ (pool u).regs 13 = .inr u)
+    (fit : 2*(m+1) < 2^w) (room : p+m < 2^w) (wide : n ≤ 2^w)
+    (q : Fin n → ℕ) (init : Fin n → Input → D)
+    (ok : ∀ k, Machine.Loaded (weights s.edges k) (weights_pos s.edges k) (q k) (init k))
+    (space : ∀ k, q k + 3*degree s.edges k+2 < 2^w) :
     run V s f =
-      ∑ k ∈ V, (volume {u : ℝ | u ∈ Set.Ico 0 1 ∧
-        (RealRAM.run Pool.program emptyEnv (pool u)).value.nat 18 0 = k.val}).toReal *
+      ∑ k ∈ V, (volume (Pool.Machine.event w pool k)).toReal *
         ∑ t, ((volume.prod volume)
-          (event (weights s.edges k) (weights_pos s.edges k) (init k) t)).toReal *
+          (Machine.event w (q k) (weights s.edges k) (weights_pos s.edges k) (init k) t)).toReal *
           run (V.erase k) (s.step k t) f := by
   have ne : V.Nonempty := ⟨v 0,((hp 0 ⟨le_rfl,zero_lt_one⟩).1.mem _).mpr ⟨0,rfl⟩⟩
   rw [unfold_run ne,sum_div]
   refine sum_congr rfl fun k hk => ?_
-  rw [Pool.law v pool hp k hk,one_div,inv_mul_eq_div]
-  simp_rw [law _ _ _ (ok k)]
+  rw [Pool.Machine.law pool hp fit room wide k hk,one_div,inv_mul_eq_div]
+  simp_rw [Machine.law (ok k) (space k)]
+
+theorem ram_update_mean {w p : ℕ} (L : Bag n) (k : Fin n) (x : Vec n)
+    (init : Input → D) (ok : Machine.Loaded (weights L k) (weights_pos L k) p init)
+    (fit : p+3*degree L k+2 < 2^w) :
+    (∑ t, ((volume.prod volume)
+        (Machine.event w p (weights L k) (weights_pos L k) init t)).toReal *
+        (graph (update L k t)).energy x) = MatrixAlgorithms.SparseFactor.quad
+          (Schur.schur (graph L).lap k) x := by
+  simp_rw [Machine.law ok fit]
+  exact update_mean _ _ _
 
 def bound (k M : ℕ) : ℝ :=
   (k : ℝ) * poolFee k + (21 * k + (rate M : ℝ) * (2 * M * (1 + Nat.clog 2 k)))

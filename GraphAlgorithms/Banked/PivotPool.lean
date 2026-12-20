@@ -64,26 +64,5 @@ theorem measured (u : ℝ) (hu : u ∈ Set.Ico 0 1) (h : Stored V v s) (ticket :
   exact ⟨program.frame _ _,out,rest,(Nat.add_le_add tm cost).trans (by omega),
     max_le (pk.trans (le_max_right _ _)) bound⟩
 
-/-- Each live label is returned with probability exactly 1 / pool size,
-for any encoding of this pool with the indicated tape value. -/
-theorem law (init : ℝ → Memory) (ok : ∀ u, u ∈ Set.Ico (0:ℝ) 1 →
-    Stored V v (init u) ∧ (init u).scalar 18 0 = u) (k : Fin n) (hk : k ∈ V) :
-    (volume {u : ℝ | u ∈ Set.Ico 0 1 ∧
-      (RealRAM.run program emptyEnv (init u)).value.nat 18 0 = k.val}).toReal =
-      1 / (V.card:ℝ) := by
-  have base := (ok 0 ⟨le_rfl,zero_lt_one⟩).1
-  obtain ⟨i,rfl⟩ := (base.mem k).mp hk
-  have count : V.card = m+1 := by
-    have eq : V = univ.image v := by ext x; simp [base.mem]
-    rw [eq,card_image_of_injective _ base.inj,card_univ,Fintype.card_fin]
-  rw [count]
-  convert uniform i using 3
-  ext u
-  simp only [Set.mem_ofPred]
-  by_cases hu : u ∈ Set.Ico (0:ℝ) 1
-  · rw [(measured v u hu (ok u hu).1 (ok u hu).2).2.1,Fin.val_inj,base.inj.eq_iff]
-    exact and_congr_right fun _ => Fin.ext_iff
-  simp [hu]
-
 end
 end GraphAlgorithms.Elim.Pool

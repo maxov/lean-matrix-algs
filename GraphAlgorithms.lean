@@ -1,4 +1,5 @@
-import GraphAlgorithms.PivotDraw
+import GraphAlgorithms.QuantileWork
+import GraphAlgorithms.SamplingWork
 import GraphAlgorithms.LocalSolve
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph

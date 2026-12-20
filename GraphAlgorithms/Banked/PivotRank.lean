@@ -1,5 +1,5 @@
 import GraphAlgorithms.PivotPool
-import GraphAlgorithms.Banked.QuantileLaw
+import GraphAlgorithms.Banked.QuantileRAM
 
 /-! A uniform index from one real tape cell. The fuel is the pool size.
 The branch guard ends the search in logarithmically many attempts. -/

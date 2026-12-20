@@ -1,6 +1,5 @@
 import GraphAlgorithms.Banked.CliqueRAM
 import GraphAlgorithms.RandomElimination
-import GraphAlgorithms.Banked.QuantileLaw
 
 /-! Relate the measured clique kernel to the random elimination process.
 Only the batch calls are priced here. Star access, graph mutation, vertex
@@ -29,15 +28,6 @@ theorem Valid.ram_step {A E : Mat n} {l : List (Fin n)} (h : Valid A l s E)
       r.usage.peakNat ≤ max n (peak (degree s.edges k)) := by
   obtain ⟨out,tm,pk⟩ := RAM.measured_batch _ mem hs
   exact ⟨h.next k _,out.2,Nat.add_le_add_left tm _,pk⟩
-
-open MeasureTheory in
-theorem ram_update_mean (L : Bag n) (k : Fin n) (x : Vec n)
-    (init : Input → Memory) (ok : ∀ a, inputs.holds a (init a)) :
-    (∑ t, ((volume.prod volume)
-        (event (weights L k) (weights_pos L k) init t)).toReal *
-        (graph (update L k t)).energy x) = quad (schur (graph L).lap k) x := by
-  simp_rw [law _ _ _ ok]
-  exact update_mean _ _ _
 
 end
 end GraphAlgorithms.Elim

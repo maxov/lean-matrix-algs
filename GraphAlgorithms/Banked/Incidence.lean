@@ -1,4 +1,6 @@
-import GraphAlgorithms.Banked.SamplingWork
+import GraphAlgorithms.SamplingWork
+import GraphAlgorithms.Banked.EliminationWork
+import GraphAlgorithms.Banked.PivotPool
 
 /-! Append-only incidence rows for sampled elimination. H records all
 insertions, in order. A deleted vertex is marked once. Scanning its

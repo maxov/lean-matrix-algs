@@ -240,7 +240,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.PivotPool` † — `measured`, `law`
 - [ ] `GraphAlgorithms.Banked.PivotRank` † — `go_spec`, `rank_spec`
 - [ ] `GraphAlgorithms.Banked.Quantile` † — `inputs`, `outputs`
-- [ ] `GraphAlgorithms.Banked.QuantileLaw` † — `event_eq`, `law`
+- [x] `GraphAlgorithms.Banked.QuantileLaw` † — `event_eq`, `law`
 - [ ] `GraphAlgorithms.Banked.QuantileRAM` † — `algorithm`, `complexity`
 - [ ] `GraphAlgorithms.Banked.QuantileScan` † — `Table`, `scan_spec`
 - [ ] `GraphAlgorithms.Banked.QuantileSearch` † — `half`, `search_spec`
@@ -269,7 +269,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.IncidenceTape` † — `updateRow`, `updateRow_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceWork` † — `expected_budget`, `budget_cap`
 - [ ] `GraphAlgorithms.Banked.SamplingChecks` † — `empty_batch`, `isolate_mass`
-- [ ] `GraphAlgorithms.Banked.SamplingWork` † — `expected_charge`, `cap`
+- [x] `GraphAlgorithms.Banked.SamplingWork` † — `expected_charge`, `cap`
 
 ### 10e
 
@@ -661,3 +661,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10b, Freivalds through halt. For r ≤ k executed trials the time bound is 20+r(27n²+51n+53) including setup and output, replacing 60(1+k(n²+n+1)). Zero trials take 20 instructions (formerly six). Freivalds.realization covers every supported input, with at most 2n bits read and expected work ≤20+2(27n²+51n+53) on unequal products. Tests include a mismatch, the empty product and zero trials. Removed duplicate banked dense products, the old verifier, the flat draw instruction and random tree transfer. Full build, audit of 17,933 declarations and replays of MatrixAlgorithms (119) and RealRAM (132) passed.
 - 10c and 10e, bisection and machine-independent mathematics. MatrixAlgorithms.Bisection implements Frontier's lowerBound over a real array or unit grid in ≤10⌈log₂ n⌉+5 steps with n positive and a final sentinel. Frame.scratch checks register writes and absence of stores. Separated the real-ticket bins, multigraph update, moment, variance, sampled factor, and conditional expectation arguments from all banked imports. The path price remains a mathematical upper bound pending execution proofs for the new sampling kernels and incidence builder. Full build, audit of 18,005 declarations and replays of RAMLib (26), MatrixAlgorithms (121) and GraphAlgorithms (185) passed.
 - 10c, uniform pivot. Pool.Machine.measured reads a ticket in [0,1), bisects the regular grid and replaces the chosen label by the last live label. It returns the removed label and shrinks the pool in ≤10⌈log₂ q⌉+13 steps (formerly 37+37⌈log₂ q⌉) with 2q fitting the word width. Pool.Machine.law proves the exact execution event has volume 1/q for every live vertex, independently of scratch. The remaining banked caller uses the same pure removal and index definitions until 10d. Full build, audit of 18,036 declarations and graph replay (189) passed.
+- 10c, weighted pairs. Quantile.Machine.work proves Frontier uniform function complexity with three input vectors and two returned index lists. Setup, cumulative weights, both bisections, headers and halt cost ≤29+n(35+20⌈log₂ n⌉), replacing the banked block price 18+n(58+62⌈log₂ n⌉) which needed a supplied ceiling logarithm. No depth input is needed. Quantile.Machine.law, Elim.ram_update_mean and Elim.from_tapes use actual Frontier executions and exact half-open ticket volumes. Deleted the banked joint law and recurrence. Full build, audit of 18,171 declarations and graph replay (195) passed.
