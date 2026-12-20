@@ -4,11 +4,14 @@
 
 | Mathematical function | Theorem | Instructions including halt |
 | --- | --- | --- |
+| ∑ Rᵢ fᵢ² | [`flowEnergy_work`](FlowEnergy.lean) | ≤ 10m + 11 |
 | xᵀLx | [`energy_work`](Energy.lean) | ≤ 17m + 12 |
 | Boundary capacity of a cut | [`Cut.capacity_work`](Energy.lean) | ≤ 17m + 12 |
 | Capacity, smaller side size and expansion | [`Cut.score_work`](CutScore.lean) | ≤ 17m + 6n + 25 |
 
-Each program uses 12 registers and one tagged memory. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. Converting an unordered vertex list to that vector would require extra work.
+[Flow energy](FlowEnergy.lean) uses the 24-register vector layout with two length-prefixed lists. The first contains resistances and the second contains signed flows. The [reduction](../MatrixAlgorithms/Dot.lean) reads each pair once. It accepts zero resistances and needs no graph endpoints. Only the final scalar store changes memory.
+
+The graph energy and cut programs use 12 registers and one tagged memory. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. Converting an unordered vertex list to that vector would require extra work.
 
 ## Reusing an implementation
 

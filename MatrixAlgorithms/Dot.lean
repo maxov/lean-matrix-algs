@@ -64,21 +64,31 @@ theorem reduce_spec {element : Block} {b : ℕ} (v : Vec n)
 
 def dot : Block := reduce (.seq (pair 4) (.op (.alu .mul 8 ![8,9])))
 
-theorem dot_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+theorem reducePair_spec {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ} (h : Binary op f b)
+    (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, ExecWithin w dot s t (1 + (1 + (n * 9 + 2))) ∧
-      t.regs 11 = .inr (dotProduct x y) ∧ Keep s t ∧ t.mem = s.mem := by
-  apply reduce_spec (b := 5) (fun j => x j * y j) head fit
+    ∃ t, ExecWithin w (reduce (.seq (pair 4) op)) s t (1 + (1 + (n * (4+b+4) + 2))) ∧
+      t.regs 11 = .inr (∑ i, f (x i) (y i)) ∧ Keep s t ∧ t.mem = s.mem := by
+  apply reduce_spec (b := 4+b) (fun j => f (x j) (y j)) head fit
   intro j d keep mem idx
   have read := pair_spec ((keep 4 (by decide)).trans left) ((keep 5 (by decide)).trans right)
     idx (by omega : p+j.val < 2^w) (by omega)
     ((congrFun mem _).trans (hx j)) ((congrFun mem _).trans (hy j))
-  refine ⟨_, (read.seq (exec_mul (dst := 8) (a := 8) (b := 9) (x := x j) (y := y j) rfl rfl)).within,
-    rfl, idx, rfl, ?_, rfl⟩
+  obtain ⟨e,run,out,frame⟩ := h.2 w (loaded d (p+j.val) (q+j.val) (x j) (y j)) _ _ rfl rfl
+  refine ⟨_,(read.seq run).within,out,(frame.reg 3 (by decide)).trans idx,
+    frame.reg 11 (by decide),?_,frame.mem_eq⟩
   intro l hl
   obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
+  refine (frame.reg l (by simp [h8,h10])).trans ?_
   simp [loaded, Data.set, h8, h9, h10]
+
+theorem dot_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w dot s t (1 + (1 + (n * 9 + 2))) ∧
+      t.regs 11 = .inr (dotProduct x y) ∧ Keep s t ∧ t.mem = s.mem :=
+  reducePair_spec multiply head left right fit hp hq hx hy
 
 def sum : Block := reduce (loadAt 8 10 4 3)
 

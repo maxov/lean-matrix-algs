@@ -60,13 +60,26 @@ theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
     (by omega : a.n < 2^w) (by omega) hs.values
   exact ⟨t, run.within, finish hs data keep rest⟩
 
-theorem dot_spec : Realizes Kernel.dot pairReady (scalarRegs 0 11) inner
-    (fun a => 1 + (1 + (a.n * 9 + 2))) (Frame Set.univ ∅) := by
-  rintro w a s ⟨hs, right, y, fit⟩
-  have room := hs.room
-  obtain ⟨t, run, acc, keep, mem⟩ := Kernel.dot_spec hs.toBounds hs.left right
-    (by omega : a.n < 2^w) (by omega) fit hs.values y
-  exact ⟨t, run, ⟨(keep 0 (by decide)).trans hs.zero, acc⟩, ⟨by simp, fun j _ => congrFun mem j⟩⟩
+def reducePair (op : Block) : Block :=
+  .seq pairSetup (.seq (reduce (.seq (pair 4) op)) (.op (.store 0 11)))
+
+theorem reducePair_time {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ} (h : Binary op f b) :
+    Realizes (reducePair op) (entry pairEnc) (slice 0 encReal) (fun a => ∑ i, f (a.x i) (a.y i))
+      (fun a => (b+8)*a.n + 10) (Frame Set.univ {0}) := by
+  have kernel : Realizes (reduce (.seq (pair 4) op)) pairReady (scalarRegs 0 11)
+      (fun a => ∑ i, f (a.x i) (a.y i)) (fun a => 1 + (1 + (a.n * (4+b+4) + 2)))
+      (Frame Set.univ ∅) := by
+    rintro w a s ⟨hs, right, y, fit⟩
+    have room := hs.room
+    obtain ⟨t, run, acc, keep, mem⟩ := reducePair_spec h hs.toBounds hs.left right
+      (by omega : a.n < 2^w) (by omega) fit hs.values y
+    exact ⟨t, run, ⟨(keep 0 (by decide)).trans hs.zero, acc⟩, ⟨by simp, fun j _ => congrFun mem j⟩⟩
+  have proof := pair_start.compFrame (kernel.compFrame (storeScalar 0 11))
+  simp only [Set.union_empty, Set.union_self, Set.empty_union, Function.comp_id, id] at proof
+  apply proof.mono
+  intro a
+  rw [show 4+b+4 = b+8 by omega, Nat.mul_comm a.n]
+  omega
 
 private theorem pass {s t u : D} (h : Frame Set.univ ∅ s t) (g : vectorFrame t u) :
     vectorFrame s u := by
@@ -91,10 +104,8 @@ theorem scale_time : Realizes scaleProgram (entry scaleEnc) (slice 0 vectorEnc) 
   (scale_start.comp scale_spec (fun _ _ _ => pass)).mono (fun a => by simp; omega)
 
 theorem dot_time : Realizes dotProgram (entry pairEnc) (slice 0 encReal) inner
-    (fun a => 9*a.n + 10) (Frame Set.univ {0}) := by
-  have h := pair_start.compFrame (dot_spec.compFrame (storeScalar 0 11))
-  simp only [Set.union_empty, Set.union_self, Set.empty_union, Function.comp_id, id] at h
-  exact h.mono (fun a => by omega)
+    (fun a => 9*a.n + 10) (Frame Set.univ {0}) :=
+  reducePair_time multiply
 
 theorem add_work : RealComputableInO sum (· + 1) PairInput.n :=
   add_time.work (k := 8) (c := 10) (by decide) (by decide) (by decide)

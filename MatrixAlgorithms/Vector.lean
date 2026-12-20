@@ -42,6 +42,9 @@ theorem binary_one {op : Block} {f : ℝ → ℝ → ℝ}
   intro w d u v hu hv
   exact ⟨_,h w d u v hu hv,rfl,(Frame.set ..).mono (by simp) le_rfl⟩
 
+theorem multiply : Binary (.op (.alu .mul 8 ![8,9])) (· * ·) 1 :=
+  binary_one rfl (fun _ _ _ _ ha hb => exec_mul ha hb)
+
 /-- A parameter held in a protected register stays live across the
 whole traversal, including the two loads before each operation. -/
 theorem zipWith_spec {lhs : Reg} {out b : ℕ} {op : Block} {f : ℝ → ℝ → ℝ}
@@ -118,7 +121,7 @@ theorem diagonal_spec {lhs : Reg} {out : ℕ} (head : Bounds s n)
   have eq : (Matrix.diagonal x).mulVec y = fun i => x i * y i :=
     funext fun i => Matrix.mulVec_diagonal x y i
   rw [eq]
-  exact zip_spec (binary_one (f := (· * ·)) rfl (fun _ _ _ _ ha hb => exec_mul ha hb)) head left right dest live
+  exact zip_spec multiply head left right dest live
     room fit hp hq sx sy hx hy
 
 theorem scaleAt_spec {src : Reg} {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)

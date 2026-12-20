@@ -132,25 +132,6 @@ theorem quadratic_spec (h : G.Stored s) {a : BankId} {x : Vec n}
   change (current a).read (RealRAM.push i.val emptyEnv) t * (delta a).read (RealRAM.push i.val emptyEnv) t = _
   rw [current_eval (h.keep f hw) (f.keep ha hx) i, d, flux, pow_two, mul_assoc]
 
-/-- Electrical energy of an edge flow with a separate resistance vector.
-This also works with zero resistances and needs no reciprocals. -/
-def flowEnergy (r a out : BankId) := reduceSum (header 1) out
-  (.mul (.load r idx) (.mul (.load a idx) (.load a idx)))
-
-theorem flowEnergy_spec (h : G.Stored s) {r a : BankId} {R f : Vec m}
-    (hr : r ≠ out) (ha : a ≠ out) (hR : Holds r R s) (hf : Holds a f s) :
-    Hoare (flowEnergy r a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ t.scalar out 0 = ∑ i, R i * (f i)^2)
-      (3 + (3 + m * 15)) := by
-  refine reduce_spec s (header 1) out (.mul (.load r idx) (.mul (.load a idx) (.load a idx)))
-    (fun i => R i * (f i)^2) ?_ ?_
-  · intro t g
-    change t.nat 0 1 = m
-    rw [g.nat, h.edges]
-  intro i t g
-  change t.scalar r i * (t.scalar a i * t.scalar a i) = R i * (f i)^2
-  rw [g.keep hr hR i, g.keep ha hf i, pow_two]
-
 end
 end GraphAlgorithms.Graph
 
@@ -172,6 +153,5 @@ export GraphAlgorithms.Graph (
   incidence lap flux energy seminorm incidence_apply gather transpose_apply lap_apply energy_eq
   energy_nonneg seminorm_sq Stored leftAddr rightAddr delta current negative delta_eval
   current_eval applyIncidence incidence_spec assemble assemblyTime assemble_spec degree degrees
-  degrees_spec applyTranspose transpose_spec applyLap lapTime lap_spec quadratic quadratic_spec
-  flowEnergy flowEnergy_spec)
+  degrees_spec applyTranspose transpose_spec applyLap lapTime lap_spec quadratic quadratic_spec)
 end RealRAM.Graph

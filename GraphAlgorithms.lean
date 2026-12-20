@@ -1,3 +1,4 @@
+import GraphAlgorithms.FlowEnergy
 import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph
 import GraphAlgorithms.Checks
