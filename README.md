@@ -27,7 +27,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 ## MatrixAlgorithms
 
-Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case.
+Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns.
 
 ## Banked algorithms
 

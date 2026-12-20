@@ -14,6 +14,12 @@
 
 [Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction and scaling. The second operand can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
 
+## Rectangular matrices
+
+[`Dense.mv_run`](DenseWork.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.
+
+`Dense.mv_work` proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
+
 ## Verification
 
 ```sh

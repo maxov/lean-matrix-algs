@@ -55,7 +55,7 @@ The [graph energy proof](../RealRAM/FrontierEnergy.lean) uses `compFrame` twice.
 | 1. Generic contracts (implemented) | Compose blocks with instruction bounds and preservation proofs. Check an assembled program on the exact-real RAM. |
 | 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
 | 3. Vector kernels (implemented) | [MatrixAlgorithms](../MatrixAlgorithms/README.md) verifies addition, scaling and dot products, including empty inputs, and exports Frontier complexity theorems. |
-| 4. Dense matrices | Verify matrix-vector multiplication with explicit layouts and scratch requirements. |
+| 4. Dense matrices (implemented) | [Rectangular matrix-vector multiplication](../MatrixAlgorithms/DenseWork.lean) reuses the read-only dot product and proves the scratch requirement. |
 | 5. Iterative algorithms | Compose the kernels into Richardson iteration and prove its total cost, including loop overhead. |
 | 6. Remaining applications | Move graph algorithms into `GraphAlgorithms`, migrate downstream proofs and retire superseded code once its guarantees are covered. |
 
