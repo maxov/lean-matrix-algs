@@ -1,25 +1,24 @@
 import GraphAlgorithms.DrawTail
-import UniformCut.CheckedAlgorithm
+import UniformCut.CheckedTrial
 
 /-! One random tape suffices for every requested precision and right-hand
 side. The failure event includes exceeding the measured step bound. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor
-variable {n m k r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W C τ : ℝ}
+open MatrixAlgorithms GraphAlgorithms GraphAlgorithms.Elim.Incidence GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor
+variable {n m k r : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n} {L D W C τ : ℝ}
 
 def solveLimit (n m r k p : ℕ) :=
   let q := drawLimit n m r k
-  Incidence.fixed n m r + (rate ((m+n)*r) + 245) * q + time n m q p
+  Machine.fixed n m r + (rate ((m+n)*r) + 109) * q + queryTime n m q p
 
 theorem bill_le (pos : ∀ i, 0 < d i) (hr : 0 < r) (p : ℕ)
     (w : Incidence.Supply (n+1) ((m+n)*r))
     (le : (Incidence.outcome G d pos hr w).draws ≤ drawLimit n m r k) :
     bill n m r p (Incidence.outcome G d pos hr w) ≤ solveLimit n m r k p := by
-  have cost := Incidence.budget_le G d pos hr (Incidence.outcome_path G d pos hr w)
+  have cost := Machine.budget_le (Incidence.outcome_path G d pos hr w)
   refine Nat.add_le_add (cost.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ le) _)) ?_
-  unfold time
-  gcongr
+  exact Nat.add_le_add_right (Machine.cost_mono le ..) 1
 
 theorem joint_failure (B : Incidence.Bins) (pos : ∀ i, 0 < d i)
     (hr : 0 < r) (hk : 0 < k) (copies : logCopies n k ≤ r)
@@ -51,7 +50,7 @@ theorem near_trial (B : Incidence.Bins) (box : SDD.Bounds d G.weight L D W) (hk 
   exact solves_of_accurate G box _ p _ w good (bill_le G box.pos _ p w le)
 
 /-- A charged residual test on the raw answer, for every sufficiently
-precise request. The additional cost is 30 + 32n + 40m. -/
+precise request. The additional cost is 66 + 27n + 38m. -/
 theorem checked_near_trial (B : Incidence.Bins) (box : SDD.Bounds d G.weight L D W)
     (edges : ∀ i, G.src i ≠ G.dst i) (hk : 0 < k) :
     Incidence.trial B G d box.pos (logCopies_pos n k) (fun w =>

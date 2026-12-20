@@ -1,21 +1,19 @@
-import GraphAlgorithms.Banked.CertifiedTrial
 import UniformCut.SampledSolve
 
 /-! A finite trial includes both setup and a solve. One event certifies
 every right-hand side. Work and error may be arbitrarily correlated. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Elim
-variable {n m r k : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
+open MatrixAlgorithms MatrixAlgorithms.SparseFactor GraphAlgorithms GraphAlgorithms.Elim
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+open GraphAlgorithms.Elim.Incidence
+variable {n m r k : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n} {L D W : ℝ}
 
 def drawAllowance (n m r : ℕ) := 2 * (m+n) * r * (1 + Nat.clog 2 n)
 
 def allowance (n m r p : ℕ) :=
   let q := drawAllowance n m r
-  Incidence.fixed n m r + (rate ((m+n)*r) + 245) * q + time n m q p
-
-def bill (n m r p : ℕ) (z : Store (n+1)) :=
-  Incidence.budget n m r z + time n m z.draws p
+  Machine.fixed n m r + (rate ((m+n)*r) + 109) * q + queryTime n m q p
 
 theorem mean_bill (pos : ∀ i, 0 < d i) (hr : 0 < r) (p : ℕ) :
     GraphAlgorithms.Elim.run (active n) (GraphAlgorithms.Elim.setup G d pos r hr)
@@ -24,38 +22,42 @@ theorem mean_bill (pos : ∀ i, 0 < d i) (hr : 0 < r) (p : ℕ) :
   rw [active_card] at draw
   let f := fun z : Store (n+1) => (z.draws : ℝ)
   have query : GraphAlgorithms.Elim.run (active n) (GraphAlgorithms.Elim.setup G d pos r hr)
-      (fun z => (time n m z.draws p : ℝ)) ≤ (time n m (drawAllowance n m r) p : ℝ) := by
-    have eq : (fun z : Store (n+1) => (time n m z.draws p : ℝ)) =
-        (fun z => (time n m 0 p : ℝ) + (4*p*50:ℝ) * f z) := by
+      (fun z => (queryTime n m z.draws p : ℝ)) ≤ (queryTime n m (drawAllowance n m r) p : ℝ) := by
+    have eq : (fun z : Store (n+1) => (queryTime n m z.draws p : ℝ)) =
+        (fun z => (queryTime n m 0 p : ℝ) + (4*p*34:ℝ) * f z) := by
       funext z
-      unfold time f
+      unfold queryTime Refinement.cost Refinement.stepCost f
       push_cast
       ring
     rw [eq,affine]
     refine (add_le_add le_rfl (mul_le_mul_of_nonneg_left draw (by positivity))).trans ?_
     apply le_of_eq
-    unfold time drawAllowance
+    unfold queryTime Refinement.cost Refinement.stepCost drawAllowance
     push_cast
     ring
   simp only [bill,Nat.cast_add,run_add]
-  refine (add_le_add (Incidence.expected_budget G d pos hr) query).trans (le_of_eq ?_)
-  unfold Incidence.expectedTime allowance drawAllowance
+  refine (add_le_add (Machine.expected_budget G d pos hr) query).trans (le_of_eq ?_)
+  unfold Machine.expectedTime allowance drawAllowance
   push_cast
   ring
 
-def Solves (G : RealRAM.Graph n m) (d : Vec n) (p r limit : ℕ)
+def Solves (G : GraphAlgorithms.Graph n m) (d : Vec n) (p r limit : ℕ)
     (w : Incidence.Supply (n+1) ((m+n)*r)) :=
-  ∀ rhs, Hoare (Incidence.builder ;; program) (Incidence.Source G d rhs p r w)
-    (approximateOutput G d rhs ((2:ℝ)^p)⁻¹) limit
+  ∃ (pos : ∀ i, 0 < d i) (hr : 0 < r),
+    Accurate (system G d) (outcome G d pos hr w) ∧
+    bill n m r p (outcome G d pos hr w) ≤ limit ∧
+    ∀ rhs, Solved (Machine.request G d pos hr rhs p w) limit
 
 theorem solves_of_accurate (box : SDD.Bounds d G.weight L D W) (hr : 0 < r)
     (p limit : ℕ) (w : Incidence.Supply (n+1) ((m+n)*r))
     (good : Accurate (system G d) (Incidence.outcome G d box.pos hr w))
     (cost : bill n m r p (Incidence.outcome G d box.pos hr w) ≤ limit) :
     Solves G d p r limit w := by
-  intro rhs
+  refine ⟨box.pos,hr,good,cost,?_⟩
+  intro rhs v hw
   obtain ⟨E,eq,solver⟩ := sampled_solve G box hr w rhs p
-  exact (solver ((accurate_iff eq).mp good)).mono cost
+  obtain ⟨y,j,run,le,approx⟩ := solver ((accurate_iff eq).mp good) v hw
+  exact ⟨y,j,run,le.trans cost,approx⟩
 
 private theorem charge_failure {P Q : Prop} {c limit : ℕ} (pos : 0 < limit)
     (succeeds : P → c ≤ limit → Q) :
@@ -98,7 +100,7 @@ theorem sampled_trial (B : Incidence.Bins) (box : SDD.Bounds d G.weight L D W)
       (fun w => failureIndicator (Solves G d p (replication n k) (trialLimit n m k p) w)) ≤
         2 / (k:ℝ) := by
   have pos : 0 < allowance n m (replication n k) p := by
-    unfold allowance time
+    unfold allowance queryTime Refinement.cost
     positivity
   have ht : 0 < trialLimit n m k p := Nat.mul_pos hk pos
   refine (solve_failure G B box (replication_pos n hk) p _ ht).trans ?_

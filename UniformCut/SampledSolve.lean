@@ -1,46 +1,18 @@
-import GraphAlgorithms.Banked.IncidenceInput
+import GraphAlgorithms.TargetWork
 import UniformCut.SparseSolve
 
-/-! The randomized construction feeds the existing shifted-system query.
-The combined program starts with the original graph, shifts and tickets.
-Its accuracy remains conditional on the accumulated spectral error. -/
+/-! Refinement from the supplied tickets. The perturbation identity and
+the approximation condition refer to the same path as the execution. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Elim GraphAlgorithms.Schur
+open MatrixAlgorithms MatrixAlgorithms.SparseFactor GraphAlgorithms GraphAlgorithms.Elim
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+open GraphAlgorithms.Elim.Incidence
 
-variable {n m : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
+open GraphAlgorithms.Schur
+variable {n m r : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n} {L D W : ℝ}
 
-def approximateOutput (d rhs : Vec n) (ε : ℝ) : Assertion := fun t =>
-  Input G d rhs t ∧ ∃ y, Holds 6 y t ∧
-    SDD.Approx (List.finRange n) (List.finRange m) G.src G.dst d G.weight rhs y ε
-
-/-- Given a good factor, all calls use one uniform deterministic program.
-The factor and the input survive for future right-hand sides. -/
-private theorem query_on_banks (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
-    (F : Factor n) (good : Good F (system G d)) (p : ℕ) :
-    Hoare program (fun s => Input G d rhs s ∧ Stored F s ∧ s.nat 0 2 = p)
-      (fun t => Stored F t ∧ approximateOutput G d rhs ((2:ℝ)^p)⁻¹ t)
-      (time n m F.ops.length p) := by
-  apply (program_spec G d rhs F p).post
-  exact fun _ h => ⟨h.2.1, h.1, _, h.2.2, factor_approx G box rhs F good p⟩
-
-/-- Compose any successful factor builder with the query program. The list
-can vary by execution. Its length and construction time are both charged. -/
-theorem sampled_on_banks (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
-    (build : Extended 0) (initial : Assertion) (setup q p : ℕ)
-    (builder : Hoare build initial (fun t => Input G d rhs t ∧ t.nat 0 2 = p ∧
-      ∃ F, Stored F t ∧ Good F (system G d) ∧ F.ops.length ≤ q) setup) :
-    Hoare (build ;; program) initial (approximateOutput G d rhs ((2:ℝ)^p)⁻¹)
-      (setup + time n m q p) := by
-  apply builder.bind
-  rintro t ⟨h,hp,F,stored,good,len⟩
-  apply (query_on_banks G box rhs F good p).weaken _ (fun _ ht => ht.2)
-  · unfold time
-    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
-  · rintro u rfl
-    exact ⟨h,stored,hp⟩
-
-theorem sampled_query {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
+theorem sampled_query
     (box : SDD.Bounds d G.weight L D W) (hr : 0 < r) {z : Store (n+1)}
     (path : Path (active n) (GraphAlgorithms.Elim.setup G d box.pos r hr) z) :
     ∃ E : Mat n, (z.ops.filterMap GraphAlgorithms.Elim.project).length ≤ z.draws ∧
@@ -48,37 +20,63 @@ theorem sampled_query {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W :
          (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap GraphAlgorithms.Elim.project)) x) =
         diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) E → ∃ F : Factor n, F.ops = z.ops.filterMap GraphAlgorithms.Elim.project ∧
-        (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ ∀ (rhs : Vec n) (p : ℕ),
-        Hoare program (fun s => Input G d rhs s ∧ Stored F s ∧ s.nat 0 2 = p)
-          (fun t => Stored F t ∧ approximateOutput G d rhs ((2:ℝ)^p)⁻¹ t)
-          (time n m F.ops.length p)) := by
+        (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ ∀ (rhs : Vec n) (p w : ℕ),
+        Cslib.WordRAM.logWidth 8 (Refinement.volume n m F.ops.length p) ≤ w →
+        let a := Machine.systemInput G d rhs p
+        ∃ y j, ExecutesSlice (M := real) w (Refinement.query.program 17)
+          (.initList (.inl 0) (Refinement.supplied.encode ⟨a,F.raw⟩)) (vectorEnc.encode (List.ofFn y)) j ∧
+          j ≤ Refinement.cost n m F.ops.length p+1 ∧
+          SDD.Approx (List.finRange n) (List.finRange m) G.src G.dst d G.weight rhs y ((2:ℝ)^p)⁻¹) := by
   obtain ⟨E,sz,eq,good⟩ := path.factor G d box.pos
   refine ⟨E,sz,eq,fun h => ?_⟩
   obtain ⟨F,ops,piv,g⟩ := good h
-  exact ⟨F,ops,piv,fun rhs => query_on_banks G box rhs F g⟩
+  exact ⟨F,ops,piv,fun rhs p _ => sparse_query G box rhs F g p⟩
 
-/-- Compose construction and query on one memory, with no factor supplied
-by the caller. The perturbation identity ties the condition to this tape. -/
-theorem sampled_solve {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
-    (box : SDD.Bounds d G.weight L D W) (hr : 0 < r)
-    (w : Incidence.Supply (n+1) ((m+n)*r)) (rhs : Vec n) (p : ℕ) :
-    let z := Incidence.outcome G d box.pos hr w
+theorem accurate_answer {b : Machine.Request}
+    (box : SDD.Bounds b.x b.G.weight L D W) (good : Accurate (system b.G b.x) b.trace)
+    {F : Raw b.n b.n} (ok : Machine.Represents b.trace F) :
+    SDD.Approx (List.finRange b.n) (List.finRange b.m) b.G.src b.G.dst b.x b.G.weight
+      b.b (Refinement.answer b.toProblem F) ((2:ℝ)^b.bits)⁻¹ := by
+  obtain ⟨_,_,eq,h⟩ := (outcome_path b.G b.x b.pos b.positive b.supply).factor b.G b.x b.pos
+  obtain ⟨_,ops,piv,g⟩ := h ((accurate_iff eq).mp good)
+  obtain ⟨A,rfl,valid,_⟩ := ok.good ops piv g
+  rw [Refinement.answer_eq]
+  exact factor_approx _ box _ _ valid _
+
+def queryTime (n m z p : ℕ) := Refinement.cost n m z p + 1
+
+def bill (n m r p : ℕ) (z : Store (n+1)) :=
+  Machine.budget n m r z + queryTime n m z.draws p
+
+def Solved (b : Machine.Request) (limit : ℕ) :=
+  ∀ w, Cslib.WordRAM.logWidth 12 (Machine.solveSize b) ≤ w →
+    ∃ y j, ExecutesSlice (M := real) w (Machine.solve.program 17)
+      (.initList (.inl 0) (Machine.enc.encode b)) (vectorEnc.encode (List.ofFn y)) j ∧
+      j ≤ limit ∧ SDD.Approx (List.finRange b.n) (List.finRange b.m) b.G.src b.G.dst b.x
+        b.G.weight b.b y ((2:ℝ)^b.bits)⁻¹
+
+theorem sampled_solve (box : SDD.Bounds d G.weight L D W) (hr : 0 < r)
+    (u : Supply (n+1) ((m+n)*r)) (rhs : Vec n) (p : ℕ) :
+    let z := outcome G d box.pos hr u
     ∃ E : Mat n,
-      (∀ x, quad (system G d + E) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap GraphAlgorithms.Elim.project)) x)
+      (∀ x, quad (system G d + E) (MatrixAlgorithms.SparseFactor.run
+        (transposed (z.ops.filterMap GraphAlgorithms.Elim.project)) x)
         = diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) E →
-        Hoare (Incidence.builder ;; program) (Incidence.Source G d rhs p r w)
-          (approximateOutput G d rhs ((2:ℝ)^p)⁻¹)
-          (Incidence.budget n m r z + time n m z.draws p)) := by
-  let z := Incidence.outcome G d box.pos hr w
-  have path := Incidence.outcome_path G d box.pos hr w
-  obtain ⟨E,_,identity,good⟩ := path.factor G d box.pos
-  refine ⟨E,identity,fun small => ?_⟩
-  obtain ⟨F,ops,piv,g⟩ := good small
-  apply sampled_on_banks G box rhs
-  intro s h
-  obtain ⟨_,inp,prec,packed,tm⟩ := Incidence.builder_spec box.pos hr h
-  exact ⟨⟨inp,prec,packed.good ops piv g⟩,tm⟩
+        Solved (Machine.request G d box.pos hr rhs p u) (bill n m r p z)) := by
+  obtain ⟨E,_,eq,_⟩ := (outcome_path G d box.pos hr u).factor G d box.pos
+  refine ⟨E,eq,?_⟩
+  intro small w hw
+  let b := Machine.request G d box.pos hr rhs p u
+  obtain ⟨F,j,ok,run,cost⟩ := Machine.solve_execute b hw
+  exact ⟨_,_,run,cost,accurate_answer (b := b) box ((accurate_iff eq).mpr small) ok⟩
+
+theorem sampled_work : UniformSearchComputableInOLogWord Machine.enc vectorEnc
+    (fun b => (∃ L D W, SDD.Bounds b.x b.G.weight L D W) ∧ Accurate (system b.G b.x) b.trace)
+    (fun b => ApproxAnswer b.toProblem) Machine.solveSize Machine.workBound := by
+  apply Machine.solve_work
+  rintro b ⟨⟨_,_,_,box⟩,good⟩ F ok
+  exact ⟨_,rfl,accurate_answer (b := b) box good ok⟩
 
 end
 end UniformCut.RAM

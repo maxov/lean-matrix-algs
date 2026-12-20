@@ -25,7 +25,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
 - [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
 - [x] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
-- [ ] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
+- [x] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
 - [ ] 11d · Keep independent uniform-cut mathematics. Connect schedules, tapes and operation counts to verified calls with explicit routing hypotheses.
 - [ ] 11e · Keep nonuniform gap and rounding mathematics. Replace banked graph certificate, verify rational computation and finite randomness.
 - [x] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
@@ -317,17 +317,17 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11c
 
-- [ ] `UniformCut.CheckResidual` † — `Pass`, `check_spec`
-- [ ] `UniformCut.CheckedAlgorithm` † — `checkedImplementation`, `checked_within`
-- [ ] `UniformCut.CheckedTrial` † — `checked_of_solves`, `checked_trial`
-- [ ] `UniformCut.NearLinearChecks` † — `large_split`, `empty_limits`
-- [ ] `UniformCut.NearLinearTrial` † — `near_trial`, `checked_near_trial`
-- [ ] `UniformCut.NearLinearWork` † — `near_bigO`, `expected_near`
-- [ ] `UniformCut.PaperSolve` † — `rate_trial`, `walk_trial`
-- [ ] `UniformCut.SampledChecks` † — `first_pivot`, `singleton`
-- [ ] `UniformCut.SampledSolve` † — `sampled_query`, `sampled_solve`
-- [ ] `UniformCut.SampledTrial` † — `trialLimit`, `sampled_trial`
-- [ ] `UniformCut.TrialChecks` † — `chain_cost`, `chain_trial`
+- [x] `UniformCut.CheckResidual` † — `Pass`, `check_spec`
+- [x] `UniformCut.CheckedAlgorithm` † — `checkedImplementation`, `checked_within`
+- [x] `UniformCut.CheckedTrial` † — `checked_of_solves`, `checked_trial`
+- [x] `UniformCut.NearLinearChecks` † — `large_split`, `empty_limits`
+- [x] `UniformCut.NearLinearTrial` † — `near_trial`, `checked_near_trial`
+- [x] `UniformCut.NearLinearWork` † — `near_bigO`, `expected_near`
+- [x] `UniformCut.PaperSolve` † — `rate_trial`, `walk_trial`
+- [x] `UniformCut.SampledChecks` † — `first_pivot`, `singleton`
+- [x] `UniformCut.SampledSolve` † — `sampled_query`, `sampled_solve`
+- [x] `UniformCut.SampledTrial` † — `trialLimit`, `sampled_trial`
+- [x] `UniformCut.TrialChecks` † — `chain_cost`, `chain_trial`
 
 ### 11d
 
@@ -673,3 +673,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10d and 10e, assembled builder. Machine.work gives Frontier uniform search with an injective raw ticket vector and dimensioned factor output. For U=(n+1)(m+n)r+n+m+r+1 the bound is 600U(1+⌈log₂ U⌉) including halt. Machine.measured uses the actual assembled executions and bounds both the mean and the probability of reaching any positive cap. The path budget before halt is at most fixed + (rate(M)+109)·draws, with M=(m+n)r. Machine.builder_failure and log_builder prove the stored-factor bounds for all right-hand sides, keeping the explicit split and spectral hypotheses. The empty regression returns an empty factor through halt in ≤123 instructions. For n=3, m=2 and r=2 the expected cost including halt is ≤27,915 (formerly ≤37,195 for the block). The legacy builder files still reachable from UniformCut and their ledger entries remain for removal with 11c. Full build, audit of 19,254 declarations and graph replay (250) passed.
 - 11c, residual checker and threshold. Refinement.verify_spec uses the shifted operator, squared distance and a non-strict comparison. It returns the vector and verdict with no accuracy premise in ≤27n+38m+59 instructions. TargetBuilder saves the threshold above the working vectors for seven extra instructions, reusing the ticket length cell on input. The raw dimensions fix the ticket count and targetEnc proves unique decoding. Construct, packed conversion and query now expose their memory boundaries directly. Full build, audit of 19,331 declarations and graph replay (256) passed.
 - 11c, sampled solves through halt. TargetSolve proves both the unverified candidate and the checked pair on every tape, including preservation of the original problem and packed factor. Both programs charge the construction budget plus 4n+39+4p(58n+38m+34·draws+77) through halt. Verification adds 66+27n+38m (formerly 30+32n+40m). TargetWork gives pathwise executions and uniform search with worst-case bound 1000·S(1+⌈log₂ S⌉) at width 12(log₂ S+1) rounded down inside the parentheses, S=(1+p)U. RAMLib.Algebraic.search_work generalizes the proof from one run at the width threshold via widening. Full build, audit of 19,360 declarations and replays of RAMLib (27) and GraphAlgorithms (260) passed.
+- 11c, UniformCut. SampledSolve preserves the path perturbation identity and proves a uniform Frontier search bound. CheckedAlgorithm returns a vector and a flag equivalent to SDD.Passes for every input, including bad paths. CheckedTrial bounds actual steps through halt, proves absolute error on acceptance and handles the simultaneous event over all eligible right-hand sides. NearLinearTrial and PaperSolve retain both the spectral and work tails, the 2/k bound without independence, and the original precision schedules and hypotheses. Expected work remains ≤16,000,000(m+n+1)h³(h+p) with h=1+⌈log₂(m+n)⌉+⌈log₂ k⌉. The singleton costs ≤2,182 through halt (formerly 1,502). The chain trial mean allowance drops from 29,999,394 to 22,323,967, and the 1/4 failure test now uses 178,591,736 plus 223. Its logarithmic split bound drops from 28,765,144,304 to 22,449,020,158. Audit now excludes legacy dependencies throughout UniformCut. Full build, audit of 19,351 declarations and UniformCut replay (328) passed.

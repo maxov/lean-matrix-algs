@@ -5,8 +5,8 @@ sampled solver. Each statement concerns one fixed shifted system.
 All eligible right-hand sides share the probability guarantee. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM GraphAlgorithms.Elim Conditioning
-variable {n m k p : ℕ} (G : RealRAM.Graph n m) {d : Vec n}
+open MatrixAlgorithms GraphAlgorithms GraphAlgorithms.Elim Conditioning
+variable {n m k p : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n}
 
 def rateTarget (n m : ℕ) : ℝ :=
   (8 * (m:ℝ))⁻¹ / (2 * RealCut.iters (List.finRange n))

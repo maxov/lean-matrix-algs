@@ -4,7 +4,7 @@ import UniformCut.NearLinearTrial
 indirect accesses, and the final acceptance test. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor Asymptotics
+open MatrixAlgorithms GraphAlgorithms GraphAlgorithms.Elim.Incidence Cslib.GenericRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor Asymptotics
 variable {n m k p : ℕ}
 
 def nearWork (n m k p : ℕ) :=
@@ -12,14 +12,14 @@ def nearWork (n m k p : ℕ) :=
   (m+n+1) * h^3 * (h+p)
 
 def checkedLimit (n m k p : ℕ) :=
-  solveLimit n m (logCopies n k) k p + checkTime n m
+  solveLimit n m (logCopies n k) k p + Machine.overhead n m
 
 theorem allowance_le (n m r k p : ℕ) : allowance n m r p ≤ solveLimit n m r k p := by
   have q : drawAllowance n m r ≤ drawLimit n m r k := by
     unfold drawAllowance drawLimit levels
     rw [mul_assoc 2]
     exact Nat.mul_le_mul (by omega) (Nat.le_add_right _ _)
-  unfold allowance solveLimit time
+  unfold allowance solveLimit queryTime Refinement.cost Refinement.stepCost
   dsimp only
   gcongr
 
@@ -69,46 +69,53 @@ theorem checkedLimit_le (n m k p : ℕ) : checkedLimit n m k p ≤ 16000000 * ne
     calc
       _ ≤ 8 * (1025*(N*h^2)) * h := Nat.mul_le_mul (Nat.mul_le_mul_left _ mh) (level_le m n k)
       _ = _ := by unfold T; ring
-  have fixed : Incidence.fixed n m r ≤ 200000*T := by
+  have fixed : Machine.fixed n m r ≤ 200000*T := by
     have pc : n*Nat.clog 2 n ≤ T :=
       (Nat.mul_le_mul_left n (show Nat.clog 2 n ≤ h by omega)).trans nh
-    unfold Incidence.fixed Incidence.initTime poolFee
+    unfold Machine.fixed Machine.initTime Pool.Machine.fee
     ring_nf at mt pc ⊢
     unfold N at nt
     omega
-  have search : rate ((m+n)*r) + 245 ≤ 1200*h := by
+  have search : rate ((m+n)*r) + 109 ≤ 1200*h := by
     have dep : Nat.clog 2 ((m+n)*r) ≤ 13*h := search_depth _ _ _
     unfold rate
     omega
-  have setup : (rate ((m+n)*r) + 245)*drawLimit n m r k ≤ 9840000*(T*h) :=
+  have setup : (rate ((m+n)*r) + 109)*drawLimit n m r k ≤ 9840000*(T*h) :=
     (Nat.mul_le_mul search draws).trans_eq (by ring)
-  have query : time n m (drawLimit n m r k) p ≤ 20*T + 1700000*(T*p) := by
+  have query : queryTime n m (drawLimit n m r k) p ≤ 43*T + 1200000*(T*p) := by
     unfold N at nt
-    have b : 26 + 40*n + 40*m + 50*drawLimit n m r k ≤ 425000*T := by omega
-    unfold time
-    exact Nat.add_le_add (by omega) ((Nat.mul_le_mul_left _ b).trans_eq (by ring))
-  have chk : checkTime n m ≤ 100*T := by rw [checkTime_eq]; unfold N at nt; omega
+    have b : 58*n+38*m+34*drawLimit n m r k+77 ≤ 300000*T := by omega
+    have cost := Nat.mul_le_mul_left (4*p) b
+    rw [show 4*p*(300000*T) = 1200000*(T*p) by ring] at cost
+    unfold queryTime Refinement.cost Refinement.stepCost
+    omega
+  have chk : Machine.overhead n m ≤ 110*T := by rw [checkTime_eq]; unfold N at nt; omega
   have t : T ≤ T*h := Nat.le_mul_of_pos_right _ hp
-  change Incidence.fixed n m r + (rate ((m+n)*r) + 245)*drawLimit n m r k +
-    time n m (drawLimit n m r k) p + checkTime n m ≤ 16000000 * (T*(h+p))
+  change Machine.fixed n m r + (rate ((m+n)*r) + 109)*drawLimit n m r k +
+    queryTime n m (drawLimit n m r k) p + Machine.overhead n m ≤ 16000000 * (T*(h+p))
   rw [Nat.mul_add T]
   omega
 
 theorem near_bigO {ι : Type} (f : Filter ι) (n m k p : ι → ℕ) :
     (fun i => (checkedLimit (n i) (m i) (k i) (p i) : ℝ)) =O[f]
       (fun i => (nearWork (n i) (m i) (k i) (p i) : ℝ)) :=
-  RealRAM.bigO_of_le f 16000000 fun _ => checkedLimit_le _ _ _ _
+  by
+    apply IsBigO.of_bound (16000000 : ℝ)
+    filter_upwards with i
+    simp only [Real.norm_natCast]
+    exact_mod_cast checkedLimit_le (n i) (m i) (k i) (p i)
 
-theorem expected_near (G : RealRAM.Graph n m) (d rhs : Vec n) (pos : ∀ i, 0 < d i)
-    (B : Incidence.Bins) (τ : ℝ)
-    (mem : Incidence.Supply (n+1) ((m+n)*logCopies n k) → Memory)
-    (ok : ∀ w, checkInput G d rhs p (logCopies n k) τ w (mem w)) :
-    Incidence.trial B G d pos (logCopies_pos n k)
-      (fun w => ((RealRAM.run checkedSolve emptyEnv (mem w)).usage.steps : ℝ)) ≤
+theorem expected_near (G : GraphAlgorithms.Graph n m) (d rhs : Vec n) (pos : ∀ i, 0 < d i)
+    (B : Bins) (τ : ℝ) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 12 (Machine.scale n m (logCopies n k) p) ≤ w) :
+    ∃ steps : Supply (n+1) ((m+n)*logCopies n k) → ℕ,
+      (∀ u, Returns (Machine.request G d pos (logCopies_pos n k) rhs p u) τ w (steps u)) ∧
+      trial B G d pos (logCopies_pos n k) (fun u => (steps u : ℝ)) ≤
         16000000 * (nearWork n m k p : ℝ) := by
-  refine (expected_checked G B pos (logCopies_pos n k) mem ok).trans ?_
+  obtain ⟨steps,run,avg⟩ := expected_checked G B pos (logCopies_pos n k) rhs τ hw
+  refine ⟨steps,run,avg.trans ?_⟩
   have le := (Nat.add_le_add_right (allowance_le n m (logCopies n k) k p)
-    (checkTime n m)).trans (checkedLimit_le n m k p)
+    (Machine.overhead n m)).trans (checkedLimit_le n m k p)
   exact_mod_cast le
 
 end
