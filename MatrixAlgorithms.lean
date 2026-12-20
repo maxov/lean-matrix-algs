@@ -1,4 +1,4 @@
-import MatrixAlgorithms.GaussJordan
+import MatrixAlgorithms.InverseChecks
 import MatrixAlgorithms.Sort
 import MatrixAlgorithms.Application
 import MatrixAlgorithms.FactorChecks
