@@ -1,9 +1,9 @@
 import UniformCut.Complete
-import UniformCut.GameWork
+import UniformCut.ExactWork
 
 /-! High probability and pathwise work on the same engine, states and
-rounded tapes. The machine bound counts the two programs in Game.Calls.
-The block bound includes the externally supplied setup and solve prices. -/
+rounded tapes. The block bound uses supplied setup and solve prices. The two separate
+machine bounds use supplied solve outputs or compute them by dense inversion. -/
 namespace UniformCut.Game
 open Sides RealCut Observed SparseTests Work MeasureTheory
 noncomputable section
@@ -42,7 +42,10 @@ theorem verified (G : Graph vs es src dst) (hn : 2 ≤ n)
             ∀ w, Cslib.WordRAM.logWidth 10
               (volume n m q (entries es src dst ls owner).length d c) ≤ w →
               Measured B ls owner N d c (tolerance r) start (tape z) w
-                (640000*(3*d+c+4)^2*(n+m)*P^5)) ∧
+                (640000*(3*d+c+4)^2*(n+m)*P^5) ∧
+              (Cslib.WordRAM.logWidth 10 (exactVolume n m r) ≤ w →
+                Exact B ls owner N d c (tolerance r) start (tape z) w
+                  (640000*(3*d+c+4)^2*(n+m)*P^5 + N*exactCost n m r))) ∧
       (tapeLaw (drawLaw (Fin n) Cauchy.law)).real
         {z | ¬ ((∃ Z : Side ℝ vs, answer z = some Z ∧
                Accurate vs es src dst u (Clipping.choose vs es src dst u Z F)) ∧
@@ -61,7 +64,8 @@ theorem verified (G : Graph vs es src dst) (hn : 2 ≤ n)
     have run := near_linear B lay bj bq bb start d c (tolerance r) (tape z)
       (by simpa using cert.length_bound) hd ne (bk.le.trans top) levels wide
     rw [bk] at run
-    exact run
+    refine ⟨run,fun wide' => ?_⟩
+    exact Measured.exact B ls owner _ d c (tolerance r) start (tape z) run wide'
   · have bound := risk
     rw [show ((n:ℝ)^c)⁻¹ = (((vs).length:ℝ)^c)⁻¹ by rw [List.length_finRange]]
     refine (measureReal_mono ?_).trans bound
