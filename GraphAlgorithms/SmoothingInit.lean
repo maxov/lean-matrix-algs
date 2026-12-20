@@ -1,10 +1,12 @@
-import GraphAlgorithms.SmoothingInput
+import GraphAlgorithms.Iteration
+import GraphAlgorithms.SmoothingRate
 
 /-! Compile the initialization, including the degree computation, reciprocal
 and zero fill. Scratch has arbitrary contents on entry. -/
 namespace GraphAlgorithms.Smoothing
 open MatrixAlgorithms MatrixAlgorithms.Kernel MatrixAlgorithms.Operator
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
+open GraphAlgorithms.Iteration
 noncomputable section
 variable (z : Input) {w : ℕ} {s : D}
 
@@ -13,25 +15,6 @@ structure Inv (start : D) (w i : ℕ) (s : D) : Prop extends Fixed z w s where
   idx : s.regs 17 = .inl i
   current : Holds s (dest z) (iterate z.G z.x (bound z.G) i)
   rest : Outside start s (dest z) (2*z.n)
-
-def clear : Block :=
-  .seq (.op (.copy 13 19)) <| .seq (.op (.const 8 (.rational 0))) (alloc 13 14 11 1 8)
-
-theorem clear_spec (h : Fixed z w s) :
-    ∃ t, ExecWithin w clear s t (4*z.n+5) ∧ Preserves s t ∧
-      Holds t (dest z) (0 : Vec z.n) ∧ Outside s t (dest z) z.n := by
-  have room := h.room
-  have off := offsets z
-  have a := exec_copy (dst := 13) h.vec (by omega : dest z < 2^w)
-  let d := s.set 13 (.inl (dest z))
-  have b := exec_zero (s := d) (dst := 8) (w := w)
-  let e := d.set 8 (.inr 0)
-  obtain ⟨t,run,_,_,_,filled,frame⟩ := alloc_spec (s := e) (ptr := 13) (len := 14)
-    (limit := 11) (one := 1) (value := 8) (v := .inr 0) (base := dest z) (n := z.n)
-    rfl h.rows h.one rfl (by omega : dest z+z.n < 2^w) rfl (by decide) (by decide) (by decide)
-  have all : ExecWithin w clear s t (4*z.n+5) := (a.within.seq (b.within.seq run.within)).mono (by omega)
-  exact ⟨_,all,preserves all (by decide),fun i => filled i i.isLt,
-    fun i hi => frame.mem i (by simp; omega)⟩
 
 def init : Block := .seq setup <| .seq Edges.degreeBody (.seq chooseRate clear)
 

@@ -42,13 +42,15 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 [Graph smoothing](GraphAlgorithms/SmoothingWork.lean) derives the step size from weighted degrees. The assembled program returns the kth iterate with a geometric Euclidean error bound in at most 15n + 22m + 49 + k(19n + 38m + 30) instructions.
 
+[Laplacian refinement](GraphAlgorithms/SolverWork.lean) uses a prepared correction program on the same graph arrays. Its uniform search bound includes preparation and all k queries. For consistent systems the relative error in the energy seminorm is at most 2⁻ᵏ.
+
 ## Banked algorithms
 
 Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.Freivalds`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
 
 The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
 
-The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](GraphAlgorithms/Banked/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
+The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The remaining banked applications use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
 For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import MatrixAlgorithms` and `import RealRAM.PhaseTwo`. They cover reusable operators, Richardson iteration, finite random tapes, the bounded-word compiler and the separate bit machines.
 
@@ -142,12 +144,12 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
 | [Graph](GraphAlgorithms/Banked/Graph.lean) | Degree, Laplacian and quadratic routines still used by banked clients |
-| [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
+| [Refinement](GraphAlgorithms/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
-| [Vector](MatrixAlgorithms/VectorWork.lean) and [graph examples](GraphAlgorithms/Banked/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
+| [Vector](MatrixAlgorithms/VectorWork.lean) and [graph examples](GraphAlgorithms/SolverWork.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
 
 The machine charges separately for each arithmetic operation, address computation, memory access and control decision. Its exact reals are mathematical values. Arbitrary Lean functions cannot appear in the instruction syntax. Free projections are possible only when the selected value is already represented. The results are relative to the stated input and output layouts.
 
 The linear-time vector and graph results include constant setup costs. Dense products also charge for initializing the output when the contracted dimension is zero. A coordinate list counts stored entries, including duplicates. Its transpose view reuses the existing storage with swapped roles. [`COO.transpose_work`](MatrixAlgorithms/Transpose.lean) materializes the transpose in fresh memory on the exact-real RAM.
 
-**Conditional results.** A `Solver` supplies uniform preparation and query code with proofs of cost, preservation and contraction. For every solution z of Lz = b, `Solver.refinement` bounds the error by 2⁻ᵏ times the initial energy seminorm. `SystemInput.iterations_O` bounds the iteration cost by O(k(T_S + m + n)) for eventually nonempty instances. `Solver.runtime` includes preparation and initialization. No efficient solver, eigenvector algorithm or sparsifier is postulated.
+**Conditional results.** A `Solver` supplies uniform preparation and query code with proofs of cost, preservation and contraction. For every solution z of Lz = b, `Solver.refinement` bounds the error by 2⁻ᵏ times the initial energy seminorm. `Solver.iterations_O` bounds the iteration cost by O(k(T_S + m + n)) for eventually nonempty instances. `Solver.runtime` includes preparation and initialization. No efficient solver, eigenvector algorithm or sparsifier is postulated.

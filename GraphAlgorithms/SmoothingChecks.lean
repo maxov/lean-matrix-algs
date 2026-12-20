@@ -3,6 +3,7 @@ import Mathlib.Tactic.FinCases
 
 namespace GraphAlgorithms.Smoothing.Checks
 open Matrix MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
+open GraphAlgorithms.Iteration
 noncomputable section
 
 def edge : Graph 2 1 := ⟨![0], ![1], ![1], fun i => by fin_cases i; norm_num⟩

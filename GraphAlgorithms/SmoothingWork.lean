@@ -5,10 +5,11 @@ connect actual execution to convergence for the unique minimizer. -/
 namespace GraphAlgorithms.Smoothing
 open MatrixAlgorithms MatrixAlgorithms.Kernel MatrixAlgorithms.Operator
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
+open GraphAlgorithms.Iteration
 noncomputable section
 
 def program : Block :=
-  .seq init <| .seq (.loop (belowLength 17 16) body) (.op (.store 21 14))
+  .seq init <| .seq (.loop (belowLength 17 16) body) finish
 
 variable (z : Input) {w : ℕ} {s : D}
 
@@ -24,17 +25,9 @@ theorem program_spec (zero : s.regs 0 = .inl 0) (stored : OutputsSlice s.mem 0 (
   obtain ⟨e,run,h⟩ := scan (body := body) (b := 19*z.n+38*z.m+28) 17 16 fits
     (Inv z s w) (fun _ _ a => ⟨a.idx,a.count⟩) start (fun _ _ a hi => body_spec z a hi)
   have off := offsets z
-  have wr := Exec.store (k := w) (x := e) (addr := 21) (src := 14) (a := out z)
-    (by change address w (e.regs 21) = _; simp [address,h.ret,show out z < 2^w by omega])
-    (by change admissible w (e.regs 14) = true; rw [h.rows]; exact decide_eq_true (by omega))
-  rw [h.rows] at wr
-  refine ⟨_,(setupRun.seq (run.seq wr.within)).mono (by unfold time; exact le_of_eq (by ring)),
-    vector_result (s := e.write (out z) (.inl z.n)) (x := iterate z.G z.x (bound z.G) z.k)
-      h.ret (by omega) (by simp [Data.write]) ?_,h.rate,?_⟩
-  · intro j
-    exact (Function.update_of_ne (by omega : out z+1+j.val ≠ out z) _ _).trans (h.current j)
-  · intro j hj
-    exact (Function.update_of_ne (by omega : j ≠ out z) _ _).trans (h.rest _ (by omega))
+  obtain ⟨t,wr,ans,regs,frame⟩ := finish_spec z h.toFixed h.current
+  exact ⟨_,(setupRun.seq (run.seq wr.within)).mono (by unfold time; exact le_of_eq (by ring)),
+    ans,(congrFun regs _).trans h.rate,fun j hj => (frame _ (by omega)).trans (h.rest _ (by omega))⟩
 
 theorem pc : program.size < 2^8 := by decide
 

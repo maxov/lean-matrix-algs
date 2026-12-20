@@ -6,6 +6,7 @@ namespace GraphAlgorithms.Smoothing
 open MatrixAlgorithms MatrixAlgorithms.Kernel MatrixAlgorithms.Operator
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 open scoped Matrix
+open GraphAlgorithms.Iteration
 noncomputable section
 
 variable (z : Input) {w i : ℕ} {s start : D}

@@ -13,7 +13,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 8d · Compose operators, reuse prepared data, preserve shared-call budgets and preconditioned Richardson error and time.
 - [x] 8e · Preserve factor identities. Verify forward and backward passes with persistent factor data.
 - [x] 9a · Recover incidence, transpose, degree, Laplacian, flow and score functions with graph storage and framing.
-- [ ] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
+- [x] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
 - [ ] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
 - [ ] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
 - [ ] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
@@ -148,7 +148,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [ ] `GraphAlgorithms.Banked.Cut` †
 - [ ] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
-- [ ] `GraphAlgorithms.Banked.Examples` † — `iterations_O`, `energy_of_sum`
+- [x] `GraphAlgorithms.Banked.Examples` † — `iterations_O`, `energy_of_sum`
 - [ ] `GraphAlgorithms.Banked.Graph` † — `flowEnergy_spec`, `GraphAlgorithms.Graph.Stored.unique`
 - [ ] `GraphAlgorithms.Banked.Interfaces` † — `laplacianSolve`, `sparsify`
 - [x] `GraphAlgorithms.Banked.SimpleGraph` † — `simple_spec`
@@ -156,7 +156,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 9b
 
 - [ ] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
-- [ ] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
+- [x] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
 - [x] `GraphAlgorithms.Banked.Smoothing` † — `converges`, `program_error`
 - [x] `GraphAlgorithms.Banked.SmoothingRAM` † — `computes`, `linear`
 
@@ -632,3 +632,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11a, scoring lists. The input is an edge list, n, and an unordered length-prefixed list of k vertex indices. The machine copies the indices, clears the n output entries, scatters one per index, and scores the live indicator. The proof uses distinctness and positive balance. Total time through halt is 54+10n+17k+17m, previously 37+24n+25m. The reverse-order path returns (1,2,1/2) in at most 179 instructions. The reference and measured controller proofs are independent of RAM. Audit now checks this transitively, along with the list checks. The old SparseTests accumulation program remains in SparseScatter pending recovery of its exact timing. Full build, audit of 16,717 declarations and replay of UniformCut (242 modules), graph (72) and matrix (84) passed.
 - 7b, 8a and 11a, exact sparse accumulation. scanFromExact supports arbitrary starting offsets. alloc_spec and the straight-line scatter folds now give exact executions, retaining intermediate write confinement. Indexed.weighted_work uses supplied amounts, keys and a destination count. UniformCut.SparseTests.scatterRAM_time proves exactly 4n+11u+18 instructions through halt, replacing 5n+11u+6. A reusable call initializes its own zero register for the same cost. accumulation_time links the capacity, price and score passes to writes. Generation of their streams remains separate. Repeated indices, zero increments and empty input are checked. Removed the banked scatter and time proof. The full build, audit of 16,751 declarations and replays of RAMLib (14), matrix (85), graph (72) and UniformCut (243) passed.
 - 9a, composed energy. EnergySum.energy_of_sum adds two independent inputs, invokes the stored Laplacian and applies the shared dot-product return block. All input cells survive. The bound is 23n+38m+49 through halt, previously 27n+40m+18 before compilation. The parallel-edge regression computes 45 in at most 232 steps. Removed the old composition. Full build, audit of 16,806 declarations and graph replay (76 modules) passed.
+- 9b, conditional refinement. Reused smoothing's iteration layout. The contract allows a nonlinear correction and mutable persistent scratch. Only range residuals require a query guarantee. The error theorem applies to every solution on every supported consistent input. The assembled time P+4n+31+k(Q+24n+38m+37) replaces P+5n+6+k(Q+25n+40m+17). Width accounts for solver scratch independently of time. Removed the old solver and examples. The projection example runs two steps on a singular graph in at most 325 instructions. Full build, audit of 16,897 declarations and kernel replay of GraphAlgorithms (81 modules) and RealRAM (195) passed.

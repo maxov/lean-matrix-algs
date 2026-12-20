@@ -58,6 +58,12 @@ The [resolvent](ElectricalBase.lean) P = (I + L)⁻¹ is symmetric and row-stoch
 
 The [smoothing program](SmoothingWork.lean) reads the three edge arrays, the input vector and k. It computes degrees in one scratch vector, takes their maximum (zero on empty input), and reuses the vector for Ly. The iterate starts at zero. Each [update](SmoothingStep.lean) overwrites y in place, leaving the graph and input unchanged. `program_error` bounds the distance to any minimizer by (1 − 1/B)ᵏ times its Euclidean norm. `linear` charges at most 15n + 22m + 49 + k(19n + 38m + 30) instructions, including the result header and halt. The checked [unit edge](SmoothingChecks.lean) reaches (1/3, −1/3) in one step within 207 instructions.
 
+## Laplacian refinement
+
+[Refinement](Refinement.lean) starts at zero and adds a correction for b − Lx at each step. The [solver interface](Solver.lean) asks for a factor of two improvement in the energy seminorm only on the range of L. The [iteration input](Iteration.lean) contains the three edge arrays, a length-prefixed b and k. Consistency is a proof obligation. No solution or prepared solver data is encoded.
+
+For preparation time P and query time Q, [Solver.refinement](SolverWork.lean) costs at most P + 4n + 31 + k(Q + 24n + 38m + 37) instructions through halt. Its answer satisfies the relative bound 2⁻ᵏ for every solution. The word bound in `Solver.work` allows space for three vectors and the solver's own scratch. A [two-vertex check](SolverChecks.lean) verifies two iterations, including a zero residual, within 325 instructions.
+
 ## Other graph programs
 
 `import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.

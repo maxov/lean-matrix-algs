@@ -1,3 +1,4 @@
+import GraphAlgorithms.SolverChecks
 import GraphAlgorithms.SmoothingChecks
 import GraphAlgorithms.ElectricalWalk
 import GraphAlgorithms.PathLoads

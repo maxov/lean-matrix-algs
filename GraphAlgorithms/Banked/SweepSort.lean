@@ -1,6 +1,6 @@
 import RealRAM.Sort
 import GraphAlgorithms.Banked.Sweep
-import GraphAlgorithms.Banked.Examples
+import RealRAM.Layouts
 
 /-! End-to-end sweep rounding. The sorted order, inverse ranks and
 median are not part of the input. The output is a membership vector. -/
@@ -45,8 +45,13 @@ def correct (a : Request) (out : Packed) :=
 def inputLayout : Layout Request where
   holds := input
   total a := by
-    obtain ⟨s,h,hx,_⟩ := SystemInput.total ⟨a.n,a.m,a.graph,a.x,0⟩
-    exact ⟨s,h,hx⟩
+    let heads := fun i : ℕ => if i = 0 then a.n else a.m
+    let src := pad (fun i => (a.graph.src i).val)
+    let dst := pad (fun i => (a.graph.dst i).val)
+    let s : Memory := ⟨fun b => if b = 0 then heads else if b = 1 then src else dst,
+      fun b => if b = 0 then pad a.graph.weight else pad a.x⟩
+    refine ⟨s, ⟨rfl, rfl, fun i => ?_, fun i => ?_, fun i => ?_⟩, fun i => ?_⟩ <;>
+      simp [s, src, dst]
   unique := by
     rintro ⟨n,m,G,x,_⟩ ⟨u,v,H,y,_⟩ s ⟨g,hx⟩ ⟨h,hy⟩
     have en : n = u := g.vertices.symm.trans h.vertices
