@@ -1,4 +1,5 @@
 import UniformCut.MedianBatch
+import UniformCut.PriceWork
 import UniformCut.Checks
 import UniformCut.Complete
 import UniformCut.DenseSolve
