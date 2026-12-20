@@ -1,3 +1,4 @@
+import GraphAlgorithms.LapSolve
 import GraphAlgorithms.SweepChecks
 import GraphAlgorithms.SolverChecks
 import GraphAlgorithms.SmoothingChecks

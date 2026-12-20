@@ -1,5 +1,4 @@
-import GraphAlgorithms.Banked.ElectricalMatrix
-import MatrixAlgorithms.Banked.Inverse
+import GraphAlgorithms.LapSolve
 import UniformCut.Electrical
 import UniformCut.VerifySolve
 
@@ -7,10 +6,11 @@ import UniformCut.VerifySolve
 Both the rate systems and the stopped walk have this form. -/
 
 namespace UniformCut.RAM
-open RealRAM Matrix
+open MatrixAlgorithms (Vec)
+open GraphAlgorithms Matrix
 noncomputable section
 
-variable {n m : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
+variable {n m : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n} {L D W : ℝ}
 
 theorem mulVec_eq_applyM (d x : Vec n) :
     (diagonal d + G.lap) *ᵥ x =
@@ -29,89 +29,71 @@ theorem sdd_isUnit (b : SDD.Bounds d G.weight L D W) :
   exact Rates.solve_unique (List.finRange n) _ d x y List.mem_finRange
     (b.nn (List.finRange m) G.src G.dst) b.pos (congrFun h)
 
-/-- The exact solution in bank 6 meets every relative energy and residual tolerance. -/
-def solveOutput (d rhs : Vec n) : Assertion := fun t =>
-  ∃ y, Holds 6 y t ∧
+/-- The exact solution meets every relative energy and residual tolerance. -/
+def Correct (d rhs y : Vec n) : Prop :=
     SDD.applyM (List.finRange n) (List.finRange m) G.src G.dst d G.weight y = rhs ∧
     (∀ ε, SDD.Approx (List.finRange n) (List.finRange m) G.src G.dst d G.weight rhs y ε) ∧
     (∀ τ, SDD.Passes (List.finRange n) (List.finRange m) G.src G.dst d G.weight rhs y τ)
 
-/-- Bank 1 already contains the dense matrix and bank 5 the right-hand side. -/
-theorem dense_solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
-    Hoare Dense.solve (Dense.Input (diagonal d + G.lap) rhs)
-      (solveOutput G d rhs) (Dense.solveTime n) := by
-  apply (Dense.solve_spec (sdd_isUnit G b) rhs).post
-  rintro t ⟨y, hy, sol⟩
+theorem exact_correct (pos : ∀ i, 0 < d i) {rhs y : Vec n}
+    (sol : (diagonal d + G.lap) *ᵥ y = rhs) : Correct G d rhs y := by
   rw [mulVec_eq_applyM] at sol
-  refine ⟨y, hy, sol, fun ε => ⟨y, sol, ?_⟩, fun τ => ?_⟩
+  refine ⟨sol, fun ε => ⟨y, sol, ?_⟩, fun τ => ?_⟩
   · have nonneg : 0 ≤ SDD.energy (List.finRange n) (List.finRange m) G.src G.dst d G.weight y y :=
       add_nonneg
-        (CutCertificate.total_nonneg _ _ fun i => mul_nonneg (b.pos i).le (mul_self_nonneg _))
+        (CutCertificate.total_nonneg _ _ fun i => mul_nonneg (pos i).le (mul_self_nonneg _))
         (CutCertificate.total_nonneg _ _ fun e => mul_nonneg (G.nonneg e) (mul_self_nonneg _))
     exact le_trans (by simp [SDD.energy, Spectral.form, CutCertificate.total_finRange])
       (mul_nonneg (sq_nonneg ε) nonneg)
   · simpa [SDD.Passes, sol, Spectral.dot, CutCertificate.total_finRange] using mul_self_nonneg τ
 
-/-- Replace the unit shift in the assembled matrix by the diagonal in bank 4. -/
-def shiftDiagonal : Extended 0 := scatter (header 0) 1 (Dense.offset (header 0) idx idx)
-  (.sub (.load 4 idx) .one)
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
+open MatrixAlgorithms
 
-theorem shiftDiagonal_spec {s : Memory} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
-    (mat : Holds 1 (Dense.flat (1 + G.lap)) s) :
-    Hoare shiftDiagonal (· = s)
-      (fun t => ScalarFrame 1 s t ∧ Holds 1 (Dense.flat (diagonal d + G.lap)) t)
-      (3 + n * 21) := by
-  apply (scatter_spec emptyEnv s (header 0) 1 (Dense.offset (header 0) idx idx)
-    (.sub (.load 4 idx) .one) (fun i => finProdFinEquiv (i, i))
-    (fun i => d i - 1) _ hn mat ?_).post
-  · rintro t ⟨f, out⟩
-    refine ⟨f, fun k => ?_⟩
-    let p : Fin n × Fin n ≃ Fin (n*n) := finProdFinEquiv
-    obtain ⟨⟨i,j⟩,rfl⟩ := p.surjective k
-    have cell (A : Dense.Mat n n) : Dense.flat A (p (i,j)) = A i j := by
-      change A (p.symm (p (i,j))).1 (p.symm (p (i,j))).2 = _
-      rw [p.symm_apply_apply]
-    rw [out]
-    simp only [cell]
-    by_cases h : i = j
-    · subst j
-      simp [p]
-      ring
-    · simp [p, h, Ne.symm h, ite_and]
-  intro i t f
-  change i.val + t.nat 0 0 * i.val = _ ∧ t.scalar 4 i - 1 = _
-  rw [f.nat, hn, f.keep (by decide) hd i]
-  exact ⟨rfl, rfl⟩
+/-- The first entry point accepts the matrix itself. -/
+theorem dense_solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n)
+    {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 n ≤ w) :
+    let A := diagonal d + G.lap
+    ∃ y, ExecutesSlice (M := real) w (Elimination.solveProgram.program 16)
+      (.initList (.inl 0) (Elimination.rhsEnc.encode ⟨⟨n,A⟩,rhs⟩))
+      (vectorEnc.encode (List.ofFn y)) (Elimination.solveTime n+10) ∧ Correct G d rhs y := by
+  intro A
+  have unit : IsUnit A.det := sdd_isUnit G b
+  refine ⟨A⁻¹ *ᵥ rhs,?_,exact_correct G b.pos (by
+    change A *ᵥ _ = _
+    rw [mulVec_mulVec,Matrix.mul_nonsing_inv A unit,one_mulVec])⟩
+  have run := Elimination.solve_cast A (RingHom.id ℝ) unit rhs hw
+  rw [Elimination.gaussJordan_eq] at run
+  exact run
 
-/-- Assemble from the edge list, adjust the diagonal, then repurpose the
-    edge count as the column count of the dense matrix. -/
-def solve := Electrical.Assembly.build ;; shiftDiagonal ;;
-  .storeNat 0 (.lit 1) (header 0) ;; Dense.solve
+/-- From three edge arrays, the diagonal and the right-hand side. -/
+theorem solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n)
+    {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 (n^3+m) ≤ w) :
+    let a : LapMatrix.System := ⟨⟨n,m,G,d⟩,rhs⟩
+    ∃ y, ExecutesSlice (M := real) w (LapMatrix.solve.program 16)
+      (.initList (.inl 0) (LapMatrix.sysEnc.encode a))
+      (vectorEnc.encode (List.ofFn y)) (LapMatrix.solveTime n m+1) ∧ Correct G d rhs y := by
+  intro a
+  have unit : IsUnit a.A.det := sdd_isUnit G b
+  obtain ⟨t,y,run,out,eq,_⟩ := LapMatrix.solve_eq unit (LapMatrix.init hw)
+  exact ⟨y,out.halt run (lt_of_lt_of_le (by decide : LapMatrix.solve.size < 2^8)
+    (Nat.pow_le_pow_right (by decide) (space_of_width hw).1)),exact_correct G b.pos eq⟩
 
-/-- One exact solve from the graph, diagonal in bank 4 and RHS in bank 5.
-    The budget includes the dense assembly, header change and elimination. -/
-theorem solve_spec (b : SDD.Bounds d G.weight L D W) (rhs : Vec n) :
-    Hoare solve (fun s => G.Stored s ∧ Holds 4 d s ∧ Holds 5 rhs s)
-      (solveOutput G d rhs) (43 + 49*n + 69*n^2 + 75*n^3 + 96*m) := by
-  rw [show 43 + 49*n + 69*n^2 + 75*n^3 + 96*m =
-    Electrical.Assembly.cost n m + ((3 + n*21) + (4 + Dense.solveTime n)) by
-      unfold Electrical.Assembly.cost
-      rw [Dense.solve_polynomial]
-      ring]
-  apply liftHoare
-  rintro s ⟨g, hd, hx⟩
-  apply (Electrical.Assembly.build_spec G g).bind
-  rintro t ⟨f, mat⟩
-  apply (shiftDiagonal_spec G (g.keep f (by decide)).vertices (f.keep (by decide) hd) mat).bind
-  rintro u ⟨k, shifted⟩
-  refine Hoare.seq ?_ (dense_solve_spec G b rhs)
-  intro v hv
-  subst v
-  refine ⟨?_, le_rfl⟩
-  change Dense.Input _ rhs (u.writeNat 0 1 (u.nat 0 0))
-  have hn : u.nat 0 0 = n := (g.keep (f.trans k) (by decide)).vertices
-  exact ⟨by simp [Memory.writeNat, hn], by simp [Memory.writeNat, hn], shifted,
-    (f.trans k).keep (by decide) hx⟩
+theorem solve_work : UniformSearchComputableInOLogWord LapMatrix.sysEnc vectorEnc
+    (fun a => ∃ L D W, SDD.Bounds a.x a.G.weight L D W)
+    (fun a l => ∃ y, l = List.ofFn y ∧ Correct a.G a.x a.b y)
+    LapMatrix.System.size (· + 1) := by
+  apply (LapMatrix.solve_time.solves ?_).work (k := 8) (c := 127)
+    (by decide) (by decide) (by decide) (fun _ _ _ hw _ => LapMatrix.init hw)
+  · intro a _
+    unfold LapMatrix.solveTime LapMatrix.System.size
+    have := Elimination.cubic_terms a.n
+    omega
+  · rintro a ⟨_,_,_,box⟩
+    have unit : IsUnit a.A.det := sdd_isUnit _ box
+    refine ⟨a.solution,rfl,exact_correct a.G box.pos ?_⟩
+    change a.A *ᵥ (a.A⁻¹ *ᵥ a.b) = a.b
+    rw [mulVec_mulVec, Matrix.mul_nonsing_inv _ unit,one_mulVec]
 
 end
 end UniformCut.RAM

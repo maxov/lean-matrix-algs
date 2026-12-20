@@ -1,3 +1,4 @@
+import GraphAlgorithms.Banked.ElectricalMatrix
 import GraphAlgorithms.Banked.SchurBuild
 import GraphAlgorithms.Banked.SchurGround
 import UniformCut.SparseSolve
@@ -5,6 +6,50 @@ import UniformCut.SparseSolve
 /-! End-to-end exact graph elimination. Setup assembles the graph, pays for
 dense Schur updates, and records a sparse list of edits. A new RHS only
 needs two copies, the stored diagonal, and two passes over that list. -/
+namespace UniformCut.RAM
+open RealRAM Matrix
+noncomputable section
+
+variable {n m : ℕ} (G : RealRAM.Graph n m) {d : Vec n}
+
+/-- The exact solution in bank 6 meets every relative energy and residual tolerance. -/
+def solveOutput (d rhs : Vec n) : Assertion := fun t =>
+  ∃ y, Holds 6 y t ∧ Correct G d rhs y
+
+/-- Replace the unit shift in the assembled matrix by the diagonal in bank 4. -/
+def shiftDiagonal : Extended 0 := scatter (header 0) 1 (Dense.offset (header 0) idx idx)
+  (.sub (.load 4 idx) .one)
+
+theorem shiftDiagonal_spec {s : Memory} (hn : s.nat 0 0 = n) (hd : Holds 4 d s)
+    (mat : Holds 1 (Dense.flat (1 + G.lap)) s) :
+    Hoare shiftDiagonal (· = s)
+      (fun t => ScalarFrame 1 s t ∧ Holds 1 (Dense.flat (diagonal d + G.lap)) t)
+      (3 + n * 21) := by
+  apply (scatter_spec emptyEnv s (header 0) 1 (Dense.offset (header 0) idx idx)
+    (.sub (.load 4 idx) .one) (fun i => finProdFinEquiv (i, i))
+    (fun i => d i - 1) _ hn mat ?_).post
+  · rintro t ⟨f, out⟩
+    refine ⟨f, fun k => ?_⟩
+    let p : Fin n × Fin n ≃ Fin (n*n) := finProdFinEquiv
+    obtain ⟨⟨i,j⟩,rfl⟩ := p.surjective k
+    have cell (A : Dense.Mat n n) : Dense.flat A (p (i,j)) = A i j := by
+      change A (p.symm (p (i,j))).1 (p.symm (p (i,j))).2 = _
+      rw [p.symm_apply_apply]
+    rw [out]
+    simp only [cell]
+    by_cases h : i = j
+    · subst j
+      simp [p]
+      ring
+    · simp [p, h, Ne.symm h, ite_and]
+  intro i t f
+  change i.val + t.nat 0 0 * i.val = _ ∧ t.scalar 4 i - 1 = _
+  rw [f.nat, hn, f.keep (by decide) hd i]
+  exact ⟨rfl, rfl⟩
+
+end
+end UniformCut.RAM
+
 namespace UniformCut.RAM.Exact
 noncomputable section
 open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Schur RealRAM.Schur.RAM Matrix
@@ -110,15 +155,7 @@ theorem sdd_solve (pos : ∀ i, 0 < d i) :
     Hoare program (Input G d b) (solveOutput G d b) (cost n m) := by
   apply (solve G d b pos).post
   rintro t ⟨_,y,hy,sol⟩
-  rw [system, mulVec_eq_applyM] at sol
-  refine ⟨y,hy,sol,fun ε => ⟨y,sol,?_⟩,fun τ => ?_⟩
-  · have nn : 0 ≤ quad (system G d) y := by
-      rw [system_energy]
-      exact add_nonneg (Finset.sum_nonneg fun i _ =>
-        mul_nonneg (pos i).le (sq_nonneg _)) (G.energy_nonneg y)
-    rw [energy_eq_quad, energy_eq_quad]
-    simpa [quad] using mul_nonneg (sq_nonneg ε) nn
-  · simpa [SDD.Passes, sol, Spectral.dot, CutCertificate.total_finRange] using mul_self_nonneg τ
+  exact ⟨y,hy,exact_correct G pos sol⟩
 
 theorem cubic {α : Type} (L : Filter α) (n m : α → ℕ) :
     Asymptotics.IsBigO L (fun a => (cost (n a) (m a) : ℝ))
