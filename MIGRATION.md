@@ -10,7 +10,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 8a · Verify vector primitives, extrema, tabulate, scatter and gather, including overlap and zero length. Retire duplicate agreement proofs.
 - [x] 8b · COO arrays, duplicate-safe sparse product, diagonal, view and physical transpose in MatrixAlgorithms.
 - [x] 8c · Dense operations, transpose, trace, products and both bilinear bounds including setup, output and halt.
-- [ ] 8d · Compose operators, reuse prepared data, preserve shared-call budgets and preconditioned Richardson error and time.
+- [x] 8d · Compose operators, reuse prepared data, preserve shared-call budgets and preconditioned Richardson error and time.
 - [ ] 8e · Preserve factor identities. Verify forward and backward passes with persistent factor data.
 - [ ] 9a · Recover incidence, transpose, degree, Laplacian, flow and score functions with graph storage and framing.
 - [ ] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
@@ -131,7 +131,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [x] `MatrixAlgorithms.Banked.CallTrace` † — `schedule`, `once`
 - [x] `MatrixAlgorithms.Banked.Clients` † — `dense_bound`, `sparse_bound`
-- [ ] `MatrixAlgorithms.Banked.Combinators` † — `foldLeft`, `copy`
+- [x] `MatrixAlgorithms.Banked.Combinators` † — `foldLeft`, `copy`
 - [x] `MatrixAlgorithms.Banked.Operator` † — `bilinear`, `compose`
 - [x] `MatrixAlgorithms.Banked.OperatorService` † — `twice`, `twoQueries`
 - [x] `MatrixAlgorithms.Banked.Richardson` † — `budget`, `envelope`
@@ -621,3 +621,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 8d, shared product. Removed banked Shared, its schedule and the last VectorAdd placement code. Wire proofs now name their input layout directly. Replaced the generic operator bilinear and squared-product clients. `Shared.once` exposes the one call between setup and finish. The output (‖Ax‖², Ax+y) costs M+17m+31 including halt for either placement, previously M+21m+9 before flat compilation. Scalar results alone cost M+9m+25. The matrix block length is explicit in the input and setup reads it. MatrixAlgorithms and PhaseTwo built. Matrix replay passed for 69 modules, including duplicate-coordinate and zero-row executions with both placements.
 - 8d, preconditioned loop. `Preconditioned.program_spec` allows arbitrary trailing cells and records the execution boundaries of both linked calls at every index below k. It uses 20 setup instructions, two to exit and one halt. Per step it charges both query prices plus 21n+23 (previously 21n+8 with 3 initial steps and no halt). `solve_uniform`, `solve_work` and `solve_approx` export the trajectory price and the conditional Euclidean guarantee. Disjoint matrix slices allow unrelated sparse lists. Register 15 holds the rate because scatter reuses 11 for its allocation limit. The alternate placement needs a third temporary vector. MatrixAlgorithms built and 74 modules replayed. Concrete costs and retirement of the previous solver remain.
 - 8d, diagonal preconditioning. Dense and COO programs cost 23+k(9n²+42n+34) and 23+k(35n+16z+42) including halt. Uniform constant 42 replaces 40 and includes explicit pointer setup and loop charges. The maximum one-past scratch addresses are n²+7n+9 and 6n+3z+11. Both require the encoded count to fit. The two-step duplicate example returns [3] within 241 instructions with either placement. Deleted ten superseded modules including both solver transfers and the old operator wrappers. Freivalds still calls the banked dense kernel and the bit proof still uses inner. Full build, audit of 16,222 declarations, MatrixAlgorithms and RealRAM replays (76 and 193 modules) and the solver tutorial passed.
+- 8d, left folds. Deleted the Body expression language and its interpreter and compiler. Kernel.Binary is shared with pointwise arithmetic. A scalar block of cost b gives a List.foldl from zero costing (b+5)n+9 including halt. The order regression returns −5 from [7,2] with reversed subtraction. Existing zipWith_spec supports live parameters and aliasing, including maps with the two sources equal. copy_spec covers self-copy and separate output. Full build, audit of 16,072 declarations and replay of 77 matrix modules passed.

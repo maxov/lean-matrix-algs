@@ -1,4 +1,5 @@
 import MatrixAlgorithms.VectorCompose
+import MatrixAlgorithms.Fold
 
 /-! Test the full programs on empty inputs. The proofs go through the input representations,
 the assembled instructions and their halt, including the one-cell length of an empty output. -/
@@ -86,6 +87,20 @@ example : ExecutesSlice (M := real) 8 (addProgram.program 0)
 example : ∃ t, ExecutesSlice (M := real) 8 (twiceProgram.program 0)
     (.initList (.inl 0) (pairEnc.encode empty)) [.inl 0] t ∧ t ≤ 12 :=
   twice_time.executesSlice emptyPairEntry (by decide)
+
+-- Reading [7, 2] backwards would return 5 instead of -5.
+example : ∃ t, ExecutesSlice (M := real) 8
+    ((scalarProgram 8 (Kernel.fold (.op (.alu .sub 8 ![9,8])))).program 0)
+    (.initList (.inl 0) (vectorEnc.encode [7,2])) [.inr (-5)] t ∧ t ≤ 21 := by
+  have sub : Kernel.Binary (.op (.alu .sub 8 ![9,8])) (fun u v => v-u) 1 :=
+    Kernel.binary_one rfl (fun _ _ _ _ hu hv => RAMLib.Algebraic.exec_sub hv hu)
+  have ok : entry vectorEnc 8 [7,2] (initial (vectorEnc.encode [7,2])) := by
+    refine ⟨le_rfl,⟨by decide,?_⟩,rfl⟩
+    change ∀ v ∈ ([.inl 2,.inr 7,.inr 2] : Cells), admissible 8 v = true
+    simp [admissible]
+  have h := (fold_time sub).executesSlice ok (by decide)
+  norm_num [encField_encode] at h
+  exact h
 
 end
 end MatrixAlgorithms.Vector

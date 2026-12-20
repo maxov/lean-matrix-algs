@@ -115,16 +115,16 @@ def size (a : Input) := a.n+1
 def maximum (a : Input) := sSup (Set.range a.x)
 def minimum (a : Input) := sInf (Set.range a.x)
 
-theorem maximum_time : Realizes (scalarProgram (extremum (takeMax 11 8))) (entry enc)
+theorem maximum_time : Realizes (scalarProgram 11 (extremum (takeMax 11 8))) (entry enc)
     (slice 0 encReal) maximum (fun a => 7*a.n+8) (Frame Set.univ {0}) := by
-  apply reduction_time (cost := fun a => 7*a.n+4) size Input.x (fun _ => rfl)
+  apply reduction_time 11 (cost := fun a => 7*a.n+4) size Input.x (fun _ => rfl)
   intro a w s head base fit room data
   obtain ⟨t,y,run,acc,best,keep,mem⟩ := maximum_spec head base fit room data
   exact ⟨t,run,by rw [maximum, best.csSup_eq]; exact acc,keep,mem⟩
 
-theorem minimum_time : Realizes (scalarProgram (extremum (takeMin 11 8))) (entry enc)
+theorem minimum_time : Realizes (scalarProgram 11 (extremum (takeMin 11 8))) (entry enc)
     (slice 0 encReal) minimum (fun a => 7*a.n+8) (Frame Set.univ {0}) := by
-  apply reduction_time (cost := fun a => 7*a.n+4) size Input.x (fun _ => rfl)
+  apply reduction_time 11 (cost := fun a => 7*a.n+4) size Input.x (fun _ => rfl)
   intro a w s head base fit room data
   obtain ⟨t,y,run,acc,best,keep,mem⟩ := minimum_spec head base fit room data
   exact ⟨t,run,by rw [minimum, best.csInf_eq]; exact acc,keep,mem⟩

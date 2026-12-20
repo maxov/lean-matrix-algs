@@ -22,6 +22,8 @@
 
 [Pointwise](Pointwise.lean) proves that any store-free scalar block satisfying `Kernel.Binary` at cost b gives a vector operation costing at most (b + 9)n + 9, including halt. The result replaces the first operand. Division and [reciprocals](Reciprocal.lean) agree with Mathlib even at a zero denominator. The reciprocal kernel can also write to separate storage.
 
+[Fold](Fold.lean) uses the same scalar proof for `List.foldl f 0`. It loads the next entry into register 9 and keeps the accumulator in register 8. The measured kernel costs (b + 5)n + 4. Setup, output and halt add five steps. The [order check](VectorChecks.lean) runs `fun u v => v - u` on [7, 2] and returns −5.
+
 [VectorCompose](VectorCompose.lean) proves the exact time on any memory starting with the encoded pair. `add_step` preserves the second operand, so the second addition needs no further pointer setup. `square_spec` reads each entry once.
 
 [Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction, diagonal multiplication and scaling. Either input to `zip_spec` can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.

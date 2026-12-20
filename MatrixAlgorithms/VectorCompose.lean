@@ -75,9 +75,9 @@ def squaredNorm (v : List ℝ) := dotProduct v.get v.get
 theorem squaredNorm_eq (v : List ℝ) : squaredNorm v = ∑ i, (v.get i)^2 := by
   simp [squaredNorm,dotProduct,pow_two]
 
-theorem square_time : Realizes (scalarProgram square) (entry vectorEnc) (slice 0 encReal)
+theorem square_time : Realizes (scalarProgram 11 square) (entry vectorEnc) (slice 0 encReal)
     squaredNorm (fun v => 7*v.length+8) (Frame Set.univ {0}) :=
-  reduction_time (cost := fun v => 7*v.length+4) List.length List.get (by simp)
+  reduction_time 11 (cost := fun v => 7*v.length+4) List.length List.get (by simp)
     (fun _ _ _ => square_spec)
 
 theorem square_work : RealComputableInO squaredNorm (· + 1) List.length :=

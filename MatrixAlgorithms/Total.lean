@@ -21,19 +21,19 @@ theorem single_spec {n w : ℕ} {s : D} {x : Vec n} (zero : s.regs 0 = .inl 0)
   exact ⟨_, head.seq ((exec_word (dst := 1) one).seq (exec_word (dst := 4) one)),
     ⟨rfl,rfl⟩,rfl,zero,data,rfl⟩
 
-def scalarProgram (kernel : Block) : Block :=
-  .seq (.seq singleSetup kernel) (.op (.store 0 11))
+def scalarProgram (acc : Reg) (kernel : Block) : Block :=
+  .seq (.seq singleSetup kernel) (.op (.store 0 acc))
 
-theorem reduction_time {α : Type} {enc : ValueEncoding real α} {kernel : Block}
+theorem reduction_time (acc : Reg) {α : Type} {enc : ValueEncoding real α} {kernel : Block}
     {value : α → ℝ} {cost : α → ℕ} (n : α → ℕ) (x : (a : α) → Vec (n a))
     (encoded : ∀ a, enc.encode a = vectorEnc.encode (List.ofFn (x a)))
     (compute : ∀ a w (s : D), Bounds s (n a) → s.regs 4 = .inl 1 →
       n a < 2^w → 1+n a ≤ 2^w → Holds s 1 (x a) →
-      ∃ t, ExecWithin w kernel s t (cost a) ∧ t.regs 11 = .inr (value a) ∧
+      ∃ t, ExecWithin w kernel s t (cost a) ∧ t.regs acc = .inr (value a) ∧
         Keep s t ∧ t.mem = s.mem) :
-    Realizes (scalarProgram kernel) (entry enc) (slice 0 encReal) value
+    Realizes (scalarProgram acc kernel) (entry enc) (slice 0 encReal) value
       (fun a => cost a+4) (Frame Set.univ {0}) := by
-  have block : Realizes (.seq singleSetup kernel) (entry enc) (scalarRegs 0 11) value
+  have block : Realizes (.seq singleSetup kernel) (entry enc) (scalarRegs 0 acc) value
       (fun a => cost a+3) (Frame Set.univ ∅) := by
     rintro w a _ ⟨wide, fit, rfl⟩
     let s := initial (enc.encode a)
@@ -45,13 +45,13 @@ theorem reduction_time {α : Type} {enc : ValueEncoding real α} {kernel : Block
     obtain ⟨t,run,acc,keep,mem⟩ := compute a w d header base (by omega) (by omega) data
     exact ⟨t,(setup.within.seq run).mono (by dsimp; omega),
       ⟨(keep 0 (by decide)).trans zero,acc⟩,⟨by simp,fun j _ => congrFun (mem.trans same) j⟩⟩
-  simpa [scalarProgram] using block.compFrame (storeScalar 0 11)
+  simpa [scalarProgram] using block.compFrame (storeScalar 0 acc)
 
-def totalProgram : Block := scalarProgram Kernel.sum
+def totalProgram : Block := scalarProgram 11 Kernel.sum
 
 theorem total_time : Realizes totalProgram (entry vectorEnc) (slice 0 encReal) List.sum
     (fun l => 6*l.length+8) (Frame Set.univ {0}) := by
-  apply reduction_time (cost := fun l => 6*l.length+4) List.length List.get (by simp)
+  apply reduction_time 11 (cost := fun l => 6*l.length+4) List.length List.get (by simp)
   intro l w s head base fit room data
   obtain ⟨t, run, acc, keep, mem⟩ := Kernel.sum_spec head base fit room data
   rw [← Fin.sum_ofFn, List.ofFn_get] at acc
