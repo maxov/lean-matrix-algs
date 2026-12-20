@@ -62,7 +62,7 @@ theorem reduce_spec {element : Block} {b : ℕ} (v : Vec n)
   simp [partialSum, ← Fin.sum_univ_eq_sum_range]
 
 
-def dot : Block := reduce (.seq pair (.op (.alu .mul 8 ![8,9])))
+def dot : Block := reduce (.seq (pair 4) (.op (.alu .mul 8 ![8,9])))
 
 theorem dot_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)

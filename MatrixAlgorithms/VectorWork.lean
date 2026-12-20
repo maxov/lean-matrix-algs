@@ -1,12 +1,13 @@
 import MatrixAlgorithms.VectorInput
 
-/-! Uniform exact-real programs for addition, scalar multiplication and dot products.
-All three programs use the same register layout for all vector lengths. -/
+/-! Uniform exact-real programs for addition, diagonal and scalar multiplication, and dot products.
+All programs use the same register layout for all vector lengths. -/
 namespace MatrixAlgorithms.Vector
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 
 def sum (a : PairInput) := List.ofFn (a.x + a.y)
+def diagonal (a : PairInput) := List.ofFn ((Matrix.diagonal a.x).mulVec a.y)
 def scaled (a : ScaleInput) := List.ofFn (a.c • a.x)
 def inner (a : PairInput) := dotProduct a.x a.y
 
@@ -27,6 +28,15 @@ theorem add_spec : Realizes Kernel.add pairReady (slice 0 vectorEnc) sum
   have room := hs.room
   obtain ⟨t, run, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
     (by omega : a.n < 2^w) (by omega) fit (by omega) hs.values y
+  exact ⟨t, run, finish hs data keep rest⟩
+
+theorem diagonal_spec : Realizes (Kernel.diagonal 4) pairReady (slice 0 vectorEnc) diagonal
+    (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
+  rintro w a s ⟨hs, right, y, fit⟩
+  have room := hs.room
+  obtain ⟨t, run, data, keep, rest⟩ := Kernel.diagonal_spec hs.toBounds hs.left right
+    hs.left (by decide) (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) fit
+    (by omega) (by omega) hs.values y
   exact ⟨t, run, finish hs data keep rest⟩
 
 theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
@@ -51,12 +61,17 @@ private theorem pass {s t u : D} (h : Frame Set.univ ∅ s t) (g : vectorFrame t
   exact (g n (h.mem_eq.symm ▸ hn) j hj).trans (congrFun h.mem_eq j)
 
 def addProgram : Block := .seq pairSetup Kernel.add
+def diagonalProgram : Block := .seq pairSetup (Kernel.diagonal 4)
 def scaleProgram : Block := .seq scaleSetup Kernel.scale
 def dotProgram : Block := .seq pairSetup (.seq Kernel.dot (.op (.store 0 11)))
 
 theorem add_time : Realizes addProgram (entry pairEnc) (slice 0 vectorEnc) sum
     (fun a => 10*a.n + 8) vectorFrame :=
   (pair_start.comp add_spec (fun _ _ _ => pass)).mono (fun a => by simp; omega)
+
+theorem diagonal_time : Realizes diagonalProgram (entry pairEnc) (slice 0 vectorEnc) diagonal
+    (fun a => 10*a.n + 8) vectorFrame :=
+  (pair_start.comp diagonal_spec (fun _ _ _ => pass)).mono (fun a => by simp; omega)
 
 theorem scale_time : Realizes scaleProgram (entry scaleEnc) (slice 0 vectorEnc) scaled
     (fun a => 8*a.n + 8) vectorFrame :=
@@ -70,6 +85,10 @@ theorem dot_time : Realizes dotProgram (entry pairEnc) (slice 0 encReal) inner
 
 theorem add_work : RealComputableInO sum (· + 1) PairInput.n :=
   add_time.work (k := 8) (c := 10) (by decide) (by decide) (by decide)
+    (entry_init pairEnc PairInput.n) (fun _ => by omega)
+
+theorem diagonal_work : RealComputableInO diagonal (· + 1) PairInput.n :=
+  diagonal_time.work (k := 8) (c := 10) (by decide) (by decide) (by decide)
     (entry_init pairEnc PairInput.n) (fun _ => by omega)
 
 theorem scale_work : RealComputableInO scaled (· + 1) ScaleInput.n :=

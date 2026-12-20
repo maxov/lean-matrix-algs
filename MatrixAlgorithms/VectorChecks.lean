@@ -18,6 +18,10 @@ example : ∃ n, ExecutesSlice (M := real) 8 (addProgram.program 0)
     (.initList (.inl 0) (pairEnc.encode empty)) [.inl 0] n ∧ n ≤ 9 :=
   add_time.executesSlice emptyPairEntry (by decide)
 
+example : ∃ n, ExecutesSlice (M := real) 8 (diagonalProgram.program 0)
+    (.initList (.inl 0) (pairEnc.encode empty)) [.inl 0] n ∧ n ≤ 9 :=
+  diagonal_time.executesSlice emptyPairEntry (by decide)
+
 example : ∃ n, ExecutesSlice (M := real) 8 (dotProgram.program 0)
     (.initList (.inl 0) (pairEnc.encode empty)) [.inr 0] n ∧ n ≤ 11 := by
   have h := dot_time.executesSlice emptyPairEntry (by decide)

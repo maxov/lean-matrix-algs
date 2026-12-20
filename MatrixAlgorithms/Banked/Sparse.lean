@@ -45,7 +45,6 @@ end
 end MatrixAlgorithms.COO
 
 namespace RealRAM
-open Matrix Finset
 noncomputable section
 
 export MatrixAlgorithms (COO)
@@ -53,14 +52,6 @@ namespace COO
 export MatrixAlgorithms.COO (mk row col value matrix mul_apply swap matrix_swap
   Stored mul mul_spec)
 end COO
-
-theorem diagonal_spec {n : ℕ} (s : Memory) (a b out : BankId) (d x : Vec n)
-    (hn : s.nat 0 0 = n) (hd : Holds a d s) (hx : Holds b x s) :
-    Hoare (zipVec .mul a b out) (· = s)
-      (fun t => ScalarFrame out s t ∧ Holds out (diagonal d *ᵥ x) t) (3 + n * 10) := by
-  apply (zip_spec s .mul a b out d x hn hd hx).post
-  rintro t ⟨f, ht⟩
-  exact ⟨f, fun i => by rw [mulVec_diagonal]; exact ht i⟩
 
 end
 end RealRAM

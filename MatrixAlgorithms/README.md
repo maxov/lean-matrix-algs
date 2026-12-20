@@ -7,12 +7,13 @@
 | Function | Input in memory | Result | Instructions including halt |
 | --- | --- | --- | --- |
 | `Vector.sum` | Two vectors of length n | First vector overwritten with their sum | ≤ 10n + 9 |
+| `Vector.diagonal` | Diagonal entries and a vector of length n | First vector overwritten with the product | ≤ 10n + 9 |
 | `Vector.scaled` | Vector of length n and one scalar | Vector overwritten with the scaled values | ≤ 8n + 9 |
 | `Vector.inner` | Two vectors of length n | Dot product at address zero | ≤ 9n + 11 |
 
-[VectorWork](VectorWork.lean) proves `add_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all three assembled programs on empty inputs.
+[VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs.
 
-[Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction and scaling. The second operand can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
+[Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction, diagonal multiplication and scaling. Either input to `zip_spec` can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
 
 ## Indexed operations and reductions
 
