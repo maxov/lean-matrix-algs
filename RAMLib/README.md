@@ -92,3 +92,9 @@ For a successful structured run of length n, `Footprint.exists_of_exec` gives re
 ### Returning one answer across widths
 
 For a relation with multiple answers, `Solves` requires a single choice that works at every allowed width. With `Solves.of_runs`, prove existence of an admissible entry, uniqueness of the initial data across widths, and an execution returning some valid answer at each width. The rule takes the execution at the smallest allowed width. [Widening](Algebraic/Width.lean) preserves every successful operation, both test outcomes, the result slice and the exact instruction count. Failed operations give no such guarantee.
+
+## Fair bit tapes
+
+[Supply](Tape.lean) takes a WordRAM state with register 0 equal to zero and memory cell 0 holding n. The program initializes the remaining registers it needs, fills cells 1 through n with fair bits and halts within 6n + 7 instructions. It issues at most n queries, all to the fair-bit source. Each resulting word is literally 0 or 1, as in the algebraic RAM's length-prefixed Boolean list encoding.
+
+[Block rejection](Rejection.lean) uses Frontier's `BlockRejectionSpec.decodeTrials`. For any fair tape of sufficient length, `mean_blocks` gives the exact sum of survival probabilities. `prefix_eq` only needs agreement through the last attempted block. A consumer may read a short prefix even if the supplier generated the full budget. The algebraic RAM accepts the bits as input. Running the WordRAM supplier is a separate cost.
