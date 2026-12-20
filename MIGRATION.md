@@ -251,15 +251,15 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.Incidence` † — `Rows.frame`, `Marked.frame`
 - [ ] `GraphAlgorithms.Banked.IncidenceAlgorithm` † — `implementation`, `within`
 - [ ] `GraphAlgorithms.Banked.IncidenceAppend` † — `scatter`, `scatter_spec`
-- [ ] `GraphAlgorithms.Banked.IncidenceBins` † — `slot_prepend`, `pairs_prepend`
+- [x] `GraphAlgorithms.Banked.IncidenceBins` † — `slot_prepend`, `pairs_prepend`
 - [ ] `GraphAlgorithms.Banked.IncidenceBuilder` † — `builder_spec`, `Packed.good`
 - [ ] `GraphAlgorithms.Banked.IncidenceChecks` † — `empty`, `three_vertices`
-- [ ] `GraphAlgorithms.Banked.IncidenceColumn` † — `raw_action`, `transpose_action`
+- [x] `GraphAlgorithms.Banked.IncidenceColumn` † — `raw_action`, `transpose_action`
 - [ ] `GraphAlgorithms.Banked.IncidenceEmit` † — `emitOps_spec`, `output_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceGround` † — `insertEdge_spec`, `populate_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceInit` † — `load_spec`, `build_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceInput` † — `encode_spec`, `outcome_path`
-- [ ] `GraphAlgorithms.Banked.IncidenceLaw` † — `erase_pool`, `average_le`
+- [x] `GraphAlgorithms.Banked.IncidenceLaw` † — `erase_pool`, `average_le`
 - [ ] `GraphAlgorithms.Banked.IncidenceLoop` † — `repeated`, `loop_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceMeasured` † — `measured_steps`, `measured_cap`
 - [ ] `GraphAlgorithms.Banked.IncidenceRound` † — `Header.before`, `body_spec`
@@ -276,13 +276,13 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
 - [x] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
 - [ ] `GraphAlgorithms.Banked.CertifiedTrial` † — `built_of_accurate`, `builder_failure`
-- [ ] `GraphAlgorithms.Banked.DirectionalTrial` † — `directional_failure`, `directional_trial`
-- [ ] `GraphAlgorithms.Banked.DrawTail` † — `drawLimit`, `draws_tail`
+- [x] `GraphAlgorithms.Banked.DirectionalTrial` † — `directional_failure`, `directional_trial`
+- [x] `GraphAlgorithms.Banked.DrawTail` † — `drawLimit`, `draws_tail`
 - [x] `GraphAlgorithms.Banked.EdgeExponential` † — `drift`, `edge_mgf`
 - [x] `GraphAlgorithms.Banked.EliminationVariance` † — `risk`, `spectral_failure`
 - [x] `GraphAlgorithms.Banked.EliminationWork` † — `affine`, `expected_batches`
 - [x] `GraphAlgorithms.Banked.EnergyCoordinates` † — `quad_bound`, `small_of_potential`
-- [ ] `GraphAlgorithms.Banked.ExponentialBarrier` † — `barrier_bad`, `barrier_step`
+- [x] `GraphAlgorithms.Banked.ExponentialBarrier` † — `barrier_bad`, `barrier_step`
 - [x] `GraphAlgorithms.Banked.FillMatrix` † — `fill_bound`, `comp_delta`
 - [x] `GraphAlgorithms.Banked.Leverage` † — `Bounded.draw`, `Bounded.update`
 - [ ] `GraphAlgorithms.Banked.LogarithmicSplit` † — `log_spectral`, `log_builder`
@@ -292,7 +292,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.RandomElimination` † — `expected`, `expected_setup`
 - [x] `GraphAlgorithms.Banked.SampledFactor` † — `Valid.completed`, `Path.factor`
 - [x] `GraphAlgorithms.Banked.SampledPivot` † — `start`, `Valid.next`
-- [ ] `GraphAlgorithms.Banked.StoppedElimination` † — `tailBound`, `spectral_tail`
+- [x] `GraphAlgorithms.Banked.StoppedElimination` † — `tailBound`, `spectral_tail`
 - [x] `GraphAlgorithms.Banked.TraceBudget` † — `mass_update`, `mass_batch`
 - [x] `GraphAlgorithms.Banked.TraceExponential` † — `rows`, `local_bound`
 - [x] `GraphAlgorithms.Banked.TraceStep` † — `phi_zero`, `detects`
@@ -663,3 +663,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10c, uniform pivot. Pool.Machine.measured reads a ticket in [0,1), bisects the regular grid and replaces the chosen label by the last live label. It returns the removed label and shrinks the pool in ≤10⌈log₂ q⌉+13 steps (formerly 37+37⌈log₂ q⌉) with 2q fitting the word width. Pool.Machine.law proves the exact execution event has volume 1/q for every live vertex, independently of scratch. The remaining banked caller uses the same pure removal and index definitions until 10d. Full build, audit of 18,036 declarations and graph replay (189) passed.
 - 10c, weighted pairs. Quantile.Machine.work proves Frontier uniform function complexity with three input vectors and two returned index lists. Setup, cumulative weights, both bisections, headers and halt cost ≤29+n(35+20⌈log₂ n⌉), replacing the banked block price 18+n(58+62⌈log₂ n⌉) which needed a supplied ceiling logarithm. No depth input is needed. Quantile.Machine.law, Elim.ram_update_mean and Elim.from_tapes use actual Frontier executions and exact half-open ticket volumes. Deleted the banked joint law and recurrence. Full build, audit of 18,171 declarations and graph replay (195) passed.
 - 10c, clique emission. Clique.measured and Valid.ram_step implement the actual sampled copies, including in-place endpoint replacement and positive-denominator division. Empty stars take 12 instructions, and nonempty stars take ≤28+d(59+20⌈log₂ d⌉). Both fit the existing batchCost envelope. Clique.work includes 10 instructions to initialize from four vectors and one to halt. Regression proofs check two edges of weight 3/4 through halt (≤197) with joint mass 3/64 and an empty batch. The legacy kernels still called by the banked incidence builder remain unchecked in the file ledger until 10d removes those calls. Full build, audit of 18,359 declarations and graph replay (201) passed.
+- 10d and 10e, legal paths and probability. Incidence.follow_path derives legality by recursion on distinct live labels and exact ticket cuts. It covers all tape arrays independently of the machine. The finite trial law, directional and stopped matrix bounds, draw tail, raw projected columns and stale-row accounting now use only the mathematical libraries. The stored factor conclusions of CertifiedTrial and LogarithmicSplit still await the native incidence builder. Full build, audit of 18,370 declarations and graph replay (212) passed.

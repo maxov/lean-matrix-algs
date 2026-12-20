@@ -1,4 +1,5 @@
-import GraphAlgorithms.Banked.IncidenceColumn
+import GraphAlgorithms.IncidenceColumn
+import GraphAlgorithms.Banked.IncidenceTape
 
 /-! Materialize projected operations in the query solver's own banks. -/
 namespace GraphAlgorithms.Elim.Incidence

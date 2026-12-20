@@ -70,9 +70,6 @@ def ticket : Extended 0 := .store 18 (.lit 0) (.load 24 (.sub Pool.count (.lit 1
 def choose := ticket ;; Pool.program
 def body := choose ;; updateRow ;; output
 
-def slot (w : Supply (n+1) M) (h : q+1 ≤ n+1) : Fin (q+1) :=
-  Pool.slot (w.pick ⟨q,h⟩).val (w.pick ⟨q,h⟩).property
-
 theorem choose_spec {v : Fin (q+1) → Fin (n+1)} (hq : q+1 ≤ n+1)
     (h : Pool.Stored V v s) (sup : Loaded w s) :
     let r := RealRAM.run choose emptyEnv s

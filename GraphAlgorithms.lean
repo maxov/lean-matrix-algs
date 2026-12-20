@@ -1,6 +1,10 @@
 import GraphAlgorithms.QuantileWork
 import GraphAlgorithms.SamplingWork
 import GraphAlgorithms.SamplingChecks
+import GraphAlgorithms.IncidenceColumn
+import GraphAlgorithms.IncidenceHistory
+import GraphAlgorithms.DirectionalTrial
+import GraphAlgorithms.DrawTail
 import GraphAlgorithms.LocalSolve
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph

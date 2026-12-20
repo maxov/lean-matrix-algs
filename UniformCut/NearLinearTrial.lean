@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.DrawTail
+import GraphAlgorithms.DrawTail
 import UniformCut.CheckedAlgorithm
 
 /-! One random tape suffices for every requested precision and right-hand

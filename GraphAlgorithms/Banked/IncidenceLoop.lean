@@ -9,20 +9,6 @@ open Finset
 variable {n M q : ℕ} {V D : Finset (Fin (n+1))} {a : Store (n+1)}
   {s : Memory} {w : Supply (n+1) M} {H : Bag (n+1)} {v : Fin q → Fin (n+1)}
 
-theorem step_size {N : ℕ} {b : Store N} (le : b.edges.length ≤ M)
-    (k : Fin N) (t : Tape (degree b.edges k)) : (b.step k t).edges.length ≤ M := by
-  simpa [Store.step,size] using le
-
-/-- The final mathematical store determined by the very same array of tickets. -/
-def follow (w : Supply (n+1) M) : {q : ℕ} → (Fin q → Fin (n+1)) → q ≤ n+1 →
-    (a : Store (n+1)) → a.edges.length ≤ M → Store (n+1)
-  | 0, _, _, a, _ => a
-  | _+1, v, hq, a, le =>
-    let i := slot w hq
-    let k := v i
-    let t := pairs w k le
-    follow w (v ∘ Pool.remove i) (Nat.le_of_succ_le hq) (a.step k t) (step_size le k t)
-
 def credit {N : ℕ} (a : Store N) := a.batchBudget + 245 * a.draws
 def loopTime {N : ℕ} (q : ℕ) (z : Store N) := poolBudget q + 55*q + credit z
 

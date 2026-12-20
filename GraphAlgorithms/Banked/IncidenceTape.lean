@@ -1,3 +1,4 @@
+import GraphAlgorithms.Supply
 import GraphAlgorithms.Banked.IncidenceInit
 
 /-! Finite input tapes. Ticket q selects from a pool of q+1 vertices.
@@ -8,13 +9,6 @@ open RealRAM
 noncomputable section
 open Finset
 variable {n M : ℕ} {s : Memory} {D : Finset (Fin n)} {H L : Bag n} {k : Fin n}
-
-abbrev Ticket := Set.Ico (0:ℝ) 1
-
-structure Supply (n M : ℕ) where
-  pick : Fin n → Ticket
-  u : Fin n → Fin M → Ticket
-  v : Fin n → Fin M → Ticket
 
 variable (w : Supply n M)
 
@@ -30,17 +24,6 @@ theorem Loaded.frame {w : Supply n M} {W : Region} {t : Memory}
   · intro i; rw [f.scalar _ a,h.pick i]
   · intro x i; rw [f.scalar _ b,h.u x i]
   intro x i; rw [f.scalar _ c,h.v x i]
-
-theorem fits (k : Fin n) (le : L.length ≤ M) : degree L k ≤ M :=
-  (List.length_filter_le _ _).trans le
-
-def input (k : Fin n) (le : L.length ≤ M) :=
-  request L k (fun i => (w.u k (i.castLE (fits k le))).val)
-    (fun i => (w.v k (i.castLE (fits k le))).val)
-    (fun _ => (w.u _ _).property) (fun _ => (w.v _ _).property)
-
-def pairs (k : Fin n) (le : L.length ≤ M) : Tape (degree L k) :=
-  (input w k le).input.pairs
 
 def feed : Extended 0 := .forRange Quantile.count
   (.store 10 idx (.load 25 position) ;; .store 11 idx (.load 26 position))

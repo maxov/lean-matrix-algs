@@ -1,10 +1,10 @@
 import GraphAlgorithms.PivotExponential
-import GraphAlgorithms.Banked.CertifiedTrial
+import GraphAlgorithms.IncidenceRisk
 
 /-! A two-sided exponential barrier. Before any threshold crossing the
 remaining graph is bounded by the original graph plus the errors so far. -/
 namespace GraphAlgorithms.Elim.MGF
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}

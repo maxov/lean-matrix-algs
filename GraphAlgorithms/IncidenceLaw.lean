@@ -1,10 +1,10 @@
-import GraphAlgorithms.Banked.IncidenceBins
+import GraphAlgorithms.IncidenceBins
 
 /-! Finite expectation on complete machine inputs. Each branch has the
-product of the pivot and batch bin volumes (Pool.uniform, Quantile.law).
+product of the pivot and batch bin volumes (Pool.uniform, Quantile.Machine.law).
 No restriction is placed on initial scratch contents. -/
 namespace GraphAlgorithms.Elim.Incidence
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset
 variable {n M q : ℕ} {a : Store (n+1)} {v : Fin q → Fin (n+1)}
@@ -69,13 +69,29 @@ def average : {q : ℕ} → (Fin q → Fin (n+1)) → q ≤ n+1 →
 theorem erase_pool {v : Fin (q+1) → Fin (n+1)} (inj : Function.Injective v) (i : Fin (q+1)) :
     (univ.image v).erase (v i) = univ.image (v ∘ Pool.remove i) := by
   ext k
-  simp only [mem_erase,mem_image,mem_univ,true_and,Function.comp_apply]
-  constructor
-  · rintro ⟨ne,j,rfl⟩
-    obtain ⟨l,e⟩ := Pool.remove_range i j (fun eq => ne (congrArg v eq))
-    exact ⟨l,congrArg v e⟩
-  rintro ⟨j,rfl⟩
-  exact ⟨mt (@inj _ _) (Pool.remove_ne i j),_,rfl⟩
+  rw [Pool.erase i inj (V := univ.image v) (fun k => by simp)]
+  simp
+
+theorem follow_path (w : Supply (n+1) M) (inj : Function.Injective v) (hq : q ≤ n+1)
+    (le : a.edges.length ≤ M) : Path (univ.image v) a (follow w v hq a le) := by
+  induction q generalizing a with
+  | zero =>
+    rw [show univ.image v = ∅ by ext; simp]
+    exact .stop a
+  | succ q ih =>
+    let i := slot w hq
+    let k := v i
+    let t := pairs w k le
+    rw [follow]
+    refine .step (k := k) (mem_image.mpr ⟨i,mem_univ _,rfl⟩) t ?_
+    rw [show (univ.image v).erase k = _ from erase_pool inj i]
+    exact ih (inj.comp (Pool.remove_inj i)) _ (step_size le k t)
+
+theorem outcome_path {m r : ℕ} (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
+    (w : Supply (n+1) ((m+n)*r)) :
+    Path (Elim.active n) (Elim.setup G d pos r hr) (outcome G d pos hr w) :=
+  follow_path w (Fin.succ_injective n) (Nat.le_succ n)
+    (split_size (Schur.grounded G d (fun i => (pos i).le)) r hr)
 
 theorem average_le (inj : Function.Injective v) (hq : q ≤ n+1) (le : a.edges.length ≤ M)
     (f : Supply (n+1) M → ℝ) (g : Store (n+1) → ℝ)
@@ -96,6 +112,45 @@ theorem average_le (inj : Function.Injective v) (hq : q ≤ n+1) (le : a.edges.l
     apply ih (inj.comp (Pool.remove_inj i))
     intro w
     simpa only [follow_prepend B w inj] using bound (prepend (a := a) B w hq i (v i) t)
+
+variable {m r : ℕ}
+
+theorem average_neg (hq : q ≤ n+1) (le : a.edges.length ≤ M) (f : Supply (n+1) M → ℝ) :
+    average B v hq a le (fun w => - f w) = - average B v hq a le f := by
+  induction q generalizing a f with
+  | zero => rfl
+  | succ q ih =>
+    rw [average,average,← neg_div,← sum_neg_distrib]
+    congr 1
+    apply sum_congr rfl
+    intro i _
+    rw [← sum_neg_distrib]
+    apply sum_congr rfl
+    intro t _
+    rw [← mul_neg]
+    congr 1
+    apply ih
+
+theorem average_eq (inj : Function.Injective v) (hq : q ≤ n+1)
+    (le : a.edges.length ≤ M) (g : Store (n+1) → ℝ) :
+    average B v hq a le (fun w => g (follow w v hq a le)) = Elim.run (univ.image v) a g := by
+  refine le_antisymm (average_le B inj hq le _ g (fun _ => le_rfl)) ?_
+  have h := average_le B inj hq le (fun w => -(g (follow w v hq a le)))
+    (fun z => 0 + (-1) * g z) (by simp)
+  rw [average_neg,affine] at h
+  simpa using h
+
+variable (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
+
+def trial (f : Supply (n+1) ((m+n)*r) → ℝ) :=
+  average B Fin.succ (Nat.le_succ n) (Elim.setup G d pos r hr)
+    (split_size (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr) f
+
+/-- Equality of all terminal statistics, including the constant 1. -/
+theorem trial_law (g : Store (n+1) → ℝ) :
+    trial B G d pos hr (fun w => g (outcome G d pos hr w)) =
+      Elim.run (Elim.active n) (Elim.setup G d pos r hr) g :=
+  average_eq B (Fin.succ_injective n) _ _ g
 
 end
 end GraphAlgorithms.Elim.Incidence

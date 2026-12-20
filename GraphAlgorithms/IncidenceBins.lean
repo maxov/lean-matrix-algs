@@ -1,10 +1,10 @@
-import GraphAlgorithms.Banked.IncidenceInput
+import GraphAlgorithms.Supply
 
 /-! Realize every branch of the finite law by actual ticket arrays.
 Representatives can be chosen anywhere in the corresponding half-open
 intervals. The lower endpoints provide a concrete choice. -/
 namespace GraphAlgorithms.Elim.Incidence
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Quantile
 variable {n M q d : ℕ}

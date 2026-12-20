@@ -90,7 +90,7 @@ $$
 * [Initialization](GraphAlgorithms/Banked/IncidenceGround.lean) reads the $m$ original edges and the $n$ shifts directly. Each positive copy appends two directed records unless its endpoints coincide. Row lengths use bank 21, neighbors and weights use bank 22, and deletion flags use bank 23.
 * [Pivot scans](GraphAlgorithms/Banked/IncidenceScan.lean) skip deleted neighbors and compact the live row. The [loop proof](GraphAlgorithms/Banked/IncidenceLoop.lean) charges 42 steps per scanned entry. Each inserted edge adds at most two entries to the rows still to be visited. With $M=(m+n)r$ and $D$ total pair draws, all scans together cost at most $84(M+D)$ in entry processing. Fixed loop costs are charged separately.
 * [Tape loading](GraphAlgorithms/Banked/IncidenceTape.lean) uses scalar bank 24 for pivot tickets and 25 and 26 for the two draws. Each vertex has a disjoint row. The layout reserves $n+1$ pivot tickets and two arrays of $(n+1)M$ exact reals. Only $n+2D$ of these inputs are read. The step count includes the reads and copies. Providing the random input arrays is an assumption.
-* [Factor emission](GraphAlgorithms/Banked/IncidenceEmit.lean) skips ground and writes one operation per remaining live copy. [`raw_action` and `transpose_action`](GraphAlgorithms/Banked/IncidenceColumn.lean) prove that retaining parallel contributions separately gives the same action as the combined column in both directions. No neighbor sorting is needed.
+* [Factor emission](GraphAlgorithms/Banked/IncidenceEmit.lean) skips ground and writes one operation per remaining live copy. [`raw_action` and `transpose_action`](GraphAlgorithms/IncidenceColumn.lean) prove that retaining parallel contributions separately gives the same action as the combined column in both directions. No neighbor sorting is needed.
 
 For $h(x)=\mathrm{clog}_2(x)$, let $I=16+7n+3+8(n+1)+8+(m+n)(37+72r)$. The [expected setup budget](GraphAlgorithms/Banked/IncidenceWork.lean) is
 
@@ -98,21 +98,21 @@ $$
 I+9+84M+n(113+37h(n))+(332+62h(M))\,2M(1+h(n)).
 $$
 
-This grows as $O(1+n\log(2+n)+M\log(2+n)\log(2+M))$. The factor $\log(2+n)$ comes from summing the expected degrees of uniform pivots. The factor $\log(2+M)$ comes from binary searches in cumulative weights. The [new concentration bound](GraphAlgorithms/Banked/LogarithmicSplit.lean) justifies a square-logarithmic split count under the implemented pivot law.
+This grows as $O(1+n\log(2+n)+M\log(2+n)\log(2+M))$. The factor $\log(2+n)$ comes from summing the expected degrees of uniform pivots. The factor $\log(2+M)$ comes from binary searches in cumulative weights. The [new concentration bound](GraphAlgorithms/LogarithmicSplit.lean) justifies a square-logarithmic split count under the implemented pivot law.
 
-The [finite trial law](GraphAlgorithms/Banked/IncidenceLaw.lean) weights each branch by its bin probability. A representative ticket can be chosen anywhere in each bin. [`trial_law`](GraphAlgorithms/Banked/IncidenceMeasured.lean) identifies all terminal statistics with the reference recurrence. `measured_steps` bounds the expected executed instructions and `measured_cap` bounds the probability of reaching a positive step limit by the displayed budget divided by that limit. The bound includes runs with large spectral error. These results use supplied exact reals. They do not charge for generating exact tickets from fair bits, bound total allocated storage, or supply a finite-precision guarantee.
+The [finite trial law](GraphAlgorithms/IncidenceLaw.lean) weights each branch by its bin probability. A representative ticket can be chosen anywhere in each bin. [`trial_law`](GraphAlgorithms/IncidenceLaw.lean) identifies all terminal statistics with the reference recurrence. `measured_steps` bounds the expected executed instructions and `measured_cap` bounds the probability of reaching a positive step limit by the displayed budget divided by that limit. The bound includes runs with large spectral error. These results use supplied exact reals. They do not charge for generating exact tickets from fair bits, bound total allocated storage, or supply a finite-precision guarantee.
 
 [Regression proofs](GraphAlgorithms/Banked/IncidenceChecks.lean) cover stale entries, parallel copies, a loop, the empty graph, and a 37,195-step expectation bound for three vertices, two input edges and two copies. [The singleton solve](UniformCut/SampledChecks.lean) reaches relative accuracy $1/8$ in at most 1,502 steps for every tape and right-hand side.
 
 ## Phase C — simultaneous spectral accuracy with logarithmic replication
 
-Let $k$ be a positive integer, $H_j=\sum_{i=1}^j 1/i$, and write $c(x)=\mathrm{clog}_2 x$ with $c(0)=0$. The [proved schedule](GraphAlgorithms/Banked/LogarithmicSplit.lean) is
+Let $k$ be a positive integer, $H_j=\sum_{i=1}^j 1/i$, and write $c(x)=\mathrm{clog}_2 x$ with $c(0)=0$. The [proved schedule](GraphAlgorithms/LogarithmicSplit.lean) is
 
 $$
 \ell=1+c(n)+c(k),\qquad r=1024\ell^2,\qquad M=(m+n)r.
 $$
 
-[Incidence.log_builder](GraphAlgorithms/Banked/LogarithmicSplit.lean) guarantees a good stored factor with probability at least $1-1/k$. [RAM.near_trial](UniformCut/NearLinearTrial.lean) gives a single event of probability at least $1-2/k$ on which every right-hand side and requested precision meets the relative error goal within the step budget. With $k=8$ the joint guarantee is 75%. Choosing $k$ polynomial in the input size gives a polynomially small failure bound for growing $k$.
+[Incidence.log_builder](GraphAlgorithms/Banked/CertifiedTrial.lean) guarantees a good stored factor with probability at least $1-1/k$. [RAM.near_trial](UniformCut/NearLinearTrial.lean) gives a single event of probability at least $1-2/k$ on which every right-hand side and requested precision meets the relative error goal within the step budget. With $k=8$ the joint guarantee is 75%. Choosing $k$ polynomial in the input size gives a polynomially small failure bound for growing $k$.
 
 ### Why a trace exponential helps
 
@@ -121,7 +121,7 @@ Work in [energy coordinates](GraphAlgorithms/EnergyCoordinates.lean) for the ori
 1. [The local bound](GraphAlgorithms/TraceExponential.lean) compares the eigenbases of $A$ and $A+X$. For symmetric $X$ with $\|X\|\le 1/2$, it proves $\Phi(A+X)\le\sum_i e^{\lambda_i(A)}(1+u_i^\top X u_i+4\|Xu_i\|^2)$ for orthonormal eigenvectors $u_i$ of $A$. The two matrices can have different eigenvectors.
 2. [The leverage invariant](GraphAlgorithms/Leverage.lean) ensures every sampled edge matrix $Z$ satisfies $0\preceq Z\preceq I/r$. Let $\mu$ be its conditional mean. For $1\le |s|$ and $16s^2\le r$, [edge_mgf](GraphAlgorithms/EdgeExponential.lean) applies the local inequality to $X=sZ-(s+1/4)\mu$. The negative drift $-\mu/4$ pays for the quadratic term. [Resampling one coordinate](GraphAlgorithms/BatchExponential.lean) proves the result for the product of all draws, including an empty batch.
 3. For an eligible pivot $i$, the [expected fill](GraphAlgorithms/FillMatrix.lean) is bounded by the energy of its star. Before threshold crossing the live graph has energy at most twice the original. With $j$ eligible pivots, summing the stars counts each live edge at most twice. [uniform_mgf](GraphAlgorithms/PivotExponential.lean) bounds the conditional growth factor by $1+3/j$.
-4. The [two-sided barrier](GraphAlgorithms/Banked/ExponentialBarrier.lean) is $\Phi(sE)+\Phi(-sE)$. It begins at $2n$ and is at least $e^{s/2}$ if the relative spectral bound fails. [Stopped induction](GraphAlgorithms/Banked/StoppedElimination.lean) charges the full remaining failure probability at the first unsafe prefix. The RAM program continues unchanged. Multiplying the growth factors yields, for $s\ge1$ and $16s^2\le r$,
+4. The [two-sided barrier](GraphAlgorithms/ExponentialBarrier.lean) is $\Phi(sE)+\Phi(-sE)$. It begins at $2n$ and is at least $e^{s/2}$ if the relative spectral bound fails. [Stopped induction](GraphAlgorithms/StoppedElimination.lean) charges the full remaining failure probability at the first unsafe prefix. The RAM program continues unchanged. Multiplying the growth factors yields, for $s\ge1$ and $16s^2\le r$,
 
 $$
 \Pr[\exists x,\ |x^\top E x|>\tfrac12\|x\|^2]\le 2n\exp(3H_n-s/2).
@@ -131,7 +131,7 @@ Taking $s=8\ell$ makes the right-hand side at most $1/k$. The dimension now ente
 
 ### Work on the same random tape
 
-Every pivot sees at most $M$ incident copies. Their conditional average is at most $2M/j$. [draws_mgf](GraphAlgorithms/Banked/DrawTail.lean) uses these two facts to bound the exponential moment of total draws scaled by $2(M+1)$. With probability at least $1-1/k$ the draw count is at most $q=8(M+1)\ell$. This holds even when intermediate degrees depend on all earlier choices.
+Every pivot sees at most $M$ incident copies. Their conditional average is at most $2M/j$. [draws_mgf](GraphAlgorithms/DrawTail.lean) uses these two facts to bound the exponential moment of total draws scaled by $2(M+1)$. With probability at least $1-1/k$ the draw count is at most $q=8(M+1)\ell$. This holds even when intermediate degrees depend on all earlier choices.
 
 Use the setup formula above with the expected draw term $2M(1+c(n))$ replaced by $q$, then add the query budget for $q$ operations. This is `solveLimit`. A union bound combines the two failure events without an independence assumption. The [checked program](UniformCut/NearLinearTrial.lean) adds $30+32n+40m$ steps for residual verification. [checkedLimit_le and near_bigO](UniformCut/NearLinearWork.lean) simplify this to
 
@@ -163,7 +163,7 @@ The statement uses the observable factor identity via `accurate_iff`. One event 
 
 ### One prescribed direction
 
-For any $x$ with $x^\top A x>0$ chosen before sampling and $\epsilon>0$, [directional_failure](GraphAlgorithms/Banked/DirectionalTrial.lean) proves
+For any $x$ with $x^\top A x>0$ chosen before sampling and $\epsilon>0$, [directional_failure](GraphAlgorithms/DirectionalTrial.lean) proves
 
 $$
 \Pr\!\left[\exists y,\ (x^\top E y)^2 >
@@ -221,7 +221,7 @@ The alternative KOSZ solver has a simple cycle update and scalar expected-progre
 
 Tropp presents a streamlined matrix martingale argument. A corrector is a matrix term subtracted in a trace-exponential potential so its conditional expectation does not increase. First combine the conditionally independent draws at a fixed pivot, then average over the pivot choice. The bounds compose across steps. [Lecture 7, Propositions 7.10–7.12](https://tropp.caltech.edu/notes/Tro19-Matrix-Concentration-LN-corr.pdf#page=88)
 
-The [formal proof](GraphAlgorithms/Banked/StoppedElimination.lean) implements the stopping argument for the grounded pivot law, using the local two-eigenbasis inequality above. For background on the stopped matrix analysis see [Lecture 8, Theorem 8.5 and §8.5](https://tropp.caltech.edu/notes/Tro19-Matrix-Concentration-LN-corr.pdf#page=102)
+The [formal proof](GraphAlgorithms/StoppedElimination.lean) implements the stopping argument for the grounded pivot law, using the local two-eigenbasis inequality above. For background on the stopped matrix analysis see [Lecture 8, Theorem 8.5 and §8.5](https://tropp.caltech.edu/notes/Tro19-Matrix-Concentration-LN-corr.pdf#page=102)
 
 To check the implementation from the Nix shell, run
 

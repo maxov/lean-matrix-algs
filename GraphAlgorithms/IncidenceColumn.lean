@@ -1,10 +1,10 @@
-import GraphAlgorithms.Banked.IncidenceTape
+import GraphAlgorithms.SampledFactor
 import GraphAlgorithms.ExactFactor
 
 /-! Emit one operation per live copy, skipping ground. This lets the
 machine avoid sorting or aggregating parallel edges. -/
 namespace GraphAlgorithms.Elim.Incidence
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Finset
 variable {n : ℕ} (a : Store (n+1)) (k : Fin n)

@@ -13,11 +13,6 @@ def builder := init ;; loop ;; restore
 def budget (n m r : ℕ) (z : Store (n+1)) :=
   initTime n m r + (3 + 84*((m+n)*r) + loopTime n z + 6)
 
-def outcome (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
-    (w : Supply (n+1) ((m+n)*r)) :=
-  follow w Fin.succ (Nat.le_succ n) (Elim.setup G d pos r hr)
-    (split_size (grounded G d (fun i => (pos i).le)) r hr)
-
 theorem Packed.restore {a : Store (n+1)} (h : Packed ∅ a s) :
     Packed ∅ a (RealRAM.run Incidence.restore emptyEnv s).value := by
   obtain ⟨l,tab,sz,eq⟩ := h.ops

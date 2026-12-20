@@ -1,9 +1,9 @@
-import GraphAlgorithms.Banked.StoppedElimination
+import GraphAlgorithms.StoppedElimination
 
 /-! Choose a square-logarithmic split count. The confidence parameter k
 is a positive natural. These definitions also cover n = 0 and k = 1. -/
 namespace GraphAlgorithms.Elim
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open MatrixAlgorithms.SparseFactor MGF
 variable {n m r k : ℕ}
@@ -52,15 +52,5 @@ theorem log_spectral (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
     linarith only [h]
   exact (spectral_tail G d pos hr (by linarith) scale).trans (tail_le n hk)
 
-namespace Incidence
-
-theorem log_builder (B : Bins) (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
-    (hr : 0 < r) (hk : 0 < k) (copies : logCopies n k ≤ r) :
-    trial B G d pos hr (fun w => failureIndicator (Built G d pos hr w)) ≤ 1 / (k:ℝ) := by
-  refine (failure_mono B G d pos hr (built_of_accurate G d pos hr)).trans ?_
-  rw [trial_law B G d pos hr (fun z => failureIndicator (Accurate (system G d) z))]
-  exact log_spectral G d pos hr hk copies
-
-end Incidence
 end
 end GraphAlgorithms.Elim

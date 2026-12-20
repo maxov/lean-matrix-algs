@@ -1,9 +1,9 @@
-import GraphAlgorithms.Banked.ExponentialBarrier
+import GraphAlgorithms.ExponentialBarrier
 
 /-! Stop the analysis at the first unsafe prefix. The executable program
 and the finite sampling law continue without any spectral test. -/
 namespace GraphAlgorithms.Elim.MGF
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}

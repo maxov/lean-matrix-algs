@@ -1,3 +1,4 @@
+import GraphAlgorithms.IncidenceLaw
 import GraphAlgorithms.Banked.IncidenceWork
 
 /-! The input predicate is inhabited for every finite ticket supply.
@@ -36,11 +37,6 @@ theorem encode_spec (G : Graph n m) (d b : Vec n) (p r : ℕ) (w : Supply (n+1) 
   ⟨⟨⟨rfl,rfl,pad_val (fun i => (G.src i).val),pad_val (fun i => (G.dst i).val),pad_val G.weight⟩,
     pad_val d,pad_val b⟩,rfl,rfl,pad_val (fun i => (w.pick i).val),
     interleave_at w.u,interleave_at w.v⟩
-
-theorem outcome_path {r : ℕ} (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
-    (w : Supply (n+1) ((m+n)*r)) :
-    Path (Elim.active n) (Elim.setup G d pos r hr) (outcome G d pos hr w) :=
-  (builder_spec pos hr (encode_spec G d 0 0 r w)).1
 
 end
 end GraphAlgorithms.Elim.Incidence

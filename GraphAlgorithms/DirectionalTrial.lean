@@ -1,10 +1,10 @@
-import GraphAlgorithms.Banked.CertifiedTrial
+import GraphAlgorithms.IncidenceRisk
 
 /-! The variance estimate before taking the trace. For a direction chosen
 before sampling, logarithmic replication controls its pairing with every
 other vector. This does not allow choosing the first vector from the tape. -/
 namespace GraphAlgorithms.Elim
-open RealRAM
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
