@@ -46,16 +46,17 @@ theorem preserves (run : ExecWithin w code s t b) (h : saves code) : Preserves s
 def Implements (code : Block) (a : Cells) (A : Vec n →ₗ[ℝ] Vec m) (cost : Vec n → ℕ) : Prop :=
   ∀ {w p q u : ℕ} {s : D} {x : Vec n},
     Args s m n p q u → Space w m n p q u a → OutputsSlice s.mem p a → Holds s q x →
-    ∃ t, ExecWithin w code s t (cost x) ∧ Holds t u (A x) ∧ Preserves s t ∧ Outside s t u m
+    ∃ t, ExecWithin w code s t (cost x) ∧ Writes w code s u m ∧
+      Holds t u (A x) ∧ Preserves s t ∧ Outside s t u m
 
 theorem identity (n : ℕ) : Implements (copy 5) [] (LinearMap.id : Vec n →ₗ[ℝ] Vec n)
     (fun _ => 7*n+3) := by
   intro w p q u s x h sp _ vec
   obtain ⟨ha,hx,room⟩ := sp
-  obtain ⟨t,run,out,_,frame⟩ := copy_spec (z := fun i => .inr (x i))
+  obtain ⟨t,run,confined,out,_,frame⟩ := copy_spec (z := fun i => .inr (x i))
     h.toBounds h.dest h.source (by decide) (by omega : n < 2^w)
     room.le (by omega) (.inl hx) vec (fun _ => rfl)
-  exact ⟨_,run.within.mono (by dsimp; omega),out,preserves run.within (by decide),frame⟩
+  exact ⟨_,run.within.mono (by dsimp; omega),confined,out,preserves run.within (by decide),frame⟩
 
 def diag : Block := .seq (.op (.alu .wordAdd 7 ![7,1])) (diagonal 7)
 
@@ -67,12 +68,14 @@ theorem diagonal_map (d : Vec n) :
   rw [vector_length] at ha
   have step := exec_wordAdd (dst := 7) h.matrix h.one (by omega : p+1 < 2^w)
   let e := s.set 7 (.inl (p+1))
-  obtain ⟨t,run,out,_,frame⟩ := diagonal_spec (s := e) (x := d) (y := x)
+  obtain ⟨t,run,confined,out,_,frame⟩ := diagonal_spec (s := e) (x := d) (y := x)
     (p := p+1) (q := q) (out := u) (lhs := 7) ⟨h.one,h.len⟩ rfl h.source h.dest
     (by decide) room.le (by omega) (by omega) (by omega) (by omega) (.inl hx)
     (fun i => (vector_slice.mp data).2 i) (fun i => vec i)
   have exec := (step.seq run).within
-  exact ⟨_,exec.mono (by dsimp; omega),out,preserves exec (show saves diag from by decide),frame⟩
+  exact ⟨_,exec.mono (by dsimp; omega),
+    AtOps.seq step.within (WritesIn.read rfl) confined,out,
+    preserves exec (show saves diag from by decide),frame⟩
 
 end
 end MatrixAlgorithms.Operator

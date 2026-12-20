@@ -87,7 +87,7 @@ theorem mv_time : Realizes program (withSpace enc) (slice 14 vectorEnc) result
       ∀ i < size a, t.mem i = s.mem i) := by
   intro w a s hs
   obtain ⟨d, setupRun, h, frame⟩ := setup_spec hs
-  obtain ⟨t, run, data, keep, rest⟩ := mv_spec h.toBounds h.nr h.left h.right h.dest
+  obtain ⟨t, run, _, data, keep, rest⟩ := mv_spec h.toBounds h.nr h.left h.right h.dest
     (by unfold size; omega) (by unfold size; omega) h.room h.matrix h.vec
   have ptr := (keep 14 (by decide)).trans h.endPtr
   refine ⟨t, setupRun.seq run, vector_result ptr (by have := h.room; omega)

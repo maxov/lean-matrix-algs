@@ -68,7 +68,7 @@ theorem image_spec (a : Input) (i : ℕ) : Realizes image (live a i) (pending a 
   have off := offsets a
   have room := h.room
   obtain ⟨start, hs⟩ := point_spec h h.matrix h.one (by decide) (by omega) (by omega)
-  obtain ⟨t, run, data, keep, rest⟩ := mv_spec hs.toBounds hs.rows rfl rfl hs.scratch
+  obtain ⟨t, run, _, data, keep, rest⟩ := mv_spec hs.toBounds hs.rows rfl rfl hs.scratch
     (by omega : base a + a.n*(a.n+1) ≤ tmp a) (by omega : 1+a.n ≤ tmp a)
     room hs.mat (x := x) (by exact hx)
   have frame := scratch_frame rest
@@ -82,12 +82,12 @@ theorem residual_spec (a : Input) (i : ℕ) : Realizes residual (pending a i) (p
   have off := offsets a
   have room := h.room
   obtain ⟨start, hs⟩ := point_spec h h.scratch h.bptr (by decide) (by omega) (by omega)
-  obtain ⟨t, diff, data, keep, rest⟩ := subFrom_spec hs.toBounds rfl rfl
+  obtain ⟨t, diff, _, data, keep, rest⟩ := subFrom_spec hs.toBounds rfl rfl
     (by omega : a.n < 2^w) (by omega : tmp a+a.n ≤ 2^w) (by omega : rhs a+a.n ≤ 2^w)
     (by omega) (x := y) (by exact hy) hs.b
   have h₁ := hs.transfer (fun j hj => keep j hj.1.1) (scratch_frame rest)
   have left : t.regs 4 = .inl (tmp a) := keep 4 (by decide)
-  obtain ⟨u, mul, scaled, saved, rest'⟩ := scale_spec h₁.toBounds left h₁.eta
+  obtain ⟨u, mul, _, scaled, saved, rest'⟩ := scale_spec h₁.toBounds left h₁.eta
     (by omega : a.n < 2^w) (by omega) data
   have h₂ := h₁.transfer (fun j hj => saved j hj.1.1) (scratch_frame rest')
   have outside : Outside s u (tmp a) a.n := fun j hj => (rest' j hj).trans (rest j hj)
@@ -100,7 +100,7 @@ theorem accumulate_spec (a : Input) (i : ℕ) : Realizes accumulate (pending a i
   have off := offsets a
   have room := h.room
   obtain ⟨start, hs⟩ := point_spec h h.one h.scratch (by decide) (by omega) (by omega)
-  obtain ⟨t, run, data, keep, rest⟩ := Kernel.add_spec hs.toBounds rfl rfl
+  obtain ⟨t, run, _, data, keep, rest⟩ := Kernel.add_spec hs.toBounds rfl rfl
     (by omega : a.n < 2^w) (by omega : 1+a.n ≤ 2^w) (by omega : tmp a+a.n ≤ 2^w)
     (by omega) (x := x) (y := y) (by exact hx) (by exact hy)
   have frame : Changes a (pointed s 1 (tmp a)) t := by

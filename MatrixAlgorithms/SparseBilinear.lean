@@ -52,7 +52,7 @@ theorem sparse_spec : MatVec (rows := sparseRows) COO.enc sparseMV sparseImage s
   have hv : COO.weights a.z+a.z < COO.size a := by unfold COO.width COO.height at size; omega
   have hc : COO.columns a.z+a.z < COO.size a := by unfold COO.weights at hv; omega
   have hr : 1+a.z < COO.size a := by unfold COO.columns at hc; omega
-  obtain ⟨t, run, saved, _, frame⟩ := COO.product_spec (x := a.x) ptr cur rows data
+  obtain ⟨t, run, _, saved, _, frame⟩ := COO.product_spec (x := a.x) ptr cur rows data
     (fun i => (congrFun mem _).trans (x i)) (by omega) (by omega) (by omega) (by omega) room
   have zero := (frame.reg 0 (by decide)).trans z
   have one := (frame.reg 1 (by decide)).trans ptr.one

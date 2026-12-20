@@ -31,11 +31,13 @@ theorem dense_spec (A : Matrix (Fin m) (Fin n) ℝ) :
         (exec_wordAdd (u := p+1) (v := 1) rfl (by exact h.one) (by omega)),
       ⟨h.one,h.len⟩,rfl,rfl,h.source,rfl,rfl⟩
   obtain ⟨d,beginRun,bounds,nr,base,src,dest,mem⟩ := start
-  obtain ⟨t,run,out,_,frame⟩ := mv_spec (A := A) (x := x) bounds nr base src dest
+  obtain ⟨t,run,confined,out,_,frame⟩ := mv_spec (A := A) (x := x) bounds nr base src dest
     (by omega) hx room (fun i j => (congrFun mem _).trans ((Dense.unpack_rows data).2 i j))
     (fun i => (congrFun mem _).trans (vec i))
   have exec := beginRun.within.seq run
-  exact ⟨_,exec.mono (by dsimp; omega),out,preserves exec (show saves dense from by decide),
+  exact ⟨_,exec.mono (by dsimp; omega),
+    AtOps.seq beginRun.within (WritesIn.read rfl) confined,out,
+    preserves exec (show saves dense from by decide),
     fun i hi => (frame i hi).trans (congrFun mem i)⟩
 
 def sparseSetup : Block :=
@@ -74,11 +76,13 @@ theorem sparse_spec (A : COO m n z) :
   have arr : COO.Arrays d (p+1) (p+COO.columns z) (p+COO.weights z) A :=
     ⟨fun i => (congrFun mem _).trans (mat.row i),fun i => (congrFun mem _).trans (mat.col i),
       fun i => (congrFun mem _).trans (mat.weight i)⟩
-  obtain ⟨t,run,out,_,frame⟩ := COO.product_spec (x := x) ptr cur nr arr
+  obtain ⟨t,run,confined,out,_,frame⟩ := COO.product_spec (x := x) ptr cur nr arr
     (fun i => (congrFun mem _).trans (vec i)) (by omega) (by unfold COO.columns; omega)
     (by unfold COO.weights COO.columns; omega) hx room
   have exec := beginRun.within.seq run
-  exact ⟨_,exec.mono (by dsimp; omega),out,preserves exec (show saves sparse from by decide),
+  exact ⟨_,exec.mono (by dsimp; omega),
+    AtOps.seq beginRun.within (WritesIn.read rfl) confined,out,
+    preserves exec (show saves sparse from by decide),
     fun i hi => (frame.mem i (by simp; omega)).trans (congrFun mem i)⟩
 
 end

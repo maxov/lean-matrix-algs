@@ -46,6 +46,7 @@ theorem Implements.invoke_spec {cols mat src dst : Reg} (op : Implements code a 
     (ma : Live mat) (xs : Live src) (yd : Live dst) (sp : Space w m n p q u a)
     (data : OutputsSlice s.mem p a) (vec : Holds s q x) :
     ∃ t, ExecWithin w (invoke code cols mat src dst) s t (4+cost x) ∧
+      Writes w (invoke code cols mat src dst) s u m ∧
       Holds t u (A x) ∧ Preserves s t ∧ Outside s t u m := by
   have pa := sp.mat
   have srcfit := sp.vec
@@ -56,9 +57,10 @@ theorem Implements.invoke_spec {cols mat src dst : Reg} (op : Implements code a 
   have h' := h.keep saved
   have args : Args (d.set 7 (.inl p)) m n p q u :=
     ⟨⟨bounds.one,bounds.len⟩,h'.zero,h'.rows,rfl,src',dst'⟩
-  obtain ⟨t,run,out,keep,rest⟩ := op (x := x) args sp (by exact mem.symm ▸ data)
+  obtain ⟨t,run,confined,out,keep,rest⟩ := op (x := x) args sp (by exact mem.symm ▸ data)
     (fun i => (congrFun mem _).trans (vec i))
-  exact ⟨t,(start.within.seq (move.within.seq run)).mono (by omega),out,
+  exact ⟨t,(start.within.seq (move.within.seq run)).mono (by omega),
+    AtOps.seq start.within (WritesIn.read rfl) (AtOps.seq move.within (WritesIn.read rfl) confined),out,
     saved.trans ((preserves move.within rfl).trans keep), fun i hi => (rest i hi).trans (congrFun mem _)⟩
 
 section Square
@@ -75,10 +77,10 @@ theorem compose (first : Implements code a B cost) (second : Implements next b C
     ∃ t, ExecWithin w (.seq (invoke code 14 16 18 19) (invoke next 14 17 19 20)) s t
         (4+cost x+(4+price (B x))) ∧ Holds t v (C (B x)) ∧ Holds t u (B x) ∧
       Preserves s t ∧ Frame (M := real) Set.univ (Set.Ico u (u+n) ∪ Set.Ico v (v+n)) s t := by
-  obtain ⟨d,run,out,save,rest⟩ := first.invoke_spec h h.rows pa src tmp
+  obtain ⟨d,run,_,out,save,rest⟩ := first.invoke_spec h h.rows pa src tmp
     (by decide) (by decide) (by decide) space data vec
   have hd := h.keep save
-  obtain ⟨t,run',out',save',rest'⟩ := second.invoke_spec hd hd.rows
+  obtain ⟨t,run',_,out',save',rest'⟩ := second.invoke_spec hd hd.rows
     ((save 17 (by decide)).trans pb) ((save 19 (by decide)).trans tmp) ((save 20 (by decide)).trans dst)
     (by decide) (by decide) (by decide) (show Space w n n r u v b from ⟨by omega,sep,room⟩)
     (keepSlice other (fun i hi => rest _ (by omega))) out
@@ -103,20 +105,20 @@ theorem twoQueries (op : Implements code a B cost) (h : Header s n)
       Frame (M := real) Set.univ (Set.Ico q (q+n) ∪ Set.Ico u (u+n)) s t := by
   have qs := space.vec
   have room := space.room
-  obtain ⟨d,first,out,keep,frame⟩ := op.invoke_spec h h.rows pa src dst
+  obtain ⟨d,first,_,out,keep,frame⟩ := op.invoke_spec h h.rows pa src dst
     (by decide) (by decide) (by decide) space data vec
   have hd := h.keep keep
   obtain ⟨e,start,head,rs,rd,saved,mem⟩ := point_spec hd hd.rows
     ((keep 18 (by decide)).trans dst) ((keep 17 (by decide)).trans src)
     (by decide) (by decide) (by omega : n < 2^w) (by omega) (by omega)
-  obtain ⟨f,moved,request,_,rest⟩ := copy_spec (z := fun i => .inr (B x i))
+  obtain ⟨f,moved,_,request,_,rest⟩ := copy_spec (z := fun i => .inr (B x i))
     head rd rs (by decide) (by omega : n < 2^w) (by omega) room.le (by omega)
     (fun i => (congrFun mem _).trans (out i)) (fun _ => rfl)
   have live := (keep.trans saved).trans (preserves moved.within (show saves (copy 5) from by decide))
   have hf := h.keep live
   have mat : OutputsSlice f.mem p a := keepSlice data fun i hi =>
     (rest _ (by omega)).trans ((congrFun mem _).trans (frame _ (by omega)))
-  obtain ⟨t,second,result,last,final⟩ := op.invoke_spec hf hf.rows ((live 16 (by decide)).trans pa)
+  obtain ⟨t,second,_,result,last,final⟩ := op.invoke_spec hf hf.rows ((live 16 (by decide)).trans pa)
     ((live 17 (by decide)).trans src) ((live 18 (by decide)).trans dst)
     (by decide) (by decide) (by decide) space mat (show Holds f q (B x) from request)
   refine ⟨t,(first.seq (start.within.seq (moved.within.seq second))).mono (by omega),result,

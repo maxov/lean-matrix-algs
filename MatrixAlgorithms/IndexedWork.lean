@@ -106,7 +106,7 @@ theorem gather_time : Realizes gatherProgram (entry lookupEnc) (slice 0 vectorEn
   have init := exec_word (s := (Vector.prepared s a.m).set 5 (.inl (a.m+2))) (dst := 7)
     (by omega : 1 < 2^w)
   let d := ((Vector.prepared s a.m).set 5 (.inl (a.m+2))).set 7 (.inl 1)
-  obtain ⟨t, run, data, keep, rest⟩ := gather_spec (s := d) (index := a.index) (x := a.base)
+  obtain ⟨t, run, _, data, keep, rest⟩ := gather_spec (s := d) (index := a.index) (x := a.base)
     (p := 1) (q := a.m+2) (r := 1) ⟨rfl,rfl⟩ rfl rfl rfl (by omega : a.m < 2^w)
     (by omega) (by omega) (by omega) (by omega) (by omega) x keys
   refine ⟨t, (setup.within.seq (init.within.seq run.within)).mono (by dsimp; omega),
@@ -155,7 +155,7 @@ theorem scatter_time : Realizes scatterProgram (entry addEnc) (slice 5 vectorEnc
   have setup := head.seq ((exec_word (dst := 6) (by omega : 1 < 2^w)).seq
     (indexPtr.seq (out.seq first)))
   let e := (f.set 5 (.inl p)).set 4 (.inl (p+1))
-  obtain ⟨t, run, data, keep, rest⟩ := scatterAdd_spec (s := e) (index := a.index)
+  obtain ⟨t, run, _, data, keep, rest⟩ := scatterAdd_spec (s := e) (index := a.index)
     (x := a.base) (v := a.values) (p := p+1) (q := 1) (r := a.m+2) ⟨rfl,rfl⟩ rfl rfl rfl
     mfit (by unfold p; omega) (by omega) (by omega) (by unfold p; omega) (by unfold p; omega) x v keys
   refine ⟨t, (setup.within.seq run).mono (by dsimp; omega),

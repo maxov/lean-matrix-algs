@@ -4,7 +4,7 @@ import MatrixAlgorithms.Dot
 used for vectors. Each row has a length header, so consecutive row bases differ by n + 1.
 Register 12 holds the row count and 13 the row index. -/
 namespace MatrixAlgorithms.Kernel
-open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
 variable {m n w p q u : ℕ} {s : D} {x : Vec n} {A : Matrix (Fin m) (Fin n) ℝ}
@@ -39,13 +39,14 @@ theorem mv_spec (head : Bounds s n) (nr : s.regs 12 = .inl m) (left : s.regs 4 =
     (ha : p+m*(n+1) ≤ u) (hx : q+n ≤ u) (room : u+m < 2^w)
     (matrix : Rows s p A) (vec : Holds s q x) :
     ∃ t, ExecWithin w mv s t (1 + (m * (9*n+11) + 2)) ∧
+      Writes w mv s u m ∧
       Holds t u (A.mulVec x) ∧ Saved s t ∧ Outside s t u m := by
   have first : Loop s p u A x 0 (s.set 13 (.inl 0)) := by
     refine ⟨fun l hl => Function.update_of_ne hl.2.2 _ _, rfl, ?_,
       fun _ h => False.elim (Nat.not_lt_zero _ h), fun _ _ => rfl⟩
     simpa [Data.set, Function.update] using left
   have step (i : ℕ) (d : D) (h : Loop s p u A x i d) (hi : i < m) :
-      ∃ t, ExecWithin w row d t (9*n+9) ∧ Loop s p u A x (i+1) t := by
+      ∃ t, ExecWithin w row d t (9*n+9) ∧ Writes w row d u m ∧ Loop s p u A x (i+1) t := by
     let j : Fin m := ⟨i, hi⟩
     let a := p + i * (n+1)
     have hr : a+n+1 ≤ u := by
@@ -78,7 +79,10 @@ theorem mv_spec (head : Bounds s n) (nr : s.regs 12 = .inl m) (left : s.regs 4 =
           rfl (by exact one) (by omega)).seq
           (exec_wordAdd (dst := 13) (a := 13) (b := 1) (u := i) (v := 1)
             (by exact idx) (by exact one) (by omega)))
-    refine ⟨_, (run.seq (wr.seq move).within).mono (by omega), ?_, rfl, ?_, ?_, ?_⟩
+    refine ⟨_, (run.seq (wr.seq move).within).mono (by omega), ?_, ?_, rfl, ?_, ?_, ?_⟩
+    · exact AtOps.seq run (WritesIn.read rfl) (AtOps.seq wr.within
+        (writesAt ((saved 6 (by decide)).trans out) idx (by omega) (by simp [hi]))
+        (WritesIn.read rfl))
     · intro l hl
       have h10 := (protected_ne hl.1).2.2.2.1
       simp [Data.set, Data.write, f, hl.2.1, hl.2.2, h10, saved l hl]
@@ -94,9 +98,10 @@ theorem mv_spec (head : Bounds s n) (nr : s.regs 12 = .inl m) (left : s.regs 4 =
     · intro l hl
       simp [Data.set, Data.write, f, Function.update_of_ne (by omega : l ≠ u+i),
         mem, h.rest l (by omega)]
-  obtain ⟨t, run, h⟩ := scan 13 12 (by omega : m < 2^w) (Loop s p u A x)
+  obtain ⟨t, run, safe, h⟩ := scanWithWrites 13 12 (by omega : m < 2^w) (Loop s p u A x)
     (fun _ _ d => ⟨d.idx, (d.keep 12 (by decide)).trans nr⟩) first step
   exact ⟨t, (exec_word (s := s) (dst := 13) (Nat.two_pow_pos w)).within.seq run,
+    AtOps.seq (exec_word (s := s) (dst := 13) (Nat.two_pow_pos w)).within (WritesIn.read rfl) safe,
     fun j => h.done j j.isLt, h.keep, h.rest⟩
 
 end

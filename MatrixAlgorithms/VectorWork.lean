@@ -29,7 +29,7 @@ theorem add_step {w : ℕ} {a : PairInput} {s : D} (h : pairReady w a s) :
       slice 0 vectorEnc w (sum a) t ∧ vectorFrame s t := by
   obtain ⟨hs, right, y, fit⟩ := h
   have room := hs.room
-  obtain ⟨t, run, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
+  obtain ⟨t, run, _, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
     (by omega : a.n < 2^w) (by omega) fit (by omega) hs.values y
   refine ⟨t,run,?_,finish hs data keep rest⟩
   exact ⟨⟨⟨(keep 1 (by decide)).trans hs.one,(keep 2 (by decide)).trans hs.len⟩,
@@ -47,7 +47,7 @@ theorem diagonal_spec : Realizes (Kernel.diagonal 4) pairReady (slice 0 vectorEn
     (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
   rintro w a s ⟨hs, right, y, fit⟩
   have room := hs.room
-  obtain ⟨t, run, data, keep, rest⟩ := Kernel.diagonal_spec hs.toBounds hs.left right
+  obtain ⟨t, run, _, data, keep, rest⟩ := Kernel.diagonal_spec hs.toBounds hs.left right
     hs.left (by decide) (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) fit
     (by omega) (by omega) hs.values y
   exact ⟨t, run.within, finish hs data keep rest⟩
@@ -56,7 +56,7 @@ theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
     (fun a => 1 + (a.n * 8 + 2)) vectorFrame := by
   rintro w a s ⟨hs, rate⟩
   have room := hs.room
-  obtain ⟨t, run, data, keep, rest⟩ := Kernel.scale_spec hs.toBounds hs.left rate
+  obtain ⟨t, run, _, data, keep, rest⟩ := Kernel.scale_spec hs.toBounds hs.left rate
     (by omega : a.n < 2^w) (by omega) hs.values
   exact ⟨t, run.within, finish hs data keep rest⟩
 

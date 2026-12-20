@@ -60,7 +60,7 @@ theorem add_time : Realizes addProgram (entry pairEnc) (slice 0 tableEnc) sum
   obtain ⟨d,start,reg,mem⟩ := header_spec rfl h (by omega : 3+a.m*a.n < 2^w)
   have next := exec_wordAdd (dst := 5) reg.next reg.one room
   let u := d.set 5 (.inl (3+a.m*a.n+1))
-  obtain ⟨t,run,out,keep,frame⟩ := Kernel.add_spec (s := u) (p := 3) (q := 3+a.m*a.n+1)
+  obtain ⟨t,run,_,out,keep,frame⟩ := Kernel.add_spec (s := u) (p := 3) (q := 3+a.m*a.n+1)
     (x := flat a.A) (y := flat a.B) ⟨reg.one,reg.len⟩ reg.first rfl
     (by omega : a.m*a.n < 2^w) (by omega) (by omega) (by omega)
     (fun i => (congrFun mem _).trans (h.data i))
@@ -83,7 +83,7 @@ theorem scale_time : Realizes scaleProgram (entry scaleEnc) (slice 0 tableEnc) s
   obtain ⟨d,start,reg,mem⟩ := header_spec rfl h (by omega : 3+a.m*a.n < 2^w)
   have read := exec_read (dst := 7) reg.next ((congrFun mem _).trans right.1)
     (by omega : 3+a.m*a.n < 2^w) rfl
-  obtain ⟨t,run,out,keep,frame⟩ := Kernel.scale_spec (s := d.set 7 (.inr a.c))
+  obtain ⟨t,run,_,out,keep,frame⟩ := Kernel.scale_spec (s := d.set 7 (.inr a.c))
     (p := 3) (x := flat a.A) (c := a.c) ⟨reg.one,reg.len⟩ reg.first rfl
     (by omega : a.m*a.n < 2^w) (by omega) (fun i => (congrFun mem _).trans (h.data i))
   exact ⟨t,(start.within.seq (read.within.seq run.within)).mono (by dsimp; omega),

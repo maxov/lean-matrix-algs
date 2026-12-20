@@ -1,7 +1,6 @@
 module
 
 public import RAMLib.Algebraic.Scan
-public import RAMLib.GenericRAM.Frame
 public import Mathlib.Order.Interval.Set.Basic
 
 /-! Reserve a contiguous block of scratch cells and initialize every cell.
@@ -31,6 +30,7 @@ theorem alloc_spec {s : Data (model K less) r} {w base n : ℕ} {v : ℕ ⊕ K}
     (distinct : ptr ≠ limit) (ho : one ∉ ({ptr, limit} : Set (Fin r)))
     (hv : value ∉ ({ptr, limit} : Set (Fin r))) :
     ∃ t, ExecWithin w (alloc ptr len limit one value) s t (4*n+3) ∧
+      WritesIn w (alloc ptr len limit one value) s (Set.Ico (α := ℕ) base (base+n)) ∧
       t.regs ptr = .inl (base+n) ∧ t.regs limit = .inl (base+n) ∧
       (∀ i < n, t.mem (base+i) = v) ∧ Frame {ptr,limit} (Set.Ico (α := ℕ) base (base+n)) s t := by
   let I (i : ℕ) (d : Data (model K less) r) :=
@@ -71,6 +71,17 @@ theorem alloc_spec {s : Data (model K less) r} {w base n : ℕ} {v : ℕ ⊕ K}
       rintro i d ⟨le,h⟩ hi
       obtain ⟨e, he, h'⟩ := step (i-base) d h (by omega)
       exact ⟨e, he, by omega, by rw [show i+1-base = i-base+1 by omega]; exact h'⟩)
-  exact ⟨t, (start.within.seq run).mono (by omega), by simpa [I] using out.2⟩
+  refine ⟨t, (start.within.seq run).mono (by omega), ?_, by simpa [I] using out.2⟩
+  apply AtOps.seq start.within (WritesIn.read rfl)
+  apply AtOps.loop (fun i d => i ≤ n ∧ I i d) (a := 0) ⟨Nat.zero_le _,init⟩
+  rintro i d ⟨le,h⟩ test
+  have lt : i < n := by
+    simpa [belowLength_eval fit (Nat.add_le_add_left le base) h.1 h.2.1] using test
+  obtain ⟨e,he,next⟩ := step i d h lt
+  refine ⟨?_,i+1,e,2,he,lt,next⟩
+  rw [AtOps]
+  refine ⟨WritesIn.store (a := base+i) ?_ ?_,fun _ _ _ => WritesIn.read rfl⟩
+  · simp [model,address,h.1,show base+i < 2^w by omega]
+  · simp [lt]
 
 end RAMLib.Algebraic

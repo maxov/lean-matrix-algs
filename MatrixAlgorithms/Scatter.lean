@@ -38,10 +38,11 @@ def scatter (element : Block) : Block :=
 Register 9 receives the destination index and 8 the field contribution. -/
 theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = .inl p)
     (fit : m < 2^w) (room : p+n ≤ 2^w) (init : Holds s p x)
-    (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n → d.regs 3 = .inl j.val →
+    (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n → d.regs 3 = .inl j.val →
       ∃ e, ExecWithin w element d e b ∧ e.regs 9 = .inl (index j).val ∧
         e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧ Keep d e ∧ e.mem = d.mem) :
     ∃ t, ExecWithin w (scatter element) s t (1 + (m*(b+7)+2)) ∧
+      Writes w (scatter element) s p n ∧
       Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
   let I (i : ℕ) (d : D) := d.regs 3 = .inl i ∧ Holds d p (partialSum index v x i) ∧
     Keep s d ∧ Outside s d p n
@@ -53,7 +54,7 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
     .seq (.op (.alu .wordAdd 10 ![4,9])) <| .seq (.op (.load 9 10)) <|
     .seq (.op (.alu .add 8 ![9,8])) <| .seq (.op (.store 10 8)) (.op (.alu .wordAdd 3 ![3,1]))
   have step (i : ℕ) (d : D) (h : I i d) (hi : i < m) :
-      ∃ t, ExecWithin w body d t (b+5) ∧ I (i+1) t := by
+      ∃ t, ExecWithin w body d t (b+5) ∧ Writes w body d p n ∧ I (i+1) t := by
     let j : Fin m := ⟨i, hi⟩
     obtain ⟨idx, data, keep, rest⟩ := h
     obtain ⟨e, run, dst, val, counter, preserved, mem⟩ := eval j d keep rest idx
@@ -74,7 +75,16 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
     have inc := exec_wordAdd (x := u) (dst := 3) (a := 3) (b := 1) (u := i) (v := 1)
       (by exact counter) (by exact (k 1 (by decide)).trans header.one) (by omega : i+1 < 2^w)
     refine ⟨u.set 3 (.inl (i+1)), run.seq (addr.seq (read.seq (add.seq (store.seq inc)))).within,
-      rfl, ?_, ?_, ?_⟩
+      ?_, rfl, ?_, ?_, ?_⟩
+    · apply AtOps.seq run (WritesIn.read pure)
+      apply AtOps.seq addr.within (WritesIn.read rfl)
+      apply AtOps.seq read.within (WritesIn.read rfl)
+      apply AtOps.seq add.within (WritesIn.read rfl)
+      apply AtOps.seq store.within _ (WritesIn.read rfl)
+      apply WritesIn.store (a := a)
+      · change address w (.inl a : ℕ ⊕ ℝ) = some a
+        simp [address,ha]
+      · simp [a]
     · intro l
       rw [partial_next index v x j]
       by_cases eq : l = index j
@@ -87,9 +97,11 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
     · intro l hl
       have ne : l ≠ a := by unfold a; omega
       simp [u, g, f, Data.set, Data.write, Function.update_of_ne ne, mem, rest l hl]
-  obtain ⟨t, loop, _, data, keep, rest⟩ := scan 3 2 fit I
+  obtain ⟨t, loop, safe, _, data, keep, rest⟩ := scanWithWrites 3 2 fit I
     (fun _ _ h => ⟨h.1, (h.2.2.1 2 (by decide)).trans header.len⟩) start step
-  refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop, ?_, keep, rest⟩
+  refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop,
+    AtOps.seq (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within (WritesIn.read rfl) safe,
+    ?_, keep, rest⟩
   intro j
   simpa [partialSum, scattered, Fin.isLt] using data j
 
@@ -103,12 +115,14 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
     (one : s.regs 1 = .inl 1) (room : p+m < 2^w)
     (accumulate : ∀ d : D, (∀ i ∉ ({8,13,15} : Set Reg), d.regs i = s.regs i) →
       (∀ i < p, d.mem i = s.mem i) → Holds d p (0 : Vec m) →
-      ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧ Holds t p result ∧
+      ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧
+        Writes w (scatter element) d p m ∧ Holds t p result ∧
         Keep d t ∧ Outside d t p m) :
-    ∃ t, ExecWithin w (zeroScatter element) s t (4*m + b + 7) ∧ Holds t p result ∧
+    ∃ t, ExecWithin w (zeroScatter element) s t (4*m + b + 7) ∧
+      Writes w (zeroScatter element) s p m ∧ Holds t p result ∧
       t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
   have clear := exec_zero (s := s) (w := w) (dst := 8)
-  obtain ⟨d, run, endPtr, _, zeros, frame⟩ := alloc_spec (s := s.set 8 (.inr 0))
+  obtain ⟨d, run, initWrites, endPtr, _, zeros, frame⟩ := alloc_spec (s := s.set 8 (.inr 0))
     (ptr := 13) (len := 14) (limit := 15) (one := 1) (value := 8)
     (base := p) (n := m) (v := .inr 0) cur rows one rfl room rfl
     (by decide) (by decide) (by decide)
@@ -116,8 +130,9 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
     simp at safe
     exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
   have before (i : ℕ) (hi : i < p) : d.mem i = s.mem i := frame.mem i (by simp; omega)
-  obtain ⟨t,exec,out,keep,rest⟩ := accumulate d regs before (fun i => zeros i i.isLt)
-  refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega), out,
+  obtain ⟨t,exec,scatterWrites,out,keep,rest⟩ := accumulate d regs before (fun i => zeros i i.isLt)
+  refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega),
+    AtOps.seq clear.within (WritesIn.read rfl) (AtOps.seq run initWrites scatterWrites), out,
     (keep 13 (by decide)).trans endPtr, ?_, ?_⟩
   · intro i hi
     simp at hi

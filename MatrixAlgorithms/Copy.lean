@@ -33,8 +33,8 @@ theorem copy_spec (head : Bounds s n) (dest : s.regs 4 = .inl p)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (cells : ∀ j : Fin n, s.mem (q+j.val) = z j) (valid : ∀ j, admissible w (z j) = true) :
     ∃ t, Exec w (copy src) s t (1 + (n * 7 + 2)) ∧
-      (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
-  apply updateCells_spec (b := 2) valid head dest fit hp
+      Writes w (copy src) s p n ∧ (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
+  apply updateCells_spec (b := 2) valid head dest fit hp rfl
   intro j d h
   have cell := (h.rest (q+j.val) (by omega)).trans (cells j)
   have read := exec_loadAt (dst := 8) (tmp := 10) ((h.keep src live).trans source) h.idx
@@ -53,7 +53,7 @@ theorem copySlice (head : Bounds s n) (dest : s.regs 4 = .inl p)
     ∃ t, Exec w (copy src) s t (1 + (n * 7 + 2)) ∧
       OutputsSlice t.mem p l ∧ Keep s t ∧ Outside s t p n := by
   subst n
-  obtain ⟨t, run, out, keep, frame⟩ := copy_spec (z := l.get) head dest source live fit hp hq safe
+  obtain ⟨t, run, _, out, keep, frame⟩ := copy_spec (z := l.get) head dest source live fit hp hq safe
     (fun j => cells j j.isLt) (fun j => valid _ (List.get_mem ..))
   exact ⟨t, run, fun i hi => out ⟨i,hi⟩, keep, frame⟩
 

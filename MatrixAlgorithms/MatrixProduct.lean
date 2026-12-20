@@ -122,7 +122,7 @@ theorem compute (h : ready w a s) :
     setup_spec zero left right hm hn hk room fit
   have endB : a.dest = a.base+a.n*a.k := rfl
   have beginB : a.base = 3+a.m*a.n+3 := rfl
-  obtain ⟨t,run,out,_,frame⟩ := product_spec (A := a.A) (B := a.B) ptr cur len
+  obtain ⟨t,run,_,out,_,frame⟩ := product_spec (A := a.A) (B := a.B) ptr cur len
     (fun i => (rest _ (by omega)).trans (left.data i))
     (fun i => (rest _ (by omega)).trans (right.data i))
     hm (by omega) (by omega) hn hk room fit

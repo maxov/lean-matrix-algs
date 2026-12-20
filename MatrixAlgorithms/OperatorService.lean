@@ -48,9 +48,16 @@ theorem Implements.query (op : Implements code a A cost) (p q u : ℕ) :
       (fun w y t => Ready a m n p q u w t ∧ Holds t u y)
       A (fun x => 4+cost x) (fun s t => Preserves s t ∧ Outside s t u m) := by
   rintro w x s ⟨h,vec⟩
-  obtain ⟨t,run,out,keep,rest⟩ := op.invoke_spec h.toHeader h.cols h.matrix h.source h.dest
+  obtain ⟨t,run,_,out,keep,rest⟩ := op.invoke_spec h.toHeader h.cols h.matrix h.source h.dest
     (by decide) (by decide) (by decide) h.space h.data vec
   exact ⟨t,run,⟨h.keep keep (fun i hi => rest _ (by have := h.space.vec; omega)),out⟩,keep,rest⟩
+
+theorem Implements.query_writes (op : Implements code a A cost)
+    (h : Ready a m n p q u w s) {x : Vec n} (vec : Holds s q x) :
+    Writes w (invoke code 16 17 18 19) s u m := by
+  obtain ⟨_,_,safe,_⟩ := op.invoke_spec h.toHeader h.cols h.matrix h.source h.dest
+    (by decide) (by decide) (by decide) h.space h.data vec
+  exact safe
 
 /-- A one-coordinate regression with arbitrary data and a live neighbour. -/
 example (d x y : ℝ) :

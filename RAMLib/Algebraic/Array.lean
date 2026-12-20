@@ -1,5 +1,6 @@
 module
 
+public import RAMLib.GenericRAM.Access
 public import CslibFrontier.Computability.GenericRAM.Algebraic.Structured
 
 /-!
@@ -52,5 +53,13 @@ theorem exec_storeFieldAt (hb : s.regs base = .inl a) (hi : s.regs index = .inl 
       ((s.set tmp (.inl (a + i))).write (a + i) (.inr x)) 2 := by
   rw [← value]
   exact exec_storeAt hb hi fit ne (by rw [value]; rfl)
+
+theorem writesAt {s : Data (model K less) r} {src tmp base index : Fin r}
+    {p i w : ℕ} {W : Set ℕ} (hb : s.regs base = .inl p) (hi : s.regs index = .inl i)
+    (fit : p+i < 2^w) (ok : p+i ∈ W) :
+    WritesIn w (storeAt src tmp base index) s W := by
+  apply AtOps.seq (exec_wordAdd (dst := tmp) hb hi fit).within (WritesIn.read rfl)
+  apply WritesIn.store (a := p+i) _ ok
+  simp [model, Data.set, address, fit]
 
 end RAMLib.Algebraic

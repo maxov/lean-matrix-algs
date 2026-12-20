@@ -42,6 +42,20 @@ theorem save_spec : Realizes save input output id (fun _ => 1) (Frame ∅ {0}) :
   refine ⟨_, run.within, ?_, Frame.write ..⟩
   simp [output, Data.write, val]
 
+-- Storing the value already present leaves the whole state unchanged.
+-- A write confinement check must still count the store.
+example {s : Data real 2} {w : ℕ} {x : ℝ} (h : input w x s) (same : s.mem 0 = .inr x) :
+    Exec (M := real) w save s s 1 ∧ ¬ WritesIn (M := real) w save s ∅ := by
+  obtain ⟨ptr,val⟩ := h
+  have run := Exec.store (k := w) (x := s) (addr := 0) (src := 1) (a := 0)
+    (by simp [real, model, address, ptr]) (by simp [real, model, admissible, val])
+  have eq : s.write 0 (s.regs 1) = s := by
+    rw [val,←same]
+    simp [Data.write]
+  rw [eq] at run
+  refine ⟨run,?_⟩
+  simp [WritesIn,AtOps,save,writeAllowed,real,model,address,ptr]
+
 theorem both : Realizes (.seq negate save) input output Neg.neg (fun _ => 2)
     (Frame {1} {0}) := by
   simpa using negate_spec.compFrame save_spec

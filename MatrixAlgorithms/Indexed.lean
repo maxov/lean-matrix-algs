@@ -21,8 +21,9 @@ theorem gather_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (safe : q+n ≤ p ∨ p+m ≤ q) (next : r+m ≤ p ∨ p ≤ r)
     (hx : Holds s q x) (hi : Indices s r index) :
     ∃ t, Exec w gather s t (1 + (m*9+2)) ∧
+      Writes w gather s p m ∧
       Holds t p (x ∘ index) ∧ Keep s t ∧ Outside s t p m := by
-  apply update_spec (b := 4) head dest fit hp
+  apply update_spec (b := 4) head dest fit hp rfl
   intro j d h
   have hk := (h.keep 7 (by decide)).trans keys
   have hs := (h.keep 5 (by decide)).trans source
@@ -45,8 +46,9 @@ theorem scatterAdd_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (safe : q+m ≤ p ∨ p+n ≤ q) (sep : r+m ≤ p ∨ p+n ≤ r)
     (hx : Holds s p x) (hv : Holds s q v) (hi : Indices s r index) :
     ∃ t, ExecWithin w scatterAdd s t (1 + (m*11+2)) ∧
+      Writes w scatterAdd s p n ∧
       Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
-  apply scatter_spec (b := 4) index v x head dest fit hp hx
+  apply scatter_spec (b := 4) index v x head dest fit hp hx rfl
   intro j d keep rest idx
   have hk := (keep 7 (by decide)).trans keys
   have hs := (keep 6 (by decide)).trans values

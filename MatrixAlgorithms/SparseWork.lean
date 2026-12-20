@@ -126,7 +126,7 @@ theorem mv_time : Realizes program ready (slice 16 vectorEnc) result
     ⟨fun i => (rest _ (by omega)).trans (mat.row i),
      fun i => (rest _ (by omega)).trans (mat.col i),
      fun i => (rest _ (by omega)).trans (mat.weight i)⟩
-  obtain ⟨t, run, out, _, frame⟩ := product_spec (x := a.x) pointers cur rows data
+  obtain ⟨t, run, _, out, _, frame⟩ := product_spec (x := a.x) pointers cur rows data
     (fun i => (rest _ (by omega)).trans (vec i)) (by omega) (by omega) (by omega) (by omega) fit
   refine ⟨t, (start.within.seq run).mono (by dsimp; omega),
     vector_result ((frame.reg 16 (by decide)).trans ret) (by omega)

@@ -42,12 +42,13 @@ theorem accumulate (ptr : Pointers s p q u m n k)
     (hm : m < 2^w) (hp : p+m*n ≤ u) (hq : q+n*k ≤ u) (hn : n < 2^w) (hk : k < 2^w)
     (room : u+m*k < 2^w) (fit : m*k*n < 2^w) :
     ∃ t, ExecWithin w (scatter term) s t (1+(m*k*n*20+2)) ∧
+      Writes w (scatter term) s u (m*k) ∧
       Holds t u (flat (A*B)) ∧ Keep s t ∧ Outside s t u (m*k) := by
   have eq := grouped (fun (ij : Fin (m*k)) (j : Fin n) => A ij.divNat j * B j ij.modNat)
   have result : flat (A*B) = fun ij => ∑ j, A ij.divNat j * B j ij.modNat :=
     funext fun _ => Matrix.mul_apply
   rw [result, ← eq]
-  apply scatter_spec (b := 13) _ _ _ ptr.toBounds ptr.out fit room.le zero
+  apply scatter_spec (b := 13) _ _ _ ptr.toBounds ptr.out fit room.le zero rfl
   intro l d keep rest idx
   let ij := l.divNat
   let i := ij.divNat
@@ -87,6 +88,7 @@ theorem product_spec (ptr : Pointers s p q u m n k)
     (hm : m < 2^w) (hp : p+m*n ≤ u) (hq : q+n*k ≤ u) (hn : n < 2^w) (hk : k < 2^w)
     (room : u+m*k < 2^w) (fit : m*k*n < 2^w) :
     ∃ t, ExecWithin w (zeroScatter term) s t (4*(m*k) + m*k*n*20 + 7) ∧
+      Writes w (zeroScatter term) s u (m*k) ∧
       Holds t u (flat (A*B)) ∧ t.regs 13 = .inl (u+m*k) ∧
       Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico u (u+m*k)) s t := by
   apply zeroScatter_spec cur len ptr.one room

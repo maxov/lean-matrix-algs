@@ -18,8 +18,9 @@ theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s
     (hm : m < 2^w) (hn : n < 2^w) (safe : q+m*n ≤ p) (fit : p+n*m < 2^w)
     (data : Holds s q (flat A)) :
     ∃ t, Exec w (update transEntry) s t (1+(n*m*11+2)) ∧
+      Writes w (update transEntry) s p (n*m) ∧
       Holds t p (flat A.transpose) ∧ Keep s t ∧ Outside s t p (n*m) := by
-  apply update_spec (b := 6) head dest (by omega) fit.le
+  apply update_spec (b := 6) head dest (by omega) fit.le rfl
   intro l d h
   let i := l.modNat
   let j := l.divNat
@@ -83,7 +84,7 @@ theorem trans_time : Realizes transProgram (withSpace tableEnc) (slice 16 tableE
   obtain ⟨e,header,out,live,rest⟩ := writeHeader_spec head base cols rows hn hm room
   have data : Holds e 3 (flat a.A) := fun i =>
     (rest _ (by omega)).trans ((congrFun mem _).trans (stored.data i))
-  obtain ⟨t,run,result,keep,frame⟩ := trans_spec
+  obtain ⟨t,run,_,result,keep,frame⟩ := trans_spec
     ⟨(live 1 (by decide)).trans head.one,(live 2 (by decide)).trans head.len⟩
     ((live 14 (by decide)).trans rows) ((live 13 (by decide)).trans cols) out.base
     ((live 5 (by decide)).trans src) hm hn (by omega) room data

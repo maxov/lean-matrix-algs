@@ -16,14 +16,8 @@ namespace RealRAM.PhaseTwo
 noncomputable section
 open Richardson
 
-example : (Operator.dense 0).service.setupTime = fun _ => 0 := rfl
-example : (Operator.sparse 0).service.setupTime = fun _ => 0 := rfl
 example : (Operator.sparse 0).bilinear.program = Bilinear.sparseAlgorithm.program := rfl
 example : (Operator.dense 0).bilinear.program = Bilinear.denseAlgorithm.program := rfl
-example : ¬ (Operator.dense 0).service.query.writes (.scalar 0) := by
-  intro h
-  have := (Operator.dense 0).writes 1 3 _ h
-  contradiction
 
 example : Shared.legal 3 [.applyA,.add,.norm] = false := by decide
 example : Shared.legal 0 [.applyA,.norm,.add] = false := by decide

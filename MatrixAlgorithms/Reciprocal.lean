@@ -16,13 +16,14 @@ theorem reciprocal_spec {s : D} {n p q w : ℕ} {x : Vec n} {src : Reg}
     (live : Protected src) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (safe : q+n ≤ p ∨ p ≤ q) (hx : Holds s q x) :
     ∃ t, Exec w (reciprocal src) s t (1+(n*12+2)) ∧
+      Writes w (reciprocal src) s p n ∧
       Holds t p (fun i => 1 / x i) ∧ Keep s t ∧ Outside s t p n := by
-  apply update_spec (b := 7) head dest fit hp
+  apply update_spec (b := 7) head dest fit hp rfl
   intro i d h
   have read := exec_loadFieldAt (dst := 9) (tmp := 10) ((h.keep _ live).trans source)
     h.idx (by omega : q+i.val < 2^w) ((h.rest _ (by omega)).trans (hx i))
   let e := ((d.set 10 (.inl (q+i.val))).set 9 (.inr (x i))).set 8 (.inr 1)
-  obtain ⟨t,run,value,frame⟩ := divide w e 1 (x i) rfl rfl
+  obtain ⟨t,run,value,frame⟩ := divide.2 w e 1 (x i) rfl rfl
   refine ⟨t,read.seq (exec_one.seq run),value,(frame.reg 3 (by decide)).trans h.idx,?_,frame.mem_eq⟩
   intro j hj
   obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hj
@@ -45,7 +46,7 @@ theorem reciprocal_time : Realizes reciprocalProgram (entry vectorEnc) (slice 0 
   have size := fit.1
   rw [eq,vector_length] at size
   obtain ⟨d,start,head,base,zero,data,mem⟩ := single_spec rfl h wide size
-  obtain ⟨t,run,out,keep,rest⟩ := reciprocal_spec head base base (by decide)
+  obtain ⟨t,run,_,out,keep,rest⟩ := reciprocal_spec head base base (by decide)
     (by omega : x.length < 2^w) (by omega) (by omega) (by omega) data
   have len := (vector_slice.mp h).1
   have result : reciprocals x = List.ofFn (fun i => 1 / x.get i) := by

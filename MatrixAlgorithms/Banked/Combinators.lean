@@ -1,5 +1,5 @@
 import RealRAM.Realization
-import MatrixAlgorithms.Banked.OperatorService
+import MatrixAlgorithms.Banked.Operator
 import MatrixAlgorithms.Banked.VectorAdd
 
 namespace RealRAM

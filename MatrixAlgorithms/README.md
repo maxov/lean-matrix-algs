@@ -20,7 +20,7 @@
 
 [VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs.
 
-[Pointwise](Pointwise.lean) proves that any scalar block satisfying `Kernel.Binary` at cost b gives a vector operation costing at most (b + 9)n + 9, including halt. The result replaces the first operand. Division and [reciprocals](Reciprocal.lean) agree with Mathlib even at a zero denominator. The reciprocal kernel can also write to separate storage.
+[Pointwise](Pointwise.lean) proves that any store-free scalar block satisfying `Kernel.Binary` at cost b gives a vector operation costing at most (b + 9)n + 9, including halt. The result replaces the first operand. Division and [reciprocals](Reciprocal.lean) agree with Mathlib even at a zero denominator. The reciprocal kernel can also write to separate storage.
 
 [VectorCompose](VectorCompose.lean) proves the exact time on any memory starting with the encoded pair. `add_step` preserves the second operand, so the second addition needs no further pointer setup. `square_spec` reads each entry once.
 
@@ -84,7 +84,7 @@ The width threshold uses the full encoded length. [The regression proofs](Biline
 
 ## Reusable linear operators
 
-[`Operator.Implements`](Operator.lean) relates a fixed block, stored cells, an ordinary linear map and a query-dependent time bound. Register 14 holds the row count. The other arguments are the column count in 2, the matrix base in 7, the vector base in 5 and the result base in 4. Registers 0 and 1 contain the corresponding word constants. These constants, the row count and registers 16 through 23 survive the call. Both inputs precede the output. Leave a cell after the matrix for the last row pointer and room for the one-past output pointer.
+[`Operator.Implements`](Operator.lean) relates a fixed block, stored cells, an ordinary linear map and a query-dependent time bound. Register 14 holds the row count. The other arguments are the column count in 2, the matrix base in 7, the vector base in 5 and the result base in 4. Registers 0 and 1 contain the corresponding word constants. These constants, the row count and registers 16 through 23 survive the call. `Implements.query_writes` confines every store to the result interval, even a store followed by restoration. Both inputs precede the output. Leave a cell after the matrix for the last row pointer and room for the one-past output pointer.
 
 | Implementation | Persistent data | Block instructions |
 | --- | --- | --- |

@@ -37,13 +37,14 @@ theorem accumulate {y : Vec m} (ptr : Pointers s z r c v q p)
     (mat : Arrays s r c v A) (vec : Holds s q x) (init : Holds s p y)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
     ∃ t, ExecWithin w (scatter contribution) s t (1 + (z*16+2)) ∧
+      Writes w (scatter contribution) s p m ∧
       Holds t p (y + A.matrix *ᵥ x) ∧ Keep s t ∧ Outside s t p m := by
   have eq : y + A.matrix *ᵥ x = scattered A.row (fun j => A.value j * x (A.col j)) y := by
     funext i
     rw [Pi.add_apply, mul_apply]
     rfl
   rw [eq]
-  apply scatter_spec (b := 9) _ _ _ ptr.toBounds ptr.dest (by omega) room.le init
+  apply scatter_spec (b := 9) _ _ _ ptr.toBounds ptr.dest (by omega) room.le init rfl
   intro j d keep rest idx
   have row := exec_loadWordAt (dst := 9) (tmp := 10) ((keep 7 (by decide)).trans ptr.rows) idx
     (by omega : r+j.val < 2^w) (by omega : (A.row j).val < 2^w)
@@ -75,7 +76,8 @@ the output vector and registers 3, 8–11, 13 and 15 can change. -/
 theorem product_spec (ptr : Pointers s z r c v q p) (cur : s.regs 13 = .inl p)
     (rows : s.regs 14 = .inl m) (mat : Arrays s r c v A) (vec : Holds s q x)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
-    ∃ t, ExecWithin w product s t (4*m + 16*z + 7) ∧ Holds t p (A.matrix *ᵥ x) ∧
+    ∃ t, ExecWithin w product s t (4*m + 16*z + 7) ∧ Writes w product s p m ∧
+      Holds t p (A.matrix *ᵥ x) ∧
       t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
   apply zeroScatter_spec cur rows ptr.one room
   intro d regs before zeros
@@ -88,11 +90,11 @@ theorem product_spec (ptr : Pointers s z r c v q p) (cur : s.regs 13 = .inl p)
     ⟨fun i => (before _ (by omega)).trans (mat.row i),
      fun i => (before _ (by omega)).trans (mat.col i),
      fun i => (before _ (by omega)).trans (mat.weight i)⟩
-  obtain ⟨t, exec, out, keep, rest⟩ := accumulate (x := x) (y := 0) live data
+  obtain ⟨t, exec, safe, out, keep, rest⟩ := accumulate (x := x) (y := 0) live data
     (fun i => (before _ (by omega)).trans (vec i)) zeros hr hc hv hq room
   rw [zero_add] at out
   rw [Nat.mul_comm z 16] at exec
-  exact ⟨t,exec,out,keep,rest⟩
+  exact ⟨t,exec,safe,out,keep,rest⟩
 
 end
 end MatrixAlgorithms.COO

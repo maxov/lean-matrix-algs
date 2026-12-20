@@ -8,19 +8,22 @@ noncomputable section
 namespace Kernel
 
 theorem subtract : Binary (.op (.alu .sub 8 ![8,9])) (· - ·) 1 :=
-  binary_one (fun _ _ _ _ ha hb => exec_sub ha hb)
+  binary_one rfl (fun _ _ _ _ ha hb => exec_sub ha hb)
 
 theorem divide : Binary (checkedDiv 8 9 10) (· / ·) 4 := by
+  refine ⟨rfl,?_⟩
   intro w d u v hu hv
   obtain ⟨e,run,value,_,frame⟩ := checkedDiv_spec (flag := 10) w hu hv (by decide) (by decide)
   exact ⟨e,run,value,frame⟩
 
 theorem smaller : Binary (takeMin 8 9) min 2 := by
+  refine ⟨rfl,?_⟩
   intro w d u v hu hv
   obtain ⟨e,run,value,frame⟩ := takeMin_spec w hu hv
   exact ⟨e,run,value,frame.mono (by simp) le_rfl⟩
 
 theorem larger : Binary (takeMax 8 9) max 2 := by
+  refine ⟨rfl,?_⟩
   intro w d u v hu hv
   obtain ⟨e,run,value,frame⟩ := takeMax_spec w hu hv
   exact ⟨e,run,value,frame.mono (by simp) le_rfl⟩
@@ -40,7 +43,7 @@ theorem zip_time (h : Binary op f b) :
   rintro w a _ ⟨wide,fit,rfl⟩
   obtain ⟨d,start,⟨hs,right,y,room⟩,mem⟩ := pair_setup (a := a) rfl (initial_slice _) wide fit.1
   have := hs.room
-  obtain ⟨t,run,data,keep,rest⟩ := zip_spec h hs.toBounds hs.left right hs.left (by decide)
+  obtain ⟨t,run,_,data,keep,rest⟩ := zip_spec h hs.toBounds hs.left right hs.left (by decide)
     (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) room (by omega) (by omega) hs.values y
   have same := (congrFun mem 0).symm.trans hs.length
   refine ⟨t,(start.seq run).within.mono ?_,vector_result ((keep 0 (by decide)).trans hs.zero)

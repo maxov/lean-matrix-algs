@@ -1,5 +1,6 @@
 module
 
+public import RAMLib.GenericRAM.Access
 public import CslibFrontier.Computability.GenericRAM.Algebraic.Structured
 public import RAMLib.GenericRAM.Loop
 
@@ -105,6 +106,34 @@ theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K les
     (step : ∀ i d, I i d → i < m → ∃ e, ExecWithin w body d e b ∧ I (i + 1) e) :
     ∃ t, ExecWithin w (.loop (belowLength idx len) body) s t (m * (b + 2) + 2) ∧ I m t :=
   scanFrom idx len fit (Nat.zero_le _) I header start step
+
+theorem writesScan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    {W : Set ℕ} (idx len : Fin r) (fit : m < 2^w)
+    (I : ℕ → Data (model K less) r → Prop)
+    (header : ∀ i d, I i d → d.regs idx = .inl i ∧ d.regs len = .inl m)
+    (start : I 0 s)
+    (step : ∀ i d, I i d → i < m →
+      ∃ e, ExecWithin w body d e b ∧ WritesIn w body d W ∧ I (i + 1) e) :
+    WritesIn w (.loop (belowLength idx len) body) s W := by
+  apply AtOps.loop (fun i d => i ≤ m ∧ I i d) (a := 0) ⟨Nat.zero_le _,start⟩
+  rintro i d ⟨le,h⟩ test
+  obtain ⟨hi,hm⟩ := header i d h
+  have lt : i < m := by simpa [belowLength_eval fit le hi hm] using test
+  obtain ⟨e,run,safe,next⟩ := step i d h lt
+  exact ⟨safe,i+1,e,b,run,lt,next⟩
+
+theorem scanWithWrites {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    {W : Set ℕ} (idx len : Fin r) (fit : m < 2^w)
+    (I : ℕ → Data (model K less) r → Prop)
+    (header : ∀ i d, I i d → d.regs idx = .inl i ∧ d.regs len = .inl m)
+    (start : I 0 s)
+    (step : ∀ i d, I i d → i < m →
+      ∃ e, ExecWithin w body d e b ∧ WritesIn w body d W ∧ I (i + 1) e) :
+    ∃ t, ExecWithin w (.loop (belowLength idx len) body) s t (m*(b+2)+2) ∧
+      WritesIn w (.loop (belowLength idx len) body) s W ∧ I m t := by
+  obtain ⟨t,run,h⟩ := scan (b := b) (body := body) idx len fit I header start
+    (fun i d hd hi => let ⟨e,r,_,inv⟩ := step i d hd hi; ⟨e,r,inv⟩)
+  exact ⟨t,run,writesScan idx len fit I header start step,h⟩
 
 end RAMLib.Algebraic
 

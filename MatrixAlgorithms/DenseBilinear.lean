@@ -26,7 +26,7 @@ theorem dense_spec : MatVec (rows := Dense.Input.m) Dense.enc denseMV denseImage
   have data : Rows u (a.n+3) a.A :=
     fun i j => (congrFun mem _).trans (mat i j)
   have vec : Holds u 1 a.x := fun i => (congrFun mem _).trans (x i)
-  obtain ⟨t, run, saved, keep, frame⟩ := mv_spec (s := u) (u := Dense.size a+1+a.m)
+  obtain ⟨t, run, _, saved, keep, frame⟩ := mv_spec (s := u) (u := Dense.size a+1+a.m)
     (p := a.n+3) (q := 1) ⟨reg.one,reg.len⟩ reg.nr reg.left reg.right rfl
     (by unfold Dense.size; omega) (by unfold Dense.size; omega) room data vec
   have z : t.regs 0 = .inl 0 := (keep 0 (by decide)).trans reg.zero
