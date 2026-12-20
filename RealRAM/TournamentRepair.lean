@@ -2,29 +2,10 @@ import RealRAM.TournamentRAM
 import RealRAM.Countdown
 
 namespace RealRAM.Tournament
+open MatrixAlgorithms.Tournament
 noncomputable section
 
 variable {n i j k : ℕ} {s t : Memory} {x : Keys} {a r tr : Table}
-
-theorem Prefix.play (h : Prefix n x a r tr k) (hi : i < n) :
-    Prefix n x a r (Tournament.play n x tr i) k := by
-  have eq (j : ℕ) : Tournament.play n x tr i (n+j) = tr (n+j) :=
-    Function.update_of_ne (by omega : n+j ≠ i) _ _
-  refine ⟨h.bound,h.inverse,h.sorted,?_,?_⟩
-  · intro l hl j hj live
-    rw [eq] at live
-    exact h.before _ hl _ hj live
-  intro j hj
-  rw [eq]
-  exact h.leaves _ hj
-
-def depth (i : ℕ) := if i = 0 then 0 else Nat.log 2 i + 1
-
-theorem depth_step (hi : i ≠ 0) : depth i = depth (i/2)+1 := by
-  by_cases one : i = 1
-  · subst i; simp [depth]
-  have h := Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ i)
-  rw [depth, ite_eq_right hi, depth, ite_eq_right (by omega : i/2 ≠ 0), h]
 
 theorem depth_le (i : ℕ) : depth i ≤ i := by
   induction i using Nat.strong_induction_on with

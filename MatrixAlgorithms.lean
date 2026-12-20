@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Sort
 import MatrixAlgorithms.Application
 import MatrixAlgorithms.FactorChecks
 import MatrixAlgorithms.OperatorScalar

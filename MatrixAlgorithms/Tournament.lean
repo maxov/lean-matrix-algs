@@ -1,8 +1,13 @@
-import MatrixAlgorithms.Banked.Vector
+import MatrixAlgorithms.Types
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Range
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Fin
 
 /-! Binary tournament on n leaves. Real keys are immutable and the tree
 stores vertex numbers. Number n marks an exhausted leaf. -/
-namespace RealRAM.Tournament
+namespace MatrixAlgorithms.Tournament
 noncomputable section
 open Finset
 abbrev Table := ℕ → ℕ
@@ -182,5 +187,43 @@ theorem Prefix.permutation (h : Prefix n x a r t n) :
   have inv : r (π (π.symm i)).val = (π.symm i).val := h.inverse _ (π.symm i).isLt
   rwa [π.apply_symm_apply] at inv
 
+theorem Prefix.play (h : Prefix n x a r t k) (hi : i < n) :
+    Prefix n x a r (Tournament.play n x t i) k := by
+  have eq (j : ℕ) : Tournament.play n x t i (n+j) = t (n+j) :=
+    Function.update_of_ne (by omega : n+j ≠ i) _ _
+  refine ⟨h.bound,h.inverse,h.sorted,?_,?_⟩
+  · intro l hl j hj live
+    rw [eq] at live
+    exact h.before _ hl _ hj live
+  intro j hj
+  rw [eq]
+  exact h.leaves _ hj
+
+def depth (i : ℕ) := if i = 0 then 0 else Nat.log 2 i + 1
+
+theorem depth_step (hi : i ≠ 0) : depth i = depth (i/2)+1 := by
+  by_cases one : i = 1
+  · subst i; simp [depth]
+  have h := Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ i)
+  rw [depth, ite_eq_right hi, depth, ite_eq_right (by omega : i/2 ≠ 0), h]
+
+
+/-- Completed matches in a bottom-up build, including the unmodified leaves. -/
+structure Built (n : ℕ) (x : Keys) (t : Table) (d : ℕ) : Prop where
+  leaves : ∀ j, j < n → t (n+j) = j
+  played : ∀ j, d ≤ j → 0 < j → j < n → t j = best n x t j
+
+theorem Built.step (h : Built n x t i) (hi : 1 < i) (hn : i ≤ n) :
+    Built n x (play n x t (i-1)) (i-1) := by
+  constructor
+  · intro j hj
+    rw [play,Function.update_of_ne (by omega : n+j ≠ i-1),h.leaves _ hj]
+  · intro j hj pos lt
+    unfold play
+    rw [best_update _ _ _ _ (by omega : j ≠ (i-1)/2)]
+    by_cases eq : j = i-1
+    · rw [eq,Function.update_self]
+    rw [Function.update_of_ne eq,h.played j (by omega) pos lt]
+
 end
-end RealRAM.Tournament
+end MatrixAlgorithms.Tournament

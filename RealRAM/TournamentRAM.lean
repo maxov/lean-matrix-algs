@@ -1,8 +1,10 @@
-import RealRAM.Tournament
+import MatrixAlgorithms.Banked.Vector
+import MatrixAlgorithms.Tournament
 
 /-! The input graph and all real data survive sorting. Natural banks
 3 and 4 hold the permutation and inverse, 5 the tree, 6 a repair cursor. -/
 namespace RealRAM.Tournament
+open MatrixAlgorithms.Tournament
 noncomputable section
 
 variable {n k : ℕ} {s t u : Memory} {x : Keys}

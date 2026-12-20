@@ -1,6 +1,7 @@
 import RealRAM.TournamentRepair
 
 namespace RealRAM.Tournament
+open MatrixAlgorithms.Tournament
 noncomputable section
 variable {n k : ℕ} {s : Memory}
 

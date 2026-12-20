@@ -46,6 +46,12 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 [Extrema](Extrema.lean) reads the first element, then makes n − 1 comparisons. The kernel proves `IsLeast` or `IsGreatest` of the input range. The public theorems compute its infimum or supremum. Both use the same header, final store and halt convention as the list sum.
 
+## Sorting scores
+
+[`Tournament.work`](Sort.lean) takes a length-prefixed list of n real keys. It returns two length-prefixed lists of indices, a permutation in nondecreasing key order and its inverse. [The tournament](Tournament.lean) stores indices with n as the exhausted marker. [Matches](TournamentMatch.lean) check for that marker before reading either key. The [build](TournamentBuild.lean) initializes all leaves and plays internal matches in descending order. Each [extraction](TournamentExtract.lean) records both ranks before [repairing](TournamentSort.lean) the path to the root.
+
+`Tournament.run` provides one answer across all admissible widths. It costs at most 24 + 59n + 19n⌊log₂ n⌋ instructions through halt. It permits ties and empty input. For use inside another program, `Tournament.sort_spec` reads from an arbitrary base, allows dirty output and scratch, and preserves memory outside the two arrays and tree.
+
 ## Sparse matrices
 
 [`COO.mv_sparse`](SparseWork.lean) proves O(m + z + 1) time for an m by n matrix with z stored entries. The program takes at most **4m + 16z + 25** instructions including halt. [The encoding](SparseInput.lean) contains three length-prefixed arrays of row indices, column indices and weights, then the row count and the length-prefixed vector. The word width accounts for this entire layout and the output, even when n is much larger than z.
