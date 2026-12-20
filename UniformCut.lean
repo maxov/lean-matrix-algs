@@ -1,5 +1,6 @@
 import UniformCut.Checks
 import UniformCut.MeasuredWork
+import UniformCut.OwnerChecks
 import UniformCut.PowerTrial
 import UniformCut.SampleSketch
 import UniformCut.DenseSolve
