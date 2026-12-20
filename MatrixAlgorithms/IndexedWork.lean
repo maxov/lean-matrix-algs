@@ -109,7 +109,7 @@ theorem gather_time : Realizes gatherProgram (entry lookupEnc) (slice 0 vectorEn
   obtain ⟨t, run, data, keep, rest⟩ := gather_spec (s := d) (index := a.index) (x := a.base)
     (p := 1) (q := a.m+2) (r := 1) ⟨rfl,rfl⟩ rfl rfl rfl (by omega : a.m < 2^w)
     (by omega) (by omega) (by omega) (by omega) (by omega) x keys
-  refine ⟨t, (setup.within.seq (init.within.seq run)).mono (by dsimp; omega),
+  refine ⟨t, (setup.within.seq (init.within.seq run.within)).mono (by dsimp; omega),
     vector_result (keep 0 (by decide) |>.trans (show d.regs 0 = .inl 0 from rfl))
       (by omega) ((rest 0 (by omega)).trans len) data, ?_⟩
   intro m hm

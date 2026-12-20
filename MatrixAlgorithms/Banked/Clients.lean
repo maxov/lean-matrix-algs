@@ -5,14 +5,7 @@ namespace RealRAM.Clients
 noncomputable section
 open Richardson
 
-def addition := VectorAdd.algorithm.realize
 def innerProduct := (Dot.algorithm 1 2 4 (by decide) (by decide) (by decide)).realize
-def addTwice := VectorAdd.twiceAlgorithm.realize
-
-theorem addTwice_time :
-    ComputableWithin VectorAdd.inputs (vectorLayout 4) (GraphOf VectorAdd.twice)
-      (fun a => 6 + 18 * a.n) := VectorAdd.twiceComputable
-
 variable {F G : Family} (S : System F G)
 
 def squaredProduct (A : Operator F 0) :=

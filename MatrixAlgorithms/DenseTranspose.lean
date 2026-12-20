@@ -17,7 +17,7 @@ theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s
     (dest : s.regs 4 = .inl p) (src : s.regs 5 = .inl q)
     (hm : m < 2^w) (hn : n < 2^w) (safe : q+m*n ≤ p) (fit : p+n*m < 2^w)
     (data : Holds s q (flat A)) :
-    ∃ t, ExecWithin w (update transEntry) s t (1+(n*m*11+2)) ∧
+    ∃ t, Exec w (update transEntry) s t (1+(n*m*11+2)) ∧
       Holds t p (flat A.transpose) ∧ Keep s t ∧ Outside s t p (n*m) := by
   apply update_spec (b := 6) head dest (by omega) fit.le
   intro l d h
@@ -40,7 +40,7 @@ theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s
   have read := exec_loadFieldAt (s := f) (dst := 8) (tmp := 10) (base := 5) (index := 9)
     (a := q) (i := j.val+n*i.val) (by exact (h.keep 5 (by decide)).trans src) rfl
     (by omega : q+(j.val+n*i.val) < 2^w) ((h.rest _ (by omega)).trans (cell data i j))
-  refine ⟨_,(lo.seq (hi.seq (mul.seq (add.seq read)))).within,rfl,h.idx,?_,rfl⟩
+  refine ⟨_,(lo.seq (hi.seq (mul.seq (add.seq read)))),rfl,h.idx,?_,rfl⟩
   intro k hk
   obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hk
   simp [f,e,Data.set,h8,h9,h10]
@@ -90,7 +90,7 @@ theorem trans_time : Realizes transProgram (withSpace tableEnc) (slice 16 tableE
   have ret := (keep 16 (by decide)).trans ((live 16 (by decide)).trans ptr)
   obtain ⟨answer,outside⟩ := out.finish (B := a.A.transpose) ret room hn hm rest result frame
   rw [Nat.mul_comm a.n a.m] at outside
-  refine ⟨t,(start.within.seq (header.within.seq run)).mono ?_,answer,a,initial_slice _,?_⟩
+  refine ⟨t,(start.within.seq (header.within.seq run.within)).mono ?_,answer,a,initial_slice _,?_⟩
   · dsimp
     rw [Nat.mul_comm a.n a.m]
     omega

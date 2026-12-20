@@ -91,7 +91,7 @@ theorem residual_spec (a : Input) (i : ℕ) : Realizes residual (pending a i) (p
     (by omega : a.n < 2^w) (by omega) data
   have h₂ := h₁.transfer (fun j hj => saved j hj.1.1) (scratch_frame rest')
   have outside : Outside s u (tmp a) a.n := fun j hj => (rest' j hj).trans (rest j hj)
-  exact ⟨u, start.within.seq (diff.seq mul), ⟨h₂, keep_iterate hx outside, scaled⟩,
+  exact ⟨u, (start.seq (diff.seq mul)).within, ⟨h₂, keep_iterate hx outside, scaled⟩,
     scratch_frame outside⟩
 
 theorem accumulate_spec (a : Input) (i : ℕ) : Realizes accumulate (pending a i) (live a i)
@@ -108,7 +108,7 @@ theorem accumulate_spec (a : Input) (i : ℕ) : Realizes accumulate (pending a i
     intro j hj
     simp only [writable, Set.mem_ofPred_eq] at hj
     exact rest _ (by omega)
-  exact ⟨t, start.within.seq run, ⟨hs.transfer (fun j hj => keep j hj.1.1) frame, data⟩,
+  exact ⟨t, (start.seq run).within, ⟨hs.transfer (fun j hj => keep j hj.1.1) frame, data⟩,
     ⟨by simp, frame.mem⟩⟩
 
 def step (a : Input) (x : Vec a.n) := x + a.rate • (a.b - a.A.mulVec x)

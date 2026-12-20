@@ -32,7 +32,7 @@ variable {n w p b : ℕ} {s : D} {z : Fin n → ℕ ⊕ ℝ}
 structure Prefix (s : D) (p : ℕ) (z : Fin n → ℕ ⊕ ℝ) (i : ℕ) (d : D) : Prop where
   keep : Keep s d
   idx : d.regs 3 = .inl i
-  written : ∀ j : Fin n, j.val < i → d.mem (p + j.val) = (z j)
+  written : ∀ j : Fin n, j.val < i → d.mem (p + j.val) = z j
   rest : Outside s d p i
 
 def update (element : Block) : Block :=
@@ -42,19 +42,20 @@ def update (element : Block) : Block :=
 
 /-- An element block may read the current cell, even when it doubles as its own output.
 Its cost includes all computations needed to produce the new value. -/
-theorem updateCells_spec {element : Block} (valid : ∀ j, admissible w (z j) = true) (header : Bounds s n) (base : s.regs 4 = .inl p)
+theorem updateCells_spec {element : Block} (valid : ∀ j, admissible w (z j) = true)
+    (header : Bounds s n) (base : s.regs 4 = .inl p)
     (fit : n < 2 ^ w) (room : p + n ≤ 2 ^ w)
     (eval : ∀ (j : Fin n) d, Prefix s p z j.val d →
-      ∃ e, ExecWithin w element d e b ∧ e.regs 8 = (z j) ∧ e.regs 3 = .inl j.val ∧
+      ∃ e, Exec w element d e b ∧ e.regs 8 = z j ∧ e.regs 3 = .inl j.val ∧
         Keep d e ∧ e.mem = d.mem) :
-    ∃ t, ExecWithin w (update element) s t (1 + (n * (b + 3 + 2) + 2)) ∧
+    ∃ t, Exec w (update element) s t (1 + (n * (b + 3 + 2) + 2)) ∧
       (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
   have start : Prefix s p z 0 (s.set 3 (.inl 0)) := by
     refine ⟨fun j hj => Function.update_of_ne hj.1 _ _, by simp [Data.set], ?_, fun _ _ => rfl⟩
     exact fun _ h => False.elim (Nat.not_lt_zero _ h)
   let step : Block := .seq element (.seq (storeAt 8 10 4 3) (.op (.alu .wordAdd 3 ![3,1])))
   have next (i : ℕ) (d : D) (h : Prefix s p z i d) (hi : i < n) :
-      ∃ t, ExecWithin w step d t (b + 3) ∧ Prefix s p z (i+1) t := by
+      ∃ t, Exec w step d t (b + 3) ∧ Prefix s p z (i+1) t := by
     let j : Fin n := ⟨i, hi⟩
     obtain ⟨e, run, val, idx, keep, mem⟩ := eval j d h
     have k := h.keep.trans keep
@@ -63,10 +64,10 @@ theorem updateCells_spec {element : Block} (valid : ∀ j, admissible w (z j) = 
     have store := exec_storeAt (src := 8) (tmp := 10) hp idx (by change p+i < 2^w; omega)
       (by decide) (by rw [val]; exact valid j)
     rw [val] at store
-    let u := (e.set 10 (.inl (p+i))).write (p+i) ((z j))
+    let u := (e.set 10 (.inl (p+i))).write (p+i) (z j)
     have inc := exec_wordAdd (x := u) (dst := 3) (a := 3) (b := 1) (u := i) (v := 1)
       (by exact idx) (by exact one) (by omega : i+1 < 2^w)
-    refine ⟨_, run.seq (store.seq inc).within, ?_, ?_, ?_, ?_⟩
+    refine ⟨_, run.seq (store.seq inc), ?_, ?_, ?_, ?_⟩
     · intro l hl
       obtain ⟨h3, _, _, h10, _⟩ := protected_ne hl
       simp [u, Data.set, Data.write, h3, h10, k l hl]
@@ -81,18 +82,19 @@ theorem updateCells_spec {element : Block} (valid : ∀ j, admissible w (z j) = 
     · intro a ha
       simp [u, Data.set, Data.write, Function.update_of_ne (by omega : a ≠ p+i),
         mem, h.rest a (by omega)]
-  obtain ⟨t, loop, done⟩ := scan 3 2 fit (Prefix s p z)
+  obtain ⟨t, loop, done⟩ := scanExact 3 2 fit (Prefix s p z)
     (fun _ _ h => ⟨h.idx, (h.keep 2 (by decide)).trans header.len⟩) start next
-  exact ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop,
+  exact ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).seq loop,
     fun j => done.written j j.isLt, done.keep, done.rest⟩
 
 /-- Field entries are admissible at every width. -/
-theorem update_spec {element : Block} {v : Vec n} (header : Bounds s n) (base : s.regs 4 = .inl p)
+theorem update_spec {element : Block} {v : Vec n}
+    (header : Bounds s n) (base : s.regs 4 = .inl p)
     (fit : n < 2 ^ w) (room : p + n ≤ 2 ^ w)
     (eval : ∀ (j : Fin n) d, Prefix s p (fun i => .inr (v i)) j.val d →
-      ∃ e, ExecWithin w element d e b ∧ e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧
+      ∃ e, Exec w element d e b ∧ e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧
         Keep d e ∧ e.mem = d.mem) :
-    ∃ t, ExecWithin w (update element) s t (1 + (n * (b + 3 + 2) + 2)) ∧
+    ∃ t, Exec w (update element) s t (1 + (n * (b + 3 + 2) + 2)) ∧
       Holds t p v ∧ Keep s t ∧ Outside s t p n :=
   updateCells_spec (z := fun i => .inr (v i)) (fun _ => rfl) header base fit room eval
 

@@ -22,13 +22,26 @@ private theorem finish {w n : ℕ} {s t : D} {x z : Vec n} (hs : Ready w n x s)
   intro m h
   exact (Sum.inl.inj (hs.length.symm.trans h)) ▸ rest
 
-theorem add_spec : Realizes Kernel.add pairReady (slice 0 vectorEnc) sum
-    (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
-  rintro w a s ⟨hs, right, y, fit⟩
+def intermediate (a : PairInput) : PairInput := ⟨a.n,a.x+a.y,a.y⟩
+
+theorem add_step {w : ℕ} {a : PairInput} {s : D} (h : pairReady w a s) :
+    ∃ t, Exec w Kernel.add s t (1+(a.n*10+2)) ∧ pairReady w (intermediate a) t ∧
+      slice 0 vectorEnc w (sum a) t ∧ vectorFrame s t := by
+  obtain ⟨hs, right, y, fit⟩ := h
   have room := hs.room
   obtain ⟨t, run, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
     (by omega : a.n < 2^w) (by omega) fit (by omega) hs.values y
-  exact ⟨t, run, finish hs data keep rest⟩
+  refine ⟨t,run,?_,finish hs data keep rest⟩
+  exact ⟨⟨⟨(keep 1 (by decide)).trans hs.one,(keep 2 (by decide)).trans hs.len⟩,
+    (keep 0 (by decide)).trans hs.zero,(keep 4 (by decide)).trans hs.left,
+    (rest 0 (by omega)).trans hs.length,data,room⟩,(keep 5 (by decide)).trans right,
+    fun i => (rest (a.n+2+i.val) (by omega)).trans (y i),fit⟩
+
+theorem add_spec : Realizes Kernel.add pairReady (slice 0 vectorEnc) sum
+    (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
+  intro w a s h
+  obtain ⟨t,run,_,out⟩ := add_step h
+  exact ⟨t,run.within,out⟩
 
 theorem diagonal_spec : Realizes (Kernel.diagonal 4) pairReady (slice 0 vectorEnc) diagonal
     (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
@@ -37,7 +50,7 @@ theorem diagonal_spec : Realizes (Kernel.diagonal 4) pairReady (slice 0 vectorEn
   obtain ⟨t, run, data, keep, rest⟩ := Kernel.diagonal_spec hs.toBounds hs.left right
     hs.left (by decide) (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) fit
     (by omega) (by omega) hs.values y
-  exact ⟨t, run, finish hs data keep rest⟩
+  exact ⟨t, run.within, finish hs data keep rest⟩
 
 theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
     (fun a => 1 + (a.n * 8 + 2)) vectorFrame := by
@@ -45,7 +58,7 @@ theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
   have room := hs.room
   obtain ⟨t, run, data, keep, rest⟩ := Kernel.scale_spec hs.toBounds hs.left rate
     (by omega : a.n < 2^w) (by omega) hs.values
-  exact ⟨t, run, finish hs data keep rest⟩
+  exact ⟨t, run.within, finish hs data keep rest⟩
 
 theorem dot_spec : Realizes Kernel.dot pairReady (scalarRegs 0 11) inner
     (fun a => 1 + (1 + (a.n * 9 + 2))) (Frame Set.univ ∅) := by

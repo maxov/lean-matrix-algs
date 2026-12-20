@@ -1,5 +1,4 @@
 import RealRAM.FlatCompiler
-import MatrixAlgorithms.Banked.VectorAdd
 import MatrixAlgorithms.Banked.DenseBilinear
 
 namespace RealRAM.Flat
@@ -52,13 +51,6 @@ theorem wordWidth (D n d B : ℕ) (bound : B+1 ≤ (n+1)^d) :
   exact Nat.mul_lt_mul_of_lt_of_le'
     (lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_pow_clog (by decide) _))
     (bound.trans (Nat.pow_le_pow_left (Nat.le_pow_clog (by decide) _) _)) (Nat.succ_pos _)
-
-theorem vector (x : PairInput) (m : Store w) (h : Represents VectorAdd.inputs x m)
-    (space : max (text VectorAdd.program).length (max x.n 3) < 2^w) :
-    ∃ t y, Halts (text VectorAdd.program) m t (3*VectorAdd.budget x+1) ∧
-      GraphOf VectorAdd.sum x y ∧ Represents VectorAdd.outputs y t :=
-  algorithm VectorAdd.algorithm x m h (max_lt_iff.mp space).1 fun s hs =>
-    (VectorAdd.exactRun x s hs).2.2.trans_lt (max_lt_iff.mp space).2
 
 example (s : Memory) :
     nextPC [.op (.lit 8),.halt] (0,pack 3 s,{}) = none := rfl

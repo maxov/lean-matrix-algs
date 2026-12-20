@@ -65,7 +65,7 @@ theorem add_time : Realizes addProgram (entry pairEnc) (slice 0 tableEnc) sum
     (by omega : a.m*a.n < 2^w) (by omega) (by omega) (by omega)
     (fun i => (congrFun mem _).trans (h.data i))
     (fun i => (congrFun mem _).trans ((vector_slice.mp right).2 i))
-  exact ⟨t,(start.within.seq (next.within.seq run)).mono (by dsimp; omega),
+  exact ⟨t,(start.within.seq (next.within.seq run.within)).mono (by dsimp; omega),
     finish (B := a.A+a.B) h hm hn (by omega) ((keep 0 (by decide)).trans reg.zero) out
       (fun i hi => (frame i hi).trans (congrFun mem i))⟩
 
@@ -86,7 +86,7 @@ theorem scale_time : Realizes scaleProgram (entry scaleEnc) (slice 0 tableEnc) s
   obtain ⟨t,run,out,keep,frame⟩ := Kernel.scale_spec (s := d.set 7 (.inr a.c))
     (p := 3) (x := flat a.A) (c := a.c) ⟨reg.one,reg.len⟩ reg.first rfl
     (by omega : a.m*a.n < 2^w) (by omega) (fun i => (congrFun mem _).trans (h.data i))
-  exact ⟨t,(start.within.seq (read.within.seq run)).mono (by dsimp; omega),
+  exact ⟨t,(start.within.seq (read.within.seq run.within)).mono (by dsimp; omega),
     finish (B := a.c • a.A) h hm hn (by omega) ((keep 0 (by decide)).trans reg.zero) out
       (fun i hi => (frame i hi).trans (congrFun mem i))⟩
 

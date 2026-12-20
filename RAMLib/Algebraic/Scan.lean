@@ -29,6 +29,36 @@ theorem belowLength_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less
   simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two,
     hi, hm, le.trans_lt fit, fit]
 
+/-- Exact cost for a fixed-cost scan, e.g. a straight-line element update.
+The two extra exit instructions are charged even when the range is empty. -/
+theorem scanExact {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    (idx len : Fin r) (fit : m < 2 ^ w)
+    (I : ℕ → Data (model K less) r → Prop)
+    (header : ∀ i d, I i d → d.regs idx = .inl i ∧ d.regs len = .inl m)
+    (start : I 0 s)
+    (step : ∀ i d, I i d → i < m → ∃ e, Exec w body d e b ∧ I (i + 1) e) :
+    ∃ t, Exec w (.loop (belowLength idx len) body) s t (m * (b + 2) + 2) ∧ I m t := by
+  suffices ∀ i j, i+j = m → ∀ d, I i d →
+      ∃ t, Exec w (.loop (belowLength idx len) body) d t (j*(b+2)+2) ∧ I m t from
+    this 0 m (zero_add _) s start
+  intro i j
+  induction j generalizing i with
+  | zero =>
+    intro he d hd
+    rw [Nat.add_zero] at he
+    subst i
+    obtain ⟨hi,hm⟩ := header m d hd
+    rw [zero_mul,zero_add]
+    exact ⟨d,.loop_exit ((belowLength_eval fit le_rfl hi hm).trans (by simp)),hd⟩
+  | succ j ih =>
+    intro he d hd
+    obtain ⟨hi,hm⟩ := header i d hd
+    have lt : i < m := by omega
+    obtain ⟨e,run,next⟩ := step i d hd lt
+    obtain ⟨t,loop,done⟩ := ih (i+1) (by omega) e next
+    rw [show (j+1)*(b+2)+2 = b+(j*(b+2)+2)+2 by rw [Nat.succ_mul]; omega]
+    exact ⟨t,.loop_iter ((belowLength_eval fit lt.le hi hm).trans (by simp [lt])) run loop,done⟩
+
 /-- Scan indices `lo, …, m-1`. Frontier charges the two loop instructions per iteration
 and two instructions to leave, including when the length is zero. -/
 theorem scanFrom {w lo m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}

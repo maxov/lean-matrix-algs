@@ -35,6 +35,17 @@ The first block determines the intermediate state by unification. -/
 theorem thenDo {c b : Code M r} {s y t : Data M r} {k : M.Config} {m : ℕ} (n : ℕ)
     (h : Exec k c s y m) (g : Exec k b y t n) : Exec k (.seq c b) s t (m+n) := h.seq g
 
+/-- A zero instruction budget cannot change the data, even if the program
+contains arbitrarily many nested sequences of empty blocks. -/
+theorem zero_cost {I : Cslib.Program.InstructionSet} {p : Cslib.Program.Code I.Op I.Test}
+    {s t : I.Data}
+    (h : Cslib.Program.ExecWithin I p s t 0) : s = t := by
+  obtain ⟨n,hn,run⟩ := h
+  induction run with
+  | skip => rfl
+  | seq _ _ ih₁ ih₂ => exact (ih₁ (by omega)).trans (ih₂ (by omega))
+  | _ => omega
+
 namespace Realizes
 
 variable {p : Code M r} {A : Rep M r α} {B : Rep M r β}

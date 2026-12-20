@@ -32,7 +32,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 ## MatrixAlgorithms
 
-Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
+Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). [Vector addition](MatrixAlgorithms/VectorCompose.lean) takes exactly 10n + 9 instructions. Computing x + 2y by two additions takes at most 20n + 12 including halt. Scaling and dot products also run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
 [Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling, transpose, trace and matrix multiplication. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
 
@@ -43,11 +43,6 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.VectorAdd`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
 
 The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
-
-| Core theorem | Guarantee |
-|---|---|
-| [`VectorAdd.exactRun`](MatrixAlgorithms/Banked/VectorAdd.lean) | Exact time 3 + 9n and peak natural value at most max(n, 3) |
-| [`VectorAdd.twiceComputable`](MatrixAlgorithms/Banked/VectorAdd.lean) | x + 2y in at most 6 + 18n steps by composition |
 
 The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](GraphAlgorithms/Banked/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 

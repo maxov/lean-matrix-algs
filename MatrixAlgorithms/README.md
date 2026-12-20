@@ -6,12 +6,17 @@
 
 | Function | Input in memory | Result | Instructions including halt |
 | --- | --- | --- | --- |
-| `Vector.sum` | Two vectors of length n | First vector overwritten with their sum | ≤ 10n + 9 |
+| `Vector.sum` | Two vectors of length n | First vector overwritten with their sum | 10n + 9 exactly |
+| `Vector.twice` | Two vectors of length n | First vector overwritten with x + 2y | ≤ 20n + 12 |
+| `Vector.squaredNorm` | List of n reals | Sum of squares | ≤ 7n + 9 |
+| `Vector.squaredSum` | Two vectors of length n | Squared norm of the sum | ≤ 17n + 14 |
 | `Vector.diagonal` | Diagonal entries and a vector of length n | First vector overwritten with the product | ≤ 10n + 9 |
 | `Vector.scaled` | Vector of length n and one scalar | Vector overwritten with the scaled values | ≤ 8n + 9 |
 | `Vector.inner` | Two vectors of length n | Dot product at address zero | ≤ 9n + 11 |
 
 [VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs.
+
+[VectorCompose](VectorCompose.lean) proves the exact time on any memory starting with the encoded pair. `add_step` preserves the second operand, so the second addition needs no further pointer setup. `square_spec` reads each entry once.
 
 [Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction, diagonal multiplication and scaling. Either input to `zip_spec` can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
 

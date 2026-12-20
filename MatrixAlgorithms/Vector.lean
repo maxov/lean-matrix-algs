@@ -38,7 +38,7 @@ theorem zip_spec {lhs : Reg} {out : ℕ} {op : Block} (f : ℝ → ℝ → ℝ)
     (room : out+n ≤ 2^w) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (sx : p+n ≤ out ∨ out ≤ p) (sy : q+n ≤ out ∨ out ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, ExecWithin w (update (.seq (pair lhs) op)) s t (1 + (n * 10 + 2)) ∧
+    ∃ t, Exec w (update (.seq (pair lhs) op)) s t (1 + (n * 10 + 2)) ∧
       Holds t out (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t out n := by
   apply update_spec (b := 5) head dest fit room
   intro j d h
@@ -46,7 +46,7 @@ theorem zip_spec {lhs : Reg} {out : ℕ} {op : Block} (f : ℝ → ℝ → ℝ)
   have yr := (h.keep 5 (by decide)).trans right
   have first := pair_spec xl yr h.idx (by omega : p+j.val < 2^w) (by omega)
     ((h.rest _ (by omega)).trans (hx j)) ((h.rest _ (by omega)).trans (hy j))
-  refine ⟨_, (first.seq (operate _ (x j) (y j) rfl rfl)).within, rfl, ?_, ?_, rfl⟩
+  refine ⟨_, (first.seq (operate _ (x j) (y j) rfl rfl)), rfl, ?_, ?_, rfl⟩
   · exact h.idx
   · intro l hl
     obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
@@ -55,7 +55,7 @@ theorem zip_spec {lhs : Reg} {out : ℕ} {op : Block} (f : ℝ → ℝ → ℝ)
 theorem add_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, ExecWithin w add s t (1 + (n * 10 + 2)) ∧
+    ∃ t, Exec w add s t (1 + (n * 10 + 2)) ∧
       Holds t p (x+y) ∧ Keep s t ∧ Outside s t p n :=
   zip_spec (· + ·) (fun _ _ _ ha hb => exec_add ha hb) head left right left
     (by decide) hp fit hp hq (by omega) safe hx hy
@@ -63,7 +63,7 @@ theorem add_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 
 theorem subFrom_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, ExecWithin w subFrom s t (1 + (n * 10 + 2)) ∧
+    ∃ t, Exec w subFrom s t (1 + (n * 10 + 2)) ∧
       Holds t p (y-x) ∧ Keep s t ∧ Outside s t p n :=
   zip_spec (fun u v => v-u) (fun _ _ _ ha hb => exec_sub hb ha) head left right left
     (by decide) hp fit hp hq (by omega) safe hx hy
@@ -73,7 +73,7 @@ theorem diagonal_spec {lhs : Reg} {out : ℕ} (head : Bounds s n)
     (live : Protected lhs) (room : out+n ≤ 2^w) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (sx : p+n ≤ out ∨ out ≤ p) (sy : q+n ≤ out ∨ out ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, ExecWithin w (diagonal lhs) s t (1 + (n * 10 + 2)) ∧
+    ∃ t, Exec w (diagonal lhs) s t (1 + (n * 10 + 2)) ∧
       Holds t out ((Matrix.diagonal x).mulVec y) ∧ Keep s t ∧ Outside s t out n := by
   have eq : (Matrix.diagonal x).mulVec y = fun i => x i * y i :=
     funext fun i => Matrix.mulVec_diagonal x y i
@@ -83,7 +83,7 @@ theorem diagonal_spec {lhs : Reg} {out : ℕ} (head : Bounds s n)
 
 theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
     (rate : s.regs 7 = .inr c) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hx : Holds s p x) :
-    ∃ t, ExecWithin w scale s t (1 + (n * 8 + 2)) ∧
+    ∃ t, Exec w scale s t (1 + (n * 8 + 2)) ∧
       Holds t p (c • x) ∧ Keep s t ∧ Outside s t p n := by
   apply update_spec (b := 3) head left fit hp
   intro j d h
@@ -92,7 +92,7 @@ theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
     ((h.rest _ (by omega)).trans (hx j))
   have hc := (h.keep 7 (by decide)).trans rate
   refine ⟨_, (read.seq (exec_mul (dst := 8) (a := 7) (b := 8) (x := c) (y := x j)
-    (by exact hc) rfl)).within, rfl, ?_, ?_, rfl⟩
+    (by exact hc) rfl)), rfl, ?_, ?_, rfl⟩
   · exact h.idx
   · intro l hl
     obtain ⟨_, h8, _, h10, _⟩ := protected_ne hl

@@ -34,7 +34,7 @@ theorem advance_spec (head : Bounds s n) (dest : s.regs 4 = .inl p)
     hp.le (by omega) (Or.inl safe) len cells valid
   have more := exec_wordAdd (dst := 4) ((keep 4 (by decide)).trans dest)
     ((keep 2 (by decide)).trans head.len) hp
-  refine ⟨_, (run.seq more.within).mono (by omega), data,
+  refine ⟨_, (run.within.seq more.within).mono (by omega), data,
     ⟨(keep 1 (by decide)).trans head.one, (keep 2 (by decide)).trans head.len⟩,
     rfl, ?_, rest⟩
   exact fun i hi ne => (Function.update_of_ne ne _ _).trans (keep i hi)

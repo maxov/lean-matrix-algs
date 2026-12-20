@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Banked.Examples
+import RealRAM.Layouts
 import GraphAlgorithms.Banked.Refinement
 
 namespace RealRAM

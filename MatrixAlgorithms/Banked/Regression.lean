@@ -29,11 +29,6 @@ example : measure (.forRange (.lit 0) (.storeNat 600 (.lit 500) (.lit 400))) = �
 example : (run (.forRange (.load 0 (.lit 0)) (.storeNat 0 (.lit 0) (.lit 0)) : Program)
     emptyEnv (junk.writeNat 0 0 2)).usage = ⟨13,2⟩ := rfl
 
-example : (run VectorAdd.program emptyEnv (junk.writeNat 0 0 0)).usage = ⟨3,0⟩ := rfl
-example : (run VectorAdd.program emptyEnv (junk.writeNat 0 0 3)).usage = ⟨30,3⟩ := rfl
-example : VectorAdd.twiceAlgorithm.program =
-    (VectorAdd.program ;; VectorAdd.placed 3 2 4) := rfl
-
 def nested : Program :=
   .forRange (.lit 2) (.forRange (.lit 3)
     (.storeNat 4 (.add (.mul (.index 1) (.lit 9)) (.index 0))

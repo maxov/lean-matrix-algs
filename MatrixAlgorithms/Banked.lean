@@ -1,6 +1,5 @@
 import MatrixAlgorithms.Banked.BitDot
 import MatrixAlgorithms.Banked.Cubic
-import MatrixAlgorithms.Banked.Examples
 import MatrixAlgorithms.Banked.Extrema
 import MatrixAlgorithms.Banked.Freivalds
 import MatrixAlgorithms.Banked.GaussJordan

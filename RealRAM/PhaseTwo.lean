@@ -33,13 +33,7 @@ example : (Shared.plan (Operator.dense 0) Shared.reuse).time =
     (Shared.plan (Operator.dense 0) Shared.fresh).time := rfl
 example : (Shared.plan (Operator.sparse 0) Shared.reuse).time =
     (Shared.plan (Operator.sparse 0) Shared.fresh).time := rfl
-example : Clients.addition.impl.program = VectorAdd.program := rfl
-example : Clients.addTwice.impl.program = VectorAdd.twiceAlgorithm.program := rfl
 example : Clients.innerProduct.time = fun a => Dot.budget a.n := rfl
-
-theorem underbudget (a : PairInput) (s : Memory) (h : VectorAdd.inputs.holds a s) :
-    ¬ (run Clients.addition.impl.program emptyEnv s).usage.steps ≤ 2 + 9*a.n :=
-  VectorAdd.undercharge a s h
 
 theorem zeroIterations {F G : Family} (S : System F G) (z : Input F G) (h : z.k = 0) :
     solve S z = ⟨z.n,z.x⟩ ∧ (construct S).time z = 3 := by

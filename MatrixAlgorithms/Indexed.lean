@@ -20,7 +20,7 @@ theorem gather_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (fit : m < 2^w) (hp : p+m ≤ 2^w) (hq : q+n ≤ 2^w) (hr : r+m ≤ 2^w)
     (safe : q+n ≤ p ∨ p+m ≤ q) (next : r+m ≤ p ∨ p ≤ r)
     (hx : Holds s q x) (hi : Indices s r index) :
-    ∃ t, ExecWithin w gather s t (1 + (m*9+2)) ∧
+    ∃ t, Exec w gather s t (1 + (m*9+2)) ∧
       Holds t p (x ∘ index) ∧ Keep s t ∧ Outside s t p m := by
   apply update_spec (b := 4) head dest fit hp
   intro j d h
@@ -32,7 +32,7 @@ theorem gather_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (dst := 8) (tmp := 10) (base := 5) (index := 9) (a := q) (i := (index j).val)
     (x := x (index j)) (by exact hs) rfl (by omega : q+(index j).val < 2^w)
     ((h.rest _ (by omega)).trans (hx (index j)))
-  refine ⟨_, (key.seq data).within, rfl, h.idx, ?_, rfl⟩
+  refine ⟨_, (key.seq data), rfl, h.idx, ?_, rfl⟩
   intro l hl
   obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
   simp [Data.set, h8, h9, h10]

@@ -65,25 +65,32 @@ def pairReady : Rep real 24 PairInput := fun w a s =>
 def scaleReady : Rep real 24 ScaleInput := fun w a s =>
   Ready w a.n a.x s ∧ s.regs 7 = .inr a.c
 
-theorem pair_start : Realizes pairSetup (entry pairEnc) pairReady id (fun _ => 5)
-    (Frame Set.univ ∅) := by
-  rintro w a _ ⟨wide, fit, rfl⟩
-  have size := fit.1
+/-- The input pair is a prefix. The machine never relies on an empty suffix
+or on the initial contents of registers other than the zero pointer. -/
+theorem pair_setup {a : PairInput} (zero : s.regs 0 = .inl 0)
+    (h : OutputsSlice s.mem 0 (pairEnc.encode a))
+    (wide : 8 ≤ w) (size : (pairEnc.encode a).length ≤ 2^w) :
+    ∃ d, Exec w pairSetup s d 5 ∧ pairReady w a d ∧ d.mem = s.mem := by
   change (vectorEnc.encode (List.ofFn a.x) ++ vectorEnc.encode (List.ofFn a.y)).length ≤ 2 ^ w at size
   rw [List.length_append, vector_length, vector_length] at size
   have big : (2:ℕ)^8 ≤ 2^w := Nat.pow_le_pow_right (by decide) wide
   have room : a.n+2 < 2^w := by omega
-  have h := initial_slice (pairEnc.encode a)
   obtain ⟨hx, hy⟩ := MatrixAlgorithms.split
     (l := vectorEnc.encode (List.ofFn a.x)) (r := vectorEnc.encode (List.ofFn a.y)) h
   rw [vector_length, zero_add] at hy
   obtain ⟨len, x⟩ := vector_slice.mp hx
-  have setup := header_spec rfl len (by omega : a.n+1 < 2^w)
+  have setup := header_spec zero len (by omega : a.n+1 < 2^w)
   have run := setup.seq (exec_wordAdd (dst := 5) (a := 5) (b := 1) (u := a.n+1) (v := 1)
     rfl rfl room)
-  refine ⟨_, run.within, ?_, Frame.of_no_store run.within (by simp [header])⟩
-  exact ⟨⟨⟨rfl, rfl⟩, rfl, rfl, len, x, by change a.n+1 < 2^w; omega⟩,
+  refine ⟨_, run, ?_, rfl⟩
+  exact ⟨⟨⟨rfl, rfl⟩, zero, rfl, len, x, by omega⟩,
     rfl, (vector_slice.mp hy).2, by change a.n+2+a.n ≤ 2^w; omega⟩
+
+theorem pair_start : Realizes pairSetup (entry pairEnc) pairReady id (fun _ => 5)
+    (Frame Set.univ ∅) := by
+  rintro w a _ ⟨wide, fit, rfl⟩
+  obtain ⟨d,run,ready,mem⟩ := pair_setup (a := a) rfl (initial_slice _) wide fit.1
+  exact ⟨d,run.within,ready,⟨by simp,fun i _ => congrFun mem i⟩⟩
 
 theorem scale_start : Realizes scaleSetup (entry scaleEnc) scaleReady id (fun _ => 5)
     (Frame Set.univ ∅) := by

@@ -78,62 +78,23 @@ cast by Mathlib's `IsBigO` along the stated filter. The examples below
 give pointwise bounds with one constant, so any filter on the indicated
 input family works.
 
-## Worked example
+## Exact time and composition on Frontier
 
-Start with [VectorAdd](MatrixAlgorithms/Banked/VectorAdd.lean). Natural cell [0,0] gives
-the length n. Scalar banks 1 and 2 contain the input prefixes of length n.
+The [addition program](MatrixAlgorithms/VectorCompose.lean) is now an exact-real RAM program. The input is a pair of length-prefixed vectors. The first data range becomes the output. The two length words and all other cells stay intact.
 
 ```lean
-import MatrixAlgorithms.Banked.VectorAdd
-open RealRAM
+import MatrixAlgorithms
+open MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 
-def addVectors : Program :=
-  .forRange (.load 0 (.lit 0))
-    (.store 3 (.index 0) (.add (.load 1 (.index 0)) (.load 2 (.index 0))))
-
-example : addVectors = VectorAdd.algorithm.program := rfl
-
-example (a : PairInput) (s : Memory) (h : VectorAdd.inputs.holds a s) :
-    (run addVectors emptyEnv s).usage.steps = 3 + 9 * a.n :=
-  (VectorAdd.exactRun a s h).2.1
+example (a : Vector.PairInput) (s : D) (w : ℕ)
+    (ptr : s.regs 0 = .inl 0)
+    (input : OutputsSlice s.mem 0 (Vector.pairEnc.encode a))
+    (wide : 8 ≤ w) (room : (Vector.pairEnc.encode a).length ≤ 2^w) :
+    ExecutesSlice (M := real) w (Vector.addProgram.program 0) ⟨0,s⟩
+      (vectorEnc.encode (MatrixAlgorithms.Vector.sum a)) (10*a.n+9) :=
+  Vector.add_exact ptr input wide room
 ```
 
-The bound read and setup cost three. Per entry the two loads cost four,
-addition costs one, the destination and store cost two, and loop control
-costs two. `afterK` proves the output prefix and preserves every other
-bank. `exactRun` also proves `peakNat ≤ max n 3`, including n = 0.
-`undercharge` refutes a smaller budget for this program. `noFreeAddition`
-uses a wrong initial destination to rule out every zero-step implementation.
+Five instructions set up the pointers, one initializes the counter, each iteration takes ten, two leave the loop, and one halts. The proof uses Frontier’s deterministic execution to exclude a smaller budget for this program. [Two zero-cost counterexamples](MatrixAlgorithms/VectorChecks.lean) apply to all structured blocks, even before charging halt.
 
-For a client, follow `first` and `twiceAlgorithm`. The first call writes
-bank 3. Its frame keeps bank 2, so the pair in banks 3 and 2 is already
-the input of the next call. Composition writes bank 4 and gives x + 2y in
-at most 6 + 18n steps. The two source banks must differ. The general
-`atBanks` kernel also permits overwriting one source.
-
-## One client, two storage conventions
-
-[Bilinear.algorithm](MatrixAlgorithms/Banked/Bilinear.lean) accepts a certified matrix-vector
-program with budget M. Both layouts supply r and c in natural cells [0,0]
-and [0,1], x in scalar bank 1 and y in scalar bank 2. Bank 3 receives Ax.
-[Dot.algorithm](MatrixAlgorithms/Banked/Dot.lean) consumes y and Ax directly, explicitly
-initializes scalar [4,0] to zero and accumulates the answer there. The
-budget is M(a) + 6 + 12r. `Bilinear.preserves` proves the matrix, both
-vectors and metadata survive.
-
-| Supplied data | Matrix-vector budget | Complete bound |
-|---|---|---|
-| [Dense](MatrixAlgorithms/Banked/DenseBilinear.lean), scalar bank 0 at j + c·i | 3 + r(8 + 17c) | O(rc + r + 1) |
-| [Coordinate list](MatrixAlgorithms/Banked/Bilinear.lean), m in natural [0,2], row and column arrays in natural banks 1 and 2, values in scalar bank 0 | 6 + 5r + 15m | O(m + r + 1) |
-
-All dimensions may be zero. Dense rows are initialized even when c = 0.
-The coordinate list uses valid `Fin` indices and counts every stored entry,
-including zeros and duplicates. Duplicate coordinates contribute by addition.
-The sparse claim assumes the list is already available. No conversion from
-dense storage is included.
-
-See [regressions](MatrixAlgorithms/Banked/Regression.lean) for syntax checks and concrete
-counterexamples. These theorems concern structured RAM steps and natural
-values. See [the transfer and bit-cost proofs](PHASE_TWO.md) for bounded
-words, finite tapes and rational execution. The [Frontier graph energy
-theorem](GraphAlgorithms/Energy.lean) uses the standard exact-real machine.
+The second input remains live, so [`twice_time`](MatrixAlgorithms/VectorCompose.lean) computes x + 2y with one setup and two additions. The [bilinear proofs](MatrixAlgorithms/Bilinear.lean) use the same idea to reuse a matrix product in a dot product. See the [matrix guide](MatrixAlgorithms/README.md) for both layouts and end-to-end instruction counts.

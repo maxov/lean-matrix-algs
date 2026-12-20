@@ -1,4 +1,4 @@
-import MatrixAlgorithms.VectorWork
+import MatrixAlgorithms.VectorCompose
 
 /-! Test the full programs on empty inputs. The proofs go through the input representations,
 the assembled instructions and their halt, including the one-cell length of an empty output. -/
@@ -44,6 +44,48 @@ example : inner ⟨2, ![2, -3], ![4, 5]⟩ = -7 := by
   change dotProduct (![2, -3] : Vec 2) ![4, 5] = -7
   rw [dotProduct, Fin.sum_univ_two]
   norm_num
+
+
+/-- Even before charging for halt, the result cannot already be present
+at the return pointer on every input. -/
+theorem dot_not_free (p : Block) (ret : Reg) (F : D → D → Prop) :
+    ¬ RAMLib.Realizes p (entry pairEnc) (RAMLib.Algebraic.slice ret encReal)
+      inner (fun _ => 0) F := by
+  intro h
+  obtain ⟨t,run,⟨ptr,hr,_,_,out,_⟩,_⟩ := h 8 empty _ emptyPairEntry
+  have eq := RAMLib.zero_cost run
+  subst t
+  have hz : 0 = ptr := Sum.inl.inj hr
+  subst ptr
+  rw [encField_encode,outputsSlice_cons] at out
+  have bad : (Sum.inl 0 : ℕ ⊕ ℝ) = .inr (inner empty) := out.1
+  contradiction
+
+def nonzero : PairInput := ⟨1,fun _ => 1,fun _ => 2⟩
+
+theorem add_not_free (p : Block) (ret : Reg) (F : D → D → Prop) :
+    ¬ RAMLib.Realizes p (entry pairEnc) (RAMLib.Algebraic.slice ret vectorEnc)
+      sum (fun _ => 0) F := by
+  intro h
+  have ok : entry pairEnc 8 nonzero (initial (pairEnc.encode nonzero)) := by
+    refine ⟨le_rfl,⟨by decide,?_⟩,rfl⟩
+    change ∀ v ∈ ([.inl 1,.inr 1,.inl 1,.inr 2] : Cells), admissible 8 v = true
+    simp [admissible]
+  obtain ⟨t,run,⟨ptr,hr,_,_,out,_⟩,_⟩ := h 8 nonzero _ ok
+  have eq := RAMLib.zero_cost run
+  subst t
+  have hz : 0 = ptr := Sum.inl.inj hr
+  subst ptr
+  have bad : (1:ℝ) = 1+2 := Sum.inr.inj ((vector_slice.mp out).2 ⟨0,by decide⟩)
+  norm_num at bad
+
+example : ExecutesSlice (M := real) 8 (addProgram.program 0)
+    (.initList (.inl 0) (pairEnc.encode empty)) [.inl 0] 9 :=
+  add_exact (a := empty) rfl (initial_slice _) le_rfl (by decide)
+
+example : ∃ t, ExecutesSlice (M := real) 8 (twiceProgram.program 0)
+    (.initList (.inl 0) (pairEnc.encode empty)) [.inl 0] t ∧ t ≤ 12 :=
+  twice_time.executesSlice emptyPairEntry (by decide)
 
 end
 end MatrixAlgorithms.Vector

@@ -32,7 +32,7 @@ theorem copy_spec (head : Bounds s n) (dest : s.regs 4 = .inl p)
     (source : s.regs src = .inl q) (live : Protected src)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (cells : ∀ j : Fin n, s.mem (q+j.val) = z j) (valid : ∀ j, admissible w (z j) = true) :
-    ∃ t, ExecWithin w (copy src) s t (1 + (n * 7 + 2)) ∧
+    ∃ t, Exec w (copy src) s t (1 + (n * 7 + 2)) ∧
       (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
   apply updateCells_spec (b := 2) valid head dest fit hp
   intro j d h
@@ -40,7 +40,7 @@ theorem copy_spec (head : Bounds s n) (dest : s.regs 4 = .inl p)
   have read := exec_loadAt (dst := 8) (tmp := 10) ((h.keep src live).trans source) h.idx
     (by omega : q+j.val < 2^w) (by rw [cell]; exact valid j)
   rw [cell] at read
-  refine ⟨_, read.within, rfl, h.idx, ?_, rfl⟩
+  refine ⟨_, read, rfl, h.idx, ?_, rfl⟩
   intro i hi
   obtain ⟨_, h8, _, h10, _⟩ := protected_ne hi
   simp [Data.set, h8, h10]
@@ -50,7 +50,7 @@ theorem copySlice (head : Bounds s n) (dest : s.regs 4 = .inl p)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (len : l.length = n) (cells : OutputsSlice s.mem q l)
     (valid : ∀ v ∈ l, admissible w v = true) :
-    ∃ t, ExecWithin w (copy src) s t (1 + (n * 7 + 2)) ∧
+    ∃ t, Exec w (copy src) s t (1 + (n * 7 + 2)) ∧
       OutputsSlice t.mem p l ∧ Keep s t ∧ Outside s t p n := by
   subst n
   obtain ⟨t, run, out, keep, frame⟩ := copy_spec (z := l.get) head dest source live fit hp hq safe
