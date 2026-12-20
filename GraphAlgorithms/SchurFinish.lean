@@ -112,7 +112,7 @@ theorem packFactor_spec (net : Network A) (h : Live p (raw A) s) (zero : s.regs 
     ⟨h.table.data.row,h.table.data.col,h.table.data.weight⟩
   have c : cols p n = finish p n+1+n*n+1 := rfl
   obtain ⟨e,compact,toPivot,triples,keep,frame⟩ := COO.compact_spec (s := d) (z := z)
-    ⟨h.ptr.one,rfl⟩ rfl h.ptr.input h.ptr.value mat (by omega) (by omega)
+    ⟨h.ptr.one,rfl⟩ rfl h.ptr.input h.ptr.value mat (by omega) (by omega) (by omega)
     (by omega : vals p n+z < 2^w) (by omega)
   have high : finish p n+COO.height z+1+n ≤ limit p n := by
     unfold COO.height COO.weights COO.columns; omega

@@ -15,7 +15,7 @@ def next : Block := .op (.alu .wordAdd 4 ![4,2])
 def appendArray (src : Reg) : Block :=
   .seq (Dense.putWord 2) (.seq (copy src) next)
 
-private theorem appendArray_spec {src : Reg} {x : Fin z → ℕ ⊕ ℝ}
+theorem appendArray_spec {src : Reg} {x : Fin z → ℕ ⊕ ℝ}
     (h : Bounds s z) (dst : s.regs 4 = .inl p) (source : s.regs src = .inl c)
     (live : Protected src) (ne : src ≠ 4) (safe : p+1 ≤ c) (fit : c+z < 2^w)
     (data : ∀ i : Fin z, s.mem (c+i.val) = x i) (valid : ∀ i, admissible w (x i) = true) :
@@ -49,7 +49,8 @@ def compact : Block := .seq (Dense.putWord 2) <| .seq next <|
 
 theorem compact_spec (h : Bounds s z) (dst : s.regs 4 = .inl p)
     (col : s.regs 13 = .inl c) (val : s.regs 20 = .inl v)
-    (data : Arrays s (p+1) c v A) (hc : p+1+z < c) (hv : c+z < v)
+    (data : Arrays s (p+1) c v A) (hc : p+1+z < c) (hv : c+z ≤ v)
+    (space : p+1+z+1+z+1 ≤ v)
     (fit : v+z < 2^w) (bound : n < 2^w) :
     ∃ t, Exec w compact s t (14*z+15) ∧ t.regs 4 = .inl (p+height z) ∧
       OutputsSlice t.mem p (triplesEnc.encode A.triples) ∧
