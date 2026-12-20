@@ -1,3 +1,4 @@
+import GraphAlgorithms.EnergySum
 import GraphAlgorithms.CutCall
 import GraphAlgorithms.Degree
 
@@ -129,3 +130,22 @@ example : ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program 
 
 end
 end GraphAlgorithms.Edges
+
+namespace GraphAlgorithms.EnergySum
+open MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+noncomputable section
+
+private def parallel : Input := ⟨3,3,Cut.Checks.edges,![1,0,0],![3,6,1]⟩
+
+example : ∃ t, ExecutesSlice (M := real) 8 (program.program 19)
+    (.initList (.inl 0) (enc.encode parallel)) [.inr 45] t ∧ t ≤ 232 := by
+  obtain ⟨_,⟨t,le,run⟩,ans,_⟩ := energy_of_sum parallel rfl (initial_slice _) (by decide : _ < 2^8)
+  have h : energy parallel = 45 := by
+    change Cut.Checks.edges.energy (![1,0,0]+![3,6,1]) = _
+    rw [Graph.energy_eq,Fin.sum_univ_three]
+    norm_num [Cut.Checks.edges]
+  rw [h] at ans
+  exact ⟨_,ans.halt run (by decide),by change t ≤ 231 at le; omega⟩
+
+end
+end GraphAlgorithms.EnergySum

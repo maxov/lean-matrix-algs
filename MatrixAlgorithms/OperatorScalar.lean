@@ -12,9 +12,34 @@ def scalar (z : Request F) :=
   let v := op.action z.a z.x
   dotProduct (if squared then v else z.y) v
 
+def finishDot (lhs : Reg) : Block :=
+  .seq (point 14 22 lhs) (.seq dot (.op (.store 19 11)))
+
+theorem finishDot_spec {w m p u q : ℕ} {s : D} {lhs : Reg} {x y : Vec m}
+    (h : Header s m) (ret : s.regs 19 = .inl p) (left : s.regs lhs = .inl u) (live : Live lhs)
+    (right : s.regs 22 = .inl q) (px : u+m < 2^w) (py : q+m < 2^w) (room : p < 2^w)
+    (hx : Holds s u x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w (finishDot lhs) s t (9*m+8) ∧
+      slice 19 encReal w (dotProduct x y) t ∧ Outside s t p 1 := by
+  obtain ⟨f,move,bound,r,l,saved,mem⟩ := point_spec h h.rows right left
+    (by decide) live (by omega : m < 2^w) (by omega) (by omega)
+  obtain ⟨g,inner,acc,keep,eq⟩ := dot_spec (x := x) (y := y) bound l r
+    (by omega : m < 2^w) px.le py.le
+    (fun i => (congrFun mem _).trans (hx i)) (fun i => (congrFun mem _).trans (hy i))
+  have addr := (keep 19 (by decide)).trans ((saved 19 (by decide)).trans ret)
+  have store := Exec.store (k := w) (x := g) (addr := 19) (src := 11) (a := p)
+    (by simp [real,model,address,addr,room])
+    (by simp [real,model,admissible,acc])
+  refine ⟨_,(move.within.seq (inner.seq store.within)).mono (by omega),
+    ⟨p,addr,room,?_,?_,?_⟩,?_⟩
+  · rw [encField_encode,List.length_singleton]; omega
+  · simp [OutputsSlice,Data.write,acc]
+  · simp [admissible]
+  · intro i hi
+    exact (Function.update_of_ne (by omega : i ≠ p) _ _).trans (congrFun (eq.trans mem) _)
+
 def scalarProgram (code : Block) (squared : Bool) : Block :=
-  .seq (prepare true) <| .seq (call code) <|
-    .seq (point 14 22 (if squared then 22 else 20)) (.seq dot (.op (.store 19 11)))
+  .seq (prepare true) <| .seq (call code) (finishDot (if squared then 22 else 20))
 
 theorem scalar_spec {w : ℕ} {s : D} {z : Request F} (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 ((requestEnc op).encode z))
@@ -35,28 +60,11 @@ theorem scalar_spec {w : ℕ} {s : D} {z : Request F} (zero : s.regs 0 = .inl 0)
   have fit : p+z.m < 2^w := by
     have le : z.right ≤ z.limit op := by unfold Request.limit Request.base; omega
     unfold p; split <;> omega
-  obtain ⟨f,move,bound,r,l,saved,mem⟩ := point_spec h.toHeader h.rows tmp ptr
-    (by decide) (by cases squared <;> decide) (by omega : z.m < 2^w)
-    (by simp [extra]; omega) (by omega)
-  obtain ⟨g,inner,acc,keep,eq⟩ := dot_spec (y := op.action z.a z.x)
-    (x := if squared then op.action z.a z.x else z.y)
-    bound l r (by omega : z.m < 2^w) fit.le room.le
-    (fun i => (congrFun mem _).trans (lhs i)) (fun i => (congrFun mem _).trans (v i))
-  have ret := (keep 19 (by decide)).trans ((saved 19 (by decide)).trans h.next)
-  have store := Exec.store (k := w) (x := g) (addr := 19) (src := 11) (a := z.limit op)
-    (by simp [real,model,address,ret,show z.limit op < 2^w by omega])
-    (by simp [real,model,admissible,acc])
-  refine ⟨_, (start.within.seq (run.seq (move.within.seq (inner.seq store.within)))).mono
-    (by omega),⟨z.limit op,ret,by omega,?_,?_,?_⟩,?_,?_⟩
-  · rw [encField_encode,List.length_singleton]; omega
-  · simp [OutputsSlice,Data.write,acc,scalar]
-  · simp [admissible]
-  · intro i
-    exact (Function.update_of_ne (by omega : z.limit op+2+i.val ≠ z.limit op) _ _).trans
-      ((congrFun (eq.trans mem) _).trans (v i))
-  intro i hi
-  exact (Function.update_of_ne (by omega : i ≠ z.limit op) _ _).trans
-    ((congrFun (eq.trans mem) _).trans (rest i (by simp [extra]; omega)))
+  obtain ⟨t,done,out,frame⟩ := finishDot_spec h.toHeader h.next ptr (by cases squared <;> decide)
+    tmp fit room (by omega) lhs v
+  exact ⟨_,(start.within.seq (run.seq done)).mono (by omega),out,
+    fun i => (frame _ (by omega)).trans (v i),
+    fun i hi => (frame _ (by omega)).trans (rest _ (by simp [extra]; omega))⟩
 
 theorem scalar_work {c : ℕ} {size : Request F → ℕ}
     (pc : (scalarProgram op.code squared).size < 2^8) (pos : 0 < c)

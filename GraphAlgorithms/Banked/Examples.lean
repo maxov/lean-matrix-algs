@@ -78,23 +78,5 @@ theorem iterations_O (S : Solver) (L : Filter SystemInput)
 
 end SystemInput
 
-/-- An end-to-end composition using a vector sum, an edge-list product
-and the ordinary inner product. The same bank 3 is used twice. -/
-theorem energy_of_sum {n m : ℕ} (G : Graph n m) (x y : Vec n) :
-    Hoare (zipVec .add 1 2 3 ;; Graph.applyLap 3 4 ;; inner 3 4 5)
-      (fun s => G.Stored s ∧ Holds 1 x s ∧ Holds 2 y s)
-      (fun t => t.scalar 5 0 = G.energy (x+y))
-      ((3 + n*10) + (Graph.lapTime n m + (3 + (3 + n*12)))) := by
-  apply liftHoare
-  rintro s ⟨g, hx, hy⟩
-  apply (add_spec s 1 2 3 x y g.vertices hx hy).bind
-  rintro t ⟨f, sum⟩
-  have gt := g.keep f (by decide)
-  apply (Graph.lap_spec (out := 4) gt (by decide) (by decide) sum).bind
-  rintro u ⟨h, prod⟩
-  have gu := gt.keep h (by decide)
-  exact (inner_spec u 3 4 5 _ _ (by decide) (by decide) gu.vertices
-    (h.keep (by decide) sum) prod).post fun _ res => res.2
-
 end
 end RealRAM

@@ -9,6 +9,7 @@
 | Transposed incidence Bᵀy | [`Edges.transpose_work`](Endpoints.lean) | ≤ 4n + 23m + 29 |
 | Weighted degree | [`Edges.degree_work`](Degree.lean) | ≤ 4n + 22m + 26 |
 | Laplacian Lx | [`Edges.lap_work`](Assembly.lean) | ≤ 4n + 38m + 29 |
+| (x + y)ᵀL(x + y) | [`EnergySum.work`](EnergySum.lean) | ≤ 23n + 38m + 49 |
 | xᵀLx | [`energy_work`](Energy.lean) | ≤ 17m + 12 |
 | Boundary capacity of a cut | [`Cut.capacity_work`](Energy.lean) | ≤ 17m + 12 |
 | Capacity, smaller side size and expansion | [`Cut.score_work`](CutScore.lean) | ≤ 17m + 6n + 25 |
@@ -40,6 +41,8 @@ example : RealComputableInO (fun a : Cut.Instance => a.graph.energy (Cut.indicat
 For a full score, [a second scan](Balance.lean) counts the selected vertices. [The final block](CutScore.lean) compares that count with its complement and proves the smaller size positive before dividing. `Cut.Instance.valid` excludes empty and full sides. `Cut.score_spec` permits writes only at addresses 0, 1 and 2, which receive capacity, balance encoded as a real and expansion. `Cut.score_run` includes assembly and halt. [The checks](Checks.lean) cover both comparison paths, parallel edges, a self-loop, an edgeless graph and rejection of improper cuts.
 
 [UniformCut](../UniformCut/Score.lean) uses the score theorem for its list-based objective. [NonuniformCut](../NonuniformCut/Graph.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
+
+[Energy of a sum](EnergySum.lean) takes two length-prefixed vectors and the stored graph. It builds the sum in scratch and applies the Laplacian to it. The final dot product uses the same result routine as the matrix scalar programs. Both vectors and all three graph arrays remain available for later calls.
 
 ## Calling energy with live data
 
