@@ -4,4 +4,5 @@ import GraphAlgorithms.PathLoads
 import GraphAlgorithms.FlowEnergy
 import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph
+import GraphAlgorithms.CutChecks
 import GraphAlgorithms.Checks

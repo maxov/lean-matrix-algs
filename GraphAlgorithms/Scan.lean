@@ -1,5 +1,4 @@
-import RAMLib
-import Mathlib.Data.List.OfFn
+import MatrixAlgorithms.Basic
 
 /-! Register layout and input convention for the edge-list energy program. -/
 namespace GraphAlgorithms
@@ -7,11 +6,7 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 noncomputable section
 
 namespace Scan
-abbrev D := Data real 12
-abbrev Block := Code real 12
-abbrev Cells := List (ℕ ⊕ ℝ)
-
-def initial (l : Cells) : D := (State.initList (M := real) (r := 12) (.inl 0) l).data
+open MatrixAlgorithms (D Block Cells)
 
 theorem cell {l : Cells} {s : D} {i : ℕ} {v : ℕ ⊕ ℝ}
     (stored : OutputsSlice s.mem 0 l) (h : l[i]? = some v) : s.mem i = v := by
@@ -19,7 +14,7 @@ theorem cell {l : Cells} {s : D} {i : ℕ} {v : ℕ ⊕ ℝ}
   simpa [e] using stored i hi
 
 /-- Registers 0–4 hold zero, length, index, one and accumulator. -/
-def test : Cond real 12 := RAMLib.Algebraic.belowLength 2 1
+def test : Cond real 24 := RAMLib.Algebraic.belowLength 2 1
 
 structure Header (m i : ℕ) (d : D) : Prop where
   le : i ≤ m

@@ -33,7 +33,7 @@ theorem graph_cut_cost (S : Finset (Fin n)) :
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic in
 /-- On a supplied membership vector, even for empty or full sides, write the
 cost to the caller's output address. Other cells may hold arbitrary live data. -/
-theorem graph_cut_spec (S : Finset (Fin n)) {w out : ℕ} {s : Scan.D}
+theorem graph_cut_spec (S : Finset (Fin n)) {w out : ℕ} {s : D}
     (wide : 6 ≤ w) (fit : InputFits w (EnergyInput.mk n m G (Cut.indicator S)).cells)
     (stored : OutputsSlice s.mem 0 (EnergyInput.mk n m G (Cut.indicator S)).cells)
     (ptr : s.regs 11 = .inl out) (room : out < 2^w) :

@@ -1,5 +1,4 @@
 import GraphAlgorithms.Banked.Cut
-import GraphAlgorithms.Banked.Examples
 
 /-! Evaluate the capacity, balance and expansion of a nontrivial cut.
 The membership vector is the input. There is no separate edge mask. -/
@@ -8,15 +7,8 @@ noncomputable section
 open Finset
 variable {n m : ℕ}
 
-def output : Rep Score := fun z t =>
+def output (z : Score) (t : Memory) :=
   t.scalar 2 0 = z.boundary ∧ t.scalar 3 0 = z.size ∧ t.scalar 4 0 = z.ratio
-
-theorem output_unique : Unambiguous output := by
-  rintro ⟨u,a,x⟩ ⟨v,b,y⟩ s ⟨h₁,h₂,h₃⟩ ⟨g₁,g₂,g₃⟩
-  have hu : u = v := h₁.symm.trans g₁
-  have ha : a = b := Nat.cast_injective (R := ℝ) (h₂.symm.trans g₂)
-  have hx : x = y := h₃.symm.trans g₃
-  simp [hu,ha,hx]
 
 def finish : Extended 0 :=
   .store 3 (.lit 0) (.min (.load 3 (.lit 0)) (.sub (.cast (header 0)) (.load 3 (.lit 0)))) ;;
@@ -71,55 +63,6 @@ theorem evaluate_spec (G : Graph n m) (S : Finset (Fin n)) :
     Hoare evaluate (fun s => G.Stored s ∧ Holds 1 (indicator S) s)
       (output (score G S)) (time n m) :=
   (evaluate_keep G S).post fun _ h => h.2.2
-
-def layout : Rep Instance := fun a s =>
-  a.graph.Stored s ∧ Holds 1 (indicator a.side) s
-
-theorem total (a : Instance) : ∃ s, layout a s := by
-  obtain ⟨s,g,x,_⟩ := SystemInput.total ⟨a.n,a.m,a.graph,indicator a.side,0⟩
-  exact ⟨s,g,x⟩
-
-theorem denominator_pos (a : Instance) : 0 < (score a.graph a.side).size :=
-  (balance_pos _).mpr a.valid
-
-def inputLayout : Layout Instance where
-  holds := layout
-  total := total
-  unique := by
-    rintro ⟨n,m,G,X,valid⟩ ⟨u,v,H,Y,valid'⟩ s ⟨g,hx⟩ ⟨h,hy⟩
-    have en : n = u := g.vertices.symm.trans h.vertices
-    have em : m = v := g.edges.symm.trans h.edges
-    subst u v
-    have eg : G = H := g.unique h
-    have eq : Cut.indicator X = Cut.indicator Y := Holds.unique _ _ s hx hy
-    have es : X = Y := by
-      ext j
-      have val := congrFun eq j
-      by_cases a : j ∈ X <;> by_cases b : j ∈ Y <;> simp [Cut.indicator, a, b] at val ⊢
-    subst H Y
-    rfl
-
-def outputLayout : Layout Score where
-  holds := output
-  total z := ⟨⟨fun _ _ => 0, fun b _ => if b = 2 then z.boundary else
-    if b = 3 then z.size else z.ratio⟩, rfl, rfl, rfl⟩
-  unique := output_unique
-
-def algorithm : Algorithm inputLayout outputLayout (GraphOf fun a => score a.graph a.side)
-    (fun a => time a.n a.m) evaluate.writes true :=
-  Algorithm.ofHoare evaluate (fun a => evaluate_spec a.graph a.side)
-
-theorem score_time : ComputableWithin inputLayout outputLayout (GraphOf fun a => score a.graph a.side)
-    (fun a => time a.n a.m) true := algorithm.computable
-
-theorem score_linear (L : Filter Instance) :
-    ComputableInO inputLayout outputLayout (GraphOf fun a => score a.graph a.side) L (fun a => a.m + a.n) true := by
-  apply score_time.bigO L _ 40
-  intro a
-  have := a.valid.1
-  have := a.valid.2
-  unfold time
-  omega
 
 end
 end RealRAM.Cut

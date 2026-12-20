@@ -5,7 +5,7 @@ import GraphAlgorithms.Cut
 encoding stores the endpoints, weights and vector, never products or L. -/
 namespace GraphAlgorithms
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
-open MatrixAlgorithms (Vec)
+open MatrixAlgorithms (Vec D Block Cells initial)
 noncomputable section
 
 structure EnergyInput where
@@ -99,7 +99,7 @@ def setup : Block :=
   .seq (.op (.alu .wordMul 6 ![1,6])) <|
   .seq (.op (.alu .wordAdd 6 ![6,3])) (.op (.alu .wordAdd 6 ![6,3]))
 
-def readVertex (r : Fin 12) : Block :=
+def readVertex (r : Fin 24) : Block :=
   .seq (.op (.load r 5)) (.seq (loadAt r 10 6 r) (.op (.alu .wordAdd 5 ![5,3])))
 
 def body : Block :=
@@ -141,7 +141,7 @@ theorem start {s : D} (hz : s.regs 0 = .inl 0) (idx : s.regs 2 = .inl 0)
         by simp [Data.set, Function.update, EnergyInput.partialEnergy], rfl, rfl⟩
 
 theorem vertexRead {d : D} {p b t : ℕ} {z : ℝ}
-    (r : Fin 12) (hr : r = 7 ∨ r = 8)
+    (r : Fin 24) (hr : r = 7 ∨ r = 8)
     (h5 : d.regs 5 = .inl p) (h6 : d.regs 6 = .inl b) (h3 : d.regs 3 = .inl 1)
     (src : d.mem p = .inl t) (val : d.mem (b+t) = .inr z)
     (hp : p+1 < 2^w) (ht : b+t < 2^w) :
@@ -203,21 +203,21 @@ theorem next (fit : a.cells.length ≤ 2^w) (i : ℕ) (d : D) (h : Inv a i d) (h
     rfl
 
 /-- Pointers computed during setup must fit as well as the encoded input. -/
-def entry : Rep real 12 EnergyInput := fun w a s =>
-  6 ≤ w ∧ InputFits w a.cells ∧ s.regs 0 = .inl 0 ∧ s.regs 2 = .inl 0 ∧ OutputsSlice s.mem 0 a.cells
+def entry : Rep real 24 EnergyInput := fun w a s =>
+  6 ≤ w ∧ a.cells.length ≤ 2^w ∧ s.regs 0 = .inl 0 ∧ s.regs 2 = .inl 0 ∧ OutputsSlice s.mem 0 a.cells
 
 theorem entry_init (a : EnergyInput) {w : ℕ} (wide : 6 ≤ w) (fit : InputFits w a.cells) :
     entry w a (initial a.cells) :=
-  ⟨wide, fit, rfl, rfl, State.outputsSlice_initList (M := real) (r := 12) (.inl 0) _ rfl⟩
+  ⟨wide, fit.1, rfl, rfl, MatrixAlgorithms.initial_slice _⟩
 
 /-- The setup establishes the loop invariant without writing memory. -/
-def ready : Rep real 12 EnergyInput := fun w a s =>
+def ready : Rep real 24 EnergyInput := fun w a s =>
   a.cells.length ≤ 2^w ∧ Inv a 0 s
 
 theorem setup_spec : Realizes setup entry ready id (fun _ => 8) (Frame Set.univ ∅) := by
   rintro w a s ⟨wide, hi, hz, idx, stored⟩
   have room : (2:ℕ)^6 ≤ 2^w := Nat.pow_le_pow_right (by decide) wide
-  have fit := hi.1
+  have fit := hi
   rw [a.size] at fit
   have len : a.m*3+2 < 2^w := by
     by_cases h : a.m = 0
@@ -225,7 +225,7 @@ theorem setup_spec : Realizes setup entry ready id (fun _ => 8) (Frame Set.univ 
     · have := (a.graph.src ⟨0,Nat.pos_of_ne_zero h⟩).isLt
       omega
   obtain ⟨s, run, inv⟩ := start (a := a) hz idx stored len (by omega)
-  exact ⟨s, run.within, ⟨hi.1, inv⟩, Frame.of_no_store run.within (by simp [setup])⟩
+  exact ⟨s, run.within, ⟨hi, inv⟩, Frame.of_no_store run.within (by simp [setup])⟩
 
 theorem loop_done : Realizes (.loop test body) ready (fun _ a t => Inv a a.m t)
     id (fun a => a.m * 17 + 2) (Frame Set.univ ∅) := by
@@ -251,12 +251,12 @@ def energy (a : EnergyInput) := a.graph.energy a.x
 
 /-- A subroutine for callers with live data beyond the input. Register 11 is
 the output pointer. Initialize both zero registers explicitly on every call. -/
-def energyAt : Scan.Block :=
+def energyAt : Block :=
   .seq (.seq (.op (.const 0 (.word 0))) (.op (.const 2 (.word 0)))) <|
     .seq (.seq Energy.setup (.loop Scan.test Energy.body)) (.op (.store 11 4))
 
 open RAMLib in
-theorem energyAt_spec (a : EnergyInput) {w out : ℕ} {s : Scan.D} (wide : 6 ≤ w)
+theorem energyAt_spec (a : EnergyInput) {w out : ℕ} {s : D} (wide : 6 ≤ w)
     (fit : InputFits w a.cells) (stored : OutputsSlice s.mem 0 a.cells)
     (ptr : s.regs 11 = .inl out) (room : out < 2^w) :
     ∃ t, ExecWithin w energyAt s t (17*a.m + 13) ∧ Frame (M := real) Set.univ {out} s t ∧
@@ -265,7 +265,7 @@ theorem energyAt_spec (a : EnergyInput) {w out : ℕ} {s : Scan.D} (wide : 6 ≤
     (RAMLib.Algebraic.exec_word (dst := 2) (Nat.two_pow_pos w))
   have read := Energy.setup_spec.compFrame Energy.loop_spec
   obtain ⟨d, run, ⟨_, val⟩, frame⟩ := read w a ((s.set 0 (.inl 0)).set 2 (.inl 0))
-    ⟨wide, fit, rfl, rfl, stored⟩
+    ⟨wide, fit.1, rfl, rfl, stored⟩
   have output : d.regs 11 = .inl out := (Frame.reg_of_untouched run 11 (by
     simp [Energy.setup, Energy.body, Energy.readVertex, loadAt, Frame.destination])).trans ptr
   have save := Exec.store (x := d) (addr := 11) (src := 4) (a := out) (k := w)
@@ -295,7 +295,7 @@ theorem energy_time (a : EnergyInput) (w : ℕ) (wide : 6 ≤ w) (hi : InputFits
   have pc : (Scan.program Energy.setup Energy.body).size < 2^w :=
     lt_of_lt_of_le (by decide : (Scan.program Energy.setup Energy.body).size < 2^6)
       (Nat.pow_le_pow_right (by decide) wide)
-  exact energy_spec.executesSlice (a := a) (s := Scan.initial a.cells) (Energy.entry_init a wide hi) pc
+  exact energy_spec.executesSlice (a := a) (s := initial a.cells) (Energy.entry_init a wide hi) pc
 
 /-- Only the edge list is scanned. The whole input must fit in memory,
 including when the graph has isolated vertices and no edges. -/
@@ -305,11 +305,14 @@ theorem energy_work : RealComputableInO energy (· + 1) EnergyInput.m := by
   · intro a; omega
 
 namespace Cut
-def input (a : Instance) : EnergyInput := ⟨a.n,a.m,a.graph,indicator a.side⟩
+def membership {n m : ℕ} (G : Graph n m) (S : Finset (Fin n)) : EnergyInput :=
+  ⟨n,m,G,indicator S⟩
+
+def input (a : Instance) : EnergyInput := membership a.graph a.side
 
 theorem injective : Function.Injective input := by
   rintro ⟨n,m,G,S,h⟩ ⟨n',m',G',S',h'⟩ e
-  simp only [input,EnergyInput.mk.injEq] at e
+  simp only [input,membership,EnergyInput.mk.injEq] at e
   obtain ⟨rfl,rfl,g,v⟩ := e
   cases eq_of_heq g
   have he := eq_of_heq v

@@ -1,3 +1,4 @@
+import GraphAlgorithms.CutChecks
 import GraphAlgorithms.Banked.SweepScore
 import GraphAlgorithms.PathLoads
 import GraphAlgorithms.Banked.Overlap
@@ -13,49 +14,7 @@ noncomputable section
 
 open GraphAlgorithms.Electrical (path left)
 
-theorem path_score : Cut.score path left = ⟨1,2,1/2⟩ := by
-  have boundary : Cut.capacity path left = 1 := by
-    rw [Cut.capacity, Fin.sum_univ_three, ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_left (by decide)]
-    norm_num [path]
-  rw [Cut.score, Cut.expansion, boundary, show Cut.balance left = 2 by decide]
-  norm_num
-
-/-- Any input memory with the indicated layout works, even with dirty
-scratch cells. This specializes the running time as well as the output. -/
-theorem path_evaluator :
-    Hoare Cut.evaluate (fun s => path.Stored s ∧ Holds 1 (Cut.indicator left) s)
-      (Cut.output ⟨1,2,1/2⟩) 142 := by
-  rw [← path_score]
-  exact Cut.evaluate_spec path left
-
-theorem endpoint : Cut.expansion path {0} = 1 := by
-  rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 4)) = 1 by decide,
-    Cut.capacity, Fin.sum_univ_three, ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left (by decide)]
-  norm_num [path]
-
-/-- The loop contributes nothing, reversed parallel edges both contribute,
-and a zero-capacity edge to the remaining vertex has no effect. -/
-def parallel : Graph 3 4 :=
-  ⟨![0,0,1,0], ![0,1,0,2], ![99,2,3,0], by intro i; fin_cases i <;> norm_num⟩
-
-theorem parallel_score : Cut.expansion parallel {0} = 5 := by
-  rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 3)) = 1 by decide,
-    Cut.capacity, Fin.sum_univ_four, ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
-    ite_eq_right (by decide)]
-  change ((0 + 2 + 3 + 0) / (↑(1 : ℕ) : ℝ)) = 5
-  norm_num
-
-theorem invalid_sides : ¬Cut.Valid (∅ : Finset (Fin 4)) ∧ ¬Cut.Valid (univ : Finset (Fin 4)) :=
-  by simp [Cut.Valid]
-
-def signal : Vec 4 := ![5,3,-3,-5]
-
-theorem path_energy : path.energy signal = 44 ∧ dotProduct signal signal = 68 := by
-  rw [Graph.energy_eq, Fin.sum_univ_three]
-  constructor
-  · change (1 : ℝ)*(5-3)^2 + 1*(3-(-3))^2 + 1*((-3)-(-5))^2 = 44
-    norm_num
-  · norm_num [signal, dotProduct, Fin.sum_univ_succ]
+open GraphAlgorithms.Cut.Checks (path_score endpoint signal)
 
 theorem path_sorted : Monotone (signal ∘ Fin.revPerm) := by
   intro i j h

@@ -35,24 +35,6 @@ def layout : Layout SystemInput where
     subst n' m' l
     rw [show G = H from g.unique h, Holds.unique b c s hb hc]
 
-def lapProduct (a : SystemInput) : Packed := ⟨a.n, a.graph.lap.mulVec a.b⟩
-
-def lapAlgorithm : Algorithm layout (vectorLayout 2) (GraphOf lapProduct)
-    (fun a => Graph.lapTime a.n a.m) (Graph.applyLap 1 2).writes true := by
-  apply Algorithm.ofHoare
-  intro a
-  apply liftHoare
-  rintro s ⟨g, b, _⟩
-  exact (Graph.lap_spec (out := 2) g (by decide) (by decide) b).post fun t ht =>
-    ⟨show t.nat 0 0 = a.n by rw [ht.1.nat, g.vertices], ht.2⟩
-
-theorem lap_time : ComputableWithin layout (vectorLayout 2) (GraphOf lapProduct)
-    (fun a => Graph.lapTime a.n a.m) true := lapAlgorithm.computable
-
-theorem lap_linear (L : Filter SystemInput) :
-    ComputableInO layout (vectorLayout 2) (GraphOf lapProduct) L (fun a => a.m + a.n + 1) true :=
-  lap_time.bigO L _ 40 (fun a => by unfold Graph.lapTime; omega)
-
 open Matrix
 
 /-- The encoding contains b, never the witness z of consistency. -/

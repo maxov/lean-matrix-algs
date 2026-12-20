@@ -58,7 +58,6 @@ Use `import RealRAM` for the [four verified algorithms and their exact tests](RO
 
 | Entry point | Result | Worst-case work |
 | --- | --- | --- |
-| [`Cut.score_linear`](GraphAlgorithms/Banked/CutEval.lean) | Boundary capacity, smaller side size and expansion for a nonempty proper side | O(m + n) |
 | [`Sweep.program_spec`](GraphAlgorithms/Banked/SweepSort.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
 | [`Electrical.dense_bound`](GraphAlgorithms/Banked/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
 

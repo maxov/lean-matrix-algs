@@ -1,9 +1,10 @@
-import GraphAlgorithms.CutScore
+import GraphAlgorithms.CutCall
 import GraphAlgorithms.Degree
 
 /-! Assembled graph programs on parallel edges, a loop and isolated vertices. -/
 namespace GraphAlgorithms.Cut.Checks
-open Cslib.GenericRAM Cslib.GenericRAM.Algebraic Scan
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+open MatrixAlgorithms (Cells)
 noncomputable section
 
 -- Two parallel edges cross the cut. The loop contributes nothing.

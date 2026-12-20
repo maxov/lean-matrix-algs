@@ -15,7 +15,7 @@
 
 [Flow energy](FlowEnergy.lean) uses the 24-register vector layout with two length-prefixed lists. The first contains resistances and the second contains signed flows. The [reduction](../MatrixAlgorithms/Dot.lean) reads each pair once. It accepts zero resistances and needs no graph endpoints. Only the final scalar store changes memory.
 
-The graph energy and cut programs use 12 registers and one tagged memory. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. Converting an unordered vertex list to that vector would require extra work.
+The graph energy and cut programs share the 24-register file and tagged memory of the matrix kernels. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. Converting an unordered vertex list to that vector would require extra work.
 
 ## Stored graph operators
 
@@ -44,6 +44,8 @@ For a full score, [a second scan](Balance.lean) counts the selected vertices. [T
 ## Calling energy with live data
 
 `energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../NonuniformCut/Graph.lean) uses this contract on both trivial and proper sides.
+
+[`Cut.evaluate_keep`](CutCall.lean) uses register 11 for a destination after the membership vector. It writes the capacity, smaller side size and ratio in three consecutive cells, preserving the rest of memory. The call costs at most 17m + 6n + 30 instructions including initialization and a zero-denominator test. Empty and full sides return ratio zero. The standalone program above accepts proper sides, which have positive denominator, and uses the first three cells for output.
 
 ## Electrical flows and smoothing
 
