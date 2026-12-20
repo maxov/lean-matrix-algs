@@ -18,6 +18,7 @@ import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
 import GraphAlgorithms.SchurClique
 import GraphAlgorithms.ElectricalChecks
+import GraphAlgorithms.PowerChecks
 import GraphAlgorithms.SweepChecks
 import GraphAlgorithms.FirstWork
 import GraphAlgorithms.SolverChecks
