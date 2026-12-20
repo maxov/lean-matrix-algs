@@ -4,16 +4,6 @@ namespace GraphAlgorithms.Elim.Incidence.Checks
 open RealRAM
 noncomputable section
 
-def light : Edge 3 := ⟨1,2,1,one_pos⟩
-def heavy : Edge 3 := ⟨2,1,3,by norm_num⟩
-def history : Bag 3 := [light,⟨1,0,2,by norm_num⟩,⟨1,1,2,by norm_num⟩,heavy]
-
-/-- Ignore a loop and skip one stale neighbor, retaining both directions
-of a parallel edge in insertion order. All three non-loop cells are charged. -/
-theorem stale :
-    Hoare readRow (Ready {0} history 1) (Buffer 1 [light,heavy]) 133 :=
-  read_spec (D := {0}) (H := history) (k := 1) (by decide)
-
 theorem empty (G : Graph 0 0) (b : Vec 0) (p : ℕ) (w : Supply 1 0) :
     Hoare builder (Source G 0 b p 1 w)
       (fun s => s.nat 0 0 = 0 ∧ s.nat 0 3 = 0 ∧ s.nat 0 2 = p) 44 := by
