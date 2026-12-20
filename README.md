@@ -32,7 +32,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 ## MatrixAlgorithms
 
-Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns.
+Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
 [Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector.
 

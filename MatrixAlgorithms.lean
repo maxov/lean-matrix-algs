@@ -1,5 +1,5 @@
 import MatrixAlgorithms.IndexedChecks
-import MatrixAlgorithms.Sparse
+import MatrixAlgorithms.SparseChecks
 import MatrixAlgorithms.VectorChecks
 import MatrixAlgorithms.DenseChecks
 import MatrixAlgorithms.RichardsonChecks

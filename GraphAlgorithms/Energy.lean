@@ -87,7 +87,7 @@ theorem complete (a : EnergyInput) : a.partialEnergy a.m = a.graph.energy a.x :=
 end EnergyInput
 
 namespace Energy
-open Scan RAMLib.Algebraic
+open Scan RAMLib RAMLib.Algebraic
 /-- Cursor 5 traverses the three cells of an edge. Register 6 points at
 the first vertex value after the second length header. -/
 def setup : Block :=
@@ -118,9 +118,6 @@ structure Inv (a : EnergyInput) (i : ℕ) (d : D) extends Header a.m i d where
   base : d.regs 6 = .inl (a.m*3+2)
 
 variable {w : ℕ} {a : EnergyInput}
-
-private theorem thenDo {c b : Block} {s y t : D} {k : ℕ} (n : ℕ)
-    (h : Exec w c s y k) (g : Exec w b y t n) : Exec w (.seq c b) s t (k+n) := h.seq g
 
 theorem start {s : D} (hz : s.regs 0 = .inl 0) (idx : s.regs 2 = .inl 0)
     (stored : OutputsSlice s.mem 0 a.cells)
@@ -204,8 +201,6 @@ theorem next (fit : a.cells.length ≤ 2^w) (i : ℕ) (d : D) (h : Inv a i d) (h
     rfl
   · rw [show (i+1)*3+1 = i*3+1+1+1+1 by omega]
     rfl
-
-open RAMLib
 
 /-- Pointers computed during setup must fit as well as the encoded input. -/
 def entry : Rep real 12 EnergyInput := fun w a s =>

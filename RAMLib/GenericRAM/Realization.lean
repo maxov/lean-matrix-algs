@@ -30,6 +30,11 @@ def Realizes (p : Code M r) (A : Rep M r α) (B : Rep M r β)
   ∀ k a s, A k a s →
     ∃ t, ExecWithin k p s t (T a) ∧ B k (f a) t ∧ F s t
 
+/-- Give Lean the remaining instruction count when elaborating a nested sequence.
+The first block determines the intermediate state by unification. -/
+theorem thenDo {c b : Code M r} {s y t : Data M r} {k : M.Config} {m : ℕ} (n : ℕ)
+    (h : Exec k c s y m) (g : Exec k b y t n) : Exec k (.seq c b) s t (m+n) := h.seq g
+
 namespace Realizes
 
 variable {p : Code M r} {A : Rep M r α} {B : Rep M r β}

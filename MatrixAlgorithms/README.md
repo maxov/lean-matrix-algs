@@ -26,6 +26,12 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 [Total](Total.lean) and [Dot](Dot.lean) use the same read-only reduction loop. Its element block must preserve the accumulator in register 11. The program charges for evaluating an element, adding it, advancing the counter, the loop test and the back jump.
 
+## Sparse matrices
+
+[`COO.mv_sparse`](SparseWork.lean) proves O(m + z + 1) time for an m by n matrix with z stored entries. The program takes at most **4m + 16z + 25** instructions including halt. [The encoding](SparseInput.lean) contains three length-prefixed arrays of row indices, column indices and weights, then the row count and the length-prefixed vector. The word width accounts for this entire layout and the output, even when n is much larger than z.
+
+[The kernel](SparseProduct.lean) initializes m zeros, then adds one product to the current output per stored entry. `Arrays.swap` gives a transpose view without moving cells. [The checks](SparseChecks.lean) verify two products with the same coordinate and a matrix with no columns.
+
 ## Rectangular matrices
 
 [`Dense.mv_run`](DenseWork.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.
