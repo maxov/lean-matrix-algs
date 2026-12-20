@@ -55,4 +55,4 @@ lake env lean -DwarningAsError=true Discrepancy/Examples.lean
 lake env lean --run Replay.lean
 ```
 
-[`Audit.lean`](../Audit.lean) checks the axiom dependencies of all four libraries after a full build.
+[`Audit.lean`](../Audit.lean) checks the axiom dependencies of all project libraries after a full build.

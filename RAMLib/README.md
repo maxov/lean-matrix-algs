@@ -1,0 +1,54 @@
+# RAMLib
+
+RAMLib is a local Lean library for proving that a fixed [CSLib Frontier program](https://github.com/cslib-community/cslib-frontier/blob/552d1a36b4bb772c8cdf26274efcee06ea9d190d/CslibFrontier/Computability/GenericRAM/Structured.lean) implements an ordinary function within a given instruction budget. It builds independently of the matrix, graph and research libraries.
+
+```sh
+lake build RAMLib
+lake env lean --run Replay.lean RAMLib
+```
+
+## Composing two implementations
+
+`Realizes p A B f T F` means that whenever the starting state represents an input `a` under `A`, the block `p` finishes in at most `T a` instructions. Its final state represents `f a` under `B`, and the two states satisfy `F`. A frame `Frame R W` allows changes to registers in `R` and memory addresses in `W`. All other locations must have their original values at exit.
+
+```lean
+import RAMLib
+open RAMLib Cslib.GenericRAM
+
+example {M : Model} {r : ℕ} {α β γ : Type} {p q : Code M r}
+    {A : Rep M r α} {B : Rep M r β} {C : Rep M r γ}
+    {f : α → β} {g : β → γ} {T : α → ℕ} {U : β → ℕ}
+    {R S : Set (Fin r)} {W V : Set M.Address}
+    (hp : Realizes p A B f T (Frame R W))
+    (hq : Realizes q B C g U (Frame S V)) :
+    Realizes (.seq p q) A C (g ∘ f) (fun a => T a + U (f a))
+      (Frame (R ∪ S) (W ∪ V)) :=
+  hp.compFrame hq
+```
+
+Both calls share the intermediate representation `B`. The second call runs on the exact state left by the first. If it needs a different layout, prove that the same cells satisfy that layout with `Realizes.view`, or include the code and time for a conversion.
+
+The [exact-real example](Regression.lean) proves separate contracts for negation and storage, then combines them. It also checks that Lean rejects incompatible calls, an understated bound, an incorrect preservation claim and a missing address precondition.
+
+| Proof task | Entry point |
+| --- | --- |
+| Prove a block with Frontier's weakest-precondition rules | [`Realizes.iff_wp`](GenericRAM/Realization.lean) |
+| Weaken a specification or increase its budget | [`Realizes.consequence`, `Realizes.mono`](GenericRAM/Realization.lean) |
+| Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
+| Combine arbitrary relations or collect changed locations | [`Realizes.comp`, `Realizes.compFrame`](GenericRAM/Composition.lean) |
+| Return a register and charge the final halt | [`Realizes.executes`](GenericRAM/Realization.lean) |
+
+**Scope.** A representation is a predicate. An impossible input predicate makes a block contract vacuous, and an uninformative output predicate proves little. For a complete computation theorem, establish the input representation on actual encoded inputs and recover the mathematical answer from the output. `Realizes.executes` requires a represented state, valid control labels and a valid result register. It adds one instruction for halt. Frontier's function-level theorems also require encoding and word-width guarantees.
+
+## Migration plan
+
+| Stage | Deliverable |
+| --- | --- |
+| 1. Generic contracts (implemented) | Compose blocks with instruction bounds and preservation proofs. Check an assembled program on the exact-real RAM. |
+| 2. Algebraic RAM | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
+| 3. Vector kernels | Start `MatrixAlgorithms` with addition, scaling and dot products. Prove bounds including empty inputs and export Frontier complexity theorems. |
+| 4. Dense matrices | Verify matrix-vector multiplication with explicit layouts and scratch requirements. |
+| 5. Iterative algorithms | Compose the kernels into Richardson iteration and prove its total cost, including loop overhead. |
+| 6. Remaining applications | Move graph algorithms into `GraphAlgorithms`, migrate downstream proofs and retire superseded code once its guarantees are covered. |
+
+The existing `RealRAM` applications keep their current imports during the transition. Bounds for banked programs need separate proofs on Frontier's machine.

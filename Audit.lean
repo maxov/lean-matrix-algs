@@ -1,3 +1,4 @@
+import RAMLib
 import RealRAM
 import Discrepancy
 import UniformCut
@@ -13,15 +14,14 @@ run_cmd do
   -- Check source coverage as well as axioms. Module data also includes
   -- private declarations and the bridge lemmas in the RealRAM namespace.
   let mut names : Array Name := #[]
-  for root in [`RealRAM, `Discrepancy, `UniformCut, `NonuniformCut] do
+  for root in [`RAMLib, `RealRAM, `Discrepancy, `UniformCut, `NonuniformCut] do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
     names := names ++ env.header.moduleData[rootIdx]!.constNames
     let mut modules : Nat := 0
     let before := names.size
-    for file in ← System.FilePath.readDir root.toString do
-      if file.path.extension == some "lean" then
-        let some stem := file.path.fileStem | throwError "Missing module name"
-        let mod := Name.str root stem
+    for file in ← System.FilePath.walkDir root.toString do
+      if file.extension == some "lean" then
+        let mod := (file.withExtension "").components.foldl Name.str .anonymous
         let some idx := env.getModuleIdx? mod | throwError "Unimported source module {mod}"
         let some data := env.header.moduleData[idx]? | throwError "Missing module data for {mod}"
         names := names ++ data.constNames

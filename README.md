@@ -21,6 +21,10 @@ example : RealComputableInO (fun a : RealRAM.Cut.Instance =>
 
 [The same program](RealRAM/FrontierEnergy.lean) reads each stored edge and looks up two vertex values. It takes at most **17m + 12 instructions** including the output write and halt. The input already contains the vector, or one membership value per vertex for a cut. The whole encoding must fit. The theorem includes empty lists, self-loops and parallel edges. [The nonuniform cut proof](NonuniformCut/Graph.lean) reuses the capacity result by rewriting the objective.
 
+## Verifying a new implementation
+
+Use `import RAMLib` for the [generic verification library and migration plan](RAMLib/README.md). It composes correctness, instruction bounds and register and memory preservation directly on CSLib Frontier's `GenericRAM`. The [worked example](RAMLib/Regression.lean) negates a real, stores it and returns it in three instructions including halt.
+
 ## Banked algorithms
 
 The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
@@ -74,14 +78,15 @@ The Lake manifest pins the transitive dependencies. The Nix shell supplies the u
 nix-shell
 lake exe cache get
 lake build
+lake env lean --run Replay.lean RAMLib
 lake env lean RealRAM/Regression.lean
 lake env lean --run Replay.lean RealRAM
 lake env lean Audit.lean
 ```
 
-The cache step is optional if the dependencies have already been built. The default build includes `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional if the dependencies have already been built. The default build includes `RAMLib`, `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
 
-The replay command accepts any of the four library names. It rechecks that library and its local dependencies in a fresh kernel environment. With no argument it checks `Discrepancy`.
+The replay command accepts any of the library names. It rechecks that library and its local dependencies in a fresh kernel environment. With no argument it checks `Discrepancy`.
 
 ## A composition proof
 
