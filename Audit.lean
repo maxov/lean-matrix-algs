@@ -33,6 +33,7 @@ run_cmd do
       if (`NonuniformCut).isPrefixOf mod || (`Discrepancy).isPrefixOf mod ||
           #[`UniformCut.Electrical, `UniformCut.DenseSolve, `UniformCut.Reference, `UniformCut.Complete,
             `UniformCut.SparseScatter, `UniformCut.SweepRAM, `UniformCut.Checks,
+            `UniformCut.SparseChecks, `UniformCut.SparseSolve,
             `UniformCut.Chain, `UniformCut.ExactChecks, `UniformCut.ExactElimination].contains mod then
         throwError "Banked dependency in {mod}"
     if layer mod < 3 then

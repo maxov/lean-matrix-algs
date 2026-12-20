@@ -143,7 +143,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Elimination.lean), [Inverse](MatrixAlgorithms/Inverse.lean) and [SolveWork](MatrixAlgorithms/SolveWork.lean) | Gauss–Jordan elimination on the normal equations, checked inversion and solving in O(n³+1), including singularity detection |
 | [GaussJordan](MatrixAlgorithms/GaussJordan.lean) and [Gram](MatrixAlgorithms/Gram.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
-| [Graph](GraphAlgorithms/Banked/Graph.lean) | Degree, Laplacian and quadratic routines still used by banked clients |
+| [Graph](GraphAlgorithms/Banked/Graph.lean) | Laplacian application for sampled solver clients |
 | [Refinement](GraphAlgorithms/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
 | [Vector](MatrixAlgorithms/VectorWork.lean) and [graph examples](GraphAlgorithms/SolverWork.lean) | Uniform vector and graph complexity results and a conditional solver theorem |

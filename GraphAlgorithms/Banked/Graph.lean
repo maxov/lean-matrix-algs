@@ -68,14 +68,6 @@ theorem assemble_spec (h : G.Stored s) (out : BankId) (x y : ScalarExpr 1 true) 
       (read i t (f.trans g)).2⟩)).post
   exact fun _ ht => ⟨f.trans ht.1, ht.2⟩
 
-def degrees (out : BankId) := assemble out (.load 0 idx) (.load 0 idx)
-
-theorem degrees_spec (h : G.Stored s) (hw : 0 ≠ out) :
-    Hoare (degrees out) (· = s) (fun t => ScalarFrame out s t ∧ Holds out G.degree t)
-      ((3 + n * 5) + ((3 + m * 11) + (3 + m * 11))) :=
-  assemble_spec h out (.load 0 idx) (.load 0 idx) G.weight G.weight
-    fun i _ f => ⟨f.keep hw h.weight i, f.keep hw h.weight i⟩
-
 def applyLap (a out : BankId) := assemble out (current a) (negative (current a))
 def lapTime (n m : ℕ) := (3 + n * 5) + ((3 + m * 19) + (3 + m * 21))
 
@@ -90,22 +82,6 @@ theorem lap_spec (h : G.Stored s) {a : BankId} {x : Vec n}
   refine ⟨hc, ?_⟩
   change (0 : ℝ) - (current a).read (RealRAM.push i.val emptyEnv) t = -G.flux x i
   rw [hc, zero_sub]
-
-def quadratic (a out : BankId) := reduceSum (header 1) out (.mul (current a) (delta a))
-
-theorem quadratic_spec (h : G.Stored s) {a : BankId} {x : Vec n}
-    (hw : 0 ≠ out) (ha : a ≠ out) (hx : Holds a x s) :
-    Hoare (quadratic a out) (· = s) (fun t => ScalarFrame out s t ∧ t.scalar out 0 = G.energy x)
-      (3 + (3 + m * 25)) := by
-  rw [energy_eq]
-  refine reduce_spec s (header 1) out (.mul (current a) (delta a)) _ ?_ ?_
-  · intro t f
-    change t.nat 0 1 = m
-    rw [f.nat, h.edges]
-  intro i t f
-  have d := delta_eval (h.keep f hw) (f.keep ha hx) i
-  change (current a).read (RealRAM.push i.val emptyEnv) t * (delta a).read (RealRAM.push i.val emptyEnv) t = _
-  rw [current_eval (h.keep f hw) (f.keep ha hx) i, d, flux, pow_two, mul_assoc]
 
 end
 end GraphAlgorithms.Graph
@@ -127,6 +103,5 @@ namespace RealRAM.Graph
 export GraphAlgorithms.Graph (
   incidence lap flux energy seminorm incidence_apply gather transpose_apply lap_apply energy_eq
   energy_nonneg seminorm_sq Stored leftAddr rightAddr delta current negative delta_eval
-  current_eval assemble assemblyTime assemble_spec degree degrees
-  degrees_spec applyLap lapTime lap_spec quadratic quadratic_spec)
+  current_eval assemble assemblyTime assemble_spec degree applyLap lapTime lap_spec)
 end RealRAM.Graph

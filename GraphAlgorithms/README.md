@@ -78,6 +78,10 @@ For preparation time P and query time Q, [Solver.refinement](SolverWork.lean) co
 
 [Scoring](SweepScore.lean) pays to copy the winning indicator over the input scores, then calls the cut evaluator. On the [four-vertex path](SweepChecks.lean), sorting and sweeping take at most 764 instructions, or 904 with scoring. [UniformCut](../UniformCut/SweepRAM.lean) derives a factor-two improvement for a qualifying low-energy iterate of a valid walk.
 
+## Sparse refinement
+
+[Supplied factors](SparseCost.lean) and [degree preconditioning](LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](ShiftOperator.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [UniformCut](../UniformCut/SparseSolve.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../SPARSE_SOLVER.md) gives the full budgets through halt.
+
 ## Other graph programs
 
 `import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination and sampling. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.

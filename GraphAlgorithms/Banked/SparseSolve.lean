@@ -83,55 +83,5 @@ theorem program_spec (G : Graph n m) (d b : Vec n) (F : Factor n) (p : ℕ) :
   intro i _
   exact body_spec _ _ _ _ _
 
-/-- Setup for the standalone solver. The pivot is d + 2 degree.
-The empty edit list is explicitly written even for dirty scratch space. -/
-def pivotExpr : ScalarExpr 1 true := ScalarExpr.add (.load 4 idx) (.add (.load 1 idx) (.load 1 idx))
-def prepare := Graph.degrees 1 ;; tabulate (header 0) 1 pivotExpr ;; Code.storeNat 0 (.lit 3) (.lit 0)
-def setupTime (n m : ℕ) := 15 + 17*n + 22*m
-
-theorem prepare_spec (G : Graph n m) (d b : Vec n) (pos : ∀ i, 0 < d i) (p : ℕ) :
-    Hoare prepare (fun s => Input G d b s ∧ s.nat 0 2 = p)
-      (fun t => Input G d b t ∧ Stored (localFactor G d pos) t ∧ t.nat 0 2 = p)
-      (setupTime n m) := by
-  rw [show setupTime n m = ((3 + n*5) + ((3 + m*11) + (3 + m*11))) +
-    ((3 + n*12) + 3) by unfold setupTime; omega]
-  apply liftHoare
-  rintro s ⟨h,hp⟩
-  apply (Graph.degrees_spec (out := 1) h.graph (by decide)).bind
-  rintro t ⟨f,deg⟩
-  have ht := h.keep f (by decide)
-  apply (tabulate_spec emptyEnv t (header 0) 1 pivotExpr (localFactor G d pos).pivot
-    ht.graph.vertices ?_).bind
-  · rintro u ⟨g,piv⟩ v rfl
-    have hv := ht.keep g (by decide)
-    refine ⟨?_, le_rfl⟩
-    change Input G d b (v.writeNat 0 3 0) ∧ Stored _ (v.writeNat 0 3 0) ∧
-      (v.writeNat 0 3 0).nat 0 2 = p
-    refine ⟨⟨⟨?_,?_,?_,?_,hv.graph.weight⟩,hv.diag,hv.rhs⟩,⟨?_,?_,?_,?_,piv⟩,?_⟩ <;>
-      simp [Memory.writeNat, localFactor, g.nat, f.nat, hp, h.graph.vertices, h.graph.edges,
-        h.graph.src, h.graph.dst]
-  intro i v g same
-  change v.scalar 4 i + (v.scalar 1 i + v.scalar 1 i) = _
-  rw [same, deg i, g.keep (by decide) ht.diag i]
-  rfl
-
-def standalone := prepare ;; program
-
-theorem standalone_spec (G : Graph n m) (d b : Vec n) (pos : ∀ i, 0 < d i) (p : ℕ) :
-    Hoare standalone (fun s => Input G d b s ∧ s.nat 0 2 = p)
-      (state G d b (localFactor G d pos) (iterate (localFactor G d pos) (system G d) b (4*p)))
-      (setupTime n m + time n m 0 p) :=
-  (prepare_spec G d b pos p).seq (program_spec G d b (localFactor G d pos) p)
-
-theorem growth {α : Type} (L : Filter α) (n m q p : α → ℕ) :
-    Asymptotics.IsBigO L (fun a => ((setupTime (n a) (m a) + time (n a) (m a) (q a) (p a) : ℕ) : ℝ))
-      (fun a => (((p a + 1) * (n a + m a + q a + 1) : ℕ) : ℝ)) := by
-  apply bigO_of_le L 200
-  intro a
-  unfold setupTime time
-  simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one, ← Nat.mul_assoc]
-  ring_nf
-  omega
-
 end
 end MatrixAlgorithms.SparseFactor

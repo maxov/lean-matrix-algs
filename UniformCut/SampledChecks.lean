@@ -38,7 +38,7 @@ theorem singleton (w : Incidence.Supply 2 1) (b : Vec 1) :
     simp [F,transposed,MatrixAlgorithms.SparseFactor.run,system_energy,diagEnergy,RealRAM.Graph.energy_eq]
     constructor <;> nlinarith [sq_nonneg (x 0)]
   rw [show (1:ℝ)/8 = (2^3)⁻¹ by norm_num]
-  apply RAM.build_and_query G box b Incidence.builder _ 697 0 3
+  apply RAM.sampled_on_banks G box b Incidence.builder _ 697 0 3
   intro s h
   obtain ⟨path,inp,prec,out,c⟩ := Incidence.builder_spec pos (by decide) h
   let z := Incidence.outcome G 1 pos (by decide : 0 < 1) w

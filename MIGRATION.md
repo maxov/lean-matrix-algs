@@ -17,14 +17,14 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
 - [x] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
 - [x] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
-- [ ] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
+- [x] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
 - [ ] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
 - [ ] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
 - [ ] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
 - [ ] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
 - [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
-- [ ] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
+- [x] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
 - [ ] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
 - [ ] 11d · Keep independent uniform-cut mathematics. Connect schedules, tapes and operation counts to verified calls with explicit routing hypotheses.
 - [ ] 11e · Keep nonuniform gap and rounding mathematics. Replace banked graph certificate, verify rational computation and finite randomness.
@@ -312,8 +312,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `UniformCut.DenseSolve` † — `solve`, `solve_spec`
 - [x] `UniformCut.ExactChecks` † — `singular`, `empty`
 - [x] `UniformCut.ExactElimination` † — `sdd_solve`, `cubic`
-- [ ] `UniformCut.SparseChecks` † — `chain_good`, `supplied_chain`
-- [ ] `UniformCut.SparseSolve` † — `sparse_precision`, `dominant_solve`
+- [x] `UniformCut.SparseChecks` † — `chain_good`, `supplied_chain`
+- [x] `UniformCut.SparseSolve` † — `sparse_precision`, `dominant_solve`
 
 ### 11c
 
@@ -651,3 +651,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9f, shifted graph operator. Edges.setup shares the unpacking proof between all sparse graph operators. Edges.shiftedLap accepts the original edge and shift arrays, costs 17n+38m+24 per invocation and has a standalone Frontier theorem including initialization and halt. No degree condition or spectral assumption is needed for the product. Full build, audit of 18,159 declarations and replay of graph (152) passed.
 - 9f, sparse query with supplied factor. Refinement.query_spec preserves all inputs, evaluates 4p steps and handles even raw zero pivots. Refinement.query_factor specializes to the original iterate. Refinement.build_and_query includes the builder cost and requires actual stored cells. The complete supplied program costs 4n+39+4p(58n+38m+34q+77) through halt, formerly 8+5n+4p(26+40n+40m+50q). The uniform bound and memory fit use (p+1)(n+m+q+1). Full build, audit of 18,258 declarations and replay of graph (163) passed. Retire the old timing lemma with its last sampled consumer.
 - 9f, standalone degree builder. LocalBuilder reads the same input graph as the query, writes all empty edit headers, assembles weighted degrees and adds twice the degree to each shift. It costs 15n+22m+45 from dirty scratch. The full program pays 19n+22m+84+4p(58n+38m+77) through halt, formerly 23+22n+22m+4p(26+40n+40m). The logarithmic width constant is 9. No spectral or degree hypothesis is needed for execution. Full build, audit of 18,333 declarations and replay of graph (166) passed.
+- 9f and 11b, UniformCut integration. SparseSolve and SparseChecks use assembled executions, including the precision specialization and the same energy error guarantees for every RHS. The shifted four-vertex path takes at most 5,302 steps and the two-edit chain 4,791 through halt, formerly 3,849 and 3,935. Removed the banked standalone solver, degree and quadratic routines. The sampled builder and residual test still need the banked Laplacian and refinement loop pending 10d and 11c. The audit checks the deterministic clients transitively. Full build, audit of 18,326 declarations and replay of graph (166), RealRAM (152) and UniformCut (308) passed.
