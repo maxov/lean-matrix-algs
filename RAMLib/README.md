@@ -40,6 +40,7 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Update field registers or multiply checked words | [Arithmetic](Algebraic/Arithmetic.lean) |
 | Read or write a field array with checked addressing | [Array](Algebraic/Array.lean) |
 | Scan a range with a fixed bound on the body cost | [`Algebraic.scan`](Algebraic/Scan.lean) |
+| Run a verified step k times with an indexed representation | [`Realizes.iterate`](Algebraic/Scan.lean) |
 | Assemble a block returning a readable encoding | [`Realizes.executesSlice`](Algebraic/Function.lean) |
 
 **Scope.** A representation is a predicate. An impossible input predicate makes a block contract vacuous, and an uninformative output predicate proves little. For a complete computation theorem, establish the input representation on actual encoded inputs and recover the mathematical answer from the output. `Realizes.executes` requires a represented state, valid control labels and a valid result register. It adds one instruction for halt. Frontier's function-level theorems also require encoding and word-width guarantees.
@@ -56,7 +57,7 @@ The [graph energy proof](../RealRAM/FrontierEnergy.lean) uses `compFrame` twice.
 | 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
 | 3. Vector kernels (implemented) | [MatrixAlgorithms](../MatrixAlgorithms/README.md) verifies addition, scaling and dot products, including empty inputs, and exports Frontier complexity theorems. |
 | 4. Dense matrices (implemented) | [Rectangular matrix-vector multiplication](../MatrixAlgorithms/DenseWork.lean) reuses the read-only dot product and proves the scratch requirement. |
-| 5. Iterative algorithms | Compose the kernels into Richardson iteration and prove its total cost, including loop overhead. |
+| 5. Iterative algorithms (implemented) | [Richardson iteration](../MatrixAlgorithms/RichardsonWork.lean) composes the kernels and charges setup, scratch access, repeated steps and loop overhead. |
 | 6. Remaining applications | Move graph algorithms into `GraphAlgorithms`, migrate downstream proofs and retire superseded code once its guarantees are covered. |
 
 The existing `RealRAM` applications keep their current imports during the transition. Bounds for banked programs need separate proofs on Frontier's machine.

@@ -1,2 +1,3 @@
 import MatrixAlgorithms.VectorChecks
 import MatrixAlgorithms.DenseChecks
+import MatrixAlgorithms.RichardsonChecks

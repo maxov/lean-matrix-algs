@@ -20,6 +20,20 @@
 
 `Dense.mv_work` proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
 
+## Richardson iteration
+
+For a square matrix A, the [verified step](RichardsonStep.lean) computes
+
+\[
+x_{i+1}=x_i+\eta(b-Ax_i).
+\]
+
+The [input](RichardsonInput.lean) extends a dense instance with b, the rate η and an iteration count k. Each step computes the image, overwrites that scratch vector with the scaled residual, then adds it to the current iterate. Only these two vectors may change. The matrix and right-hand side remain available on every pass.
+
+[`Richardson.solve_run`](RichardsonWork.lean) gives an instruction bound of **22 + k(9n² + 39n + 21)**, including setup and halt. `solve_uniform` uses a single program for all input dimensions and iteration counts. For a prescribed schedule k(n), `solve_work` gives O(1 + k(n)(n + 1)²). The iteration count remains an encoded input and must fit the word width. These theorems compute the requested iterate. Convergence requires separate mathematical hypotheses.
+
+[RichardsonChecks](RichardsonChecks.lean) verifies the unchanged result for zero iterations and two half steps on the scalar identity system. The latter returns 3 in at most 160 instructions.
+
 ## Verification
 
 ```sh

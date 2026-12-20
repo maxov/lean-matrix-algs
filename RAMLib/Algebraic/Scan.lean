@@ -1,6 +1,7 @@
 module
 
 public import CslibFrontier.Computability.GenericRAM.Algebraic.Structured
+public import RAMLib.GenericRAM.Realization
 
 /-!
 # Counted scans on the algebraic RAM
@@ -59,3 +60,32 @@ theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K les
   exact ⟨t, run, h.2⟩
 
 end RAMLib.Algebraic
+
+namespace RAMLib.Realizes
+
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
+
+/-- Iterate a verified implementation. The indexed representation exposes the loop counter
+but leaves the mathematical step independent of that counter. The body pays for advancing
+the counter. The effect relation must hold initially and compose across iterations. -/
+theorem iterate {K α : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
+    {r m b : ℕ} {body : Code (model K less) r} {f : α → α}
+    {F : Data (model K less) r → Data (model K less) r → Prop}
+    (idx len : Fin r) (A : ℕ → Rep (model K less) r α)
+    (header : ∀ i w x d, A i w x d →
+      m < 2 ^ w ∧ d.regs idx = .inl i ∧ d.regs len = .inl m)
+    (step : ∀ i, i < m → Realizes body (A i) (A (i+1)) f (fun _ => b) F)
+    (refl : ∀ s, F s s) (trans : ∀ s t u, F s t → F t u → F s u) :
+    Realizes (.loop (belowLength idx len) body) (A 0) (A m) (f^[m])
+      (fun _ => m * (b + 2) + 2) F := by
+  intro w x s hs
+  let I (i : ℕ) (d : Data (model K less) r) := A i w (f^[i] x) d ∧ F s d
+  exact scan idx len (header 0 w x s hs).1 I
+    (fun i d h => (header i w _ d h.1).2) ⟨hs, refl s⟩ (by
+      intro i d h hi
+      obtain ⟨e, run, he, frame⟩ := step i hi w _ d h.1
+      refine ⟨e, run, ?_, trans s d e h.2 frame⟩
+      rw [Function.iterate_succ_apply']
+      exact he)
+
+end RAMLib.Realizes
