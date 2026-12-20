@@ -11,7 +11,7 @@ def input (x y : Fin n → ℤ) : PairInput :=
   ⟨n,fun i => x i,fun i => y i⟩
 
 /-- All completions of the two vectors and the header are allowed. -/
-theorem rational_dot (s : State) (h : VectorAdd.inputs.holds (input x y) (cast s)) :
+theorem rational_dot (s : State) (h : (pairLayout 1 2 (by decide)).holds (input x y) (cast s)) :
     let r := execute Clients.innerProduct.impl.program emptyEnv s
     r.value.scalar 4 0 = (IntegerDot.dot x y : ℚ) ∧ r.usage.steps ≤ Dot.budget n := by
   obtain ⟨⟨_,_,rfl,out⟩,time⟩ := Clients.innerProduct.impl.correct (input x y) _ h
@@ -24,7 +24,7 @@ theorem rational_dot (s : State) (h : VectorAdd.inputs.holds (input x y) (cast s
 
 /-- Different machines and prices, with equal outputs even on empty inputs. -/
 theorem sameDot (hx : IntegerDot.Small x b) (hy : IntegerDot.Small y b)
-    (s : State) (h : VectorAdd.inputs.holds (input x y) (cast s)) :
+    (s : State) (h : (pairLayout 1 2 (by decide)).holds (input x y) (cast s)) :
     let r := execute Clients.innerProduct.impl.program emptyEnv s
     ∃ u v k, k ≤ 146*scale n b ∧
       Execution (.ready (stream (pairs x y)) [] []) (.halt u v) k ∧

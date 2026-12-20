@@ -16,17 +16,6 @@ namespace RealRAM.PhaseTwo
 noncomputable section
 open Richardson
 
-example : (Operator.sparse 0).bilinear.program = Bilinear.sparseAlgorithm.program := rfl
-example : (Operator.dense 0).bilinear.program = Bilinear.denseAlgorithm.program := rfl
-
-example : Shared.legal 3 [.applyA,.add,.norm] = false := by decide
-example : Shared.legal 0 [.applyA,.norm,.add] = false := by decide
-example : Shared.legal 3 [.applyA,.applyA,.norm,.add] = false := by decide
-example : Shared.legal 2 [.applyA,.norm,.add] = false := by decide
-example : (Shared.plan (Operator.dense 0) Shared.reuse).time =
-    (Shared.plan (Operator.dense 0) Shared.fresh).time := rfl
-example : (Shared.plan (Operator.sparse 0) Shared.reuse).time =
-    (Shared.plan (Operator.sparse 0) Shared.fresh).time := rfl
 example : Clients.innerProduct.time = fun a => Dot.budget a.n := rfl
 
 theorem zeroIterations {F G : Family} (S : System F G) (z : Input F G) (h : z.k = 0) :

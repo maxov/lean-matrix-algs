@@ -85,16 +85,6 @@ def identity (w : ℕ) : Operator IdData w where
     rw [one_mulVec]
     exact tabulate_spec emptyEnv s _ _ _ x hr fun i _ f e => (f.cell i e src).trans (v i)
 
-def matVec (A : Operator F 0) : MatVec A.storage (fun a => A.cost a.data a.x) where
-  program := A.code 1 3
-  correct := by
-    rintro a s ⟨hr,hc,m,x,_⟩
-    obtain ⟨⟨f,v⟩,tm⟩ := A.call (src := 1) (dst := 3) a.data a.x s (by decide)
-      (by decide) hr hc m x s rfl
-    exact ⟨⟨f.frame, _, rfl, (congrFun (congrFun f.nat 0) 0).trans hr, v⟩, tm⟩
-
-def bilinear (A : Operator F 0) := Bilinear.algorithm A.storage A.matVec
-
 end Operator
 end
 end RealRAM

@@ -97,6 +97,14 @@ The width threshold uses the full encoded length. [The regression proofs](Biline
 
 [The query contract](OperatorService.lean) starts with the matrix and pointers in place. `Ready.put` shows that the request can be replaced without disturbing the matrix. The caller must pay to generate or copy a new request. A regression proof keeps a third value live through both calls.
 
+## One product, two results
+
+[`Shared.verified`](Shared.lean) returns the pair (‖Ax‖², Ax + y). The [input](OperatorInput.lean) contains length-prefixed x and y, then the matrix block prefixed by its cell count. The caller can keep the product in separate scratch or place it at the future sum. Both placements preserve the inputs. With reuse the output and scratch together need m + 2 cells. Separate scratch needs 2m + 2.
+
+`Shared.once` exposes the actual setup, single invocation and final computation. For a product block costing M the total is at most M + 17m + 31 including halt. With dense rows this gives 9mn + 28m + 38, and with z stored coordinates it gives 21m + 16z + 46. [The assembled checks](SharedChecks.lean) verify (144, [17]) from two coincident entries and (0, []) for zero rows under either placement.
+
+[Scalar clients](OperatorScalar.lean) use the same call to return yᵀAx or ‖Ax‖² while preserving Ax at a cost of at most M + 9m + 25 including halt.
+
 ## Richardson iteration
 
 For a square matrix A, the [verified step](RichardsonStep.lean) computes

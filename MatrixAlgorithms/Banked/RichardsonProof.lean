@@ -1,5 +1,4 @@
 import MatrixAlgorithms.Banked.Richardson
-import MatrixAlgorithms.Banked.Shared
 
 namespace RealRAM.Richardson
 noncomputable section

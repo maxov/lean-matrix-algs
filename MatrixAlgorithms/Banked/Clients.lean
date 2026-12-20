@@ -8,9 +8,6 @@ open Richardson
 def innerProduct := (Dot.algorithm 1 2 4 (by decide) (by decide) (by decide)).realize
 variable {F G : Family} (S : System F G)
 
-def squaredProduct (A : Operator F 0) :=
-  Dot.square.realize.comp A.matVec.realize
-
 abbrev solver := construct S
 
 theorem solver_time (a b : Input F G → ℕ)

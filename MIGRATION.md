@@ -112,7 +112,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
 - [ ] `MatrixAlgorithms.Banked.Regression` † — `duplicates`, `duplicateResult`
 - [ ] `MatrixAlgorithms.Banked.Vector` † — `inner_spec`, `squared_spec`
-- [ ] `MatrixAlgorithms.Banked.VectorAdd` † — `twiceComputable`, `preserves`
+- [x] `MatrixAlgorithms.Banked.VectorAdd` † — `twiceComputable`, `preserves`
 - [ ] `RealRAM.Kernels` † — `scatterCost`, `scatter_spec`
 
 ### 8b
@@ -137,7 +137,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `MatrixAlgorithms.Banked.Richardson` † — `budget`, `envelope`
 - [ ] `MatrixAlgorithms.Banked.RichardsonFlat` † — `denseFlat`, `sparseFlat`
 - [ ] `MatrixAlgorithms.Banked.RichardsonProof` † — `denseWithin`, `sparseWithin`
-- [ ] `MatrixAlgorithms.Banked.Shared` † — `sameBudget`, `both`
+- [x] `MatrixAlgorithms.Banked.Shared` † — `sameBudget`, `both`
 
 ### 8e
 
@@ -618,3 +618,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 8a, coordinatewise operations. `Kernel.Binary` prices a supplied field operation separately from loop overhead. Subtraction costs 10n + 9, min and max 11n + 9, division 13n + 9 and reciprocals 12n + 7 including halt. Each reciprocal previously had a banked budget of 8 per element plus 3 setup. `checkedDiv` guards the partial machine instruction to preserve the old total quotient and reports zero divisors. Removed the old reciprocal, scale and sum-of-squares blocks or proofs. All native primitives in 8a are available. Legacy vector clients still use the banked dot, copy, zip and maximum routines. Full build, axiom audit of 16,237 declarations and 60-module matrix replay passed.
 - 8d, direct and repeated applications. `Operator.Implements` accepts an ordinary rectangular linear map and query-dependent cost. `dense_spec`, `sparse_spec`, `diagonal_map` and `identity` use m(9n+11)+7, 4m+16z+15, 10n+4 and 7n+3 instructions. The four register moves in `invoke` are additional. Removed banked composition and two-query proofs. `compose` uses separate slices even for two sparse matrices. `twoQueries` charges 7n+14 beyond the two calls, formerly 6n+3. `Ready.put` checks consistency of replacement requests, and `Implements.query` preserves all other memory at return. Stronger confinement of every intermediate write in the original service remains to be recovered. The matrix root and PhaseTwo built, including a live-neighbour regression, and kernel replay passed for 64 modules.
 - 7c and 8d, intermediate stores. `AtOps` checks instructions at reachable states using Frontier's successful execution relation. `WritesIn` restricts even a store of the value already present. The allocator, counted updates, scatter and direct operators prove this property. Tabulation and scatter require store-free element blocks, which all current instances satisfy. `Implements.query_writes` recovers the temporary-write guarantee. Retired `MatrixAlgorithms.Banked.OperatorService` and its setup and write checks. Full build, audit of 16,395 declarations, RAMLib replay (14 modules) and MatrixAlgorithms replay (65 modules) passed.
+- 8d, shared product. Removed banked Shared, its schedule and the last VectorAdd placement code. Wire proofs now name their input layout directly. Replaced the generic operator bilinear and squared-product clients. `Shared.once` exposes the one call between setup and finish. The output (‖Ax‖², Ax+y) costs M+17m+31 including halt for either placement, previously M+21m+9 before flat compilation. Scalar results alone cost M+9m+25. The matrix block length is explicit in the input and setup reads it. MatrixAlgorithms and PhaseTwo built. Matrix replay passed for 69 modules, including duplicate-coordinate and zero-row executions with both placements.

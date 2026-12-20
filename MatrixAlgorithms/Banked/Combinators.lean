@@ -1,6 +1,5 @@
 import RealRAM.Realization
 import MatrixAlgorithms.Banked.Operator
-import MatrixAlgorithms.Banked.VectorAdd
 
 namespace RealRAM
 noncomputable section

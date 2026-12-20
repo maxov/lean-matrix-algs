@@ -1,4 +1,5 @@
-import MatrixAlgorithms.OperatorService
+import MatrixAlgorithms.OperatorScalar
+import MatrixAlgorithms.SharedChecks
 import MatrixAlgorithms.Reciprocal
 import MatrixAlgorithms.ProductChecks
 import MatrixAlgorithms.Trace

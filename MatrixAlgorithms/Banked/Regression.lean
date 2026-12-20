@@ -1,5 +1,4 @@
 import MatrixAlgorithms.Banked.Dot
-import MatrixAlgorithms.Banked.VectorAdd
 import Mathlib.Tactic.NormNum
 
 /-! Syntax rejection, exact measurements and semantic counterexamples.
@@ -15,10 +14,6 @@ noncomputable section
 
 #guard_msgs (drop info) in
 #check_failure (.quot (.lit 4) (.lit 2) : NatExpr 0)
-
--- Dot.square consumes bank 3, but the addition here produces bank 4.
-#guard_msgs (drop info) in
-#check_failure Dot.square.comp (VectorAdd.atBanks 1 2 4 (by decide))
 
 def junk : Memory := ⟨fun _ _ => 10000, fun _ _ => 99⟩
 def measure (p : Program) := (run p emptyEnv junk).usage

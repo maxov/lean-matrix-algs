@@ -1,5 +1,4 @@
 import MatrixAlgorithms.Banked.Richardson
-import MatrixAlgorithms.Banked.Shared
 
 namespace RealRAM
 noncomputable section
@@ -89,17 +88,5 @@ theorem counts (S : System F G) (p : Placement) (z : Input F G) (s : Memory)
   · exact (c .B).trans ((Nat.mul_one _).trans h.1.count)
 end Richardson
 
-namespace Shared
-def schedule (A : Operator F 0) (p : Placement) : Schedule :=
-  .thenDo ⟨.A,A.code 1 p.u⟩ <| .thenDo ⟨.localWork,inner p.u p.u 4 false⟩ <|
-    .last ⟨.localWork,VectorAdd.placed p.u 2 3⟩
-
-theorem once (A : Operator F 0) (p : Placement) (s : Memory) :
-    ((schedule A p).observe s).1 = run (plan A p).impl.program emptyEnv s ∧
-    ((schedule A p).observe s).2.count .A = 1 := by
-  rw [Schedule.observe_eq]
-  exact ⟨rfl,rfl⟩
-
-end Shared
 end
 end RealRAM
