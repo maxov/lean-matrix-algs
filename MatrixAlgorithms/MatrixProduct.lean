@@ -126,7 +126,7 @@ theorem compute (h : ready w a s) :
     (fun i => (rest _ (by omega)).trans (left.data i))
     (fun i => (rest _ (by omega)).trans (right.data i))
     hm (by omega) (by omega) hn hk room fit
-  exact ⟨t,(start.within.seq run).mono (by unfold cost; omega),
+  exact ⟨t,(start.within.seq run.within).mono (by unfold cost; omega),
     header.finish (B := a.A*a.B) ((frame.reg 16 (by decide)).trans ret) room hm hk rest out
       (fun i hi => frame.mem _ (by simp; omega))⟩
 

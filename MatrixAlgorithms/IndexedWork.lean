@@ -120,6 +120,27 @@ def scatterSetup : Block :=
   .seq (.op (.alu .wordAdd 7 ![5,1])) <| .seq (.op (.alu .wordAdd 5 ![5,5]))
   (.op (.alu .wordAdd 4 ![5,1]))
 
+/-- Amounts and keys are followed by the destination length word.
+The subsequent output cells may be live values or uninitialized. -/
+theorem scatterSetup_spec {w : ℕ} (zero : s.regs 0 = .inl 0) (len : s.mem 0 = .inl m)
+    (ptr : m+1+(m+1)+1 < 2^w) :
+    ∃ e, Exec w scatterSetup s e 8 ∧ Bounds e m ∧ e.regs 4 = .inl (m+1+(m+1)+1) ∧
+      e.regs 6 = .inl 1 ∧ e.regs 7 = .inl (m+2) ∧ e.regs 5 = .inl (m+1+(m+1)) ∧ e.mem = s.mem := by
+  let p := m+1+(m+1)
+  have head := Vector.header_spec (s := s) zero len (by omega : m+1 < 2^w)
+  let d := (Vector.prepared s m).set 6 (.inl 1)
+  have indexPtr := exec_wordAdd (x := d) (dst := 7) (a := 5) (b := 1)
+    (u := m+1) (v := 1) rfl rfl (by omega : m+2 < 2^w)
+  let f := d.set 7 (.inl (m+2))
+  have out := exec_wordAdd (x := f) (dst := 5) (a := 5) (b := 5)
+    (u := m+1) (v := m+1) rfl rfl (by unfold p; omega : p < 2^w)
+  have first := exec_wordAdd (x := f.set 5 (.inl p)) (dst := 4) (a := 5) (b := 1)
+    (u := p) (v := 1) rfl rfl ptr
+  have setup := head.seq ((exec_word (dst := 6) (by omega : 1 < 2^w)).seq
+    (indexPtr.seq (out.seq first)))
+  let e := (f.set 5 (.inl p)).set 4 (.inl (p+1))
+  exact ⟨e,setup,⟨rfl,rfl⟩,rfl,rfl,rfl,rfl,rfl⟩
+
 def scatterProgram : Block := .seq scatterSetup scatterAdd
 
 theorem scatter_time : Realizes scatterProgram (entry addEnc) (slice 5 vectorEnc) updated
@@ -143,27 +164,18 @@ theorem scatter_time : Realizes scatterProgram (entry addEnc) (slice 5 vectorEnc
     · have : (2:ℕ)^8 ≤ 2^w := Nat.pow_le_pow_right (by decide) wide
       omega
     · have := (a.index ⟨0,Nat.pos_of_ne_zero h⟩).isLt; omega
-  have head := Vector.header_spec (s := s) rfl len (by omega : a.m+1 < 2^w)
-  let d := (Vector.prepared s a.m).set 6 (.inl 1)
-  have indexPtr := exec_wordAdd (x := d) (dst := 7) (a := 5) (b := 1)
-    (u := a.m+1) (v := 1) rfl rfl (by omega : a.m+2 < 2^w)
-  let f := d.set 7 (.inl (a.m+2))
-  have out := exec_wordAdd (x := f) (dst := 5) (a := 5) (b := 5)
-    (u := a.m+1) (v := a.m+1) rfl rfl (by omega : p < 2^w)
-  have first := exec_wordAdd (x := f.set 5 (.inl p)) (dst := 4) (a := 5) (b := 1)
-    (u := p) (v := 1) rfl rfl ptr
-  have setup := head.seq ((exec_word (dst := 6) (by omega : 1 < 2^w)).seq
-    (indexPtr.seq (out.seq first)))
-  let e := (f.set 5 (.inl p)).set 4 (.inl (p+1))
-  obtain ⟨t, run, _, data, keep, rest⟩ := scatterAdd_spec (s := e) (index := a.index)
-    (x := a.base) (v := a.values) (p := p+1) (q := 1) (r := a.m+2) ⟨rfl,rfl⟩ rfl rfl rfl
-    mfit (by unfold p; omega) (by omega) (by omega) (by unfold p; omega) (by unfold p; omega) x v keys
-  refine ⟨t, (setup.within.seq run).mono (by dsimp; omega),
-    vector_result ((keep 5 (by decide)).trans (show e.regs 5 = .inl p from rfl))
-      (by unfold p; omega) ((rest _ (by omega)).trans n) data, ?_⟩
+  obtain ⟨e,setup,h,base,values,ids,ret,mem⟩ := scatterSetup_spec (s := s) rfl len ptr
+  obtain ⟨t,run,_,data,keep,rest⟩ := scatterAdd_spec (index := a.index) (x := a.base) (v := a.values)
+    h base values ids mfit (by unfold p at *; omega) (by omega) (by omega)
+    (by omega) (by omega) (fun i => (congrFun mem _).trans (x i))
+    (fun i => (congrFun mem _).trans (v i)) (fun i => (congrFun mem _).trans (keys i))
+  refine ⟨t,(setup.seq run).within.mono (by dsimp; omega),
+    vector_result ((keep 5 (by decide)).trans ret) (by unfold p at *; omega)
+      ((rest _ (by omega)).trans ((congrFun mem _).trans n)) data, ?_⟩
   intro m k hm hk
   obtain rfl := Sum.inl.inj (len.symm.trans hm)
-  exact (Sum.inl.inj (n.symm.trans hk)) ▸ rest
+  obtain rfl := Sum.inl.inj (n.symm.trans hk)
+  exact fun i hi => (rest i hi).trans (congrFun mem i)
 
 theorem gather_work : RealComputableInO gathered (· + 1) Lookup.m :=
   gather_time.work (k := 8) (c := 10) (by decide) (by decide) (by decide)

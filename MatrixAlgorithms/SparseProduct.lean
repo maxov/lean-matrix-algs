@@ -54,7 +54,7 @@ theorem contribution_spec {ix : Reg} (ptr : Pointers s z r c v q p)
     (idx : s.regs ix = .inl j.val) (live : ix ≠ 8 ∧ ix ≠ 9 ∧ ix ≠ 10)
     (hr : r+z ≤ 2^w) (hc : c+z ≤ 2^w) (hv : v+z ≤ 2^w)
     (hq : q+n ≤ 2^w) (hm : m ≤ 2^w) :
-    ∃ e, ExecWithin w (contribution ix) s e 9 ∧ e.regs 9 = .inl (A.row j).val ∧
+    ∃ e, Exec w (contribution ix) s e 9 ∧ e.regs 9 = .inl (A.row j).val ∧
       e.regs 8 = .inr (A.value j * x (A.col j)) ∧ e.regs 3 = s.regs 3 ∧
       Keep s e ∧ e.mem = s.mem := by
   obtain ⟨h8,h9,h10⟩ := live
@@ -75,7 +75,7 @@ theorem contribution_spec {ix : Reg} (ptr : Pointers s z r c v q p)
     (a := v) (i := j.val) (by exact ptr.weights) (by simp [d₃,d₂,d₁,Data.set,h8,h9,h10,idx])
     (by omega : v+j.val < 2^w) (mat.weight j)
   refine ⟨_, (row.seq (col.seq (read.seq (value.seq
-    (exec_mul (dst := 8) (a := 11) (b := 8) (x := A.value j) (y := x (A.col j)) rfl rfl))))).within,
+    (exec_mul (dst := 8) (a := 11) (b := 8) (x := A.value j) (y := x (A.col j)) rfl rfl))))),
     rfl, rfl, rfl, ?_, rfl⟩
   intro l hl
   obtain ⟨_, h8, h9, h10, h11⟩ := protected_ne hl
@@ -84,7 +84,7 @@ theorem contribution_spec {ix : Reg} (ptr : Pointers s z r c v q p)
 theorem accumulate {y : Vec m} (ptr : Pointers s z r c v q p)
     (mat : Arrays s r c v A) (vec : Holds s q x) (init : Holds s p y)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
-    ∃ t, ExecWithin w (scatter (contribution 3)) s t (1 + (z*16+2)) ∧
+    ∃ t, Exec w (scatter (contribution 3)) s t (1 + (z*16+2)) ∧
       Writes w (scatter (contribution 3)) s p m ∧
       Holds t p (y + A.matrix *ᵥ x) ∧ Keep s t ∧ Outside s t p m := by
   have eq : y + A.matrix *ᵥ x = scattered A.row (fun j => A.value j * x (A.col j)) y := by
@@ -108,7 +108,7 @@ the output vector and registers 3, 8–11 and 13 can change. -/
 theorem product_spec (ptr : Pointers s z r c v q p) (cur : s.regs 13 = .inl p)
     (rows : s.regs 14 = .inl m) (mat : Arrays s r c v A) (vec : Holds s q x)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
-    ∃ t, ExecWithin w product s t (4*m + 16*z + 7) ∧ Writes w product s p m ∧
+    ∃ t, Exec w product s t (4*m + 16*z + 7) ∧ Writes w product s p m ∧
       Holds t p (A.matrix *ᵥ x) ∧
       t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13} (Set.Ico p (p+m)) s t := by
   apply zeroScatter_spec cur rows ptr.one room

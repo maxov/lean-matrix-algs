@@ -62,7 +62,7 @@ theorem sparse_spec : MatVec (rows := sparseRows) COO.enc sparseMV sparseImage s
       (by exact (frame.reg 4 (by decide)).trans ptr.dest) (by exact zero) (by omega)).seq
     (exec_wordAdd (dst := 4) (a := 17) (b := 0) (u := COO.size a+1) (v := 0)
       (by exact (frame.reg 17 (by decide)).trans yp) (by exact zero) (by omega)))
-  exact ⟨_, (start.within.seq (run.seq finish.within)).mono (by unfold sparseCost; omega),
+  exact ⟨_, (start.within.seq (run.within.seq finish.within)).mono (by unfold sparseCost; omega),
     ⟨one,rfl⟩, rfl, rfl, saved, fun i hi => (frame.mem _ (by simp; omega)).trans (congrFun mem i)⟩
 
 theorem sparse_linear :

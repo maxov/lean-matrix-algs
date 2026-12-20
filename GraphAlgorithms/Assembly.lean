@@ -14,13 +14,13 @@ def Contribution (G : Graph n m) (x : Vec k) (idx : Fin m → Fin n) (value : Ve
     (op : Block) (b : ℕ) : Prop :=
   readOnly op ∧ ∀ {w r c v q p} {d : D}, Table G x w r c v q p d → p+n < 2^w →
     ∀ i : Fin m, d.regs 3 = .inl i.val →
-      ∃ e, ExecWithin w op d e b ∧ e.regs 9 = .inl (idx i).val ∧
+      ∃ e, Exec w op d e b ∧ e.regs 9 = .inl (idx i).val ∧
         e.regs 8 = .inr (value i) ∧ e.regs 3 = .inl i.val ∧ Keep d e ∧ e.mem = d.mem
 
 theorem contribute {idx : Fin m → Fin n} {value : Vec m} {op : Block} {y : Vec n}
     (eval : Contribution G x idx value op b) (tab : Table G x w r c v q p s)
     (room : p+n < 2^w) (data : Holds s p y) :
-    ∃ t, ExecWithin w (scatter op) s t (1+(m*(b+7)+2)) ∧
+    ∃ t, Exec w (scatter op) s t (1+(m*(b+7)+2)) ∧
       Writes w (scatter op) s p n ∧ Holds t p (y+Graph.gather idx value) ∧
       Keep s t ∧ Outside s t p n := by
   apply scatter_spec idx value y tab.ptr.toBounds tab.ptr.dest
@@ -46,7 +46,7 @@ theorem both_spec {a b : Block} {u y : Vec m} {i j : ℕ}
   obtain ⟨d,start,w₁,out,_,frame⟩ := init
   have ht := tab.before frame.reg (fun i hi => frame.mem i (by simp; omega))
   obtain ⟨t,run,w₂,answer,_,rest⟩ := contribute right ht room out
-  refine ⟨_,(start.seq run).mono ?_,AtOps.seq start w₁ w₂,answer,
+  refine ⟨_,(start.seq run).within.mono ?_,AtOps.seq start.within w₁ w₂,answer,
     fun i hi => (rest i hi).trans (frame.mem i (by simp; omega))⟩
   exact le_of_eq (by ring)
 
@@ -56,7 +56,7 @@ theorem sources (G : Graph n m) (x : Vec n) :
   intro w r c v q p d t _ i idx
   obtain ⟨e,run,out⟩ := current_spec t i idx t.ptr.rows t.ptr.cols (by decide)
     (t.edges.row i) (t.edges.col i) t.left t.right
-  exact ⟨e,run.within,out⟩
+  exact ⟨e,run,out⟩
 
 theorem targets (G : Graph n m) (x : Vec n) :
     Contribution G x G.dst (-G.flux x) (current 5 7) 12 := by
@@ -64,7 +64,7 @@ theorem targets (G : Graph n m) (x : Vec n) :
   intro w r c v q p d t _ i idx
   obtain ⟨e,run,key,val,rest⟩ := current_spec t i idx t.ptr.cols t.ptr.rows (by decide)
     (t.edges.col i) (t.edges.row i) t.right t.left
-  refine ⟨e,run.within,key,?_,rest⟩
+  refine ⟨e,run,key,?_,rest⟩
   rw [val,Pi.neg_apply,Graph.flux,← mul_neg,neg_sub]
   rfl
 

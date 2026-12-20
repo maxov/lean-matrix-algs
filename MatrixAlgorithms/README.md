@@ -35,6 +35,7 @@
 | Function | Encoded input | Output | Instructions including halt |
 | --- | --- | --- | --- |
 | `Indexed.gathered` | m indices, vector | Gathered values replace the index list | ≤ 9m + 10 |
+| [`Indexed.weighted_work`](WeightedScatter.lean) | m contributions, m indices, destination length n | Newly initialized vector | 4n + 11m + 18 |
 | `Indexed.updated` | m contributions, m indices, vector | Vector updated in place | ≤ 11m + 12 |
 | `List.sum` | List of n reals | One real at address zero | ≤ 6n + 9 |
 | `Extrema.minimum`, `Extrema.maximum` | Nonempty vector of length n | An extremal value at address zero | ≤ 7n + 2 |

@@ -45,7 +45,7 @@ theorem scatterAdd_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (fit : m < 2^w) (hp : p+n ≤ 2^w) (hq : q+m ≤ 2^w) (hr : r+m ≤ 2^w)
     (safe : q+m ≤ p ∨ p+n ≤ q) (sep : r+m ≤ p ∨ p+n ≤ r)
     (hx : Holds s p x) (hv : Holds s q v) (hi : Indices s r index) :
-    ∃ t, ExecWithin w scatterAdd s t (1 + (m*11+2)) ∧
+    ∃ t, Exec w scatterAdd s t (1 + (m*11+2)) ∧
       Writes w scatterAdd s p n ∧
       Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
   apply scatter_spec (b := 4) index v x head dest fit hp hx rfl
@@ -58,7 +58,7 @@ theorem scatterAdd_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (dst := 8) (tmp := 10) (base := 6) (index := 3) (a := q) (i := j.val)
     (x := v j) (by exact hs) (by exact idx) (by omega : q+j.val < 2^w)
     ((rest _ (by omega)).trans (hv j))
-  refine ⟨_, (key.seq data).within, rfl, rfl, idx, ?_, rfl⟩
+  refine ⟨_, key.seq data, rfl, rfl, idx, ?_, rfl⟩
   intro l hl
   obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
   simp [Data.set, h8, h9, h10]

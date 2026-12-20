@@ -72,8 +72,8 @@ theorem inPlace_spec (l : List (Edit n)) (ptr : COO.Pointers s l.length r c v p 
   have outside : Outside s b p n := fun i hi => (g i hi).trans (f i hi)
   obtain ⟨t,bw,w₃,out,_,h⟩ := backward l ptr' (mat.keep outside hr hc (by omega)) u hr hc
     (by omega) room
-  exact ⟨t,(fw.seq (div.seq bw)).mono (by omega),
-    AtOps.seq fw w₁ (AtOps.seq div w₂ w₃),out,fun i hi => (h i hi).trans (outside i hi)⟩
+  exact ⟨t,(fw.within.seq (div.seq bw.within)).mono (by omega),
+    AtOps.seq fw.within w₁ (AtOps.seq div w₂ w₃),out,fun i hi => (h i hi).trans (outside i hi)⟩
 
 end
 end MatrixAlgorithms.SparseFactor

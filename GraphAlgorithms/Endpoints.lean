@@ -17,7 +17,7 @@ theorem endpoint_spec {addr src : Reg} {u : Fin n} {a : ℝ} (i : Fin m)
     (key : s.regs addr = .inl r) (value : s.regs src = .inl q) (live : Protected src)
     (idx : s.regs 3 = .inl i.val) (dest : s.mem (r+i.val) = .inl u.val)
     (cell : s.mem (q+i.val) = .inr a) (hr : r+m ≤ 2^w) (hq : q+m ≤ 2^w) (hn : n ≤ 2^w) :
-    ∃ e, ExecWithin w (endpoint addr src) s e 4 ∧ e.regs 9 = .inl u.val ∧
+    ∃ e, Exec w (endpoint addr src) s e 4 ∧ e.regs 9 = .inl u.val ∧
       e.regs 8 = .inr a ∧ e.regs 3 = .inl i.val ∧ Keep s e ∧ e.mem = s.mem := by
   have first := exec_loadWordAt (dst := 9) (tmp := 10) key idx
     (by omega : r+i.val < 2^w) (by omega : u.val < 2^w) dest
@@ -25,7 +25,7 @@ theorem endpoint_spec {addr src : Reg} {u : Fin n} {a : ℝ} (i : Fin m)
   have second := exec_loadFieldAt (s := (s.set 10 (.inl (r+i.val))).set 9 (.inl u.val))
     (dst := 8) (tmp := 10) (base := src) (index := 3) (a := q) (i := i.val)
     (by simp [Data.set,hs9,hs10,value]) (by exact idx) (by omega : q+i.val < 2^w) cell
-  refine ⟨_,(first.seq second).within,rfl,rfl,idx,?_,rfl⟩
+  refine ⟨_,first.seq second,rfl,rfl,idx,?_,rfl⟩
   intro j hj
   obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hj
   simp [Data.set,h8,h9,h10]
@@ -41,7 +41,7 @@ theorem Contribution.neg {idx : Fin m → Fin n} {a : Vec m} {op : Block} {b : �
     apply Cslib.Program.Exec.op
     change (Op.alu (M := real) .neg 8 (fun _ => 8)).eval w e = _
     simp [Op.eval, real, model, evalOp, admissible, value, Data.put]
-  refine ⟨_,run.seq neg.within,key,rfl,counter,?_,mem⟩
+  refine ⟨_,run.seq neg,key,rfl,counter,?_,mem⟩
   intro j hj
   exact (Function.update_of_ne (protected_ne hj).2.1 _ _).trans (k j hj)
 

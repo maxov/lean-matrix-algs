@@ -29,7 +29,7 @@ theorem clear_spec (h : Fixed z w s) :
   obtain ⟨t,run,_,_,_,filled,frame⟩ := alloc_spec (s := e) (ptr := 13) (len := 14)
     (limit := 11) (one := 1) (value := 8) (v := .inr 0) (base := dest z) (n := z.n)
     rfl h.rows h.one rfl (by omega : dest z+z.n < 2^w) rfl (by decide) (by decide) (by decide)
-  have all : ExecWithin w clear s t (4*z.n+5) := (a.within.seq (b.within.seq run)).mono (by omega)
+  have all : ExecWithin w clear s t (4*z.n+5) := (a.within.seq (b.within.seq run.within)).mono (by omega)
   exact ⟨_,all,preserves all (by decide),fun i => filled i i.isLt,
     fun i hi => frame.mem i (by simp; omega)⟩
 

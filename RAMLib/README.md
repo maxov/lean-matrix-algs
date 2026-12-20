@@ -41,6 +41,7 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
 | Infer an untouched register from the program | [`Frame.reg_of_untouched`](GenericRAM/Frame.lean) |
 | Restrict each store, including temporary writes | [`AtOps`, `WritesIn`](GenericRAM/Access.lean) |
+| Prove exact cost from a nonzero initial index | [`scanFromExact`](Algebraic/Scan.lean) |
 | Prove time and store confinement with one invariant | [`scanWithWrites`](Algebraic/Scan.lean) |
 | Replay after disturbing unread memory | [`Footprint.exists_of_exec`, `Footprint.replay_program`](GenericRAM/Footprint.lean) |
 | Initialize a scratch block and advance its pointer | [`alloc_spec`](Algebraic/Allocation.lean) |
@@ -80,7 +81,7 @@ The [graph energy proof](../GraphAlgorithms/Energy.lean) uses `compFrame` twice.
 
 ## Scratch space and replay
 
-`alloc ptr len limit one value` reads a cursor, a length, the word one and an admissible fill value from registers. The first addition checks the new frontier. A store loop initializes every cell before use. Its bound is 4n + 3, including the empty case. Only the cursor, limit and reserved interval may change. The length register can serve as the limit. A caller that needs the original base later must preserve it or charge for a copy.
+`alloc ptr len limit one value` reads a cursor, a length, the word one and an admissible fill value from registers. The first addition checks the new frontier. A store loop initializes every cell before use. It costs exactly 4n + 3 instructions, including the empty case. Only the cursor, limit and reserved interval may change. The length register can serve as the limit. A caller that needs the original base later must preserve it or charge for a copy.
 
 `WritesIn k p s W` checks the destination of every store reachable from s. It follows Frontier's branch conditions and successful executions of earlier blocks. For loops, one induction over reachable loop heads suffices. The allocator and [matrix kernels](../MatrixAlgorithms/Operator.lean) prove this stronger property alongside their exit frames. A regression in [Regression.lean](Regression.lean) shows that a store of the previous value still requires write permission.
 

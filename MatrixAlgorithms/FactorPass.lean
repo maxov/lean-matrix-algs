@@ -26,7 +26,7 @@ private theorem term_spec (back : Bool) {a : COO n n z}
     (ptr : COO.Pointers s z r c v p p) (mat : COO.Arrays s r c v a)
     (data : Holds s p x) (i : Fin z) (idx : s.regs 3 = .inl i.val)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (room : p+n < 2^w) :
-    ∃ e, ExecWithin w (term back) s e (if back then 11 else 9) ∧
+    ∃ e, Exec w (term back) s e (if back then 11 else 9) ∧
       e.regs 9 = .inl (a.row (position back i)).val ∧
       e.regs 8 = .inr (a.value (position back i) * x (a.col (position back i))) ∧
       e.regs 3 = .inl i.val ∧ Keep s e ∧ e.mem = s.mem := by
@@ -47,7 +47,7 @@ private theorem term_spec (back : Bool) {a : COO n n z}
     obtain ⟨e,run,row,val,same,k,mem⟩ := COO.contribution_spec (ptr.keep keep)
       mat' (x := x) data (position true i) (ix := 11) rfl (by decide)
       (by omega : r+z ≤ 2^w) (by omega) (by omega) room.le (by omega)
-    exact ⟨_,sub.within.seq (rev.within.seq run),row,val,same.trans idx,keep.trans k,mem⟩
+    exact ⟨_,sub.seq (rev.seq run),row,val,same.trans idx,keep.trans k,mem⟩
 
 private theorem sweep_spec (back : Bool) (l : List (Edit n)) {a : COO n n l.length}
     (atIndex : ∀ i, let j := position back i
@@ -55,7 +55,7 @@ private theorem sweep_spec (back : Bool) (l : List (Edit n)) {a : COO n n l.leng
     (ptr : COO.Pointers s l.length r c v p p) (mat : COO.Arrays s r c v a)
     (data : Holds s p x) (hr : r+l.length ≤ p) (hc : c+l.length ≤ p)
     (hv : v+l.length ≤ p) (room : p+n < 2^w) :
-    ∃ t, ExecWithin w (scatter (term back)) s t (1+(l.length*((if back then 11 else 9)+7)+2)) ∧
+    ∃ t, Exec w (scatter (term back)) s t (1+(l.length*((if back then 11 else 9)+7)+2)) ∧
       Writes w (scatter (term back)) s p n ∧ Holds t p (run l x) ∧ Keep s t ∧ Outside s t p n := by
   let state (i : ℕ) := run (l.take i) x
   let dst (i : Fin l.length) := (l.get i).dst
@@ -79,14 +79,14 @@ private theorem sweep_spec (back : Bool) (l : List (Edit n)) {a : COO n n l.leng
 theorem forward (l : List (Edit n)) (ptr : COO.Pointers s l.length r c v p p)
     (mat : COO.Arrays s r c v (entries l)) (data : Holds s p x)
     (hr : r+l.length ≤ p) (hc : c+l.length ≤ p) (hv : v+l.length ≤ p) (room : p+n < 2^w) :
-    ∃ t, ExecWithin w (scatter (term false)) s t (1+(l.length*16+2)) ∧
+    ∃ t, Exec w (scatter (term false)) s t (1+(l.length*16+2)) ∧
       Writes w (scatter (term false)) s p n ∧ Holds t p (run l x) ∧ Keep s t ∧ Outside s t p n :=
   sweep_spec false l (fun _ => ⟨rfl,rfl,rfl⟩) ptr mat data hr hc hv room
 
 theorem backward (l : List (Edit n)) (ptr : COO.Pointers s l.length c r v p p)
     (mat : COO.Arrays s r c v (entries l)) (data : Holds s p x)
     (hr : r+l.length ≤ p) (hc : c+l.length ≤ p) (hv : v+l.length ≤ p) (room : p+n < 2^w) :
-    ∃ t, ExecWithin w (scatter (term true)) s t (1+(l.length*18+2)) ∧
+    ∃ t, Exec w (scatter (term true)) s t (1+(l.length*18+2)) ∧
       Writes w (scatter (term true)) s p n ∧ Holds t p (run (transposed l) x) ∧
       Keep s t ∧ Outside s t p n := by
   have len : (transposed l).length = l.length := by simp [transposed]

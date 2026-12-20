@@ -84,7 +84,7 @@ theorem sparse_spec (A : COO m n z) :
   obtain ⟨t,run,confined,out,_,frame⟩ := COO.product_spec (x := x) ptr cur nr arr
     (fun i => (congrFun mem _).trans (vec i)) (by omega) (by unfold COO.columns; omega)
     (by unfold COO.weights COO.columns; omega) hx room
-  have exec := beginRun.within.seq run
+  have exec := beginRun.within.seq run.within
   exact ⟨_,exec.mono (by dsimp; omega),
     AtOps.seq beginRun.within (WritesIn.read rfl) confined,out,
     preserves exec (show saves sparse from by decide),

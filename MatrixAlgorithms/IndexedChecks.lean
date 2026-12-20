@@ -1,4 +1,4 @@
-import MatrixAlgorithms.IndexedWork
+import MatrixAlgorithms.WeightedScatter
 import MatrixAlgorithms.Total
 
 /-! Duplicate keys and the zero-request boundary, through assembly and halt. -/
@@ -31,6 +31,23 @@ example : ∃ t, ExecutesSlice (M := real) 8 (scatterProgram.program 5)
     norm_num
   rw [eq] at run
   exact run
+
+def duplicates : Updates := ⟨3,2,![0,0,1],![4,5,0]⟩
+
+-- All three updates are charged, including the zero increment.
+example : ExecutesSlice (M := real) 8 (weighted.program 5)
+    (.initList (.inl 0) (updatesEnc.encode duplicates)) [.inl 2,.inr 9,.inr 0] 59 := by
+  obtain ⟨_,run,out,_⟩ := weighted_spec duplicates rfl (initial_slice _) (by decide : _ < 2^8)
+  have eq : result duplicates = [9,0] := by
+    change List.ofFn (Kernel.scattered (![0,0,1] : Fin 3 → Fin 2) ![4,5,0] 0) = _
+    norm_num [Kernel.scattered,List.ofFn_succ,Fin.sum_univ_three]
+  rw [eq] at out
+  exact out.halt run (by decide)
+
+example : ExecutesSlice (M := real) 8 (weighted.program 5)
+    (.initList (.inl 0) [.inl 0,.inl 0,.inl 0]) [.inl 0] 18 := by
+  obtain ⟨_,run,out,_⟩ := weighted_spec ⟨0,0,Fin.elim0,0⟩ rfl (initial_slice _) (by decide : _ < 2^8)
+  exact out.halt run (by decide)
 
 def full : Add := ⟨⟨0, 253, Fin.elim0, 0⟩, 0⟩
 

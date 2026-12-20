@@ -44,9 +44,9 @@ theorem scatterFold_spec (state : ℕ → Vec n)
     (fit : m < 2^w) (room : p+n ≤ 2^w) (init : Holds s p x)
     (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n →
       Holds d p (state j.val) → d.regs 3 = .inl j.val →
-      ∃ e, ExecWithin w element d e b ∧ e.regs 9 = .inl (index j).val ∧
+      ∃ e, Exec w element d e b ∧ e.regs 9 = .inl (index j).val ∧
         e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧ Keep d e ∧ e.mem = d.mem) :
-    ∃ t, ExecWithin w (scatter element) s t (1 + (m*(b+7)+2)) ∧
+    ∃ t, Exec w (scatter element) s t (1 + (m*(b+7)+2)) ∧
       Writes w (scatter element) s p n ∧
       Holds t p (state m) ∧ Keep s t ∧ Outside s t p n := by
   let I (i : ℕ) (d : D) := d.regs 3 = .inl i ∧ Holds d p (state i) ∧
@@ -59,7 +59,7 @@ theorem scatterFold_spec (state : ℕ → Vec n)
     .seq (.op (.alu .wordAdd 10 ![4,9])) <| .seq (.op (.load 9 10)) <|
     .seq (.op (.alu .add 8 ![9,8])) <| .seq (.op (.store 10 8)) (.op (.alu .wordAdd 3 ![3,1]))
   have step (i : ℕ) (d : D) (h : I i d) (hi : i < m) :
-      ∃ t, ExecWithin w body d t (b+5) ∧ Writes w body d p n ∧ I (i+1) t := by
+      ∃ t, Exec w body d t (b+5) ∧ Writes w body d p n ∧ I (i+1) t := by
     let j : Fin m := ⟨i, hi⟩
     obtain ⟨idx, data, keep, rest⟩ := h
     obtain ⟨e, run, dst, val, counter, preserved, mem⟩ := eval j d keep rest data idx
@@ -79,9 +79,9 @@ theorem scatterFold_spec (state : ℕ → Vec n)
     let u := g.write a (.inr (y + v j))
     have inc := exec_wordAdd (x := u) (dst := 3) (a := 3) (b := 1) (u := i) (v := 1)
       (by exact counter) (by exact (k 1 (by decide)).trans header.one) (by omega : i+1 < 2^w)
-    refine ⟨u.set 3 (.inl (i+1)), run.seq (addr.seq (read.seq (add.seq (store.seq inc)))).within,
+    refine ⟨u.set 3 (.inl (i+1)), run.seq (addr.seq (read.seq (add.seq (store.seq inc)))),
       ?_, rfl, ?_, ?_, ?_⟩
-    · apply AtOps.seq run (WritesIn.read pure)
+    · apply AtOps.seq run.within (WritesIn.read pure)
       apply AtOps.seq addr.within (WritesIn.read rfl)
       apply AtOps.seq read.within (WritesIn.read rfl)
       apply AtOps.seq add.within (WritesIn.read rfl)
@@ -102,9 +102,13 @@ theorem scatterFold_spec (state : ℕ → Vec n)
     · intro l hl
       have ne : l ≠ a := by unfold a; omega
       simp [u, g, f, Data.set, Data.write, Function.update_of_ne ne, mem, rest l hl]
-  obtain ⟨t, loop, safe, _, data, keep, rest⟩ := scanWithWrites 3 2 fit I
-    (fun _ _ h => ⟨h.1, (h.2.2.1 2 (by decide)).trans header.len⟩) start step
-  refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop,
+  have bounds (i : ℕ) (d : D) (h : I i d) :=
+    And.intro h.1 ((h.2.2.1 2 (by decide)).trans header.len)
+  obtain ⟨t,loop,_,data,keep,rest⟩ := scanExact (body := body) (b := b+5) 3 2 fit I bounds start
+    (fun i d h hi => let ⟨e,r,_,a⟩ := step i d h hi; ⟨e,r,a⟩)
+  have safe := writesScan (body := body) (b := b+5) (W := Set.Ico p (p+n)) 3 2 fit I bounds start
+    (fun i d h hi => let ⟨e,r,g,a⟩ := step i d h hi; ⟨e,r.within,g,a⟩)
+  refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).seq loop,
     AtOps.seq (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within (WritesIn.read rfl) safe,
     data, keep, rest⟩
 
@@ -113,9 +117,9 @@ Register 9 receives the destination index and 8 the field contribution. -/
 theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = .inl p)
     (fit : m < 2^w) (room : p+n ≤ 2^w) (init : Holds s p x)
     (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n → d.regs 3 = .inl j.val →
-      ∃ e, ExecWithin w element d e b ∧ e.regs 9 = .inl (index j).val ∧
+      ∃ e, Exec w element d e b ∧ e.regs 9 = .inl (index j).val ∧
         e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧ Keep d e ∧ e.mem = d.mem) :
-    ∃ t, ExecWithin w (scatter element) s t (1 + (m*(b+7)+2)) ∧
+    ∃ t, Exec w (scatter element) s t (1 + (m*(b+7)+2)) ∧
       Writes w (scatter element) s p n ∧
       Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
   obtain ⟨t,run,safe,data,keep,rest⟩ := scatterFold_spec index v x
@@ -135,10 +139,10 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
     (one : s.regs 1 = .inl 1) (room : p+m < 2^w)
     (accumulate : ∀ d : D, (∀ i ∉ ({8,13,11} : Set Reg), d.regs i = s.regs i) →
       Outside s d p m → Holds d p (0 : Vec m) →
-      ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧
+      ∃ t, Exec w (scatter element) d t (1+(b+2)) ∧
         Writes w (scatter element) d p m ∧ Holds t p result ∧
         Keep d t ∧ Outside d t p m) :
-    ∃ t, ExecWithin w (zeroScatter element) s t (4*m + b + 7) ∧
+    ∃ t, Exec w (zeroScatter element) s t (4*m + b + 7) ∧
       Writes w (zeroScatter element) s p m ∧ Holds t p result ∧
       t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13} (Set.Ico p (p+m)) s t := by
   have clear := exec_zero (s := s) (w := w) (dst := 8)
@@ -151,8 +155,8 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
     exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
   have rest : Outside s d p m := fun i hi => frame.mem i (by simp; omega)
   obtain ⟨t,exec,scatterWrites,out,keep,rest⟩ := accumulate d regs rest (fun i => zeros i i.isLt)
-  refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega),
-    AtOps.seq clear.within (WritesIn.read rfl) (AtOps.seq run initWrites scatterWrites), out,
+  refine ⟨t, by rw [show 4*m+b+7 = 1+(4*m+3+(1+(b+2))) by omega]; exact clear.seq (run.seq exec),
+    AtOps.seq clear.within (WritesIn.read rfl) (AtOps.seq run.within initWrites scatterWrites), out,
     (keep 13 (by decide)).trans endPtr, ?_, ?_⟩
   · intro i hi
     simp at hi

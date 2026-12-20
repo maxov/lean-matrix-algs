@@ -79,12 +79,12 @@ theorem scatter_marks (head : Bounds s z.side.val.length) (cur : s.regs 13 = .in
       ((keep 7 (by decide)).trans ((regs 7 (by decide)).trans keys)) idx
       (by omega : z.scratch+j.val < 2^w) (by omega : (z.side.val.get j).val < 2^w)
       ((rest _ (by omega)).trans ((frame _ (by omega)).trans (data j)))
-    refine ⟨_,(read.seq (exec_one (dst := 8))).within,rfl,rfl,idx,?_,rfl⟩
+    refine ⟨_,read.seq (exec_one (dst := 8)),rfl,rfl,idx,?_,rfl⟩
     intro l hl
     obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hl
     simp [Data.set,h8,h9,h10])
   obtain ⟨t,r,_,out,p,fr⟩ := exec
-  exact ⟨_,r,out,p,fun i hi => fr.mem i (by simp; omega)⟩
+  exact ⟨_,r.within,out,p,fun i hi => fr.mem i (by simp; omega)⟩
 
 def mark : Block :=
   .seq setup <| .seq (copy 5) <| .seq (.op (.copy 4 13)) <|

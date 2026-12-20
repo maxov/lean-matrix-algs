@@ -41,7 +41,7 @@ theorem accumulate (ptr : Pointers s p q u m n k)
     (left : Holds s p (flat A)) (right : Holds s q (flat B)) (zero : Holds s u (0 : Vec (m*k)))
     (hm : m < 2^w) (hp : p+m*n ≤ u) (hq : q+n*k ≤ u) (hn : n < 2^w) (hk : k < 2^w)
     (room : u+m*k < 2^w) (fit : m*k*n < 2^w) :
-    ∃ t, ExecWithin w (scatter term) s t (1+(m*k*n*20+2)) ∧
+    ∃ t, Exec w (scatter term) s t (1+(m*k*n*20+2)) ∧
       Writes w (scatter term) s u (m*k) ∧
       Holds t u (flat (A*B)) ∧ Keep s t ∧ Outside s t u (m*k) := by
   have eq := grouped (fun (ij : Fin (m*k)) (j : Fin n) => A ij.divNat j * B j ij.modNat)
@@ -65,7 +65,7 @@ theorem accumulate (ptr : Pointers s p q u m n k)
   have x := (rest _ (show p+(j.val+n*i.val) < u ∨ _ by omega)).trans (cell left i j)
   have y := (rest _ (show q+(c.val+k*j.val) < u ∨ _ by omega)).trans (cell right j c)
   unfold term
-  refine ⟨_, Cslib.Program.Exec.within <| thenDo 12 (exec_wordDiv idx width hl hn pos) <|
+  refine ⟨_, thenDo 12 (exec_wordDiv idx width hl hn pos) <|
     thenDo 11 (exec_wordDiv (i := ij.val) (j := k) rfl (by exact cols) hij hk kc) <|
     thenDo 10 (exec_wordMul (i := n) (j := i.val) (by exact width) rfl hn (i.isLt.trans hm) (by omega)) <|
     thenDo 9 (exec_wordMod (i := l.val) (j := n) (by exact idx) (by exact width) hl hn pos) <|
@@ -87,7 +87,7 @@ theorem product_spec (ptr : Pointers s p q u m n k)
     (left : Holds s p (flat A)) (right : Holds s q (flat B))
     (hm : m < 2^w) (hp : p+m*n ≤ u) (hq : q+n*k ≤ u) (hn : n < 2^w) (hk : k < 2^w)
     (room : u+m*k < 2^w) (fit : m*k*n < 2^w) :
-    ∃ t, ExecWithin w (zeroScatter term) s t (4*(m*k) + m*k*n*20 + 7) ∧
+    ∃ t, Exec w (zeroScatter term) s t (4*(m*k) + m*k*n*20 + 7) ∧
       Writes w (zeroScatter term) s u (m*k) ∧
       Holds t u (flat (A*B)) ∧ t.regs 13 = .inl (u+m*k) ∧
       Frame (M := real) {3,8,9,10,11,13} (Set.Ico u (u+m*k)) s t := by
