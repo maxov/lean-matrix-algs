@@ -1,8 +1,7 @@
-import GraphAlgorithms.LapSolve
+import GraphAlgorithms.ElectricalChecks
 import GraphAlgorithms.SweepChecks
 import GraphAlgorithms.SolverChecks
 import GraphAlgorithms.SmoothingChecks
-import GraphAlgorithms.ElectricalWalk
 import GraphAlgorithms.PathLoads
 import GraphAlgorithms.FlowEnergy
 import GraphAlgorithms.SparseFactor

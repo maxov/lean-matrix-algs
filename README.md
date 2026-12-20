@@ -56,12 +56,12 @@ For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import Matri
 
 ## Phase 1 graph optimization
 
-The [four verified algorithms and their exact tests](ROADMAP.md#phase-1) start from a weighted edge list. Import `GraphAlgorithms` for cut scoring, smoothing and the median sweep. The electrical current program uses `GraphAlgorithms.Banked`.
+The [four verified algorithms and their exact tests](ROADMAP.md#phase-1) start from a weighted edge list. Import `GraphAlgorithms` for cut scoring, smoothing, the median sweep and electrical currents.
 
 | Entry point | Result | Worst-case work |
 | --- | --- | --- |
 | [`Sweep.program_spec`](GraphAlgorithms/SweepScan.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
-| [`Electrical.dense_bound`](GraphAlgorithms/Banked/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
+| [`Electrical.dense_bound`](GraphAlgorithms/ElectricalWork.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
 
 For a short example of composing algorithms, [`Sweep.scored_spec`](GraphAlgorithms/SweepScore.lean) pays to copy the winning indicator into the evaluator's input vector and proves that both the indicator and its score survive. [`Sweep.Checks.path_scored`](GraphAlgorithms/SweepChecks.lean) verifies the whole sequence on a four-vertex path.
 

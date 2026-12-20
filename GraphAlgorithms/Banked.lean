@@ -1,6 +1,5 @@
 import GraphAlgorithms.Banked.DirectionalTrial
 import GraphAlgorithms.Banked.DrawTail
-import GraphAlgorithms.Banked.Electrical
 import GraphAlgorithms.Banked.IncidenceAlgorithm
 import GraphAlgorithms.Banked.IncidenceChecks
 import GraphAlgorithms.Banked.Interfaces

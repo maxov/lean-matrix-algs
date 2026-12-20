@@ -6,7 +6,7 @@ $$
 \lVert y-x\rVert_A \le 2^{-p}\lVert x\rVert_A,\qquad Ax=b.
 $$
 
-This is [`UniformCut.SDD.Approx`](UniformCut/SDD.lean). The exact [`Electrical.ShiftedSolver`](GraphAlgorithms/Banked/ElectricalRAM.lean) has a different contract. Its equalities cannot be used directly for approximate answers.
+This is [`UniformCut.SDD.Approx`](UniformCut/SDD.lean). The exact [`Electrical.ShiftedSolver`](GraphAlgorithms/ShiftedSolver.lean) has a different contract. Its equalities cannot be used directly for approximate answers.
 
 ## What works now
 

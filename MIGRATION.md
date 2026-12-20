@@ -16,7 +16,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
 - [x] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
 - [x] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
-- [ ] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
+- [x] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
 - [ ] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
 - [ ] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
 - [ ] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
@@ -146,7 +146,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9a
 
-- [ ] `GraphAlgorithms.Banked.Cut` †
+- [x] `GraphAlgorithms.Banked.Cut` †
 - [x] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
 - [x] `GraphAlgorithms.Banked.Examples` † — `iterations_O`, `energy_of_sum`
 - [ ] `GraphAlgorithms.Banked.Graph` † — `flowEnergy_spec`, `GraphAlgorithms.Graph.Stored.unique`
@@ -180,20 +180,20 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Cubic` † — `inverse_cubic`, `solve_cubic`
 - [x] `MatrixAlgorithms.Banked.Elimination` † — `Reduced.isUnit`, `finish`
 - [x] `MatrixAlgorithms.Banked.GaussJordan` † — `gaussJordan_map_mul`, `solve_cast`
-- [ ] `MatrixAlgorithms.Banked.Inverse` † — `solve_polynomial`, `cubic_bound`
+- [x] `MatrixAlgorithms.Banked.Inverse` † — `solve_polynomial`, `cubic_bound`
 - [x] `MatrixAlgorithms.Banked.Regularity` † — `gramTime`, `gramCheck_spec`
 
 ### 9e
 
-- [ ] `GraphAlgorithms.Banked.Electrical` †
+- [x] `GraphAlgorithms.Banked.Electrical` †
 - [x] `GraphAlgorithms.Banked.ElectricalBase` † — `preserves_nonneg`, `nonneg`
-- [ ] `GraphAlgorithms.Banked.ElectricalComplexity` † — `solver_bound`, `dense_bound`
+- [x] `GraphAlgorithms.Banked.ElectricalComplexity` † — `solver_bound`, `dense_bound`
 - [x] `GraphAlgorithms.Banked.ElectricalCut` † — `balance_le`, `fast_outflow`
-- [ ] `GraphAlgorithms.Banked.ElectricalDense` † — `dense_response_cost`, `dense_spec`
+- [x] `GraphAlgorithms.Banked.ElectricalDense` † — `dense_response_cost`, `dense_spec`
 - [x] `GraphAlgorithms.Banked.ElectricalLoad` † — `cut_distance_eq`, `load_formula`
 - [ ] `GraphAlgorithms.Banked.ElectricalMatrix` † — `cost`, `build_spec`
-- [ ] `GraphAlgorithms.Banked.ElectricalPath` † — `path_program`, `path_dense`
-- [ ] `GraphAlgorithms.Banked.ElectricalRAM` † — `program_spec`, `response_cost`
+- [x] `GraphAlgorithms.Banked.ElectricalPath` † — `path_program`, `path_dense`
+- [x] `GraphAlgorithms.Banked.ElectricalRAM` † — `program_spec`, `response_cost`
 - [x] `GraphAlgorithms.Banked.ElectricalWalk` † — `endpoint_law`, `eventual_stop`
 - [x] `GraphAlgorithms.Banked.Overlap` † — `third_sweep`, `overlap`
 - [x] `GraphAlgorithms.Banked.PathLoads` † — `path_load_one`, `path_load_mean`
@@ -641,3 +641,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9d and 11g, systems and interpolation. RowMatVec applies contiguous rectangular data. The standalone total solve costs 48n³+37n²+27n+41 through halt (formerly 75n³+43n²+28n+18 for the nonsingular block). The residual equation still requires invertibility. Two solves sharing the inverse cost 48n³+51n²+31n+60. Elimination.solve_cast and Discrepancy.Charpoly prove exact execution for either component and for the pair returned by coeffRun. Both assume a supplied grid and sample data. Grid generation and determinant sampling are separate obligations. Removed Banked.Cubic. Transitive audit includes Charpoly. Full build, audit of 17,516 declarations and replay of MatrixAlgorithms (105) and Discrepancy (114) passed.
 - 9d and 11g, row independence. The shared row_gram_iff uses Mathlib's rank_self_mul_transpose over ordered fields. Dense.gramCheck forms the transpose and Gram product, runs checked elimination and stores a scalar flag. The execution costs 51+11dm+23m+27m²+20m²d+48m³ through halt, previously 48+17dm+30m+27m²+46m²d+75m³. Tests cover zero rows, zero columns and the identity. Removed Banked.Regularity. Discrepancy.DenseRAM hosts all three packed-input bridges and sums the exact test prices. RowSelect and Charpoly now import only the mathematics. All Discrepancy modules are free of banked dependencies, enforced transitively. The full selector, projector, sample generation and downstream counts remain open. Full build, audit of 17,587 declarations and replay of Discrepancy (108), MatrixAlgorithms (108) and RealRAM (171) passed.
 - 9e and 11b, dense shifted systems. LapMatrix builds a row-major diagonal plus Laplacian using a cleared buffer, a diagonal scatter and four edge passes. The unit variant takes 4n²+10n+62m+25 instructions from live pointers and the supplied-diagonal version takes n more. LapSolve solves from three edge arrays and two length-prefixed vectors. UniformCut.DenseSolve now gives actual Frontier execution and a uniform search theorem with the existing SDD assumptions and all residual and energy tolerances. Time from graph through halt is 48n³+41n²+38n+62m+74, replacing 75n³+69n²+49n+96m+43. The banked diagonal adjustment and memory predicate still needed by ExactElimination are local to that client. Audit protects DenseSolve transitively. Full build, audit of 17,752 declarations and replay of graph (121) and UniformCut (278) passed.
+- 9e, electrical responses. ShiftedSolver keeps arbitrary prepared data in a persistent memory range and handles every RHS. The dense version computes P once with no connectivity or degree assumption. Each readout adds 17m+10n+28 to the solver query. The program returns two length-prefixed vectors and the limiting escape mass. The assembled dense bound is 48n³+41n²+47n+79m+116 including halt, replacing 75n³+69n²+43n+110m+57. Verified 4,269 instructions on the unit path, previously 6,463. Removed the banked solver, readout, cut aliases, path test, complexity and inverse. Banked.ElectricalMatrix is still required only by UniformCut.ExactElimination. Full build, audit of 17,779 declarations and replay of graph (127), RealRAM (156) and UniformCut (276) passed.

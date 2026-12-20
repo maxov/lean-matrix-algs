@@ -40,9 +40,9 @@ theorem automatic_chain (b : Vec 3) :
   RAM.Exact.sdd_solve chain 1 b (fun _ => one_pos)
 
 theorem path_voltage :
-    Hoare RAM.Exact.program (Input GraphAlgorithms.Electrical.path 1 (Cut.indicator GraphAlgorithms.Electrical.left))
+    Hoare RAM.Exact.program (Input GraphAlgorithms.Electrical.path 1 (GraphAlgorithms.Cut.indicator GraphAlgorithms.Electrical.left))
       (Holds 6 GraphAlgorithms.Electrical.pathVoltage) 8044 := by
-  apply (RAM.Exact.solve GraphAlgorithms.Electrical.path 1 (Cut.indicator GraphAlgorithms.Electrical.left)
+  apply (RAM.Exact.solve GraphAlgorithms.Electrical.path 1 (GraphAlgorithms.Cut.indicator GraphAlgorithms.Electrical.left)
     (fun _ => one_pos)).post
   rintro t ⟨_,y,hy,sol⟩
   have eq : system GraphAlgorithms.Electrical.path 1 = 1 + GraphAlgorithms.Electrical.path.lap := by
