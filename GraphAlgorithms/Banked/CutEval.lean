@@ -59,10 +59,5 @@ theorem evaluate_keep (G : Graph n m) (S : Finset (Fin n)) :
   · intro i
     simpa [finish, Code.run, NatExpr.eval, ScalarExpr.eval, Test.eval, Usage.append, Memory.write] using xv i
 
-theorem evaluate_spec (G : Graph n m) (S : Finset (Fin n)) :
-    Hoare evaluate (fun s => G.Stored s ∧ Holds 1 (indicator S) s)
-      (output (score G S)) (time n m) :=
-  (evaluate_keep G S).post fun _ h => h.2.2
-
 end
 end RealRAM.Cut

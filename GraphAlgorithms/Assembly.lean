@@ -41,7 +41,7 @@ theorem both_spec {a b : Block} {u y : Vec m} {i j : ℕ}
   have init := first (by
     intro d regs before zero
     have ht : Table G x w r c v q p d := tab.before
-      (fun l hl => regs l (by simp at hl; simp [hl])) before
+      (fun l hl => regs l (by simp at hl; simp [hl])) (fun j hj => before j (.inl hj))
     simpa only [zero_add] using contribute left ht room zero)
   obtain ⟨d,start,w₁,out,_,frame⟩ := init
   have ht := tab.before frame.reg (fun i hi => frame.mem i (by simp; omega))

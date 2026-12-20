@@ -299,11 +299,11 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11a
 
-- [ ] `UniformCut.Checks` † — `path_list`, `parallel_value`
-- [ ] `UniformCut.CutEval` † — `evaluate_spec`
+- [x] `UniformCut.Checks` † — `path_list`, `parallel_value`
+- [x] `UniformCut.CutEval` † — `evaluate_spec`
 - [x] `UniformCut.Electrical` † — `rateGraph`, `load_formula`
-- [ ] `UniformCut.ListScore` † — `scoreList`, `scoreList_spec`
-- [ ] `UniformCut.Reference` † — `answer`, `reference`
+- [x] `UniformCut.ListScore` † — `scoreList`, `scoreList_spec`
+- [x] `UniformCut.Reference` † — `answer`, `reference`
 - [ ] `UniformCut.SparseTests` † — `writes_eq`, `writes_bound`
 - [ ] `UniformCut.SweepRAM` † — `scan_halves`, `sweep_halves`
 
@@ -386,7 +386,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `UniformCut.Sampled` — `Program`, `sampled`
 - [ ] `UniformCut.Scale` — `Stops`, `search_oracle`
 - [ ] `UniformCut.ScheduleCost` — `risk_room`, `precision_polynomial`
-- [ ] `UniformCut.Score` — `value_eq`, `evaluate_work`
+- [x] `UniformCut.Score` — `value_eq`, `evaluate_work`
 - [ ] `UniformCut.Search` — `approximate`, `execute_correct`
 - [ ] `UniformCut.Sides` — `good_side`, `halves`
 - [ ] `UniformCut.SingleWork` † — `singleLayout`, `reference_measured`
@@ -629,3 +629,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9b, 9e and 11b, mathematical dependencies. The resolvent, stopped walk, outflow, edge loads, path examples and all smoothing analysis now import only mathematical results. UniformCut.Electrical uses the graph theorems and the independent score bridge. Audit rejects transitive banked imports there. No cost or setup claim is discharged by these changes. ElectricalPath and Smoothing still have separate banked program proofs to replace. Full build, audit of 16,452 declarations and replay of 62 graph modules passed.
 - 9b, smoothing. Removed the two banked smoothing modules and banked extrema. The machine computes degrees, B, the guarded reciprocal and the zero start. It reuses one scratch vector and preserves everything outside scratch and result, including the input. The assembled program costs 15n+22m+49+k(19n+38m+30) through halt, replacing 38+20n+22m+k(14+23n+40m). The same geometric bound holds for every minimizer. Checked the one-step optimum in 207 instructions and the empty case with arbitrary scratch. Full build, audit of 16,594 declarations and replay of 70 graph and 84 matrix modules passed. Refinement is still open.
 - 9a, cut evaluation. The energy and count loops now share the matrix register file. The standalone proper-side function still costs 17m+6n+25 through halt. For arbitrary sides, Cut.evaluate_keep writes at a supplied destination and guards division by zero. It leaves all other cells intact for 17m+6n+30 instructions, previously 25m+9n+31. The four-vertex path and empty-side calls cost at most 105. Removed the old layout, complexity transfers and duplicate Laplacian example. The old evaluator is still called by sweep and list marking. Full build, audit of 16,614 declarations and replay of 72 graph and 77 NonuniformCut modules passed.
+- 11a, scoring lists. The input is an edge list, n, and an unordered length-prefixed list of k vertex indices. The machine copies the indices, clears the n output entries, scatters one per index, and scores the live indicator. The proof uses distinctness and positive balance. Total time through halt is 54+10n+17k+17m, previously 37+24n+25m. The reverse-order path returns (1,2,1/2) in at most 179 instructions. The reference and measured controller proofs are independent of RAM. Audit now checks this transitively, along with the list checks. The old SparseTests accumulation program remains in SparseScatter pending recovery of its exact timing. Full build, audit of 16,717 declarations and replay of UniformCut (242 modules), graph (72) and matrix (84) passed.

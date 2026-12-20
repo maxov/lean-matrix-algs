@@ -1,53 +1,53 @@
-import UniformCut.CutEval
+import UniformCut.Mark
 
-/-! Score a returned vertex list directly. Pay for conversion to the membership
-vector expected by the graph quadratic form, in addition to the evaluator. -/
+/-! Score an unordered vertex list on Frontier. The first three
+scratch cells can be reused once marking has finished. -/
 namespace UniformCut.RAM
-open RealRAM Sides
+open GraphAlgorithms MatrixAlgorithms MatrixAlgorithms.Kernel
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
-variable {n m : ℕ} (G : RealRAM.Graph n m) (S : Side ℝ (List.finRange n))
+def scoreList : Block := .seq Listed.mark Cut.scoreAt
 
-/-- The graph keeps its usual layout. Header cell 2 is the side length
-and natural bank 3 lists its vertices, in any order without duplicates. -/
-def listed : Assertion := fun s =>
-  G.Stored s ∧ s.nat 0 2 = S.val.length ∧
-    ∀ i : Fin S.val.length, s.nat 3 i = (S.val.get i).val
+variable (z : Listed) {w : ℕ} {s : D}
 
-def mark : Extended 0 := zeros (header 0) 1 ;; scatter (header 2) 1 (.load 3 idx) .one
+def listTime := 17*z.m+10*z.n+17*z.side.val.length+53
 
-theorem mark_spec :
-    Hoare mark (listed G S) (fun t => G.Stored t ∧ Holds 1 (Cut.indicator S.val.toFinset) t)
-      ((3 + n*5) + (3 + S.val.length*10)) := by
-  apply liftHoare
-  rintro s ⟨g, len, entries⟩
-  apply (zeros_spec s (header 0) 1 g.vertices).bind
-  rintro u ⟨f, zero⟩
-  apply (scatter_spec emptyEnv u (header 2) 1 (.load 3 idx) .one S.val.get (fun _ => 1) 0
-    (show u.nat 0 2 = _ by rw [f.nat, len]) zero ?_).post
-  · rintro t ⟨k, out⟩
-    refine ⟨g.keep (f.trans k) (by decide), fun i => ?_⟩
-    have h := Game.point S.val (fun _ => (1:ℝ)) i S.property.1
-    rw [CutCertificate.total_get] at h
-    rw [out i]
-    simpa [Cut.indicator] using h
-  · intro i t k
-    change t.nat 3 i = _ ∧ (1:ℝ) = 1
-    rw [k.nat, f.nat, entries]
-    exact ⟨rfl, rfl⟩
+theorem scoreList_spec (wide : 6 ≤ w) (zero : s.regs 0 = .inl 0)
+    (stored : OutputsSlice s.mem 0 (Listed.enc.encode z))
+    (room : z.scratch + max 3 z.side.val.length ≤ 2^w) :
+    ∃ t, ExecWithin w scoreList s t (listTime z) ∧
+      OutputsSlice t.mem 0 z.target.cells ∧ slice 11 quantitiesEnc w (quantities z.G z.side) t ∧
+      Outside s t z.base (z.n+max 3 z.side.val.length) := by
+  obtain ⟨d,run,data,ptr,fr⟩ := z.mark_spec (w := w) zero stored (by omega) (by omega)
+  obtain ⟨t,call,keep,answer,rest⟩ := evaluate_spec z.G z.side wide data ptr
+    z.target_length.le (by omega)
+  have endPtr : z.scratch = z.base+z.n := rfl
+  exact ⟨_,(run.seq call).mono (by unfold listTime; omega),keep,answer,
+    fun i hi => (rest i (by omega)).trans (fr i (by omega))⟩
 
-def scoreList := mark ;; Cut.evaluate
+def listEntry : Rep real 24 Listed := fun w z s =>
+  entry Listed.enc w z s ∧ z.scratch+max 3 z.side.val.length ≤ 2^w
 
-/-- The total budget uses the vertex count to bound the number of writes. -/
-theorem scoreList_spec :
-    Hoare scoreList (listed G S) (Cut.output (Cut.score G S.val.toFinset))
-      (37 + 24*n + 25*m) := by
-  apply ((mark_spec G S).seq (Cut.evaluate_spec G S.val.toFinset)).mono
-  have h : S.val.length < n := by
-    rw [← List.toFinset_card_of_nodup S.property.1]
-    exact (valid S).2
-  unfold Cut.time
-  omega
+theorem scoreList_time :
+    Realizes scoreList listEntry (slice 11 quantitiesEnc) (fun a => quantities a.G a.side)
+      listTime (fun s t => ∃ z : Listed, OutputsSlice s.mem 0 (Listed.enc.encode z) ∧
+        OutputsSlice t.mem 0 z.target.cells ∧ Outside s t z.base (z.n+max 3 z.side.val.length)) := by
+  rintro w a _ ⟨⟨wide,_,rfl⟩,room⟩
+  obtain ⟨t,run,data,answer,rest⟩ := scoreList_spec a ((by decide : 6 ≤ 8).trans wide) rfl (initial_slice _) room
+  exact ⟨t,run,answer,a,initial_slice _,data,rest⟩
+
+/-- Includes copying the indices, creating the indicator, scoring and halt. -/
+theorem scoreList_work : UniformComputableInOLogWord Listed.enc quantitiesEnc
+    (fun z => quantities z.G z.side) (fun z => z.n+z.m) (· + 1) := by
+  apply scoreList_time.work (k := 8) (c := 54) (by decide) (by decide) (by decide)
+  · intro a w hw fit
+    obtain ⟨wide,space⟩ := space_of_width hw
+    exact ⟨⟨wide,fit,rfl⟩,by have := a.small; unfold Listed.scratch Listed.base; omega⟩
+  · intro a
+    have := a.small
+    unfold listTime
+    omega
 
 end
 end UniformCut.RAM

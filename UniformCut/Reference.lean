@@ -1,13 +1,13 @@
-import UniformCut.ListScore
+import UniformCut.Score
 import UniformCut.Results
 
-/-! The reference policy on a RealRAM graph. The comparison quantifies over
+/-! The reference policy on a weighted graph. The comparison quantifies over
 all nontrivial finite sets, independently of their enumeration. -/
 namespace UniformCut.RAM
-open RealRAM Sides Observed MeasureTheory
+open GraphAlgorithms Sides Observed MeasureTheory
 noncomputable section
 
-variable {n m : ℕ} (G : RealRAM.Graph n m)
+variable {n m : ℕ} (G : GraphAlgorithms.Graph n m)
 
 /-- With positive weights, connectivity says exactly that no nontrivial cut is free. -/
 theorem connected_iff (loopfree : ∀ e, G.src e ≠ G.dst e) (pos : ∀ e, 0 < G.weight e) :

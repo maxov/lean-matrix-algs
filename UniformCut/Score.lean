@@ -1,4 +1,4 @@
-import GraphAlgorithms.CutScore
+import GraphAlgorithms.Cut
 import UniformCut.FiniteSum
 import UniformCut.Sides
 
@@ -52,19 +52,6 @@ theorem value_eq (G : GraphAlgorithms.Graph n m) (S : Side ℝ (List.finRange n)
     value (List.finRange n) (List.finRange m) G.weight G.src G.dst S =
       Cut.expansion G S.val.toFinset := by
   rw [value, cost_eq, bal_eq _ S.property.1, Cut.expansion, div_eq_mul_inv]
-
-/-- Frontier computes all three quantities on an edge list with a supplied membership
-vector. The list order in the mathematical objective has no effect on the program. -/
-theorem evaluate_work : Cslib.GenericRAM.Algebraic.RealComputableInO
-    (fun a : Cut.Instance =>
-      (cost (List.finRange a.m) a.graph.weight a.graph.src a.graph.dst a.side.toList,
-       bal ℝ (List.finRange a.n) a.side.toList,
-       value (List.finRange a.n) (List.finRange a.m) a.graph.weight a.graph.src a.graph.dst
-         (side a.side a.valid))) (· + 1) Cut.scoreSize := by
-  refine RAMLib.Algebraic.view Cut.score_work id (fun _ => rfl) ?_
-  intro a
-  rw [cost_eq, bal_eq _ a.side.nodup_toList, value_eq, side_toFinset, Finset.toList_toFinset]
-  rfl
 
 end
 end UniformCut.RAM

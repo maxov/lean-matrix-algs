@@ -19,15 +19,15 @@ open UniformCut
 | Does the measured replay produce the right cut? | [Work.measured](Complete.lean) | The probability bound is about the vertex list produced by that replay, with the original-graph fallback. It includes small integer codes for every probe used by the schedule. The block count holds even on bad tapes. |
 | Can a solver fail or time out? | [Work.capped](Capped.lean) | A transfer theorem for causal implementations using approximate, randomized solves. A valid numerical trace is required only after successful setup, accepted trials and bounded draws. |
 
-## Using the Real RAM library
+## Verified RAM implementations
 
-For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [Score.lean](Score.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. `RAM.evaluate_work` computes all three in O(m + n + 1) instructions on Frontier given an edge list and a membership vector. The [banked evaluator](CutEval.lean) has its own layout and time theorem, `RAM.evaluate_spec`. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.
+For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [Score.lean](Score.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. `RAM.evaluate_work` computes all three in O(m + n + 1) instructions on Frontier given an edge list and a membership vector. The [reusable call](CutEval.lean) preserves both the graph and the membership vector. It accepts a destination after the input and takes at most 17m + 6n + 30 instructions. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.
 
 | Proof | What the program or identity provides |
 |---|---|
-| [RAM.scoreList_spec](ListScore.lean) | Build the membership vector from a vertex list in any order, then call `RealRAM.Cut.evaluate`. The budget is $37+24n+25m$ instructions. |
+| [RAM.scoreList_spec](ListScore.lean) | Copy the k vertex indices to scratch, clear the vector, mark the listed vertices and score the result. The bound through halt is $54+10n+17k+17m$ instructions. |
 | [RAM.sweep_halves](SweepRAM.lean) | For a valid walk and a nonzero centered iterate meeting the energy bound, sort the vertices, build ranks and return a cut of expansion at most half the incumbent in $O(m+n\log n)$. [RAM.scan_halves](SweepRAM.lean) handles supplied ranks and a threshold witness. |
-| [Valid.load_formula](Electrical.lean) | Identify the stopped-walk kernel with the matrix inverse in `RealRAM.Electrical`. For each edge, some cut attains its normalized current bound. |
+| [Valid.load_formula](Electrical.lean) | Identify the stopped-walk kernel with the matrix inverse in `GraphAlgorithms.Electrical`. For each edge, some cut attains its normalized current bound. |
 | [RAM.solve_spec](DenseSolve.lean) | Assemble $L+\operatorname{diag}(d)$ from the graph and the positive diagonal, then solve exactly in $43+49n+69n^2+75n^3+96m$ instructions under `SDD.Bounds`. The program reuses the edge-count header as a matrix dimension. |
 | [RAM.dominant_solve](SparseSolve.lean) | Under $d_i\ge\deg_w(i)$, compute a diagonal preconditioner and reach relative energy accuracy $2^{-p}$ in $O((p+1)(n+m+1))$ steps. |
 | [RAM.sparse_query](SparseSolve.lean) | With a good supplied factor of $q$ elimination operations, reach the same accuracy in $O((p+1)(n+m+q+1))$ steps. [The sparse solver guide](../SPARSE_SOLVER.md) describes the assumptions and tests. |
@@ -41,6 +41,8 @@ For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fi
 | [RAM.expected_near and RAM.near_bigO](NearLinearWork.lean) | Setup, query and verification cost $O((m+n+1)h^3(h+p))$ in expectation and with the same probability, where $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$. |
 | [RAM.rate_trial and RAM.walk_trial](PaperSolve.lean) | Instantiate the checked program at the cut algorithm's bit schedule, with the rate or walk bounds and the corresponding RHS norm limit. |
 | [SparseTests.scatterRAM_spec](SparseTests.lean) | Given stored keys and increments, initialize $k$ destinations and accumulate $u$ updates in exactly $6+5k+11u$ instructions. Repeated keys are allowed. |
+
+[List input](Listed.lean) consists of the edge count, interleaved source, target and weight triples, vertex count and a length-prefixed list of vertex numbers. There is no membership vector on entry. The [marking pass](Mark.lean) replaces the list with its indicator. Distinctness ensures each marked entry equals one. Since k < n, the copy fits beyond the original input. The address space must hold 3m + 2 + n + max(3,k) cells. The result reuses the start of the copy. [A path check](Checks.lean) supplies vertices 1 and 0 in that order, obtaining (1, 2, 1/2) in at most 179 instructions.
 
 The probabilistic controller uses the block costs below. Its event sweep fixes a particular tie order, while the RAM sweep proves the improvement for a minimizing threshold cut. The dense solver supplies a cubic baseline. The sampled solver now covers general positive shifts under the finite ticket law. The remaining work includes enforcing a cap and composing the trials with the controller.
 

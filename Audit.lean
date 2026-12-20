@@ -30,7 +30,8 @@ run_cmd do
   for mod in env.header.moduleNames, data in env.header.moduleData do
     if banked mod || (`RealRAM).isPrefixOf mod || data.imports.any (legacy.contains ·.module) then
       legacy := legacy.insert mod
-      if (`NonuniformCut).isPrefixOf mod || mod == `UniformCut.Electrical then
+      if (`NonuniformCut).isPrefixOf mod ||
+          #[`UniformCut.Electrical, `UniformCut.Reference, `UniformCut.Complete, `UniformCut.Checks].contains mod then
         throwError "Banked dependency in {mod}"
     if layer mod < 3 then
       for i in data.imports do

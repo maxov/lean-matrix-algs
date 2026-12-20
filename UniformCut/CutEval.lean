@@ -1,22 +1,45 @@
 import UniformCut.Score
-import GraphAlgorithms.Banked.CutEval
+import GraphAlgorithms.CutCall
 
 namespace UniformCut.RAM
-open RealRAM Sides
+open GraphAlgorithms Sides MatrixAlgorithms
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
-variable {n m : ℕ}
+variable {n m : ℕ} (G : GraphAlgorithms.Graph n m) (S : Side ℝ (List.finRange n))
 
-/-- The membership vector is supplied in bank 1. Converting an output list to
-that layout lies outside the evaluator's time bound. -/
-theorem evaluate_spec (G : RealRAM.Graph n m) (S : Side ℝ (List.finRange n)) :
-    Hoare Cut.evaluate (fun s => G.Stored s ∧ Holds 1 (Current.indicator S.val) s)
-      (fun t => t.scalar 2 0 = cost (List.finRange m) G.weight G.src G.dst S.val ∧
-        t.scalar 3 0 = bal ℝ (List.finRange n) S.val ∧
-        t.scalar 4 0 = value (List.finRange n) (List.finRange m) G.weight G.src G.dst S)
-      (Cut.time n m) := by
-  simp only [indicator_eq, cost_eq, bal_eq _ S.property.1, value_eq]
-  exact Cut.evaluate_spec G S.val.toFinset
+def quantities :=
+  (cost (List.finRange m) G.weight G.src G.dst S.val,
+   bal ℝ (List.finRange n) S.val,
+   value (List.finRange n) (List.finRange m) G.weight G.src G.dst S)
+
+abbrev quantitiesEnc : ValueEncoding real (ℝ × ℝ × ℝ) :=
+  encProd encReal (encProd encReal encReal)
+
+/-- This call starts with the membership vector. The separate list
+program also pays to construct it. -/
+theorem evaluate_spec {s : D} {p w : ℕ} (wide : 6 ≤ w)
+    (stored : OutputsSlice s.mem 0 (Cut.membership G S.val.toFinset).cells)
+    (ptr : s.regs 11 = .inl p)
+    (sep : (Cut.membership G S.val.toFinset).cells.length ≤ p) (room : p+3 ≤ 2^w) :
+    ∃ t, ExecWithin w Cut.scoreAt s t (17*m+6*n+30) ∧
+      OutputsSlice t.mem 0 (Cut.membership G S.val.toFinset).cells ∧
+      slice 11 quantitiesEnc w (quantities G S) t ∧ Kernel.Outside s t p 3 := by
+  rw [quantities,cost_eq,bal_eq _ S.property.1,value_eq]
+  exact Cut.evaluate_keep G S.val.toFinset wide stored ptr sep room
+
+/-- Frontier computes all three quantities on an edge list with a supplied membership
+vector. The list order in the mathematical objective has no effect on the program. -/
+theorem evaluate_work : Cslib.GenericRAM.Algebraic.RealComputableInO
+    (fun a : Cut.Instance =>
+      (cost (List.finRange a.m) a.graph.weight a.graph.src a.graph.dst a.side.toList,
+       bal ℝ (List.finRange a.n) a.side.toList,
+       value (List.finRange a.n) (List.finRange a.m) a.graph.weight a.graph.src a.graph.dst
+         (side a.side a.valid))) (· + 1) Cut.scoreSize := by
+  refine RAMLib.Algebraic.view Cut.score_work id (fun _ => rfl) ?_
+  intro a
+  rw [cost_eq, bal_eq _ a.side.nodup_toList, value_eq, side_toFinset, Finset.toList_toFinset]
+  rfl
 
 end
 end UniformCut.RAM

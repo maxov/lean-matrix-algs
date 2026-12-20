@@ -134,7 +134,7 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
     (cur : s.regs 13 = .inl p) (rows : s.regs 14 = .inl m)
     (one : s.regs 1 = .inl 1) (room : p+m < 2^w)
     (accumulate : ∀ d : D, (∀ i ∉ ({8,13,11} : Set Reg), d.regs i = s.regs i) →
-      (∀ i < p, d.mem i = s.mem i) → Holds d p (0 : Vec m) →
+      Outside s d p m → Holds d p (0 : Vec m) →
       ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧
         Writes w (scatter element) d p m ∧ Holds t p result ∧
         Keep d t ∧ Outside d t p m) :
@@ -149,8 +149,8 @@ theorem zeroScatter_spec {element : Block} {result : Vec m}
   have regs (l : Reg) (safe : l ∉ ({8,13,11} : Set Reg)) : d.regs l = s.regs l := by
     simp at safe
     exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
-  have before (i : ℕ) (hi : i < p) : d.mem i = s.mem i := frame.mem i (by simp; omega)
-  obtain ⟨t,exec,scatterWrites,out,keep,rest⟩ := accumulate d regs before (fun i => zeros i i.isLt)
+  have rest : Outside s d p m := fun i hi => frame.mem i (by simp; omega)
+  obtain ⟨t,exec,scatterWrites,out,keep,rest⟩ := accumulate d regs rest (fun i => zeros i i.isLt)
   refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega),
     AtOps.seq clear.within (WritesIn.read rfl) (AtOps.seq run initWrites scatterWrites), out,
     (keep 13 (by decide)).trans endPtr, ?_, ?_⟩
