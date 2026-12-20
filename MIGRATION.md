@@ -416,7 +416,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `NonuniformCut.Amplify` — `plan_failure`, `plan_amplified`
 - [ ] `NonuniformCut.Approximate` — `additive_solver`, `perturb_cost`
 - [ ] `NonuniformCut.Averages` — `toggle_twice`, `sum_toggle`
-- [ ] `NonuniformCut.Banked` † — `graph_cut_spec`
+- [x] `NonuniformCut.Banked` † — `graph_cut_spec`
 - [ ] `NonuniformCut.Base` — `Valid.of_energy`, `dist_of_gram`
 - [ ] `NonuniformCut.Bounds` — `scale_witness`, `scale_lower`
 - [ ] `NonuniformCut.Clear` — `clear_entries`
@@ -602,3 +602,5 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 7a implemented in `RAMLib.GenericRAM.Composition` and `RAMLib.Algebraic.Function`. A single answer must work at every admitted width. The existing vector, energy and score theorems now use the common export rule without changes to their constants. `lake build MatrixAlgorithms GraphAlgorithms` passed. The banked ledger entries remain open until the clients have migrated.
 - 7b added `Realizes.foldRange` and `Realizes.loop` on Frontier's `loop_potential_state`. Fixed-cost iteration now specializes the fold using Mathlib's `List.foldl_const`. The countdown regression and `MatrixAlgorithms.RichardsonWork` build, retaining the full iteration bound.
 - 7c added memory replay, a bound on combined footprint size, and scratch allocation at 4n + 3 for an already supplied fill value, word one and cursor. The one-past pointer must fit. `lake build RAMLib` and kernel replay passed for all 12 modules.
+- 11e, graph subphase. Removed `NonuniformCut.Banked`. The graph cost theorem now calls `GraphAlgorithms.energyAt` on a stored input with arbitrary trailing memory and arbitrary registers except for the caller's output pointer. Only the destination changes. The block costs at most 17m + 13, replacing the banked 25m + 6. The fresh-input asymptotic theorem is unchanged. The audit rejects even indirect legacy imports from NonuniformCut. Rational rounding and finite-bit implementation obligations remain open.
+- Graph subphase verification passed the full build, the axiom audit (15,282 declarations), and kernel replay for GraphAlgorithms and NonuniformCut.

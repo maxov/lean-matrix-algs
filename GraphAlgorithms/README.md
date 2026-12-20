@@ -28,6 +28,10 @@ For a full score, [a second scan](Balance.lean) counts the selected vertices. [T
 
 [UniformCut](../UniformCut/Score.lean) uses the score theorem for its list-based objective. [NonuniformCut](../NonuniformCut/Graph.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
 
+## Calling energy with live data
+
+`energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../NonuniformCut/Graph.lean) uses this contract on both trivial and proper sides.
+
 ## Other graph programs
 
 `import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including Laplacian products, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.

@@ -20,7 +20,7 @@ theorem total_eq (a : Instance) : total a a.n = (a.side.card : ℝ) := by
   simp
 
 structure CountInv (a : Instance) (i : ℕ) (d : D) : Prop extends Header a.n i d where
-  mem : d.mem = (initial (input a).cells).mem
+  mem : OutputsSlice d.mem 0 (input a).cells
   cap : d.regs 4 = .inr (capacity a.graph a.side)
   base : d.regs 6 = .inl (a.m*3+2)
   acc : d.regs 7 = .inr (total a i)
@@ -34,7 +34,7 @@ theorem vertexCount (a : EnergyInput) : a.cells[a.m*3+1]? = some (.inl a.n) := b
 theorem count_start {a : Instance} {d : D} {w : ℕ}
     (fit : a.m*3+1+(a.n+1) ≤ 2^w) (h : Energy.Inv (input a) a.m d) :
     ∃ t, Exec w initCount d t 3 ∧ CountInv a 0 t := by
-  have len : d.mem (a.m*3+1) = .inl a.n := by rw [h.mem]; exact cell (vertexCount (input a))
+  have len : d.mem (a.m*3+1) = .inl a.n := cell h.mem (vertexCount (input a))
   have cap : d.regs 4 = .inr (capacity a.graph a.side) := by
     exact h.acc.trans (congrArg Sum.inr ((input a).complete.trans (energy_eq_capacity _ _)))
   have load := exec_read (dst := 1) h.cursor len (by omega : a.m*3+1 < 2^w)
@@ -48,8 +48,7 @@ theorem count_next {a : Instance} {w : ℕ} (fit : a.m*3+1+(a.n+1) ≤ 2^w)
     ∃ t, ExecWithin w countStep d t 4 ∧ CountInv a (i+1) t := by
   let j : Fin a.n := ⟨i,hi⟩
   have val : d.mem (a.m*3+2+i) = .inr (indicator a.side j) := by
-    rw [h.mem]
-    exact cell ((input a).vertex j)
+    exact cell h.mem ((input a).vertex j)
   have load := exec_loadFieldAt (dst := 8) (tmp := 10) h.base h.idx
     (by omega : a.m*3+2+i < 2^w) val
   refine ⟨_, (load.seq ((exec_add (dst := 7) (a := 7) (b := 8) (x := total a i)

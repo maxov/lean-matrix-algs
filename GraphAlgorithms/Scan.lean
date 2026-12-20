@@ -13,10 +13,10 @@ abbrev Cells := List (ℕ ⊕ ℝ)
 
 def initial (l : Cells) : D := (State.initList (M := real) (r := 12) (.inl 0) l).data
 
-theorem cell {l : Cells} {i : ℕ} {v : ℕ ⊕ ℝ} (h : l[i]? = some v) :
-    (initial l).mem i = v := by
+theorem cell {l : Cells} {s : D} {i : ℕ} {v : ℕ ⊕ ℝ}
+    (stored : OutputsSlice s.mem 0 l) (h : l[i]? = some v) : s.mem i = v := by
   obtain ⟨hi,e⟩ := List.getElem?_eq_some_iff.mp h
-  exact (State.initList_mem_getElem (M := real) (r := 12) (.inl 0) l rfl hi).trans e
+  simpa [e] using stored i hi
 
 /-- Registers 0–4 hold zero, length, index, one and accumulator. -/
 def test : Cond real 12 := RAMLib.Algebraic.belowLength 2 1

@@ -24,7 +24,14 @@ run_cmd do
     else if (`MatrixAlgorithms).isPrefixOf m && !banked m then 1
     else if (`GraphAlgorithms).isPrefixOf m && !banked m then 2
     else 3
+  -- Imports precede their clients in the environment. Track indirect paths
+  -- through the shared UniformCut mathematics as well as direct machine imports.
+  let mut legacy : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
+    if banked mod || (`RealRAM).isPrefixOf mod || data.imports.any (legacy.contains ·.module) then
+      legacy := legacy.insert mod
+      if (`NonuniformCut).isPrefixOf mod then
+        throwError "Banked dependency in {mod}"
     if layer mod < 3 then
       for i in data.imports do
         if roots.any (·.isPrefixOf i.module) && layer i.module > layer mod then

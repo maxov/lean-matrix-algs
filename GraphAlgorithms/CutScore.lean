@@ -116,7 +116,9 @@ theorem score_spec : Realizes scoreProgram scoreEntry (slice 0 outputEnc) evalua
   obtain ⟨t,hw,out,frame⟩ := write_spec ans (by omega : 2 < 2^w)
   refine ⟨t,run.seq (hf.seq hw).within,out,⟨by simp,?_⟩⟩
   intro j hj
-  rw [frame.mem j hj, mem, h.mem, hs.2.2]
+  have same := Frame.of_no_store run (by
+    simp [tally, Energy.setup, Energy.body, Energy.readVertex, loadAt, initCount, countStep])
+  rw [frame.mem j hj, mem, same.mem_eq]
 
 theorem score_run (a : Instance) (w : ℕ) (wide : 6 ≤ w) (fit : InputFits w (input a).cells) :
     ∃ t, ExecutesSlice (M := real) w (scoreProgram.program 0) (.initList (.inl 0) (input a).cells)
@@ -124,14 +126,14 @@ theorem score_run (a : Instance) (w : ℕ) (wide : 6 ≤ w) (fit : InputFits w (
   have pc : scoreProgram.size < 2^w :=
     lt_of_lt_of_le (by decide : scoreProgram.size < 2^6)
       (Nat.pow_le_pow_right (by decide) wide)
-  exact score_spec.executesSlice (a := a) (s := initial (input a).cells) ⟨wide,fit,rfl⟩ pc
+  exact score_spec.executesSlice (a := a) (s := initial (input a).cells) (Energy.entry_init _ wide fit) pc
 
 def scoreSize (a : Instance) := a.m + a.n
 
 /-- The same program computes capacity, balance and expansion for every proper cut. -/
 theorem score_work : RealComputableInO evaluateScore (· + 1) scoreSize := by
   apply score_spec.work (k := 6) (c := 25) (by decide) (by decide) (by decide)
-  · exact fun _ _ hw fit => ⟨(Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw, fit, rfl⟩
+  · exact fun a _ hw => Energy.entry_init (input a) ((Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw)
   · intro a; unfold scoreSize; omega
 
 end

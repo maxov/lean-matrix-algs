@@ -2,9 +2,9 @@
 
 Use `import NonuniformCut` for the finite-sign proof of the $O(\sqrt{\log n})$ integrality-gap upper bound and the executable rational rounding algorithm. The declarations use the `SC` namespace. [Examples.lean](Examples.lean) runs the sampler and sweep on small inputs.
 
-For a pair of [RealRAM graphs](../GraphAlgorithms/Banked/Graph.lean), apply `SC.graph_integrality_gap` to the capacity and demand edge lists. A single positive non-loop demand edge suffices. The denominator is the weight of the demand edges crossing the cut.
+For a pair of [weighted edge lists](../GraphAlgorithms/Basic.lean), apply `SC.graph_integrality_gap` to the capacity and demand edge lists. A single positive non-loop demand edge suffices. The denominator is the weight of the demand edges crossing the cut.
 
-[Graph.lean](Graph.lean) uses the sparse matrix representation to sum parallel entries in their stored orientation. The theorem `SC.graph_cut_cost` identifies the ordered-pair cost with `GraphAlgorithms.Cut.capacity`. With a supplied membership vector, `SC.graph_cut_work` gives O(m + 1) on Frontier. The separate [banked proof](Banked.lean) `SC.graph_cut_spec` proves that `RealRAM.Graph.quadratic` evaluates one such cost in at most $6 + 25m$ RAM steps for $m$ edges.
+[Graph.lean](Graph.lean) uses the sparse matrix representation to sum parallel entries in their stored orientation. The theorem `SC.graph_cut_cost` identifies the ordered-pair cost with `GraphAlgorithms.Cut.capacity`. With a supplied membership vector, `SC.graph_cut_work` gives O(m + 1) on Frontier. For a subroutine call, `SC.graph_cut_spec` handles every side, including an empty or full side. It accepts a destination in register 11 and writes only that cell in at most $17m + 13$ instructions. This includes initializing two registers that are already zero on a fresh machine. The block leaves the pointer ready to return. A standalone halt adds one instruction.
 
 The main proofs are [Gap](Gap.lean), [Embedding](Embedding.lean), [Tape](Tape.lean) and [EndToEnd](EndToEnd.lean). The gap proof needs no SDP solver. The executable reduction takes a certified rational matrix when no zero-cost cut exists.
 
