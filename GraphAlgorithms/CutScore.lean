@@ -6,26 +6,9 @@ namespace GraphAlgorithms.Cut
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Scan
 noncomputable section
 
-def choose : Block := .branch (.test .lt ![8,7]) (.op (.copy 7 8)) .skip
-
-/-- Comparison and copy take two instructions on either path, including the jump on false. -/
-theorem choose_spec {d : D} {x y : ℝ} (w : ℕ) (hx : d.regs 7 = .inr x)
-    (hy : d.regs 8 = .inr y) :
-    ∃ t, Exec w choose d t 2 ∧ t.regs 7 = .inr (min x y) ∧ Frame {7} ∅ d t := by
-  have test : (Cond.test (M := real) .lt ![8,7]).eval w d = some (decide (y < x)) := by
-    simp [Cond.eval, real, model, admissible, evalTest, Fin.forall_fin_two, hx, hy]
-  by_cases lt : y < x
-  · rw [min_eq_right lt.le]
-    refine ⟨d.set 7 (.inr y), .branch_pos (n := 1) ?_ (.op ?_), by simp [Data.set], Frame.set ..⟩
-    · exact test.trans (by simp [lt])
-    · change (Op.copy (M := real) 7 8).eval w d = _
-      simp [Op.eval, real, model, Data.move, admissible, hy]
-  · rw [min_eq_left (le_of_not_gt lt)]
-    exact ⟨d, .branch_neg (n := 0) (test.trans (by simp [lt])) .skip, hx, Frame.refl _⟩
-
 def finish : Block :=
   .seq (.op (.alu .toField 8 ![1])) <| .seq (.op (.alu .sub 8 ![8,7])) <|
-  .seq choose (.op (.alu .div 9 ![4,7]))
+  .seq (takeMin 7 8) (.op (.alu .div 9 ![4,7]))
 
 structure Answer (a : Instance) (d : D) : Prop where
   zero : d.regs 0 = .inl 0
@@ -44,7 +27,7 @@ theorem finish_spec {w : ℕ} {d : D} {a : Instance} (h : CountInv a a.n d)
   let v := (d.set 8 (.inr a.n)).set 8 (.inr ((a.n : ℝ) - a.side.card))
   have diff := exec_sub (s := d.set 8 (.inr a.n)) (w := w) (dst := 8) (a := 8) (b := 7)
     (x := (a.n : ℝ)) (y := (a.side.card : ℝ)) rfl (by exact card)
-  obtain ⟨e, branch, bal, keep⟩ := choose_spec (d := v) (x := (a.side.card : ℝ))
+  obtain ⟨e, branch, bal, keep⟩ := takeMin_spec (s := v) (a := 7) (b := 8) (x := (a.side.card : ℝ))
     (y := (a.n : ℝ) - a.side.card) w (by exact card) rfl
   have hb : e.regs 7 = .inr (balance a.side) := by
     rw [balance, Nat.cast_min, Nat.cast_sub a.valid.2.le]

@@ -22,10 +22,13 @@
 | `Indexed.gathered` | m indices, vector | Gathered values replace the index list | ≤ 9m + 10 |
 | `Indexed.updated` | m contributions, m indices, vector | Vector updated in place | ≤ 11m + 12 |
 | `List.sum` | List of n reals | One real at address zero | ≤ 6n + 9 |
+| `Extrema.minimum`, `Extrema.maximum` | Nonempty vector of length n | An extremal value at address zero | ≤ 7n + 2 |
 
 Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both bounds in the number of requests, including repeated indices. Gather reads each index before overwriting it. The [kernel](Indexed.lean) can also write to a separate destination. [Scatter](Scatter.lean) reads the **current** destination for each addition, so duplicates accumulate. The [checks](IndexedChecks.lean) include the case of a full 256-cell address space with no updates.
 
 [Total](Total.lean) and [Dot](Dot.lean) use the same read-only reduction loop. Its element block must preserve the accumulator in register 11. The program charges for evaluating an element, adding it, advancing the counter, the loop test and the back jump.
+
+[Extrema](Extrema.lean) reads the first element, then makes n − 1 comparisons. The kernel proves `IsLeast` or `IsGreatest` of the input range. The public theorems compute its infimum or supremum. Both use the same header, final store and halt convention as the list sum.
 
 ## Sparse matrices
 

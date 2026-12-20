@@ -68,17 +68,5 @@ theorem maximum_spec {n : ℕ} (s : Memory) (a out : BankId) (x : Vec (n+1))
   rintro _ ⟨i, rfl⟩
   exact g i
 
-theorem minimum_spec {n : ℕ} (s : Memory) (a out : BankId) (x : Vec (n+1))
-    (hn : s.nat 0 0 = n+1) (ne : a ≠ out) (hx : Holds a x s) :
-    Hoare (extremum .min a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ IsLeast (Set.range x) (t.scalar out 0))
-      (4 + (3 + (n+1) * 10)) := by
-  apply (extremum_spec s a out x hn ne hx .min (· ≥ ·) min_choice
-    min_le_right (fun _ _ _ h => (min_le_left _ _).trans h)).post
-  rintro t ⟨f, h, g⟩
-  refine ⟨f, h, ?_⟩
-  rintro _ ⟨i, rfl⟩
-  exact g i
-
 end
 end RealRAM

@@ -150,7 +150,7 @@ theorem trial_test (pick : a.Choose) {y : a.Space}
       (c : ℝ) = (if t.1 then 1 else step k ^ 2 / (500 * (limit n d : ℝ))) ∧
       ((a.searcher pick).test y k t = true ↔ c ≤ v - w) ∧
       ∀ width ≥ 4,
-        (∃ ticks, ExecutesSlice (M := TrialTest.ordered ℚ) width (TrialTest.program.program 0)
+        (∃ ticks, ExecutesSlice (M := RAMLib.Algebraic.ordered ℚ) width (TrialTest.program.program 0)
           (.initList (.inl 0) (TrialTest.enc.encode (v,w,c)))
           (encField.encode (if (a.searcher pick).test y k t then (1:ℚ) else 0)) ticks ∧
           ticks ≤ 12) ∧

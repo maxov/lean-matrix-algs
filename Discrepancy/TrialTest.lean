@@ -9,9 +9,6 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 
 variable {K : Type} [Field K] [LinearOrder K]
 
-abbrev ordered (K : Type) [Field K] [LinearOrder K] :=
-  model K (fun x y => some (decide (x < y)))
-
 abbrev enc : ValueEncoding (ordered K) (K × K × K) :=
   encProd encField (encProd encField encField)
 
