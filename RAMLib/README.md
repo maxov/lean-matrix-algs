@@ -9,6 +9,8 @@ lake env lean --run Replay.lean RAMLib
 
 [Order](Algebraic/Order.lean) proves that `takeMin` and `takeMax` each cost two instructions over a linearly ordered field with a total comparison. The branch either copies the new value or jumps over the copy. Both paths preserve memory and all other registers. The same operations work for the rational model and Frontier’s exact-real RAM.
 
+[`checkedDiv`](Algebraic/Arithmetic.lean) implements field division in four instructions, including the zero test. It returns zero and sets a word flag to one when the divisor is zero. Otherwise it performs the RAM division and clears the flag. The flag needs its own register. [Pointwise division](../MatrixAlgorithms/Pointwise.lean) uses the quotient on both paths.
+
 ## Composing two implementations
 
 `Realizes p A B f T F` means that whenever the starting state represents an input `a` under `A`, the block `p` finishes in at most `T a` instructions. Its final state represents `f a` under `B`, and the two states satisfy `F`. A frame `Frame R W` allows changes to registers in `R` and memory addresses in `W`. All other locations must have their original values at exit.

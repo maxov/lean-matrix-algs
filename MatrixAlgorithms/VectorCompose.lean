@@ -72,6 +72,9 @@ theorem square_spec {n p : ℕ} {x : Vec n} (head : Bounds s n) (base : s.regs 4
 
 def squaredNorm (v : List ℝ) := dotProduct v.get v.get
 
+theorem squaredNorm_eq (v : List ℝ) : squaredNorm v = ∑ i, (v.get i)^2 := by
+  simp [squaredNorm,dotProduct,pow_two]
+
 theorem square_time : Realizes (scalarProgram square) (entry vectorEnc) (slice 0 encReal)
     squaredNorm (fun v => 7*v.length+8) (Frame Set.univ {0}) :=
   reduction_time (cost := fun v => 7*v.length+4) List.length List.get (by simp)

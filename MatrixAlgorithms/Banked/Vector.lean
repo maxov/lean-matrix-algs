@@ -87,19 +87,6 @@ theorem sub_spec (s : Memory) (a b out : BankId) (x y : Vec n)
       (fun t => ScalarFrame out s t ∧ Holds out (x-y) t) (3 + n * 10) :=
   zip_spec s .sub a b out x y hn hx hy
 
-def scaleVec (scalar a out : BankId) : Extended 0 :=
-  tabulate (header 0) out (.mul (.load scalar (.lit 0)) (.load a idx))
-
-theorem scale_spec (s : Memory) (scalar a out : BankId) (c : ℝ) (x : Vec n)
-    (hne : scalar ≠ out) (hn : s.nat 0 0 = n) (hc : s.scalar scalar 0 = c) (hx : Holds a x s) :
-    Hoare (scaleVec scalar a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ Holds out (c • x) t) (3 + n * 9) := by
-  refine tabulate_spec emptyEnv s (header 0) out (.mul (.load scalar (.lit 0)) (.load a idx))
-    (c • x) hn ?_
-  intro i t h eq
-  change t.scalar scalar 0 * t.scalar a i = c * x i
-  rw [h.scalar _ hne, hc, h.cell i eq a, hx i]
-
 /-- A scalar reduction uses one cell, and charges initialization even for n=0. -/
 def reduceSum (count : NatExpr 0 ext) (out : BankId) (x : ScalarExpr 1 ext) :=
   Code.store out (.lit 0) .zero ;; scatter count out (.lit 0) x
@@ -141,12 +128,6 @@ theorem inner_spec (s : Memory) (a b out : BankId) (x y : Vec n)
     rw [h.nat, hn]
   · intro i t h
     exact congrArg₂ (· * ·) (h.keep ha hx i) (h.keep hb hy i)
-
-theorem squared_spec (s : Memory) (a out : BankId) (x : Vec n)
-    (ha : a ≠ out) (hn : s.nat 0 0 = n) (hx : Holds a x s) :
-    Hoare (inner a a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ t.scalar out 0 = ∑ i, (x i)^2) (3 + (3 + n * 12)) := by
-  simpa [dotProduct, pow_two] using inner_spec s a a out x x ha ha hn hx hx
 
 end
 end RealRAM

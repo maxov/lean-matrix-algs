@@ -85,16 +85,6 @@ def identity (w : ℕ) : Operator IdData w where
     rw [one_mulVec]
     exact tabulate_spec emptyEnv s _ _ _ x hr fun i _ f e => (f.cell i e src).trans (v i)
 
-def reciprocal (src dst : ℕ) : Program :=
-  tabulate (.load 0 (.lit 0)) dst (.div .one (.load src (.index 0)))
-
-theorem reciprocal_spec (src dst : ℕ) (d : Vec n) (s : Memory)
-    (hn : s.nat 0 0 = n) (h : Holds src d s) :
-    Hoare (reciprocal src dst) (· = s)
-      (fun t => ScalarFrame dst s t ∧ Holds dst (fun i => 1 / d i) t) (3 + n * 8) :=
-  tabulate_spec emptyEnv s (.load 0 (.lit 0)) dst (.div .one (.load src (.index 0)))
-    _ hn fun i _ f e => congrArg (1 / ·) ((f.cell i e src).trans (h i))
-
 def matVec (A : Operator F 0) : MatVec A.storage (fun a => A.cost a.data a.x) where
   program := A.code 1 3
   correct := by

@@ -32,7 +32,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 ## MatrixAlgorithms
 
-Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). [Vector addition](MatrixAlgorithms/VectorCompose.lean) takes exactly 10n + 9 instructions. Computing x + 2y by two additions takes at most 20n + 12 including halt. Scaling and dot products also run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
+Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). [Vector addition](MatrixAlgorithms/VectorCompose.lean) takes exactly 10n + 9 instructions. Computing x + 2y by two additions takes at most 20n + 12 including halt. Scaling, dot products and [guarded division](MatrixAlgorithms/Pointwise.lean) also run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
 [Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling, transpose, trace and matrix multiplication. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
 
@@ -112,7 +112,7 @@ example {X Y Z : Type} {A : Layout X} {B : Layout Y} {C : Layout Z}
   q.comp p
 ```
 
-Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](MatrixAlgorithms/Banked/Bilinear.lean). [`PairInput.squared_sum`](MatrixAlgorithms/Banked/Examples.lean) passes the same bank twice to an inner product.
+Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](MatrixAlgorithms/Banked/Bilinear.lean). [`Vector.squared_work`](MatrixAlgorithms/VectorCompose.lean) composes addition with a sum of squares on Frontier.
 
 `Algorithm.iterate` requires a readable count and a step bound on all reachable states. `Algorithm.fixed` specializes it to a literal count. The corresponding existence lemmas work directly on `ComputableWithin`.
 
@@ -135,7 +135,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Frames](RealRAM/Frames.lean) and [Layouts](RealRAM/Layouts.lean) | Tagged bank preservation, inferred write regions and literal vector layouts |
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
-| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, maximum used by smoothing |
+| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, coordinatewise arithmetic, inner product, maximum used by smoothing |
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
@@ -143,7 +143,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Graph](GraphAlgorithms/Banked/Graph.lean) and [SimpleGraph](GraphAlgorithms/Banked/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form, flow energy and a Mathlib graph bridge |
 | [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
-| [Vector](MatrixAlgorithms/Banked/Examples.lean) and [graph examples](GraphAlgorithms/Banked/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
+| [Vector](MatrixAlgorithms/VectorWork.lean) and [graph examples](GraphAlgorithms/Banked/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
 
 The machine charges separately for each arithmetic operation, address computation, memory access and control decision. Its exact reals are mathematical values. Arbitrary Lean functions cannot appear in the instruction syntax. Free projections are possible only when the selected value is already represented. The results are relative to the stated input and output layouts.
 

@@ -63,9 +63,7 @@ theorem choose_spec : Realizes (choose (K := K)) ready flag decision (fun _ => 3
     · rintro w x s ⟨⟨wide, ptr, _⟩, _⟩
       exact ⟨_, exec_zero.within, ⟨wide, ptr, rfl⟩, Frame.set ..⟩
     · rintro w x s ⟨⟨wide, ptr, _⟩, _⟩
-      refine ⟨s.set 1 (.inr 1), Cslib.Program.ExecWithin.op ?_, ⟨wide, ptr, rfl⟩, Frame.set ..⟩
-      change (Op.const (M := ordered K) 1 (.rational 1)).eval w s = _
-      simp [Op.eval, constant, Data.put, admissible]
+      exact ⟨_, exec_one.within, ⟨wide, ptr, rfl⟩, Frame.set ..⟩
   have eq : decision = (fun x => if reject x then (0:K) else 1) := by
     funext x
     simp [decision, reject, ← not_lt, ite_not]

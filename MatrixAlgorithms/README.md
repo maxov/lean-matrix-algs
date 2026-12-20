@@ -12,9 +12,15 @@
 | `Vector.squaredSum` | Two vectors of length n | Squared norm of the sum | ≤ 17n + 14 |
 | `Vector.diagonal` | Diagonal entries and a vector of length n | First vector overwritten with the product | ≤ 10n + 9 |
 | `Vector.scaled` | Vector of length n and one scalar | Vector overwritten with the scaled values | ≤ 8n + 9 |
+| `Vector.pointwise (· - ·)` | Two vectors of length n | Coordinate differences | ≤ 10n + 9 |
+| `Vector.pointwise min`, `Vector.pointwise max` | Two vectors of length n | Coordinate minima or maxima | ≤ 11n + 9 |
+| `Vector.pointwise (· / ·)` | Two vectors of length n | Coordinate quotients | ≤ 13n + 9 |
+| `Vector.reciprocals` | List of n reals | Reciprocal entries | ≤ 12n + 7 |
 | `Vector.inner` | Two vectors of length n | Dot product at address zero | ≤ 9n + 11 |
 
 [VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs.
+
+[Pointwise](Pointwise.lean) proves that any scalar block satisfying `Kernel.Binary` at cost b gives a vector operation costing at most (b + 9)n + 9, including halt. The result replaces the first operand. Division and [reciprocals](Reciprocal.lean) agree with Mathlib even at a zero denominator. The reciprocal kernel can also write to separate storage.
 
 [VectorCompose](VectorCompose.lean) proves the exact time on any memory starting with the encoded pair. `add_step` preserves the second operand, so the second addition needs no further pointer setup. `square_spec` reads each entry once.
 

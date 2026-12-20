@@ -4,7 +4,7 @@ import Mathlib.Data.Matrix.Mul
 /-! Vector kernels with explicit address and register guarantees. All bounds include
 the counter initialization, its increments and the terminating test. -/
 namespace MatrixAlgorithms.Kernel
-open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
 variable {n w p q : ℕ} {s : D} {x y : Vec n}
@@ -27,37 +27,50 @@ theorem pair_spec {lhs : Reg} {d : D} {i : ℕ} {u v : ℝ} (left : d.regs lhs =
 def add : Block := update (.seq (pair 4) (.op (.alu .add 8 ![8,9])))
 def subFrom : Block := update (.seq (pair 4) (.op (.alu .sub 8 ![9,8])))
 def diagonal (lhs : Reg) : Block := update (.seq (pair lhs) (.op (.alu .mul 8 ![8,9])))
-def scale : Block := update (.seq (loadAt 8 10 4 3) (.op (.alu .mul 8 ![7,8])))
+def scaleAt (src : Reg) : Block := update (.seq (loadAt 8 10 src 3) (.op (.alu .mul 8 ![7,8])))
+def scale : Block := scaleAt 4
+
+/-- An operation may also use register 10 for a flag. -/
+def Binary (op : Block) (f : ℝ → ℝ → ℝ) (cost : ℕ) :=
+  ∀ (w : ℕ) (d : D) (u v : ℝ), d.regs 8 = .inr u → d.regs 9 = .inr v →
+    ∃ e, Exec w op d e cost ∧ e.regs 8 = .inr (f u v) ∧ Frame {8,10} ∅ d e
+
+theorem binary_one {op : Block} {f : ℝ → ℝ → ℝ}
+    (h : ∀ (w : ℕ) (d : D) (u v : ℝ), d.regs 8 = .inr u → d.regs 9 = .inr v →
+      Exec w op d (d.set 8 (.inr (f u v))) 1) : Binary op f 1 := by
+  intro w d u v hu hv
+  exact ⟨_,h w d u v hu hv,rfl,(Frame.set ..).mono (by simp) le_rfl⟩
 
 /-- Each source may overlap the destination if no future read is destroyed. -/
-theorem zip_spec {lhs : Reg} {out : ℕ} {op : Block} (f : ℝ → ℝ → ℝ)
-    (operate : ∀ (d : D) (u v : ℝ), d.regs 8 = .inr u → d.regs 9 = .inr v →
-      Exec w op d (d.set 8 (.inr (f u v))) 1)
+theorem zip_spec {lhs : Reg} {out b : ℕ} {op : Block} {f : ℝ → ℝ → ℝ}
+    (operate : Binary op f b)
     (head : Bounds s n) (left : s.regs lhs = .inl p) (right : s.regs 5 = .inl q)
     (dest : s.regs 4 = .inl out) (live : Protected lhs)
     (room : out+n ≤ 2^w) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (sx : p+n ≤ out ∨ out ≤ p) (sy : q+n ≤ out ∨ out ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
-    ∃ t, Exec w (update (.seq (pair lhs) op)) s t (1 + (n * 10 + 2)) ∧
+    ∃ t, Exec w (update (.seq (pair lhs) op)) s t (1 + (n * (4+b+3+2) + 2)) ∧
       Holds t out (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t out n := by
-  apply update_spec (b := 5) head dest fit room
+  apply update_spec (b := 4+b) head dest fit room
   intro j d h
   have xl := (h.keep lhs live).trans left
   have yr := (h.keep 5 (by decide)).trans right
   have first := pair_spec xl yr h.idx (by omega : p+j.val < 2^w) (by omega)
     ((h.rest _ (by omega)).trans (hx j)) ((h.rest _ (by omega)).trans (hy j))
-  refine ⟨_, (first.seq (operate _ (x j) (y j) rfl rfl)), rfl, ?_, ?_, rfl⟩
-  · exact h.idx
-  · intro l hl
-    obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
-    simp [loaded, Data.set, h8, h9, h10]
+  obtain ⟨e,run,value,frame⟩ := operate w (loaded d (p+j.val) (q+j.val) (x j) (y j))
+    (x j) (y j) rfl rfl
+  refine ⟨e,first.seq run,value,(frame.reg 3 (by decide)).trans h.idx,?_,frame.mem_eq⟩
+  intro l hl
+  obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
+  refine (frame.reg l (by simp [h8,h10])).trans ?_
+  simp [loaded, Data.set, h8, h9, h10]
 
 theorem add_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (hx : Holds s p x) (hy : Holds s q y) :
     ∃ t, Exec w add s t (1 + (n * 10 + 2)) ∧
       Holds t p (x+y) ∧ Keep s t ∧ Outside s t p n :=
-  zip_spec (· + ·) (fun _ _ _ ha hb => exec_add ha hb) head left right left
+  zip_spec (binary_one (f := (· + ·)) (fun _ _ _ _ ha hb => exec_add ha hb)) head left right left
     (by decide) hp fit hp hq (by omega) safe hx hy
 
 theorem subFrom_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
@@ -65,7 +78,7 @@ theorem subFrom_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.r
     (hx : Holds s p x) (hy : Holds s q y) :
     ∃ t, Exec w subFrom s t (1 + (n * 10 + 2)) ∧
       Holds t p (y-x) ∧ Keep s t ∧ Outside s t p n :=
-  zip_spec (fun u v => v-u) (fun _ _ _ ha hb => exec_sub hb ha) head left right left
+  zip_spec (binary_one (f := fun u v => v-u) (fun _ _ _ _ ha hb => exec_sub hb ha)) head left right left
     (by decide) hp fit hp hq (by omega) safe hx hy
 
 theorem diagonal_spec {lhs : Reg} {out : ℕ} (head : Bounds s n)
@@ -78,17 +91,19 @@ theorem diagonal_spec {lhs : Reg} {out : ℕ} (head : Bounds s n)
   have eq : (Matrix.diagonal x).mulVec y = fun i => x i * y i :=
     funext fun i => Matrix.mulVec_diagonal x y i
   rw [eq]
-  exact zip_spec (· * ·) (fun _ _ _ ha hb => exec_mul ha hb) head left right dest live
+  exact zip_spec (binary_one (f := (· * ·)) (fun _ _ _ _ ha hb => exec_mul ha hb)) head left right dest live
     room fit hp hq sx sy hx hy
 
-theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
-    (rate : s.regs 7 = .inr c) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hx : Holds s p x) :
-    ∃ t, Exec w scale s t (1 + (n * 8 + 2)) ∧
+theorem scaleAt_spec {src : Reg} {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
+    (source : s.regs src = .inl q) (live : Protected src) (rate : s.regs 7 = .inr c)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
+    (hx : Holds s q x) :
+    ∃ t, Exec w (scaleAt src) s t (1 + (n * 8 + 2)) ∧
       Holds t p (c • x) ∧ Keep s t ∧ Outside s t p n := by
   apply update_spec (b := 3) head left fit hp
   intro j d h
-  have xl := (h.keep 4 (by decide)).trans left
-  have read := exec_loadFieldAt (tmp := 10) (dst := 8) xl h.idx (by omega : p+j.val < 2^w)
+  have xl := (h.keep src live).trans source
+  have read := exec_loadFieldAt (tmp := 10) (dst := 8) xl h.idx (by omega : q+j.val < 2^w)
     ((h.rest _ (by omega)).trans (hx j))
   have hc := (h.keep 7 (by decide)).trans rate
   refine ⟨_, (read.seq (exec_mul (dst := 8) (a := 7) (b := 8) (x := c) (y := x j)
@@ -97,6 +112,12 @@ theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
   · intro l hl
     obtain ⟨_, h8, _, h10, _⟩ := protected_ne hl
     simp [Data.set, h8, h10]
+
+theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
+    (rate : s.regs 7 = .inr c) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hx : Holds s p x) :
+    ∃ t, Exec w scale s t (1 + (n * 8 + 2)) ∧
+      Holds t p (c • x) ∧ Keep s t ∧ Outside s t p n :=
+  scaleAt_spec head left left (by decide) rate fit hp hp (by omega) hx
 
 end
 end MatrixAlgorithms.Kernel

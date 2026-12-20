@@ -1,6 +1,7 @@
 module
 
 public import CslibFrontier.Computability.GenericRAM.Algebraic.Structured
+public import RAMLib.GenericRAM.Frame
 
 /-!
 # Arithmetic on the algebraic RAM
@@ -9,7 +10,7 @@ Each lemma describes one Frontier instruction and the exact register update. The
 reads both operands before writing the destination, so a source can also be the destination.
 -/
 
-public section
+@[expose] public section
 
 namespace RAMLib.Algebraic
 
@@ -85,5 +86,41 @@ theorem exec_div (ha : s.regs a = .inr x) (hb : s.regs b = .inr y) (hy : y ≠ 0
   apply Cslib.Program.Exec.op
   change (Op.alu (M := model K less) .div dst ![a, b]).eval w s = _
   simp [Op.eval, model, evalOp, admissible, Data.put, Fin.forall_fin_two, ha, hb, hy]
+
+theorem exec_one :
+    Exec (M := model K less) w (.op (.const dst (.rational 1))) s (s.set dst (.inr 1)) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.const (M := model K less) dst (.rational 1)).eval w s = _
+  simp [Op.eval, model, constant, Data.put, admissible]
+
+/-- Compute Mathlib's total field quotient in register a. The flag is one
+exactly when the divisor is zero. Neither branch can fault on division. -/
+def checkedDiv (a b flag : Fin r) : Code (model K less) r :=
+  .seq (.op (.const flag (.rational 0))) <| .branch (.test .eq ![b,flag])
+    (.seq (.op (.const a (.rational 0))) (.op (.const flag (.rational 1))))
+    (.op (.alu .div a ![a,b]))
+
+theorem checkedDiv_spec {flag : Fin r} (w : ℕ) (ha : s.regs a = .inr x)
+    (hb : s.regs b = .inr y) (na : a ≠ flag) (nb : b ≠ flag) :
+    ∃ t, Exec w (checkedDiv a b flag) s t 4 ∧ t.regs a = .inr (x / y) ∧
+      t.regs flag = .inr (if y = 0 then 1 else 0) ∧ Frame {a,flag} ∅ s t := by
+  let d := s.set flag (.inr 0)
+  have test : (Cond.test (M := model K less) .eq ![b,flag]).eval w d =
+      some (decide (y = 0)) := by
+    simp [Cond.eval, model, admissible, evalTest, Fin.forall_fin_two, d, Data.set, nb, hb]
+  by_cases h : y = 0
+  · refine ⟨(d.set a (.inr 0)).set flag (.inr 1),
+      exec_zero.seq (.branch_pos (n := 2) (test.trans (by simp [h])) (exec_zero.seq exec_one)),
+      by simp [Data.set,na,h],by simp [Data.set,h],?_,fun _ _ => rfl⟩
+    intro i hi
+    simp at hi
+    simp [d,Data.set,hi]
+  · have divide := exec_div (s := d) (a := a) (b := b) (dst := a) (w := w)
+      (x := x) (y := y) (by simp [d,Data.set,na,ha]) (by simp [d,Data.set,nb,hb]) h
+    refine ⟨_,exec_zero.seq (.branch_neg (n := 1) (test.trans (by simp [h])) divide),
+      by simp [Data.set],by simp [d,Data.set,na.symm,h],?_,fun _ _ => rfl⟩
+    intro i hi
+    simp at hi
+    simp [d,Data.set,hi]
 
 end RAMLib.Algebraic

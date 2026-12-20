@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Reciprocal
 import MatrixAlgorithms.ProductChecks
 import MatrixAlgorithms.Trace
 import MatrixAlgorithms.DenseArithmetic
