@@ -14,5 +14,6 @@ public import RAMLib.Rejection
 public import RAMLib.Algebraic.SamplerLaw
 import RAMLib.SamplerChecks
 import RAMLib.Regression
+import RAMLib.RationalChecks
 
 /-! Verified implementations on CSLib Frontier's Generic RAM. -/
