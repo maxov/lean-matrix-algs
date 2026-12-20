@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.TraceBudget
 minus the expected fill in the energy coordinates of the input. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur Moment SparseFactor
+open Finset Matrix Schur Moment MatrixAlgorithms.SparseFactor
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n} {L : Bag n}
   {a : Store n} {k : Fin n}
 

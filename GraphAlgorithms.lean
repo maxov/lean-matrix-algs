@@ -1,2 +1,3 @@
+import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph
 import GraphAlgorithms.Checks

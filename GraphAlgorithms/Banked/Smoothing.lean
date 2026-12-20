@@ -21,7 +21,7 @@ theorem expansion (x y d : Vec n) :
       objective G x y + 2 * dotProduct (y + G.lap *ᵥ y - x) d +
         (dotProduct d d + G.energy d) := by
   have symm : dotProduct y (G.lap *ᵥ d) = dotProduct (G.lap *ᵥ y) d := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, Electrical.lap_symm]
+    rw [dotProduct_mulVec, ← mulVec_transpose, GraphAlgorithms.Graph.lap_symm]
   simp only [objective, Graph.energy, show y + d - x = y - x + d by abel, mulVec_add,
     add_dotProduct, dotProduct_add, sub_dotProduct, dotProduct_sub]
   rw [symm, dotProduct_comm d y, dotProduct_comm d x, dotProduct_comm d (G.lap *ᵥ y)]
@@ -113,7 +113,7 @@ theorem kernel_sum (B : ℝ) (i : Fin n) :
 theorem kernel_col (B : ℝ) (j : Fin n) :
     ∑ i, kernel G B i j = 1 - B⁻¹ := by
   have symm : (kernel G B)ᵀ = kernel G B := by
-    rw [kernel, transpose_sub, transpose_smul, transpose_smul, transpose_one, Electrical.lap_symm]
+    rw [kernel, transpose_sub, transpose_smul, transpose_smul, transpose_one, GraphAlgorithms.Graph.lap_symm]
   simp_rw [← show ∀ i, kernel G B j i = kernel G B i j from
     fun i => congrArg (fun M => M i j) symm]
   exact kernel_sum G B j

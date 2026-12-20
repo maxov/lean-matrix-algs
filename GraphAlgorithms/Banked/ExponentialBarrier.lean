@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.CertifiedTrial
 remaining graph is bounded by the original graph plus the errors so far. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur SparseFactor Moment
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {a : Store n} {k : Fin n} {s : ℝ} {E : Mat n} {A : Mat d}
 

@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.SchurEmit
 It pays for a full matrix pass at each pivot. -/
 namespace RealRAM.Schur.RAM
 noncomputable section
-open SparseFactor
+open MatrixAlgorithms.SparseFactor
 variable {n m p : ℕ} {s t : Memory} {A : Mat n} {ops : List (Edit n)}
   {G : Graph n m} {d b : Vec n}
 

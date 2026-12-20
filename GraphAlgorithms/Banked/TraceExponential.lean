@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 Comparing the two eigenbases keeps all exponentials scalar. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur SparseFactor
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A B X : Mat n}
 
 def axis (h : A.IsHermitian) (i : Fin n) : Vec n := h.eigenvectorBasis i

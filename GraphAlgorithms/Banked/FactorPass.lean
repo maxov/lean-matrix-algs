@@ -1,8 +1,10 @@
-import GraphAlgorithms.Banked.SparseFactor
+import GraphAlgorithms.SparseFactor
+import GraphAlgorithms.Banked.SimpleGraph
 
 /-! In-place application of an elimination list, its diagonal and its
 transpose. Only the residual in real bank 7 changes. -/
-namespace RealRAM.SparseFactor
+namespace MatrixAlgorithms.SparseFactor
+open RealRAM
 noncomputable section
 variable {n : ℕ} {s t : Memory} {F : Factor n}
 
@@ -104,4 +106,4 @@ theorem correction_spec (h : Stored F s) (hn : s.nat 0 0 = n) {r : Vec n} (hr : 
   exact fun _ out => ⟨(f.trans g).trans out.1, out.2⟩
 
 end
-end RealRAM.SparseFactor
+end MatrixAlgorithms.SparseFactor

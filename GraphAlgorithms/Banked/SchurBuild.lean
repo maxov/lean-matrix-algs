@@ -5,7 +5,7 @@ zero diagonal slot is set to one for storage. The transformed RHS vanishes
 there on consistent inputs. No spectral guarantee is asserted on the nullspace. -/
 namespace RealRAM.Schur.RAM
 noncomputable section
-open SparseFactor Matrix
+open MatrixAlgorithms.SparseFactor Matrix
 variable {n m p : ℕ} {G : Graph n m} {d b : Vec n} {A : Mat n} {s : Memory}
 
 theorem complete (n : ℕ) : Complete (order n) := List.mem_finRange
@@ -47,12 +47,12 @@ theorem packed_consistent (h : Network A) (hb : ∃ z, A *ᵥ z = b) :
     A *ᵥ correct (packed h) b = b := by
   have solved := solve_consistent h (complete n) hb
   have compat := (solve_iff h (complete n) b).mp solved
-  have eq : divide (packed h).pivot (SparseFactor.run (raw A).ops b) =
-      divide (pivots (raw A)) (SparseFactor.run (raw A).ops b) := by
+  have eq : divide (packed h).pivot (MatrixAlgorithms.SparseFactor.run (raw A).ops b) =
+      divide (pivots (raw A)) (MatrixAlgorithms.SparseFactor.run (raw A).ops b) := by
     funext i
     change _ / safe (pivots (raw A) i) = _ / pivots (raw A) i
     by_cases hz : pivots (raw A) i = 0
-    · have zero : SparseFactor.run (raw A).ops b i = 0 := compat i hz
+    · have zero : MatrixAlgorithms.SparseFactor.run (raw A).ops b i = 0 := compat i hz
       simp [zero]
     rw [safe,ite_eq_right hz]
   unfold correct

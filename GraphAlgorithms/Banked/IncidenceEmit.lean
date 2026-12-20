@@ -3,7 +3,7 @@ import GraphAlgorithms.Banked.IncidenceColumn
 /-! Materialize projected operations in the query solver's own banks. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open SparseFactor
+open MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {a : Store (n+1)} {k : Fin n} {s : Memory} {ops : List (Edit n)}
 
 def total {d : ℕ} : ScalarExpr d true := .load 12 Quantile.count

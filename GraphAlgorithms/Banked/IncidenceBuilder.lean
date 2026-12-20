@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.IncidenceStart
 The pathwise theorem holds for every initial scratch memory. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open SparseFactor Schur
+open MatrixAlgorithms.SparseFactor Schur
 variable {n m r p : ℕ} {G : Graph n m} {d b : Vec n} {s t : Memory}
 
 def restore : Extended 0 := .storeNat 0 (.lit 0) (.sub (header 0) (.lit 1))

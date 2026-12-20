@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.CliqueSample
 The incident list can contain parallel copies with different weights. -/
 namespace RealRAM.Schur
 noncomputable section
-open Matrix Finset SparseFactor CliqueSample
+open Matrix Finset MatrixAlgorithms.SparseFactor CliqueSample
 variable {n r : ℕ} {A : Mat n} {k : Fin n}
 
 theorem schur_energy (h : Network A) (k : Fin n) (x : Vec n) :

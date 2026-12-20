@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.Multiedges
 empty tape with mass one, so isolates need no special random choice. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur SparseFactor
+open Matrix Finset Schur MatrixAlgorithms.SparseFactor
 variable {n r : ℕ}
 
 abbrev Pair (r : ℕ) := Fin r × Fin r

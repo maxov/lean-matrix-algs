@@ -6,7 +6,7 @@ import GraphAlgorithms.Banked.SchurGraph
 /-! Regression checks from the input edge list, with no stored factor. -/
 namespace UniformCut.ExactChecks
 noncomputable section
-open RealRAM RealRAM.SparseFactor RealRAM.Schur Matrix
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Schur Matrix
 open SparseChecks (chain)
 
 /-- Removing the middle vertex turns the two unit edges into one edge

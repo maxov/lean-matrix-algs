@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.ExponentialBarrier
 and the finite sampling law continue without any spectral test. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur SparseFactor Moment
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {V : Finset (Fin n)} {a : Store n} {l : List (Fin n)} {E : Mat n} {s : ℝ}
 

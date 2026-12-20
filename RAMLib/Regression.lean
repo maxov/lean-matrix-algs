@@ -156,11 +156,8 @@ example : Realizes (.loop (belowLength 0 2) (.op (.alu .wordSub 2 ![2,1])))
     exact belowLength_eval fit (Nat.zero_le _) z count
   · rintro w n s ⟨⟨fit, z, one, count⟩, h⟩
     have pos := of_decide_eq_true h
-    refine ⟨s.set 2 (.inl (n-1)), Cslib.Program.ExecWithin.op ?_,
+    exact ⟨_,(exec_wordSub count one fit pos).within,
       ⟨(Nat.sub_le n 1).trans_lt fit, z, one, rfl⟩, Frame.set ..⟩
-    change (Op.alu (M := real) .wordSub 2 ![2,1]).eval w s = _
-    simp [Op.eval, model, evalOp, Data.put, Fin.forall_fin_two, admissible,
-      count, one, fit, show 1 ≤ n from pos, show 1 < 2^w by omega, show n-1 < 2^w by omega]
   · intro n h; have := of_decide_eq_true h; omega
   · exact fun _ _ => rfl
   · intro n h; have := of_decide_eq_false h; omega

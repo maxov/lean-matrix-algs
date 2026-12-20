@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.ElectricalPath
 /-! Two query paths with different assumptions, including actual RAM budgets. -/
 namespace UniformCut.SparseChecks
 noncomputable section
-open RealRAM RealRAM.SparseFactor Matrix
+open RealRAM MatrixAlgorithms.SparseFactor Matrix
 
 /-- With shift two the four-vertex path needs no supplied factor.
 The caller supplies only d, b, the weighted graph and the precision. -/
@@ -37,9 +37,9 @@ def factor : Factor 3 :=
     by intro i; fin_cases i <;> norm_num⟩
 
 theorem exact_factor (x : Vec 3) :
-    quad (system chain 1) (RealRAM.SparseFactor.run (transposed factor.ops) x) = diagEnergy factor.pivot x := by
+    quad (system chain 1) (MatrixAlgorithms.SparseFactor.run (transposed factor.ops) x) = diagEnergy factor.pivot x := by
   rw [system_energy, RealRAM.Graph.energy_eq]
-  simp (config := { decide := true }) [diagEnergy, chain, factor, RealRAM.SparseFactor.run, transposed, Edit.swap,
+  simp (config := { decide := true }) [diagEnergy, chain, factor, MatrixAlgorithms.SparseFactor.run, transposed, Edit.swap,
     Edit.apply, Fin.sum_univ_three, Fin.sum_univ_two, Pi.single_apply,
     show (![2,5/2,8/5] : Vec 3) 2 = 8/5 by rfl]
   ring

@@ -6,7 +6,7 @@ valid for every prefix and for singular systems. Strictly positive shifts
 ensure that the unmodified pivots form a positive diagonal. -/
 namespace RealRAM.Schur
 noncomputable section
-open Matrix Finset SparseFactor
+open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A : Mat n}
 
 /-- A prefix produces a list of elementary edits and an updated matrix.
@@ -72,11 +72,11 @@ theorem diagonalized (A : Mat n) {l : List (Fin n)} (done : Complete l) :
   simp [e,isolated A l (done i) j e]
 
 theorem run_append (l r : List (Edit n)) (x : Vec n) :
-    SparseFactor.run (l ++ r) x = SparseFactor.run r (SparseFactor.run l x) := by simp [SparseFactor.run]
+    MatrixAlgorithms.SparseFactor.run (l ++ r) x = MatrixAlgorithms.SparseFactor.run r (MatrixAlgorithms.SparseFactor.run l x) := by simp [MatrixAlgorithms.SparseFactor.run]
 
 /-- The invariant B A Bᵀ = M before and after each pivot. -/
 theorem congruence (h : Network A) (l : List (Fin n)) (x : Vec n) :
-    SparseFactor.run (build A l).ops (A *ᵥ SparseFactor.run (transposed (build A l).ops) x) =
+    MatrixAlgorithms.SparseFactor.run (build A l).ops (A *ᵥ MatrixAlgorithms.SparseFactor.run (transposed (build A l).ops) x) =
       (build A l).mat *ᵥ x := by
   induction l using List.reverseRecOn generalizing x with
   | nil => rfl
@@ -86,7 +86,7 @@ theorem congruence (h : Network A) (l : List (Fin n)) (x : Vec n) :
         transposed (a ++ b) = transposed b ++ transposed a := by simp [transposed]
     simp only [advance, tr, run_append, ih, pivot_spec (build_network h l)]
 
-theorem run_injective (ops : List (Edit n)) : Function.Injective (SparseFactor.run ops) := by
+theorem run_injective (ops : List (Edit n)) : Function.Injective (MatrixAlgorithms.SparseFactor.run ops) := by
   intro x y eq
   apply dotProduct_eq
   intro u
@@ -94,13 +94,13 @@ theorem run_injective (ops : List (Edit n)) : Function.Injective (SparseFactor.r
   rw [← adjoint, ← adjoint, eq]
 
 def answer (s : State n) (b : Vec n) :=
-  SparseFactor.run (transposed s.ops) (divide (pivots s) (SparseFactor.run s.ops b))
+  MatrixAlgorithms.SparseFactor.run (transposed s.ops) (divide (pivots s) (MatrixAlgorithms.SparseFactor.run s.ops b))
 
 /-- For singular Laplacians the transformed demand must vanish at every
 zero pivot. -/
 theorem solve_iff (h : Network A) {l : List (Fin n)} (done : Complete l) (b : Vec n) :
     A *ᵥ answer (build A l) b = b ↔
-      ∀ i, pivots (build A l) i = 0 → SparseFactor.run (build A l).ops b i = 0 := by
+      ∀ i, pivots (build A l) i = 0 → MatrixAlgorithms.SparseFactor.run (build A l).ops b i = 0 := by
   rw [← (run_injective (build A l).ops).eq_iff, answer, congruence h, diagonalized A done]
   constructor
   · intro eq i z
@@ -136,7 +136,7 @@ def factor (h : Network A) (pos : Strict A) (l : List (Fin n)) : Factor n :=
 
 theorem exact_factor (h : Network A) (pos : Strict A) {l : List (Fin n)}
     (done : Complete l) (x : Vec n) :
-    quad A (SparseFactor.run (transposed (factor h pos l).ops) x) =
+    quad A (MatrixAlgorithms.SparseFactor.run (transposed (factor h pos l).ops) x) =
       diagEnergy (factor h pos l).pivot x := by
   simp only [factor,quad]
   rw [dotProduct_comm, ← adjoint, congruence h, diagonalized A done]

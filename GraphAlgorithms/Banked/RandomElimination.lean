@@ -5,7 +5,7 @@ a statistic on final stores. It branches on a uniform remaining vertex,
 then on a fresh independent tape for the current incident list. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur SparseFactor
+open Finset Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {V : Finset (Fin n)} {s z : Store n}
 
 inductive Path : Finset (Fin n) → Store n → Store n → Prop
@@ -83,7 +83,7 @@ theorem Path.split_finish (G : Graph n m) (r : ℕ) (hr : 0 < r)
 theorem Path.diagonal (G : Graph n m) (r : ℕ) (hr : 0 < r)
     (p : Path univ (initial (split G r hr)) z) :
     ∃ E, z.ops.length ≤ z.draws ∧ ∀ x,
-      quad (G.lap + E) (SparseFactor.run (transposed z.ops) x) = diagEnergy z.diag x := by
+      quad (G.lap + E) (MatrixAlgorithms.SparseFactor.run (transposed z.ops) x) = diagEnergy z.diag x := by
   obtain ⟨o,E,h,mem⟩ := p.split_finish G r hr
   have all : Complete o := fun i => (mem i).mpr (mem_univ _)
   have eq : pivots z.state = z.diag := by

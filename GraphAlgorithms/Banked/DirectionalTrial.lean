@@ -5,7 +5,7 @@ before sampling, logarithmic replication controls its pairing with every
 other vector. This does not allow choosing the first vector from the tape. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Matrix Schur SparseFactor
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
 
 private theorem symmetric_error {l : List (Fin n)} {s : Schur.State n} {A E : Mat n}
@@ -33,7 +33,7 @@ private theorem action_bound {A : Graph (n+1) m} {U : Fin n → Vec (n+1)}
 with dual energy norm at most ε times the input energy norm of x. -/
 def Directional (A : Mat n) (x : Vec n) (ε : ℝ) (z : Store (n+1)) :=
   ∃ E : Mat n, (∀ i j, E i j = E j i) ∧
-    (∀ v, quad (A+E) (SparseFactor.run (transposed (z.ops.filterMap project)) v) =
+    (∀ v, quad (A+E) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) v) =
       diagEnergy (fun i => z.diag i.succ) v) ∧
     ∀ y, (form E x y)^2 ≤ ε^2 * quad A x * quad A y
 

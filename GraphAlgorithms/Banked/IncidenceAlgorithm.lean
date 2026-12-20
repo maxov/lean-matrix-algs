@@ -5,7 +5,7 @@ import RealRAM.Realization
 pivots, since positivity is only known after the spectral bound. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open SparseFactor
+open MatrixAlgorithms.SparseFactor
 variable {n m r : ℕ}
 
 structure Problem (n m r : ℕ) where
@@ -79,7 +79,7 @@ def Problem.result (x : Problem n m r) (hr : 0 < r) :=
 def represents (hr : 0 < r) (x : Problem n m r) (y : Raw n) :=
   let z := x.result hr
   y.ops.length ≤ z.draws ∧
-  SparseFactor.run y.ops = SparseFactor.run (z.ops.filterMap project) ∧
+  MatrixAlgorithms.SparseFactor.run y.ops = MatrixAlgorithms.SparseFactor.run (z.ops.filterMap project) ∧
   ∀ i, y.piv i = 2 * z.diag i.succ
 
 def implementation (n m : ℕ) (hr : 0 < r) :

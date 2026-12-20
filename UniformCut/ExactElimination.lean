@@ -7,7 +7,7 @@ dense Schur updates, and records a sparse list of edits. A new RHS only
 needs two copies, the stored diagonal, and two passes over that list. -/
 namespace UniformCut.RAM.Exact
 noncomputable section
-open RealRAM RealRAM.SparseFactor RealRAM.Schur RealRAM.Schur.RAM Matrix
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Schur RealRAM.Schur.RAM Matrix
 variable {n m p : ℕ} (G : RealRAM.Graph n m) (d b : Vec n)
 
 def setup := Electrical.Assembly.build ;; shiftDiagonal ;; Schur.RAM.compile

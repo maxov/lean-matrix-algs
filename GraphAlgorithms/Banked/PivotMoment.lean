@@ -6,7 +6,7 @@ import GraphAlgorithms.Banked.SampledPivot
 entry in any fixed coordinates is an additive statistic of one batch. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Matrix Schur SparseFactor Moment
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor Moment
 variable {n : ℕ} {a : Store n} {k : Fin n}
 
 theorem delta_eq (zero : a.diag k = 0) (t : Tape (degree a.edges k)) :

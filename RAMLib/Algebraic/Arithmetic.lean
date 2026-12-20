@@ -40,6 +40,15 @@ theorem exec_zero :
   change (Op.const (M := model K less) dst (.rational 0)).eval w s = _
   simp [Op.eval, model, constant, Data.put, admissible]
 
+/-- Subtract only after proving that the word cannot underflow. -/
+theorem exec_wordSub {i j : ℕ} (ha : s.regs a = .inl i) (hb : s.regs b = .inl j)
+    (hi : i < 2 ^ w) (le : j ≤ i) :
+    Exec (M := model K less) w (.op (.alu .wordSub dst ![a, b])) s (s.set dst (.inl (i-j))) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.alu (M := model K less) .wordSub dst ![a, b]).eval w s = _
+  simp [Op.eval, model, evalOp, admissible, Data.put, Fin.forall_fin_two, ha, hb, hi, le,
+    le.trans_lt hi, (Nat.sub_le i j).trans_lt hi]
+
 /-- Multiplication needs separate bounds on the inputs, since one factor may be zero. -/
 theorem exec_wordMul {i j : ℕ} (ha : s.regs a = .inl i) (hb : s.regs b = .inl j)
     (hi : i < 2 ^ w) (hj : j < 2 ^ w) (fit : i * j < 2 ^ w) :

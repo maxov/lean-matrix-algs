@@ -5,7 +5,7 @@ import MatrixAlgorithms.Banked.Dense
 of ordered pairs is only a witness for equality of Laplacians. -/
 namespace RealRAM.Schur
 noncomputable section
-open Matrix Finset SparseFactor
+open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A : Mat n}
 
 def pairs (n : ℕ) : Fin (n*n) ≃ Fin n × Fin n := finProdFinEquiv.symm

@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.IncidenceGround
 as the original shifted system. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open Finset SparseFactor
+open Finset MatrixAlgorithms.SparseFactor
 variable {n m r M : ℕ} {G : Graph n m} {d b : Vec n} {s t : Memory}
   {w : Supply (n+1) M}
 

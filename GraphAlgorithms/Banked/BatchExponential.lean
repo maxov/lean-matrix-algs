@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.BatchVariance
 one position with a fresh independent draw preserves the product law. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Matrix Finset Schur SparseFactor Moment
+open Matrix Finset Schur MatrixAlgorithms.SparseFactor Moment
 variable {n d : ℕ} {w : Vec d} {s r : ℝ} {H : Mat n}
 
 def law (w : Vec d) (p : Pair d) := CliqueSample.mass w p.1 p.2

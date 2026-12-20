@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SchurGround
 The matrix interpretation and the error sum are proof objects. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur SparseFactor
+open Matrix Finset Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 structure Store (n : ℕ) where

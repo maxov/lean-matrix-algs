@@ -4,7 +4,7 @@ import UniformCut.NearLinearTrial
 indirect accesses, and the final acceptance test. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.Elim RealRAM.SparseFactor Asymptotics
+open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor Asymptotics
 variable {n m k p : ℕ}
 
 def nearWork (n m k p : ℕ) :=

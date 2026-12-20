@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SampledFactor
 The bound applies even to paths whose earlier errors were large. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur SparseFactor
+open Finset Schur MatrixAlgorithms.SparseFactor
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {V : Finset (Fin n)} {a : Store n} {l : List (Fin n)} {E : Mat n}
 
@@ -59,16 +59,16 @@ theorem total_variance (norm : Normalized G U) (hr : 0 < r) (V : Finset (Fin n))
 /-- An observable relative error condition on the factor before doubling
 its pivots. It quantifies over all vectors at once. -/
 def Accurate (A : Mat n) (z : Store (n+1)) : Prop :=
-  ∀ x, let y := SparseFactor.run (transposed (z.ops.filterMap project)) x
+  ∀ x, let y := MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x
        |diagEnergy (fun i => z.diag i.succ) x - quad A y| ≤ quad A y / 2
 
 theorem accurate_iff {z : Store (n+1)} {A E : Mat n}
-    (eq : ∀ x, quad (A+E) (SparseFactor.run (transposed (z.ops.filterMap project)) x) =
+    (eq : ∀ x, quad (A+E) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x) =
       diagEnergy (fun i => z.diag i.succ) x) :
     Accurate A z ↔ Small A E := by
   have diff (x) : diagEnergy (fun i => z.diag i.succ) x -
-      quad A (SparseFactor.run (transposed (z.ops.filterMap project)) x) =
-      quad E (SparseFactor.run (transposed (z.ops.filterMap project)) x) := by
+      quad A (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x) =
+      quad E (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x) := by
     rw [← eq]
     simp only [quad,Matrix.add_mulVec,dotProduct_add,add_sub_cancel_left]
   constructor

@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.StoppedElimination
 is a positive natural. These definitions also cover n = 0 and k = 1. -/
 namespace RealRAM.Elim
 noncomputable section
-open SparseFactor MGF
+open MatrixAlgorithms.SparseFactor MGF
 variable {n m r k : ℕ}
 
 def levels (n k : ℕ) := 1 + Nat.clog 2 n + Nat.clog 2 k

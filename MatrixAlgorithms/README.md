@@ -148,6 +148,10 @@ For [diagonal preconditioning](Preconditioners.lean), the entries of B are suppl
 
 `dense_bound` and `sparse_bound` give uniform Frontier complexity with constant 42 and sizes (k+1)(n²+n+1) and (k+1)(n+z+1). The iteration count must fit. [The regression](PreconditionedChecks.lean) uses two coincident unit entries, a diagonal of 1/2, right side 6, initial value 0 and rate 1. Both placements return [3] in at most 241 instructions for two steps.
 
+## Sparse factors
+
+[An edit](SparseFactor.lean) adds a multiple of one coordinate to a different coordinate. The ordered list of edits acts by B. Its adjoint applies the list in reverse order with source and destination exchanged. [The two passes](FactorPass.lean) share a single coordinate list and update the vector in place. Unlike a sparse product, a source can already contain the result of a previous edit. `Kernel.scatterFold_spec` tracks the whole current vector through the traversal. For q edits, `forward` costs at most 16q + 3 and `backward` costs at most 18q + 3 before caller setup and halt.
+
 ## Shared mathematical inputs
 
 [Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.

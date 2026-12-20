@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SchurError
 Laplacian and are never presented to the sampler. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur SparseFactor
+open Matrix Finset Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 structure Edge (n : ℕ) where

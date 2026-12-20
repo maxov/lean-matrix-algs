@@ -70,6 +70,10 @@ theorem energy_nonneg (x : Vec n) : 0 ≤ G.energy x := by
 theorem seminorm_sq (x : Vec n) : G.seminorm x ^ 2 = G.energy x :=
   Real.sq_sqrt (G.energy_nonneg x)
 
+theorem lap_symm : G.lapᵀ = G.lap := by
+  rw [Graph.lap, transpose_mul, transpose_mul, diagonal_transpose, transpose_transpose,
+    Matrix.mul_assoc]
+
 def degree (G : Graph n m) := gather G.src G.weight + gather G.dst G.weight
 
 end Graph

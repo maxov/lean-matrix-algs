@@ -5,7 +5,7 @@ pivot the error is the sampled fill minus the exact fill, supported on
 the remaining vertices. The final error is their ordinary sum. -/
 namespace RealRAM.Schur
 noncomputable section
-open Matrix Finset SparseFactor
+open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A D E : Mat n} {s : State n} {l : List (Fin n)}
 
 /-- An update does not touch the row or column of an eliminated vertex. -/
@@ -29,29 +29,29 @@ theorem build_trace (h : Network A) (order : List (Fin n)) :
     simpa [advance] using ih.step (build_network h order) k 0 (by simp [Away])
 
 private theorem transpose_append (a b : List (Edit n)) (x : Vec n) :
-    SparseFactor.run (transposed (a ++ b)) x = SparseFactor.run (transposed a) (SparseFactor.run (transposed b) x) := by
+    MatrixAlgorithms.SparseFactor.run (transposed (a ++ b)) x = MatrixAlgorithms.SparseFactor.run (transposed a) (MatrixAlgorithms.SparseFactor.run (transposed b) x) := by
   rw [show transposed (a ++ b) = transposed b ++ transposed a by simp [transposed],run_append]
 
 private theorem fixed_step (A : Mat n) {k : Fin n} (loc : Away D k) (x : Vec n) :
-    quad D (SparseFactor.run (transposed (edits A k)) x) = quad D x := by
-  have cols (i : Fin n) : SparseFactor.run (edits A k) (D i) = D i := by
+    quad D (MatrixAlgorithms.SparseFactor.run (transposed (edits A k)) x) = quad D x := by
+  have cols (i : Fin n) : MatrixAlgorithms.SparseFactor.run (edits A k) (D i) = D i := by
     funext j
     rw [run_edits,(loc i).2,mul_zero,add_zero]
-  have right : D *ᵥ SparseFactor.run (transposed (edits A k)) x = D *ᵥ x := by
+  have right : D *ᵥ MatrixAlgorithms.SparseFactor.run (transposed (edits A k)) x = D *ᵥ x := by
     funext i
     change dotProduct (D i) _ = _
     rw [← adjoint,cols]
     rfl
   have zero : (D *ᵥ x) k = 0 := by
     simp [mulVec,dotProduct,fun i => (loc i).1]
-  have left : SparseFactor.run (edits A k) (D *ᵥ x) = D *ᵥ x := by
+  have left : MatrixAlgorithms.SparseFactor.run (edits A k) (D *ᵥ x) = D *ᵥ x := by
     funext i
     rw [run_edits,zero,mul_zero,add_zero]
   rw [quad,right,dotProduct_comm,← adjoint,left,dotProduct_comm]
   rfl
 
 theorem Trace.fixed (tr : Trace A l s E) (loc : ∀ i ∈ l, Away D i) (x : Vec n) :
-    quad D (SparseFactor.run (transposed s.ops) x) = quad D x := by
+    quad D (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x) = quad D x := by
   induction tr generalizing x with
   | start => rfl
   | step prev h k M support ih =>
@@ -63,7 +63,7 @@ private theorem quad_add (A D : Mat n) (x : Vec n) :
 
 /-- In the original coordinates, all local errors add with coefficient one. -/
 theorem Trace.energy (tr : Trace A l s E) (x : Vec n) :
-    quad (A + E) (SparseFactor.run (transposed s.ops) x) = quad s.mat x := by
+    quad (A + E) (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x) = quad s.mat x := by
   induction tr generalizing x with
   | start => rw [add_zero]; rfl
   | step prev h k M loc ih =>
@@ -94,7 +94,7 @@ theorem Trace.diagonalized (tr : Trace A l s E) (done : Complete l) :
   simp [eq,tr.isolated (done i) j eq]
 
 theorem Trace.factor_energy (tr : Trace A l s E) (done : Complete l) (x : Vec n) :
-    quad (A + E) (SparseFactor.run (transposed s.ops) x) = diagEnergy (pivots s) x := by
+    quad (A + E) (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x) = diagEnergy (pivots s) x := by
   rw [tr.energy,tr.diagonalized done,quad]
   apply sum_congr rfl
   intro i _
@@ -108,12 +108,12 @@ theorem Trace.positive {G : Graph n m} {d : Vec n} (tr : Trace (system G d) l s 
     (done : Complete l) (small : Small (system G d) E) (hd : ∀ i, 0 < d i)
     (i : Fin n) : 0 < pivots s i := by
   let u : Vec n := Pi.single i 1
-  let x := SparseFactor.run (transposed s.ops) u
-  have zero (ops : List (Edit n)) : SparseFactor.run ops 0 = 0 := by
+  let x := MatrixAlgorithms.SparseFactor.run (transposed s.ops) u
+  have zero (ops : List (Edit n)) : MatrixAlgorithms.SparseFactor.run ops 0 = 0 := by
     induction ops with
     | nil => rfl
     | cons a ops ih =>
-      change SparseFactor.run ops (a.apply 0) = 0
+      change MatrixAlgorithms.SparseFactor.run ops (a.apply 0) = 0
       simpa [Edit.apply] using ih
   have ne : x ≠ 0 := by
     intro eq
@@ -136,10 +136,10 @@ theorem Trace.good (tr : Trace A l s E) (done : Complete l) (small : Small A E)
     Good (doubled ⟨s.ops,pivots s,pos⟩) A := by
   apply doubled_good
   intro x
-  change quad A (SparseFactor.run (transposed s.ops) x) / 2 ≤ diagEnergy (pivots s) x ∧
-    diagEnergy (pivots s) x ≤ 3 * quad A (SparseFactor.run (transposed s.ops) x) / 2
+  change quad A (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x) / 2 ≤ diagEnergy (pivots s) x ∧
+    diagEnergy (pivots s) x ≤ 3 * quad A (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x) / 2
   rw [← tr.factor_energy done,quad_add]
-  obtain ⟨lo,hi⟩ := abs_le.mp (small (SparseFactor.run (transposed s.ops) x))
+  obtain ⟨lo,hi⟩ := abs_le.mp (small (MatrixAlgorithms.SparseFactor.run (transposed s.ops) x))
   constructor <;> linarith only [lo,hi]
 
 /-- For the cut systems, the spectral event also ensures positive pivots. -/

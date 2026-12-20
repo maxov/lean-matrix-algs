@@ -4,7 +4,7 @@ import UniformCut.SparseSolve
 are overwritten, so the test also works on arbitrary initial scratch. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.SparseFactor Matrix
+open RealRAM MatrixAlgorithms.SparseFactor Matrix
 variable {n m : ℕ} {G : RealRAM.Graph n m} {d rhs y : Vec n} {τ : ℝ}
 
 def accepts (s : Memory) : Prop := s.nat 27 0 = 1

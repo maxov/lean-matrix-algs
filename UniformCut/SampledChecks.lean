@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.IncidenceMeasured
 /-! A complete solve without a spectral promise or a preloaded factor. -/
 namespace UniformCut.SampledChecks
 noncomputable section
-open RealRAM RealRAM.Elim RealRAM.SparseFactor RealRAM.Schur
+open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor RealRAM.Schur
 
 variable (G : RealRAM.Graph 1 0)
 
@@ -35,7 +35,7 @@ theorem singleton (w : Incidence.Supply 2 1) (b : Vec 1) :
   let F : Factor 1 := ⟨[],fun _ => 2,fun _ => by norm_num⟩
   have good : Good F (system G 1) := by
     intro x
-    simp [F,transposed,SparseFactor.run,system_energy,diagEnergy,RealRAM.Graph.energy_eq]
+    simp [F,transposed,MatrixAlgorithms.SparseFactor.run,system_energy,diagEnergy,RealRAM.Graph.energy_eq]
     constructor <;> nlinarith [sq_nonneg (x 0)]
   rw [show (1:ℝ)/8 = (2^3)⁻¹ by norm_num]
   apply RAM.build_and_query G box b Incidence.builder _ 697 0 3

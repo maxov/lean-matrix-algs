@@ -6,14 +6,14 @@ The combined program starts with the original graph, shifts and tickets.
 Its accuracy remains conditional on the accumulated spectral error. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.SparseFactor RealRAM.Elim RealRAM.Schur
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim RealRAM.Schur
 
 theorem sampled_query {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
     (box : SDD.Bounds d G.weight L D W) (hr : 0 < r) {z : Store (n+1)}
     (path : Path (active n) (Elim.setup G d box.pos r hr) z) :
     ∃ E : Mat n, (z.ops.filterMap Elim.project).length ≤ z.draws ∧
       (∀ x, quad (system G d + E)
-         (SparseFactor.run (transposed (z.ops.filterMap Elim.project)) x) =
+         (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap Elim.project)) x) =
         diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) E → ∃ F : Factor n, F.ops = z.ops.filterMap Elim.project ∧
         (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ ∀ (rhs : Vec n) (p : ℕ),
@@ -32,7 +32,7 @@ theorem sampled_solve {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W :
     (w : Incidence.Supply (n+1) ((m+n)*r)) (rhs : Vec n) (p : ℕ) :
     let z := Incidence.outcome G d box.pos hr w
     ∃ E : Mat n,
-      (∀ x, quad (system G d + E) (SparseFactor.run (transposed (z.ops.filterMap Elim.project)) x)
+      (∀ x, quad (system G d + E) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap Elim.project)) x)
         = diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) E →
         Hoare (Incidence.builder ;; program) (Incidence.Source G d rhs p r w)

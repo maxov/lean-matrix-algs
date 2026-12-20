@@ -1,3 +1,4 @@
+import MatrixAlgorithms.FactorPass
 import MatrixAlgorithms.PreconditionedChecks
 import MatrixAlgorithms.OperatorScalar
 import MatrixAlgorithms.SharedChecks

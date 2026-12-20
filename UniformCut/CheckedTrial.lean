@@ -7,7 +7,7 @@ import UniformCut.CheckResidual
 every tape. Acceptance within a step budget is a separate random event. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.SparseFactor RealRAM.Elim
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim
 variable {n m r k p limit : ℕ} (G : RealRAM.Graph n m) {d rhs : Vec n} {L D W C τ : ℝ}
 
 def checkedSolve := (Incidence.builder ;; program) ;; checkResidual

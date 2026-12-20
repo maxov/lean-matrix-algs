@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SchurEmit
 machine avoid sorting or aggregating parallel edges. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open SparseFactor Schur Finset
+open MatrixAlgorithms.SparseFactor Schur Finset
 variable {n : ℕ} (a : Store (n+1)) (k : Fin n)
 
 def copyOp (i : Fin (degree a.edges k.succ)) : Option (Edit n) :=
@@ -20,11 +20,11 @@ theorem raw_size : (rawColumn a k).length ≤ degree a.edges k.succ :=
   (List.length_filterMap_le _ _).trans (List.length_finRange.le)
 
 theorem copy_action (l : List (Fin (degree a.edges k.succ))) (x : Vec n) (j : Fin n) :
-    SparseFactor.run (l.filterMap (copyOp a k)) x j = x j +
+    MatrixAlgorithms.SparseFactor.run (l.filterMap (copyOp a k)) x j = x j +
       ((l.map fun i => if endpoint a.edges k.succ i = j.succ then weights a.edges k.succ i
         else 0).sum / a.pivot k.succ) * x k := by
   induction l generalizing x with
-  | nil => simp [SparseFactor.run]
+  | nil => simp [MatrixAlgorithms.SparseFactor.run]
   | cons i l ih =>
     rw [List.filterMap_cons,List.map_cons,List.sum_cons]
     cases eq : endpoint a.edges k.succ i using Fin.cases with
@@ -35,15 +35,15 @@ theorem copy_action (l : List (Fin (degree a.edges k.succ))) (x : Vec n) (j : Fi
       have ne : b ≠ k := fun h => (endpoint_ok a.edges k.succ i).1 (eq.trans (congrArg Fin.succ h))
       let e : Edit n := ⟨b,k,weights a.edges k.succ i / a.pivot k.succ,ne⟩
       rw [show copyOp a k i = some e by simp [copyOp,eq,e]]
-      change SparseFactor.run (l.filterMap (copyOp a k)) (e.apply x) j = _
+      change MatrixAlgorithms.SparseFactor.run (l.filterMap (copyOp a k)) (e.apply x) j = _
       rw [ih]
       by_cases h : b = j
       · subst j; simp [Edit.apply,e,Ne.symm ne,add_div,add_mul,add_assoc]
       simp [Edit.apply,e,Ne.symm ne,h,Ne.symm h]
 
 theorem raw_action (nn : ∀ i, 0 ≤ a.diag i) :
-    SparseFactor.run (rawColumn a k) =
-      SparseFactor.run ((a.column k.succ).filterMap project) := by
+    MatrixAlgorithms.SparseFactor.run (rawColumn a k) =
+      MatrixAlgorithms.SparseFactor.run ((a.column k.succ).filterMap project) := by
   have net : Network a.mat := system_network _ _ nn
   rw [a.column_eq _ net,project_column]
   funext x j
@@ -59,8 +59,8 @@ theorem raw_action (nn : ∀ i, 0 ≤ a.diag i) :
   simp [weight,coeff,h,Ne.symm h,Schur.restrict,net.symm k.succ j.succ,neg_div]
 
 theorem transpose_action {u v : List (Edit n)}
-    (same : SparseFactor.run u = SparseFactor.run v) :
-    SparseFactor.run (transposed u) = SparseFactor.run (transposed v) := by
+    (same : MatrixAlgorithms.SparseFactor.run u = MatrixAlgorithms.SparseFactor.run v) :
+    MatrixAlgorithms.SparseFactor.run (transposed u) = MatrixAlgorithms.SparseFactor.run (transposed v) := by
   funext x i
   have eq := congrArg (fun f : Vec n → Vec n => dotProduct (f (Pi.single i 1)) x) same
   simpa only [adjoint,single_dotProduct,one_mul] using eq

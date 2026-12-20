@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.EliminationWork
 kept to the end. The resulting list is no larger than the draw count. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur SparseFactor
+open Finset Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 def project (e : Edit (n+1)) : Option (Edit n) :=
@@ -92,7 +92,7 @@ theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
     (v : Valid (grounded G d (fun i => (pos i).le)).lap o z D)
     (mem : ∀ i, i ∈ o ↔ i ∈ active n) :
     (z.ops.filterMap project).length ≤ z.draws ∧
-      (∀ x, quad (system G d + restrict D) (SparseFactor.run (transposed (z.ops.filterMap project)) x)
+      (∀ x, quad (system G d + restrict D) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x)
         = diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) (restrict D) → ∃ F : Factor n, F.ops = z.ops.filterMap project ∧
         (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ Good F (system G d)) := by
@@ -114,7 +114,7 @@ theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
 theorem Path.factor {r : ℕ} {hr : 0 < r} {z : Store (n+1)}
     (p : Path (active n) (setup G d pos r hr) z) :
     ∃ E : Mat n, (z.ops.filterMap project).length ≤ z.draws ∧
-      (∀ x, quad (system G d + E) (SparseFactor.run (transposed (z.ops.filterMap project)) x)
+      (∀ x, quad (system G d + E) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x)
         = diagEnergy (fun i => z.diag i.succ) x) ∧
       (Small (system G d) E → ∃ F : Factor n, F.ops = z.ops.filterMap project ∧
         (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ Good F (system G d)) := by

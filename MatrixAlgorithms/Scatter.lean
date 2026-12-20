@@ -34,22 +34,27 @@ def scatter (element : Block) : Block :=
   .seq (.op (.alu .wordAdd 10 ![4,9])) <| .seq (.op (.load 9 10)) <|
   .seq (.op (.alu .add 8 ![9,8])) <| .seq (.op (.store 10 8)) (.op (.alu .wordAdd 3 ![3,1]))
 
-/-- The element reads any data guaranteed available after previous writes.
-Register 9 receives the destination index and 8 the field contribution. -/
-theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = .inl p)
+/-- Sequential scatter-add. The contribution may depend on the current
+vector. This permits dependent edits in a triangular solve. -/
+theorem scatterFold_spec (state : ℕ → Vec n)
+    (startAt : state 0 = x)
+    (advance : ∀ (i : Fin m) (j : Fin n), state (i.val+1) j =
+      state i.val j + (if j = index i then v i else 0))
+    {element : Block} (header : Bounds s m) (base : s.regs 4 = .inl p)
     (fit : m < 2^w) (room : p+n ≤ 2^w) (init : Holds s p x)
-    (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n → d.regs 3 = .inl j.val →
+    (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n →
+      Holds d p (state j.val) → d.regs 3 = .inl j.val →
       ∃ e, ExecWithin w element d e b ∧ e.regs 9 = .inl (index j).val ∧
         e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧ Keep d e ∧ e.mem = d.mem) :
     ∃ t, ExecWithin w (scatter element) s t (1 + (m*(b+7)+2)) ∧
       Writes w (scatter element) s p n ∧
-      Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
-  let I (i : ℕ) (d : D) := d.regs 3 = .inl i ∧ Holds d p (partialSum index v x i) ∧
+      Holds t p (state m) ∧ Keep s t ∧ Outside s t p n := by
+  let I (i : ℕ) (d : D) := d.regs 3 = .inl i ∧ Holds d p (state i) ∧
     Keep s d ∧ Outside s d p n
   have start : I 0 (s.set 3 (.inl 0)) := by
     refine ⟨rfl, ?_, fun j hj => Function.update_of_ne hj.1 _ _, fun _ _ => rfl⟩
-    intro j
-    simpa [partialSum, Data.set] using init j
+    rw [startAt]
+    exact init
   let body : Block := .seq element <|
     .seq (.op (.alu .wordAdd 10 ![4,9])) <| .seq (.op (.load 9 10)) <|
     .seq (.op (.alu .add 8 ![9,8])) <| .seq (.op (.store 10 8)) (.op (.alu .wordAdd 3 ![3,1]))
@@ -57,10 +62,10 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
       ∃ t, ExecWithin w body d t (b+5) ∧ Writes w body d p n ∧ I (i+1) t := by
     let j : Fin m := ⟨i, hi⟩
     obtain ⟨idx, data, keep, rest⟩ := h
-    obtain ⟨e, run, dst, val, counter, preserved, mem⟩ := eval j d keep rest idx
+    obtain ⟨e, run, dst, val, counter, preserved, mem⟩ := eval j d keep rest data idx
     have k := keep.trans preserved
     let a := p + (index j).val
-    let y := partialSum index v x i (index j)
+    let y := state i (index j)
     have ha : a < 2^w := by unfold a; omega
     have addr := exec_wordAdd (dst := 10) ((k 4 (by decide)).trans base) dst ha
     have read := exec_read (s := e.set 10 (.inl a)) (addr := 10) (dst := 9) (v := .inr y)
@@ -86,7 +91,7 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
         simp [address,ha]
       · simp [a]
     · intro l
-      rw [partial_next index v x j]
+      rw [advance j]
       by_cases eq : l = index j
       · subst l; simp [u, Data.set, Data.write, a, y, j]
       · have ne : p + l.val ≠ a := fun h => eq (Fin.ext (Nat.add_left_cancel h))
@@ -101,7 +106,22 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
     (fun _ _ h => ⟨h.1, (h.2.2.1 2 (by decide)).trans header.len⟩) start step
   refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop,
     AtOps.seq (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within (WritesIn.read rfl) safe,
-    ?_, keep, rest⟩
+    data, keep, rest⟩
+
+/-- The element reads any data guaranteed available after previous writes.
+Register 9 receives the destination index and 8 the field contribution. -/
+theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = .inl p)
+    (fit : m < 2^w) (room : p+n ≤ 2^w) (init : Holds s p x)
+    (pure : readOnly element) (eval : ∀ (j : Fin m) d, Keep s d → Outside s d p n → d.regs 3 = .inl j.val →
+      ∃ e, ExecWithin w element d e b ∧ e.regs 9 = .inl (index j).val ∧
+        e.regs 8 = .inr (v j) ∧ e.regs 3 = .inl j.val ∧ Keep d e ∧ e.mem = d.mem) :
+    ∃ t, ExecWithin w (scatter element) s t (1 + (m*(b+7)+2)) ∧
+      Writes w (scatter element) s p n ∧
+      Holds t p (scattered index v x) ∧ Keep s t ∧ Outside s t p n := by
+  obtain ⟨t,run,safe,data,keep,rest⟩ := scatterFold_spec index v x
+    (partialSum index v x) (by funext i; simp [partialSum]) (partial_next index v x)
+    header base fit room init pure (fun j d k o _ => eval j d k o)
+  refine ⟨t,run,safe,?_,keep,rest⟩
   intro j
   simpa [partialSum, scattered, Fin.isLt] using data j
 

@@ -188,7 +188,9 @@ The [three-vertex path regression](UniformCut/TrialChecks.lean) uses unit shifts
 
 ## How the iterative query works
 
-[`SparseFactor.Factor`](GraphAlgorithms/Banked/SparseFactor.lean) stores a list of updates $v_i\gets v_i+a v_j$ for distinct indices, and a positive diagonal $D$. Write $B$ for the forward list's linear action. Reading the list backward and exchanging source and destination gives $B^\top$. The stored factor represents $H=B^{-1}DB^{-\top}$. The proof checks the inequalities $A\preceq H\preceq 3A$ in coordinates $x=B^\top u$, so the algorithm never has to materialize these matrices.
+[`SparseFactor.Factor`](MatrixAlgorithms/SparseFactor.lean) stores a list of updates $v_i\gets v_i+a v_j$ for distinct indices, and a positive diagonal $D$. Write $B$ for the forward list's linear action. Reading the list backward and exchanging source and destination gives $B^\top$. The stored factor represents $H=B^{-1}DB^{-\top}$. The proof checks the inequalities $A\preceq H\preceq 3A$ in coordinates $x=B^\top u$, so the algorithm never has to materialize these matrices.
+
+[Shifted Laplacian identities](GraphAlgorithms/SparseFactor.lean) supply symmetry, energy and the degree-domination certificate. The [Frontier passes](MatrixAlgorithms/FactorPass.lean) use three arrays for the destination indices, source indices and weights. Forward edits cost at most $16q+3$ instructions. Transposed edits cost at most $18q+3$, including two checked subtractions for each reverse index. Each source read sees all earlier changes. The arrays precede the vector and survive both passes.
 
 Starting with $y=0$, a step computes
 

@@ -5,7 +5,7 @@ import UniformCut.SampledSolve
 every right-hand side. Work and error may be arbitrarily correlated. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.SparseFactor RealRAM.Elim
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim
 variable {n m r k : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
 
 def drawAllowance (n m r : ℕ) := 2 * (m+n) * r * (1 + Nat.clog 2 n)

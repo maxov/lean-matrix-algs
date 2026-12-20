@@ -5,7 +5,7 @@ import UniformCut.CheckedTrial
 the verdict on every input and the accuracy implication for a good tape. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.Elim RealRAM.SparseFactor
+open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor
 variable {n m r : ℕ}
 
 abbrev Request (n m r : ℕ) := Incidence.Problem n m r × ℝ

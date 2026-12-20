@@ -6,7 +6,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 never computes an exact factor or materializes the error matrix. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Matrix Schur SparseFactor
+open Finset Matrix Schur MatrixAlgorithms.SparseFactor
 variable {n m d : ℕ}
 
 def combine (U : Fin d → Vec n) (y : Vec d) : Vec n := ∑ i, y i • U i
@@ -22,8 +22,8 @@ theorem Normalized.unit {G : Graph n m} {U : Fin d → Vec n}
   simpa [combine,Pi.single_apply,ite_smul] using h (Pi.single i 1)
 
 private theorem adjoint_sum (l : List (Edit n)) (V : Fin n → Vec n) (x : Vec n) :
-    combine (fun j => SparseFactor.run (transposed l) (V j)) x =
-      SparseFactor.run (transposed l) (combine V x) := by
+    combine (fun j => MatrixAlgorithms.SparseFactor.run (transposed l) (V j)) x =
+      MatrixAlgorithms.SparseFactor.run (transposed l) (combine V x) := by
   apply dotProduct_eq
   intro y
   rw [dotProduct_comm,dotProduct_comm _ y]
@@ -38,9 +38,9 @@ theorem coordinates (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) :
   let p := fun i => Real.sqrt (F.pivot i)
   have nz (i) : p i ≠ 0 := (Real.sqrt_pos.mpr (F.pos i)).ne'
   let V : Fin n → Vec n := fun i => Pi.single i (p i)⁻¹
-  let U : Fin n → Vec (n+1) := fun i => Fin.cons (0:ℝ) (SparseFactor.run (transposed F.ops) (V i))
+  let U : Fin n → Vec (n+1) := fun i => Fin.cons (0:ℝ) (MatrixAlgorithms.SparseFactor.run (transposed F.ops) (V i))
   have eq (y : Vec n) : combine U y =
-      Fin.cons 0 (SparseFactor.run (transposed F.ops) (fun i => y i / p i)) := by
+      Fin.cons 0 (MatrixAlgorithms.SparseFactor.run (transposed F.ops) (fun i => y i / p i)) := by
     have scale : (fun i => y i / p i) = combine V y := by
       funext i
       simp [combine_at,V,Pi.single_apply,mul_ite,div_eq_mul_inv]

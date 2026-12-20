@@ -34,12 +34,8 @@ theorem solve (x : Vec n) : (1 + G.lap) *ᵥ (P G *ᵥ x) = x := by
 theorem unique {x y : Vec n} (h : (1 + G.lap) *ᵥ y = x) : y = P G *ᵥ x := by
   rw [← h, mulVec_mulVec, P, Matrix.nonsing_inv_mul _ (shift_unit G), one_mulVec]
 
-theorem lap_symm : G.lapᵀ = G.lap := by
-  rw [Graph.lap, transpose_mul, transpose_mul, diagonal_transpose, transpose_transpose,
-    Matrix.mul_assoc]
-
 theorem symmetric : (P G)ᵀ = P G := by
-  rw [P, Matrix.transpose_nonsing_inv, transpose_add, transpose_one, lap_symm]
+  rw [P, Matrix.transpose_nonsing_inv, transpose_add, transpose_one, GraphAlgorithms.Graph.lap_symm]
 
 theorem preserves_constants : P G *ᵥ (1 : Vec n) = 1 := by
   symm

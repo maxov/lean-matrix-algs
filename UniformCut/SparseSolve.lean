@@ -6,7 +6,7 @@ import UniformCut.Precision
 It never assumes exact voltages or an exact inverse in memory. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.SparseFactor Matrix
+open RealRAM MatrixAlgorithms.SparseFactor Matrix
 variable {n m : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
 
 theorem energy_eq_quad (d x : Vec n) :

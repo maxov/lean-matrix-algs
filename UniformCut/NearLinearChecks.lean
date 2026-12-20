@@ -20,7 +20,7 @@ theorem chain_limits : logCopies 3 8 = 36864 ∧ checkedLimit 3 2 8 9 = 28765144
     le_antisymm ((Nat.clog_le_iff_le_pow (by decide)).mpr (by decide))
       ((Nat.lt_clog_iff_pow_lt (by decide)).mpr (by decide : 2^17 < 184320))
   norm_num [checkedLimit,solveLimit,logCopies,drawLimit,levels,Incidence.fixed,
-    Incidence.initTime,poolFee,rate,Quantile.height,three,eight,copies,SparseFactor.time,checkTime_eq]
+    Incidence.initTime,poolFee,rate,Quantile.height,three,eight,copies,MatrixAlgorithms.SparseFactor.time,checkTime_eq]
 
 theorem chain_log_trial (B : Incidence.Bins) :
     Incidence.trial B chain 1 box.pos (logCopies_pos 3 8) (fun w =>

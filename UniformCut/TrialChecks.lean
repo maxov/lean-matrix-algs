@@ -19,7 +19,7 @@ theorem chain_cost : allowance 3 2 352 9 = 29999394 ∧ checkTime 3 2 = 206 := b
     le_antisymm ((Nat.clog_le_iff_le_pow (by decide)).mpr (by decide))
       ((Nat.lt_clog_iff_pow_lt (by decide)).mpr (by decide : 2^10 < 1760))
   norm_num [allowance,drawAllowance,Incidence.fixed,Incidence.initTime,poolFee,
-    rate,Quantile.height,three,copies,SparseFactor.time,checkTime,RealRAM.Graph.lapTime]
+    rate,Quantile.height,three,copies,MatrixAlgorithms.SparseFactor.time,checkTime,RealRAM.Graph.lapTime]
 
 /-- The exact harmonic sum gives risk 44/r. Failure includes exceeding
 239995152 solve steps plus 206 verification steps, rejection, or missing

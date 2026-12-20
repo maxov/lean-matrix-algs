@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.TraceStep
 moment. All expectations are finite. Both signs use the same drift. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Matrix Finset Schur SparseFactor
+open Matrix Finset Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {ι : Type} [Fintype ι] {s r : ℝ} {H A : Mat n}
   {μ : ι → ℝ} {Z : ι → Mat n}
 

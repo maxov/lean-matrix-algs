@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.FactorPass
 /-! Sparse iterative refinement for diag(d) + L. Header cell 2 contains
 the requested number p of binary digits. The diagonal, RHS, answer and
 residual occupy real banks 4, 5, 6 and 7 respectively. -/
-namespace RealRAM.SparseFactor
+namespace MatrixAlgorithms.SparseFactor
+open RealRAM
 noncomputable section
 open Matrix
 variable {n m : ℕ} {G : Graph n m} {F : Factor n} {d b x : Vec n} {s t : Memory}
@@ -133,4 +134,4 @@ theorem growth {α : Type} (L : Filter α) (n m q p : α → ℕ) :
   omega
 
 end
-end RealRAM.SparseFactor
+end MatrixAlgorithms.SparseFactor

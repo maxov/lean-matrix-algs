@@ -6,7 +6,7 @@ Only the batch calls are priced here. Star access, graph mutation, vertex
 selection and tape generation are separate obligations. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur Quantile SparseFactor
+open Finset Schur Quantile MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {V : Finset (Fin n)} {s z : Store n}
 
 def request (L : Bag n) (k : Fin n) (u v : Vec (degree L k))

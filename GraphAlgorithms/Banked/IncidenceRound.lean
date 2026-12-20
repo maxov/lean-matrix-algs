@@ -3,7 +3,7 @@ import GraphAlgorithms.Banked.IncidenceEmit
 /-! One paid iteration, including selection and factor output. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open Finset SparseFactor
+open Finset MatrixAlgorithms.SparseFactor
 variable {n M q : ℕ} {V D : Finset (Fin (n+1))} {a : Store (n+1)}
   {s t : Memory} {w : Supply (n+1) M} {H : Bag (n+1)}
   {v : Fin q → Fin (n+1)} {W : Region}
@@ -13,7 +13,7 @@ structure Packed (V : Finset (Fin (n+1))) (a : Store (n+1)) (s : Memory) : Prop 
   zero : ∀ i ∈ V, a.diag i = 0
   piv : ∀ i : Fin n, i.succ ∉ V → s.scalar 1 i = 2 * a.diag i.succ
   ops : ∃ l : List (Edit n), Schur.RAM.Table l s ∧ l.length ≤ a.draws ∧
-    SparseFactor.run l = SparseFactor.run (a.ops.filterMap project)
+    MatrixAlgorithms.SparseFactor.run l = MatrixAlgorithms.SparseFactor.run (a.ops.filterMap project)
 
 theorem Packed.frame (h : Packed V a s) (f : Frame W s t)
     (h₀ : ¬W (.nat 0)) (h₃ : ¬W (.nat 3)) (h₄ : ¬W (.nat 4))
@@ -55,10 +55,10 @@ theorem pack_step {le : a.edges.length ≤ M} {k : Fin (n+1)}
       exact Nat.add_le_add sz (raw_size a j)
     · simp only [Store.step,List.filterMap_append]
       funext x
-      rw [show SparseFactor.run (l ++ rawColumn a j) x =
-        SparseFactor.run (rawColumn a j) (SparseFactor.run l x) by
-          simp [SparseFactor.run],eq,raw_action a j h.nn]
-      simp [SparseFactor.run]
+      rw [show MatrixAlgorithms.SparseFactor.run (l ++ rawColumn a j) x =
+        MatrixAlgorithms.SparseFactor.run (rawColumn a j) (MatrixAlgorithms.SparseFactor.run l x) by
+          simp [MatrixAlgorithms.SparseFactor.run],eq,raw_action a j h.nn]
+      simp [MatrixAlgorithms.SparseFactor.run]
 
 theorem stored_frame (h : Pool.Stored V v s) (f : Frame W s t)
     (c : ¬W (.nat 20)) (b : ¬W (.nat 19)) : Pool.Stored V v t :=

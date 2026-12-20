@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.SchurError
 and pivots to the other vertices preserves the error bound. -/
 namespace RealRAM.Schur
 noncomputable section
-open Matrix Finset SparseFactor
+open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} (G : Graph n m) (d : Vec n) (hd : ∀ i, 0 ≤ d i)
 
 /-- Index 0 is ground. The last n edges carry the diagonal shifts. -/

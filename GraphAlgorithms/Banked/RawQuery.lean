@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.SparseSolve
 /-! Timing without a spectral hypothesis. Even if some pivot is zero,
 all passes have fixed loop counts. These bounds use the machine's total
 real division and make no accuracy claim about such a run. -/
-namespace RealRAM.SparseFactor
+namespace MatrixAlgorithms.SparseFactor
+open RealRAM
 noncomputable section
 variable {n m p q : ℕ} {G : Graph n m} {d b : Vec n} {s : Memory}
 
@@ -64,4 +65,4 @@ theorem raw_query (h : Input G d b s) (prec : s.nat 0 2 = p) (count : s.nat 0 3 
   exact loop.post fun _ h => h.1
 
 end
-end RealRAM.SparseFactor
+end MatrixAlgorithms.SparseFactor
