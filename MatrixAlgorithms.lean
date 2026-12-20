@@ -1,3 +1,5 @@
+import MatrixAlgorithms.Trace
+import MatrixAlgorithms.DenseArithmetic
 import MatrixAlgorithms.BilinearChecks
 import MatrixAlgorithms.Extrema
 import MatrixAlgorithms.IndexedChecks

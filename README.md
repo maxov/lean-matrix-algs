@@ -34,7 +34,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
-[Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
+[Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling and trace. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
 
 [Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector.
 
@@ -141,7 +141,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
 | [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, maximum used by smoothing |
-| [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |
+| [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
 | [Sparse](MatrixAlgorithms/Banked/Sparse.lean) | Coordinate-list product used by banked solvers |

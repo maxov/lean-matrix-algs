@@ -44,6 +44,18 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 `Dense.mv_work` proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
 
+## Row-major matrices
+
+[The contiguous layout](RowMajor.lean) stores m and n followed by the length-prefixed [row-major enumeration](Flat.lean). Mathlib’s `finProdFinEquiv` gives the correspondence between each (i, j) and its position j + ni. Keeping both dimensions distinguishes matrices with empty data but different shapes.
+
+| Function | Instructions including halt | Result |
+| --- | --- | --- |
+| [`Dense.sum`](DenseArithmetic.lean) | ≤ 10mn + 10 | Sum in the first matrix |
+| [`Dense.scale`](DenseArithmetic.lean) | ≤ 8mn + 10 | Scaled matrix in place |
+| [`Matrix.trace`](Trace.lean) | ≤ 8n + 9 | Scalar at address zero |
+
+The second operand of addition is a length-prefixed vector with the same shape as the first matrix. For scaling, the scalar follows the first matrix. The trace theorem uses the square restriction of the same encoding and reads just the n diagonal entries after setup.
+
 ## Bilinear forms
 
 Append a length-prefixed y to the matrix-vector input. [`Bilinear.compute`](Bilinear.lean) takes any verified kernel with the `MatVec` contract and computes yᵀAx. The product buffer starts after y. The dot product reuses the first cell of that buffer for the result. For zero rows it still needs one cell. All input cells are preserved, with no assumption about initial scratch contents.

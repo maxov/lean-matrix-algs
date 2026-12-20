@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Banked.Vector
-import Mathlib.LinearAlgebra.Matrix.Trace
+import MatrixAlgorithms.Flat
 
 namespace RealRAM.Dense
 open Matrix Finset
@@ -7,46 +7,14 @@ noncomputable section
 variable {depth : ℕ}
 
 variable {m n k : ℕ} {s : Memory}
-abbrev Mat (m n : ℕ) := Matrix (Fin m) (Fin n) ℝ
-
-/-- Row-major order, as in Mathlib's product equivalence. -/
-def flat (A : Mat m n) : Vec (m*n) :=
-  fun l => A l.divNat l.modNat
+export MatrixAlgorithms.Dense (Mat flat)
 
 theorem cell {a : BankId} {A : Mat m n} (h : Holds a (flat A) s) (i : Fin m) (j : Fin n) :
     s.scalar a (j.val + n * i.val) = A i j := by
-  let e : Fin m × Fin n ≃ Fin (m*n) := finProdFinEquiv
-  have hh : s.scalar a (e (i,j)) =
-      A (e.symm (e (i,j))).1 (e.symm (e (i,j))).2 := h _
-  rw [e.symm_apply_apply] at hh
-  exact hh
+  exact (h (finProdFinEquiv (i,j))).trans (MatrixAlgorithms.Dense.flat_apply _ _ _)
 
 def cells {depth : ℕ} : NatExpr depth true := NatExpr.mul (header 0) (header 1)
 def offset (width i j : NatExpr depth true) := NatExpr.add j (.mul width i)
-
-def add (a b out : BankId) : Extended 0 := tabulate cells out (.add (.load a idx) (.load b idx))
-
-theorem add_spec (a b out : BankId) (A B : Mat m n) (hm : s.nat 0 0 = m) (hn : s.nat 0 1 = n)
-    (ha : Holds a (flat A) s) (hb : Holds b (flat B) s) :
-    Hoare (add a b out) (· = s) (fun t => ScalarFrame out s t ∧ Holds out (flat (A+B)) t)
-      (6 + m*n * 9) := by
-  refine tabulate_spec emptyEnv s cells out (.add (.load a idx) (.load b idx)) (flat (A+B))
-    (congrArg₂ (· * ·) hm hn) ?_
-  intro i t f eq
-  exact congrArg₂ (· + ·) ((f.cell _ eq a).trans (ha i)) ((f.cell _ eq b).trans (hb i))
-
-def scale (c a out : BankId) : Extended 0 := tabulate cells out (.mul (.load c (.lit 0)) (.load a idx))
-
-theorem scale_spec (c a out : BankId) (r : ℝ) (A : Mat m n)
-    (hm : s.nat 0 0 = m) (hn : s.nat 0 1 = n) (hc : c ≠ out)
-    (hr : s.scalar c 0 = r) (ha : Holds a (flat A) s) :
-    Hoare (scale c a out) (· = s) (fun t => ScalarFrame out s t ∧ Holds out (flat (r • A)) t)
-      (6 + m*n * 9) := by
-  refine tabulate_spec emptyEnv s cells out (.mul (.load c (.lit 0)) (.load a idx)) (flat (r • A))
-    (congrArg₂ (· * ·) hm hn) ?_
-  intro i t f eq
-  change t.scalar c 0 * t.scalar a i = r * flat A i
-  rw [f.scalar _ hc, hr, f.cell _ eq a, ha i]
 
 def transIndex : NatExpr 1 true := offset (header 1) (.rem idx (header 0)) (.quot idx (header 0))
 
@@ -63,22 +31,6 @@ theorem trans_spec (a out : BankId) (A : Mat m n) (hm : s.nat 0 0 = m) (hn : s.n
   change t.scalar a (i.val / t.nat 0 0 + t.nat 0 1 * (i.val % t.nat 0 0)) = _
   rw [f.nat, hm, hn]
   exact cell (f.keep ne ha) i.modNat i.divNat
-
-def traceCmd (a out : BankId) := reduceSum (header 0) out (.load a (offset (header 0) idx idx))
-
-theorem trace_spec (a out : BankId) (A : Mat n n) (hn : s.nat 0 0 = n)
-    (ne : a ≠ out) (ha : Holds a (flat A) s) :
-    Hoare (traceCmd a out) (· = s) (fun t => ScalarFrame out s t ∧ t.scalar out 0 = A.trace)
-      (3 + (3 + n * 14)) := by
-  refine reduce_spec s (header 0) out (.load a (offset (header 0) idx idx))
-    (fun i => A i i) ?_ ?_
-  · intro t f
-    change t.nat 0 0 = n
-    rw [f.nat, hn]
-  intro i t f
-  change t.scalar a (i.val + t.nat 0 0 * i.val) = _
-  rw [f.nat, hn]
-  exact cell (f.keep ne ha) i i
 
 /-- Reduce one contiguous run of n summands per output. -/
 def rowSum (rows : NatExpr depth true) (width : ℕ) (out : BankId) (x : ScalarExpr (depth+1) true) :=
