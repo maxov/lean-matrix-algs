@@ -14,8 +14,23 @@ structure Result (G : Graph n m) (x : Vec n) (d : D) : Prop extends Bounds d n w
   input : OutputsSlice d.mem 0 (request G x).cells
   chosen : ∃ S, Optimal G x S ∧ Holds d (vertices n m) (Cut.indicator S)
 
+def prefixCosts : Block := .seq point (.seq difference fill)
+
+theorem prefixCosts_spec (space : Space w n m)
+    (h : Tournament.Header w n (scores m) (vertices n m) s) (table : Table G x π s) :
+    ∃ c, Exec w prefixCosts s c (12*n+41*m+22) ∧ Args n m c ∧
+      Costs G x π c ∧ Outside s c (costs n m) n := by
+  obtain ⟨a,init,g,ptr,eq⟩ := point_spec h table.input
+  have ta : Table G x π a := table.keep (fun _ _ => congrFun eq _)
+  obtain ⟨b,diff,gb,dx,rb⟩ := difference_spec space g ptr ta
+  obtain ⟨c,pref,gc⟩ := fill_spec space gb dx
+  have tc : Costs G x π c := ⟨(ta.keep rb).keep gc.rest,gc.done⟩
+  rw [show 12*n+41*m+22 = 8+(4*n+41*m+10+(8*n+4)) by omega]
+  exact ⟨_,init.seq (diff.seq pref),gc.toArgs,tc,
+    fun j hj => (gc.rest j hj).trans ((rb j hj).trans (congrFun eq _))⟩
+
 def sweep : Block :=
-  .seq point <| .seq difference <| .seq fill <| .seq selectGap <|
+  .seq prefixCosts <| .seq selectGap <|
   .seq writeSide (storeAt 2 19 16 2)
 
 theorem sweep_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j)
@@ -26,12 +41,8 @@ theorem sweep_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j
   have room := space.2
   have hn : 0 < n := by obtain ⟨i,_⟩ := nonconst; exact Nat.zero_lt_of_lt i.isLt
   have fit : n < 2^w := by omega
-  obtain ⟨a,init,g,ptr,eq⟩ := point_spec h table.input
-  have ta : Table G x π a := table.keep (fun _ _ => congrFun eq _)
-  obtain ⟨b,diff,gb,dx,rb⟩ := difference_spec space g ptr ta
-  obtain ⟨c,pref,gc⟩ := fill_spec space gb dx
-  have tc : Costs G x π c := ⟨(ta.keep rb).keep gc.rest,gc.done⟩
-  obtain ⟨d,scan,gd,mem⟩ := select_spec space gc.toArgs tc hn
+  obtain ⟨c,build,ptr,tc,low⟩ := prefixCosts_spec space h table
+  obtain ⟨d,scan,gd,mem⟩ := select_spec space ptr tc hn
   obtain ⟨k,best,win,_⟩ := gd.best
   have opt := best.optimal sorted nonconst
   have lt : k < n := by
@@ -46,10 +57,8 @@ theorem sweep_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i < x j
   have frame : Outside s t (out n m) (4*n+2) := by
     intro j hj
     exact (Function.update_of_ne (show j ≠ out n m by omega) _ _).trans
-      ((rest _ (by omega)).trans ((congrFun mem _).trans ((gc.rest _ (by omega)).trans
-        ((rb _ (by omega)).trans (congrFun eq _)))))
-  refine ⟨t,(init.within.seq (diff.within.seq (pref.within.seq (scan.seq
-    (write.seq put.within))))).mono (by omega),⟨⟨one,len⟩,base,key,rfl,
+      ((rest _ (by omega)).trans ((congrFun mem _).trans (low _ (by omega))))
+  refine ⟨t,(build.within.seq (scan.seq (write.seq put.within))).mono (by omega),⟨⟨one,len⟩,base,key,rfl,
     by simp [t,Data.write],?_,_,opt,?_⟩,frame⟩
   · apply keepSlice table.input
     intro j hj
