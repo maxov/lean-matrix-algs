@@ -1,5 +1,5 @@
 import GraphAlgorithms.SparseFactor
-import GraphAlgorithms.Banked.SimpleGraph
+import GraphAlgorithms.Banked.Graph
 
 /-! Elimination with fixed vertex labels. The Schur complement pads the
 removed vertex with a zero row and column. The factorization keeps its

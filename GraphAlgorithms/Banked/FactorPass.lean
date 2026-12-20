@@ -1,5 +1,5 @@
 import GraphAlgorithms.SparseFactor
-import GraphAlgorithms.Banked.SimpleGraph
+import GraphAlgorithms.Banked.Graph
 
 /-! In-place application of an elimination list, its diagonal and its
 transpose. Only the residual in real bank 7 changes. -/

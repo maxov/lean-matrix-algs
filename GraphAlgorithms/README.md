@@ -5,6 +5,10 @@
 | Mathematical function | Theorem | Instructions including halt |
 | --- | --- | --- |
 | ∑ Rᵢ fᵢ² | [`flowEnergy_work`](FlowEnergy.lean) | ≤ 10m + 11 |
+| Oriented incidence Bx | [`Edges.incidence_work`](Incidence.lean) | ≤ 14m + 22 |
+| Transposed incidence Bᵀy | [`Edges.transpose_work`](Endpoints.lean) | ≤ 4n + 23m + 29 |
+| Weighted degree | [`Edges.degree_work`](Degree.lean) | ≤ 4n + 22m + 26 |
+| Laplacian Lx | [`Edges.lap_work`](Assembly.lean) | ≤ 4n + 38m + 29 |
 | xᵀLx | [`energy_work`](Energy.lean) | ≤ 17m + 12 |
 | Boundary capacity of a cut | [`Cut.capacity_work`](Energy.lean) | ≤ 17m + 12 |
 | Capacity, smaller side size and expansion | [`Cut.score_work`](CutScore.lean) | ≤ 17m + 6n + 25 |
@@ -12,6 +16,12 @@
 [Flow energy](FlowEnergy.lean) uses the 24-register vector layout with two length-prefixed lists. The first contains resistances and the second contains signed flows. The [reduction](../MatrixAlgorithms/Dot.lean) reads each pair once. It accepts zero resistances and needs no graph endpoints. Only the final scalar store changes memory.
 
 The graph energy and cut programs use 12 registers and one tagged memory. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. Converting an unordered vertex list to that vector would require extra work.
+
+## Stored graph operators
+
+[The 24-register operators](Edges.lean) read three length-prefixed arrays of source indices, target indices and weights. They use the supplied edge order. The [application layout](../MatrixAlgorithms/Application.lean) puts the output dimension first, followed by the length-prefixed operand and the graph block prefixed by its cell count. It writes a length-prefixed answer after the input and needs space for the one-past pointer. The word bound includes the full layout, even when the work for Bx depends only on the number of edges. Degree computation uses the three arrays followed by n and reuses n as the output header. It reads the weight array twice.
+
+[Assembly](Assembly.lean) clears one output vector and accumulates the two endpoint contributions. A self-loop adds its weight twice to the degree. Its two signed contributions cancel for the transposed incidence, and its flux is zero for the Laplacian. `Edges.simple_spec` specializes the Laplacian to a Mathlib simple graph when the adjacency matrices agree. [Assembled checks](Checks.lean) verify parallel edges, an isolated vertex, a loop and an edgeless graph.
 
 ## Reusing an implementation
 
@@ -37,7 +47,7 @@ For a full score, [a second scan](Balance.lean) counts the selected vertices. [T
 
 ## Other graph programs
 
-`import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including Laplacian products, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.
+`import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.
 
 ```sh
 lake build GraphAlgorithms

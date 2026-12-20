@@ -38,6 +38,8 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 [Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector. [Preconditioned Richardson](MatrixAlgorithms/README.md#preconditioned-richardson-iteration) accepts two stored operators. With a diagonal preconditioner, dense inputs cost at most 23 + k(9n² + 42n + 34) steps and z stored coordinates cost at most 23 + k(35n + 16z + 42).
 
+[Graph operators](GraphAlgorithms/README.md#stored-graph-operators) compute incidence products, transposed products, degrees and Laplacian products from endpoint arrays. For n vertices and m edges, Lx takes at most 4n + 38m + 29 instructions through halt. A separate [flow energy](GraphAlgorithms/FlowEnergy.lean) reduction takes at most 10m + 11.
+
 ## Banked algorithms
 
 Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.Freivalds`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
@@ -139,7 +141,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
-| [Graph](GraphAlgorithms/Banked/Graph.lean) and [SimpleGraph](GraphAlgorithms/Banked/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form and a Mathlib graph bridge |
+| [Graph](GraphAlgorithms/Banked/Graph.lean) | Degree, Laplacian and quadratic routines still used by banked clients |
 | [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
 | [Vector](MatrixAlgorithms/VectorWork.lean) and [graph examples](GraphAlgorithms/Banked/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |

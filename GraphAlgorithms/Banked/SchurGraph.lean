@@ -17,7 +17,7 @@ def graph (h : Network A) : Graph n (n*n) :=
     fun _ => div_nonneg (h.weight_nonneg _ _) (by norm_num)⟩
 
 theorem adjacency (h : Network A) (i j : Fin n) : (graph h).adjacency i j = weight A i j := by
-  rw [Graph.adjacency, of_apply, ← (pairs n).symm.sum_comp, Fintype.sum_prod_type]
+  rw [GraphAlgorithms.Graph.adjacency, of_apply, ← (pairs n).symm.sum_comp, Fintype.sum_prod_type]
   simp only [graph, Equiv.apply_symm_apply, sum_add_distrib, mul_ite, mul_one, mul_zero]
   have sym : weight A j i = weight A i j := by
     unfold weight
@@ -26,8 +26,8 @@ theorem adjacency (h : Network A) (i j : Fin n) : (graph h).adjacency i j = weig
 
 theorem reconstruct (h : Network A) : system (graph h) (shift A) = A := by
   ext i j
-  rw [system, Graph.lap_eq, Matrix.add_apply, Matrix.sub_apply, diagonal_apply,
-    diagonal_apply, adjacency, Graph.degree_eq]
+  rw [system, GraphAlgorithms.Graph.lap_eq, Matrix.add_apply, Matrix.sub_apply, diagonal_apply,
+    diagonal_apply, adjacency, GraphAlgorithms.Graph.degree_eq]
   simp only [adjacency, weight_sum]
   by_cases e : i = j <;> simp [weight,e]
 

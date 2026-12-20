@@ -1,6 +1,7 @@
 import GraphAlgorithms.CutScore
+import GraphAlgorithms.Degree
 
-/-! Check the assembled cut program on both sides of the size comparison. -/
+/-! Assembled graph programs on parallel edges, a loop and isolated vertices. -/
 namespace GraphAlgorithms.Cut.Checks
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic Scan
 noncomputable section
@@ -46,3 +47,84 @@ example : ¬ Valid (Finset.univ : Finset (Fin 2)) := by unfold Valid; decide
 
 end
 end GraphAlgorithms.Cut.Checks
+
+namespace GraphAlgorithms.Edges
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib MatrixAlgorithms MatrixAlgorithms.Operator
+open scoped Matrix
+open Cut.Checks (edges)
+noncomputable section
+
+private theorem assembled {F : Shape} (op : Family F) (z : Application F)
+    (pc : (Application.program op).size < 2^8) (room : z.extent op < 2^8) :
+    ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program op) 16)
+      (.initList (.inl 0) ((Application.enc op).encode z))
+      (vectorEnc.encode (Application.result op z)) t ∧ t ≤ op.cost z.a z.x+11 := by
+  obtain ⟨_,⟨t,h,run⟩,out,_⟩ := Application.run op z rfl (initial_slice _) room
+  exact ⟨_,out.halt run pc,by omega⟩
+
+private def inc : Application (fun m n => Graph n m) := ⟨3,3,edges,![4,6,1]⟩
+private def tr : Application Graph := ⟨3,3,edges,![2,-3,8]⟩
+private def lap : Application Network := ⟨3,3,⟨rfl,3,edges⟩,![4,6,1]⟩
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program incidence) 16)
+    (.initList (.inl 0) ((Application.enc incidence).encode inc))
+    [.inl 3,.inr 3,.inr 3,.inr 0] t ∧ t ≤ 64 := by
+  have val : (edges.incidence *ᵥ ![4,6,1]) = ![3,3,0] := by
+    funext i
+    rw [Graph.incidence_apply]
+    fin_cases i <;> norm_num [edges]
+  have h := assembled incidence inc (by decide) (by decide)
+  rw [show Application.result incidence inc = List.ofFn ![(3:ℝ),3,0] from congrArg List.ofFn val] at h
+  exact h
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program transpose) 16)
+    (.initList (.inl 0) ((Application.enc transpose).encode tr))
+    [.inl 3,.inr (-1),.inr 0,.inr 1] t ∧ t ≤ 110 := by
+  have val : (edges.incidenceᵀ *ᵥ ![2,-3,8]) = ![-1,0,1] := by
+    rw [Graph.transpose_apply]
+    funext i
+    fin_cases i <;> norm_num [edges,Graph.gather,Fin.sum_univ_three]
+  have h := assembled transpose tr (by decide) (by decide)
+  rw [show Application.result transpose tr = List.ofFn ![(-1:ℝ),0,1] from congrArg List.ofFn val] at h
+  exact h
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program laplacian) 16)
+    (.initList (.inl 0) ((Application.enc laplacian).encode lap))
+    [.inl 3,.inr 15,.inr 0,.inr (-15)] t ∧ t ≤ 155 := by
+  have val : (edges.lap *ᵥ ![4,6,1]) = ![15,0,-15] := by
+    rw [Graph.lap_apply,Graph.transpose_apply]
+    funext i
+    fin_cases i <;> norm_num [edges,Graph.gather,Graph.flux,Fin.sum_univ_three]
+  have h := assembled laplacian lap (by decide) (by decide)
+  rw [show Application.result laplacian lap = List.ofFn ![(15:ℝ),0,-15] from congrArg List.ofFn val] at h
+  exact h
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Code.program degrees 16)
+    (.initList (.inl 0) (graphEnc.encode ⟨3,3,edges⟩))
+    [.inl 3,.inr 5,.inr 0,.inr 19] t ∧ t ≤ 104 := by
+  obtain ⟨_,⟨t,h,run⟩,out,_⟩ := degree_run ⟨3,3,edges⟩ rfl (initial_slice _) (by decide : _ < 2^8)
+  have val : edges.degree = ![5,0,19] := by
+    funext i
+    fin_cases i <;> norm_num [edges,Graph.degree,Graph.gather,Fin.sum_univ_three]
+  have ex := out.halt run (by decide)
+  change ExecutesSlice (M := real) 8 _ _ (vectorEnc.encode (List.ofFn edges.degree)) _ at ex
+  rw [val] at ex
+  exact ⟨_,ex,by change t ≤ 103 at h; omega⟩
+
+private def isolated : Application Network :=
+  ⟨2,2,⟨rfl,0,⟨Fin.elim0,Fin.elim0,Fin.elim0,fun i => Fin.elim0 i⟩⟩,![8,-3]⟩
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Code.program (Application.program laplacian) 16)
+    (.initList (.inl 0) ((Application.enc laplacian).encode isolated))
+    [.inl 2,.inr 0,.inr 0] t ∧ t ≤ 37 := by
+  have val : (isolated.a.graph.lap *ᵥ isolated.x) = ![0,0] := by
+    rw [Graph.lap_apply,Graph.transpose_apply]
+    funext i
+    fin_cases i <;> simp [isolated,Graph.gather]
+  have h := assembled laplacian isolated (by decide) (by decide)
+  rw [show Application.result laplacian isolated = List.ofFn ![(0:ℝ),0] from
+    congrArg List.ofFn val] at h
+  exact h
+
+end
+end GraphAlgorithms.Edges

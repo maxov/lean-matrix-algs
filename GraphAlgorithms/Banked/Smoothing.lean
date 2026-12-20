@@ -1,6 +1,6 @@
 import GraphAlgorithms.Banked.SmoothingRAM
 import GraphAlgorithms.Banked.ElectricalCut
-import GraphAlgorithms.Banked.SimpleGraph
+import GraphAlgorithms.SimpleGraph
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecificLimits.Basic
 

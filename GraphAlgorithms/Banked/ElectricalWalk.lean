@@ -1,6 +1,6 @@
 import GraphAlgorithms.Banked.ElectricalBase
 import Mathlib.Algebra.BigOperators.Field
-import GraphAlgorithms.Banked.SimpleGraph
+import GraphAlgorithms.SimpleGraph
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 

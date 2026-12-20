@@ -99,6 +99,8 @@ The width threshold uses the full encoded length. [The regression proofs](Biline
 
 [`invoke`](OperatorCall.lean) adds four register moves. `compose` prices the second call at the value actually produced by the first. `twoQueries` calls the same square operator twice and moves the first answer into the query buffer, for a total of T(x) + T(Ax) + 7n + 14. These are subroutine bounds before the enclosing program halts.
 
+For one complete call, [`Operator.Application`](Application.lean) encodes the row count, the length-prefixed input vector and the operator cells prefixed by their length. The result follows the input. Add 11 instructions to the operator price for setup, output length and halt. `Application.work` separates work size from word width. The [graph operators](../GraphAlgorithms/README.md#stored-graph-operators) use this theorem.
+
 [The query contract](OperatorService.lean) starts with the matrix and pointers in place. `Ready.put` shows that the request can be replaced without disturbing the matrix. The caller must pay to generate or copy a new request. A regression proof keeps a third value live through both calls.
 
 ## One product, two results

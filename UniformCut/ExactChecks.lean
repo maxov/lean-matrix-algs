@@ -14,7 +14,7 @@ of conductance one half. -/
 theorem middle_fill : weight (schur chain.lap 1) 0 2 = 1/2 := by
   rw [fill _ (by decide) (by decide) (by decide), chain.lap_eq]
   simp only [weight, Matrix.sub_apply, diagonal_apply, RealRAM.Graph.degree, Pi.add_apply,
-    RealRAM.Graph.gather, RealRAM.Graph.adjacency, of_apply, Fin.sum_univ_two]
+    RealRAM.Graph.gather, GraphAlgorithms.Graph.adjacency, of_apply, Fin.sum_univ_two]
   norm_num (config := {decide := true}) [chain]
 
 /-- Split one of the two edges into unequal copies before sampling. -/
@@ -30,7 +30,7 @@ theorem split_chain (x : Vec 3) :
   intro i
   rw [chain.lap_eq]
   fin_cases i <;> simp (config := {decide := true}) [weight, w, j,
-    RealRAM.Graph.adjacency, chain, Fin.sum_univ_two, Fin.sum_univ_three]
+    GraphAlgorithms.Graph.adjacency, chain, Fin.sum_univ_two, Fin.sum_univ_three]
   norm_num
 
 /-- The unit shift fails the degree test in SparseChecks. Exact setup

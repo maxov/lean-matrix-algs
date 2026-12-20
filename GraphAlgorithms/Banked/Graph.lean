@@ -37,17 +37,6 @@ theorem current_eval (h : G.Stored s) {a : BankId} {x : Vec n} (hx : Holds a x s
     (current a).read (RealRAM.push i.val emptyEnv) s = G.flux x i :=
   congrArg₂ (· * ·) (h.weight i) (delta_eval h hx i)
 
-def applyIncidence (a out : BankId) := tabulate (header 1) out (delta a)
-
-theorem incidence_spec (h : G.Stored s) {a : BankId} {x : Vec n}
-    (hw : 0 ≠ out) (ha : a ≠ out) (hx : Holds a x s) :
-    Hoare (applyIncidence a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ Holds out (G.incidence *ᵥ x) t) (3 + m * 11) := by
-  refine tabulate_spec emptyEnv s (header 1) out (delta a) _ h.edges ?_
-  intro i t f _
-  rw [incidence_apply]
-  exact delta_eval (h.keep f hw) (f.keep ha hx) i
-
 /-- Two passes simplify the frame proof. The output is cleared once. -/
 def assemble (out : BankId) (x y : ScalarExpr 1 true) :=
   zeros (header 0) out ;;
@@ -86,20 +75,6 @@ theorem degrees_spec (h : G.Stored s) (hw : 0 ≠ out) :
       ((3 + n * 5) + ((3 + m * 11) + (3 + m * 11))) :=
   assemble_spec h out (.load 0 idx) (.load 0 idx) G.weight G.weight
     fun i _ f => ⟨f.keep hw h.weight i, f.keep hw h.weight i⟩
-
-def applyTranspose (a out : BankId) := assemble out (.load a idx) (negative (.load a idx))
-
-theorem transpose_spec (h : G.Stored s) {a : BankId} {x : Vec m}
-    (ha : a ≠ out) (hx : Holds a x s) :
-    Hoare (applyTranspose a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ Holds out (G.incidenceᵀ *ᵥ x) t)
-      ((3 + n * 5) + ((3 + m * 11) + (3 + m * 13))) := by
-  rw [transpose_apply]
-  refine assemble_spec h out (.load a idx) (negative (.load a idx)) x (-x) ?_
-  intro i t f
-  refine ⟨f.keep ha hx i, ?_⟩
-  change (0 : ℝ) - t.scalar a i = -x i
-  rw [f.keep ha hx i, zero_sub]
 
 def applyLap (a out : BankId) := assemble out (current a) (negative (current a))
 def lapTime (n m : ℕ) := (3 + n * 5) + ((3 + m * 19) + (3 + m * 21))
@@ -152,6 +127,6 @@ namespace RealRAM.Graph
 export GraphAlgorithms.Graph (
   incidence lap flux energy seminorm incidence_apply gather transpose_apply lap_apply energy_eq
   energy_nonneg seminorm_sq Stored leftAddr rightAddr delta current negative delta_eval
-  current_eval applyIncidence incidence_spec assemble assemblyTime assemble_spec degree degrees
-  degrees_spec applyTranspose transpose_spec applyLap lapTime lap_spec quadratic quadratic_spec)
+  current_eval assemble assemblyTime assemble_spec degree degrees
+  degrees_spec applyLap lapTime lap_spec quadratic quadratic_spec)
 end RealRAM.Graph
