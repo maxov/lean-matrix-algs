@@ -118,7 +118,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 8b
 
 - [ ] `MatrixAlgorithms.Banked.Sparse` † — `mul_spec`, `diagonal_spec`
-- [ ] `MatrixAlgorithms.Banked.Transpose` † — `transposeCopy`, `transpose_copy`
+- [x] `MatrixAlgorithms.Banked.Transpose` † — `transposeCopy`, `transpose_copy`
 
 ### 8c
 
@@ -607,3 +607,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11f replaced the trajectory's banked comparison with `Discrepancy.TrialTest`. `Input.trial_test` now gives assembled executions on both the rational and real algebraic RAM for every visited trial. The original 12-step upper bound covers input reads, the decision, the store and halt at widths ≥ 4. Inputs remain in place. Equality and strict rejection have regression proofs. Discrepancy built and kernel replay passed for 89 modules. The trajectory still imports banked elimination transitively via row selection and interpolation.
 - 8a, indexed operations. Deleted `MatrixAlgorithms.Banked.Movement` and `Agreement`. Gather and scatter now have framed kernels and uniform function theorems at 9m + 10 and 11m + 12 including halt (previous block budgets 7m + 3 and 11m + 3). Gather can target disjoint storage or reuse its index list. A preceding contribution list avoids one-past overflow for zero updates. List sum uses the shared reduction behind dot, at 6n + 9 including halt. `Realizes.pair` preserves both results, and `Realizes.skip.view` handles projections. The original sum and dot aliases duplicated `Vector.add_work` and `Vector.dot_work`.
 - 8b, sparse product and view. `COO.product_spec` zeros the output and scatters all entries at 4m + 16z + 7 (previous banked block 5m + 15z + 6). `COO.mv_sparse` includes input access, output header and halt at 4m + 16z + 25. The logarithmic width accounts for all three lists, the vector and the output. `Arrays.swap` exchanges the index roles without a memory operation. The banked kernel still has operator and bilinear clients. MatrixAlgorithms and GraphAlgorithms built, including duplicate and empty tests. Kernel replay passed for the 40 modules imported by MatrixAlgorithms.
+- 8b, physical transpose. Removed the banked transpose module and unused banked view. `Kernel.copy_spec` handles both tagged cell types and forward-safe overlap. `COO.transpose_time` copies headers and values to fresh storage and exchanges dimensions at 21z + 49 including halt (formerly 18z + 21 with separate banks and destructive header swap). `transpose_work` counts z, including z = 0 with the largest fitting dimension. All cells outside the new table are preserved.

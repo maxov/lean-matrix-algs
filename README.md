@@ -145,7 +145,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
-| [Sparse](MatrixAlgorithms/Banked/Sparse.lean) and [Transpose](MatrixAlgorithms/Banked/Transpose.lean) | Coordinate-list product, transpose by view or physical copy, diagonal application |
+| [Sparse](MatrixAlgorithms/Banked/Sparse.lean) | Coordinate-list product used by banked solvers |
 | [Graph](GraphAlgorithms/Banked/Graph.lean) and [SimpleGraph](GraphAlgorithms/Banked/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form, flow energy and a Mathlib graph bridge |
 | [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
@@ -153,6 +153,6 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 
 The machine charges separately for each arithmetic operation, address computation, memory access and control decision. Its exact reals are mathematical values. Arbitrary Lean functions cannot appear in the instruction syntax. Free projections are possible only when the selected value is already represented. The results are relative to the stated input and output layouts.
 
-The linear-time vector and graph results include constant setup costs. Dense products also charge for initializing the output when the contracted dimension is zero. A coordinate list counts stored entries, including duplicates. Its transpose view reuses the existing storage with swapped roles. `COO.transpose_copy` copies the three arrays and swaps the header dimensions in place.
+The linear-time vector and graph results include constant setup costs. Dense products also charge for initializing the output when the contracted dimension is zero. A coordinate list counts stored entries, including duplicates. Its transpose view reuses the existing storage with swapped roles. [`COO.transpose_work`](MatrixAlgorithms/Transpose.lean) materializes the transpose in fresh memory on the exact-real RAM.
 
 **Conditional results.** A `Solver` supplies uniform preparation and query code with proofs of cost, preservation and contraction. For every solution z of Lz = b, `Solver.refinement` bounds the error by 2⁻ᵏ times the initial energy seminorm. `SystemInput.iterations_O` bounds the iteration cost by O(k(T_S + m + n)) for eventually nonempty instances. `Solver.runtime` includes preparation and initialization. No efficient solver, eigenvector algorithm or sparsifier is postulated.

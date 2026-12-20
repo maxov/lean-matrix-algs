@@ -18,10 +18,6 @@ structure Stored (rows cols r c w : BankId) (s : Memory) : Prop where
 
 variable {A} {rows cols r c w a out : BankId} {s : Memory}
 
-theorem transpose_view :
-    Hoare (ext := true) .skip (A.Stored rows cols r c w) (A.swap.Stored cols rows c r w) 0 :=
-  fun _ h => ⟨⟨h.width, h.height, h.entries, h.col, h.row, h.value⟩, le_rfl⟩
-
 def mul (rows r c w a out : BankId) (ext : Bool := true) : Code ext 0 :=
   zeros (.load 0 (.lit rows)) out ;;
   scatter (.load 0 (.lit 2)) out (.load r (.index 0)) (.mul (.load w (.index 0)) (.load a (.load c (.index 0))))
@@ -55,7 +51,7 @@ noncomputable section
 export MatrixAlgorithms (COO)
 namespace COO
 export MatrixAlgorithms.COO (mk row col value matrix mul_apply swap matrix_swap
-  Stored transpose_view mul mul_spec)
+  Stored mul mul_spec)
 end COO
 
 theorem diagonal_spec {n : ℕ} (s : Memory) (a b out : BankId) (d x : Vec n)

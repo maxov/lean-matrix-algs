@@ -32,6 +32,8 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 [The kernel](SparseProduct.lean) initializes m zeros, then adds one product to the current output per stored entry. `Arrays.swap` gives a transpose view without moving cells. [The checks](SparseChecks.lean) verify two products with the same coordinate and a matrix with no columns.
 
+[`COO.transpose_work`](Transpose.lean) materializes the transpose in **21z + 49** instructions or fewer, including halt. [Forward copy](Copy.lean) moves each array together with its length word. The program reads the two dimension words and writes them in reverse order. The result occupies 3z + 5 cells immediately after the original table. Both tables remain available.
+
 ## Rectangular matrices
 
 [`Dense.mv_run`](DenseWork.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.

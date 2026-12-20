@@ -8,5 +8,4 @@ import MatrixAlgorithms.Banked.IntegerDot
 import MatrixAlgorithms.Banked.Regression
 import MatrixAlgorithms.Banked.Regularity
 import MatrixAlgorithms.Banked.RichardsonFlat
-import MatrixAlgorithms.Banked.Transpose
 import MatrixAlgorithms.Banked.WireDot

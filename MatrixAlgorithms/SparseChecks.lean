@@ -1,4 +1,5 @@
 import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.Transpose
 
 /-! Assembled coordinate-list multiplication, including setup and halt. -/
 namespace MatrixAlgorithms.COO
@@ -43,6 +44,18 @@ example : ∃ t, ExecutesSlice (M := real) 8 (program.program 16)
   unfold result at run
   rw [h] at run
   exact run
+
+-- The dimension may be the largest fitting word even for an empty table.
+def wide : Table := ⟨0,255,0,⟨Fin.elim0, Fin.elim0, 0⟩⟩
+
+example : ∃ t, ExecutesSlice (M := real) 8 (Transpose.program.program 13)
+    (.initList (.inl 0) (tableEnc.encode wide)) [.inl 0,.inl 0,.inl 0,.inl 255,.inl 0] t ∧
+      t ≤ 49 := by
+  have ok : withSpace tableEnc 8 wide (initial (tableEnc.encode wide)) := by
+    refine ⟨⟨le_rfl, ⟨by decide, ?_⟩, rfl⟩, by decide⟩
+    change ∀ v ∈ ([.inl 0,.inl 0,.inl 0,.inl 0,.inl 255] : Cells), admissible 8 v = true
+    simp [admissible]
+  exact transpose_time.executesSlice ok (by decide)
 
 end
 end MatrixAlgorithms.COO
