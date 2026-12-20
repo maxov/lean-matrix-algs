@@ -49,9 +49,9 @@ For positive shifts, `Trace.preconditioner` proves this condition implies positi
 
 ## Phase B — randomized sparse elimination
 
-[`Elim.setup`](GraphAlgorithms/Banked/SampledFactor.lean) adds the ground and [splits positive edges](GraphAlgorithms/Banked/Multiedges.lean) into $r>0$ equal copies. Zero weights disappear. The initial Laplacian is unchanged. [`Elim.run`](GraphAlgorithms/Banked/RandomElimination.lean) evaluates a final statistic by finite expectations. At each step it chooses a uniform remaining vertex, then a fresh batch of pairs conditional on its incident list. Ground stays out of the pivot pool.
+[`Elim.setup`](GraphAlgorithms/SampledFactor.lean) adds the ground and [splits positive edges](GraphAlgorithms/Multiedges.lean) into $r>0$ equal copies. Zero weights disappear. The initial Laplacian is unchanged. [`Elim.run`](GraphAlgorithms/RandomElimination.lean) evaluates a final statistic by finite expectations. At each step it chooses a uniform remaining vertex, then a fresh batch of pairs conditional on its incident list. Ground stays out of the pivot pool.
 
-For $d$ incident non-loop copies, [`Elim.update`](GraphAlgorithms/Banked/CliqueBatch.lean) removes the star and inserts exactly $d$ sampled edges. Loops are inert and parallel copies remain distinct. A zero-degree pivot has one empty batch of probability one. [`Valid.next`](GraphAlgorithms/Banked/SampledPivot.lean) verifies the elimination trace for every possible batch, and `update_mean` gives the expected Schur energy of the updated graph for every vector.
+For $d$ incident non-loop copies, [`Elim.update`](GraphAlgorithms/CliqueBatch.lean) removes the star and inserts exactly $d$ sampled edges. Loops are inert and parallel copies remain distinct. A zero-degree pivot has one empty batch of probability one. [`Valid.next`](GraphAlgorithms/SampledPivot.lean) verifies the elimination trace for every possible batch, and `update_mean` gives the expected Schur energy of the updated graph for every vector.
 
 ### What Lean counts
 
@@ -62,22 +62,22 @@ $$
 \ \le\ 2M(1+\lceil\log_2 k\rceil).
 $$
 
-Lean uses `Nat.clog 2`, including zero for an empty pool. The [projected factor](GraphAlgorithms/Banked/SampledFactor.lean) drops operations on ground. [`UniformCut.RAM.sampled_query`](UniformCut/SampledSolve.lean) proves the existing query contract once the accumulated error satisfies `Small` and the factor is stored.
+Lean uses `Nat.clog 2`, including zero for an empty pool. The [projected factor](GraphAlgorithms/SampledFactor.lean) drops operations on ground. [`UniformCut.RAM.sampled_query`](UniformCut/SampledSolve.lean) proves the existing query contract once the accumulated error satisfies `Small` and the factor is stored.
 
 ### Measured sampling programs
 
-Both programs use the [extended structured machine](MODEL.md) for natural quotient in binary search. The bounds use the same execution for steps, return values and peak natural values. The latter include addresses and counters, and do not measure allocated storage.
+The sampling kernels run on Frontier's algebraic real RAM. Both use [bisection](MatrixAlgorithms/Bisection.lean) with checked word arithmetic. The loop stops when its endpoints coincide. It needs no supplied search depth.
 
-| Kernel | RAM steps at most | Input and output |
+| Kernel | Instruction bound | Input and output |
 | --- | --- | --- |
-| [`Pool.measured`](GraphAlgorithms/Banked/PivotPool.lean) | $37+37\lceil\log_2 j\rceil$ | For $j>0$, select one slot, return its vertex, copy the last label into the slot and decrement the size. |
-| [`RAM.measured_batch`](GraphAlgorithms/Banked/CliqueRAM.lean) | $21+d(87+62\lceil\log_2 d\rceil)$ | Scan the $d$ weights, search the cumulative sums for the weighted and uniform draws, then emit both endpoints with conductance $w_iw_j/(w_i+w_j)$. |
+| [Pool.Machine.measured](GraphAlgorithms/PivotDraw.lean) | $13+10\lceil\log_2 j\rceil$ | For $j>0$, select one slot, return its vertex, copy the last label into the slot and decrement the size. |
+| [Clique.measured](GraphAlgorithms/CliqueBatchRun.lean) | $21+d(87+62\lceil\log_2 d\rceil)$ | Scan the $d$ weights, bisect cumulative weights and the uniform grid, then emit both endpoints with conductance $w_iw_j/(w_i+w_j)$. |
 
-The pivot program reads natural bank 20 cell 0 for the size, bank 19 for distinct labels and scalar bank 18 cell 0 for the ticket. It writes the chosen label to natural bank 18 cell 0. The batch [input layout](GraphAlgorithms/Banked/Quantile.lean) requires $d$ and `Nat.clog 2 d` in natural bank 8 cells 0 and 1. Bank 9 holds endpoint labels in natural cells and weights in scalar cells. Scalar banks 10 and 11 contain two length-$d$ tape blocks. The [composed algorithm](GraphAlgorithms/Banked/CliqueRAM.lean) writes labels in natural banks 16 and 17 and weights in scalar bank 16. It uses `Algorithm.comp` with a shared prepared layout and the program's write region.
+The pivot kernel takes the pool size in register 2, the label pointer in 4 and the ticket in 13. It returns the chosen label in 8. The [standalone batch program](GraphAlgorithms/CliqueWork.lean) reads four length-prefixed lists of weights, weighted tickets, uniform tickets and endpoint labels. It reuses the index lists for the two output endpoint arrays and returns the three coordinate arrays at the pointer in register 5. Setup and halt add 11 instructions to the kernel bound. For $d>0$, the tighter kernel bound is $28+d(59+20\lceil\log_2 d\rceil)$.
 
-Each ticket is an independent exact real in $[0,1)$. [`Quantile.law`](GraphAlgorithms/Banked/QuantileLaw.lean) proves the volume of each joint output event equals its product mass, including when $d=0$. [`from_tapes`](GraphAlgorithms/Banked/SamplingWork.lean) connects both measured output laws to the finite recurrence. [Regression proofs](GraphAlgorithms/Banked/SamplingChecks.lean) cover unequal weights, equality at both kinds of cumulative boundaries, a prescribed pair of edges with mass $3/64$ and the exact 21-step empty batch.
+Each ticket is an independent exact real in $[0,1)$. [Quantile.Machine.law](GraphAlgorithms/QuantileLaw.lean) proves that each joint output event has its product mass, including when $d=0$. [from_tapes](GraphAlgorithms/SamplingWork.lean) connects both measured output laws to the finite recurrence. [Regression proofs](GraphAlgorithms/SamplingChecks.lean) cover unequal weights, equality at both kinds of cumulative boundaries, a prescribed pair of edges with mass $3/64$ and the exact 12-instruction empty kernel.
 
-[`expected_charge` and `cap`](GraphAlgorithms/Banked/SamplingWork.lean) bound the expected sum of the two kernel budgets and the probability of exceeding a chosen limit. Writing $h(x)=\mathrm{clog}_2(x)$, the expected sum is at most
+[`expected_charge` and `cap`](GraphAlgorithms/SamplingWork.lean) bound the expected sum of the two kernel budgets and the probability of exceeding a chosen limit. The path budget retains the conservative pivot charge used in the incidence builder. Writing $h(x)=\mathrm{clog}_2(x)$, the expected sum is at most
 
 $$
 k(37+37h(k))+21k+(87+62h(M))\,2M(1+h(k)).
@@ -116,11 +116,11 @@ $$
 
 ### Why a trace exponential helps
 
-Work in [energy coordinates](GraphAlgorithms/Banked/EnergyCoordinates.lean) for the original grounded input, so the shifted system has matrix $I$. Write $E$ for the accumulated error in these coordinates. Set $\Phi(A)=\sum_i e^{\lambda_i(A)}$ for a symmetric matrix $A$. Lean works directly with real eigenvalues. The exact factor used to choose the coordinates and the spectral calculations are only in the proof.
+Work in [energy coordinates](GraphAlgorithms/EnergyCoordinates.lean) for the original grounded input, so the shifted system has matrix $I$. Write $E$ for the accumulated error in these coordinates. Set $\Phi(A)=\sum_i e^{\lambda_i(A)}$ for a symmetric matrix $A$. Lean works directly with real eigenvalues. The exact factor used to choose the coordinates and the spectral calculations are only in the proof.
 
-1. [The local bound](GraphAlgorithms/Banked/TraceExponential.lean) compares the eigenbases of $A$ and $A+X$. For symmetric $X$ with $\|X\|\le 1/2$, it proves $\Phi(A+X)\le\sum_i e^{\lambda_i(A)}(1+u_i^\top X u_i+4\|Xu_i\|^2)$ for orthonormal eigenvectors $u_i$ of $A$. The two matrices can have different eigenvectors.
-2. [The leverage invariant](GraphAlgorithms/Banked/Leverage.lean) ensures every sampled edge matrix $Z$ satisfies $0\preceq Z\preceq I/r$. Let $\mu$ be its conditional mean. For $1\le |s|$ and $16s^2\le r$, [edge_mgf](GraphAlgorithms/Banked/EdgeExponential.lean) applies the local inequality to $X=sZ-(s+1/4)\mu$. The negative drift $-\mu/4$ pays for the quadratic term. [Resampling one coordinate](GraphAlgorithms/Banked/BatchExponential.lean) proves the result for the product of all draws, including an empty batch.
-3. For an eligible pivot $i$, the [expected fill](GraphAlgorithms/Banked/FillMatrix.lean) is bounded by the energy of its star. Before threshold crossing the live graph has energy at most twice the original. With $j$ eligible pivots, summing the stars counts each live edge at most twice. [uniform_mgf](GraphAlgorithms/Banked/PivotExponential.lean) bounds the conditional growth factor by $1+3/j$.
+1. [The local bound](GraphAlgorithms/TraceExponential.lean) compares the eigenbases of $A$ and $A+X$. For symmetric $X$ with $\|X\|\le 1/2$, it proves $\Phi(A+X)\le\sum_i e^{\lambda_i(A)}(1+u_i^\top X u_i+4\|Xu_i\|^2)$ for orthonormal eigenvectors $u_i$ of $A$. The two matrices can have different eigenvectors.
+2. [The leverage invariant](GraphAlgorithms/Leverage.lean) ensures every sampled edge matrix $Z$ satisfies $0\preceq Z\preceq I/r$. Let $\mu$ be its conditional mean. For $1\le |s|$ and $16s^2\le r$, [edge_mgf](GraphAlgorithms/EdgeExponential.lean) applies the local inequality to $X=sZ-(s+1/4)\mu$. The negative drift $-\mu/4$ pays for the quadratic term. [Resampling one coordinate](GraphAlgorithms/BatchExponential.lean) proves the result for the product of all draws, including an empty batch.
+3. For an eligible pivot $i$, the [expected fill](GraphAlgorithms/FillMatrix.lean) is bounded by the energy of its star. Before threshold crossing the live graph has energy at most twice the original. With $j$ eligible pivots, summing the stars counts each live edge at most twice. [uniform_mgf](GraphAlgorithms/PivotExponential.lean) bounds the conditional growth factor by $1+3/j$.
 4. The [two-sided barrier](GraphAlgorithms/Banked/ExponentialBarrier.lean) is $\Phi(sE)+\Phi(-sE)$. It begins at $2n$ and is at least $e^{s/2}$ if the relative spectral bound fails. [Stopped induction](GraphAlgorithms/Banked/StoppedElimination.lean) charges the full remaining failure probability at the first unsafe prefix. The RAM program continues unchanged. Multiplying the growth factors yields, for $s\ge1$ and $16s^2\le r$,
 
 $$
@@ -147,7 +147,7 @@ The constants matter for small inputs. [Regression checks](UniformCut/NearLinear
 
 ## An alternative second-moment bound
 
-For $r>0$ and $H_n=\sum_{j=1}^n 1/j$, [spectral_failure](GraphAlgorithms/Banked/EliminationVariance.lean) proves
+For $r>0$ and $H_n=\sum_{j=1}^n 1/j$, [spectral_failure](GraphAlgorithms/EliminationVariance.lean) proves
 
 $$
 \Pr\!\left[\exists x,\ |x^\top E x|>\tfrac12 x^\top A x\right]
@@ -156,9 +156,9 @@ $$
 
 The statement uses the observable factor identity via `accurate_iff`. One event controls every right-hand side, including one chosen after seeing the factor. Here is where the dimension enters the proof.
 
-1. [Leverage](GraphAlgorithms/Banked/Leverage.lean) compares a single edge's energy with the original grounded graph. Initially every copy contributes at most $1/r$ of the total energy for any potential. Clipping at the pivot proves that joining two incident copies preserves this bound. Induction covers every new sample.
-2. [Energy coordinates](GraphAlgorithms/Banked/EnergyCoordinates.lean) normalize the shifted input to the identity. The proof uses an exact factor to establish these coordinates. The sampled program never computes them. Let $P$ be the squared Frobenius norm of the accumulated error in these coordinates and $S$ the trace of the current graph in the same coordinates.
-3. [Batch independence](GraphAlgorithms/Banked/BatchVariance.lean) cancels the cross terms of distinct centered samples. The [conditional second moment](GraphAlgorithms/Banked/MatrixVariance.lean) charges the increase of $rP$ to the trace of the pivot star. With $j$ eligible vertices its average is at most $2S/j$, since each edge is counted at most twice. The [expected trace](GraphAlgorithms/Banked/TraceBudget.lean) cannot increase.
+1. [Leverage](GraphAlgorithms/Leverage.lean) compares a single edge's energy with the original grounded graph. Initially every copy contributes at most $1/r$ of the total energy for any potential. Clipping at the pivot proves that joining two incident copies preserves this bound. Induction covers every new sample.
+2. [Energy coordinates](GraphAlgorithms/EnergyCoordinates.lean) normalize the shifted input to the identity. The proof uses an exact factor to establish these coordinates. The sampled program never computes them. Let $P$ be the squared Frobenius norm of the accumulated error in these coordinates and $S$ the trace of the current graph in the same coordinates.
+3. [Batch independence](GraphAlgorithms/BatchVariance.lean) cancels the cross terms of distinct centered samples. The [conditional second moment](GraphAlgorithms/MatrixVariance.lean) charges the increase of $rP$ to the trace of the pivot star. With $j$ eligible vertices its average is at most $2S/j$, since each edge is counted at most twice. The [expected trace](GraphAlgorithms/TraceBudget.lean) cannot increase.
 4. Consequently $rP+2H_j S$ cannot increase in conditional expectation. It starts at $2H_n n$. At termination $P\le 1/4$ implies the required bound in every direction by Cauchy–Schwarz. Charging failure by $4P$ gives the displayed probability.
 
 ### One prescribed direction
@@ -170,7 +170,7 @@ $$
  \epsilon^2 (x^\top A x)(y^\top A y)\right]\le \frac{2H_n}{r\epsilon^2}.
 $$
 
-The [same variance proof](GraphAlgorithms/Banked/EliminationVariance.lean) can start with a single probe of energy $x^\top A x$. This removes the dimension factor. For $\epsilon=1/2$, `Incidence.directional_trial` needs only $8k(1+h(n))$ copies to get failure at most $1/k$. The second direction $y$ may depend on the sampled factor. The first direction $x$ must be fixed, so the solver cannot yet use this smaller count for the full spectral guarantee.
+The [same variance proof](GraphAlgorithms/EliminationVariance.lean) can start with a single probe of energy $x^\top A x$. This removes the dimension factor. For $\epsilon=1/2$, `Incidence.directional_trial` needs only $8k(1+h(n))$ copies to get failure at most $1/k$. The second direction $y$ may depend on the sampled factor. The first direction $x$ must be fixed, so the solver cannot yet use this smaller count for the full spectral guarantee.
 
 ### Joint solve and work bound
 

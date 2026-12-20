@@ -20,7 +20,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
 - [x] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
 - [x] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
-- [ ] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
+- [x] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
 - [ ] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
 - [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
@@ -268,7 +268,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.IncidenceStep` † — `finish_batch`, `advance_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceTape` † — `updateRow`, `updateRow_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceWork` † — `expected_budget`, `budget_cap`
-- [ ] `GraphAlgorithms.Banked.SamplingChecks` † — `empty_batch`, `isolate_mass`
+- [x] `GraphAlgorithms.Banked.SamplingChecks` † — `empty_batch`, `isolate_mass`
 - [x] `GraphAlgorithms.Banked.SamplingWork` † — `expected_charge`, `cap`
 
 ### 10e
@@ -280,7 +280,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.DrawTail` † — `drawLimit`, `draws_tail`
 - [x] `GraphAlgorithms.Banked.EdgeExponential` † — `drift`, `edge_mgf`
 - [x] `GraphAlgorithms.Banked.EliminationVariance` † — `risk`, `spectral_failure`
-- [ ] `GraphAlgorithms.Banked.EliminationWork` † — `affine`, `expected_batches`
+- [x] `GraphAlgorithms.Banked.EliminationWork` † — `affine`, `expected_batches`
 - [x] `GraphAlgorithms.Banked.EnergyCoordinates` † — `quad_bound`, `small_of_potential`
 - [ ] `GraphAlgorithms.Banked.ExponentialBarrier` † — `barrier_bad`, `barrier_step`
 - [x] `GraphAlgorithms.Banked.FillMatrix` † — `fill_bound`, `comp_delta`
@@ -662,3 +662,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10c and 10e, bisection and machine-independent mathematics. MatrixAlgorithms.Bisection implements Frontier's lowerBound over a real array or unit grid in ≤10⌈log₂ n⌉+5 steps with n positive and a final sentinel. Frame.scratch checks register writes and absence of stores. Separated the real-ticket bins, multigraph update, moment, variance, sampled factor, and conditional expectation arguments from all banked imports. The path price remains a mathematical upper bound pending execution proofs for the new sampling kernels and incidence builder. Full build, audit of 18,005 declarations and replays of RAMLib (26), MatrixAlgorithms (121) and GraphAlgorithms (185) passed.
 - 10c, uniform pivot. Pool.Machine.measured reads a ticket in [0,1), bisects the regular grid and replaces the chosen label by the last live label. It returns the removed label and shrinks the pool in ≤10⌈log₂ q⌉+13 steps (formerly 37+37⌈log₂ q⌉) with 2q fitting the word width. Pool.Machine.law proves the exact execution event has volume 1/q for every live vertex, independently of scratch. The remaining banked caller uses the same pure removal and index definitions until 10d. Full build, audit of 18,036 declarations and graph replay (189) passed.
 - 10c, weighted pairs. Quantile.Machine.work proves Frontier uniform function complexity with three input vectors and two returned index lists. Setup, cumulative weights, both bisections, headers and halt cost ≤29+n(35+20⌈log₂ n⌉), replacing the banked block price 18+n(58+62⌈log₂ n⌉) which needed a supplied ceiling logarithm. No depth input is needed. Quantile.Machine.law, Elim.ram_update_mean and Elim.from_tapes use actual Frontier executions and exact half-open ticket volumes. Deleted the banked joint law and recurrence. Full build, audit of 18,171 declarations and graph replay (195) passed.
+- 10c, clique emission. Clique.measured and Valid.ram_step implement the actual sampled copies, including in-place endpoint replacement and positive-denominator division. Empty stars take 12 instructions, and nonempty stars take ≤28+d(59+20⌈log₂ d⌉). Both fit the existing batchCost envelope. Clique.work includes 10 instructions to initialize from four vectors and one to halt. Regression proofs check two edges of weight 3/4 through halt (≤197) with joint mass 3/64 and an empty batch. The legacy kernels still called by the banked incidence builder remain unchecked in the file ledger until 10d removes those calls. Full build, audit of 18,359 declarations and graph replay (201) passed.

@@ -1,5 +1,5 @@
 import GraphAlgorithms.SamplingWork
-import GraphAlgorithms.Banked.EliminationWork
+import GraphAlgorithms.Banked.CliqueRAM
 import GraphAlgorithms.Banked.PivotPool
 
 /-! Append-only incidence rows for sampled elimination. H records all

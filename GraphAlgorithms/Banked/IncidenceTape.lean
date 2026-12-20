@@ -103,7 +103,7 @@ theorem updateRow_spec (fresh : k ∉ D) (e : live D H = L) (le : L.length ≤ M
     (by simp [collect,readRow,visit,accept,depth,tick,double,Code.writes,Region.union,scalarBank])
   obtain ⟨next,src,f⟩ := feed_spec w le ready buf bits saved
   obtain ⟨rows,marked,p⟩ := finish_batch _ next src
-  have savedInputs {s : Memory} (a : RAM.Star n) (src : (RAM.Source n).holds a s)
+  have savedInputs {s : Memory} (a : Star n) (src : (RAM.Source n).holds a s)
       (chosen : s.nat 18 0 = k.val) :
       let z := (RealRAM.run (RAM.program ;; commit) emptyEnv s).value
       z.nat 18 0 = k.val ∧ (RAM.Source n).holds a z := by

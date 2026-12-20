@@ -116,7 +116,7 @@ private theorem after_batch (h : Ready D H k s) :
     Quantile.body,Quantile.search,Quantile.bisect,Quantile.bank,RAM.emit,RAM.writeEdge,
     Code.writes,Region.union,scalarBank]
 
-theorem finish_batch (a : RAM.Star n) (h : Ready D H k s) (src : (RAM.Source n).holds a s) :
+theorem finish_batch (a : Star n) (h : Ready D H k s) (src : (RAM.Source n).holds a s) :
     let r := RealRAM.run (RAM.program ;; commit) emptyEnv s
     Rows (H ++ List.ofFn (RAM.result a).data) r.value ∧ Marked (insert k D) r.value ∧
     r.usage.steps ≤ batchCost a.input.n + (7+a.input.n*72) := by

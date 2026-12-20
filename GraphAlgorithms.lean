@@ -1,5 +1,6 @@
 import GraphAlgorithms.QuantileWork
 import GraphAlgorithms.SamplingWork
+import GraphAlgorithms.SamplingChecks
 import GraphAlgorithms.LocalSolve
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph

@@ -1,3 +1,4 @@
+import GraphAlgorithms.Star
 import GraphAlgorithms.SampledPivot
 import GraphAlgorithms.Banked.QuantileRAM
 
@@ -9,10 +10,6 @@ open RealRAM
 noncomputable section
 open Quantile
 variable {N : ℕ}
-
-structure Star (N : ℕ) where
-  input : Input
-  ends : Fin input.n → Fin N
 
 def Source (N : ℕ) : Layout (Star N) where
   holds a s := inputs.holds a.input s ∧ ∀ i : Fin a.input.n, s.nat 9 i = (a.ends i).val
@@ -60,11 +57,7 @@ def Target (N : ℕ) : Layout (Block N) where
         hw.symm.trans hw'⟩
     rw [funext same]
 
-def choose (a : Star N) (p : Pair a.input.n) : Edge N :=
-  ⟨a.ends p.1,a.ends p.2,a.input.w p.1 * a.input.w p.2 / (a.input.w p.1 + a.input.w p.2),
-   div_pos (mul_pos (a.input.pos _) (a.input.pos _)) (add_pos (a.input.pos _) (a.input.pos _))⟩
-
-def result (a : Star N) : Block N := ⟨a.input.n,fun i => choose a (a.input.pairs i)⟩
+def result (a : Star N) : Block N := ⟨a.input.n,fun i => Star.choose a (a.input.pairs i)⟩
 def index (b : ℕ) : NatExpr 1 true := .load b idx
 def w (b : ℕ) : ScalarExpr 1 true := .load 9 (index b)
 def writeEdge : Extended 1 :=
@@ -100,7 +93,7 @@ theorem emit_spec (a : Star N) (s : Memory) (h : (Prepared N).holds a s) :
     (Target N).holds (result a) r.value ∧ r.usage.steps ≤ 3 + a.input.n * 29 ∧
       r.usage.peakNat ≤ max N (peak a.input.n) := by
   let I (i : ℕ) (t : Memory) := Frame writeEdge.writes s t ∧
-    ∀ j : Fin a.input.n, j.val < i → Cell t j (choose a (a.input.pairs j))
+    ∀ j : Fin a.input.n, j.val < i → Cell t j (Star.choose a (a.input.pairs j))
   let M := max N (peak a.input.n)
   have init : count.read emptyEnv s = a.input.n ∧ count.peak emptyEnv s ≤ M ∧ I 0 s := by
     refine ⟨h.1.1.1,?_,Frame.refl _ _,fun _ h => by omega⟩
@@ -119,11 +112,11 @@ theorem emit_spec (a : Star N) (s : Memory) (h : (Prepared N).holds a s) :
       (congrFun (get 9 (by decide) (by decide)) l).trans (h.1.2 l)
     have W : Holds 9 a.input.w t := fun l => by
       rw [ht.1.scalar 9 (by simp [writeEdge,Code.writes,Region.union,scalarBank]),h.1.1.2.2.1 l]
-    let e := choose a p
+    let e := Star.choose a p
     have val : (RealRAM.run writeEdge (push i emptyEnv) t).value =
         ((t.writeNat 16 i e.a).writeNat 17 i e.b).write 16 i e.w := by
       simp [writeEdge,index,idx,w,Code.run,NatExpr.eval,ScalarExpr.eval,NatExpr.read,
-        ScalarExpr.read,push,Memory.writeNat,Memory.write,x,y,ends,W p.1,W p.2,e,choose]
+        ScalarExpr.read,push,Memory.writeNat,Memory.write,x,y,ends,W p.1,W p.2,e,Star.choose]
     refine ⟨⟨ht.1.trans (writeEdge.frame _ _),?_⟩,le_rfl,?_⟩
     · rw [val]
       intro l hl
@@ -166,14 +159,6 @@ theorem measured_batch (a : Star N) (s : Memory) (hs : (Source N).holds a s) :
   obtain ⟨out,_,pk⟩ := emit_spec _ _ h
   exact ⟨out,((algorithm N).correct a s hs).2,
     max_le ((measured _ _ hs.1).2.2.trans (le_max_right _ _)) pk⟩
-
-theorem near_linear (N : ℕ) (L : Filter (Star N)) :
-    ComputableInO (Source N) (Target N) (GraphOf result) L
-      (fun a => 1 + a.input.n * (1 + height a.input.n)) true := by
-  apply (algorithm N).computable.bigO L _ 87
-  intro a
-  unfold batchCost height
-  nlinarith
 
 end
 end GraphAlgorithms.Elim.RAM

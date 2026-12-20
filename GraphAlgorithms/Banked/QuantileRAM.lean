@@ -94,16 +94,5 @@ theorem measured (a : Input) (s : Memory) (h : inputs.holds a s) :
   apply (Nat.add_le_add tl tr).trans
   exact le_of_eq (by unfold time; ring)
 
-def algorithm : Algorithm inputs outputs (GraphOf answer) (fun a => time a.n) program.writes true :=
-  ⟨program, fun a s hs => ⟨⟨program.frame _ _,_,rfl,(measured a s hs).1⟩,(measured a s hs).2.1⟩⟩
-
-theorem complexity (L : Filter Input) :
-    ComputableInO inputs outputs (GraphOf answer) L (fun a => 1+a.n*(1+height a.n)) true := by
-  apply algorithm.computable.bigO L _ 62
-  intro a
-  unfold time
-  simp only [Nat.mul_add,Nat.mul_one]
-  nlinarith
-
 end
 end GraphAlgorithms.Quantile
