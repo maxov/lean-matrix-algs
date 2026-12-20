@@ -21,8 +21,8 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
 - [x] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
 - [x] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
-- [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
-- [ ] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
+- [x] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
+- [x] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
 - [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
 - [x] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
 - [ ] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
@@ -253,7 +253,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.IncidenceAppend` † — `scatter`, `scatter_spec`
 - [x] `GraphAlgorithms.Banked.IncidenceBins` † — `slot_prepend`, `pairs_prepend`
 - [ ] `GraphAlgorithms.Banked.IncidenceBuilder` † — `builder_spec`, `Packed.good`
-- [ ] `GraphAlgorithms.Banked.IncidenceChecks` † — `empty`, `three_vertices`
+- [x] `GraphAlgorithms.Banked.IncidenceChecks` † — `empty`, `three_vertices`
 - [x] `GraphAlgorithms.Banked.IncidenceColumn` † — `raw_action`, `transpose_action`
 - [ ] `GraphAlgorithms.Banked.IncidenceEmit` † — `emitOps_spec`, `output_spec`
 - [ ] `GraphAlgorithms.Banked.IncidenceGround` † — `insertEdge_spec`, `populate_spec`
@@ -670,3 +670,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10d, elimination loop. SampleRound.round_spec follows the exact supplied pivot and pair tickets through removal, row scan, column output, mark, sampling and scatter. SampleLoop.loop_spec gives the projected factor and twice the pivots for every tape. With H the initial history and M the live capacity, the loop costs ≤19·potential(H,V)+q·(73+10⌈log₂ q⌉)+2+Δ(batchBudget+88·draws), including exit. This replaces the banked potential coefficient 42 and per-draw increment 245. The layout reserves (n+1)M slots per history row by pointer arithmetic and bounds all accesses. Only written prefixes are read. Full build, audit of 18,905 declarations and graph replay (232) passed.
 - 10d, from the original graph. SampleBuild.construct_spec initializes directly from the solver input, split count and raw ticket cells. It pays 67+18n+(m+n)(17+27r) to initialize lengths, flags, live pool, empty table and grounded rows. Zero weights contribute no copies and loops write no incidences. With M=(m+n)r the initial stale-row allowance is ≤38M by the handshake bound. The theorem returns the projected factor in working storage and preserves the entire original problem. Full build, audit of 19,046 declarations and graph replay (239) passed.
 - 10d, stored factor. SampleBuilder.builder_spec runs from the original problem and raw tickets to a contiguous Refinement.packed factor immediately after the problem, charging an additional ≤21·draws+7n+53 for pointer reconstruction, copies, five headers and return address. COO.compact_spec now allows tight input packing when enough destination space precedes the values, including adjacent empty arrays. The original problem remains readable. Represents.good transfers the spectral guarantee to the emitted raw factor when the path is accurate, and execution itself needs no success assumption. Full build, audit of 19,164 declarations, matrix replay (121) and graph replay (244) passed.
+- 10d and 10e, assembled builder. Machine.work gives Frontier uniform search with an injective raw ticket vector and dimensioned factor output. For U=(n+1)(m+n)r+n+m+r+1 the bound is 600U(1+⌈log₂ U⌉) including halt. Machine.measured uses the actual assembled executions and bounds both the mean and the probability of reaching any positive cap. The path budget before halt is at most fixed + (rate(M)+109)·draws, with M=(m+n)r. Machine.builder_failure and log_builder prove the stored-factor bounds for all right-hand sides, keeping the explicit split and spectral hypotheses. The empty regression returns an empty factor through halt in ≤123 instructions. For n=3, m=2 and r=2 the expected cost including halt is ≤27,915 (formerly ≤37,195 for the block). The legacy builder files still reachable from UniformCut and their ledger entries remain for removal with 11c. Full build, audit of 19,254 declarations and graph replay (250) passed.
