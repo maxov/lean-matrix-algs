@@ -36,7 +36,7 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 [Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling, transpose, trace and matrix multiplication. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
 
-[Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector.
+[Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector. [Preconditioned Richardson](MatrixAlgorithms/README.md#preconditioned-richardson-iteration) accepts two stored operators. With a diagonal preconditioner, dense inputs cost at most 23 + k(9n² + 42n + 34) steps and z stored coordinates cost at most 23 + k(35n + 16z + 42).
 
 ## Banked algorithms
 
@@ -46,7 +46,7 @@ The libraries below also use [banked arrays](MODEL.md) for in-place updates, fra
 
 The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](GraphAlgorithms/Banked/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
-For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import RealRAM.PhaseTwo`. They cover reusable operators, Richardson iteration, finite random tapes, the bounded-word compiler and the separate bit machines.
+For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import MatrixAlgorithms` and `import RealRAM.PhaseTwo`. They cover reusable operators, Richardson iteration, finite random tapes, the bounded-word compiler and the separate bit machines.
 
 ## Phase 1 graph optimization
 
@@ -112,7 +112,7 @@ example {X Y Z : Type} {A : Layout X} {B : Layout Y} {C : Layout Z}
   q.comp p
 ```
 
-Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](MatrixAlgorithms/Banked/Bilinear.lean). [`Vector.squared_work`](MatrixAlgorithms/VectorCompose.lean) composes addition with a sum of squares on Frontier.
+Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. [`Vector.squared_work`](MatrixAlgorithms/VectorCompose.lean) composes addition with a sum of squares on Frontier.
 
 `Algorithm.iterate` requires a readable count and a step bound on all reachable states. `Algorithm.fixed` specializes it to a literal count. The corresponding existence lemmas work directly on `ComputableWithin`.
 
@@ -139,7 +139,6 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
-| [Sparse](MatrixAlgorithms/Banked/Sparse.lean) | Coordinate-list product used by banked solvers |
 | [Graph](GraphAlgorithms/Banked/Graph.lean) and [SimpleGraph](GraphAlgorithms/Banked/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form, flow energy and a Mathlib graph bridge |
 | [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
 | [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |

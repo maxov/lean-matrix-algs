@@ -1,5 +1,5 @@
 import RealRAM.FlatCompiler
-import MatrixAlgorithms.Banked.DenseBilinear
+import RealRAM.Complexity
 
 namespace RealRAM.Flat
 noncomputable section

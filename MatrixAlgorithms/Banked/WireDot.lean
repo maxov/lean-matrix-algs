@@ -79,12 +79,12 @@ theorem dotFields (hx : IntegerDot.Small x b) (hy : IntegerDot.Small y b) :
 def recover (b i : ℕ) : Arrow Store Q :=
   .lift (((Proc.const Store (b,i)).pair (Proc.snd _ _)).thenDo (.fetch (Q.ofNat 0)))
 
-def genericDot := (recover 4 0).after (compiler Clients.innerProduct.impl.program)
+def genericDot := (recover 4 0).after (compiler (inner 1 2 4 false))
 def dotBudget (n b : ℕ) := limit genericDot.proc.code (space (1+(n+n)) (word n) b)
 
 theorem dotValue (x y : Fin n → ℤ) :
     Q.val (genericDot.eval (dotInput x y)) = (IntegerDot.dot x y : ℚ) := by
-  change (decode ((compiler Clients.innerProduct.impl.program).eval (dotInput x y))).scalar 4 0 = _
+  change (decode ((compiler (inner 1 2 4 false)).eval (dotInput x y))).scalar 4 0 = _
   rw [compiler_eq]
   exact (Bit.rational_dot _ (dotLayout x y)).1
 

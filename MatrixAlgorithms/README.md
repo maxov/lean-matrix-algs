@@ -137,6 +137,15 @@ x_{i+1}=x_i+\eta B(b-Ax_i).
 
 The fixed 23 covers 20 setup instructions, two exit instructions and halt. The per-step 23 includes pointer moves, counter initialization inside the two local vector loops, their exits and the outer counter and control instructions. `envelope` accepts separate uniform price bounds along the actual trajectory. `solve_uniform` handles a runtime count and `solve_work` exports Frontier asymptotic complexity. `solve_approx` gives the Euclidean error bound for every solution and contraction factor satisfying the mathematical hypotheses. Neither is used by the machine.
 
+For [diagonal preconditioning](Preconditioners.lean), the entries of B are supplied. With z stored coordinates, the bounds for the two placements are as follows.
+
+| Operator | Instructions including halt | Upper bound on first address after scratch |
+|---|---|---|
+| Dense | 23 + k(9n² + 42n + 34) | n² + 7n + 9 |
+| Coordinate list | 23 + k(35n + 16z + 42) | 6n + 3z + 11 |
+
+`dense_bound` and `sparse_bound` give uniform Frontier complexity with constant 42 and sizes (k+1)(n²+n+1) and (k+1)(n+z+1). The iteration count must fit. [The regression](PreconditionedChecks.lean) uses two coincident unit entries, a diagonal of 1/2, right side 6, initial value 0 and rate 1. Both placements return [3] in at most 241 instructions for two steps.
+
 ## Shared mathematical inputs
 
 [Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.

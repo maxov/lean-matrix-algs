@@ -1,5 +1,5 @@
 import RealRAM.RandomCode
-import MatrixAlgorithms.Banked.Operator
+import MatrixAlgorithms.Banked.DenseBilinear
 
 namespace RealRAM.Freivalds
 open Random Random.Tree Matrix

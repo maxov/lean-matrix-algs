@@ -33,6 +33,25 @@ theorem convergence (A B : Vec n →ₗ[ℝ] Vec n) (b x z : Vec n) (η ρ : ℝ
     rw [Function.iterate_succ_apply',step,pow_succ',mul_assoc]
     exact (h.2.2 _).trans (mul_le_mul_of_nonneg_left ih h.1)
 
+open Matrix in
+theorem diagonalHalf (d : Vec n) (pos : ∀ i, 0 < d i) :
+    Contract (Matrix.diagonal d).mulVecLin
+      (Matrix.diagonal (fun i => 1 / d i)).mulVecLin
+      (1/2) (1/2) := by
+  refine ⟨by norm_num,by norm_num,fun v => ?_⟩
+  have cancel : (Matrix.diagonal (fun i => 1 / d i)).mulVecLin
+      ((Matrix.diagonal d).mulVecLin v) = v := by
+    ext i
+    change (Matrix.diagonal (fun i => 1 / d i) *ᵥ (Matrix.diagonal d *ᵥ v)) i = _
+    rw [Matrix.mulVec_diagonal,Matrix.mulVec_diagonal,← mul_assoc,div_mul_cancel₀ _ (pos i).ne',one_mul]
+  rw [cancel,show v - (1/2 : ℝ) • v = (1/2 : ℝ) • v by ext; simp; ring]
+  unfold l2
+  rw [show dotProduct ((1/2 : ℝ) • v) ((1/2 : ℝ) • v) = (1/2 : ℝ)^2 * dotProduct v v by
+        simp only [dotProduct,Pi.smul_apply,smul_eq_mul,Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intros
+        ring, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num)]
+
 end Richardson
 end
 end MatrixAlgorithms

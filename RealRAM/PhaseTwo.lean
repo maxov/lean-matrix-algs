@@ -1,78 +1,16 @@
-import MatrixAlgorithms.Banked.RichardsonFlat
 import RealRAM.WireChecks
 import RealRAM.FlatBalance
 import RealRAM.ReadFootprint
 import MatrixAlgorithms.Banked.DotAgreement
 import RealRAM.RandomChecks
-import MatrixAlgorithms.Banked.CallTrace
 import RealRAM.BitTape
 import MatrixAlgorithms.Banked.BitDot
 import MatrixAlgorithms.Banked.Freivalds
-import MatrixAlgorithms.Banked.Clients
 import RealRAM.Sampler
 import MatrixAlgorithms.Banked.IntegerDot
 
 namespace RealRAM.PhaseTwo
 noncomputable section
-open Richardson
-
-example : Clients.innerProduct.time = fun a => Dot.budget a.n := rfl
-
-theorem zeroIterations {F G : Family} (S : System F G) (z : Input F G) (h : z.k = 0) :
-    solve S z = ⟨z.n,z.x⟩ ∧ (construct S).time z = 3 := by
-  rw [exactBudget,solve,h]
-  simp [richardson]
-
-example : ¬ Valid (fun _ => 3) := fun h => h.2 rfl
-example : ¬ Valid (fun _ => 0) := fun h => (h.1 .image).1.1 rfl
-example : (constructAt denseSystem (allocate false)).time = (Clients.solver denseSystem).time :=
-  placementIndependent _ _
-
-theorem solverAnswer {F G : Family} (S : System F G) (z : Input F G) (s : Memory)
-    (h : (inputs S).holds z s) :
-    outputs.holds (solve S z) (run (Clients.solver S).impl.program emptyEnv s).value := by
-  obtain ⟨⟨_,_,rfl,out⟩,_⟩ := (Clients.solver S).impl.correct z s h
-  exact out
-
-example {F G : Family} (S : System F G) (z : Input F G) (s : Memory)
-    (h : (inputs S).holds z s) (k : z.k = 0) :
-    outputs.holds ⟨z.n,z.x⟩ (run (Clients.solver S).impl.program emptyEnv s).value := by
-  rw [← (zeroIterations S z k).1]
-  exact solverAnswer S z s h
-
-example {F G : Family} (S : System F G) (z : Input F G) (s : Memory)
-    (h : (inputs S).holds z s) (hz : z.n = 0) :
-    outputs.holds ⟨z.n,z.x⟩ (run (Clients.solver S).impl.program emptyEnv s).value := by
-  obtain ⟨n,a,d,b,x,e,k⟩ := z
-  dsimp only at hz
-  subst n
-  have eq : solve S ⟨0,a,d,b,x,e,k⟩ = ⟨0,x⟩ :=
-    congrArg (Packed.mk 0) (Subsingleton.elim _ _)
-  rw [← eq]
-  exact solverAnswer _ _ _ h
-
-example (z : Input Dense.Mat Operator.Diag) (s : Memory)
-    (h : (inputs denseSystem).holds z s) (k : z.k = 1) :
-    outputs.holds ⟨z.n,(step denseSystem z).x⟩
-      (run (Clients.solver denseSystem).impl.program emptyEnv s).value := by
-  have e := solverAnswer _ _ _ h
-  rw [solve,k] at e
-  exact e
-
-example (z : Input Bilinear.Entries Operator.Diag) (s : Memory)
-    (h : (inputs sparseSystem).holds z s) (k : z.k = 2) :
-    outputs.holds ⟨z.n,(step sparseSystem (step sparseSystem z)).x⟩
-      (run (Clients.solver sparseSystem).impl.program emptyEnv s).value := by
-  have e := solverAnswer _ _ _ h
-  rw [solve,k] at e
-  exact e
-
-example {n : ℕ} (b x : Vec n) : richardson id id b x 1 1 = b := by
-  simp [richardson]
-example {n : ℕ} (b x : Vec n) : richardson id id b x 1 2 = b := by
-  simp [richardson,Function.iterate_succ_apply']
-example (k : ℕ) (x b : Vec 0) : richardson id id b x 1 k = x := Subsingleton.elim _ _
-
 open Random.Sample
 example (s : Memory) (h : s.nat 0 0 = 1) (g : s.nat 0 1 = 0) :
     mass s none = 1 := by rw [failure (by decide : 0 < 1) h g,pow_zero]

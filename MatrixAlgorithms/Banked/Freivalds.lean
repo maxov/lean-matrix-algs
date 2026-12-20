@@ -20,16 +20,16 @@ theorem check_spec (h : Data a s) (hs : flag s = 0) (x : Vec a.n) (hx : Holds 1 
     Hoare check (· = s) (fun t => Data a t ∧ flag t ≤ 1 ∧
       (flag t = 0 ↔ (a.A * a.B) *ᵥ x = a.C *ᵥ x))
       (price a.n + (price a.n + (price a.n + (3+a.n*11)))) := by
-  apply ((Operator.dense 5).call (src := 1) (dst := 3) a.B x s
-    (by decide) (by decide) h.size h.cols h.B hx).bind
+  apply (Bilinear.denseAt_spec (wgt := 5) (src := 1) (o := 3) (by decide) (by decide)
+    a.B x s h.size h.cols h.B hx).bind
   rintro t ⟨f,y⟩
   have ht := h.keep f (by decide)
-  apply ((Operator.dense 0).call (src := 3) (dst := 4) a.A (a.B *ᵥ x) t
-    (by decide) (by decide) ht.size ht.cols ht.A y).bind
+  apply (Bilinear.denseAt_spec (wgt := 0) (src := 3) (o := 4) (by decide) (by decide)
+    a.A (a.B *ᵥ x) t ht.size ht.cols ht.A y).bind
   rintro u ⟨g,z⟩
   have hu := ht.keep g (by decide)
-  apply ((Operator.dense 6).call (src := 1) (dst := 7) a.C x u
-    (by decide) (by decide) hu.size hu.cols hu.C
+  apply (Bilinear.denseAt_spec (wgt := 6) (src := 1) (o := 7) (by decide) (by decide)
+    a.C x u hu.size hu.cols hu.C
     (g.keep (by decide) (f.keep (by decide) hx))).bind
   rintro v ⟨l,w⟩
   rw [← mulVec_mulVec]

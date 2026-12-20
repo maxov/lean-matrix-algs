@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Banked.Dot
+import RealRAM.Layouts
 import Mathlib.Tactic.NormNum
 
 /-! Syntax rejection, exact measurements and semantic counterexamples.

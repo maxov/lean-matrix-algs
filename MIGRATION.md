@@ -106,7 +106,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 8a
 
 - [x] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
-- [ ] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
+- [x] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
 - [x] `MatrixAlgorithms.Banked.Examples` † — `dot_linear`, `squared_sum`
 - [ ] `MatrixAlgorithms.Banked.Extrema` † — `maximum_spec`, `minimum_spec`
 - [x] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
@@ -117,26 +117,26 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 8b
 
-- [ ] `MatrixAlgorithms.Banked.Sparse` † — `mul_spec`, `diagonal_spec`
+- [x] `MatrixAlgorithms.Banked.Sparse` † — `mul_spec`, `diagonal_spec`
 - [x] `MatrixAlgorithms.Banked.Transpose` † — `transposeCopy`, `transpose_copy`
 
 ### 8c
 
-- [ ] `MatrixAlgorithms.Banked.Bilinear` † — `sparseAlgorithm`, `sparse_linear`
+- [x] `MatrixAlgorithms.Banked.Bilinear` † — `sparseAlgorithm`, `sparse_linear`
 - [ ] `MatrixAlgorithms.Banked.Dense` † — `mmTerm`, `mul_spec`
 - [ ] `MatrixAlgorithms.Banked.DenseBilinear` † — `denseAlgorithm`, `dense_linear`
-- [ ] `MatrixAlgorithms.Banked.FlatBilinear` † — `dense_flat`, `sparse_flat`
+- [x] `MatrixAlgorithms.Banked.FlatBilinear` † — `dense_flat`, `sparse_flat`
 
 ### 8d
 
-- [ ] `MatrixAlgorithms.Banked.CallTrace` † — `schedule`, `once`
-- [ ] `MatrixAlgorithms.Banked.Clients` † — `dense_bound`, `sparse_bound`
+- [x] `MatrixAlgorithms.Banked.CallTrace` † — `schedule`, `once`
+- [x] `MatrixAlgorithms.Banked.Clients` † — `dense_bound`, `sparse_bound`
 - [ ] `MatrixAlgorithms.Banked.Combinators` † — `foldLeft`, `copy`
-- [ ] `MatrixAlgorithms.Banked.Operator` † — `bilinear`, `compose`
+- [x] `MatrixAlgorithms.Banked.Operator` † — `bilinear`, `compose`
 - [x] `MatrixAlgorithms.Banked.OperatorService` † — `twice`, `twoQueries`
-- [ ] `MatrixAlgorithms.Banked.Richardson` † — `budget`, `envelope`
-- [ ] `MatrixAlgorithms.Banked.RichardsonFlat` † — `denseFlat`, `sparseFlat`
-- [ ] `MatrixAlgorithms.Banked.RichardsonProof` † — `denseWithin`, `sparseWithin`
+- [x] `MatrixAlgorithms.Banked.Richardson` † — `budget`, `envelope`
+- [x] `MatrixAlgorithms.Banked.RichardsonFlat` † — `denseFlat`, `sparseFlat`
+- [x] `MatrixAlgorithms.Banked.RichardsonProof` † — `denseWithin`, `sparseWithin`
 - [x] `MatrixAlgorithms.Banked.Shared` † — `sameBudget`, `both`
 
 ### 8e
@@ -620,3 +620,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 7c and 8d, intermediate stores. `AtOps` checks instructions at reachable states using Frontier's successful execution relation. `WritesIn` restricts even a store of the value already present. The allocator, counted updates, scatter and direct operators prove this property. Tabulation and scatter require store-free element blocks, which all current instances satisfy. `Implements.query_writes` recovers the temporary-write guarantee. Retired `MatrixAlgorithms.Banked.OperatorService` and its setup and write checks. Full build, audit of 16,395 declarations, RAMLib replay (14 modules) and MatrixAlgorithms replay (65 modules) passed.
 - 8d, shared product. Removed banked Shared, its schedule and the last VectorAdd placement code. Wire proofs now name their input layout directly. Replaced the generic operator bilinear and squared-product clients. `Shared.once` exposes the one call between setup and finish. The output (‖Ax‖², Ax+y) costs M+17m+31 including halt for either placement, previously M+21m+9 before flat compilation. Scalar results alone cost M+9m+25. The matrix block length is explicit in the input and setup reads it. MatrixAlgorithms and PhaseTwo built. Matrix replay passed for 69 modules, including duplicate-coordinate and zero-row executions with both placements.
 - 8d, preconditioned loop. `Preconditioned.program_spec` allows arbitrary trailing cells and records the execution boundaries of both linked calls at every index below k. It uses 20 setup instructions, two to exit and one halt. Per step it charges both query prices plus 21n+23 (previously 21n+8 with 3 initial steps and no halt). `solve_uniform`, `solve_work` and `solve_approx` export the trajectory price and the conditional Euclidean guarantee. Disjoint matrix slices allow unrelated sparse lists. Register 15 holds the rate because scatter reuses 11 for its allocation limit. The alternate placement needs a third temporary vector. MatrixAlgorithms built and 74 modules replayed. Concrete costs and retirement of the previous solver remain.
+- 8d, diagonal preconditioning. Dense and COO programs cost 23+k(9n²+42n+34) and 23+k(35n+16z+42) including halt. Uniform constant 42 replaces 40 and includes explicit pointer setup and loop charges. The maximum one-past scratch addresses are n²+7n+9 and 6n+3z+11. Both require the encoded count to fit. The two-step duplicate example returns [3] within 241 instructions with either placement. Deleted ten superseded modules including both solver transfers and the old operator wrappers. Freivalds still calls the banked dense kernel and the bit proof still uses inner. Full build, audit of 16,222 declarations, MatrixAlgorithms and RealRAM replays (76 and 193 modules) and the solver tutorial passed.

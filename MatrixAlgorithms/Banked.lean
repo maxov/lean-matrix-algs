@@ -6,5 +6,5 @@ import MatrixAlgorithms.Banked.GaussJordan
 import MatrixAlgorithms.Banked.IntegerDot
 import MatrixAlgorithms.Banked.Regression
 import MatrixAlgorithms.Banked.Regularity
-import MatrixAlgorithms.Banked.RichardsonFlat
+import MatrixAlgorithms.Banked.Combinators
 import MatrixAlgorithms.Banked.WireDot

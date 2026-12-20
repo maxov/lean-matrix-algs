@@ -1,6 +1,6 @@
 # RealRAM Phase 2
 
-Use `import RealRAM.PhaseTwo` for the client proofs, compilers, and regressions.
+Use `import MatrixAlgorithms` for the Frontier solvers and `import RealRAM.PhaseTwo` for the remaining compilers and regressions.
 The main `RealRAM` import includes this module. Names below are relative to
 `RealRAM`. The structured [instruction charges](MODEL.md) are unchanged.
 
@@ -11,7 +11,7 @@ The main `RealRAM` import includes this module. Names below are relative to
 | E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](MatrixAlgorithms/OperatorCall.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. On Frontier, two square applications pay eight argument moves and one copy with setup at 7n + 6. |
 | F | [`Shared.once`, `Shared.verified`](MatrixAlgorithms/Shared.lean) | One Frontier product, followed by norm and addition | The two placements cost M + 17r + 31 including halt. The execution splits at the one call site. Only the output and scratch ranges can change. |
 | G | [`Vector`](MatrixAlgorithms/VectorCompose.lean), [`Body`](MatrixAlgorithms/Banked/Combinators.lean), [`Indexed`](MatrixAlgorithms/IndexedWork.lean) | Functional specifications to core RAM witnesses | The Frontier budgets for addition, dot and x + 2y are 10n + 9, 9n + 11 and 20n + 12, including halt. Frontier gather and additive scatter cost at most 9m + 10 and 11m + 12 including halt over m valid indices, including duplicates. |
-| H | [`Clients.solver_time`](MatrixAlgorithms/Banked/Clients.lean), [`Richardson.approximation`](MatrixAlgorithms/Banked/RichardsonProof.lean) | Richardson recurrence to core RAM | All compatible square direct operators and runtime n, k. Budget 3 + k(MA + MB + 21n + 8) given per-step envelopes. Convergence also needs a solution and contraction. Dense and COO bounds below require neither. |
+| H | [`Preconditioned.program_spec`](MatrixAlgorithms/PreconditionedLoop.lean), [`solve_approx`](MatrixAlgorithms/PreconditionedWork.lean) | Richardson recurrence to Frontier | All compatible square direct operators and runtime n, k. Budget 23 + k(MA + MB + 21n + 23) given per-step envelopes. Convergence also needs a solution and contraction. |
 | I1 | [`Random.RandomCode.execute`](RealRAM/RandomCode.lean), [`Random.Tree.padded`](RealRAM/RandomTree.lean) | Either deterministic mode to random tape and finite law | Every tape and starting cursor. Embedding costs no draws. A draw pays address evaluation plus two. A leaf at depth d has mass 2⁻ᵈ. |
 | I2 | [`Random.joint`](RealRAM/RandomCode.lean), [`Random.Tree.amplify`](RealRAM/Amplification.lean), [`conditional_union`](RealRAM/RandomChecks.lean) | Path contracts to probability bounds | Success at least s and time tail at most q give joint probability at least s − q. A conditional bound p on each reachable history gives pᵏ for all failures. |
 | I3 | [`Random.Sample.algorithm`](RealRAM/Sampler.lean), [`Freivalds.sound`](MatrixAlgorithms/Banked/Freivalds.lean), [`Freivalds.time`](RealRAM/RandomChecks.lean) | Core RAM with independent fair draws | Sampler for n ≥ 1 and k attempts, b = ⌈log₂ n⌉, costs at most kb draws and 33 + 22b + k(14 + 18b) steps. Dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
@@ -21,54 +21,40 @@ The main `RealRAM` import includes this module. Names below are relative to
 
 ## From the recurrence to RAM
 
-The [recurrence](MatrixAlgorithms/Banked/Richardson.lean) iterates
+The [recurrence](MatrixAlgorithms/Convergence.lean) iterates
 `fun v => v + η • B (b - A v)` exactly k times on the initial vector.
-`Richardson.System` links actions to two implementations and proves that their
-raw inputs can coexist. Matrix values, dimensions, right side, initial iterate,
-step size, and iteration count are runtime data.
+The matrix entries, dimensions, right side, initial iterate, step size and
+iteration count come from the [input](MatrixAlgorithms/PreconditionedInput.lean).
+For example, specialize the same program to dense and coordinate-list inputs
+with a supplied diagonal preconditioner.
 
 ```lean
-import RealRAM.PhaseTwo
-open RealRAM Richardson
-noncomputable section
+import MatrixAlgorithms
+open MatrixAlgorithms Operator Preconditioned
 
-def mySolver {F G : Family} (S : System F G) :
-    Realization (inputs S) outputs (GraphOf (solve S)) false :=
-  construct S
-
-#check (mySolver denseSystem).impl.correct
-#check (mySolver sparseSystem).impl.computable
-#check Clients.solver_time
-#check Clients.dense_bound
-#check Clients.sparse_bound
-#check Richardson.counts denseSystem
-#check Richardson.exactBudget denseSystem
-end
+#check Preconditioned.program rows diagonal true
+#check Preconditioned.program triples diagonal false
+#check Preconditioned.program_spec
+#check Preconditioned.envelope
+#check Preconditioned.solve_approx
+#check Preconditioned.dense_bound
+#check Preconditioned.sparse_bound
 ```
 
-1. `Richardson.construct` selects the proved implementation directly.
-   Each [realization](RealRAM/Realization.lean) packages a program with
-   its cost function, write region and correctness proof.
-2. `Richardson.constructAt` uses `Realization.iterate`. The default placement
-   uses bank 3 for both the image and the residual, and 4 for the correction.
-   Subtraction safely overwrites the image after reading its current cell.
-   The alternate placement puts the residual in 7. Both keep the iterate in
-   bank 1 and use it as the output, so there is no parity-dependent copy.
-   The allocator checks these particular live ranges. A new schedule needs
-   its own placement proof.
-3. `Richardson.emitted` identifies the loop. `Richardson.counts` checks the
-   erased execution and exactly k calls each to A and B. `exactBudget`
-   sums the actual trajectory's declared query bounds. These bounds may
-   exceed measured runtime. Each subtraction costs 3 + 9n and each update
-   3 + 12n, plus two loop steps. `envelope` replaces query prices by
-   uniform bounds.
-4. With a supplied diagonal B, `Clients.dense_bound` and
-   `Clients.sparse_bound` use constant 40 times (k+1)(n²+n+1) and
-   (k+1)(m+n+1), respectively. COO entries may repeat. Direct setup is
-   `skip`. The [Frontier reciprocal program](MatrixAlgorithms/Reciprocal.lean) costs 12n + 7 including halt and guards zero denominators.
-5. `Richardson.convergence` uses the Euclidean norm √⟪v,v⟫. Given A x★ = b
-   and contraction factor 0 ≤ ρ < 1, the error is at most ρᵏ times the
-   initial error. The solution is quantified in the proof. `diagonalHalf`
+1. Use `true` to reuse the image buffer for the residual. Use `false` to
+   store them separately. Both placements put the final iterate in the
+   initial vector's cells. The right side and both operators survive.
+2. [The loop](MatrixAlgorithms/PreconditionedLoop.lean) records the two calls
+   in each step, with their actual arguments. Their declared prices may be
+   larger than the executed time. Add 21n + 23 for update and control and
+   pay 23 once for setup, exit and halt.
+3. [The concrete bounds](MatrixAlgorithms/Preconditioners.lean) give a
+   constant of 42 times (k+1)(n²+n+1) or (k+1)(z+n+1) for z stored entries.
+   COO entries may repeat. The [reciprocal program](MatrixAlgorithms/Reciprocal.lean)
+   costs 12n + 7 including halt and guards zero denominators. Computing the
+   supplied diagonal is a separate operation.
+4. Given A x★ = b and contraction factor 0 ≤ ρ < 1, `solve_approx` bounds
+   the Euclidean error by ρᵏ times the initial error. `diagonalHalf`
    checks ρ = 1/2 for a positive diagonal, supplied reciprocal and η = 1/2.
 
 ## Randomness and words
@@ -107,10 +93,9 @@ when reading the result. With D = text length + 1, D(B+1) < 2ʷ suffices.
 [The bilinear programs](MatrixAlgorithms/Bilinear.lean)
 now run directly on the algebraic RAM. They need space for the encoded input and
 the product buffer, including one cell for a scalar on an empty product.
-[Richardson.denseFlat and Richardson.sparseFlat](MatrixAlgorithms/Banked/RichardsonFlat.lean)
-transfer the same solver. Include k and the runtime parameter bank
-6 in the maximum along with the corresponding [square matrix peak](MatrixAlgorithms/Banked/FlatBilinear.lean). Both
-results pay at most three times the structured budget plus one.
+The [preconditioned solver](MatrixAlgorithms/Preconditioners.lean) also runs
+directly on Frontier. The room bounds include both operator slices and
+all scratch. The encoded count k must fit in a word.
 
 ## From signed vectors to tape ticks
 
@@ -187,5 +172,7 @@ lake env lean --run Replay.lean RealRAM
 ```
 
 The project audit checks source coverage and transitive axiom dependencies.
-[PhaseTwo](RealRAM/PhaseTwo.lean) refutes an undercharged addition using its
-exact run and checks the solver, random sampler and arithmetic edge cases.
+[Vector checks](MatrixAlgorithms/VectorChecks.lean) rule out undercharging.
+[Solver checks](MatrixAlgorithms/PreconditionedChecks.lean) exercise both
+scratch placements. [PhaseTwo](RealRAM/PhaseTwo.lean) checks random sampling
+and arithmetic edge cases.

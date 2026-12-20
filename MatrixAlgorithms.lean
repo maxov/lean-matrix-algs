@@ -1,4 +1,4 @@
-import MatrixAlgorithms.PreconditionedWork
+import MatrixAlgorithms.PreconditionedChecks
 import MatrixAlgorithms.OperatorScalar
 import MatrixAlgorithms.SharedChecks
 import MatrixAlgorithms.Reciprocal
