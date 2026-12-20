@@ -57,15 +57,11 @@ theorem Table.before (h : Table G x w r c v q p s)
     fun i => (mem _ (by have := h.vector; omega)).trans (h.data i),
     h.left,h.right,h.weight,h.vector,h.fit⟩
 
-/-- Load the pointers once, then run an operator body on the live slices. -/
-theorem implements (G : Graph n m) {a : Vec k →ₗ[ℝ] Vec l} {body : Block} {b : ℕ}
-    (live : saves (.seq sparseSetup body))
-    (compute : ∀ {w r c v q p : ℕ} {s : D} {x : Vec k}, Table G x w r c v q p s →
-      s.regs 13 = .inl p → s.regs 14 = .inl l → p+l < 2^w →
-      ∃ t, ExecWithin w body s t b ∧ Writes w body s p l ∧
-        Holds t p (a x) ∧ Outside s t p l) :
-    Implements (.seq sparseSetup body) G.cells a (fun _ => b+8) := by
-  intro w u q p s x h sp cells vec
+theorem setup {u : ℕ} (h : Args s l k u q p) (sp : Space w l k u q p G.cells)
+    (cells : OutputsSlice s.mem u G.cells) (vec : Holds s q x) :
+    ∃ d, Exec w sparseSetup s d 8 ∧
+      Table G x w (u+1) (u+COO.columns m) (u+COO.weights m) q p d ∧
+      d.regs 13 = .inl p ∧ d.regs 14 = .inl l ∧ d.mem = s.mem := by
   obtain ⟨ha,hx,room⟩ := sp
   rw [Graph.cells,COO.triples_length] at ha
   obtain ⟨len,mat⟩ := COO.unpack_arrays (A := G.coords) cells
@@ -77,7 +73,19 @@ theorem implements (G : Graph n m) {a : Vec k →ₗ[ℝ] Vec l} {body : Block} 
   have table : Table G x w (u+1) (u+COO.columns m) (u+COO.weights m) q p d :=
     ⟨ptr,mat.keep (len := l) (fun i _ => congrFun mem i) hr hc hv,
      fun i => (congrFun mem _).trans (vec i),hr,hc,hv,hx,by omega⟩
-  obtain ⟨t,run,confined,out,frame⟩ := compute table cur nr room
+  exact ⟨d,beginRun,table,cur,nr,mem⟩
+
+/-- Load the pointers once, then run an operator body on the live slices. -/
+theorem implements (G : Graph n m) {a : Vec k →ₗ[ℝ] Vec l} {body : Block} {b : ℕ}
+    (live : saves (.seq sparseSetup body))
+    (compute : ∀ {w r c v q p : ℕ} {s : D} {x : Vec k}, Table G x w r c v q p s →
+      s.regs 13 = .inl p → s.regs 14 = .inl l → p+l < 2^w →
+      ∃ t, ExecWithin w body s t b ∧ Writes w body s p l ∧
+        Holds t p (a x) ∧ Outside s t p l) :
+    Implements (.seq sparseSetup body) G.cells a (fun _ => b+8) := by
+  intro w u q p s x h sp cells vec
+  obtain ⟨d,beginRun,table,cur,nr,mem⟩ := setup (G := G) h sp cells vec
+  obtain ⟨t,run,confined,out,frame⟩ := compute table cur nr sp.room
   have exec := beginRun.within.seq run
   exact ⟨_,exec.mono (by dsimp; omega),AtOps.seq beginRun.within (WritesIn.read rfl) confined,
     out,preserves exec live,fun i hi => (frame i hi).trans (congrFun mem i)⟩

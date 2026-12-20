@@ -1,3 +1,4 @@
+import GraphAlgorithms.ShiftOperator
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
