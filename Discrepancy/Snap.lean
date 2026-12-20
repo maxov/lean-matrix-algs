@@ -36,7 +36,7 @@ theorem rnd_mono (k : ℕ) : Monotone (rnd k) := by
   unfold rnd
   rw [round_eq, round_eq]
   refine mul_le_mul_of_nonneg_left (Int.cast_le.mpr (Int.floor_mono ?_)) (by positivity)
-  exact add_le_add_right (div_le_div_of_nonneg_right h (by positivity)) _
+  exact add_le_add_left (div_le_div_of_nonneg_right h (by positivity)) _
 
 /-- The endpoints of the allowed increments already lie on the grid. -/
 theorem rnd_bound (k : ℕ) {h : ℝ} (hh : |h| ≤ 1) :

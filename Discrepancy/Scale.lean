@@ -167,8 +167,8 @@ theorem variance_rational {A : ι → Matrix δ δ ℂ}
     (hA : ∀ i, A i ∈ gaussianRat.matrix) (p : ℕ) :
     (p : ℝ) • (∑ i, A i ^ 2) ∈ gaussianRat.matrix := by
   rw [← Rat.cast_natCast p]
-  exact rat_smul_mem _ (gaussianRat.matrix.sum_mem fun i _ =>
-    gaussianRat.matrix.pow_mem (hA i) _)
+  exact rat_smul_mem _ (sum_mem fun i _ =>
+    pow_mem (hA i) _)
 
 theorem normalized_rational {A : Matrix δ δ ℂ} (hA : A ∈ gaussianRat.matrix)
     (L : ℚ) : (L:ℝ)⁻¹ • both A ∈ gaussianRat.matrix := by

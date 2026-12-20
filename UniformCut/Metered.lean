@@ -30,7 +30,7 @@ theorem batch_spec (q h : ℕ) (es : List E) (samples : E → ℕ → ℝ) (room
   rw [mul_assoc]
   let count := fun e => (SweepScan.medianMeter (List.range q) (samples e) h).2 + q
   have ub : (es.map count).sum ≤ (es.map count).length • (q * (h+1)) := by
-    apply List.sum_le_card_nsmul
+    apply List.sum_le_length_nsmul
     intro a ha
     obtain ⟨e,_,rfl⟩ := List.mem_map.mp ha
     have he := (spec e).2
@@ -189,7 +189,7 @@ private theorem aggregate {A B : Type} (xs : List A) (f : A → B) (read : B →
     ((xs.map f).map read).sum ≤ k * b := by
   let ys := (xs.map f).map read
   have le : ys.sum ≤ ys.length • b := by
-    apply List.sum_le_card_nsmul
+    apply List.sum_le_length_nsmul
     intro x hx
     obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hx
     obtain ⟨a,_,rfl⟩ := List.mem_map.mp hz

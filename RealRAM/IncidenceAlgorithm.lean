@@ -1,5 +1,5 @@
 import RealRAM.IncidenceMeasured
-import RealRAM.Plan
+import RealRAM.Realization
 
 /-! Package the builder as a Realization. Its output layout permits zero
 pivots, since positivity is only known after the spectral bound. -/

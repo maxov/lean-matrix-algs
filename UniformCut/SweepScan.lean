@@ -102,7 +102,7 @@ private theorem below {xs : List Event} {r : ℝ} (h : ∀ y ∈ xs, y.key ≤ r
   | nil => rfl
   | cons a l ih =>
     rw [total,ih (fun y hy => h y (List.mem_cons_of_mem a hy)),add_zero]
-    exact if_neg (not_lt_of_ge (h a (List.mem_cons_self ..)))
+    exact ite_eq_right (not_lt_of_ge (h a (List.mem_cons_self ..)))
 
 theorem scan_spec (A n : ℝ) (xs : List Event) (prev s z r : ℝ) (ord : descending xs)
     (upper : ∀ y ∈ xs, y.key ≤ prev) :
@@ -132,7 +132,7 @@ theorem scan_spec (A n : ℝ) (xs : List Event) (prev s z r : ℝ) (ord : descen
     · by_cases lt : r < x.key
       · have eq (col : Event → ℝ) :
             total (x::xs) (above col r) = col x + total xs (above col r) := by
-          rw [total, show above col r x = col x from if_pos lt]
+          rw [total, show above col r x = col x from ite_eq_left lt]
         rw [eq Event.size,eq Event.cost,← add_assoc,← add_assoc]
         split <;> simp only [List.mem_cons,rest] <;> grind
       · have no : ¬ has xs r := by

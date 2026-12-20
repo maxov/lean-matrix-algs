@@ -46,7 +46,7 @@ theorem length_bound (A : Mat n) (l : List (Fin n)) : (build A l).ops.length ≤
   | nil => simp [build]
   | append_singleton l k ih =>
     have le : (edits (build A l).mat k).length ≤ n := by
-      simpa using List.length_filterMap_le (record (build A l).mat k) (List.finRange n)
+      simpa [edits] using List.length_filterMap_le (record (build A l).mat k) (List.finRange n)
     rw [build_append]
     simpa [advance, Nat.succ_mul] using Nat.add_le_add ih le
 

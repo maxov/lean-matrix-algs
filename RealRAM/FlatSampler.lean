@@ -7,22 +7,29 @@ variable {w : ℕ} {ext : Bool}
 
 /-- Exact target execution with an external observation horizon. Running
 out of this observation budget returns none, as does a fault. -/
-def drive (p : Text) : ℕ → ℕ → State w → Option (State w)
+def observe (p : Text) : ℕ → ℕ → State w → Option (State w)
   | 0,_,_ => none
-  | n+1,i,s => match step p i s with
-    | .fault => none
-    | .halted t => some t
-    | .next j t => drive p n j t
+  | n+1,i,s =>
+    match nextPC p (i,s) with
+    | some (j,t) => observe p n j t
+    | none => match p[i]? with
+      | some .halt => some s
+      | _ => none
 
-theorem Steps.drive_eq {p : Text} {i j n : ℕ} {s t : State w}
-    (h : Steps p i s j t n) (k : ℕ) :
-    drive p (n+k) i s = drive p k j t := by
+theorem observe_eq {p : Text} {n : ℕ} {x y : ℕ × State w}
+    (h : Steps p x y n) (k : ℕ) :
+    observe p (n+k) x.1 x.2 = observe p k y.1 y.2 := by
   induction h generalizing k with
   | refl => rw [zero_add]
-  | one e => rw [add_comm,drive,e]
-  | trans _ _ ih jh => rw [add_assoc,ih,jh]
+  | tail b c n _ step ih =>
+    change nextPC p b = some c at step
+    rw [Nat.add_assoc,ih,Nat.add_comm 1,observe,Prod.mk.eta,step]
 
-def binary (p : RandomCode ext) := random p ++ [.halt]
+/-- Reject oversized text before fetching any instructions. -/
+def drive (p : Text) (fuel pc : ℕ) (s : State w) : Option (State w) :=
+  if p.length < 2^w then observe p fuel pc s else none
+
+def binary (p : RandomCode ext) := assemble (random p)
 def start (ω : Tape) (i : ℕ) : Reg := {tape := ω,cursor := i}
 
 theorem everyTape (p : RandomCode ext) (s : Memory) (ω : Tape) (i T : ℕ)
@@ -31,13 +38,12 @@ theorem everyTape (p : RandomCode ext) (s : Memory) (ω : Tape) (i T : ℕ)
     (tm : (p.execute s ω i).result.usage.steps ≤ T) :
     drive (binary p) (3*T+1) 0 (pack w s,start ω i) =
       some (pack w (p.execute s ω i).result.value,start ω (p.execute s ω i).cursor) := by
-  have loc : At (binary p) 0 (random p ++ [.halt]) := fun j _ h => by rw [zero_add]; exact h
-  obtain ⟨n,b,path⟩ := random_simulation p s (start ω i) rfl peak _ _ space (Nat.zero_le _) loc.left
+  obtain ⟨n,b,path,halt⟩ := assembled (random_simulation p s (start ω i) rfl peak)
   change n ≤ 3*(p.execute s ω i).result.usage.steps at b
-  rw [show 3*T+1 = n+(3*T-n+1) by omega,path.drive_eq,drive]
-  have pc : 0+(random p).length < 2^w := by simp [binary] at space; omega
-  rw [step,if_pos pc,loc.right.head]
-  rfl
+  rw [drive, ite_eq_left space]
+  change observe (assemble (random p)) _ _ _ = _
+  rw [show 3*T+1 = n+(3*T-n+1) by omega,observe_eq path,observe]
+  simp [nextPC,halt,RandomCode.execute,start,consume]
 
 /-- The same width and horizon suffice for all tapes. The target event
 reads the actual finite status word. A timeout or fault counts as failure. -/

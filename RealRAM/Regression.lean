@@ -117,8 +117,10 @@ def duplicates : Input Entries :=
   ⟨1,1,⟨2,⟨fun _ => 0, fun _ => 0, fun _ => 3⟩⟩, fun _ => 2, fun _ => 5⟩
 
 theorem duplicateResult : target sparse duplicates = 60 := by
-  simp [target, sparse, duplicates, Matrix.mulVec, dotProduct, COO.matrix]
-  norm_num
+  change dotProduct (fun _ : Fin 1 => (5 : ℝ))
+    (Matrix.mulVec (COO.mk (fun _ : Fin 2 => (0 : Fin 1)) (fun _ => (0 : Fin 1))
+      (fun _ => 3)).matrix (fun _ => 2)) = 60
+  norm_num [dotProduct, Fin.sum_univ_one, COO.mul_apply, Fin.sum_univ_two]
 
 example (scratch : ℕ → ℕ → ℝ) :
     let s : Memory :=

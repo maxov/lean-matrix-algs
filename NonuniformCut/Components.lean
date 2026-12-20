@@ -36,7 +36,7 @@ variable {C D : V → V → ℚ} {S : Finset V}
 theorem freeCut_some (h : freeCut C D = some S) :
     0 < rationalCutCost D S ∧ rationalCutCost C S = 0 := by
   by_cases ha : (freeSeeds C D).Nonempty
-  · rw [freeCut, dif_pos ha, Option.some.injEq] at h
+  · rw [freeCut, dite_eq_left ha, Option.some.injEq] at h
     rw [← h]
     exact (mem_filter.mp ((freeSeeds C D).min'_mem ha)).2
   · simp [freeCut, ha] at h
@@ -68,7 +68,7 @@ private theorem zero_iff (hc : ∀ x y, 0 ≤ C x y) (T : Finset V) :
     have he := (sum_eq_zero_iff_of_nonneg (fun j _ => hn x j)).mp
       (h x (mem_univ _)) y (mem_univ _)
     by_contra hh
-    rw [if_neg hh] at he
+    rw [ite_eq_right hh] at he
     exact hp.ne' he
   · intro h x _
     refine sum_eq_zero fun y _ => ?_

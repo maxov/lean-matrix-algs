@@ -134,5 +134,6 @@ dense storage is included.
 
 See [regressions](RealRAM/Regression.lean) for syntax checks and concrete
 counterexamples. These theorems concern structured RAM steps and natural
-values. Bounded-word and flat-machine simulations, random tapes, peak live
-workspace, rational bit costs and rounding error require separate theorems.
+values. See [the transfer and bit-cost proofs](PHASE_TWO.md) for bounded
+words, finite tapes and rational execution. The [Frontier graph energy
+theorem](RealRAM/FrontierEnergy.lean) uses the standard exact-real machine.

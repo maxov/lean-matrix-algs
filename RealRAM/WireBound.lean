@@ -28,7 +28,8 @@ theorem growth {p d e l} (h : Run p d e l) :
     rw [List.cons_append,List.length_cons,List.length_cons,pow_succ,← mul_assoc]
     simp only [ticks,List.map_cons,List.sum_cons,add_mul] at *
     omega
-  | _ => simp [ticks] <;> omega
+  | push | stop | drop | dup | swap => simp [ticks]; omega
+  | _ => simp [ticks]
 
 variable {X Y : Type} [Format X] [Format Y]
 /-- A concrete execution and its full scan log. Encoded input and

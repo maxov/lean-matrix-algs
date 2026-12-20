@@ -29,7 +29,7 @@ theorem uniform_pair (n j : ℕ) (hj : j < n) (f g : Tape → ℝ)
           unfold cons at a b
           linarith
       have pair (b : Bool) := aux n (fun ω => f (cons b ω)) (fun ω => g (cons (!b) ω))
-        (fun ω => by dsimp only; rw [← z]; exact h _)
+        (fun ω => by rw [← z]; exact h _)
       have a := pair false
       have b := pair true
       simp only [Bool.not_false,Bool.not_true] at a b
@@ -39,7 +39,7 @@ theorem uniform_pair (n j : ℕ) (hj : j < n) (f g : Tape → ℝ)
       have z (b : Bool) (ω : Tape) : toggle (cons b ω) (j+1) = cons b (toggle ω j) := by
         funext i; cases i <;> simp [toggle,cons]
       have pair (b : Bool) := ih j (by omega) (fun ω => f (cons b ω)) (fun ω => g (cons b ω))
-        (fun ω => by dsimp only; rw [← z]; exact h _)
+        (fun ω => by rw [← z]; exact h _)
       have a := pair false
       have b := pair true
       unfold cons at a b

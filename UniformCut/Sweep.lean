@@ -59,7 +59,7 @@ theorem area_point_aux (a : R) (xs : List R) (x : R)
   induction xs generalizing a with
   | nil =>
     have h : x ≤ a := by simp at mem; grind
-    rw [area, if_pos h]
+    rw [area, ite_eq_left h]
   | cons b xs ih =>
     have ab := (List.pairwise_cons.mp ordered).1 b (by simp)
     have ih' := ih b (List.pairwise_cons.mp ordered).2 (by
@@ -70,7 +70,7 @@ theorem area_point_aux (a : R) (xs : List R) (x : R)
     rw [area, ih']
     unfold point
     split
-    next h => rw [if_pos (show x ≤ b by grind)]; grind
+    next h => rw [ite_eq_left (show x ≤ b by grind)]; grind
     next h =>
       split
       next h' =>
@@ -245,27 +245,27 @@ theorem edge (x y : R) :
   · simp only [part, mag, Bool.false_eq_true, ↓reduceIte, hx, hy]
     by_cases h : x-y ≤ 0
     · have pr := OrderedRing.mul_nonneg_of_nonpos_of_nonpos h (show x+y ≤ 0 by grind)
-      rw [if_pos h]
+      rw [ite_eq_left h]
       split <;> split <;> grind
     · have pr := OrderedRing.mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ x-y by grind)
         (show x+y ≤ 0 by grind)
-      rw [if_neg h]
+      rw [ite_eq_right h]
       split <;> split <;> grind
   · have pr := OrderedRing.mul_nonpos_of_nonpos_of_nonneg hx (show 0 ≤ y by grind)
     simp only [part, mag, Bool.false_eq_true, ↓reduceIte, hx, hy]
-    rw [if_pos (show x-y ≤ 0 by grind)]
+    rw [ite_eq_left (show x-y ≤ 0 by grind)]
     split <;> split <;> grind
   · have pr := OrderedRing.mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ x by grind) hy
     simp only [part, mag, Bool.false_eq_true, ↓reduceIte, hx, hy]
-    rw [if_neg (show ¬x-y ≤ 0 by grind)]
+    rw [ite_eq_right (show ¬x-y ≤ 0 by grind)]
     split <;> split <;> grind
   · simp only [part, mag, Bool.false_eq_true, ↓reduceIte, hx, hy]
     by_cases h : x-y ≤ 0
     · have pr := OrderedRing.mul_nonpos_of_nonpos_of_nonneg h (show 0 ≤ x+y by grind)
-      rw [if_pos h]
+      rw [ite_eq_left h]
       split <;> split <;> grind
     · have pr := OrderedRing.mul_nonneg (show 0 ≤ x-y by grind) (show 0 ≤ x+y by grind)
-      rw [if_neg h]
+      rw [ite_eq_right h]
       split <;> split <;> grind
 
 theorem cheap (vs : List V) (es : List E) (src dst : E → V) (c : E → R) (t : V → R)
@@ -380,9 +380,9 @@ private theorem median_part (l r : List R) (m : R)
       simp only [g, point, part, Bool.false_eq_true, ↓reduceIte]
       by_cases p : x - m ≤ 0
       · have e : x - m = 0 := by grind
-        rw [if_pos p, e]
+        rw [ite_eq_left p, e]
         split <;> grind
-      · rw [if_neg p]
+      · rw [ite_eq_right p]
         split <;> grind
     have := half _ _ ls g le
     grind
@@ -392,7 +392,7 @@ private theorem median_part (l r : List R) (m : R)
       intro x h
       have := lo x h
       simp only [g, point, part, ↓reduceIte]
-      rw [if_pos (show x-m ≤ 0 by grind)]
+      rw [ite_eq_left (show x-m ≤ 0 by grind)]
       split <;> grind
     have := half _ _ rs g le
     grind
@@ -438,7 +438,7 @@ theorem middle_ok (vs : List V) (f : V → R) :
       unfold r i
       rw [List.length_drop]
       omega
-    have hm : middle xs = m := dif_pos ix
+    have hm : middle xs = m := dite_eq_left ix
     change Median vs (fun v => f v - middle xs)
     rw [hm]
     intro b

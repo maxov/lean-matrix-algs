@@ -59,7 +59,7 @@ private theorem grid_weights (level : ℝ → Finset V) (a : ℝ) (xs : List ℝ
     · intro S hS
       by_cases hs : S = level a
       · exact ⟨a, List.mem_cons_self, hs⟩
-      simp only [if_neg hs, zero_add] at hS
+      simp only [ite_eq_right hs, zero_add] at hS
       obtain ⟨t, hmem, heq⟩ := ht S hS
       exact ⟨t, List.mem_cons_of_mem _ hmem, heq⟩
     · intro d

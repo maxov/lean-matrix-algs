@@ -77,9 +77,9 @@ theorem first_spec (A : Mat (n+1)) :
   unfold first
   dsimp only
   by_cases h : (Finset.univ.filter (fun i => A i 0 ≠ 0)).Nonempty
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact (Finset.mem_filter.mp (Finset.min'_mem _ h)).2
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     intro i
     by_contra hi
     exact h ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩

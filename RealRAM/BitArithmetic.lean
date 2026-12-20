@@ -89,7 +89,7 @@ theorem mac_width (x y a : Bits) (w : ℕ) (len : x.length+y.length ≤ w)
     apply ih _ _ (by simp only [List.length_cons] at *; omega) _ (e.trans_lt fit)
     split
     next h =>
-      rw [if_pos h] at e
+      rw [ite_eq_left h] at e
       apply plus_width _ _ _ _ (by omega) ha
       omega
     exact ha

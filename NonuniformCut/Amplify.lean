@@ -39,11 +39,11 @@ theorem prob_none [Nonempty Ω] (E : Ω → Prop) (m : ℕ) :
   congr 1
   funext w
   by_cases h : ∀ i, ¬ E (w i)
-  · rw [if_pos h]
-    exact (prod_eq_one fun i _ => if_pos (h i)).symm
-  · rw [if_neg h]
+  · rw [ite_eq_left h]
+    exact (prod_eq_one fun i _ => ite_eq_left (h i)).symm
+  · rw [ite_eq_right h]
     obtain ⟨i, hi⟩ := not_forall.mp h
-    exact (prod_eq_zero (mem_univ i) (if_neg hi)).symm
+    exact (prod_eq_zero (mem_univ i) (ite_eq_right hi)).symm
 
 /-- Exact success probability after independent repetitions, including zero trials. -/
 theorem prob_repeat [Nonempty Ω] (E : Ω → Prop) (m : ℕ) :

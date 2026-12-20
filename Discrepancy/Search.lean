@@ -81,13 +81,13 @@ theorem certified : AnalyticSearch (machine q pick) b where
   models a hd hv k _ hs := by
     have ok : a.done = false ∧ a.pot ≤ b ∧ step k ≤ 1 / (2 * (b:ℝ)^9) := ⟨hd,hv,hs⟩
     unfold Models
-    simp only [machine, State.candidates, dif_pos ok]
+    simp only [machine, State.candidates, dite_eq_left ok]
     by_cases hn : a.Near k
-    · rw [dif_pos hn]
+    · rw [dite_eq_left hn]
       let c := a.freeze q hv k hs hn
       obtain ⟨f,hf,h0,h1⟩ := c.property
       exact Or.inl ⟨c.val.reset,f, List.mem_cons_self, hf, h0, c.val.reset_le.trans h1⟩
-    · rw [dif_neg hn]
+    · rw [dite_eq_right hn]
       let d := pick a hv hd
       let y := a.next q hv k hs hn d d.h d.u d.vel
       let z := a.next q hv k hs hn d (-d.h) (-d.u)

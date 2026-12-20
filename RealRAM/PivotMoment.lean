@@ -23,7 +23,7 @@ theorem delta_eq (zero : a.diag k = 0) (t : Tape (degree a.edges k)) :
     by_cases h : i = k
     · subst i
       simp [separate,diagonal_apply,schur_zero (lap_network (graph a.edges)),A,Store.pivot_eq,eq_comm]
-    simp only [separate,of_apply,if_neg h,schur,Matrix.add_apply,diagonal_apply,
+    simp only [separate,of_apply,ite_eq_right h,schur,Matrix.add_apply,diagonal_apply,
       Function.update_of_ne h,row,col]
     simp only [A,Store.mat,system,Matrix.add_apply,diagonal_apply]
     ring

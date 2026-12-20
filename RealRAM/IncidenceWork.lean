@@ -48,7 +48,6 @@ theorem budget_cap (limit : ℝ) (hl : 0 < limit) :
   rw [← eq]
   refine (run_mono ?_).trans (expected_budget G d pos hr)
   intro z _
-  dsimp
   split
   · simpa using ‹limit ≤ (budget n m r z : ℝ)›
   simp

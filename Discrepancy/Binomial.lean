@@ -1,4 +1,4 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -54,7 +54,7 @@ private theorem marked (m k : ℕ) (a : ℝ) :
       ((m+1 : ℕ) : ℝ) * ((1+a)/2) * mass m k a := by
   have h : ((m+1 : ℕ) : ℝ) * m.choose k =
       ((m+1).choose (k+1) : ℝ) * ((k+1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.succ_mul_choose_eq m k
+    exact_mod_cast Nat.add_one_mul_choose_eq m k
   let q := (1+a)/2
   unfold mass
   rw [Nat.add_sub_add_right, pow_succ]

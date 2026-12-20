@@ -88,7 +88,7 @@ theorem generate_path (h : Data a s) (ω : Tape) (i : ℕ) :
           Memory.write,ht.2.2.1,Usage.append,NatExpr.cost,ScalarExpr.cost]
       obtain ⟨g,d,c⟩ := ih (j+1) (by omega) u hu
       unfold genLoop
-      rw [repeatUntil,if_neg (by change ¬ false = true; decide)]
+      rw [repeatUntil,ite_eq_right (by change ¬ false = true; decide)]
       simp only [charge_walk,chain_walk,bit.1,Usage.append,bit.2.1,bit.2.2,add_assoc i j 1]
       refine ⟨g,?_,?_⟩
       · rw [add_comm]; exact congrArg (· + 1) d

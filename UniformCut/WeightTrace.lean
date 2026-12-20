@@ -54,12 +54,12 @@ theorem generate_trace [DecidableEq T] (ts : List T) (tests : List I) (K : R)
     constructor
     · intro i
       have ne := Preorder.ne_of_gt (positive_sum hne pos)
-      rw [generate, if_pos rfl, normalize, ← Semiring.mul_assoc,
+      rw [generate, ite_eq_left rfl, normalize, ← Semiring.mul_assoc,
         Field.mul_inv_cancel ne, Semiring.one_mul]
     · apply (ih distinct' _ (weights_positive hK pos (hest t))).congr
       intro u hu
       have hut : u ≠ t := by intro eq; subst u; exact fresh hu
-      conv => rhs; rw [generate, if_neg hut]
+      conv => rhs; rw [generate, ite_eq_right hut]
 
 theorem distribution_from (ts : List T) (tests : List I) (K : R) (est p : T → I → R)
     (hK : 1 ≤ K) (hne : tests ≠ []) (hest : ∀ t i, 0 ≤ est t i)
@@ -76,7 +76,6 @@ theorem distribution_from (ts : List T) (tests : List I) (K : R) (est p : T → 
         funext i
         unfold normalize
         have e := congrArg ((total tests w)⁻¹ * ·) (updates.1 i)
-        dsimp only at e
         rw [← Semiring.mul_assoc, Field.inv_mul_cancel (Preorder.ne_of_gt hW), Semiring.one_mul] at e
         exact e.symm
       rw [hp]

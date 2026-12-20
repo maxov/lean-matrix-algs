@@ -15,6 +15,18 @@ open CutCertificate Spectral Voltages MeasureTheory ProbabilityTheory Set
 variable {Ω V E : Type} [MeasurableSpace Ω] {μ : Measure Ω}
 variable {vs : List V} {es : List E} {src dst : E → V}
 
+private theorem gaussian_measurable {Z : Ω → ℝ} (law : μ.map Z = gaussianReal 0 1) :
+    AEMeasurable Z μ := by
+  have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
+  by_contra h
+  have hμ : μ ≠ 0 := by
+    intro hz
+    rw [hz, Measure.map_zero] at law
+    exact NeZero.ne _ law.symm
+  rw [Measure.map_of_not_aemeasurable_of_ne_zero h hμ] at law
+  have e := congrArg (fun m : Measure ℝ => m {Classical.ofNonempty}) law
+  simp at e
+
 /-- The density of a standard normal variable never exceeds 1/2. -/
 theorem density_half (x : ℝ) : gaussianPDFReal 0 1 x ≤ 1/2 := by
   have p : 2 ≤ Real.sqrt (2*Real.pi) :=
@@ -31,9 +43,7 @@ theorem density_half (x : ℝ) : gaussianPDFReal 0 1 x ≤ 1/2 := by
 theorem small_ball {Z : Ω → ℝ} (law : μ.map Z = gaussianReal 0 1)
     (a : ℝ) (ha : 0 ≤ a) : μ.real {ω | |Z ω| ≤ a} ≤ a := by
   have hm : AEMeasurable Z μ := by
-    apply AEMeasurable.of_map_ne_zero
-    rw [law]
-    exact NeZero.ne _
+    exact gaussian_measurable law
   have hset : {ω | |Z ω| ≤ a} = Z ⁻¹' (Icc (-a) a) := by
     ext ω
     change |Z ω| ≤ a ↔ -a ≤ Z ω ∧ Z ω ≤ a
@@ -80,9 +90,7 @@ omit [IsProbabilityMeasure μ] in
 private theorem normal_sq {X : Ω → ℝ} (law : μ.map X = gaussianReal 0 1) :
     Integrable (fun ω => X ω * X ω) μ ∧ (∫ ω, X ω * X ω ∂μ) = 1 := by
   have hm : AEMeasurable X μ := by
-    apply AEMeasurable.of_map_ne_zero
-    rw [law]
-    exact NeZero.ne _
+    exact gaussian_measurable law
   have one : (∫ ω, X ω * X ω ∂μ) = 1 := by
     have h := variance_fun_id_gaussianReal (μ:=0) (v:=1)
     rw [variance_eq_integral measurable_id'.aemeasurable] at h
@@ -119,16 +127,13 @@ theorem gaussian_projection {X : Ω → V → ℝ} (vs : List V) (nd : vs.Nodup)
   let Y := fun i ω => X ω i * v i
   have scaled (i : V) : μ.map (Y i) = gaussianReal 0 ⟨(v i)^2,sq_nonneg _⟩ := by
     have hm : AEMeasurable (fun ω => X ω i) μ := by
-      apply AEMeasurable.of_map_ne_zero
-      rw [coord]
-      exact NeZero.ne _
+      exact gaussian_measurable (coord i)
     change μ.map ((· * v i) ∘ (fun ω => X ω i)) = _
     rw [← AEMeasurable.map_map_of_aemeasurable (measurable_id'.mul_const _).aemeasurable hm,
       coord, gaussianReal_map_mul_const, mul_zero, mul_one]
+    rfl
   have meas (i : V) : AEMeasurable (Y i) μ := by
-    apply AEMeasurable.of_map_ne_zero
-    rw [scaled]
-    exact NeZero.ne _
+    exact (gaussian_measurable (coord i)).mul_const _
   have ind : iIndepFun Y μ :=
     indep.comp (fun i x => x * v i) (fun _ => measurable_id'.mul_const _)
   have h (xs : List V) (nd' : xs.Nodup) :
@@ -139,11 +144,16 @@ theorem gaussian_projection {X : Ω → V → ℝ} (vs : List V) (nd : vs.Nodup)
       rw [Measure.map_const, measure_univ, one_smul, gaussianReal_zero_var]
     | cons i xs ih =>
       obtain ⟨fresh,ndl⟩ := List.nodup_cons.mp nd'
-      have ind' := ind.indepFun_finset_sum_of_notMem₀ meas
+      have ind' := ind.indepFun_finsetSum_of_notMem₀ meas
         (show i ∉ xs.toFinset by simpa using fresh)
       rw [←show (fun ω => dot xs (X ω) v) = ∑ j ∈ xs.toFinset, Y j from
         total_fun_toFinset xs ndl Y] at ind'
-      have add := gaussianReal_add_gaussianReal_of_indepFun ind'.symm (scaled i) (ih ndl)
+      have tail : AEMeasurable (fun ω => dot xs (X ω) v) μ := by
+        rw [show (fun ω => dot xs (X ω) v) = ∑ j ∈ xs.toFinset, Y j from
+          total_fun_toFinset xs ndl Y]
+        exact Finset.aemeasurable_sum _ (fun j _ => meas j)
+      have add := gaussianReal_add_gaussianReal_of_indepFun ind'.symm
+        ⟨meas i, scaled i⟩ ⟨tail, ih ndl⟩
       rw [add_zero] at add
       have varEq : (⟨(v i)^2,sq_nonneg _⟩ : NNReal) + ⟨dot xs v v, square_nonneg xs v⟩ =
           ⟨dot (i::xs) v v, square_nonneg (i::xs) v⟩ := by

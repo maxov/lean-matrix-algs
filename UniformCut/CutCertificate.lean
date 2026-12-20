@@ -130,7 +130,7 @@ theorem one_round {K x q : R} (hK : 1 ≤ K)
 theorem mag_total (ts : List T) (f : T → R) :
     mag (total ts f) ≤ total ts (fun t => mag (f t)) := by
   induction ts with
-  | nil => simp only [total, mag]; split <;> grind
+  | nil => unfold mag; simp only [total]; grind
   | cons t ts ih =>
     have tri : ∀ a b : R, mag (a+b) ≤ mag a + mag b := by
       intro a b

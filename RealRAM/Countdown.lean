@@ -28,7 +28,7 @@ theorem Hoare.countdown {p : Extended depth} {P : Assertion} {e : Env depth} (fu
         have run := mt (stop _ s h).mp (Nat.succ_ne_zero _)
         obtain ⟨h',ht⟩ := step j s h
         obtain ⟨last,hc⟩ := ih k _ (by omega) h'
-        simp only [go, guarded, Test.eval, Usage.append, run, Bool.false_eq_true, if_false, Nat.succ_mul]
+        simp only [go, guarded, Test.eval, Usage.append, run, Bool.false_eq_true, ite_false, Nat.succ_mul]
         unfold go Test.eval at hc
         exact ⟨last,by omega⟩
   intro s hs

@@ -95,7 +95,7 @@ theorem capped (G : Graph vs es src dst) (n : 2 ≤ vs.length)
   have p : (0:ℝ) < vs.length := by exact_mod_cast (show 0 < vs.length by omega)
   have prob : μ.real bad ≤ ((vs.length:ℝ)^a)⁻¹ := by
     refine fresh_bound (μ:=μ) id (ρ:=ρ) (ν:=tapeLaw (drawLaw V Cauchy.law))
-      Measure.map_id bad meas _ (by positivity) ?_
+      ⟨measurable_id.aemeasurable, Measure.map_id⟩ bad meas _ (by positivity) ?_
     intro x
     have room : (4:ℝ)*N*(vs.length:ℝ)^a ≤ 2^r := by
       exact_mod_cast ample (c:=a) n

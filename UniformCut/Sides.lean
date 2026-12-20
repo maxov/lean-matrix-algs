@@ -51,7 +51,7 @@ variable {vs : List V} {es : List E} {src dst : E → V}
 omit [LT R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] [DecidableLE R] [LE R] in
 theorem indicator_sum (g : UniformCut.Graph vs es src dst) (s : List V) (nd : s.Nodup) :
     total vs (Current.indicator s) = count R s := by
-  simpa only [Semiring.mul_one] using
+  simpa only [Semiring.mul_one] using!
     Current.total_indicator vs s (fun _ => (1:R)) g.allV g.ndV nd
 
 /-- Connectivity forces an edge to cross every nontrivial cut. -/
@@ -76,13 +76,13 @@ theorem crossing (g : UniformCut.Graph vs es src dst) (conn : Network.Connected 
       apply congrArg (total vs)
       funext v
       unfold Current.indicator
-      rw [if_pos (all v)]
+      rw [ite_eq_left (all v)]
     grind
   · have eq : total vs (Current.indicator S.val) = (0:R) := by
       apply total_zero
       intro v
       unfold Current.indicator
-      exact if_neg (fun h => existsIn ⟨v,h⟩)
+      exact ite_eq_right (fun h => existsIn ⟨v,h⟩)
     grind
 
 /-- Positive capacities imply positive boundary cost on every Side. -/
@@ -169,7 +169,7 @@ theorem good_side (g : UniformCut.Graph vs es src dst) (b : Bool)
   have small : count R s ≤ count R vs - count R s := by
     change 2 * count R s ≤ count R vs at half
     grind
-  have sb : bal R vs s = count R s := if_pos small
+  have sb : bal R vs s = count R s := ite_eq_left small
   have bs : 0 < bal R vs s := by rw [sb]; exact pos
   refine ⟨⟨s, nd, bs⟩, rfl, ?_⟩
   change cost es c src dst s ≤ A * bal R vs s

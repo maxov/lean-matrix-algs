@@ -9,7 +9,7 @@ The main `RealRAM` import includes this module. Names below are relative to
 | Milestone | Entry points | Source and target | Quantified inputs and guarantees |
 |---|---|---|---|
 | E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](RealRAM/OperatorService.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. Two square applications pay one copy of cost 3 + 6n. |
-| F | [`Plan.lower`](RealRAM/Plan.lean), [`Shared.both`](RealRAM/Shared.lean), [`Shared.once`](RealRAM/CallTrace.lean) | Typed bindings to core RAM | Every matching memory for a linked operator with r rows. Both placements cost at most M + (6 + 12r) + (3 + 9r). Only one product appears in the measured trace. |
+| F | [`Realization.comp`](RealRAM/Realization.lean), [`Shared.both`](RealRAM/Shared.lean), [`Shared.once`](RealRAM/CallTrace.lean) | Direct composition of certified calls | Every matching memory for a linked operator with r rows. Both placements cost at most M + (6 + 12r) + (3 + 9r). Only one product appears in the measured trace. |
 | G | [`Clients`](RealRAM/Clients.lean), [`Body`](RealRAM/Combinators.lean), [`Indexed`](RealRAM/Movement.lean) | Functional specifications to core RAM witnesses | Addition, dot and x + 2y have budgets 3 + 9n, 6 + 12n and 6 + 18n. Gather and additive scatter cost 3 + 7m and 3 + 11m over m valid indices, including duplicates. |
 | H | [`Clients.solver_time`](RealRAM/Clients.lean), [`Richardson.approximation`](RealRAM/RichardsonProof.lean) | Richardson recurrence to core RAM | All compatible square direct operators and runtime n, k. Budget 3 + k(MA + MB + 21n + 8) given per-step envelopes. Convergence also needs a solution and contraction. Dense and COO bounds below require neither. |
 | I1 | [`Random.RandomCode.execute`](RealRAM/RandomCode.lean), [`Random.Tree.padded`](RealRAM/RandomTree.lean) | Either deterministic mode to random tape and finite law | Every tape and starting cursor. Embedding costs no draws. A draw pays address evaluation plus two. A leaf at depth d has mass 2⁻ᵈ. |
@@ -33,24 +33,23 @@ open RealRAM Richardson
 noncomputable section
 
 def mySolver {F G : Family} (S : System F G) :
-    Realization (inputs S) outputs (GraphOf (solve S)) false := by
-  ram_synth
+    Realization (inputs S) outputs (GraphOf (solve S)) false :=
+  construct S
 
 #check (mySolver denseSystem).impl.correct
 #check (mySolver sparseSystem).impl.computable
 #check Clients.solver_time
 #check Clients.dense_bound
 #check Clients.sparse_bound
-#ram_richardson denseSystem
+#check Richardson.counts denseSystem
+#check Richardson.exactBudget denseSystem
 end
 ```
 
-1. [Synthesis](RealRAM/Synthesis.lean) tries a fixed list of proved rules and
-   bounded composition search. `ram_synth using myRule` chooses an explicit
-   witness. `ram_bound` handles sums, maxima, natural arithmetic and
-   polynomial normalization. The Big O proofs work over a caller's filter.
-   Unsupported functions and unproved guards fail synthesis.
-2. `Richardson.constructAt` lowers a typed iteration. The default placement
+1. `Richardson.construct` selects the proved implementation directly.
+   Each [realization](RealRAM/Realization.lean) packages a program with
+   its cost function, write region and correctness proof.
+2. `Richardson.constructAt` uses `Realization.iterate`. The default placement
    uses bank 3 for both the image and the residual, and 4 for the correction.
    Subtraction safely overwrites the image after reading its current cell.
    The alternate placement puts the residual in 7. Both keep the iterate in
@@ -62,8 +61,7 @@ end
    sums the actual trajectory's declared query bounds. These bounds may
    exceed measured runtime. Each subtraction costs 3 + 9n and each update
    3 + 12n, plus two loop steps. `envelope` replaces query prices by
-   uniform bounds. `Clients.sameProgram` identifies the explicit constructor
-   and synthesized witness.
+   uniform bounds.
 4. With a supplied diagonal B, `Clients.dense_bound` and
    `Clients.sparse_bound` use constant 40 times (k+1)(n²+n+1) and
    (k+1)(m+n+1), respectively. COO entries may repeat. Direct setup is
@@ -93,7 +91,8 @@ frame, expectations and a cap-based tail bound.
 [Flat instructions](RealRAM/Flat.lean) each cost one step. These include
 literals, lexical indices, zero, one, word-to-real cast, natural and real
 loads and stores, arithmetic, comparisons, draw, enter, advance, leave,
-conditional and unconditional jumps, back edge, exhaustion test and halt.
+flag reset, early stop, conditional and unconditional jumps and halt.
+Frontier supplies the assembler and counts the jumps for each control path.
 Extended mode includes natural quotient and remainder, and real min and max.
 The target uses the source's total division and truncated subtraction.
 A checked operation can fault. The PC and both address components must fit.
@@ -109,7 +108,7 @@ when reading the result. With D = text length + 1, D(B+1) < 2ʷ suffices.
 `Flat.vector` uses max(n,3). [Bilinear transfers](RealRAM/FlatBilinear.lean)
 use rc+r+c+4 for dense data and m+r+c+4 for sparse data.
 [Richardson.denseFlat and Richardson.sparseFlat](RealRAM/RichardsonFlat.lean)
-transfer the same synthesized solver. Include k and the runtime parameter bank
+transfer the same solver. Include k and the runtime parameter bank
 6 in the maximum along with the corresponding square bilinear peak. Both
 results pay at most three times the structured budget plus one.
 
@@ -183,14 +182,10 @@ lake build
 lake env lean RealRAM/Regression.lean
 lake env lean RealRAM/PhaseTwo.lean
 lake env lean --run PhaseTwoSmoke.lean
-lake env lean AuditPhaseTwo.lean
 lake env lean Audit.lean
 lake env lean --run Replay.lean RealRAM
 ```
 
-The initial checkout included a source file, `RealRAM.IncidenceAppend`,
-outside the imported roots. The baseline project audit flagged that coverage
-gap. The focused audit checks the transitive local imports of Phase 2, and
-the project audit retains its source coverage check. Negative synthesis tests
-in [PhaseTwo](RealRAM/PhaseTwo.lean) use `fail_if_success`. The undercharged
-addition is separately refuted by its exact measured run.
+The project audit checks source coverage and transitive axiom dependencies.
+[PhaseTwo](RealRAM/PhaseTwo.lean) refutes an undercharged addition using its
+exact run and checks the solver, random sampler and arithmetic edge cases.

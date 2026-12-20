@@ -55,7 +55,7 @@ theorem rationalMean_cast (s : Finset V) (f : V → ℚ) :
 
 theorem rationalMidpoint_cast {s : Finset V} (hs : s.Nonempty) (X : V → ℚ) :
     (rationalMidpoint s X : ℝ) = midpoint s hs (fun z => (X z : ℝ)) := by
-  rw [rationalMidpoint, dif_pos hs, Rat.cast_div, Rat.cast_add, Rat.cast_ofNat]
+  rw [rationalMidpoint, dite_eq_left hs, Rat.cast_div, Rat.cast_add, Rat.cast_ofNat]
   unfold midpoint
   exact congrArg (fun a : ℝ => a / 2) (congrArg₂ (· + ·)
     (map_finset_sup' (Rat.castOrderEmbedding (K := ℝ)) hs X)

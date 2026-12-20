@@ -63,7 +63,7 @@ theorem ready_play (h : Ready n x t i) :
 theorem root_beats (h : Ready n x t 0) (hi : 0 < i) (hin : i < 2*n) :
     Beats n x (t 1) (t i) := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases eq : i = 1
     · subst i; exact fun hi => ⟨hi,le_rfl⟩
     have hp : 0 < i/2 := by omega

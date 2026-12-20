@@ -24,7 +24,7 @@ theorem extremum_spec {n : ℕ} (s : Memory) (a out : BankId) (x : Vec (n+1))
     refine ⟨⟨(ScalarFrame.refl out s).write 0 (s.scalar a 0), ?_, fun j hj => by omega⟩, le_rfl⟩
     refine ⟨0, ?_⟩
     change x 0 = (s.write out 0 (s.scalar a 0)).scalar out 0
-    rw [read_write, if_pos rfl]
+    rw [read_write, ite_eq_left rfl]
     exact (hx 0).symm
   apply init.seq
   let e := op.expr (.load out (.lit 0)) (.load a idx)
@@ -39,7 +39,7 @@ theorem extremum_spec {n : ℕ} (s : Memory) (a out : BankId) (x : Vec (n+1))
     refine ⟨?_, ?_⟩
     · change I (k+1) (t.write out 0 (e.read (RealRAM.push k emptyEnv) t))
       refine ⟨ht.1.write _ _, ?_⟩
-      rw [read_write, if_pos rfl, he]
+      rw [read_write, ite_eq_left rfl, he]
       constructor
       · rcases pick (t.scalar out 0) (x i) with h|h
         · rw [h]; exact ht.2.1

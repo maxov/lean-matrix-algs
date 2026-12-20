@@ -66,7 +66,7 @@ theorem moveM_margin (hf : Feas A K x r M) (k : ℕ) (X U : ι → Matrix δ δ 
       (A i).H (x i) (r i) + ((y - x i) • X i + (s - r i) • U i)) :
     moveM k M X U x r h u +
       (∑ i, (A i).H (moveX k x h i) (moveR k r h u i)) ≤ K := by
-  apply (add_le_add_left (Finset.sum_le_sum fun i _ =>
+  apply (add_le_add_right (Finset.sum_le_sum fun i _ =>
     haff i (moveX k x h i) (moveR k r h u i)) _).trans
   rw [Finset.sum_add_distrib, moveM]
   apply le_trans _ hf.margin
@@ -123,7 +123,7 @@ theorem rounded_trial (hf : Feas A K x r M) (hv : value A x r M ≤ b)
   refine ⟨⟨?_, ?_, ?_, moveM_margin hf k X U h u haff, ?_⟩, f, hc.disk, h0,h1,h2,?_⟩
   · intro i
     exact (abs_add_le (x i) (rnd k (step k * h i))).trans
-      ((add_le_add_left (rnd_bound k (hvel i).1) _).trans (hroom i))
+      ((add_le_add_right (rnd_bound k (hvel i).1) _).trans (hroom i))
   · intro i
     simpa only [s, cs_step, Complex.ofReal_re] using hc.pos (step k) hstep i
   · simpa only [N, cD_step] using hc.pd (step k) hstep

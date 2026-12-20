@@ -56,7 +56,7 @@ private theorem jump_le_sum (f : (I → Bool) → ℝ) (t : Finset I) :
     simp [jump, h]
   | @insert i t hi ih =>
     rw [sum_insert hi]
-    exact (jump_insert f t i hi).trans (add_le_add_left ih _)
+    exact (jump_insert f t i hi).trans (add_le_add_right ih _)
 
 private theorem proj_toggle_one_sq (v : I → ℝ) (ε : I → Bool) (i : I) :
     (proj v ε - proj v (toggle {i} ε))^2 = 4 * (v i)^2 := by
@@ -254,7 +254,7 @@ theorem cube_attains :
   obtain ⟨i, hi⟩ := Function.ne_iff.mp h
   have h1 : 1 ≤ hamming x y := by
     have hc (j : I) : 0 ≤ (if x j = y j then (0:ℝ) else 1) := by split <;> norm_num
-    simpa only [if_neg hi] using single_le_sum (s := univ) (fun j _ => hc j) (mem_univ i)
+    simpa only [hamming,ite_eq_right hi] using single_le_sum (s := univ) (fun j _ => hc j) (mem_univ i)
   rw [sq]
   exact le_mul_of_one_le_right hp h1
 

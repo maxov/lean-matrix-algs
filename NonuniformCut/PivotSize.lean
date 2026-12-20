@@ -36,13 +36,13 @@ theorem eliminate_size [DecidableEq V] (vertices rows : List V) (Q : V → V →
   | cons p rows ih =>
     by_cases h : Q p p = 0
     · rw [eliminate, maxPivotDigits, List.length_cons]
-      simp only [if_pos h]
+      simp only [ite_eq_left h]
       exact (ih Q).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (Nat.le_succ _)))
     · have heq : (eliminate vertices (p :: rows) Q).1 =
           (eliminate vertices rows (residual Q p)).1 + (squareVector (Q p p)⁻¹).1 := by
-        simp only [eliminate, if_neg h, column_map]
+        simp only [eliminate, ite_eq_right h, column_map]
         rfl
-      rw [heq, maxPivotDigits, if_neg h, List.length_cons]
+      rw [heq, maxPivotDigits, ite_eq_right h, List.length_cons]
       let B := max (pivotDigits (Q p p)) (maxPivotDigits rows (residual Q p))
       calc
         _ ≤ 3 * rows.length * B + 3 * B := by

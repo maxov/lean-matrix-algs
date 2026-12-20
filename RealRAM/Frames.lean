@@ -81,7 +81,7 @@ theorem Code.frame (p : Code ext d) (e : Env d) (s : Memory) :
     induction k generalizing s with
     | zero => exact .refl _ _
     | succ k h =>
-      rw [guarded]
+      simp only [guarded]
       split
       · exact .refl _ _
       · exact (ih e s).trans (h _)

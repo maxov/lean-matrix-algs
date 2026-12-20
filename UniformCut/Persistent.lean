@@ -201,18 +201,18 @@ theorem Run.extract (run : Run vs es src dst js q u base A ell K w ts X n Z)
     have ne : ∀ t, t ∈ ts → t ≠ a := fun t ht h => fresh (h ▸ ht)
     refine ⟨p',lam',load',r',walk',?_,?_⟩
     · rw [Weights.Trace]
-      have hp : p' a = p₀ := if_pos rfl
-      have hr : r' a = r₀ := if_pos rfl
+      have hp : p' a = p₀ := ite_eq_left rfl
+      have hr : r' a = r₀ := ite_eq_left rfl
       rw [hp, hr]
       exact ⟨call.norm, Adaptive.trace_congr tr
-        (fun t ht => by simp only [r', if_neg (ne t ht)])
-        (fun t ht => (if_neg (ne t ht)).symm)⟩
+        (fun t ht => by simp only [r', ite_eq_right (ne t ht)])
+        (fun t ht => (ite_eq_right (ne t ht)).symm)⟩
     · intro t ht
       rcases List.mem_cons.mp ht with eq | mem
       · subst t
-        simp only [p',lam',load',r',walk',if_true]
+        simp only [p',lam',load',r',walk',ite_true]
         exact ⟨call.price,call.nn,lo,hi,stored,call.valid,gap⟩
-      · simp only [p',lam',load',r',walk',if_neg (ne t mem)]
+      · simp only [p',lam',load',r',walk',ite_eq_right (ne t mem)]
         exact ok t mem
 
 variable [DecidableEq E]
@@ -300,7 +300,7 @@ theorem persistent (g : Graph vs es src dst) (par : Parameters vs A ell L)
     cases j with
     | inl a =>
       have h := Game.point es (fun _ => (1:R)) a g.ndE
-      simpa only [q, tests, Game.tests, Semiring.mul_one, if_pos (g.allE a)] using h
+      simpa only [q, tests, Game.tests, Semiring.mul_one, ite_eq_left (g.allE a)] using h
     | inr i => exact (law i).unit
   obtain ⟨i,best,start⟩ := Start.initial g conn hu is test K ne allI hK cover
   have decision := Scale.search_oracle g par conn incident sch hK hu ha test (test i) best cover

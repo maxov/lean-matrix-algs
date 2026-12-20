@@ -65,7 +65,7 @@ theorem half {Q k : ℕ} (pos : 0 < F) (g : A.Guarantees F μ Q k)
   rw [measureReal_restrict_apply' meas,measureReal_restrict_apply_univ] at b
   have eq : {ω | 4*(F:ℝ) < A.time i j ω ∨ ¬ A.valid i j ω} = A.rejected F i j := by
     ext ω
-    simp only [rejected,Set.mem_setOf_eq]
+    simp only [rejected,Set.mem_ofPred_eq]
     norm_cast
   rw [eq] at b
   exact b
@@ -76,12 +76,12 @@ theorem tail {Q k : ℕ} (pos : 0 < F) (g : A.Guarantees F μ Q k) :
       μ.real (A.reach F i j) ≤ 1 / (2:ℝ)^j := by
     induction j with
     | zero =>
-      simpa using measureReal_mono (μ:=μ) (Set.subset_univ (A.reach F i 0))
+      simp
     | succ j ih =>
       refine (A.half F pos g i hi j hj).trans ?_
       rw [pow_succ,← div_div]
       exact div_le_div_of_nonneg_right (ih (by omega)) (by norm_num)
-  simpa only [div_eq_mul_inv, one_mul] using
+  simpa only [div_eq_mul_inv, one_mul] using!
     Observed.union_le (μ := μ) Q (fun i => A.reach F i k) (1 / (2:ℝ)^k)
       (fun i hi => per i (Finset.mem_range.mp hi) k le_rfl)
 

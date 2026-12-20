@@ -32,6 +32,7 @@ omit [DecidableEq ι] in
 /-- Positive definiteness also covers the case of zero rows. -/
 theorem gram_pos : (gram J d).PosDef := by
   have h : (diagonal (fun i => (d i)⁻¹)).PosDef := by
+    rw [Matrix.posDef_iff_dotProduct_mulVec]
     refine ⟨?_, ?_⟩
     · rw [IsHermitian, conjTranspose_eq_transpose_of_trivial, diagonal_transpose]
     · intro v hv
@@ -46,7 +47,7 @@ theorem gram_pos : (gram J d).PosDef := by
         exact mul_nonneg (inv_nonneg.mpr (hd j).le) (sq_nonneg _)
       · rw [mulVec_diagonal, mul_left_comm, ← sq]
         exact mul_pos (inv_pos.mpr (hd i)) (sq_pos_of_ne_zero hvi)
-  simpa only [conjTranspose_eq_transpose_of_trivial] using
+  simpa only [gram,conjTranspose_eq_transpose_of_trivial] using
     h.mul_mul_conjTranspose_same (Matrix.vecMul_injective_iff.mpr hi)
 
 theorem gram_inv : gram J d * (gram J d)⁻¹ = 1 :=
@@ -79,7 +80,7 @@ theorem proj_weighted_symm (i j : κ) : d j * proj J d j i = d i * proj J d i j 
     rw [diagonal_mul_diagonal]
     simp only [mul_inv_cancel₀ (hd _).ne', diagonal_one]
   have hG : (gram J d)ᵀ = gram J d := by
-    simpa only [conjTranspose_eq_transpose_of_trivial] using (gram_pos J d hi hd).1.eq
+    simpa only [gram,conjTranspose_eq_transpose_of_trivial] using (gram_pos J d hi hd).1.eq
   have hs : (D * proj J d)ᵀ = D * proj J d := by
     unfold proj
     rw [Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
@@ -200,7 +201,7 @@ theorem rational_column (N : ℕ) (hn : 0 < N)
   have hw : (weight d v : ℝ) = (scale d i)^2 * P i i := by
     have h := congrArg (fun A : Matrix κ κ ℝ => A i i) hpp
     change (P * P) i i = P i i at h
-    rw [mul_apply] at h
+    rw [Matrix.mul_apply] at h
     have eq : P.col i ⬝ᵥ P.col i = P i i := by simpa only [he, col_apply, dotProduct] using h
     rw [weight_eq d hd, hs, smul_dotProduct, dotProduct_smul, eq, smul_eq_mul,
       smul_eq_mul, ← mul_assoc, ← sq]

@@ -36,11 +36,11 @@ theorem lap_eq : G.lap = diagonal G.degree - G.adjacency := by
     Pi.add_apply, gather, adjacency, ← sum_add_distrib]
   by_cases he : i = j
   · subst j
-    rw [if_pos rfl, ← Finset.sum_sub_distrib]
+    rw [ite_eq_left rfl, ← Finset.sum_sub_distrib]
     apply sum_congr rfl
     intro e _
     split_ifs <;> ring
-  · rw [if_neg he, zero_sub, ← Finset.sum_neg_distrib]
+  · rw [ite_eq_right he, zero_sub, ← Finset.sum_neg_distrib]
     apply sum_congr rfl
     intro e _
     split_ifs <;> first | ring1 | grind

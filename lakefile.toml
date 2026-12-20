@@ -1,14 +1,21 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
+allowNonModules = true
 defaultTargets = ["RealRAM", "Discrepancy", "UniformCut", "NonuniformCut"]
+
+# Preserve elaboration of dependent indices in the original matrix proofs.
+moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
+                "-Dbackward.isDefEq.respectTransparency.types=false"]
 
 [leanOptions]
 autoImplicit = false
+maxRecDepth = 4000
+maxHeartbeats = 600000
 
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.26.0-rc2"
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier.git"
+rev = "552d1a36b4bb772c8cdf26274efcee06ea9d190d"
 
 [[lean_lib]]
 name = "RealRAM"

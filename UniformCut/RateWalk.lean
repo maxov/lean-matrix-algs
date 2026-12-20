@@ -162,10 +162,10 @@ theorem power_miss (G : Graph vs es src dst) (np : 0 < count ℝ vs)
   let r := fun i => if h : i < J then Classical.choose (shot i h) else fun _ => 0
   have raw (i) (h : i < J) : ∀ j,
       system vs es src dst x.w (fun v => g (i+1) v + shift i) j = g i j + r i j := by
-    simp only [r,dif_pos h]
+    simp only [r,dite_eq_left h]
     exact (Classical.choose_spec (shot i h)).1
   have err (i) (h : i < J) : dot vs (r i) (r i) ≤ τ*τ := by
-    simp only [r,dif_pos h]
+    simp only [r,dite_eq_left h]
     exact (Classical.choose_spec (shot i h)).2.1
   exact ⟨size',⟨g,r,shift,τ,J,tol,center,raw,err,failed⟩,rfl,rfl,rfl,rfl⟩
 

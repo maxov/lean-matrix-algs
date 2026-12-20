@@ -28,7 +28,7 @@ private theorem checkedStage_spec (k : Fin n) :
   have f := (ScalarFrame.refl 6 t).write 0 z
   refine ⟨⟨ht.keep f (by decide) (by decide), _, f.keep (by decide) hy, ?_⟩, le_rfl⟩
   change ((t.write 6 0 z).scalar 6 0 ≠ 0 → _) ∧ (_ → (t.write 6 0 z).scalar 6 0 ≠ 0)
-  rw [read_write, if_pos rfl]
+  rw [read_write, ite_eq_left rfl]
   unfold z
   rw [hkeep, hv k]
   constructor
@@ -72,7 +72,7 @@ theorem checkedInverse_spec (A : Mat n n) (b : Vec n) :
   have g := (ScalarFrame.refl 6 t).write 0 z
   refine ⟨⟨ht.keep g (by decide) (by decide), ?_, fun inv => ?_⟩, le_rfl⟩
   · change (t.write 6 0 z).scalar 6 0 = _
-    rw [read_write, if_pos rfl]
+    rw [read_write, ite_eq_left rfl]
     by_cases hp : t.scalar 6 0 = 0
     · have hz : A.det = 0 := by
         by_contra hn

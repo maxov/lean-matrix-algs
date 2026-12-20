@@ -18,7 +18,7 @@ theorem demand_cut (hw : ∀ x y, 0 ≤ D x y) (hD : ∃ x y, x ≠ y ∧ 0 < D 
 theorem two_le_card_of_demand {V K : Type} [Fintype V] [Zero K] [LT K] {W : V → V → K}
     (h : ∃ x y, x ≠ y ∧ 0 < W x y) : 2 ≤ Fintype.card V := by
   obtain ⟨x, y, hxy, _⟩ := h
-  haveI : Nontrivial V := ⟨x, y, hxy⟩
+  have : Nontrivial V := ⟨x, y, hxy⟩
   exact Fintype.one_lt_card
 
 /-- Nonuniform sparsest cut. For arbitrary nonnegative capacities and demands

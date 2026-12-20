@@ -154,18 +154,18 @@ theorem kernel_positive (vs : List V) (es : List E) (src dst : E → V)
     constructor
     · intro h
       have hi := propagate es src dst w P hw hp mix v (src e) h e mem
-        (by unfold rowWeight; rw [if_pos rfl])
-      simpa only [other, if_true] using hi
+        (by unfold rowWeight; rw [ite_eq_left rfl])
+      simpa only [other, ite_true] using hi
     · intro h
       by_cases self : src e = dst e
       · rw [self]; exact h
       · have hi := propagate es src dst w P hw hp mix v (dst e) h e mem
-          (by unfold rowWeight; rw [if_neg self, if_pos rfl])
-        simpa only [other, if_neg self, if_true] using hi
+          (by unfold rowWeight; rw [ite_eq_right self, ite_eq_left rfl])
+        simpa only [other, ite_eq_right self, ite_true] using hi
   by_cases h : P i v = 0
   · have diag : P v v = 0 := conn (fun j => P j v = 0) step i h v
     have eq := mix v v
-    rw [diag, Semiring.mul_zero, stop, if_pos rfl] at eq
+    rw [diag, Semiring.mul_zero, stop, ite_eq_left rfl] at eq
     have nn := CutCertificate.total_nonneg es _ (row_terms src dst w P hw hp v v)
     grind
   · have := hp i v

@@ -82,7 +82,6 @@ theorem expected_checked (B : Incidence.Bins) (pos : ∀ i, 0 < d i) (hr : 0 < r
   refine (Incidence.average_le B (Fin.succ_injective n) _ _ _
     (fun z => (checkTime n m : ℝ) + 1 * (bill n m r p z : ℝ)) ?_).trans ?_
   · intro w
-    dsimp only
     rw [one_mul,add_comm,← Nat.cast_add]
     exact Nat.cast_le.mpr (verdict G pos hr w _ (ok w)).2
   rw [affine,one_mul,add_comm]

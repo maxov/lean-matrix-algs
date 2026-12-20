@@ -76,7 +76,7 @@ theorem projected_exists (q : Budget δ p b) (hv : y.pot ≤ b) (hd : y.done = f
     (s : y.RationalData m) :
     ∃ v, y.Projected m v := by
   have hc : Fintype.card y.I ≠ 0 := of_decide_eq_false hd
-  haveI : Nonempty y.I := Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero hc)
+  have : Nonempty y.I := Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero hc)
   let X := fun i => gridX (y.B i) (y.A i).Q m p (y.x i) (y.r i)
   let U := fun i => gridU (y.B i) (y.A i).Q m p (y.x i) (y.r i)
   have plane (i : y.I) : GridPlane (y.A i) m (y.x i) (y.r i) := by
@@ -113,7 +113,7 @@ theorem columnChoice_spec (q : Budget δ p b) {y : State δ goal p b}
     (s : y.RationalData m) :
     y.Projected m (columnChoice q m y hv hd) := by
   have h := y.projected_exists q hv hd s
-  rw [columnChoice, dif_pos h]
+  rw [columnChoice, dite_eq_left h]
   exact h.choose_spec
 
 namespace Input

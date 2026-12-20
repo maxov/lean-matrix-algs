@@ -41,7 +41,7 @@ private theorem margin_init (A : ∀ i, SpectralCap (B i) p)
   rw [Finset.sum_add_distrib, ← Finset.smul_sum, mul_comm (p : ℝ), ← smul_smul] at hsum
   refine (add_le_add le_rfl hsum).trans ?_
   rw [add_comm (∑ i, z i • B i), ← add_assoc]
-  apply add_le_add_right
+  apply add_le_add_left
   have hle : (15 : ℝ) • ((p : ℝ) • (∑ i, (A i).reserve)) ≤ (15 : ℝ) • (17/16 : ℝ) • (1 : Matrix δ δ ℂ) :=
     smul_le_smul_of_nonneg_left hv (by norm_num)
   refine (add_le_add le_rfl hle).trans ?_

@@ -55,7 +55,7 @@ private theorem rational_matrix_of_cost (B : κ → Matrix δ δ ℂ) (Z : Matri
     apply Finset.sum_congr rfl
     intro j _
     ring
-  refine ⟨⟨IsHermitian.ext ?_, ?_⟩, ?_, ?_, eq⟩
+  refine ⟨Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (IsHermitian.ext ?_) ?_, ?_, ?_, eq⟩
   · intro i j
     simp only [hR, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, star_trivial,
       add_comm (E j i)]
@@ -102,6 +102,7 @@ theorem rational_weighted_direction [DecidableEq ι] [DecidableEq κ] [Nonempty 
     rw [LinearMap.toMatrix'_apply]
     apply hjq
     intro k
+    rw [Pi.single_apply]
     split
     · exact ⟨1, Rat.cast_one⟩
     · exact ⟨0, Rat.cast_zero⟩

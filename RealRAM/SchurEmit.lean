@@ -85,7 +85,7 @@ theorem emit_spec (h : Network A) (k i : Fin n) :
   · have ne : i ≠ k := by rintro rfl; exact (h.diag _).not_gt lt
     let e : Edit n := ⟨i,k,coeff A k i,ne⟩
     have r : record A k i = some e := by simp [record,ne,lt.ne,e]
-    rw [if_pos (decide_eq_true lt),r]
+    rw [ite_eq_left (decide_eq_true lt),r]
     refine ⟨?_,le_rfl⟩
     change Data G d b p A (ops ++ [e]) (push.run (RealRAM.push i.val (RealRAM.push k.val emptyEnv)) s).value
     have run : (push.run (RealRAM.push i.val (RealRAM.push k.val emptyEnv)) s).value = append s ops.length e := by
@@ -101,7 +101,7 @@ theorem emit_spec (h : Network A) (k i : Fin n) :
     · simp [record,a]
     have z := le_antisymm (h.off i k a) (not_lt.mp lt)
     simp [record,a,z]
-  rw [if_neg (by simpa using lt : ¬ decide (A i k < 0) = true), r]
+  rw [ite_eq_right (by simpa using lt : ¬ decide (A i k < 0) = true), r]
   exact ⟨by simpa using hs,by change 10 ≤ 44; decide⟩
 
 def column := Code.forRange (header 0) emit

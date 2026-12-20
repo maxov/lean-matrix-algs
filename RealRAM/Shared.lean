@@ -1,4 +1,4 @@
-import RealRAM.Plan
+import RealRAM.Realization
 
 namespace RealRAM.Shared
 open Bilinear
@@ -64,23 +64,23 @@ def result (a : Input F) : ℝ × Packed :=
   let u := A.action a.data a.x
   (dotProduct u u,⟨a.rows,u + a.y⟩)
 
-def plan : Plan false (inputs A.storage) output (result A) :=
-  .bind (.call (retain A p).realize) (.call (reduceAdd p).realize)
+def plan : Realization (inputs A.storage) output (GraphOf (result A)) false :=
+  (reduceAdd p).realize.comp (retain A p).realize
 
-theorem emitted : (plan A p).lower.impl.program =
+theorem emitted : (plan A p).impl.program =
     A.code 1 p.u ;; inner p.u p.u 4 false ;; VectorAdd.placed p.u 2 3 := rfl
 
 def time (a : Input F) := A.cost a.data a.x + (Dot.budget a.rows + (3 + 9 * a.rows))
 
 theorem verified : ComputableWithin (inputs A.storage) output (GraphOf (result A)) (time A) :=
-  (plan A reuse).computable
+  (plan A reuse).impl.computable
 
-theorem sameBudget : (plan A fresh).lower.time = (plan A reuse).lower.time := rfl
+theorem sameBudget : (plan A fresh).time = (plan A reuse).time := rfl
 
 theorem both (a : Input F) (s : Memory) (h : (inputs A.storage).holds a s) :
-    output.holds (result A a) (run (plan A p).lower.impl.program emptyEnv s).value ∧
-    (run (plan A p).lower.impl.program emptyEnv s).usage.steps ≤ time A a := by
-  obtain ⟨⟨_,_,rfl,out⟩,tm⟩ := (plan A p).lower.impl.correct a s h
+    output.holds (result A a) (run (plan A p).impl.program emptyEnv s).value ∧
+    (run (plan A p).impl.program emptyEnv s).usage.steps ≤ time A a := by
+  obtain ⟨⟨_,_,rfl,out⟩,tm⟩ := (plan A p).impl.correct a s h
   exact ⟨out,tm⟩
 
 end

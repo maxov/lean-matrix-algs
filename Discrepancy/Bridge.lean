@@ -223,7 +223,7 @@ theorem controlled_of_small (hf : Feas A K x r M) (hv : value A x r M ≤ b)
     rw [ht0]
     apply le_trans _ hv
     unfold value
-    apply add_le_add_left
+    apply add_le_add_right
     refine Finset.sum_le_sum fun i _ => ?_
     rw [hs.s0, Complex.norm_of_nonneg (hf.pos i).le, hg0, norm_inv,
       Complex.norm_of_nonneg (hf.slack i).le]

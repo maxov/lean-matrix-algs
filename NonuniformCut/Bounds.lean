@@ -63,11 +63,11 @@ theorem scales_upper (hd : Valid d) (hv : ∀ x y, energy (v x - v y) = d x y)
         896 * (d x y)^2 * growth d x r) := by
       refine sum_le_sum fun r hr => ?_
       by_cases h : r < d x y
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         exact le_add_of_le_of_nonneg
           (mul_le_mul_of_nonneg_left (fine_bound hv (hh r hr) x y h) (hpos r hr).le)
           (mul_nonneg (by positivity) (growth_nonneg_bound hd x (hpos r hr)))
-      · rw [if_neg h, zero_mul, zero_add]
+      · rw [ite_eq_right h, zero_mul, zero_add]
         exact (hh r hr).slow x y (le_of_not_gt h)
     _ = (∑ r ∈ R.filter (fun r => r < d x y), r) * (98 * d x y) +
         896 * (d x y)^2 * ∑ r ∈ R, growth d x r := by

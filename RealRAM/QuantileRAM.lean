@@ -57,8 +57,8 @@ theorem phase_spec (b : Bool) (hs : inputs.holds a s) :
     · intro l hl
       simp only [Memory.writeNat,Function.update_self,Function.update_apply]
       by_cases h : l.val = i
-      · rw [if_pos h,show l = j from Fin.ext h]
-      rw [if_neg h,saved,ht.2 l (by omega)]
+      · rw [ite_eq_left h,show l = j from Fin.ext h]
+      rw [ite_eq_right h,saved,ht.2 l (by omega)]
     · have lim := (a.pick b j).isLt
       have bk : bank b ≤ 15 := by cases b <;> decide
       unfold peak; omega

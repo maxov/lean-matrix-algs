@@ -37,7 +37,7 @@ theorem dyadic_bounds {B : ℕ} (hB : 18 ≤ B) :
   · exact_mod_cast Nat.le_pow_clog (by decide : 1 < 2) (B^32)
   · intro k hk
     have hr : 2 ^ (depth B).pred < B^32 :=
-      Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (by omega)
+      Nat.pow_pred_clog_lt_self 2 (by omega)
     have h2 : 2 ^ k ≤ 2 * B^32 := by
       refine (Nat.pow_le_pow_right (by decide : 0 < 2) hk).trans ?_
       conv_lhs => rw [← Nat.succ_pred_eq_of_pos (show 0 < depth B by omega), pow_succ']

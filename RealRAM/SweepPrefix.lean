@@ -56,11 +56,11 @@ theorem fill_spec (G : Graph n m) (x : Vec n) (π : Order n) :
     intro j hj
     rw [read_write]
     by_cases eq : j = k+1
-    · rw [if_pos eq, eq, ht.2 k le_rfl]
+    · rw [ite_eq_left eq, eq, ht.2 k le_rfl]
       have d : t.scalar 2 k = diff G π ⟨k,hk⟩ := ht.1.keep (by decide) dx ⟨k,hk⟩
       rw [d]
       exact (capacity_step G π ⟨k,hk⟩).symm
-    · rw [if_neg eq, ht.2 j (by omega)]
+    · rw [ite_eq_right eq, ht.2 j (by omega)]
   apply (Hoare.loop_const (header 0) n I 9 (P := I 0)
     (fun _ ht => ⟨(h.keep ht.1 (by decide) (by decide)).graph.vertices, ht⟩) step).post
   exact fun _ ht => ⟨h.keep ht.1 (by decide) (by decide), ht.2⟩

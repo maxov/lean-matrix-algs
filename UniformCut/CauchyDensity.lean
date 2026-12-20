@@ -47,7 +47,7 @@ theorem cdf (a : ℝ) (ha : 0 ≤ a) :
     law.real {x | |x| ≤ a} = 2*Real.arctan a/Real.pi := by
   have interval : {x : ℝ | |x| ≤ a} = Set.Icc (-a) a := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_Icc, abs_le]
+    simp only [Set.mem_ofPred_eq, Set.mem_Icc, abs_le]
   have pos : 0 ≤ ∫ x in Set.Icc (-a) a, pdf x :=
     integral_nonneg fun x => (pdf_pos x).le
   rw [interval, measureReal_def, law_apply, ENNReal.toReal_ofReal pos, factor, integral_const_mul,

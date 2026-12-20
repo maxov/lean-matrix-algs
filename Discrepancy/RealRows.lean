@@ -65,12 +65,12 @@ theorem real_direction (J : Matrix ι κ ℝ) (d : κ → ℝ)
   · funext k
     have hz : ((A *ᵥ w) k : ℝ) = 0 := by rw [show A *ᵥ w = 0 from hk, Pi.zero_apply, Rat.cast_zero]
     simpa only [mulVec, dotProduct, Matrix.map_apply, Rat.cast_sum,
-      Rat.cast_mul, Pi.zero_apply] using hz
+      Rat.cast_mul, Pi.zero_apply] using! hz
   · have h : 0 < (weight b w : ℝ) := Rat.cast_pos.mpr hp
     simpa only [weight, Rat.cast_sum, Rat.cast_mul, Rat.cast_pow] using h
   · have h : ((w ⬝ᵥ (R *ᵥ w) : ℚ) : ℝ) ≤ (weight b w : ℝ) / 32 := by
       exact_mod_cast (show w ⬝ᵥ (R *ᵥ w) ≤ weight b w / 32 from hc)
     simpa only [weight, mulVec, dotProduct, Matrix.map_apply,
-      Rat.cast_sum, Rat.cast_mul, Rat.cast_pow] using h
+      Rat.cast_sum, Rat.cast_mul, Rat.cast_pow] using! h
 
 end MatrixDiscrepancy.RationalProjector

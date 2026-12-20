@@ -31,17 +31,17 @@ private theorem total_indicator (vs : List V) (nd : vs.Nodup) (a : V) (mem : a �
     rw [total]
     by_cases ha : a = i
     · subst a
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have z : total vs (fun j => if i = j then x else (0:R)) = 0 := by
         clear mem nd nd' ih
         induction vs with
         | nil => rfl
         | cons j js ih =>
           simp only [List.mem_cons, _root_.not_or] at fresh
-          rw [total, if_neg fresh.1, ih fresh.2]
+          rw [total, ite_eq_right fresh.1, ih fresh.2]
           grind
       rw [z]; grind
-    · rw [if_neg ha, ih nd' ((List.mem_cons.mp mem).resolve_left ha)]
+    · rw [ite_eq_right ha, ih nd' ((List.mem_cons.mp mem).resolve_left ha)]
       grind
 
 /-- Regroup two directed endpoints into an undirected energy term. -/
@@ -62,9 +62,9 @@ theorem edge_charge (vs : List V) (nd : vs.Nodup) (allV : ∀ i, i ∈ vs)
     unfold radius rowWeight other pay
     by_cases hs : src e = i
     · subst i
-      simp only [if_true, if_neg (Ne.symm distinct)]
+      simp only [ite_true, ite_eq_right (Ne.symm distinct)]
       grind
-    · simp only [if_neg hs]
+    · simp only [ite_eq_right hs]
       split <;> grind
   rw [atEnds, total_add, total_indicator vs nd _ (allV _), total_indicator vs nd _ (allV _)]
   unfold pay
@@ -109,15 +109,15 @@ theorem radius_is_tv (vs : List V) (src dst : E → V) (tv : E → R)
   unfold radius rowWeight other
   by_cases hs : src e = i
   · subst i
-    simp only [if_true]
+    simp only [ite_true]
     exact htv e
-  · simp only [if_neg hs]
+  · simp only [ite_eq_right hs]
     by_cases hd : dst e = i
     · subst i
-      simp only [if_true]
+      simp only [ite_true]
       rw [htv e]
       exact congrArg (total vs) (funext fun v => reverse_mag _ _)
-    · simp only [if_neg hd]
+    · simp only [ite_eq_right hd]
       rw [total_zero vs _ (by intro v; unfold mag; split <;> grind)]
       grind
 

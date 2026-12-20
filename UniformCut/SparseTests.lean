@@ -186,12 +186,12 @@ private theorem row_sum (g : Graph vs es src dst) (lay : Layout vs is test ls ow
   let rs := row src dst ls owner e
   let pp := fun (a j : E ⊕ I) => (if a = j then (1:ℝ) else 0) * f j
   have left (a) : total js (pp a) = f a :=
-    (Game.point js f a (test_nodup g lay)).trans (if_pos (all_tests g lay a))
+    (Game.point js f a (test_nodup g lay)).trans (ite_eq_left (all_tests g lay a))
   have right (j) : total rs (fun a => pp a j) = flag src dst test j e * f j := by
     have h := Game.point rs (fun _ => f j) j (row_nodup lay src dst e)
     simp only [pp, eq_comm (a := j)] at h ⊢
     rw [h, ← row_flag lay src dst e j]
-    split <;> simp_all only [one_mul,zero_mul,rs,if_pos]
+    split <;> simp_all only [one_mul,zero_mul,rs,ite_eq_left]
   calc
     _ = total rs (fun a => total js (pp a)) := by simp only [left]; rfl
     _ = total js (fun j => total rs (fun a => pp a j)) := total_swap rs js pp
@@ -302,7 +302,7 @@ theorem by_test (g : Graph vs es src dst) (lay : Layout vs is test ls owner)
   apply congrArg (total es)
   funext e
   have h := (Game.point (RealCut.tests es is) (fun j => flag src dst test j e * f (j,e))
-    i (test_nodup g lay)).trans (if_pos (all_tests g lay i))
+    i (test_nodup g lay)).trans (ite_eq_left (all_tests g lay i))
   simpa only [ite_mul, mul_ite, zero_mul,mul_zero,one_mul] using h
 
 /-- Change only the destination index to apply the transpose. -/
@@ -316,7 +316,7 @@ theorem by_edge (g : Graph vs es src dst) (lay : Layout vs is test ls owner)
   apply congrArg (total (RealCut.tests es is))
   funext j
   have h := (Game.point es (fun e => flag src dst test j e * f (j,e))
-    a g.ndE).trans (if_pos (g.allE a))
+    a g.ndE).trans (ite_eq_left (g.allE a))
   simpa only [ite_mul, mul_ite, zero_mul,mul_zero,one_mul] using h
 
 /-- The capacity array is independent of the evolving weights. -/

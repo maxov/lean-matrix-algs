@@ -66,7 +66,7 @@ lemma mean_sq_le_second (hw : ∀ k ∈ s, 0 ≤ w k) (hm : ∑ k ∈ s, w k ≤
     fun k hk => mul_nonneg (hw k hk) (sq_nonneg _)
   calc
     _ ≤ (∑ k ∈ s, w k) * ∑ k ∈ s, w k * a k ^ 2 :=
-      Finset.sum_sq_le_sum_mul_sum_of_sq_eq_mul s hw hg (fun k _ => by ring)
+      Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s hw hg (fun k _ => le_of_eq (by ring))
     _ ≤ _ := mul_le_of_le_one_left (Finset.sum_nonneg hg) hm
 
 lemma slope_bounds (hw : ∀ k ∈ s, 0 ≤ w k) (hm : ∑ k ∈ s, w k ≤ 1)

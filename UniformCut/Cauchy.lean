@@ -28,7 +28,7 @@ theorem third (h : StandardCauchy ν) :
   have b := Real.arctan_add_arctan_lt_pi_div_two (show (4:ℝ)/3*(1/2) < 1 by norm_num)
   have c := Real.arctan_inv_of_pos (show (0:ℝ) < 2 by norm_num)
   rw [inv_eq_one_div] at c
-  have m : MeasurableSet {z : ℝ | |z| ≤ 2} := measurableSet_le measurable_id.abs measurable_const
+  have m : MeasurableSet {z : ℝ | |z| ≤ 2} := measurableSet_le continuous_abs.measurable measurable_const
   have eq : {z : ℝ | 2 < |z|} = {z : ℝ | |z| ≤ 2}ᶜ := by ext z; simp
   rw [h.cdf _ (by norm_num), eq, measureReal_compl m, show ν.real Set.univ = 1 by simp, h.cdf _ (by norm_num)]
   constructor
@@ -44,9 +44,9 @@ theorem scaled_tails (h : StandardCauchy ν) {Y : Ω → ℝ} (meas : Measurable
     μ.real {ω | 2 * |Y ω| < L} ≤ 1/3 ∧ μ.real {ω | 2 * L < |Y ω|} ≤ 1/3 := by
   have lin : Measurable (fun z : ℝ => L * z) := measurable_const.mul measurable_id
   have lo : MeasurableSet {z : ℝ | 2 * |z| < L} :=
-    measurableSet_lt (measurable_const.mul measurable_id.abs) measurable_const
+    measurableSet_lt (measurable_const.mul continuous_abs.measurable) measurable_const
   have hi : MeasurableSet {z : ℝ | 2 * L < |z|} :=
-    measurableSet_lt measurable_const measurable_id.abs
+    measurableSet_lt measurable_const continuous_abs.measurable
   change μ.real (Y ⁻¹' {z | 2 * |z| < L}) ≤ 1/3 ∧ μ.real (Y ⁻¹' {z | 2 * L < |z|}) ≤ 1/3
   rw [← map_measureReal_apply meas lo, ← map_measureReal_apply meas hi, law,
     map_measureReal_apply lin lo, map_measureReal_apply lin hi]

@@ -94,7 +94,7 @@ def pair (p : Realization A B (GraphOf f) ext) (q : Realization A C (GraphOf g) 
 
 def project (A : Layout X) (B : Layout Y) (f : X → Y)
     (h : ∀ x s, A.holds x s → B.holds (f x) s) : Realization A B (GraphOf f) ext :=
-  (Plan.view h).lower
+  (Algorithm.ofHoare (T := fun _ => 0) .skip (fun x s hx => ⟨h x s hx,le_rfl⟩)).realize
 
 def sum (u o : ℕ) (ne : u ≠ o) :
     Realization (vectorLayout u) (scalarLayout o) (GraphOf fun a => ∑ i, a.x i) false where

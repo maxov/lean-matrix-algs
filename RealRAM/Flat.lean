@@ -1,4 +1,5 @@
 import RealRAM.Complexity
+import CslibFrontier.Computability.Program.Assemble
 
 namespace RealRAM.Flat
 noncomputable section
@@ -85,18 +86,16 @@ inductive Op where
   | testN (lt : Bool) | testR (lt : Bool)
   | enter (counted : Bool) | leave (counted : Bool) | advance (counted : Bool)
 
-inductive Instr where
-  | op (a : Op)
-  | jump (skip : ℕ)
-  | cond (expected : Bool) (skip : ℕ)
-  | exhausted (skip : ℕ)
-  | back (distance : ℕ)
-  | halt
+  | clear | stop
 
 def pushN (m : Store w) (r : Reg) (x : ℕ) : Option (State w) :=
   if x < 2^w then some (m,{r with ns := x::r.ns}) else none
 
 def perform (m : Store w) (r : Reg) : Op → Option (State w)
+  | .clear => some (m,{r with flag := false})
+  | .stop => match r.fuel with
+    | _::fs => some (m,{r with flag := false, fuel := 0::fs})
+    | [] => none
   | .draw b => match r.ns with
     | i::xs =>
       let v := (r.tape r.cursor).toNat
@@ -157,109 +156,82 @@ def perform (m : Store w) (r : Reg) : Op → Option (State w)
       else some (m,{r with fuel := n::fs})
     | _ => none
 
+/- The bank and tape operations are specific to this instruction set.
+Sequencing, branches, loops, their costs and assembly come from CSLib. -/
+inductive Check where | flag | done
+
+def check (r : Reg) : Check → Bool
+  | .flag => r.flag
+  | .done => r.fuel.head? == some 0
+
+abbrev isa (w : ℕ) : Cslib.Program.InstructionSet where
+  Data := State w
+  Op := Op
+  Test := Check
+  eval a s := perform s.1 s.2 a
+  Holds t s := check s.2 t = true
+  Rejects t s := check s.2 t = false
+  rejects_not_holds := by intro _ _ h g; simp_all
+
+abbrev Block := Cslib.Program.Code Op Check
+abbrev Fragment (c : Block) (s t : State w) (k : ℕ) :=
+  Cslib.Program.ExecWithin (isa w) c s t k
+
+theorem primitive {s t : State w} (o : Op) (h : perform s.1 s.2 o = some t) :
+    Fragment (.op o) s t 1 := Cslib.Program.ExecWithin.op h
+
+inductive Instr where
+  | op (a : Op)
+  | goto (pc : ℕ)
+  | jumpIf (t : Check) (pc : ℕ)
+  | halt
+
 abbrev Text := List Instr
-def transition (pc : ℕ) (s : State w) : Instr → Option (ℕ × State w)
-  | .op a => (perform s.1 s.2 a).map (pc+1,·)
-  | .jump n => some (pc+1+n,s)
-  | .cond b n => some (pc+1+(if s.2.flag = b then n else 0),
-      (s.1,{s.2 with flag := false}))
-  | .exhausted n => match s.2.fuel with
-    | k::_ => some (pc+1+(if k = 0 then n else 0),s)
-    | _ => none
-  | .back n => if n ≤ pc then some (pc-n,s) else none
+
+def nextPC (p : Text) (s : ℕ × State w) : Option (ℕ × State w) := do
+  match ← p[s.1]? with
+  | .op a => return (s.1+1, ← perform s.2.1 s.2.2 a)
+  | .goto j => return (j,s.2)
+  | .jumpIf t j => return (if check s.2.2 t then j else s.1+1,s.2)
   | .halt => none
 
-inductive Status (w : ℕ) where
-  | fault
-  | halted (s : State w)
-  | next (pc : ℕ) (s : State w)
+abbrev machine (w : ℕ) : Cslib.Program.FlatMachine (isa w) where
+  Instr := Instr
+  op := Instr.op
+  goto := Instr.goto
+  jumpIf := Instr.jumpIf
+  Step p s t := nextPC p s = some t
+  step_op := by
+    intro p pc a x y h e
+    change perform x.1 x.2 a = some y at e
+    simp [nextPC,h,e]
+  step_goto := by intro p pc j x h; simp [nextPC,h]
+  step_jumpIf_pos := by
+    intro p pc j t x h e
+    change check x.2 t = true at e
+    simp [nextPC,h,e]
+  step_jumpIf_neg := by
+    intro p pc j t x h e
+    change check x.2 t = false at e
+    simp [nextPC,h,e]
 
-def step (p : Text) (pc : ℕ) (s : State w) : Status w :=
-  if pc < 2^w then match p[pc]? with
-    | none => .fault
-    | some .halt => .halted s
-    | some a => match transition pc s a with
-      | none => .fault
-      | some (j,t) => if j < 2^w then .next j t else .fault
-  else .fault
+/-- Assembly does not inspect the width. Only the evaluator checks operands. -/
+def assemble (c : Block) : Text := c.assemble (machine 0) 0 ++ [.halt]
 
-/-- A path counts unit-cost instructions. The exit PC is not executed. -/
-inductive Steps (p : Text) : ℕ → State w → ℕ → State w → ℕ → Prop where
-  | refl (i s) : Steps p i s i s 0
-  | one {i s j t} : step p i s = .next j t → Steps p i s j t 1
-  | trans {i s j t k u a b} : Steps p i s j t a → Steps p j t k u b → Steps p i s k u (a+b)
+abbrev Steps (p : Text) (s t : ℕ × State w) := Relation.RelatesInSteps ((machine w).Step p) s t
 
-def At (p : Text) (i : ℕ) (code : Text) :=
-  ∀ j a, code[j]? = some a → p[i+j]? = some a
-
-variable {p x y : Text} {i : ℕ}
-
-theorem At.left (h : At p i (x ++ y)) : At p i x := by
-  intro j a hj
-  exact h j a (by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp hj).choose]; exact hj)
-
-theorem At.right (h : At p i (x ++ y)) : At p (i+x.length) y := by
-  intro j a hj
-  rw [add_assoc]
-  apply h
-  rw [List.getElem?_append_right (by omega),Nat.add_sub_cancel_left]
-  exact hj
-
-theorem At.head {a : Instr} (h : At p i (a::x)) : p[i]? = some a := h 0 a rfl
-
-theorem At.tail {a : Instr} (h : At p i (a::x)) : At p (i+1) x := by
-  intro j b hj
-  rw [add_assoc,add_comm 1]
-  exact h _ _ (by simpa using hj)
-
-theorem At.bound (h : At p i x) (le : i ≤ p.length) : i+x.length ≤ p.length := by
-  cases x with
-  | nil => exact le
-  | cons a x =>
-    have hx := h x.length ((a::x)[x.length]'(by simp)) (List.getElem?_eq_getElem (by simp))
-    have := (List.getElem?_eq_some_iff.mp hx).choose
-    simp only [List.length_cons]; omega
-
-def Within (p : Text) (i : ℕ) (s : State w) (j : ℕ) (t : State w) (k : ℕ) :=
-  ∃ n ≤ k, Steps p i s j t n
-
-variable {s t u : State w} {j k a b : ℕ}
-theorem Within.trans (h : Within p i s j t a) (g : Within p j t k u b) :
-    Within p i s k u (a+b) := by
-  obtain ⟨_,ha,f⟩ := h
-  obtain ⟨_,hb,g⟩ := g
-  exact ⟨_,Nat.add_le_add ha hb,f.trans g⟩
-
-theorem Within.mono (h : Within p i s j t a) (g : a ≤ b) : Within p i s j t b :=
-  let ⟨n,le,d⟩ := h; ⟨n,le.trans g,d⟩
-
-theorem single {z : Instr} (hp : p.length < 2^w) (atPC : p[i]? = some z)
-    (le : j ≤ p.length) (h : transition i s z = some (j,t)) :
-    Within p i s j t 1 := by
-  have hi := ((List.getElem?_eq_some_iff.mp atPC).choose).trans hp
-  have hj := le.trans_lt hp
-  refine ⟨1,le_rfl,.one ?_⟩
-  unfold step
-  rw [if_pos hi,atPC]
-  cases z <;> simp only [h,if_pos hj]
-  cases h
-
-def Fragment (code : Text) (s t : State w) (k : ℕ) :=
-  ∀ p i, p.length < 2^w → i ≤ p.length → At p i code → Within p i s (i+code.length) t k
-
-theorem Fragment.seq (h : Fragment x s t a) (g : Fragment y t u b) :
-    Fragment (x++y) s u (a+b) := by
-  intro p i hp hi hxy
-  rw [List.length_append,← add_assoc]
-  exact (h p i hp hi hxy.left).trans (g p _ hp (hxy.left.bound hi) hxy.right)
-
-theorem Fragment.mono (h : Fragment x s t a) (g : a ≤ b) : Fragment x s t b :=
-  fun p i hp hi hx => (h p i hp hi hx).mono g
-
-theorem primitive (o : Op) (h : perform s.1 s.2 o = some t) :
-    Fragment [.op o] s t 1 := by
-  intro p i hp hi hx
-  exact single hp hx.head (hx.bound hi) (by simp [transition,h])
+theorem assembled {c : Block} {s t : State w} {k : ℕ} (h : Fragment c s t k) :
+    ∃ n ≤ k, Steps (assemble c) (0,s) (c.size,t) n ∧
+      (assemble c)[c.size]? = some .halt := by
+  obtain ⟨n,hn,he⟩ := h
+  refine ⟨n, hn, ?_, ?_⟩
+  · have run := he.runs (machine w) [] [.halt]
+    have same (pc : ℕ) : c.assemble (machine w) pc = c.assemble (machine 0) pc := by
+      clear run he hn
+      induction c generalizing pc <;> simp_all [Cslib.Program.Code.assemble]
+    simpa only [List.length_nil, List.nil_append, zero_add, same, assemble] using run
+  · have hl := Cslib.Program.Code.length_assemble (machine 0) c 0
+    rw [assemble,List.getElem?_append_right hl.le,hl,Nat.sub_self]; rfl
 
 end
 end RealRAM.Flat

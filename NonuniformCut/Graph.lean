@@ -1,5 +1,5 @@
 import NonuniformCut.Gap
-import RealRAM.Cut
+import RealRAM.FrontierEnergy
 import RealRAM.Sparse
 
 /-! Evaluate either the capacity or the demand of a cut on an edge list.
@@ -29,6 +29,13 @@ theorem cost_graphWeights (d : Fin n → Fin n → ℝ) :
 theorem graph_cut_cost (S : Finset (Fin n)) :
     cost (graphWeights G) (cut S) = Cut.capacity G S := by
   simp [cost_graphWeights, cut, Cut.capacity, mul_ite]
+
+/-- Uniform exact-real RAM cost for the cut objective, with input given by
+the edge list and the membership vector. No dense matrix is allocated. -/
+theorem graph_cut_work : Cslib.GenericRAM.Algebraic.RealComputableInO
+    (fun a : Cut.Instance => cost (graphWeights a.graph) (cut a.side)) (· + 1) Cut.Instance.m := by
+  simp_rw [graph_cut_cost]
+  exact MatrixAlgorithms.Cut.capacity_work
 
 /-- A stored membership vector suffices to evaluate one cut weight in one pass. -/
 theorem graph_cut_spec {s : Memory} {a out : BankId} {S : Finset (Fin n)}

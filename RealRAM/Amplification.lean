@@ -61,7 +61,7 @@ theorem amplify (x : α) (p : ℝ) (hp : 0 ≤ p)
     apply mono_on
     intro z i hz
     by_cases h : fail z
-    · simp only [if_pos h,mul_one]
+    · simp only [ite_eq_left h,mul_one]
       exact ih z (.next hy hz h)
     · simp [h,expect]
 

@@ -64,7 +64,7 @@ theorem algorithm_success (v : V → I → ℚ)
     (hp : 0 < cost (realWeights D) (realWeights (distances v))) :
     1/67108864 ≤ prob (fun w => wins (realWeights C) (realWeights D)
       (realWeights (distances v)) (roundCut v C D w)) := by
-  haveI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
   let d := distances v
   let S := rationalScales d
   obtain ⟨hpos, cover, fine, hlog, hsize⟩ := rationalScales_spec d hd

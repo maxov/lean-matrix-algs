@@ -81,7 +81,6 @@ theorem cap (G : Graph n m) (r : ℕ) (hr : 0 < r) (V : Finset (Fin n))
   rw [← eq]
   refine (run_mono ?_).trans (expected_charge G r hr V)
   intro y _
-  dsimp
   split
   · simpa using ‹limit ≤ (charge V.card y : ℝ)›
   simp

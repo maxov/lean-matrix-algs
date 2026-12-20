@@ -1,5 +1,5 @@
 import RealRAM.Vector
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Positivity
 
 namespace RealRAM

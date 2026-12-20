@@ -36,9 +36,12 @@ theorem cauchy_projection {X : Ω → V → ℝ} (vs : List V) (nd : vs.Nodup)
       ν.map (fun z => total vs (fun i => |coeff i|) * z) := by
   let Y := fun i ω => coeff i * X ω i
   have hm (i : V) : AEMeasurable (fun ω => X ω i) μ := by
-    apply AEMeasurable.of_map_ne_zero
-    rw [coord]
-    exact NeZero.ne _
+    by_contra h
+    have hv := law 1
+    rw [← coord i, Measure.map_of_not_aemeasurable_of_ne_zero h (NeZero.ne _), charFun_dirac] at hv
+    have e := congrArg norm hv
+    simp [Complex.norm_exp] at e
+    exact (Real.exp_lt_one_iff.mpr (by norm_num : (-1:ℝ) < 0)).ne e.symm
   have scaled (i : V) : μ.map (Y i) = ν.map (coeff i * ·) := by
     change μ.map ((coeff i * ·) ∘ (fun ω => X ω i)) = _
     rw [← AEMeasurable.map_map_of_aemeasurable (measurable_id'.const_mul _).aemeasurable (hm i),
@@ -52,7 +55,7 @@ theorem cauchy_projection {X : Ω → V → ℝ} (vs : List V) (nd : vs.Nodup)
     rw [Measure.map_const, Measure.map_const, measure_univ, measure_univ]
   | cons i xs ih =>
     obtain ⟨fresh,ndl⟩ := List.nodup_cons.mp nd
-    have ind' := ind.indepFun_finset_sum_of_notMem₀ meas
+    have ind' := ind.indepFun_finsetSum_of_notMem₀ meas
       (show i ∉ xs.toFinset by simpa using fresh)
     let Z := fun ω => total xs (fun j => coeff j * X ω j)
     rw [←show Z = ∑ j ∈ xs.toFinset, Y j from total_fun_toFinset xs ndl Y] at ind'

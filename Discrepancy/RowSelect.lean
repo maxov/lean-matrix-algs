@@ -118,9 +118,9 @@ theorem select_spec :
         Submodule.span ℚ (Set.range J.row) ∧
       (select J).2.length = n := by
   obtain ⟨hi,hs,hc⟩ := run_spec J (List.finRange n).reverse
-  refine ⟨hi, ?_, by simpa only [List.length_reverse, List.length_finRange] using hc⟩
-  change Submodule.span ℚ (Set.range ((↑(select J).1 : Set (Fin n)).restrict J.row)) = _
-  rw [Set.range_restrict]
+  refine ⟨hi, ?_, by simpa only [List.length_reverse, List.length_finRange] using! hc⟩
+  change Submodule.span ℚ (Set.range ((↑(select J).1 : Set (Fin n)).domRestrict J.row)) = _
+  rw [Set.range_domRestrict]
   apply le_antisymm (Submodule.span_mono (Set.image_subset_range _ _))
   apply Submodule.span_le.mpr
   rintro _ ⟨i,rfl⟩
@@ -133,7 +133,7 @@ theorem cost_bound : (select J).2.length = n ∧ cost J ≤ n * Dense.gramTime n
   have hc := (select_spec J).2.2
   refine ⟨hc, ?_⟩
   unfold cost
-  refine (List.sum_le_card_nsmul _ (Dense.gramTime n d) ?_).trans ?_
+  refine (List.sum_le_length_nsmul _ (Dense.gramTime n d) ?_).trans ?_
   · intro x hx
     obtain ⟨s,_,rfl⟩ := List.mem_map.mp hx
     have hs : s.card ≤ n := by simpa using Finset.card_le_univ s

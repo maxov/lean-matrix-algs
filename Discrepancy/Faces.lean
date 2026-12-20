@@ -44,7 +44,7 @@ private theorem round_le (ep : Endpoint) (hp : 2 ≤ p) (n : ℕ)
     ∃ s : ι → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ (∑ i, s i • B i) ≤ K := by
   induction n generalizing ι K M with
   | zero =>
-    haveI : IsEmpty ι := Fintype.card_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hn)
+    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hn)
     exact empty_rounding h
   | succ n ih =>
     rcases isEmpty_or_nonempty ι with hempty | hne
@@ -58,11 +58,11 @@ private theorem round_le (ep : Endpoint) (hp : 2 ≤ p) (n : ℕ)
     refine ⟨s, ?_, ?_⟩
     · intro j
       by_cases hj : j ≠ i
-      · simpa only [s, dif_pos hj] using hw ⟨j, hj⟩
-      · simpa only [s, dif_neg hj] using hi
+      · simpa only [s, dite_eq_left hj] using hw ⟨j, hj⟩
+      · simpa only [s, dite_eq_right hj] using hi
     · rw [sum_delete i]
-      have hs : s i = y i := dif_neg (not_not.mpr rfl)
-      have ht (j : {j // j ≠ i}) : s j.val = w j := dif_pos j.property
+      have hs : s i = y i := dite_eq_right (not_not.mpr rfl)
+      have ht (j : {j // j ≠ i}) : s j.val = w j := dite_eq_left j.property
       simpa only [hs, ht] using le_sub_iff_add_le'.mp hbudget
 
 /-- Any feasible instance admits a complete signing once the endpoint theorem

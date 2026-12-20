@@ -15,7 +15,7 @@ private def scanRadii : K → List K → Finset K
   | lo, q :: qs =>
       if lo ≤ q then insert q (scanRadii (8 * q) qs) else scanRadii lo qs
 
-private theorem scanRadii_spec [IsStrictOrderedRing K] (lo : K) (qs : List K) (hs : qs.Sorted (· ≤ ·))
+private theorem scanRadii_spec [IsStrictOrderedRing K] (lo : K) (qs : List K) (hs : qs.Pairwise (· ≤ ·))
     (hp : ∀ q ∈ qs, 0 < q) :
     (∀ r ∈ scanRadii lo qs, r ∈ qs ∧ lo ≤ r) ∧
     (∀ q ∈ qs, lo ≤ q → ∃ r ∈ scanRadii lo qs, q < 8 * r ∧ r ≤ q) ∧
@@ -23,7 +23,7 @@ private theorem scanRadii_spec [IsStrictOrderedRing K] (lo : K) (qs : List K) (h
   induction qs generalizing lo with
   | nil => simp [scanRadii]
   | cons q qs ih =>
-    obtain ⟨hmin, hs'⟩ := List.sorted_cons.mp hs
+    obtain ⟨hmin, hs'⟩ := List.pairwise_cons.mp hs
     have hq := hp q (List.mem_cons_self ..)
     have hp' : ∀ r ∈ qs, 0 < r := fun r hr => hp r (List.mem_cons_of_mem _ hr)
     rw [scanRadii]
@@ -76,7 +76,7 @@ private theorem greedyScales_spec (d : V → V → K) :
   intro R
   let T := radiusCandidates d
   have hT : ∀ q ∈ T, 0 < q := fun _ hq => (mem_filter.mp hq).2
-  obtain ⟨hsub, hcov, hsep⟩ := scanRadii_spec 0 _ (T.sort_sorted (· ≤ ·))
+  obtain ⟨hsub, hcov, hsep⟩ := scanRadii_spec 0 _ (T.pairwise_sort (· ≤ ·))
     (fun q hq => hT q ((mem_sort _).mp hq))
   have sub : R ⊆ T := fun r hr => (mem_sort _).mp (hsub r hr).1
   refine ⟨fun r hr => hT r (sub hr), ?_, hsep, ?_⟩
@@ -100,8 +100,8 @@ private theorem sumGaps (R : Finset ℝ) (f g : ℝ → ℝ) (b : ℝ)
     (hchain : ∀ r ∈ R, ∀ s ∈ R, r < s → g r ≤ f s) :
     ∑ r ∈ R, (g r - f r) ≤ b := by
   induction R using Finset.induction_on_max generalizing b with
-  | h0 => simpa using hb
-  | step a R hmax ih =>
+  | empty => simpa using hb
+  | insert a R hmax ih =>
     have ha := mem_insert_self a R
     have hR : R ⊆ insert a R := subset_insert ..
     have hsum := ih (f a) (hlo a ha) (fun r hr => hlo r (hR hr))

@@ -100,7 +100,7 @@ theorem piece_rational {B Q : Matrix δ δ ℂ}
 theorem weighted_pieces_rational {B Q : Matrix δ δ ℂ}
     (hB : B ∈ gaussianRat.matrix) (hQ : Q ∈ gaussianRat.matrix) (m : ℕ) (c : ℕ → ℚ) :
     (∑ k ∈ Finset.range (m+1), (c k : ℝ) • piece B Q m k) ∈ gaussianRat.matrix :=
-  gaussianRat.matrix.sum_mem (fun k _ => rat_smul_mem (c k) (piece_rational hB hQ m k))
+  sum_mem (fun k _ => rat_smul_mem (c k) (piece_rational hB hQ m k))
 
 /-- Rational inputs and rational state coordinates suffice for evaluating the
 cap and both of its chosen slopes directly as matrix sums. -/
@@ -122,11 +122,11 @@ theorem cap_and_slopes_rational {B Q : Matrix δ δ ℂ}
   have hd (k : ℕ) : (d k : ℝ) = slope p x r (grid m k) := by
     unfold d slope
     rw [← hl, ← hg, ← Rat.cast_abs]
-    by_cases h : l k ≤ |q k| <;> simp only [Rat.cast_le, h, if_true, if_false, Rat.cast_zero]
+    by_cases h : l k ≤ |q k| <;> simp only [Rat.cast_le, h, ite_true, ite_false, Rat.cast_zero]
   refine ⟨?_, ?_, ?_⟩
   · simpa only [hc] using weighted_pieces_rational hB hQ m (fun k => min (l k) |q k|)
   · simpa only [hd] using weighted_pieces_rational hB hQ m d
-  · refine gaussianRat.matrix.sum_mem fun k _ => ?_
+  · refine sum_mem fun k _ => ?_
     have heq : (((p : ℚ) * (d k)^2 : ℚ) : ℝ) = (p : ℝ) * slope p x r (grid m k)^2 := by
       rw [Rat.cast_mul, Rat.cast_natCast, Rat.cast_pow, hd]
     rw [← heq]

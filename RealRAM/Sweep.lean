@@ -66,14 +66,14 @@ theorem reconstruct_spec (sorted : Monotone (x ∘ π)) (nonconst : ∃ i j, x i
     have hb := get u h
     change decide (u.nat 0 0 < u.nat 5 0 + u.nat 5 0) = true at ht
     rw [decide_eq_true_eq, h.1.graph.vertices] at ht
-    rw [side, if_pos ht] at hb
+    rw [side, ite_eq_left ht] at hb
     exact ⟨⟨h.1.graph.keep out.1.1 (by decide),_,hb.1,hb.2,out.1.2⟩,out.2⟩
   · rintro u ⟨h,ht⟩
     have out := prefix_spec h.1.toTable u rfl
     have hb := get u h
     change decide (u.nat 0 0 < u.nat 5 0 + u.nat 5 0) = false at ht
     rw [decide_eq_false_iff_not, h.1.graph.vertices] at ht
-    rw [side, if_neg ht] at hb
+    rw [side, ite_eq_right ht] at hb
     exact ⟨⟨h.1.graph.keep out.1.1 (by decide),_,hb.1,hb.2,out.1.2⟩,out.2⟩
   · change 9 + max (3+n*12) (3+n*14) ≤ _
     omega

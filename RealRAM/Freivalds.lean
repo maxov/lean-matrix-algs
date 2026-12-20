@@ -128,14 +128,14 @@ theorem rounds_sound (ne : a.A * a.B ≠ a.C) (h : Data a s) (hs : flag s ≤ 1)
       simp only [hw] at hh
       simp only [charge_pay]
       by_cases ok : flag r.value = 0
-      · rw [if_pos ok,mul_one]
+      · rw [ite_eq_left ok,mul_one]
         exact ih hh.1 hh.2.1
       · have no : flag r.value = 1 := by have := hh.2.1; omega
-        rw [if_neg ok,mul_zero]
+        rw [ite_eq_right ok,mul_zero]
         cases k with
         | zero => simp [repeatUntil,Tree.expect,no]
         | succ k =>
-          rw [repeatUntil,if_pos (show (rejected.eval emptyEnv r.value).value = true from
+          rw [repeatUntil,ite_eq_left (show (rejected.eval emptyEnv r.value).value = true from
             decide_eq_true no)]
           simp [Tree.expect,no]
 

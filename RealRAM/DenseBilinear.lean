@@ -38,7 +38,7 @@ private theorem row_spec {wgt src o : ℕ} (hw : wgt ≠ o) (hx : src ≠ o) (a 
     refine ⟨?_, le_rfl⟩
     change I 0 (t.write o i 0)
     refine ⟨⟨f.write _ _,fun j hj => ?_⟩, by simp⟩
-    rw [read_write, if_neg (ne_of_lt hj), h j hj]
+    rw [read_write, ite_eq_right (ne_of_lt hj), h j hj]
   apply init.seq
   apply (Hoare.loop_const (p := accumulateAt wgt src o) (e := push i emptyEnv) (P := I 0)
     (.load 0 (.lit 1)) a.cols I 15 ?_ ?_).post
@@ -59,8 +59,8 @@ private theorem row_spec {wgt src o : ℕ} (hw : wgt ≠ o) (hx : src ≠ o) (a 
     refine ⟨?_, le_rfl⟩
     change I (k+1) (t.write o i v)
     refine ⟨⟨f.write _ _,fun l hl => ?_⟩, ?_⟩
-    · rw [read_write, if_neg (ne_of_lt hl), h l hl]
-    rw [read_write, if_pos rfl, sum_range_succ]
+    · rw [read_write, ite_eq_right (ne_of_lt hl), h l hl]
+    rw [read_write, ite_eq_left rfl, sum_range_succ]
     have entry : t.scalar wgt (k + a.cols * i.val) = a.data i j :=
       Dense.cell (f.keep hw mat) i j
     have x : t.scalar src k = a.x j := f.keep hx vec j

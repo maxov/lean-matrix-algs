@@ -25,8 +25,8 @@ theorem exists_row_basis [Fintype ι] :
   obtain ⟨b, -, -, hsp, hi⟩ := exists_linearIndepOn_extension h (Set.empty_subset Set.univ)
   obtain ⟨s, rfl⟩ : ∃ s : Finset ι, (s : Set ι) = b := ⟨b.toFinset, Set.coe_toFinset b⟩
   refine ⟨s, hi, ?_⟩
-  change Submodule.span ℚ (Set.range ((s : Set ι).restrict J.row)) = _
-  rw [Set.range_restrict]
+  change Submodule.span ℚ (Set.range ((s : Set ι).domRestrict J.row)) = _
+  rw [Set.range_domRestrict]
   rw [Set.image_univ] at hsp
   exact le_antisymm (Submodule.span_mono (Set.image_subset_range _ _))
     (Submodule.span_le.mpr hsp)

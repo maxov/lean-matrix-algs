@@ -70,7 +70,7 @@ private theorem charge_failure {P Q : Prop} {c limit : ℕ} (pos : 0 < limit)
     unfold failureIndicator
     split_ifs <;> linarith
   unfold failureIndicator
-  split_ifs <;> first | contradiction | linarith
+  split_ifs <;> linarith
 
 theorem solve_failure (B : Incidence.Bins) (box : SDD.Bounds d G.weight L D W)
     (hr : 0 < r) (p limit : ℕ) (pos : 0 < limit) :

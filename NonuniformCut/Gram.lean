@@ -14,6 +14,7 @@ positive semidefiniteness criterion. -/
 theorem posSemidef_iff (Q : V → V → ℝ) :
     (Matrix.of Q).PosSemidef ↔ (∀ x y, Q x y = Q y x) ∧
       (∀ f : V → ℝ, 0 ≤ ∑ x, ∑ y, f x * Q x y * f y) := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
   apply and_congr
   · constructor
     · intro h x y

@@ -25,7 +25,7 @@ theorem expectation (n k : ℕ) (hn : 0 < n) (s : Memory)
       bits*i + time*a.usage.steps
   have rest := attempts_mean hn f bits time k t.value ht g (fun _ _ => rfl)
   change t.value.nat 3 0 = n at init
-  rw [init,if_neg (lt_irrefl _)] at rest
+  rw [init,ite_eq_right (lt_irrefl _)] at rest
   rw [← rest,← (attempts k t.value).const (time*(33+22*width n)),
     ← one_mul ((attempts k t.value).expect g),← Tree.linear]
   apply le_antisymm <;> apply Tree.mono_on <;> intro a i _

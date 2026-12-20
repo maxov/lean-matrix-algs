@@ -68,7 +68,6 @@ theorem hermitian_mixed_sum_le (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i)
       ∑ i, ∑ b, x i ^ (j + l) * ‖T i b‖ ^ 2 := by
   refine mixed_sum_le x hx (fun i b ↦ ‖T i b‖ ^ 2) (fun _ _ ↦ sq_nonneg _) ?_ j l
   intro i b
-  dsimp only
   rw [← hT.apply i b, norm_star]
 
 end MatrixDiscrepancy
@@ -167,7 +166,7 @@ theorem trace_second_bound (S T E : Matrix ι ι ℂ) (hS : S.PosSemidef)
   refine ⟨_, hh.congr_of_eventuallyEq heq, ?_⟩
   rw [hA, hD, trace_add, Complex.add_re, Finset.sum_mul, trace_sum, Complex.re_sum]
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-  apply add_le_add_right
+  apply add_le_add_left
   conv_rhs => rw [← nsmul_eq_mul, ← Finset.card_range n, ← Finset.sum_const]
   refine Finset.sum_le_sum fun i hi => ?_
   rw [Finset.mem_range] at hi
@@ -281,7 +280,7 @@ theorem projected_column (hR : R.PosSemidef) (hP : P.IsHermitian) (hPP : P * P =
   have hcost : (P * R * P).PosSemidef := by
     simpa only [hP.eq] using hR.conjTranspose_mul_mul_same P
   have hdiag (i : ι) : 0 ≤ (P * R * P) i i := by
-    simpa using hcost.2 (Pi.single i 1)
+    simpa using hcost.dotProduct_mulVec_nonneg (Pi.single i 1)
   have hi : ∃ i, 0 < P i i := by
     by_contra! h
     exact hpos.not_ge (Finset.sum_nonpos (fun i _ => h i))

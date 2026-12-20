@@ -49,10 +49,10 @@ private def roundedMiss (n : 2 ≤ vs.length) (s : Plan G) (d z : Draw V)
     cases i with
     | zero =>
       rw [first,first,shift_system]
-      simp only [Tape.power,Tape.solve,if_true]
+      simp only [Tape.power,Tape.solve,ite_true]
       ring
     | succ i =>
-      simp only [first,Nat.succ_ne_zero,if_false,add_zero]
+      simp only [first,Nat.succ_ne_zero,ite_false,add_zero]
       rw [Tape.power,Tape.solve]
   error := by
     intro i _
@@ -102,15 +102,15 @@ private def roundedBatch (s : Plan G) (d z : Draw V) (nn : 0 ≤ ε)
   error := by
     intro j
     by_cases hj : j < q
-    · simp only [if_pos hj]
+    · simp only [ite_eq_left hj]
       exact cauchy j hj
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       exact zero_dot vs ε
   median := by
     intro e
     refine congr_median ?_ ((Tape.batch s (probes V q J τ) z).median e)
     intro j hj
-    rw [if_pos (List.mem_range.mp hj)]
+    rw [ite_eq_left (List.mem_range.mp hj)]
     rfl
 
 /-- Every missed power test and batch of medians on a rounded input can

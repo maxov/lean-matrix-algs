@@ -26,7 +26,7 @@ theorem delta_spec (l : Fin (n*n)) (k i : Fin n) (a : NatExpr 2 true)
   by_cases eq : i = k
   · simp [eq]
   have ne := mt Fin.ext eq
-  rw [if_neg eq,show 1 - (i.val - k.val + (k.val - i.val)) = 0 by omega]
+  rw [ite_eq_right eq,show 1 - (i.val - k.val + (k.val - i.val)) = 0 by omega]
   simp
 
 theorem update_spec (h : Network A) (k : Fin n) (hn : s.nat 0 0 = n)

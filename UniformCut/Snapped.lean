@@ -68,7 +68,7 @@ theorem uniform_error (G : Graph vs es src dst) (n : 2 ≤ vs.length)
     cases j with
     | inl a =>
       have h := Game.point es (fun _ => (1:ℝ)) a G.ndE
-      simpa only [Persistent.tests, Game.tests, mul_one, if_pos (G.allE a)] using h
+      simpa only [Persistent.tests, Game.tests, mul_one, ite_eq_left (G.allE a)] using h
     | inr i =>
       have cp := Clipping.positive cert
       exact (Current.concrete_law es (Start.cut vs es (Clipping.clip vs es t u) src dst (test i))
@@ -132,7 +132,7 @@ theorem compiled (G : Graph vs es src dst) (n : 2 ≤ vs.length)
         (B.causal p N c d d' 0 (fun j _ hj => eq j hj))
       simp [f,o]
     have m := Grid.tape_measurable vs q (accuracy vs es τ) N f dep
-    simpa only [Set.preimage, Set.mem_singleton_iff, f, decide_eq_true_eq] using
+    simpa only [Set.preimage, Set.mem_singleton_iff, f, decide_eq_true_eq] using!
       m (measurableSet_singleton true)
 
 variable [Fintype E]

@@ -92,7 +92,7 @@ theorem samples_eq (A : Table n) (i : Fin (n+1)) :
   have ht : (scalarR n (i.val : ℚ) - A).map embed = charShift (A.map embed) i := by
     rw [charShift, ← Rat.cast_natCast (α := ℂ), ← scalarR_eq]
     refine Matrix.ext fun j k => ?_
-    simp only [map_apply, sub_apply, embed_sub]
+    simp only [map_apply, Matrix.sub_apply, embed_sub]
   simp [samples, materialize_eq, evaluate_eq, ht, charSamples]
 
 theorem coeffRun_correct (A : Table n) (j : Fin (n+1)) :
@@ -140,7 +140,7 @@ def scaleTest (S : Table n) (q : ℚ) := psd (scalarR n (q^2) - S)
 theorem comparison_eq (S : Table n) (q : ℚ) : (scalarR n (q^2) - S).map embed =
     (q : ℝ)^2 • (1 : Mat n) - S.map embed := by
   refine Matrix.ext fun i j => ?_
-  rw [map_apply, sub_apply, embed_sub, sub_apply, smul_apply, one_apply]
+  rw [map_apply, Matrix.sub_apply, embed_sub, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply]
   by_cases hij : i = j <;>
     simp [scalarR, hij, embed, Complex.ext_iff, -Complex.ofReal_pow, -Complex.ofReal_ratCast]
 

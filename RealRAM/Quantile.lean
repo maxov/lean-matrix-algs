@@ -19,7 +19,7 @@ theorem succ (w : Vec n) (i : Fin n) :
   have eq (j : Fin n) : (if j.val < i.val+1 then w j else 0) =
       (if j.val < i.val then w j else 0) + (if j = i then w j else 0) := by
     split_ifs <;> first | omega | simp
-  simp only [cum,eq,sum_add_distrib,sum_ite_eq',mem_univ,if_true]
+  simp only [cum,eq,sum_add_distrib,sum_ite_eq',mem_univ,ite_true]
 
 theorem mono (w : Vec n) (hw : ∀ i, 0 < w i) : Monotone (cum w) := by
   intro i j le

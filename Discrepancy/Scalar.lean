@@ -25,8 +25,8 @@ theorem trialScale_deriv (r h u t : ℝ) :
   have h1 := ((ht.mul_const u).const_add r).fun_sub
     (((ht.fun_pow 2).div_const 24).mul_const (trialMass r h u))
   norm_num at h1
-  convert h1 using 1
-  ring
+  unfold trialScale
+  convert h1 using 1; ring
 
 private structure Jet (f : ℝ → ℝ) (a b c : ℝ) : Prop where
   value : f 0 = a
@@ -93,7 +93,7 @@ private theorem inv (hf : Jet f a b c) (ha : a ≠ 0) :
   have h0 : f 0 ≠ 0 := hf.value ▸ ha
   have hne := hf.first.continuousAt.eventually_ne h0
   refine ⟨congrArg Inv.inv hf.value, ?_, ?_, ?_⟩
-  · simpa only [hf.value] using hf.first.inv h0
+  · simpa only [hf.value,neg_div] using! hf.first.inv h0
   · have h := hf.second.neg.div hf.sq.first (pow_ne_zero 2 h0)
     simp only [Pi.neg_apply, hf.value, hf.first.deriv] at h
     apply h.congr_of_eventuallyEq
@@ -247,7 +247,7 @@ theorem barrier_second_le {ι : Type} [Fintype ι] (x r h u : ι → ℝ) (f : �
   choose a b c hj hc using fun i => local_jet (x i) (r i) (h i) (u i) (f i) (df i) (ddf i)
     (hx i) (hr i) (hg i) (ht i) (hf i) (hdf i) (hf' i)
   exact (jF.add (Jet.sum hj)).second.deriv.trans_le
-    (add_le_add_left (Finset.sum_le_sum fun i _ => hc i) _)
+    (add_le_add_right (Finset.sum_le_sum fun i _ => hc i) _)
 
 /-- The quadratic scale correction forces descent along some orientation
 whenever the chosen direction is tangent to all slacks and the weighted
@@ -273,6 +273,6 @@ theorem barrier_descent {ι : Type} [Fintype ι] (x r h u : ι → ℝ) (f : ι 
   choose a b c hj hc using fun i => local_jet (x i) (r i) (h i) (u i) (f i) (df i) (ddf i)
     (hx i) (hr i) (hg i) (ht i) (hf i) (hdf i) (hf' i)
   apply no_min (jF.add (Jet.sum hj))
-  exact lt_of_le_of_lt (add_le_add_left (Finset.sum_le_sum fun i _ => hc i) _) hneg
+  exact lt_of_le_of_lt (add_le_add_right (Finset.sum_le_sum fun i _ => hc i) _) hneg
 
 end MatrixDiscrepancy

@@ -29,7 +29,7 @@ theorem gap_rational {a : SpectralCap D p} {x r : ℝ}
     (hx : ∃ q : ℚ, (q : ℝ) = x) (hr : ∃ q : ℚ, (q : ℝ) = r) :
     ∃ q : ℚ, (q : ℝ) = gap a x r M := by
   obtain ⟨z,hz⟩ := Scale.trace_rational
-    (gaussianRat.matrix.pow_mem (compressed_rational hQ (gaussian_inverse hM)) p)
+    (pow_mem (compressed_rational hQ (gaussian_inverse hM)) p)
   have hz : (z : ℝ) = moment p (compMat a) M := hz.symm
   obtain ⟨s,hs⟩ := hx
   obtain ⟨t,ht⟩ := hr
@@ -41,7 +41,7 @@ private theorem momentL_rational (Q : Matrix δ δ ℂ) (p : ℕ)
     ∃ q : ℚ, (q : ℝ) = momentL p Q M W := by
   have hi := gaussian_inverse hM
   obtain ⟨q,hq⟩ := Scale.trace_rational (gaussianRat.matrix.mul_mem
-    (gaussianRat.matrix.pow_mem (hQ hi) (p-1))
+    (pow_mem (hQ hi) (p-1))
     (hQ (gaussianRat.matrix.mul_mem (gaussianRat.matrix.mul_mem hi hW) hi)))
   refine ⟨p * q, ?_⟩
   rw [momentL_apply, Matrix.mul_assoc Qᴴ M⁻¹ W, Matrix.mul_assoc Qᴴ (M⁻¹ * W) M⁻¹,
@@ -68,7 +68,7 @@ theorem velMap_rational (hX : ∀ i, X i ∈ gaussianRat.matrix)
     (hh : ∀ i, ∃ q : ℚ, (q : ℝ) = h i) (hu : ∀ i, ∃ q : ℚ, (q : ℝ) = u i) :
     velMap X U (h,u) ∈ gaussianRat.matrix := by
   change (∑ i, (h i • X i + u i • U i)) ∈ gaussianRat.matrix
-  refine gaussianRat.matrix.sum_mem fun i _ => ?_
+  refine sum_mem fun i _ => ?_
   obtain ⟨s,hs⟩ := hh i
   obtain ⟨t,ht⟩ := hu i
   rw [← hs, ← ht]

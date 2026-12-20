@@ -48,7 +48,7 @@ theorem cross (w : Vec d) (f : Pair d → ℝ) (zero : mean w f = 0)
   let g (l : Fin d) (p : Pair d) :=
     CliqueSample.mass w p.1 p.2 * ((if l = i then f p else 1) * (if l = j then f p else 1))
   have eq (t : Tape d) : prob w t * (f (t i) * f (t j)) = ∏ l, g l (t l) := by
-    simp only [g,prob,prod_mul_distrib,prod_ite_eq',mem_univ,if_true]
+    simp only [g,prob,prod_mul_distrib,prod_ite_eq',mem_univ,ite_true]
   simp only [avg,eq]
   rw [← Fintype.prod_sum g]
   apply prod_eq_zero (mem_univ i)

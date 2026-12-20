@@ -2,7 +2,7 @@
   Specialize the standard-library theorem to the ordinary real numbers.
 -/
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import UniformCut.Deterministic
 noncomputable section
 namespace UniformCut.RealCut

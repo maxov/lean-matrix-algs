@@ -149,11 +149,11 @@ def Algorithm.branch {g : X → Y} {U : X → ℕ}
     intro x s hs
     cases h : cond x
     · obtain ⟨⟨fr,_,rfl,out⟩,tm⟩ := no.correct x s hs
-      simp only [run, Test.eval, guard x s hs, h, Bool.false_eq_true, if_false,
+      simp only [run, Test.eval, guard x s hs, h, Bool.false_eq_true, ite_false,
         GraphOf, Usage.append, add_le_add_iff_left]
       exact ⟨⟨fr.mono (fun _ => Or.inr), _, rfl, out⟩, tm⟩
     · obtain ⟨⟨fr,_,rfl,out⟩,tm⟩ := yes.correct x s hs
-      simp only [run, Test.eval, guard x s hs, h, if_true, GraphOf, Usage.append, add_le_add_iff_left]
+      simp only [run, Test.eval, guard x s hs, h, ite_true, GraphOf, Usage.append, add_le_add_iff_left]
       exact ⟨⟨fr.mono (fun _ => Or.inl), _, rfl, out⟩, tm⟩
 
 theorem ComputableWithin.branch {g : X → Y} {U : X → ℕ}

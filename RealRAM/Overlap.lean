@@ -38,7 +38,7 @@ theorem third_sweep : Sweep.Best thirdEdge ![-1,1] {0} ∧ Cut.expansion thirdEd
     obtain ⟨lo,hi⟩ := hk.bounds
     rw [show k = 1 by omega]
   · rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 2)) = 1 by decide,
-      Cut.capacity, Fin.sum_univ_one, if_neg (by decide)]
+      Cut.capacity, Fin.sum_univ_one, ite_eq_right (by decide)]
     norm_num [thirdEdge]
 
 theorem overlap : Electrical.Fast thirdEdge ∧

@@ -122,7 +122,7 @@ theorem scatter_spec (e : Env depth) (s : Memory) (count : NatExpr depth ext) (b
     · subst j
       simp [term, hk, i, ht.2]
     · have ne : j.val ≠ (d i).val := fun h => hj (Fin.ext h)
-      simp only [ne, if_false, ht.2, term, dif_pos hk]
+      simp only [ne, ite_false, ht.2, term, dite_eq_left hk]
       simp [show j ≠ d ⟨k, hk⟩ from hj]
   apply loop.weaken (fun _ => id) _ le_rfl
   intro t ht

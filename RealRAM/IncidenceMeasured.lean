@@ -67,10 +67,9 @@ theorem measured_cap (limit : ℝ) (hl : 0 < limit) :
   have tm : ((RealRAM.run builder emptyEnv (mem w)).usage.steps : ℝ) ≤
       (budget n m r (outcome G d pos hr w) : ℝ) :=
     Nat.cast_le.mpr (builder_spec pos hr (ok w)).2.2.2.2
-  dsimp only
   split
   · rename_i h
-    exact le_of_eq (if_pos (h.trans tm)).symm
+    exact le_of_eq (ite_eq_left (h.trans tm)).symm
   split <;> norm_num
 
 end

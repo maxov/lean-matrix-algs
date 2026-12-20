@@ -40,7 +40,7 @@ theorem digit_pay (s : Memory) (j : ℕ) (f : Outcome → ℕ → ℝ) :
     chain,Tree.expectation_bind,digit,law,Tree.bind,Tree.expect,charge,
     setReg,reg,run,NatExpr.eval,Usage.append,Memory.writeNat,pushDigit,
     max_assoc,max_left_comm,max_comm]
-  all_goals congr 5 <;> ext <;> simp only [paid,Usage.append] <;> congr 3 <;> omega
+  congr 5 <;> ext <;> simp only [paid,Usage.append] <;> congr 3 <;> omega
 
 theorem digits_pay (j : ℕ) (s : Memory) (h : Ready n k s)
     (f : Outcome → ℕ → ℝ) (g : ℕ → ℝ)

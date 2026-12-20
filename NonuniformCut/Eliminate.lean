@@ -17,12 +17,12 @@ private theorem shift_form [DecidableEq V] (Q : V → V → ℚ)
     (∑ x, ∑ y, (f x + if x = p then a else 0) * Q x y * (f y + if y = p then a else 0)) =
       (∑ x, ∑ y, f x * Q x y * f y) + 2*a*(∑ x, f x * Q x p) + a^2 * Q p p := by
   simp only [add_mul, mul_add, sum_add_distrib]
-  simp only [ite_mul, mul_ite, zero_mul, mul_zero, sum_ite_eq', mem_univ, if_true]
+  simp only [ite_mul, mul_ite, zero_mul, mul_zero, sum_ite_eq', mem_univ, ite_true]
   have hcross : (∑ x, ∑ y, if x = p then a * Q x y * f y else 0) =
       a * ∑ y, f y * Q y p := by
     rw [sum_comm, mul_sum]
     refine sum_congr rfl fun y _ => ?_
-    simp only [sum_ite_eq', mem_univ, if_true, hs p y]
+    simp only [sum_ite_eq', mem_univ, ite_true, hs p y]
     ring
   rw [hcross, ← sum_mul]
   ring
@@ -34,7 +34,7 @@ theorem two_entries [DecidableEq V] (Q : V → V → ℚ)
   have h := hp (fun y => (if y = x then 1 else 0) + (if y = p then a else 0))
   rw [shift_form Q hs (fun y => if y = x then 1 else 0) p a] at h
   simpa only [ite_mul, mul_ite, zero_mul, mul_zero, one_mul, mul_one,
-    sum_ite_eq', mem_univ, if_true] using h
+    sum_ite_eq', mem_univ, ite_true] using h
 
 def residual (Q : V → V → ℚ) (p x y : V) :=
   Q x y - Q x p * Q y p / Q p p
@@ -201,7 +201,7 @@ theorem eliminate_correct [Fintype V] [DecidableEq V] (vertices rows : List V)
       have heq : eliminate vertices (p :: rows) Q =
           attachPivot (eliminate vertices rows (residual Q p)) (fun z => Q z p)
             (squareVector (Q p p)⁻¹) := by
-        simp only [eliminate, if_neg h, column_map]
+        simp only [eliminate, ite_eq_right h, column_map]
         rfl
       rw [heq]
       exact attachPivot_correct Q p (eliminate vertices rows (residual Q p)) hv _ hu x y
@@ -260,7 +260,7 @@ matrix of rational vectors, with no assumption on the rank. -/
 theorem rational_gram (Q : V → V → ℚ)
     (hs : ∀ x y, Q x y = Q y x) (hp : ∀ f : V → ℚ, 0 ≤ ∑ x, ∑ y, f x * Q x y * f y) :
     ∃ (n : ℕ) (v : V → Fin n → ℚ), ∀ x y, Q x y = ∑ i, v x i * v y i := by
-  letI : LinearOrder V := WellOrderingRel.isWellOrder.linearOrder
+  let : LinearOrder V := WellOrderingRel.isWellOrder.linearOrder
   exact ⟨_, (factor Q).2, factor_correct Q hs hp⟩
 
 /-- Casting rational Gram factors to reals preserves the squared distances. -/
@@ -269,7 +269,7 @@ theorem rational_distances (Q : V → V → ℚ)
     ∃ (n : ℕ) (v : V → Fin n → ℚ), ∀ x y,
       energy ((fun i => (v x i : ℝ)) - (fun i => (v y i : ℝ))) =
         ((Q x x + Q y y - 2 * Q x y : ℚ) : ℝ) := by
-  letI : LinearOrder V := WellOrderingRel.isWellOrder.linearOrder
+  let : LinearOrder V := WellOrderingRel.isWellOrder.linearOrder
   exact ⟨_, (factor Q).2, factor_distances Q hs hp⟩
 
 end SC

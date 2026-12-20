@@ -1,4 +1,4 @@
-import RealRAM.Plan
+import RealRAM.Realization
 
 namespace RealRAM
 noncomputable section
@@ -120,7 +120,7 @@ def foldLeft (p : Body) (u o : ℕ) (ne : u ≠ o) :
         let j : Fin x.n := ⟨i,hi⟩
         refine ⟨⟨f.write _ _,?_⟩,le_rfl⟩
         change (t.write o 0 ((p.foldExpr u o).read (push i emptyEnv) t)).scalar o 0 = _
-        rw [read_write,if_pos rfl,foldExpr,correct,fold]
+        rw [read_write,ite_eq_left rfl,foldExpr,correct,fold]
         change p.eval (t.scalar o 0) (t.scalar u i) 0 = _
         rw [h, f.keep ne hs.2 j, pad_val x.x j]
       obtain ⟨⟨f,h⟩,tm⟩ := init.seq loop s rfl

@@ -54,7 +54,7 @@ theorem Feas.upper_bound (hf : Feas A K x r M) :
   refine h.trans ?_
   rw [trace_sub, Complex.sub_re, trace_sum, Complex.re_sum, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   simp only [trace_smul, Complex.smul_re, smul_eq_mul]
-  apply add_le_add_left
+  apply add_le_add_right
   apply Finset.sum_le_sum
   intro i _
   apply (neg_le_abs _).trans
@@ -71,7 +71,7 @@ private theorem value_cont {v : Pt ι δ} (h : Feas A K v.1 v.2.1 v.2.2) :
   have hM : ContinuousAt (fun w : Pt ι δ => w.2.2) v := by fun_prop
   unfold value
   refine ContinuousAt.add ((moment_continuousAt 1 1 h.pd).comp (f := fun w : Pt ι δ => w.2.2) hM) ?_
-  refine tendsto_finset_sum Finset.univ fun i _ => ?_
+  refine tendsto_finsetSum Finset.univ fun i _ => ?_
   have hx : ContinuousAt (fun w : Pt ι δ => w.1 i) v := by fun_prop
   have hr : ContinuousAt (fun w : Pt ι δ => w.2.1 i) v := by fun_prop
   exact hr.add ((gap_continuousAt (A i) hx hr hM (h.cube i) h.pd).inv₀ (h.slack i).ne')
@@ -81,7 +81,7 @@ private theorem level_closed {b : ℝ} (hb : 0 < b) :
   apply isClosed_of_closure_subset
   intro v hv
   let S := sublevel A K b
-  haveI : (𝓝[S] v).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hv
+  have : (𝓝[S] v).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hv
   have he : ∀ᶠ w in 𝓝[S] v, Feas A K w.1 w.2.1 w.2.2 ∧ value A w.1 w.2.1 w.2.2 ≤ b :=
     eventually_mem_nhdsWithin
   have hx (i : ι) : ContinuousAt (fun w : Pt ι δ => w.1 i) v := by fun_prop
@@ -100,7 +100,7 @@ private theorem level_closed {b : ℝ} (hb : 0 < b) :
     exact (inv_pos.mpr hb).trans_le (ge_of_tendsto (hg.continuousWithinAt (s := S))
       (he.mono fun _ h => ((h.1.boundary_bounds hb h.2).2 i).2))
   have cap : Continuous (fun w : Pt ι δ => ∑ i, (A i).H (w.1 i) (w.2.1 i)) := by
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro i _
     exact (A i).contH.comp (f := fun w : Pt ι δ => (w.1 i, w.2.1 i)) (by fun_prop)
   have budget := le_of_tendsto ((hM.add cap.continuousAt).continuousWithinAt (s := S))

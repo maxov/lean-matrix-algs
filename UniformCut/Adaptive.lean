@@ -129,21 +129,21 @@ theorem from_weights (vs : List V) (es : List E) (src dst : E → V)
       exact fresh ht
     refine Or.inr ⟨p', lam', load', walk', ?_, ?_⟩
     · rw [Weights.Trace]
-      have hp : p' a = p₀ := if_pos rfl
-      have hl : load' a = l := if_pos rfl
+      have hp : p' a = p₀ := ite_eq_left rfl
+      have hl : load' a = l := ite_eq_left rfl
       rw [hp, hl]
       refine ⟨hnorm, trace_congr tr ?_ ?_⟩
       · intro t ht
-        have e : load' t = load t := if_neg (ne t ht)
+        have e : load' t = load t := ite_eq_right (ne t ht)
         rw [e]
       · intro t ht
-        exact (if_neg (ne t ht)).symm
+        exact (ite_eq_right (ne t ht)).symm
     · intro t ht
       rcases List.mem_cons.mp ht with h | mem
       · subst t
-        simp only [lam', p', load', walk', if_true]
+        simp only [lam', p', load', walk', ite_true]
         exact ⟨formula, nn, hx, valid, gap⟩
-      · simp only [lam', p', load', walk', if_neg (ne t mem)]
+      · simp only [lam', p', load', walk', ite_eq_right (ne t mem)]
         exact ok t mem
 
 /-- Either a sweep succeeds at this scale or an entire valid adaptive
@@ -219,7 +219,7 @@ theorem fixed_scale (g : Graph vs es src dst) (par : Parameters vs A ell L)
     cases j with
     | inl a =>
       have h := Game.point es (fun _ => (1:R)) a g.ndE
-      simpa only [q, Game.tests, Semiring.mul_one, if_pos (g.allE a)] using h
+      simpa only [q, Game.tests, Semiring.mul_one, ite_eq_left (g.allE a)] using h
     | inr i => exact (law i).unit
   rcases run vs es src dst c A ell K L ts js q base hK nd allT nonempty allJ
       rounds enough bp bu qp qu oracle with found | ⟨p, lam, load, walk, game, same, legal, gaps⟩

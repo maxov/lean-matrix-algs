@@ -4,7 +4,7 @@ import RealRAM.Inverse
 /-! Concrete exact solver. Materialize I + L, invert once, then use a
 dense matrix-vector product per call. The graph and RHS survive setup. -/
 namespace RealRAM.Electrical
-open Dense Matrix
+open RealRAM.Dense Matrix
 noncomputable section
 variable {n m : ℕ} (G : Graph n m) (x : Vec n)
 

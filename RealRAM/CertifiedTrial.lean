@@ -62,7 +62,7 @@ theorem failure_mono {P Q : Supply (n+1) ((m+n)*r) → Prop} (h : ∀ w, P w →
   intro w
   by_cases hw : P w
   · simp [hw,h w hw,failureIndicator]
-  simp only [failureIndicator,hw,if_false]
+  simp only [failureIndicator,hw,ite_false]
   split <;> norm_num
 
 theorem spectral_trial :

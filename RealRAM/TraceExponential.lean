@@ -31,7 +31,7 @@ open scoped Classical in
 def phi (A : Mat n) := if h : A.IsHermitian then ∑ i, Real.exp (h.eigenvalues i) else 0
 
 theorem phi_eq (h : A.IsHermitian) : phi A = ∑ i, Real.exp (h.eigenvalues i) := by
-  simp [phi,h]
+  rw [phi,dite_eq_left h]
 
 theorem nonneg (A : Mat n) : 0 ≤ phi A := by
   unfold phi

@@ -36,13 +36,13 @@ theorem depth_spec (h : Buffer k L s) :
       simp [b,d]
     simp only [tick,Code.run,Test.eval,test,Usage.append]
     by_cases lt : i < b
-    · rw [if_pos (decide_eq_true lt)]
+    · rw [ite_eq_left (decide_eq_true lt)]
       refine ⟨⟨⟨ht.1.len,fun j hj => ht.1.cells j hj⟩,?_,?_⟩,le_rfl⟩
       · change t.nat 8 1 + 1 = _
         rw [ht.2.1]; omega
       · change t.nat 8 2 * 2 = _
         rw [ht.2.2,min_eq_left lt.le,min_eq_left lt,pow_succ]
-    rw [if_neg (by simpa using lt : ¬decide (i < b) = true)]
+    rw [ite_eq_right (by simpa using lt : ¬decide (i < b) = true)]
     exact ⟨by simpa [I,min_eq_right (by omega : b ≤ i+1),min_eq_right (by omega : b ≤ i)]
       using ht,show 6 ≤ 18 by decide⟩
   obtain ⟨⟨buf,eq,_⟩,tm⟩ := loop a start

@@ -23,7 +23,7 @@ theorem norm_le_trace {Z : Matrix δ δ ℂ} (hZ : Z.PosSemidef) : ‖Z‖ ≤ Z
   rcases isEmpty_or_nonempty δ with h | h
   · rw [Subsingleton.elim Z 0]
     simp
-  exact spectrum_le_trace hZ (CStarAlgebra.norm_mem_spectrum_of_nonneg hZ.nonneg)
+  exact spectrum_le_trace hZ (CStarAlgebra.norm_mem_spectrum_of_nonneg Z hZ.nonneg)
 
 theorem norm_pow_le_trace {Z : Matrix δ δ ℂ} (hZ : Z.PosSemidef) {p : ℕ} (hp : 0 < p) :
     ‖Z‖ ^ p ≤ (Z ^ p).trace.re := by
@@ -31,15 +31,16 @@ theorem norm_pow_le_trace {Z : Matrix δ δ ℂ} (hZ : Z.PosSemidef) {p : ℕ} (
   · rw [Subsingleton.elim Z 0, zero_pow hp.ne']
     simp [hp.ne']
   exact spectrum_le_trace (hZ.pow p)
-    (spectrum.pow_mem_pow Z p (CStarAlgebra.norm_mem_spectrum_of_nonneg hZ.nonneg))
+    (spectrum.pow_mem_pow Z p (CStarAlgebra.norm_mem_spectrum_of_nonneg Z hZ.nonneg))
 
+omit [DecidableEq δ] in
 theorem trace_idempotent {Q : Matrix δ δ ℂ} (hQQ : Q * Q = Q) : Q.trace.re = Q.rank := by
-  have h : LinearMap.IsProj (LinearMap.range Q.toLin') Q.toLin' := by
+  have h : LinearMap.IsProj (LinearMap.range Q.mulVecLin) Q.mulVecLin := by
     rw [LinearMap.isProj_range_iff_isIdempotentElem]
-    change Q.toLin' ∘ₗ Q.toLin' = Q.toLin'
-    exact (toLin'_mul Q Q).symm.trans (congrArg toLin' hQQ)
+    change Q.mulVecLin ∘ₗ Q.mulVecLin = Q.mulVecLin
+    exact (mulVecLin_mul Q Q).symm.trans (congrArg mulVecLin hQQ)
   have ht : Q.trace = (Q.rank : ℂ) := by
-    rw [← Matrix.trace_toLin'_eq]
+    rw [← Matrix.trace_mulVecLin_eq, ← Matrix.finrank_range_mulVecLin]
     exact h.trace
   rw [ht, Complex.natCast_re]
 

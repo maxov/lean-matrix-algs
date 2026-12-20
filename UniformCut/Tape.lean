@@ -195,7 +195,7 @@ theorem swept_eq (n : 2 ≤ vs.length) (s : Plan G) (p : Experiment D V) (d : D)
     (swept n s p d ok).val =
       (SweepScan.choose vs es src dst s.x.c (factor vs)
         (power s (p.start d) ((hitIndex ok).val + 1)) (Work.depth vs.length)).1 := by
-  rw [← show sortDepth vs.length es.length = Work.depth vs.length from if_pos density]
+  rw [← show sortDepth vs.length es.length = Work.depth vs.length from ite_eq_left density]
   exact (Classical.choose_spec (choose_valid n s p d ok)).1
 
 namespace Engine
@@ -311,9 +311,9 @@ theorem sound (N : ℕ) (c : State vs J T) (d z : ℕ → D) (l : ℕ → Plan G
       refine B.transition p c k d z l _ (cert c k) current ?_ nil
       have rest : ∀ i, i < k → l i = B.plans p k (B.turn p c (z k)) z i := by
         intro i h
-        rw [agree i (by omega), plans, stage, if_neg (by omega)]
+        rw [agree i (by omega), plans, stage, ite_eq_right (by omega)]
         rfl
-      rw [output, stage, if_neg (by omega)]
+      rw [output, stage, ite_eq_right (by omega)]
       exact ih _ rest
 
 theorem runs (N : ℕ) (c : State vs J T) (d : ℕ → D) (tol : 0 ≤ p.τ) :
@@ -352,7 +352,7 @@ theorem prepare (G : Graph vs es src dst) (n : 2 ≤ vs.length)
     cases j with
     | inl a =>
       have h := Game.point es (fun _ => (1:ℝ)) a G.ndE
-      simpa only [q, Persistent.tests, Game.tests, mul_one, if_pos (G.allE a)] using h
+      simpa only [q, Persistent.tests, Game.tests, mul_one, ite_eq_left (G.allE a)] using h
     | inr i => exact (law i).unit
   have nonempty : vs ≠ [] := List.length_pos_iff.mp (by omega)
   obtain ⟨a,_⟩ := List.exists_mem_of_ne_nil vs nonempty

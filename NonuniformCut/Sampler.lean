@@ -46,7 +46,7 @@ variable {d : V → V → ℝ} {v : V → I → ℝ} {P : Plan V}
 
 theorem plan_exists (hd : Valid d) (hv : ∀ x y, energy (v x - v y) = d x y)
     (hn : 2 ≤ Fintype.card V) : ∃ P : Plan V, Good d v P := by
-  haveI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨R, hp, hcov, hf, hl, hsize⟩ := scales hd
   have grid (r : ℝ) : ∃ g : Grid V, r ∈ R → AtScale d v r (score d v r g) := by
     by_cases h : r ∈ R

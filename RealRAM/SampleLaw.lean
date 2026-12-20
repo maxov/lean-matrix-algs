@@ -44,7 +44,7 @@ theorem average (hn : 0 < n) (f : ℕ → ℝ) (a b c : ℝ) :
       (∑ z ∈ range n, f z) + n*b + ((2:ℝ)^width n - n)*c := by
     conv_lhs => rw [← Nat.add_sub_of_le le,sum_range_add]
     rw [sum_congr (s₂ := range n) (g := fun z => f z + b) rfl
-      (fun z h => if_pos (mem_range.mp h)),sum_add_distrib]
+      (fun z h => ite_eq_left (mem_range.mp h)),sum_add_distrib]
     simp [Nat.cast_sub le]
   rw [splitSum,reject]
   field_simp

@@ -13,7 +13,7 @@ theorem Measured.escape_limit {n m : ℕ} {D : ShiftedSolver} {G : Graph n m}
     {S : Finset (Fin n)} {t : Memory} (h : Measured D G S t) :
     Tendsto (fun k => ∑ i ∈ S, ∑ j ∈ Sᶜ, stopped G k i j) atTop (𝓝 (t.scalar 8 0)) := by
   rw [h.escape_prob]
-  exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ => endpoint_law G i j
+  exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ => endpoint_law G i j
 
 structure Instance where
   n : ℕ

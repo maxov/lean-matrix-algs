@@ -5,7 +5,7 @@ import RealRAM.Dense
 two diagonal and two off-diagonal entries per edge. This costs O(n² + m),
 also for parallel edges and self-loops. -/
 namespace RealRAM.Electrical.Assembly
-open Dense Matrix Finset
+open RealRAM.Dense Matrix Finset
 noncomputable section
 variable {n m : ℕ} (G : Graph n m) {s : Memory}
 

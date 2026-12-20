@@ -41,7 +41,7 @@ theorem conditional_union (t : Tree α) (next : α → Tree β)
     (second : ∀ a i, t.Reaches a i → ¬ bad a → (next a).prob (fun b _ => err a b) ≤ q) :
     (t.bind (fun a => (next a).bind (fun b => .leaf (a,b)))).prob
       (fun r _ => bad r.1 ∨ err r.1 r.2) ≤ p + q := by
-  apply le_trans _ (add_le_add_right first q)
+  apply le_trans _ (add_le_add_left first q)
   unfold prob
   simp only [expectation_bind,expect]
   rw [add_comm _ q]
@@ -52,7 +52,7 @@ theorem conditional_union (t : Tree α) (next : α → Tree β)
   intro a i h
   by_cases e : bad a
   · simp [e,const,hq]
-  simp only [e,false_or,if_false,one_mul,add_zero]
+  simp only [e,false_or,ite_false,one_mul,add_zero]
   exact second a i h e
 
 end

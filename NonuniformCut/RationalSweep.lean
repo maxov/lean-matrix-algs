@@ -60,7 +60,7 @@ theorem rationalSweep_min (C D : V → V → ℚ) (f : V → ℚ) (q : ℚ)
   have hle := Prod.Lex.monotone_fst _ _ (A.min'_le _ hq')
   obtain ⟨s, hs, he⟩ := mem_image.mp (A.min'_mem hA)
   rw [← he] at hle
-  rw [rationalSweep, dif_pos hA, ← he]
+  rw [rationalSweep, dite_eq_left hA, ← he]
   exact ⟨(mem_filter.mp hs).2, hle⟩
 
 /-- Every successful real sweep of the cast rational score yields a

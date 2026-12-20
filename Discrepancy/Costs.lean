@@ -81,13 +81,13 @@ theorem counts_bound (h : ∀ y k, (m.trials y k).length ≤ 2)
       | none => simp [run, hd, hs] at hr
       | some r =>
         obtain ⟨k,b,z⟩ := r
-        simp only [run, hd, Bool.false_eq_true, if_false, hs] at hr
+        simp only [run, hd, Bool.false_eq_true, ite_false, hs] at hr
         obtain ⟨⟨j,w⟩,hw,he⟩ := Option.map_eq_some_iff.mp hr
         obtain ⟨rfl,rfl⟩ := Prod.mk.inj he
         have hsweep := sweep_bound m x (h x) (List.range' 2 (depth B - 1))
         rw [List.length_range'] at hsweep
         have hi := ih z hw
-        simp only [counts, hd, Bool.false_eq_true, if_false, hs, Nat.succ_mul]
+        simp only [counts, hd, Bool.false_eq_true, ite_false, hs, Nat.succ_mul]
         omega
 
 end MatrixDiscrepancy.StepCount

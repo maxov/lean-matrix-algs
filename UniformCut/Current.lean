@@ -227,25 +227,25 @@ theorem divergence_zero (vs : List V) (es : List E) (src dst : E → V)
   apply total_zero
   intro e
   unfold incidence indicator
-  rw [if_pos (allV _), if_pos (allV _)]
+  rw [ite_eq_left (allV _), ite_eq_left (allV _)]
   grind
 
 omit [DecidableEq V] in
 theorem mag_mul (x y : R) : mag (x * y) = mag x * mag y := by
   unfold mag
   by_cases hx : x ≤ 0
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     by_cases hy : y ≤ 0
     · have nn := OrderedRing.mul_nonneg_of_nonpos_of_nonpos hx hy
-      rw [if_pos hy]; split <;> grind
+      rw [ite_eq_left hy]; split <;> grind
     · have nz := OrderedRing.mul_nonpos_of_nonpos_of_nonneg hx (show 0 ≤ y by grind)
-      rw [if_neg hy, if_pos nz]; grind
-  · rw [if_neg hx]
+      rw [ite_eq_right hy, ite_eq_left nz]; grind
+  · rw [ite_eq_right hx]
     by_cases hy : y ≤ 0
     · have zn := OrderedRing.mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ x by grind) hy
-      rw [if_pos hy, if_pos zn]; grind
+      rw [ite_eq_left hy, ite_eq_left zn]; grind
     · have zz := OrderedRing.mul_nonneg (show 0 ≤ x by grind) (show 0 ≤ y by grind)
-      rw [if_neg hy]; split <;> grind
+      rw [ite_eq_right hy]; split <;> grind
 
 omit [DecidableEq V] in
 theorem mag_nonneg (x : R) : 0 ≤ mag x := by unfold mag; split <;> grind
@@ -306,7 +306,7 @@ theorem total_indicator (vs xs : List V) (f : V → R)
     split <;> split <;> grind
   rw [coeff, total_scale, total_point vs x unique]
   unfold indicator
-  rw [if_pos (allV x), Semiring.mul_one]
+  rw [ite_eq_left (allV x), Semiring.mul_one]
 
 omit [LT R] [LE R] [LawfulOrderLT R] [IsLinearOrder R] [OrderedRing R] [DecidableLE R] in
 theorem total_complement (vs xs : List V) (f : V → R)

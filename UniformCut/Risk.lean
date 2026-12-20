@@ -39,7 +39,7 @@ theorem first_failure {N : ℕ} {ok : ℕ → Ω → Prop} {δ : ℝ} (nn : 0 �
   have subset : bad ⊆ ⋃ i ∈ Finset.range N, first i := by
     intro ω failed
     have h : ¬ ∀ j, j < N → ok j ω := fun all => safe ω all failed
-    push_neg at h
+    push Not at h
     obtain ⟨j,hj,hf⟩ := h
     let S := (Finset.range N).filter (fun k => ¬ok k ω)
     have ne : S.Nonempty := ⟨j,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj,hf⟩⟩
@@ -52,7 +52,7 @@ theorem first_failure {N : ℕ} {ok : ℕ → Ω → Prop} {δ : ℝ} (nn : 0 �
       (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr lt,notOk⟩))
   have small (i) (hi : i ∈ Finset.range N) : μ.real (first i) ≤ δ := by
     have p : μ.real (survived N ok i) ≤ 1 := by
-      simpa using (measureReal_mono (μ := μ) (Set.subset_univ (survived N ok i)))
+      simp
     exact (risk i (Finset.mem_range.mp hi)).trans ((mul_le_mul_of_nonneg_left p nn).trans_eq
       (mul_one _))
   exact (measureReal_mono subset (measure_ne_top _ _)).trans

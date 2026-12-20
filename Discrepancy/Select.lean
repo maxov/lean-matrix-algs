@@ -42,7 +42,7 @@ def trialJac (X U : ι → Matrix δ δ ℂ) (p : ℕ) (C : ι → Matrix δ δ 
     simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, map_smul]
     ring
 
-omit [DecidableEq δ] in
+omit [DecidableEq δ] [Fintype δ] in
 lemma linear_smul_ineq {A U : Matrix δ δ ℂ} {L : Matrix δ δ ℂ →ₗ[ℝ] ℝ}
     {a b : ℝ} (hl : ∀ Y : Matrix δ δ ℂ, Y.PosSemidef → 0 ≤ L Y) (h : a • A ≤ b • U) :
     a * L A ≤ b * L U := by

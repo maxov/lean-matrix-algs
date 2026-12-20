@@ -32,7 +32,7 @@ theorem uniform {n : ℕ} (i : Fin n) :
   have eq : {u : ℝ | u ∈ Set.Ico 0 1 ∧ index n u = i.val} =
       Set.Ico (i.val/(n:ℝ)) ((i.val+1)/(n:ℝ)) := by
     ext u
-    simp only [Set.mem_setOf,Set.mem_Ico,div_le_iff₀ hn,lt_div_iff₀ hn]
+    simp only [Set.mem_ofPred,Set.mem_Ico,div_le_iff₀ hn,lt_div_iff₀ hn]
     constructor
     · exact fun h => (Nat.floor_eq_iff (mul_nonneg h.1.1 hn.le)).mp h.2
     intro h
@@ -70,7 +70,7 @@ theorem halve {h : ℕ} (w : Window n u (h+1) s) :
   have c := w.bounded
   simp only [half,Code.run,Test.eval,cmp,Usage.append]
   by_cases lt : index n u < m+1
-  · rw [if_pos (decide_eq_true lt)]
+  · rw [ite_eq_left (decide_eq_true lt)]
     refine ⟨?_,?_,?_⟩
     · change Window n u h (s.writeNat 13 0 m)
       refine ⟨w.size,w.tape,a,Nat.le_of_lt_succ lt,?_,?_⟩
@@ -80,7 +80,7 @@ theorem halve {h : ℕ} (w : Window n u (h+1) s) :
     · simp [test,next,mid,low,high,count,Test.peak,ScalarExpr.peak,NatExpr.peak,
         NatExpr.read,NatExpr.eval,peak,w.size]
       omega
-  rw [if_neg (by simpa using lt : ¬decide (index n u < m+1) = true)]
+  rw [ite_eq_right (by simpa using lt : ¬decide (index n u < m+1) = true)]
   refine ⟨?_,le_rfl,?_⟩
   · change Window n u h (s.writeNat 12 0 (m+1))
     refine ⟨w.size,w.tape,not_lt.mp lt,b,c,?_⟩
@@ -111,9 +111,9 @@ theorem go_spec (h fuel : ℕ) (hf : h ≤ fuel) (w : Window n u h s) :
       unfold peak; omega
     rw [go,guarded]
     by_cases e : s.nat 12 0 = s.nat 13 0
-    · rw [if_pos (show (stop.eval emptyEnv s).value = true from decide_eq_true e)]
+    · rw [ite_eq_left (show (stop.eval emptyEnv s).value = true from decide_eq_true e)]
       exact ⟨show s.nat 12 0 = _ by omega,show 6 ≤ _ by omega,max_le pk (Nat.zero_le _)⟩
-    rw [if_neg (show ¬ (stop.eval emptyEnv s).value = true from fun he => e (of_decide_eq_true he))]
+    rw [ite_eq_right (show ¬ (stop.eval emptyEnv s).value = true from fun he => e (of_decide_eq_true he))]
     cases h with
     | zero => have d := w.width; rw [pow_zero] at d; omega
     | succ h =>

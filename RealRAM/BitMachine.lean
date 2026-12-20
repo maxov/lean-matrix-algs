@@ -144,13 +144,13 @@ theorem multiply (w : ℕ) (len : x.length+y.length ≤ w) (ha : a.length ≤ w)
     have size : (if b then plus y a false else a).length ≤ w := by
       split
       next h =>
-        rw [if_pos h] at eq
+        rw [ite_eq_left h] at eq
         exact plus_width _ _ _ _ (by omega) ha (by omega)
       exact ha
     have rest := ih (false::y) _ (by simp; omega) size (eq.trans_lt fit)
     cases b
     · exact (rest.first (x := .multiply s f (false::x) y a z)).mono (by omega)
-    · simp only [if_true] at size
+    · simp only [ite_true] at size
       exact ((addShift s f x y a z).seq rest).mono (by omega)
 
 end RealRAM.Bit

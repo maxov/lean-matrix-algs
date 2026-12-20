@@ -88,7 +88,7 @@ theorem measured (G : Graph vs es src dst) (n : 2 ≤ vs.length)
       _ = _ := by ring
   · refine (measureReal_mono ?_).trans risk
     intro z bad
-    by_contra! h
+    by_contra h
     change ¬ (¬ Success vs es src dst u F (out z) ∨ Huge V (limit es is (2*K)) r z) at h
     have good := not_or.mp h
     obtain ⟨Z,hz,acc⟩ := not_not.mp good.1

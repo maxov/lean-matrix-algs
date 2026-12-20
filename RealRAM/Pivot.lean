@@ -46,11 +46,11 @@ theorem row_updates (A : Mat n) (k : Fin n) (l : List (Fin n)) (nd : l.Nodup)
 
 theorem run_edits (A : Mat n) (k : Fin n) (x : Vec n) (i : Fin n) :
     SparseFactor.run (edits A k) x i = x i + coeff A k i * x k := by
-  rw [edits, row_updates _ _ _ (List.nodup_finRange n), if_pos (List.mem_finRange i)]
+  rw [edits, row_updates _ _ _ (List.nodup_finRange n), ite_eq_left (List.mem_finRange i)]
 
 theorem clear (h : Network A) (k i : Fin n) (ne : i ≠ k) :
     A i k + coeff A k i * A k k = 0 := by
-  rw [coeff,if_neg ne]
+  rw [coeff,ite_eq_right ne]
   by_cases z : A k k = 0
   · rw [h.symm i k,h.zero_row z]; ring
   rw [neg_mul, div_mul_cancel₀ _ z, add_neg_cancel]
@@ -64,12 +64,12 @@ theorem pivot_row (h : Network A) (k i : Fin n) :
   by_cases e : i = k
   · subst i
     have z : coeff A k k = 0 := by simp [coeff]
-    rw [if_pos rfl, z, zero_mul, zero_mul, add_zero, add_zero]
+    rw [ite_eq_left rfl, z, zero_mul, zero_mul, add_zero, add_zero]
     by_cases a : j = k
     · simp [a,z]
-    rw [if_neg a,h.symm k j]
+    rw [ite_eq_right a,h.symm k j]
     exact clear h k j a
-  rw [clear h k i e, mul_zero,add_zero,if_neg e,coeff,if_neg e,schur,of_apply]
+  rw [clear h k i e, mul_zero,add_zero,ite_eq_right e,coeff,ite_eq_right e,schur,of_apply]
   ring
 
 theorem pivot_spec (h : Network A) (k : Fin n) (x : Vec n) :

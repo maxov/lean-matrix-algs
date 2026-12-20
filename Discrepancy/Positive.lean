@@ -32,6 +32,7 @@ theorem inv_lower {M : Matrix δ δ ℂ} {b : ℝ} (hb : 0 < b) (hM : M.PosDef)
   rw [← Ring.inverse_unit A]
   exact h
 
+omit [Fintype δ] in
 theorem pd_of_lower {M : Matrix δ δ ℂ} {b : ℝ} (hb : 0 < b)
     (h : b⁻¹ • (1 : Matrix δ δ ℂ) ≤ M) : M.PosDef := by
   have hs := (PosDef.one (n := δ) (R := ℂ)).smul (inv_pos.mpr hb)
@@ -51,8 +52,7 @@ theorem pd_eventually (M : ℝ → Matrix δ δ ℂ) (h0 : (M 0).PosDef)
   have hl := inv_lower hb h0 (le_max_right _ _)
   have hsmall : ∀ᶠ t in 𝓝 (0 : ℝ), ‖M 0 - M t‖ < b⁻¹ / 2 := by
     apply ((continuousAt_const.sub hc).norm).eventually (gt_mem_nhds _)
-    simp only [sub_self, norm_zero]
-    positivity
+    simpa using (show 0 < b⁻¹ / 2 by positivity)
   filter_upwards [hsmall] with t ht
   have hd : IsSelfAdjoint (M 0 - M t) := (h 0).sub (h t)
   have hu := hd.le_algebraMap_norm_self

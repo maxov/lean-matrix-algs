@@ -2,7 +2,6 @@ import RealRAM.VectorAdd
 import RealRAM.Dot
 import RealRAM.Refinement
 import RealRAM.Layouts
-import RealRAM.Automation
 
 namespace RealRAM
 noncomputable section

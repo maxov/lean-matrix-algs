@@ -152,12 +152,12 @@ theorem kernel_bound {B : ℝ} (hb : bound G ≤ B) (v : Vec n) :
   have row (i : Fin n) :
       ((kernel G B *ᵥ v) i)^2 ≤ (1-B⁻¹) * ∑ j, kernel G B i j * (v j)^2 := by
     have hk : ∀ j, 0 ≤ kernel G B i j := kernel_nonneg G hb i
-    have c := sum_sq_le_sum_mul_sum_of_sq_eq_mul univ
+    have c := sum_sq_le_sum_mul_sum_of_sq_le_mul univ
       (r := fun j => kernel G B i j * v j)
       (f := fun j => kernel G B i j)
       (g := fun j => kernel G B i j * (v j)^2)
       (fun j _ => hk j) (fun j _ => mul_nonneg (hk j) (sq_nonneg _))
-      (fun _ _ => by ring)
+      (fun _ _ => le_of_eq (by ring))
     rw [kernel_sum] at c
     exact c
   have h : (∑ i, ((kernel G B *ᵥ v) i)^2) ≤ (1-B⁻¹)^2 * ∑ j, (v j)^2 := by

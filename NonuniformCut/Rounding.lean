@@ -55,7 +55,7 @@ private theorem indicator_mono {p q : Prop} [Decidable p] [Decidable q] (h : p �
     (if p then (1 : ℝ) else 0) ≤ if q then 1 else 0 := by
   by_cases hp : p
   · simp [hp, h hp]
-  · rw [if_neg hp]
+  · rw [ite_eq_right hp]
     exact ite_nonneg zero_le_one le_rfl
 
 theorem prob_mono {Ω : Type} [Fintype Ω] {A B : Ω → Prop}

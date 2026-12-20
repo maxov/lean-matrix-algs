@@ -107,7 +107,7 @@ def algorithm : RandomizedAlgorithm inputs outputs (fun z y => y < z.n) false wh
     | some y =>
       have ok : ∃ v, v < z.n ∧ outputs.holds (some v) r.value :=
         ⟨y,(reached z s h r i hr).1 _ e,e⟩
-      simp only [if_pos ok,reduceCtorEq,if_false]
+      simp only [ite_eq_left ok,reduceCtorEq,ite_false]
       norm_num
   meanTime z _ h := expectedTime z.pos h.1 h.2
   meanBits z _ h := expectedBits z.pos h.1 h.2

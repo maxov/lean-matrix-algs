@@ -143,9 +143,9 @@ private theorem lower_indicator {L x y m : R} (err : mag (y-x) ≤ 1)
   by_cases hi : L ≤ 2*x
   · have pos : 0 < y-m := by split at err <;> grind
     have sq := OrderedRing.mul_pos pos pos
-    simp only [hi, ↓reduceIte, Sweep.point, Sweep.part, if_neg (show ¬ y-m ≤ 0 by grind)]
+    simp only [hi, ↓reduceIte, Sweep.point, Sweep.part, ite_eq_right (show ¬ y-m ≤ 0 by grind)]
     split <;> grind
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     unfold Sweep.point
     split <;> grind
 
@@ -157,9 +157,9 @@ private theorem upper_indicator {L x y m : R} (err : mag (y-x) ≤ 1)
   · have neg : y-m < 0 := by split at err <;> grind
     have sq := OrderedRing.mul_pos_of_neg_of_neg neg neg
     simp only [hi, Bool.false_eq_true, ↓reduceIte, Sweep.point, Sweep.part,
-      if_pos (show y-m ≤ 0 by grind)]
+      ite_eq_left (show y-m ≤ 0 by grind)]
     split <;> grind
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     unfold Sweep.point
     split <;> grind
 

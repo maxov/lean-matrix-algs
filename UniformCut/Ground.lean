@@ -230,7 +230,7 @@ private theorem delta_sum (vs : List V) (a : V) (f : V → R) (nodup : vs.Nodup)
 theorem eval_delta (vs : List V) (a : V) (f : V → R)
     (nodup : vs.Nodup) (allV : ∀ i, i ∈ vs) :
     total vs (fun i => delta i a * f i) = f a := by
-  rw [delta_sum _ _ _ nodup, if_pos (allV a)]
+  rw [delta_sum _ _ _ nodup, ite_eq_left (allV a)]
 
 theorem adj_sum (vs : List V) (es : List E) (src dst : E → V)
     (w : E → R) (f : V → V → R) (nodup : vs.Nodup) (allV : ∀ i, i ∈ vs) :

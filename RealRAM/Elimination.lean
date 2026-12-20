@@ -33,13 +33,13 @@ theorem pivot [LinearOrder K] [IsStrictOrderedRing K] (inv : IsUnit A.det)
   have hk : X k = 0 := by
     apply dotProduct_self_eq_zero.mp
     have orth (j : Fin n) (hj : j.val < k.val) : dotProduct (X k) (Aᵀ j) = 0 := by
-      rw [h.done j hj k, Matrix.one_apply, if_neg (show k ≠ j by intro e; subst j; omega)]
+      rw [h.done j hj k, Matrix.one_apply, ite_eq_right (show k ≠ j by intro e; subst j; omega)]
     rw [h.span _ orth k, dotProduct_comm, hz]
   have dual (j : Fin n) : dotProduct (A⁻¹ k) (Aᵀ j) = (1 : Matrix (Fin n) (Fin n) K) k j := by
     change (A⁻¹ * A) k j = _
     rw [Matrix.nonsing_inv_mul A inv]
   have orth (j : Fin n) (hj : j.val < k.val) : dotProduct (A⁻¹ k) (Aᵀ j) = 0 := by
-    rw [dual j, Matrix.one_apply, if_neg (show k ≠ j by intro e; subst j; omega)]
+    rw [dual j, Matrix.one_apply, ite_eq_right (show k ≠ j by intro e; subst j; omega)]
   have eq := h.span _ orth k
   rw [hk, zero_dotProduct, dotProduct_comm, dual k, Matrix.one_apply_eq] at eq
   exact zero_ne_one eq

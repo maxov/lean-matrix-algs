@@ -70,12 +70,12 @@ theorem insertEdge_spec (hr : 0 < r) (hd : Data G d r s) (i : Fin (m+n)) (rows :
     u.usage.steps + (RealRAM.run placeCopies (push i emptyEnv) u.value).usage.steps ≤ _
   simp only [placeCopies,Code.run,Test.eval,test,Usage.append]
   by_cases p : 0 < A.weight i
-  · rw [if_pos (decide_eq_true p)]
+  · rw [ite_eq_left (decide_eq_true p)]
     let e : Edge (n+1) := ⟨A.src i,A.dst i,A.weight i/r,by positivity⟩
     obtain ⟨out,tm⟩ := repeat_spec i e count before ⟨x,y,wt⟩
-    refine ⟨by rw [copies,dif_pos p]; exact out,?_⟩
+    refine ⟨by rw [copies,dite_eq_left p]; exact out,?_⟩
     exact (Nat.add_le_add c (Nat.add_le_add_left tm 5)).trans (by omega)
-  rw [if_neg (by simpa using p : ¬decide (0 < A.weight i) = true)]
+  rw [ite_eq_right (by simpa using p : ¬decide (0 < A.weight i) = true)]
   exact ⟨by simpa [copies,p] using before,(Nat.add_le_add_right c 5).trans (by omega)⟩
 
 theorem populate_spec (G : Graph n m) (hr : 0 < r) :

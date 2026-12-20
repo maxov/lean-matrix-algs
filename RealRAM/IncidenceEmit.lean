@@ -39,12 +39,12 @@ theorem emitOp_spec (i : Fin (degree a.edges k.succ)) :
     rw [h.endpointAt,decide_eq_decide,Fin.ext_iff]; rfl
   simp only [emitOp,Code.run,Test.eval,test,Usage.append]
   by_cases z : endpoint a.edges k.succ i = 0
-  · rw [if_pos (decide_eq_true z)]
+  · rw [ite_eq_left (decide_eq_true z)]
     exact ⟨by simpa [copyOp,z] using h,show 5 ≤ 34 by decide⟩
   let e : Edit n := ⟨(endpoint a.edges k.succ i).pred z,k,
     weights a.edges k.succ i / a.pivot k.succ,fun eq =>
     (endpoint_ok _ _ i).1 (by simpa using congrArg Fin.succ eq)⟩
-  rw [if_neg (by simpa using z : ¬decide (endpoint a.edges k.succ i = 0) = true),
+  rw [ite_eq_right (by simpa using z : ¬decide (endpoint a.edges k.succ i = 0) = true),
     show copyOp a k i = some e by simp [copyOp,e,z]]
   refine ⟨?_,le_rfl⟩
   change EmitState a k (ops ++ [e]) s (RealRAM.run writeOp (push i emptyEnv) t).value
@@ -55,7 +55,7 @@ theorem emitOp_spec (i : Fin (degree a.edges k.succ)) :
   rw [eq]
   refine ⟨?_,h.table.append_edit e,h.chosen,h.len,h.endpointAt,h.weightAt,h.denom⟩
   intro j hj
-  simpa [Schur.RAM.append,Memory.writeNat,hj] using h.head j hj
+  simpa [Schur.RAM.append,Memory.writeNat,hj] using! h.head j hj
 
 theorem emitOps_spec :
     Hoare emitOps (EmitState a k ops s) (EmitState a k (ops ++ rawColumn a k) s)
@@ -64,9 +64,9 @@ theorem emitOps_spec :
   let I := fun i => EmitState a k (ops ++ (l.take i).filterMap (copyOp a k)) s
   suffices h : Hoare emitOps (EmitState a k ops s) (I l.length) (3 + l.length * 36) by
     simp only [I,List.take_length] at h
-    simpa only [l,List.length_finRange] using h
+    simpa only [l,List.length_finRange] using! h
   apply Hoare.loop_const _ _ I 34
-  · intro t h; exact ⟨by simpa [l] using h.len,by simpa [I] using h⟩
+  · intro t h; exact ⟨by simpa [l] using! h.len,by simpa [I] using h⟩
   intro i hi
   have one (j) : [j].filterMap (copyOp a k) = (copyOp a k j).toList := by
     rw [List.filterMap_cons]

@@ -159,14 +159,14 @@ theorem turn (B : Tape.Engine G (E ⊕ I) T)
     · have actual := B.turn_hit p queue hit
       have cut := Tape.swept_eq B.n (B.plan s) p z hit density
       dsimp only [frame]
-      rw [dif_pos hit,actual]
+      rw [dite_eq_left hit,actual]
       refine ⟨prices,?_⟩
       dsimp only [move,forget,evaluate,Metered.turn,Metered.slow]
       rw [cut]
     · have actual := B.turn_miss p queue hit
       have weights := (fast_match B lay bq d c τ s z rest).2
       dsimp only [frame]
-      rw [dif_neg hit,actual]
+      rw [dite_eq_right hit,actual]
       refine ⟨prices,?_⟩
       dsimp only [move,forget,evaluate,Metered.turn]
       rw [weights,queue]
@@ -217,7 +217,7 @@ theorem play_eq (B : Tape.Engine G (E ⊕ I) T)
       simp [play,frames,idle]
     · have h : s.labels.isEmpty = false := by simpa
       have step := (turn B lay density bj bq bb d c sdd τ s idle (z k)).2
-      rw [Tape.Engine.stage,if_neg (by omega),frames,if_neg (by simp [h])]
+      rw [Tape.Engine.stage,ite_eq_right (by omega),frames,ite_eq_right (by simp [h])]
       unfold play
       rw [List.foldl_cons,step]
       exact ih _

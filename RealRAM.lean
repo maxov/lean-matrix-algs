@@ -1,4 +1,3 @@
-import RealRAM.Automation
 import RealRAM.CliqueSample
 import RealRAM.Cubic
 import RealRAM.CutEval
@@ -32,3 +31,4 @@ import RealRAM.SparseSolve
 import RealRAM.SweepScore
 import RealRAM.Transpose
 import RealRAM.VectorAdd
+import RealRAM.FrontierEnergy

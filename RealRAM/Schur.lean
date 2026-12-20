@@ -71,7 +71,7 @@ theorem Network.zero_row (h : Network A) {k : Fin n} (hz : A k k = 0) (i : Fin n
   by_cases eq : k = i
   · rwa [← eq]
   have le := single_le_sum (f := weight A k) (fun j _ => h.weight_nonneg k j) (mem_univ i)
-  rw [weight_sum, hz, weight, if_neg eq] at le
+  rw [weight_sum, hz, weight, ite_eq_right eq] at le
   linarith [h.off k i eq, h.ground k]
 
 def schur (A : Mat n) (k : Fin n) : Mat n :=
@@ -125,7 +125,7 @@ theorem schur_laplacian (G : Graph n m) (k : Fin n) :
 /-- Exact fill between surviving vertices, in addition to any edge already there. -/
 theorem fill (A : Mat n) {k i j : Fin n} (hi : i ≠ k) (hj : k ≠ j) (ne : i ≠ j) :
     weight (schur A k) i j = weight A i j + weight A i k * weight A k j / A k k := by
-  simp only [weight, if_neg ne, if_neg hi, if_neg hj, schur, of_apply]
+  simp only [weight, ite_eq_right ne, ite_eq_right hi, ite_eq_right hj, schur, of_apply]
   ring
 
 theorem separate_shift (A : Mat n) (k i : Fin n) :

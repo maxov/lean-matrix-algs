@@ -15,7 +15,7 @@ private theorem high_eigenvector {F : Type} [NormedAddCommGroup F] [InnerProduct
     [FiniteDimensional ℝ F] {T : F →ₗ[ℝ] F} (sym : T.IsSymmetric) (x : F)
     (high : 3 * ⟪x, x⟫ < 4 * ⟪T x, x⟫) :
     ∃ (v : F) (ρ : ℝ), ⟪v, v⟫ = 1 ∧ 3 < 4 * ρ ∧ T v = ρ • v := by
-  letI := FiniteDimensional.proper_real F
+  let := FiniteDimensional.proper_real F
   let A := sym.toSelfAdjoint.val
   have nx : x ≠ 0 := by rintro rfl; simp at high
   have above : 3 < 4 * A.rayleighQuotient x := by
@@ -35,7 +35,7 @@ private theorem high_eigenvector {F : Type} [NormedAddCommGroup F] [InnerProduct
       (show A.reApplyInnerSelf u ≤ A.reApplyInnerSelf v from mx hu)
   · apply sym.toSelfAdjoint.prop.eq_smul_self_of_isLocalExtrOn_real
     rw [nv]
-    exact .inr mx.localize
+    exact .inr mx.isLocalMaxOn
 
 variable {V E : Type}
 variable [DecidableEq V] {vs : List V} {es : List E} {src dst : E → V}
@@ -55,7 +55,7 @@ private theorem centered_eigenvector (g : Graph vs es src dst) (mix : Resolvent 
     (fail : ¬ Slow.Gap vs (applyP vs P)) :
     ∃ (v : V → ℝ) (ρ : ℝ), total vs v = 0 ∧ dot vs v v = 1 ∧ 3 < 4 * ρ ∧
       ∀ i, applyP vs P v i = ρ * v i := by
-  letI := Fintype.ofList vs g.allV
+  let := Fintype.ofList vs g.allV
   have sum_eq (f : V → ℝ) : total vs f = ∑ i, f i := total_toFinset vs g.ndV f
   let C : Submodule ℝ (EuclideanSpace ℝ V) :=
     LinearMap.ker (∑ i : V, PiLp.projₗ 2 (fun _ => ℝ) i : EuclideanSpace ℝ V →ₗ[ℝ] ℝ)
@@ -78,7 +78,7 @@ private theorem centered_eigenvector (g : Graph vs es src dst) (mix : Resolvent 
     intro x y
     rw [inner_eq, inner_eq, px, px, commute vs y.val.ofLp, symmetric g mix]
   unfold Slow.Gap at fail
-  push_neg at fail
+  push Not at fail
   obtain ⟨x, ctr, bad⟩ := fail
   let z : C := ⟨WithLp.toLp 2 x, (mem _).mpr ctr⟩
   have high : 3 * ⟪z, z⟫ < 4 * ⟪T z, z⟫ := by

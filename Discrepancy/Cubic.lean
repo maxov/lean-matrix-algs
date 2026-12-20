@@ -34,7 +34,7 @@ private theorem derivatives_on_path {F : ℝ × ℝ → ℝ} (hF : ContDiffAt �
       with t ht
     exact ((ht.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t (h t)).deriv
   have hF'' : ContDiffAt ℝ 1 (fderiv ℝ F) (g 0) := hF'.fderiv_right (by norm_num)
-  have h2 := ((hF''.differentiableAt le_rfl).hasFDerivAt.comp_hasDerivAt 0
+  have h2 := ((hF''.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt 0
     (h 0)).clm_apply hdd
   have he := (h2.congr_of_eventuallyEq h1).deriv
   exact ⟨by simpa only [hg, hd] using h1.self_of_nhds,
@@ -114,7 +114,7 @@ theorem cubic_derivatives (hf : Feas A K x r M)
   have hf0 : Feas A K (y 0) (s 0) (N 0) := by
     simpa [y, s, N, trialScale, trialM_zero] using hf
   have hcomp := cubic_restriction (value_smooth A N y s hN hy hs hf0)
-  simpa only [y, s, N, zero_mul, zero_smul, add_zero, trialValue] using hcomp
+  simpa only [y, s, N, zero_mul, zero_smul, add_zero, trialValue] using! hcomp
 
 end
 end MatrixDiscrepancy

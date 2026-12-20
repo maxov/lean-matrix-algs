@@ -19,7 +19,7 @@ theorem clear_entries {V : Type} [Fintype V] (Q : V → V → ℚ) (b : ℕ)
   have hD : D ≤ 2^(b*(Fintype.card V * Fintype.card V)) := by
     calc
       D ≤ ∏ _p : V × V, (2 : ℕ)^b :=
-        prod_le_prod (fun _ _ => Nat.zero_le _) (fun p _ => (h p.1 p.2).2)
+        prod_le_prod (fun p _ => (h p.1 p.2).2)
       _ = _ := by rw [prod_const, card_univ, Fintype.card_prod, ← pow_mul]
   refine ⟨D, fun i j => ((D / (Q i j).den : ℕ) : ℤ) * (Q i j).num,
     prod_pos (fun p _ => (Q p.1 p.2).den_pos), hD, ?_, ?_⟩

@@ -62,14 +62,14 @@ theorem point (es : List E) (f : E → R) (a : E) (nd : es.Nodup) :
     total es (fun e => (if a = e then (1:R) else 0) * f e) =
       if a ∈ es then f a else 0 := by
   induction es with
-  | nil => simp only [total, List.not_mem_nil, if_false]
+  | nil => simp only [total, List.not_mem_nil, ite_false]
   | cons e es ih =>
     have nd' := List.nodup_cons.mp nd
     simp only [total, ih nd'.2, List.mem_cons]
     by_cases h : a = e
     · subst e
-      simp only [nd'.1, if_true, if_false, true_or, Semiring.one_mul, Semiring.add_zero]
-    · simp only [h, false_or, if_false, Semiring.zero_mul]; grind
+      simp only [nd'.1, ite_true, ite_false, true_or, Semiring.one_mul, Semiring.add_zero]
+    · simp only [h, false_or, ite_false, Semiring.zero_mul]; grind
 
 /-- Outer theorem. The oracle hypotheses refer only to individual calls. -/
 theorem bound (vs : List V) (ts : List T) (es : List E) (js : List (E ⊕ I))
@@ -97,7 +97,7 @@ theorem bound (vs : List V) (ts : List T) (es : List E) (js : List (E ⊕ I))
     cases k with
     | inl a =>
       have h := point es (fun _ => (1:R)) a nd
-      simpa only [tests, Semiring.mul_one, if_pos (allE a)] using h
+      simpa only [tests, Semiring.mul_one, ite_eq_left (allE a)] using h
     | inr i => exact (graph.testLaw i).unit
   have reg := capped ts es js K L _ p base lam load r laws hK qpos qu run moment
   refine Current.result vs ts es target test K H A phi c share div j load run.rounds hK
@@ -106,7 +106,7 @@ theorem bound (vs : List V) (ts : List T) (es : List E) (js : List (E ⊕ I))
   have id : ∀ t, score es (tests test share)
       (fun a => load t a * load t a) (.inl e) = load t e * load t e := by
     intro t
-    exact (point es (fun a => load t a * load t a) e nd).trans (if_pos (allE e))
+    exact (point es (fun a => load t a * load t a) e nd).trans (ite_eq_left (allE e))
   simpa only [id] using reg (.inl e)
 
 end UniformCut.Game

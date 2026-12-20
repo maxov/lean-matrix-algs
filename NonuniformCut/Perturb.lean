@@ -37,7 +37,7 @@ private theorem shift_psd {Q P : V → V → ℝ} {δ b : ℝ}
       b * ∑ x, (f x)^2 := by
     rw [mul_sum]
     refine sum_congr rfl fun x _ => ?_
-    simp only [ite_mul, mul_ite, zero_mul, mul_zero, sum_ite_eq, mem_univ, if_true]
+    simp only [ite_mul, mul_ite, zero_mul, mul_zero, sum_ite_eq, mem_univ, ite_true]
     ring
   calc
     0 ≤ ∑ x, ∑ y, f x * Q x y * f y := hp f
@@ -45,7 +45,7 @@ private theorem shift_psd {Q P : V → V → ℝ} {δ b : ℝ}
       sum_le_sum fun x _ => sum_le_sum fun y _ => hpair x y
     _ ≤ _ := by
       simp only [mul_add, add_mul, sum_add_distrib, hsum, hdiag]
-      apply add_le_add_left
+      apply add_le_add_right
       refine (mul_le_mul_of_nonneg_left hcs hd).trans ?_
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right hb (sum_nonneg fun _ _ => sq_nonneg _)
@@ -81,7 +81,7 @@ theorem rational_perturb {D Q : V → V → ℝ} (h : matrixFeasible D Q) {e : �
       gramMetric Q x y + 2 * b - 2 * δ ≤ gramDist R x y ∧
       gramDist R x y ≤ gramMetric Q x y + 2 * b + 2 * δ := by
     simp only [gramMetric, gramDist, Rat.cast_sub, Rat.cast_add, Rat.cast_mul,
-      Rat.cast_ofNat, hcast, if_true, if_neg hxy]
+      Rat.cast_ofNat, hcast, ite_true, ite_eq_right hxy]
     constructor <;> linarith only [(hround (Q x x)).1, (hround (Q x x)).2,
       (hround (Q y y)).1, (hround (Q y y)).2, (hround (Q x y)).1, (hround (Q x y)).2]
   have hdg (x : V) : gramDist R x x = 0 := by

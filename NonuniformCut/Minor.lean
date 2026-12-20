@@ -19,7 +19,7 @@ theorem det_extend {V I : Type} [Fintype I] [DecidableEq I]
   let B : Matrix Unit I ℚ := Matrix.of fun _ j => Q p (c j)
   let C : Matrix I Unit ℚ := Matrix.of fun i _ => Q (r i) p
   let D : Matrix I I ℚ := Matrix.of fun i j => Q (r i) (c j)
-  letI : Invertible A := {
+  let : Invertible A := {
     invOf := Matrix.of fun _ _ => (Q p p)⁻¹
     invOf_mul_self := by ext i j; simp [A, Matrix.mul_apply, hp]
     mul_invOf_self := by ext i j; simp [A, Matrix.mul_apply, hp] }

@@ -66,7 +66,7 @@ theorem sampled (G : Graph vs es src dst) (n : 2 ≤ vs.length)
       ∀ (state : S → Plan G) (Y : ℕ → Ω → S × D) (out : Ω → Option (Side ℝ vs)),
         MeasurableSet {z : S × D | Unsafe (state z.1) p z.2} →
         (∀ k, k < limit es is K → ∃ ρ : Measure S, IsProbabilityMeasure ρ ∧
-          μ.map (Y k) = ρ.prod ν) →
+          ProbabilityTheory.HasLaw (Y k) (ρ.prod ν) μ) →
         (∀ ω, Program G (Clipping.clip vs es t u) is test K i p state
           (fun k => Y k ω) (out ω)) →
         μ.real {ω | ¬ Success vs es src dst u F (out ω)} ≤

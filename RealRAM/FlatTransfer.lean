@@ -6,7 +6,7 @@ namespace RealRAM.Flat
 noncomputable section
 variable {w : ℕ} {ext : Bool} {X Y : Type}
 
-def text (p : Code ext 0) := compile p ++ [.halt]
+def text (p : Code ext 0) := assemble (compile p)
 
 /-- Only in-range cells matter. A completion is tied to the actual
 target input, including any arbitrary scratch. -/
@@ -14,23 +14,16 @@ def Represents (A : Layout X) (x : X) (m : Store w) :=
   ∃ s, A.holds x s ∧ pack w s = m
 
 def Halts (p : Text) (m t : Store w) (cost : ℕ) :=
-  ∃ n, n+1 ≤ cost ∧ Steps p 0 (m,{}) (p.length-1) (t,{}) n ∧
-    step p (p.length-1) (t,{}) = .halted (t,{})
+  p.length < 2^w ∧ ∃ n pc, n+1 ≤ cost ∧ Steps p (0,m,{}) (pc,t,{}) n ∧
+    p[pc]? = some .halt
 
 theorem transfer (p : Code ext 0) (s : Memory)
     (space : (text p).length < 2^w) (peak : (run p emptyEnv s).usage.peakNat < 2^w) :
     Halts (text p) (pack w s) (pack w (run p emptyEnv s).value)
       (3*(run p emptyEnv s).usage.steps+1) := by
-  have loc : At (text p) 0 (compile p ++ [.halt]) := fun j _ h => by rw [zero_add]; exact h
-  obtain ⟨n,b,path⟩ := simulation p emptyEnv s {} (fun i => Fin.elim0 i) rfl peak
-    _ _ space (Nat.zero_le _) loc.left
-  have e : (text p).length-1 = 0+(compile p).length := by simp [text]
-  refine ⟨n,Nat.add_le_add_right b _,by rw [e]; exact path,?_⟩
-  have pc : 0+(compile p).length < 2^w := by omega
-  rw [e,step,if_pos pc,loc.right.head]
+  obtain ⟨n,b,path,halt⟩ := assembled (simulation p emptyEnv s {} (fun i => Fin.elim0 i) rfl peak)
+  exact ⟨space,n,_,Nat.add_le_add_right b 1,path,halt⟩
 
-/-- D is a compile-time constant. B can include any exposed extents and
-required input contents. Even a zero-step source pays for halt. -/
 theorem linear (p : Code ext 0) :
     ∃ (target : Text) (C D : ℕ), target = text p ∧ 0 < D ∧
     ∀ (s : Memory) (B w : ℕ), (run p emptyEnv s).usage.peakNat ≤ B → D*(B+1) < 2^w →
@@ -40,8 +33,8 @@ theorem linear (p : Code ext 0) :
   intro s B w pk width
   rw [Nat.succ_mul] at width
   have h := transfer (w := w) p s (by rw [Nat.mul_succ] at width; omega) (by omega)
-  obtain ⟨n,b,path,stop⟩ := h
-  exact ⟨n,by omega,path,stop⟩
+  obtain ⟨space,n,pc,b,path,stop⟩ := h
+  exact ⟨space,n,pc,by omega,path,stop⟩
 
 theorem algorithm {A : Layout X} {B : Layout Y} {R : X → Y → Prop} {T : X → ℕ} {W : Region}
     (a : Algorithm A B R T W ext) (x : X) (m : Store w)
@@ -50,8 +43,8 @@ theorem algorithm {A : Layout X} {B : Layout Y} {R : X → Y → Prop} {T : X �
     ∃ t y, Halts (text a.program) m t (3*T x+1) ∧ R x y ∧ Represents B y t := by
   obtain ⟨s,hs,rfl⟩ := h
   obtain ⟨⟨_,y,r,out⟩,tm⟩ := a.correct x s hs
-  obtain ⟨n,b,path,halt⟩ := transfer a.program s space (peak s hs)
-  exact ⟨_,y,⟨n,by omega,path,halt⟩,r,_,out,rfl⟩
+  obtain ⟨fit,n,pc,b,path,halt⟩ := transfer a.program s space (peak s hs)
+  exact ⟨_,y,⟨fit,n,pc,by omega,path,halt⟩,r,_,out,rfl⟩
 
 theorem wordWidth (D n d B : ℕ) (bound : B+1 ≤ (n+1)^d) :
     D*(B+1) < 2^(Nat.clog 2 (D+1) + d*Nat.clog 2 (n+1)) := by
@@ -68,7 +61,7 @@ theorem vector (x : PairInput) (m : Store w) (h : Represents VectorAdd.inputs x 
     (VectorAdd.exactRun x s hs).2.2.trans_lt (max_lt_iff.mp space).2
 
 example (s : Memory) :
-    step [.op (.lit 8),.halt] 0 (pack 3 s,{}) = .fault := rfl
+    nextPC [.op (.lit 8),.halt] (0,pack 3 s,{}) = none := rfl
 
 example (s : Memory) :
     let p : Program := .branch (.eq (.lit 0) (.lit 0)) .skip (.storeNat 0 (.lit 0) (.lit 9999))

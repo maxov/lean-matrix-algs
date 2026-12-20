@@ -44,7 +44,7 @@ theorem prefix_eq (t : Tree α) (ω ν : Tape) (i : ℕ)
     simp only [Nat.add_zero] at e
     simp only [walk,← e] at h ⊢
     clear e
-    split at h <;> simp only [if_true,Bool.false_eq_true,if_false, *]
+    split at h <;> simp only [ite_true,Bool.false_eq_true,ite_false, *]
     · rw [hr (i+1) (fun j hj => by rw [add_assoc,add_comm 1 j]; exact h (j+1) (by omega))]
     · rw [hl (i+1) (fun j hj => by rw [add_assoc,add_comm 1 j]; exact h (j+1) (by omega))]
 
@@ -140,7 +140,7 @@ theorem union_bound (t : Tree α) (p q : α → ℕ → Prop) :
   apply mono
   intro x i
   split_ifs <;> norm_num
-  all_goals tauto
+  tauto
 
 end Tree
 end

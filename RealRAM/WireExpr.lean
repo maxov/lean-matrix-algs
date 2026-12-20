@@ -44,8 +44,8 @@ theorem number_eq (n : NatExpr d false) :
 theorem real_eq (x : ScalarExpr d false) :
     Q.val ((real a x).eval (e,s)) = Rational.scalar (env a e) (decode s) x := by
   induction x with
-  | zero => simpa using Q.ofNat_val 0
-  | one => simpa using Q.ofNat_val 1
+  | zero => simpa using! Q.ofNat_val 0
+  | one => simpa using! Q.ofNat_val 1
   | cast n => exact (Q.ofNat_val _).trans (congrArg Nat.cast (number_eq a e s n))
   | load b i => exact congrArg ((decode s).scalar b) (number_eq a e s i)
   | add x y hx hy => exact (Q.add_val _ _).trans (congrArg₂ (· + ·) hx hy)

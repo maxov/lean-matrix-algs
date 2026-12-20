@@ -30,7 +30,7 @@ theorem packed_length (h : Network A) : (packed h).ops.length ≤ n*n := by
 theorem packed_eq (h : Network A) (pos : Strict A) : packed h = factor h pos (order n) := by
   have eq : (fun i => safe (pivots (raw A) i)) = pivots (raw A) := by
     funext i
-    exact if_neg (positive h pos (order n) i).ne'
+    exact ite_eq_right (positive h pos (order n) i).ne'
   unfold packed factor
   exact Factor.mk.injEq .. |>.mpr ⟨rfl,eq⟩
 
@@ -54,7 +54,7 @@ theorem packed_consistent (h : Network A) (hb : ∃ z, A *ᵥ z = b) :
     by_cases hz : pivots (raw A) i = 0
     · have zero : SparseFactor.run (raw A).ops b i = 0 := compat i hz
       simp [zero]
-    rw [safe,if_neg hz]
+    rw [safe,ite_eq_right hz]
   unfold correct
   rw [show (packed h).ops = (raw A).ops from rfl,eq]
   exact solved

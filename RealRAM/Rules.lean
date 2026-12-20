@@ -49,10 +49,10 @@ theorem branch (test : Test d ext)
   intro s hs
   cases h : test.read e s
   · obtain ⟨hq, ht⟩ := no s ⟨hs,h⟩
-    simp only [run, Test.eval, h, Bool.false_eq_true, if_false, Usage.append, add_le_add_iff_left]
+    simp only [run, Test.eval, h, Bool.false_eq_true, ite_false, Usage.append, add_le_add_iff_left]
     exact ⟨hq, ht.trans (le_max_right ..)⟩
   · obtain ⟨hq, ht⟩ := yes s ⟨hs,h⟩
-    simp only [run, Test.eval, h, if_true, Usage.append, add_le_add_iff_left]
+    simp only [run, Test.eval, h, ite_true, Usage.append, add_le_add_iff_left]
     exact ⟨hq, ht.trans (le_max_left ..)⟩
 
 theorem loop {body : Code ext (d+1)} (n : NatExpr d ext) (k : ℕ) (I : ℕ → Post) (c : ℕ → ℕ)
@@ -197,12 +197,12 @@ theorem early (n : NatExpr d ext) (t : Test d ext) (k c : ℕ) (I : ℕ → Asse
       rw [Nat.succ_mul]
       cases ht : t.read e s with
       | true =>
-        simp only [go, guarded, Test.eval, Usage.append, ht, if_true]
+        simp only [go, guarded, Test.eval, Usage.append, ht, ite_true]
         exact ⟨stop i hik s hi ht, by omega⟩
       | false =>
         obtain ⟨hi', hc⟩ := step i hik s ⟨hi, ht⟩
         obtain ⟨hq, hu⟩ := ih (i+1) (by omega) _ hi'
-        simp only [go, guarded, Test.eval, Usage.append, ht, Bool.false_eq_true, if_false]
+        simp only [go, guarded, Test.eval, Usage.append, ht, Bool.false_eq_true, ite_false]
         unfold go Test.eval at hu
         exact ⟨hq, by omega⟩
   intro s hs
@@ -235,7 +235,7 @@ theorem Hoare.amortized_loop {p : Code ext (d+1)} {P : Assertion} {e : Env d}
   apply (Hoare.loop n k I cost init step).mono
   apply Nat.add_le_add_left
   have h := amortized (fun i => cost i + 2) (fun i => charge i + 2) potential k
-    (fun i hi => by have := pay i hi; dsimp; omega)
+    (fun i hi => by have := pay i hi; omega)
   exact (Nat.le_add_right _ _).trans h
 
 /-- A comparison principle for arbitrary finite branching, including
@@ -246,7 +246,7 @@ theorem divide_bound (time bound work : ℕ → ℕ) (children : ℕ → Finset 
     (majorant : ∀ n, work n + ∑ i ∈ children n, bound (size n i) ≤ bound n)
     (n : ℕ) : time n ≤ bound n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     exact (recurrence n).trans ((Nat.add_le_add_left
       (sum_le_sum fun i hi => ih _ (smaller n i hi)) _).trans (majorant n))
 

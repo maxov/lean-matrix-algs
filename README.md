@@ -1,6 +1,29 @@
-# RealRAM
+# Verified matrix and graph algorithms
 
-Lean 4 proofs of correctness and running time for finite, uniform, structured Real RAM programs. Start with the [model, step table and worked tutorial](MODEL.md). The project pins Lean and Mathlib to `v4.26.0-rc2`.
+Lean proofs of correctness and running time for matrix discrepancy, graph cuts and linear solvers. The project uses [CSLib Frontier](https://github.com/cslib-community/cslib-frontier/tree/552d1a36b4bb772c8cdf26274efcee06ea9d190d) with Lean 4.37.0. The [manifest](lake-manifest.json) pins CSLib and Mathlib through Frontier.
+
+## Start with an ordinary function
+
+For a graph supplied as an edge list, the function below computes the quadratic form $x^\top L x$. A proof about its implementation can use the edge sum, even though the definition uses a matrix.
+
+```lean
+import RealRAM.FrontierEnergy
+open MatrixAlgorithms Cslib.GenericRAM.Algebraic
+
+example : RealComputableInO (fun a : EnergyInput => a.graph.energy a.x)
+    (fun m => m + 1) EnergyInput.m :=
+  energy_work
+
+example : RealComputableInO (fun a : RealRAM.Cut.Instance =>
+    RealRAM.Cut.capacity a.graph a.side) (fun m => m + 1) RealRAM.Cut.Instance.m :=
+  Cut.capacity_work
+```
+
+[The same program](RealRAM/FrontierEnergy.lean) reads each stored edge and looks up two vertex values. It takes at most **17m + 12 instructions** including the output write and halt. The input already contains the vector, or one membership value per vertex for a cut. The whole encoding must fit. The theorem includes empty lists, self-loops and parallel edges. [The nonuniform cut proof](NonuniformCut/Graph.lean) reuses the capacity result by rewriting the objective.
+
+## Banked algorithms
+
+The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
 
 | Core theorem | Guarantee |
 |---|---|
@@ -56,9 +79,9 @@ lake env lean --run Replay.lean RealRAM
 lake env lean Audit.lean
 ```
 
-The cache step is optional if the dependencies have already been built. The default build includes `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) prints the kernel axioms for selected results and checks transitive dependencies across the project. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional if the dependencies have already been built. The default build includes `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
 
-After building, run `lake env lean --run Replay.lean UniformCut` for a fresh kernel check of `UniformCut` and its imported `RealRAM` modules. Omit the library argument to check `Discrepancy` and its dependencies.
+The replay command accepts any of the four library names. It rechecks that library and its local dependencies in a fresh kernel environment. With no argument it checks `Discrepancy`.
 
 ## A composition proof
 
@@ -113,5 +136,3 @@ The machine charges separately for each arithmetic operation, address computatio
 The linear-time vector and graph results include constant setup costs. Dense products also charge for initializing the output when the contracted dimension is zero. A coordinate list counts stored entries, including duplicates. Its transpose view reuses the existing storage with swapped roles. `COO.transpose_copy` copies the three arrays and swaps the header dimensions in place.
 
 **Conditional results.** A `Solver` supplies uniform preparation and query code with proofs of cost, preservation and contraction. For every solution z of Lz = b, `Solver.refinement` bounds the error by 2⁻ᵏ times the initial energy seminorm. `SystemInput.iterations_O` bounds the iteration cost by O(k(T_S + m + n)) for eventually nonempty instances. `Solver.runtime` includes preparation and initialization. No efficient solver, eigenvector algorithm or sparsifier is postulated.
-
-**Open work.** The time theorems apply to the structured RAM. A simulation by a flat machine, a dense solver for rank-deficient inputs and automatic discovery of intermediate layouts remain open. See [DESIGN.md](DESIGN.md) for the assumptions, source review and next steps.

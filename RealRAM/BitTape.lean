@@ -32,7 +32,7 @@ theorem push (l : List α) (x : α) :
   · subst i; simp
   by_cases h : i < 0
   · simp [e,show i + -1 ≠ 0 by omega,show ¬ 0 ≤ i + -1 by omega,not_le.mpr h]
-  rw [if_neg e,if_pos (show 0 ≤ i by omega),show i.toNat = (i + -1).toNat+1 by omega,List.getElem?_cons_succ]
+  rw [ite_eq_right e,ite_eq_left (show 0 ≤ i by omega),show i.toNat = (i + -1).toNat+1 by omega,List.getElem?_cons_succ]
   simp [show 0 ≤ i + -1 by omega]
   intro eq; simp [eq]
 
@@ -42,7 +42,7 @@ theorem pop (l : List α) (x : α) :
   simp only [tick,offset,tape]
   by_cases h : i < 0
   · split <;> simp [show ¬ 0 ≤ i by omega]; omega
-  rw [if_neg (by omega),if_pos (by omega),if_pos (by omega),
+  rw [ite_eq_right (by omega),ite_eq_left (by omega),ite_eq_left (by omega),
     show (i+1).toNat = i.toNat+1 by omega,List.getElem?_cons_succ]
 
 inductive Edit : List α → List α → Prop where
@@ -92,9 +92,8 @@ theorem locality (c : Config) (h : step c ≠ .fault) : Adjacent (tracks c) (tra
   all_goals
     simp only [Adjacent,finish,tracks,select]
     repeat' first | split | apply And.intro | exact Edit.keep _ | exact Edit.pop _ _ | exact Edit.push _ _
-  all_goals
-    simp_all
-    repeat' first | apply And.intro | exact Edit.keep _
+  all_goals simp_all
+  all_goals exact Edit.keep _
 
 def Moves (x y : List α) := ∃ a b d e, tick (tick (tape x) a d) b e = tape y
 

@@ -69,12 +69,12 @@ theorem trialM_deriv (M : Matrix δ δ ℂ) (X U : ι → Matrix δ δ ℂ) (r h
   have h1 := (ht.smul_const (∑ i, (h i • X i + u i • U i))).const_sub M
   unfold trialV
   rw [neg_sub, sub_eq_add_neg (t • _), add_comm (t • _)]
-  simpa only [one_smul] using
+  simpa only [one_smul] using!
     h1.fun_add (ht2.smul_const (trialW U r h u))
 
 theorem trialV_deriv (X U : ι → Matrix δ δ ℂ) (r h u : ι → ℝ) :
     HasDerivAt (trialV X U r h u) (-trialW U r h u) 0 := by
-  simpa only [trialV, one_smul] using ((hasDerivAt_id' (0 : ℝ)).smul_const
+  simpa only [trialV, one_smul] using! ((hasDerivAt_id' (0 : ℝ)).smul_const
     (trialW U r h u)).const_sub (∑ i, (h i • X i + u i • U i))
 
 theorem trialM_pd (M : Matrix δ δ ℂ) (X U : ι → Matrix δ δ ℂ) (r h u : ι → ℝ)
@@ -103,7 +103,7 @@ theorem trialM_margin {A : ∀ i, SpectralCap (B i) p} {K : Matrix δ δ ℂ}
       ring
     rw [hs, add_sub_cancel_left, smul_add, smul_smul, smul_smul, smul_smul, sub_smul,
       add_sub_assoc]
-  apply (add_le_add_left (Finset.sum_le_sum fun i _ => hstep i) _).trans
+  apply (add_le_add_right (Finset.sum_le_sum fun i _ => hstep i) _).trans
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum, ← Finset.smul_sum]
   unfold trialM trialW
   apply le_trans _ hf.margin

@@ -96,7 +96,7 @@ theorem sweep_halves (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (by rw [CutCertificate.total_finRange]; exact pos) (by
       rw [CutCertificate.total_finRange, CutCertificate.total_finRange]
       rw [RealRAM.Graph.energy_eq] at energy
-      simpa only [sq, Valid.rateGraph] using energy)
+      simpa only [sq, Valid.rateGraph] using! energy)
   obtain ⟨U, hs, price⟩ := candidate (G := G) g good
   exact (RealRAM.Sweep.program_spec G x (nonconstant hs)).post
     (improves hH par.apos scale U hs price)

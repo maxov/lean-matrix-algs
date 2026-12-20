@@ -34,7 +34,7 @@ private theorem accuracy (hd : Valid d) (hv : ∀ x y, energy (v x - v y) = d x 
     (hr : 0 < r) (g : Grid V)
     (hnear : ∀ x i z, z ∈ g.sets x i → d x z ≤ 2*r) (x : V) :
     av (fun ε => (score d v r g x ε - proj (v x) ε)^2) ≤ 12*r := by
-  haveI : NeZero g.m := ⟨g.pos.ne'⟩
+  have : NeZero g.m := ⟨g.pos.ne'⟩
   let b z := bary (ball d z (4*r)) v
   let L (ε : I → Bool) (i : Fin g.m) :=
     midpoint (g.sets x i) (g.ne x i) (fun z => proj (b z - v x) ε)

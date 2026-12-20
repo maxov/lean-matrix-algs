@@ -119,7 +119,7 @@ The slower reference uses $K_g=1+2m^2n^7$. With setup and each solve charged at 
 
 ## Build and audit
 
-Use the [repository setup](../README.md#build-and-audit) with Lean and Mathlib `v4.26.0-rc2`. Run these commands from the project root.
+Use the [repository setup](../README.md#build-and-audit) with Lean and Mathlib `v4.37.0`. Run these commands from the project root.
 
 ```sh
 lake build UniformCut

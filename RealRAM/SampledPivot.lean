@@ -61,8 +61,8 @@ theorem column_size : (s.column k).length ≤ degree s.edges k :=
 theorem column_eq (h : Network s.mat) : s.column k = edits s.mat k := by
   have all : neighbors s k =
       (List.finRange n).filter (fun i => decide (i ∈ univ.image (endpoint s.edges k))) := by
-    refine List.eq_of_perm_of_sorted ?_ (Finset.sort_sorted _ _)
-      ((List.pairwise_le_finRange n).filter _)
+    refine List.Perm.eq_of_pairwise' (Finset.pairwise_sort _ (· ≤ ·))
+      ((List.pairwise_le_finRange n).filter _) ?_
     apply List.perm_of_nodup_nodup_toFinset_eq (Finset.sort_nodup _ _)
       ((List.nodup_finRange n).filter _)
     ext i
@@ -73,13 +73,13 @@ theorem column_eq (h : Network s.mat) : s.column k = edits s.mat k := by
   | nil => simp
   | cons i l ih =>
     by_cases mem : i ∈ univ.image (endpoint s.edges k)
-    · simp only [List.filter_cons,decide_eq_true_eq,if_pos mem,List.filterMap_cons,ih]
+    · simp only [List.filter_cons,decide_eq_true_eq,ite_eq_left mem,List.filterMap_cons,ih]
     have z : s.incident k i = 0 := sum_eq_zero fun j hj =>
-      if_neg (fun e => mem (mem_image.mpr ⟨j,hj,e⟩))
+      ite_eq_right (fun e => mem (mem_image.mpr ⟨j,hj,e⟩))
     have skip : s.emit k i = none := by
       unfold emit
       split <;> rfl
-    simp only [List.filter_cons,decide_eq_true_eq,if_neg mem,List.filterMap_cons,ih,skip]
+    simp only [List.filter_cons,decide_eq_true_eq,ite_eq_right mem,List.filterMap_cons,ih,skip]
 
 def step (t : Tape (degree s.edges k)) : Store n :=
   ⟨update s.edges k t, Function.update s.diag k (s.pivot k),

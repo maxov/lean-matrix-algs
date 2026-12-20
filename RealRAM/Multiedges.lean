@@ -141,7 +141,7 @@ theorem listed (L : Bag n) (d : Vec n) (k i : Fin n) :
     (List.mem_filter.mp (List.get_mem _ j)).2
   by_cases ne : k = i
   · subst i
-    rw [weight,if_pos rfl]
+    rw [weight,ite_eq_left rfl]
     symm
     apply sum_eq_zero
     intro j _
@@ -151,7 +151,7 @@ theorem listed (L : Bag n) (d : Vec n) (k i : Fin n) :
     split_ifs <;> grind
   have perm := ((partition L k).map (term k i)).sum_eq
   rw [List.map_append,List.sum_append,← entry (rest L k),quiet_row (rest_quiet L k),add_zero] at perm
-  rw [weight,if_neg ne,system,Matrix.add_apply,diagonal_apply,if_neg ne,zero_add,entry,
+  rw [weight,ite_eq_right ne,system,Matrix.add_apply,diagonal_apply,ite_eq_right ne,zero_add,entry,
       ← perm,← Fin.sum_univ_fun_getElem,← sum_neg_distrib]
   exact sum_congr rfl fun j _ => by
     exact (neg_eq_iff_eq_neg.mpr (star_term (touch j) i ne))
@@ -169,7 +169,7 @@ theorem star_energy (L : Bag n) (k : Fin n) (x : Vec n) :
   generalize (star L k).get i = e at *
   rcases h with ⟨h,rfl|rfl⟩
   · simp [other,cost]
-  · rw [other,if_neg (Ne.symm h),cost]; ring
+  · rw [other,ite_eq_right (Ne.symm h),cost]; ring
 
 end
 end RealRAM.Elim

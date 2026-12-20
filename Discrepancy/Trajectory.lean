@@ -38,7 +38,7 @@ theorem margin_rational (s : y.RationalData m) : y.M ∈ gaussianRat.matrix := b
     simpa only [Rat.cast_ofNat] using
       rat_smul_mem (δ := δ) (16 : ℚ) gaussianRat.matrix.one_mem
   rw [h]
-  refine gaussianRat.matrix.sub_mem s.target (gaussianRat.matrix.sum_mem fun i _ => ?_)
+  refine gaussianRat.matrix.sub_mem s.target (sum_mem fun i _ => ?_)
   obtain ⟨⟨x,hx⟩,⟨r,hr⟩⟩ := s.coords i
   rw [s.caps i, ← hx, ← hr]
   exact bcap_rational _ _ _ _ _ _ _ x r (s.base i)
@@ -64,7 +64,6 @@ theorem drop_reset (s : y.RationalData m) (i : y.I) (w η : ℝ) (hw : w = 1 ∨
     (y.drop i w η hw hf).reset.RationalData m := by
   refine ⟨s.degree, s.order, fun j => s.base j.val, fun j => s.caps j.val,
     gaussianRat.matrix.sub_mem s.target ?_, fun j => s.coords j.val, Or.inr rfl⟩
-  change w • y.B i ∈ gaussianRat.matrix
   rcases hw with rfl|rfl
   · rw [one_smul]
     exact s.base i
@@ -147,7 +146,7 @@ theorem initial_rational : a.initial.RationalData (degree n d r) := by
   refine ⟨by unfold degree; omega, (parameters n d r).order, a.ratB, fun _ => rfl, ?_,
     fun i => ⟨⟨a.z i,rfl⟩,⟨15, by change ((15:ℚ):ℝ) = 15; norm_num⟩⟩, Or.inl rfl⟩
   refine gaussianRat.matrix.add_mem ?_
-    (gaussianRat.matrix.sum_mem fun i _ => rat_smul_mem (a.z i) (a.ratB i))
+    (sum_mem fun i _ => rat_smul_mem (a.z i) (a.ratB i))
   simpa only [Rat.cast_ofNat] using
     rat_smul_mem (δ := Fin d ⊕ Fin d) (32 : ℚ) gaussianRat.matrix.one_mem
 

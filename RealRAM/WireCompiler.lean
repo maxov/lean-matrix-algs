@@ -32,9 +32,9 @@ def early (g : Arrow X Bool) (f : Arrow X X) :
       rw [Proc.prod] at a
       rw [guarded]
       split
-      next h => rw [if_pos h,Proc.prod] at a; exact ⟨_,1,by omega,.loop a .stop⟩
+      next h => rw [ite_eq_left h,Proc.prod] at a; exact ⟨_,1,by omega,.loop a .stop⟩
       next h =>
-        rw [if_neg h,Proc.prod] at a
+        rw [ite_eq_right h,Proc.prod] at a
         obtain ⟨_,j,le,b⟩ := ih (f.eval x)
         exact ⟨_,j+1,by omega,.loop a b⟩
 

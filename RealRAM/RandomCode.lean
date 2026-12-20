@@ -124,7 +124,7 @@ theorem joint {X Y : Type} {A : Layout X} {B : Layout (Option Y)} {R : X â†’ Y â
   apply Tree.mono
   intro t i
   split_ifs <;> first | norm_num
-  all_goals (simp_all; omega)
+  simp_all; omega
 
 end
 end RealRAM.Random

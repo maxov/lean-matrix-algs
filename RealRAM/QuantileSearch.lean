@@ -70,7 +70,7 @@ theorem half (i : Fin a.n) (p : ℕ) (hp : p < height a.n) (h : Window a b i p s
   unfold e at test
   simp only [bisect,Code.run,Test.eval,test,Usage.append]
   by_cases lt : j ≤ m
-  · rw [if_pos (decide_eq_true lt)]
+  · rw [ite_eq_left (decide_eq_true lt)]
     refine ⟨?_,?_,?_⟩
     · change Window a b i _ (s.writeNat 13 0 m)
       refine ⟨h.table.write _ _ _ (by decide),l,lt,hm,?_⟩
@@ -80,7 +80,7 @@ theorem half (i : Fin a.n) (p : ℕ) (hp : p < height a.n) (h : Window a b i p s
     · change 27 ≤ 29; decide
     · change max (max ((below b).peak e s) 0) (max (max 0 (mid.peak e s)) 13) ≤ _
       unfold peak at *; omega
-  · rw [if_neg (by simpa using lt : ¬decide (j ≤ m) = true)]
+  · rw [ite_eq_right (by simpa using lt : ¬decide (j ≤ m) = true)]
     refine ⟨?_,?_,?_⟩
     · change Window a b i _ (s.writeNat 12 0 (m+1))
       refine ⟨h.table.write _ _ _ (by decide),Nat.lt_of_not_le lt,r,t,?_⟩

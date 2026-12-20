@@ -1,4 +1,5 @@
 import RealRAM.ElectricalBase
+import Mathlib.Algebra.BigOperators.Field
 import RealRAM.SimpleGraph
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
@@ -102,7 +103,7 @@ theorem endpoint_law (i z : Fin n) :
 theorem eventual_stop (i : Fin n) :
     Tendsto (fun k => ∑ z, stopped G k i z) atTop (𝓝 1) := by
   rw [← row_sum G i]
-  exact tendsto_finset_sum _ fun z _ => endpoint_law G i z
+  exact tendsto_finsetSum _ fun z _ => endpoint_law G i z
 
 end
 end RealRAM.Electrical

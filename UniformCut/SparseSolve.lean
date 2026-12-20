@@ -27,7 +27,7 @@ theorem factor_approx (box : SDD.Bounds d G.weight L D W) (rhs : Vec n)
     rw [mulVec_mulVec, Matrix.mul_nonsing_inv A unit, one_mulVec]
   refine ⟨x, (mulVec_eq_applyM G d x).symm.trans sol, ?_⟩
   rw [energy_eq_quad, energy_eq_quad]
-  simpa only [one_div, inv_pow] using accuracy F A (system_symm G d) good sol p
+  simpa only [one_div, inv_pow] using! accuracy F A (system_symm G d) good sol p
 
 def approximateOutput (d rhs : Vec n) (ε : ℝ) : Assertion := fun t =>
   Input G d rhs t ∧ ∃ y, Holds 6 y t ∧

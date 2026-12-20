@@ -51,7 +51,7 @@ theorem scanAux_count (P : Matrix (Fin d) (Fin d) ℚ) (l : List (Fin d)) :
 /-- Even for inputs outside the hypotheses of the column estimate,
 the scan terminates within d tests. -/
 theorem scanColumns_count : (scanColumns J w E).2 ≤ d := by
-  simpa only [List.length_finRange] using
+  simpa only [List.length_finRange] using!
     scanAux_count J w E (projection J w) (List.finRange d)
 
 private theorem scanAux_success (P : Matrix (Fin d) (Fin d) ℚ) (l : List (Fin d))
@@ -71,7 +71,7 @@ private theorem scanAux_success (P : Matrix (Fin d) (Fin d) ℚ) (l : List (Fin 
       exact ha (he ▸ hp))
     obtain ⟨k,u,v,he,hr,hk,hf⟩ := ih ⟨i,hm,hp⟩
     refine ⟨k,a :: u,v,by rw [he, List.cons_append], ?_,hk,?_⟩
-    · simp only [scanAux, if_neg ha, hr, List.length_cons]
+    · simp only [scanAux, ite_eq_right ha, hr, List.length_cons]
     · intro j hj
       rcases List.mem_cons.mp hj with rfl|hj
       · exact Bool.eq_false_iff.mpr ha

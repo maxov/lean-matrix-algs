@@ -6,12 +6,12 @@ let
     sha256 = "sha256-TqYGLvvevR9E1EF4SG3Juq2yTNZ3bhzbSDR5BchNoX4=";
   }) { inherit system; };
   release = {
-    aarch64-darwin = [ "darwin_aarch64" "4d013a28da7ca7d445fb55e37cc51468265e74bf9483d3c50d9b3e42c3fc458e" ];
-    x86_64-darwin = [ "darwin" "dd83f82c7bf438f2ed58ebe9ec6ae1c49815c893c9deb1a94d3d8267c7fdc449" ];
-    aarch64-linux = [ "linux_aarch64" "c795708fb7fe89ff7e5f293cf62cf2bdad2df26ad0bc9ec70172a1beda52d418" ];
-    x86_64-linux = [ "linux" "9d576f554d5134bb491d7c5acc3a024b447d2ac1b8123fcd899ef4462e162f4b" ];
+    aarch64-darwin = [ "darwin_aarch64" "c2873ef9f2c3432ce57ae33a5a177cc5bb3a1e7d566c154ba3af5b85f0c68676" ];
+    x86_64-darwin = [ "darwin" "2d127193f96664b160b56e6f90e94c054e3835f068161a3c38eeb055f8802c20" ];
+    aarch64-linux = [ "linux_aarch64" "fa099aaa5180a3fe5ee9765eacab0db88f4c7c510b39fe01d03095643fef0483" ];
+    x86_64-linux = [ "linux" "7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43" ];
   }.${system};
-  version = "4.26.0-rc2";
+  version = "4.37.0";
   file = "lean-${version}-${builtins.head release}.tar.zst";
   toolchain = pkgs.stdenvNoCC.mkDerivation {
     pname = "lean";

@@ -39,9 +39,9 @@ def deposit (s : Memory) (e : Edge n) :=
 theorem Rows.deposit (h : Rows H s) (e : Edge n) :
     Rows (H ++ [e]) (Incidence.deposit s e) := by
   by_cases eq : e.a = e.b
-  · rw [Incidence.deposit,if_pos eq]
+  · rw [Incidence.deposit,ite_eq_left eq]
     exact ⟨h.dim,fun i => by simpa [star,touches,eq] using h.row i⟩
-  rw [Incidence.deposit,if_neg eq]
+  rw [Incidence.deposit,ite_eq_right eq]
   refine ⟨h.dim,fun i => ?_⟩
   by_cases a : i = e.a
   · subst i
@@ -82,10 +82,10 @@ theorem add_spec (j : Fin d) (env : Env d) (h : Rows H s) (read : RAM.Cell s (en
   simp only [addEdge,Code.run,Test.eval,test,Usage.append,left]
   split
   · rename_i yes
-    rw [if_pos (of_decide_eq_true yes)] at spec
+    rw [ite_eq_left (of_decide_eq_true yes)] at spec
     exact ⟨spec,show 6 ≤ 70 by decide⟩
   · rename_i no
-    rw [if_neg (by simpa using no)] at spec
+    rw [ite_eq_right (by simpa using no)] at spec
     exact ⟨right.symm ▸ spec,le_rfl⟩
 
 def scatter : Extended 0 := .forRange Quantile.count (addEdge 0)

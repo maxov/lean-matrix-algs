@@ -15,7 +15,7 @@ theorem trace_op_bound (X : Matrix δ δ ℂ) :
     have h0 := X.l2_opNorm_mulVec v
     have he := (PiLp.norm_apply_le ((EuclideanSpace.equiv δ ℂ).symm (X *ᵥ v)) i).trans h0
     change ‖(X *ᵥ Pi.single i 1) i‖ ≤ ‖X‖ * ‖EuclideanSpace.single i (1:ℂ)‖ at he
-    simpa only [Matrix.mulVec_single_one, Matrix.col_apply, EuclideanSpace.norm_single,
+    simpa only [Matrix.mulVec_single_one, Matrix.col_apply, EuclideanSpace.single, PiLp.norm_single,
       norm_one, mul_one] using he
   rw [Matrix.trace]
   calc

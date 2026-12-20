@@ -16,7 +16,7 @@ open Electrical (path left)
 
 theorem path_score : Cut.score path left = ⟨1,2,1/2⟩ := by
   have boundary : Cut.capacity path left = 1 := by
-    rw [Cut.capacity, Fin.sum_univ_three, if_pos (by decide), if_neg (by decide), if_pos (by decide)]
+    rw [Cut.capacity, Fin.sum_univ_three, ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_left (by decide)]
     norm_num [path]
   rw [Cut.score, Cut.expansion, boundary, show Cut.balance left = 2 by decide]
   norm_num
@@ -31,7 +31,7 @@ theorem path_evaluator :
 
 theorem endpoint : Cut.expansion path {0} = 1 := by
   rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 4)) = 1 by decide,
-    Cut.capacity, Fin.sum_univ_three, if_neg (by decide), if_pos (by decide), if_pos (by decide)]
+    Cut.capacity, Fin.sum_univ_three, ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_left (by decide)]
   norm_num [path]
 
 /-- The loop contributes nothing, reversed parallel edges both contribute,
@@ -41,8 +41,8 @@ def parallel : Graph 3 4 :=
 
 theorem parallel_score : Cut.expansion parallel {0} = 5 := by
   rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 3)) = 1 by decide,
-    Cut.capacity, Fin.sum_univ_four, if_pos (by decide), if_neg (by decide), if_neg (by decide),
-    if_neg (by decide)]
+    Cut.capacity, Fin.sum_univ_four, ite_eq_left (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+    ite_eq_right (by decide)]
   change ((0 + 2 + 3 + 0) / (↑(1 : ℕ) : ℝ)) = 5
   norm_num
 
@@ -72,7 +72,7 @@ theorem path_sweep : Sweep.Best path signal {2,3} ∧ Cut.expansion path {2,3} =
     exact congrArg Cut.Score.ratio path_score
   have last : Cut.expansion path {3} = 1 := by
     rw [Cut.expansion, show Cut.balance ({3} : Finset (Fin 4)) = 1 by decide,
-      Cut.capacity, Fin.sum_univ_three, if_pos (by decide), if_pos (by decide), if_neg (by decide)]
+      Cut.capacity, Fin.sum_univ_three, ite_eq_left (by decide), ite_eq_left (by decide), ite_eq_right (by decide)]
     norm_num [path]
   refine ⟨?_, mid⟩
   have hgap : Sweep.Gap signal Fin.revPerm 2 :=

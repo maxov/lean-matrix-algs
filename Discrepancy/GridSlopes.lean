@@ -82,7 +82,7 @@ theorem makeGrid_plane (V : unitary (Matrix δ δ ℂ)) (f : δ → ℝ) (hf : �
     · simp [(hz i hi).2]
     · simp [support_one hi]
   · rw [sq, ← inBasis_mul, ← map_smul]
-    exact inBasis_mono V fun i => by simpa only [sq] using (hs i).2.1
+    exact inBasis_mono V fun i => by simpa only [sq] using! (hs i).2.1
   · rw [← inBasis_one V, ← map_smul]
     refine inBasis_mono V fun i => ?_
     simp only [Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one]

@@ -62,7 +62,7 @@ theorem edge_positive (es : List E) (src dst : E → V) (a : E → R)
   apply positive_total es _ (entry_terms src dst a ha (src e) (dst e)) e mem
   apply OrderedRing.mul_pos (ha e)
   unfold delta
-  rw [if_pos rfl, if_pos rfl]
+  rw [ite_eq_left rfl, ite_eq_left rfl]
   split <;> split <;> grind
 
 private theorem endpoint_positive (vs : List V) (es : List E) (src dst : E → V)

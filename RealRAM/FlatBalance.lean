@@ -16,24 +16,20 @@ def delta : Instr → ℤ
 def net (x : Text) := (x.map delta).sum
 def level (p : Text) (i : ℕ) := net (p.take i)
 
+open Cslib.Program (Contains)
+
 def jumpOK (p : Text) (i : ℕ) : Instr → Prop
-  | .jump n | .cond _ n | .exhausted n => level p (i+1+n) = level p i
-  | .back n => level p (i-n) = level p i
+  | .goto j | .jumpIf _ j => level p j = level p i
   | _ => True
 
 def Marks (p : Text) (i : ℕ) (x : Text) :=
   ∀ j a, x[j]? = some a → jumpOK p (i+j) a
 
-def Safe (x : Text) := ∀ p i, At p i x → Marks p i x
-
 variable {p x y : Text} {i : ℕ} {a : Instr}
-@[simp] theorem net_append (x y : Text) : net (x++y) = net x + net y := by simp [net]
-@[simp] theorem net_cons (a : Instr) (x : Text) : net (a::x) = delta a + net x := by simp [net]
-@[simp] theorem net_nil : net [] = 0 := rfl
 
 theorem Marks.cons (ha : jumpOK p i a) (hx : Marks p (i+1) x) : Marks p i (a::x) := by
   rintro (_|j) b hb
-  · simpa using (show jumpOK p i b from (by simp at hb; exact hb ▸ ha))
+  · simp at hb; subst b; exact ha
   · rw [show i+j.succ = i+1+j by omega]
     exact hx _ _ (by simpa using hb)
 
@@ -44,122 +40,132 @@ theorem Marks.append (hx : Marks p i x) (hy : Marks p (i+x.length) y) : Marks p 
   · exact hx _ _ hj
   · simpa only [add_assoc,Nat.add_sub_of_le (by omega : x.length ≤ j)] using hy _ _ hj
 
-theorem Safe.append (hx : Safe x) (hy : Safe y) : Safe (x++y) :=
-  fun _ _ h => (hx _ _ h.left).append (hy _ _ h.right)
-
-@[simp] theorem safeNil : Safe [] := by intro p i _ j a h; simp at h
-@[simp] theorem safeOp (o : Op) : Safe [.op o] :=
-  fun p _ h => Marks.cons trivial (safeNil p _ h.tail)
-
-theorem At.nextLevel (h : p[i]? = some a) : level p (i+1) = level p i + delta a := by
+theorem nextLevel (h : p[i]? = some a) : level p (i+1) = level p i + delta a := by
   rw [level,List.take_add_one]
-  simp [h,level]
+  simp [h,level,net]
 
-theorem At.finish (h : At p i x) : level p (i+x.length) = level p i + net x := by
-  induction x generalizing i with
-  | nil => simp
-  | cons a x ih =>
-    rw [List.length_cons,show i+(x.length+1) = (i+1)+x.length by omega,
-      ih h.tail,At.nextLevel h.head,net_cons,add_assoc]
+/-- Check the register effect at each block boundary once. Only blocks
+with zero effect can be skipped by a jump or repeated in a loop. -/
+def Effect (c : Block) (k : ℤ) :=
+  ∀ ⦃p : Text⦄ ⦃i : ℕ⦄, Contains p i (c.assemble (machine 0) i) →
+    Marks p i (c.assemble (machine 0) i) ∧ level p (i+c.size) = level p i + k
 
-def Balanced (x : Text) := Safe x ∧ net x = 0
+variable {b c : Block} {j k : ℤ}
 
-theorem balancedArms (hx : Balanced x) (hy : Balanced y) : Balanced (arms x y) := by
-  refine ⟨?_,by simp [arms,delta,hx.2,hy.2]⟩
+private theorem size_eq (b : Block) (i : ℕ) :
+    (b.assemble (machine 0) i).length = b.size :=
+  Cslib.Program.Code.length_assemble (machine 0) b i
+
+theorem Effect.op (o : Op) : Effect (.op o) (delta (.op o)) := by
   intro p i h
-  have e := At.nextLevel h.head
-  have f := h.tail.left.finish
-  have g := At.nextLevel h.tail.right.head
-  have k := h.tail.right.tail.finish
-  simp only [hx.2,hy.2,delta,add_zero] at e f g k
-  apply Marks.cons
-  · simp only [jumpOK]
-    rw [← add_assoc,g,f,e]
-  apply Marks.append (hx.1 _ _ h.tail.left)
-  exact Marks.cons (k.trans g) (hy.1 _ _ h.tail.right.tail)
+  exact ⟨Marks.cons trivial (by intro _ _ e; simp at e),nextLevel h.head⟩
 
-theorem balancedCycle (c : Bool) (netX : net x = 0)
-    (ok : ∀ p i, At p i (x ++ [.op (.advance c),.back (x.length+2),.op (.leave c)]) →
-      Marks p i x) : Safe (cycle c x) := by
+theorem Effect.seq (a : Effect b j) (d : Effect c k) : Effect (.seq b c) (j+k) := by
   intro p i h
-  have start := At.nextLevel h.head
-  have done := h.tail.left.finish
-  have adv := At.nextLevel h.tail.right.head
-  have back := At.nextLevel h.tail.right.tail.head
-  simp only [netX,delta,add_zero] at start done adv back
-  apply Marks.cons
-  · simp only [jumpOK]
-    rw [show i+1+(x.length+2) = i+1+x.length+1+1 by omega,back,adv,done,start]
-  apply Marks.append (ok _ _ h.tail)
-  refine Marks.cons trivial ?_
-  apply Marks.cons
-  · simp only [jumpOK]
-    rw [show i+1+x.length+1-(x.length+2) = i by omega,adv,done,start]
-  exact safeOp _ _ _ h.tail.right.tail.tail
+  simp only [Cslib.Program.Code.assemble] at h ⊢
+  obtain ⟨hm,he⟩ := a h.append_left
+  obtain ⟨hn,hf⟩ := d (by have l := h.append_right; rw [size_eq b i] at l; exact l :
+    Contains p (i+b.size) _)
+  exact ⟨hm.append (by rw [size_eq b i]; exact hn),
+    by rw [Cslib.Program.Code.size,← Nat.add_assoc,hf,he,add_assoc]⟩
 
-theorem guardedSafe {g : Text} (hg : Balanced g) (hx : Balanced x) :
-    Safe (cycle false (guardBody g x)) := by
-  apply balancedCycle false (by simp [guardBody,hg.2,hx.2,delta])
+theorem Effect.branch (a : Effect b 0) (d : Effect c 0) : Effect (.branch .flag b c) 0 := by
   intro p i h
-  apply Marks.append (hg.1 _ _ h.left.left)
-  apply Marks.cons _ (hx.1 _ _ h.left.right.tail)
-  have e := At.nextLevel h.left.right.head
-  have f := h.left.right.tail.finish
-  have l := At.nextLevel h.right.head
-  have b := At.nextLevel h.right.tail.head
-  simp only [guardBody,List.length_append,List.length_cons,delta,hx.2,add_zero] at e f l b
-  simp only [jumpOK]
-  rw [show i+g.length+1+(x.length+2) = i+(g.length+(x.length+1))+1+1 by omega,
-    b,l,show i+(g.length+(x.length+1)) = i+g.length+1+x.length by omega,f,e]
+  simp only [Cslib.Program.Code.assemble,List.cons_append] at h ⊢
+  have e := nextLevel h.head
+  obtain ⟨hm,hf⟩ := d h.cons_tail.append_left
+  have rest := h.cons_tail.append_right
+  rw [size_eq c (i+1)] at rest
+  have g := nextLevel rest.head
+  have shift : i+1+c.size+1 = i+c.size+2 := by omega
+  obtain ⟨hn,hk⟩ := a (by have hh := rest.cons_tail; rw [shift] at hh; exact hh :
+    Contains p (i+c.size+2) (b.assemble (machine 0) (i+c.size+2)))
+  simp only [delta,add_zero] at e hf g hk
+  have endPC : i+c.size+b.size+2 = i+c.size+2+b.size := by omega
+  refine ⟨Marks.cons ?_ (hm.append ?_),?_⟩
+  · change level p (i+c.size+2) = _
+    rw [← shift,g,hf,e]
+  · rw [size_eq]
+    refine Marks.cons ?_ (by rw [shift]; exact hn)
+    change level p (i+c.size+b.size+2) = _
+    rw [endPC,hk,← shift,g]
+  · rw [Cslib.Program.Code.size,show i+(c.size+b.size+2) = i+c.size+2+b.size by omega,
+        hk,← shift,g,hf,e,add_zero]
+
+theorem Effect.loop (a : Effect b 0) : Effect (.loopUntil .done b) 0 := by
+  intro p i h
+  simp only [Cslib.Program.Code.assemble,List.cons_append] at h ⊢
+  have e := nextLevel h.head
+  obtain ⟨hm,hf⟩ := a h.cons_tail.append_left
+  have g := nextLevel h.cons_tail.append_right.head
+  rw [size_eq b (i+1)] at g
+  simp only [delta,add_zero] at e hf g
+  have endPC : level p (i+b.size+2) = level p i := by
+    rw [show i+b.size+2 = i+1+b.size+1 by omega,g,hf,e]
+  refine ⟨Marks.cons endPC (hm.append ?_),?_⟩
+  · rw [size_eq]
+    exact Marks.cons (hf.trans e).symm (by intro _ _ h; simp at h)
+  · simpa only [Cslib.Program.Code.size,add_assoc,add_zero] using endPC
 
 variable {ext : Bool} {d : ℕ}
 
-theorem natSafe (e : NatExpr d ext) : Safe (nat e) ∧ net (nat e) = 1 := by
-  induction e <;> simp only [nat] <;> constructor
-  all_goals first | (solve | repeat' first | apply Safe.append | exact safeOp _ | exact And.left (by assumption)) | simp_all [delta]
+theorem natSafe (x : NatExpr d ext) : Effect (nat x) 1 := by
+  induction x with
+  | lit n => exact Effect.op (.lit n)
+  | index i => exact Effect.op (.index i)
+  | load b _ h => exact h.seq (Effect.op (.loadN b))
+  | add _ _ a b | sub _ _ a b | mul _ _ a b | quot _ _ _ a b | rem _ _ _ a b =>
+    simp only [nat]; exact (a.seq b).seq (Effect.op _)
 
-theorem realSafe (e : ScalarExpr d ext) : Safe (real e) ∧ net (real e) = 1 := by
-  induction e <;> simp only [real] <;> constructor
-  all_goals first | (solve | repeat' first | apply Safe.append | exact safeOp _ | exact (natSafe _).1 | exact And.left (by assumption)) | simp_all [delta,(natSafe _).2]
+theorem realSafe (x : ScalarExpr d ext) : Effect (real x) 1 := by
+  induction x with
+  | zero => exact Effect.op .zero
+  | one => exact Effect.op .one
+  | cast i | load _ i => simp only [real]; exact (natSafe i).seq (Effect.op _)
+  | add _ _ a b | sub _ _ a b | mul _ _ a b | div _ _ a b | min _ _ _ a b | max _ _ _ a b =>
+    simp only [real]; exact (a.seq b).seq (Effect.op _)
 
-theorem testSafe (t : Test d ext) : Balanced (test t) := by
-  cases t <;> simp only [test] <;> constructor
-  all_goals first | (solve | repeat' first | apply Safe.append | exact safeOp _ | exact (natSafe _).1 | exact (realSafe _).1) |
-    simp [delta,(natSafe _).2,(realSafe _).2]
+theorem testSafe (t : Test d ext) : Effect (test t) 0 := by
+  cases t with
+  | lt x y | eq x y => simp only [test]; exact ((natSafe x).seq (natSafe y)).seq (Effect.op _)
+  | below x y | equal x y => simp only [test]; exact ((realSafe x).seq (realSafe y)).seq (Effect.op _)
 
-theorem Balanced.seq (a : Balanced x) (b : Balanced y) : Balanced (x++y) :=
-  ⟨a.1.append b.1,by simp [a.2,b.2]⟩
+theorem guardedGood (n : NatExpr d ext) (g : Test d ext) (hx : Effect b 0) :
+    Effect (.seq (.seq (nat n) (.op (.enter false))) (cycle false (guardBody (test g) b))) 0 :=
+  ((natSafe n).seq (Effect.op (.enter false))).seq
+    (((testSafe g).seq ((Effect.op .stop).branch (hx.seq (Effect.op (.advance false))))).loop.seq
+      (Effect.op (.leave false)))
 
-theorem guardedGood (n : NatExpr d ext) (g : Test d ext) (hx : Balanced x) :
-    Balanced (nat n ++ [.op (.enter false)] ++ cycle false (guardBody (test g) x)) := by
-  exact ⟨((natSafe n).1.append (safeOp _)).append (guardedSafe (testSafe g) hx),
-    by simp [cycle,guardBody,hx.2,(testSafe g).2,(natSafe n).2,delta]⟩
-
-theorem balanced (p : Code ext d) : Balanced (compile p) := by
+theorem balanced (p : Code ext d) : Effect (compile p) 0 := by
   induction p with
-  | skip => exact ⟨safeNil,rfl⟩
+  | skip => exact fun _ _ _ => ⟨by intro _ _ e; simp [compile,Cslib.Program.Code.assemble] at e,by simp [compile]⟩
   | block _ h => exact h
   | seq _ _ h g => exact h.seq g
-  | branch t _ _ h g => exact (testSafe t).seq (balancedArms h g)
-  | store b i x =>
-    exact ⟨((natSafe i).1.append (realSafe x).1).append (safeOp _),
-      by simp [compile,(natSafe _).2,(realSafe _).2,delta]⟩
-  | storeNat b i x =>
-    exact ⟨((natSafe i).1.append (natSafe x).1).append (safeOp _),
-      by simp [compile,(natSafe _).2,delta]⟩
+  | branch t _ _ h g => exact (testSafe t).seq (((Effect.op .clear).seq h).branch g)
+  | store b i x => exact ((natSafe i).seq (realSafe x)).seq (Effect.op (.saveR b))
+  | storeNat b i x => exact ((natSafe i).seq (natSafe x)).seq (Effect.op (.saveN b))
   | forRange n _ h =>
-    exact ⟨((natSafe n).1.append (safeOp _)).append
-      (balancedCycle true h.2 (fun _ _ loc => h.1 _ _ loc.left)),
-      by simp [compile,cycle,h.2,(natSafe n).2,delta]⟩
+    exact ((natSafe n).seq (Effect.op (.enter true))).seq
+      ((h.seq (Effect.op (.advance true))).loop.seq (Effect.op (.leave true)))
   | guardedLoop n g _ h => exact guardedGood n g h
 
-theorem randomBalanced (p : Random.RandomCode ext) : Balanced (random p) := by
+theorem randomBalanced (p : Random.RandomCode ext) : Effect (random p) 0 := by
   induction p with
   | embed p => exact balanced p
   | seq _ _ h g => exact h.seq g
-  | branch t _ _ h g => exact (testSafe t).seq (balancedArms h g)
-  | bit b i => exact ⟨(natSafe i).1.append (safeOp _),by simp [random,delta,(natSafe _).2]⟩
+  | branch t _ _ h g => exact (testSafe t).seq (((Effect.op .clear).seq h).branch g)
+  | bit b i => exact (natSafe i).seq (Effect.op (.draw b))
   | loop n g _ h => exact guardedGood n g h
+
+def Safe (p : Text) := Marks p 0 p
+
+theorem Effect.safe (h : Effect b 0) : Safe (assemble b) := by
+  have loc : Contains (assemble b) 0 (b.assemble (machine 0) 0) :=
+    ⟨[],[.halt],by simp [assemble],rfl⟩
+  exact (h loc).1.append (Marks.cons trivial (by intro _ _ h; simp at h))
+
+theorem safeText (p : Code ext 0) : Safe (text p) := (balanced p).safe
+theorem safeBinary (p : Random.RandomCode ext) : Safe (binary p) := (randomBalanced p).safe
 
 def slots (r : Reg) : ℤ := r.ns.length + r.rs.length + (r.fuel.length : ℤ) + r.idx.length
 
@@ -171,80 +177,57 @@ theorem effect (m : Store w) (r : Reg) (a : Op) (u : State w)
   all_goals try obtain ⟨_,_,h⟩ := h
   all_goals
     simp only [slots,delta]
-    (repeat' first | split at h | split) <;>
-      simp_all only [Option.some.injEq,reduceCtorEq,List.length_cons,Nat.cast_add,Nat.cast_one] <;>
+    (repeat' split at h) <;>
+      (try simp_all only [Option.some.injEq,reduceCtorEq,List.length_cons,Nat.cast_add,Nat.cast_one]) <;>
       try subst u
-  all_goals (try simp_all) <;> omega
+  all_goals try simp_all
+  all_goals omega
 
-theorem validTransition {s t : State w} {j : ℕ} (h : step p i s = .next j t) :
-    ∃ a, p[i]? = some a ∧ transition i s a = some (j,t) := by
-  unfold step at h
-  split at h <;> try contradiction
-  split at h <;> try contradiction
-  split at h <;> try contradiction
-  split at h <;> try contradiction
-  cases h
-  exact ⟨_,by assumption,by assumption⟩
+theorem aligned {s t : ℕ × State w} (g : Safe p) (hs : slots s.2.2 = level p s.1)
+    (h : nextPC p s = some t) : slots t.2.2 = level p t.1 := by
+  cases loc : p[s.1]? with
+  | none => simp [nextPC,loc] at h
+  | some a =>
+    have ok := g _ _ loc
+    rw [zero_add] at ok
+    have eq := nextLevel loc
+    cases a with
+    | halt => simp [nextPC,loc] at h
+    | op o =>
+      cases e : perform s.2.1 s.2.2 o <;> simp [nextPC,loc,e] at h
+      subst t
+      exact (effect _ _ _ _ e).trans (by rw [hs,eq])
+    | goto =>
+      simp [nextPC,loc] at h
+      subst t
+      exact hs.trans ok.symm
+    | jumpIf c j =>
+      simp [nextPC,loc] at h
+      subst t
+      dsimp only
+      split
+      · exact hs.trans ok.symm
+      · simpa [eq,delta] using hs
 
-theorem aligned {s t : State w} {j : ℕ} (g : Safe p) (hs : slots s.2 = level p i)
-    (h : step p i s = .next j t) : slots t.2 = level p j := by
-  obtain ⟨a,loc,tr⟩ := validTransition h
-  have ok := g p 0 (by intro l b hb; rw [zero_add]; exact hb) i a loc
-  rw [zero_add] at ok
-  have eq := At.nextLevel loc
-  cases a with
-  | op o =>
-    simp only [transition,Option.map_eq_some_iff] at tr
-    obtain ⟨u,e,k⟩ := tr
-    cases k
-    exact (effect _ _ _ _ e).trans (by rw [hs,eq])
-  | halt => contradiction
-  | jump =>
-    cases tr
-    exact hs.trans ok.symm
-  | back =>
-    simp only [transition] at tr
-    split at tr <;> try contradiction
-    cases tr
-    exact hs.trans ok.symm
-  | cond =>
-    cases tr
-    split
-    · exact hs.trans ok.symm
-    · rw [add_zero,eq]; simp only [delta,add_zero]; exact hs
-  | exhausted =>
-    simp only [transition] at tr
-    split at tr <;> try contradiction
-    cases tr
-    split
-    · exact hs.trans ok.symm
-    · rw [add_zero,eq]; simp only [delta,add_zero]; exact hs
-
-theorem pathLevel {s t : State w} {j k : ℕ} (g : Safe p)
-    (hs : slots s.2 = level p i) (h : Steps p i s j t k) : slots t.2 = level p j := by
+theorem pathLevel {s t : ℕ × State w} {k : ℕ} (g : Safe p)
+    (hs : slots s.2.2 = level p s.1) (h : Steps p s t k) : slots t.2.2 = level p t.1 := by
   induction h with
   | refl => exact hs
-  | one e => exact aligned g hs e
-  | trans _ _ ih jh => exact jh (ih hs)
+  | tail _ _ _ _ e ih => exact aligned g ih e
 
 theorem net_le (x : Text) : net x ≤ x.length := by
   induction x with
-  | nil => simp
+  | nil => simp [net]
   | cons a x ih =>
     have le : delta a ≤ 1 := by unfold delta; split <;> decide
-    rw [net_cons,List.length_cons,Nat.cast_add,Nat.cast_one]; omega
+    simp only [net,List.map_cons,List.sum_cons,List.length_cons,Nat.cast_add,Nat.cast_one] at ih ⊢; omega
 
 theorem registerBound {m : Store w} {t : State w} {j k : ℕ} (g : Safe p)
-    (ω : Random.Tape) (c : ℕ) (h : Steps p 0 (m,start ω c) j t k) :
+    (ω : Random.Tape) (c : ℕ) (h : Steps p (0,m,start ω c) (j,t) k) :
     slots t.2 ≤ p.length := by
-  rw [pathLevel g (by rfl) h]
-  exact (net_le _).trans (by simp)
-
-theorem safeHalt (h : Safe x) : Safe (x ++ [.halt]) :=
-  h.append (fun p _ loc => Marks.cons trivial (safeNil p _ loc.tail))
-
-theorem safeText (p : Code ext 0) : Safe (text p) := safeHalt (balanced p).1
-theorem safeBinary (p : Random.RandomCode ext) : Safe (binary p) := safeHalt (randomBalanced p).1
+  exact (pathLevel g (by rfl) h).le.trans (by
+    unfold level
+    exact (net_le _).trans (by simp))
 
 end
 end RealRAM.Flat

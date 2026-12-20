@@ -6,13 +6,13 @@ open Random RandomCode Random.Sample
 noncomputable section
 variable {ext : Bool} {w : ℕ}
 
-def random : RandomCode ext → Text
+def random : RandomCode ext → Block
   | .embed p => compile p
-  | .bit b i => nat i ++ [.op (.draw b)]
-  | .seq p q => random p ++ random q
-  | .branch g p q => test g ++ arms (random p) (random q)
-  | .loop n g p =>
-    nat n ++ [.op (.enter false)] ++ cycle false (guardBody (test g) (random p))
+  | .bit b i => .seq (nat i) (.op (.draw b))
+  | .seq p q => .seq (random p) (random q)
+  | .branch g p q => .seq (test g) (arms (random p) (random q))
+  | .loop n g p => .seq (.seq (nat n) (.op (.enter false)))
+      (cycle false (guardBody (test g) (random p)))
 
 def consume (r : Reg) (d : ℕ) := {r with cursor := r.cursor + d}
 
@@ -29,24 +29,22 @@ theorem randomLoop {body : RandomCode ext} (ih : RandomSim w body) (s : Memory)
     Fragment (cycle false (guardBody (test g) (random body))) (pack w s,spin false r 0 n)
       (pack w t.1.value,consume r t.2) (3*t.1.usage.steps+2) := by
   dsimp only
-  intro peak p i hp hi h
+  intro peak
   induction n generalizing s r with
-  | zero => exact exhausted hp hi h _ _ _
+  | zero => exact exhausted _ _ _ _ _
   | succ n prev =>
     rw [repeatUntil] at peak ⊢
     cases stop : (g.eval emptyEnv s).value <;>
-      simp only [stop,Bool.false_eq_true,if_false,if_true,Tree.walk,charge_walk,
+      simp only [stop,Bool.false_eq_true,ite_false,ite_true,Tree.walk,charge_walk,
         chain_walk,Usage.append,max_lt_iff] at peak ⊢
     · let a := (body.law s).walk r.tape r.cursor
       have tst := test_spec g emptyEnv s (spin false r 0 (n+1)) (fun l => Fin.elim0 l) peak.1.1
       change g.read emptyEnv s = false at stop
       rw [stop] at tst
       have f := ih s (spin false r 0 (n+1)) clear peak.2.1
-      have work := continueBody (r' := spin false (consume r a.2) 0 (n+1))
-        _ _ _ _ (spin false r 0 (n+1)) _ _ clear tst f
-      have runBody := advance hp hi h (by simp) work
+      have work := continueBody (r' := consume r a.2) clear tst f
       have rest := prev a.1.value (consume r a.2) clear peak.2.2.2
-      have path := runBody.trans rest
+      have path := advance (by rfl) work rest
       have eq (b : ℕ) : consume (consume r a.2) b = consume r (a.2+b) := by
         simp [consume,add_assoc]
       rw [eq] at path
@@ -56,7 +54,8 @@ theorem randomLoop {body : RandomCode ext} (ih : RandomSim w body) (s : Memory)
     · have tst := test_spec g emptyEnv s (spin false r 0 (n+1)) (fun l => Fin.elim0 l) peak.1
       change g.read emptyEnv s = true at stop
       rw [stop] at tst
-      exact (earlyExit hp hi h clear tst).mono (by simp [Test.eval]; omega)
+      have hp : 0 < g.cost := by cases g <;> simp [Test.cost]
+      exact (earlyExit clear tst).mono (by simp [Test.eval]; omega)
 
 theorem random_simulation (p : RandomCode ext) : RandomSim w p := by
   induction p with
@@ -90,7 +89,7 @@ theorem random_simulation (p : RandomCode ext) : RandomSim w p := by
     simp only [law,charge_walk,Usage.append,max_lt_iff,random]
     intro pk
     have testOk := test_spec t emptyEnv s r (fun i => Fin.elim0 i) pk.1.1
-    cases e : t.read emptyEnv s <;> simp only [Test.eval,e,Bool.false_eq_true,if_false,if_true] at pk testOk ⊢
+    cases e : t.read emptyEnv s <;> simp only [Test.eval,e,Bool.false_eq_true,ite_false,ite_true] at pk testOk ⊢
     · exact (testOk.seq (choose _ _ c false _ _ _ _ (jh s r c pk.2))).mono (by omega)
     · exact (testOk.seq (choose _ _ c true _ _ _ _ (ih s r c pk.2))).mono (by omega)
   | loop n g p ih =>

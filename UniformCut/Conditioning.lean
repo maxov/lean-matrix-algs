@@ -220,9 +220,9 @@ theorem occupation (G : Graph vs es src dst) (n : 2 ≤ vs.length)
     have p := (v.ratePos e).le
     by_cases a : src e = i <;> by_cases b : dst e = i
     · simp [a,b]
-    · rw [if_pos a, if_neg b, sub_zero, mul_one,a]
+    · rw [ite_eq_left a, ite_eq_right b, sub_zero, mul_one,a]
       exact mul_nonpos_of_nonneg_of_nonpos p (sub_nonpos.mpr (mn _))
-    · rw [if_neg a, if_pos b,b,zero_sub,mul_neg,mul_one,neg_nonpos]
+    · rw [ite_eq_right a, ite_eq_left b,b,zero_sub,mul_neg,mul_one,neg_nonpos]
       exact mul_nonneg p (sub_nonneg.mpr (mn _))
     · simp [a,b]
   have sum := total_mono es h

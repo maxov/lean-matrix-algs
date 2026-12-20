@@ -55,7 +55,7 @@ structure Branch where
 theorem branch_exists (q : Budget δ p b) (hv : a.pot ≤ b) (hd : a.done = false) :
     Nonempty a.Branch := by
   have hc : Fintype.card a.I ≠ 0 := of_decide_eq_false hd
-  haveI : Nonempty a.I := Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero hc)
+  have : Nonempty a.I := Fintype.card_pos_iff.mp (Nat.pos_of_ne_zero hc)
   obtain ⟨X,U,h,u,hX,hU,hv',_,he,hb,ha,_,hc⟩ :=
     normalized_trial q.order a.feas (by linarith [q.lb] : (1:ℝ) ≤ b) hv
   have hnu (i : a.I) := slope_norms q.order (a.feas.eight i) (hX i) (he i) (hb i)

@@ -32,7 +32,7 @@ theorem found {k : Key} {v : Q} {l : Table Q} (h : (k,v) ∈ l)
       exact h
 
 theorem dotLayout (x y : Fin n → ℤ) :
-    Library.pairs.holds (Bit.input x y) (Rational.cast (decode (dotInput x y))) := by
+    VectorAdd.inputs.holds (Bit.input x y) (Rational.cast (decode (dotInput x y))) := by
   refine ⟨rfl,fun i => ?_,fun i => ?_⟩
   · have h : lookup (Q.ofNat 0) (1,i.val) (dotInput x y).2 = integer (x i) := by
       apply found

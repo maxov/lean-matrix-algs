@@ -15,13 +15,12 @@ open MeasureTheory
 theorem fresh_bound {Ω S D : Type} [MeasurableSpace Ω] [MeasurableSpace S]
     [MeasurableSpace D] {μ : Measure Ω} {ρ : Measure S} {ν : Measure D}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ρ] [IsProbabilityMeasure ν]
-    (Y : Ω → S × D) (law : μ.map Y = ρ.prod ν) (bad : Set (S × D))
+    (Y : Ω → S × D) (law : ProbabilityTheory.HasLaw Y (ρ.prod ν) μ) (bad : Set (S × D))
     (meas : MeasurableSet bad) (δ : ℝ) (nn : 0 ≤ δ)
     (each : ∀ s, ν.real {d | (s,d) ∈ bad} ≤ δ) :
     μ.real {ω | Y ω ∈ bad} ≤ δ := by
-  have ae : AEMeasurable Y μ := aemeasurable_of_map_neZero (by rw [law]; infer_instance)
   change (μ (Y ⁻¹' bad)).toReal ≤ δ
-  rw [← Measure.map_apply_of_aemeasurable ae meas, law, Measure.prod_apply meas]
+  rw [← Measure.map_apply_of_aemeasurable law.aemeasurable meas, law.map_eq, Measure.prod_apply meas]
   apply ENNReal.toReal_le_of_le_ofReal nn
   calc
     _ ≤ ∫⁻ _s, ENNReal.ofReal δ ∂ρ := by

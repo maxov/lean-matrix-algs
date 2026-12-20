@@ -51,7 +51,7 @@ theorem stop_mass (vs : List V) (nd : vs.Nodup) (allV : ∀ v, v ∈ vs) (i : V)
   unfold stop
   rw [total_point vs i nd]
   unfold indicator
-  rw [if_pos (allV i)]
+  rw [ite_eq_left (allV i)]
 
 theorem stop_value (vs : List V) (nd : vs.Nodup) (allV : ∀ v, v ∈ vs) (x : V → R) (i : V) :
     total vs (fun v => stop i v * x v) = x i := by
@@ -96,14 +96,14 @@ theorem divergence_gradient (es : List E) (src dst : E → V)
   unfold gradient rowWeight other
   by_cases hs : src e = i
   · by_cases hd : dst e = i
-    · rw [if_pos hs, if_pos hd, if_pos hs, if_pos hs, hs, hd]
+    · rw [ite_eq_left hs, ite_eq_left hd, ite_eq_left hs, ite_eq_left hs, hs, hd]
       grind
-    · rw [if_pos hs, if_neg hd, if_pos hs, if_pos hs, hs]
+    · rw [ite_eq_left hs, ite_eq_right hd, ite_eq_left hs, ite_eq_left hs, hs]
       grind
   · by_cases hd : dst e = i
-    · rw [if_neg hs, if_pos hd, if_neg hs, if_neg hs, if_pos hd, if_pos hd, hd]
+    · rw [ite_eq_right hs, ite_eq_left hd, ite_eq_right hs, ite_eq_right hs, ite_eq_left hd, ite_eq_left hd, hd]
       grind
-    · rw [if_neg hs, if_neg hd, if_neg hs, if_neg hs, if_neg hd, if_neg hd]
+    · rw [ite_eq_right hs, ite_eq_right hd, ite_eq_right hs, ite_eq_right hs, ite_eq_right hd, ite_eq_right hd]
       grind
 
 theorem resolvent_gradient (vs : List V) (es : List E) (src dst : E → V)

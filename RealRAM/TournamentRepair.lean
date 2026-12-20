@@ -24,11 +24,11 @@ theorem depth_step (hi : i ≠ 0) : depth i = depth (i/2)+1 := by
   by_cases one : i = 1
   · subst i; simp [depth]
   have h := Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ i)
-  rw [depth, if_neg hi, depth, if_neg (by omega : i/2 ≠ 0), h]
+  rw [depth, ite_eq_right hi, depth, ite_eq_right (by omega : i/2 ≠ 0), h]
 
 theorem depth_le (i : ℕ) : depth i ≤ i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases zero : i = 0
     · simp [depth,zero]
     rw [depth_step zero]

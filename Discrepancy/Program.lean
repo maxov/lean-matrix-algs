@@ -55,7 +55,7 @@ def output := a.finish (fun _ => 1)
 
 theorem terminal (hd : a.done = true) : goal a.output := by
   have h : Fintype.card a.I = 0 := of_decide_eq_true hd
-  haveI : IsEmpty a.I := Fintype.card_eq_zero_iff.mp h
+  have : IsEmpty a.I := Fintype.card_eq_zero_iff.mp h
   apply a.sound _ (fun _ => Or.inl rfl)
   have hle := a.feas.margin
   rw [Finset.sum_of_isEmpty, add_zero] at hle
@@ -120,8 +120,8 @@ def drop (i : a.I) (w η : ℝ) (hw : w = 1 ∨ w = -1)
       simpa using (Fintype.sum_subtype_add_sum_subtype (fun j => j = i)
         (fun j => g j • a.B j)).symm
     rw [hdel]
-    have hi : g i = w := dif_neg (not_not.mpr rfl)
-    have hj (j : {j // j ≠ i}) : g j.val = s j := dif_pos j.property
+    have hi : g i = w := dite_eq_right (not_not.mpr rfl)
+    have hj (j : {j // j ≠ i}) : g j.val = s j := dite_eq_left j.property
     simp only [hi, hj]
     exact le_sub_iff_add_le'.mp he
 

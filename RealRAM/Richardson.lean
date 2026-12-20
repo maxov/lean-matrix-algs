@@ -1,7 +1,7 @@
 import RealRAM.Combinators
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 
 namespace RealRAM
 noncomputable section
@@ -143,11 +143,12 @@ def update (p : Placement) : Realization (inputs S) (inputs S) (GraphOf (step S)
     have hw := hv.keep j (by decide)
     exact ⟨⟨hw.rows,hw.cols,hw.count,hw.mat,hw.pre,hw.rhs,hw.rate⟩,out⟩)).realize
 
-def loop (p : Placement) : Plan false (inputs S) (inputs S) (fun z => (step S)^[z.k] z) :=
-  .loop (.load 0 (.lit 3)) Input.k (fun _ _ h => h.1.count) (.call (update S p))
+def loop (p : Placement) : Realization (inputs S) (inputs S)
+    (GraphOf fun z => (step S)^[z.k] z) false :=
+  (update S p).iterate (.load 0 (.lit 3)) Input.k (fun _ _ h => h.1.count)
 
 def constructAt (p : Placement) : Realization (inputs S) outputs (GraphOf (solve S)) false :=
-  ((loop S p).lower.impl.view outputs (GraphOf (solve S)) (by
+  ((loop S p).impl.view outputs (GraphOf (solve S)) (by
     rintro z _ s t _ _ rfl h
     dsimp only at h
     rw [trajectory] at h

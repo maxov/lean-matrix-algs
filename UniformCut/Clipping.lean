@@ -161,7 +161,7 @@ theorem candidate (g : Graph vs es src dst) (cert : Certificate vs es src dst u 
       unfold paid
       rw [cross, Semiring.one_mul]
       unfold clip
-      exact if_pos top
+      exact ite_eq_left top
     rw [eq] at upper
     change ceiling vs es t ≤ cost es (clip vs es t u) src dst Y.val at upper
     have other := bal_le_right R vs Y.val
@@ -192,7 +192,7 @@ theorem candidate (g : Graph vs es src dst) (cert : Certificate vs es src dst u 
       · have below : ¬ceiling vs es t ≤ u e := fun hyp => reduced ⟨e,h,hyp⟩
         rw [h, Semiring.one_mul, Semiring.one_mul]
         unfold clip
-        rw [if_neg below]
+        rw [ite_eq_right below]
         split <;> grind
     have cheaper : value vs es u src dst Y ≤ value vs es (clip vs es t u) src dst Y := by
       apply (Field.IsOrdered.mul_le_mul_iff_of_pos_right Y.property.2).mp
@@ -271,7 +271,6 @@ theorem from_edges (g : Graph vs es src dst) (hu : ∀ e, 0 < u e)
     have le := CutCertificate.term_le_total es
       (fun a => mag (Current.incidence src dst S.val a) * u a)
       (fun a => OrderedRing.mul_nonneg (Current.mag_nonneg _) (Preorder.le_of_lt (hu a))) e (g.allE e)
-    dsimp only at le
     rw [one, Semiring.one_mul] at le
     exact Std.IsPreorder.le_trans _ _ _ high le
   · have point (e : E) : mag (Current.incidence src dst F.val e) * u e ≤ t := by

@@ -75,11 +75,11 @@ private theorem kernel_column [DecidableEq κ] [Nonempty ι] (J : (κ → ℝ) �
   have heq : (∑ j, (P j i)^2) = P i i := by
     have h := congrArg (fun A : Matrix κ κ ℝ => A i i) hpp
     change (P * P) i i = P i i at h
-    rw [mul_apply] at h
+    rw [Matrix.mul_apply] at h
     simpa only [he, sq] using h
   refine ⟨fun j => P j i, hJ i, heq.symm ▸ hi, ?_⟩
   rw [heq]
-  rw [Matrix.mul_assoc, mul_apply] at hc
+  rw [Matrix.mul_assoc, Matrix.mul_apply] at hc
   simpa only [he, Matrix.mul_apply, dotProduct, Matrix.mulVec] using hc
 
 
@@ -111,7 +111,7 @@ private theorem matrix_of_cost (B : κ → Matrix δ δ ℂ) (Z : Matrix δ δ �
     apply Finset.sum_congr rfl
     intro j _
     ring
-  refine ⟨R, ⟨IsHermitian.ext ?_, ?_⟩, ?_, eq⟩
+  refine ⟨R, Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (IsHermitian.ext ?_) ?_, ?_, eq⟩
   · intro i j
     simp only [R, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, star_trivial,
       add_comm (E j i)]

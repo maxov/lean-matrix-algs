@@ -29,12 +29,12 @@ theorem one_draw (w : Vec r) (hw : ∀ i, 0 < w i) (f : Pair r → ℝ) (i : Fin
   let g (j : Fin r) (p : Pair r) :=
     CliqueSample.mass w p.1 p.2 * (if i = j then f p else 1)
   have eq (t : Tape r) : prob w t * f (t i) = ∏ j, g j (t j) := by
-    simp only [g,prod_mul_distrib,prob,prod_ite_eq,mem_univ,if_true]
+    simp only [g,prod_mul_distrib,prob,prod_ite_eq,mem_univ,ite_true]
   simp_rw [eq]
   rw [← Fintype.prod_sum g,prod_eq_single i]
   · simp [g,Fintype.sum_prod_type]
   · intro j _ ne
-    simp only [g,if_neg (Ne.symm ne),mul_one,Fintype.sum_prod_type]
+    simp only [g,ite_eq_right (Ne.symm ne),mul_one,Fintype.sum_prod_type]
     exact (CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
   · simp
 
@@ -96,7 +96,7 @@ theorem batch_mean (x : Vec n) :
     simp_rw [one_draw _ (weights_pos L k) f]
     rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
     exact CliqueSample.unbiased (weights L k) (x ∘ endpoint L k) h (weights_pos L k)
-  haveI : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
+  have : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
   simp [batch,energy,List.map_ofFn,List.sum_ofFn,CliqueSample.clique]
 
 /-- The law of the *whole* output multigraph agrees in expectation with
@@ -131,7 +131,7 @@ theorem update_mean (x : Vec n) :
   have same : schur (graph L).lap k = (graph L).lap := by
     ext i j
     simp [schur,quiet_row q]
-  haveI : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
+  have : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
   rw [same,energy,eq,← energy]
   simp [CliqueSample.clique,Graph.energy,quad]
 

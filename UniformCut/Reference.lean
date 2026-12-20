@@ -27,7 +27,7 @@ theorem connected_iff (loopfree : ∀ e, G.src e ≠ G.dst e) (pos : ∀ e, 0 < 
         ⟨Finset.subset_univ _, fun h => hj (Finset.mem_filter.mp (h (Finset.mem_univ j))).2⟩
       simpa using Finset.card_lt_card sub
     have zero : Cut.capacity G S = 0 := by
-      refine Finset.sum_eq_zero fun e _ => if_pos ?_
+      refine Finset.sum_eq_zero fun e _ => ite_eq_left ?_
       simpa [S] using closed e (List.mem_finRange e)
     exact (positive S validS).ne' zero
 

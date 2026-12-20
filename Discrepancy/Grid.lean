@@ -29,7 +29,7 @@ lemma wt_bounds (f : δ → ℝ) (m : ℕ) (hm : 0 < m) (i : δ) (hi : |f i| ≤
     simp only [second, wt, support_one hn, one_mul]
     refine ⟨fun k _ => mass_nonneg m k (f i) hi, a.le, b, ?_⟩
     rw [c, div_eq_mul_inv]
-    exact add_le_add_left (mul_le_of_le_one_left (by positivity) (by nlinarith)) _
+    exact add_le_add_right (mul_le_of_le_one_left (by positivity) (by nlinarith)) _
 
 def makeGrid (V : unitary (Matrix δ δ ℂ)) (f : δ → ℝ) (hf : ∀ i, |f i| ≤ 1)
     (m p : ℕ) (hm : 0 < m) (hp : 2 ≤ p) : SpectralCap (inBasis V f) p := by
@@ -88,7 +88,7 @@ def makeGrid (V : unitary (Matrix δ δ ℂ)) (f : δ → ℝ) (hf : ∀ i, |f i
       · simp [support_one hi]
     · rw [sq, ← inBasis_mul, ← map_smul]
       exact inBasis_mono V fun i => by
-        simpa only [sq] using (hs i).2.1
+        simpa only [sq] using! (hs i).2.1
     · rw [← inBasis_one V, ← map_smul]
       refine inBasis_mono V fun i => ?_
       simp only [Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one]
@@ -111,7 +111,7 @@ theorem grid_reserve (V : unitary (Matrix δ δ ℂ)) (f : δ → ℝ) (hf : ∀
 
 theorem abs_eval {B : Matrix δ δ ℂ} (hB : B.IsHermitian) (hc : ‖B‖ ≤ 1)
     (i : δ) : |hB.eigenvalues i| ≤ 1 := by
-  haveI := Nonempty.intro i
+  have := Nonempty.intro i
   rw [← Real.norm_eq_abs]
   exact (spectrum.norm_le_norm_of_mem (hB.eigenvalues_mem_spectrum_real i)).trans hc
 

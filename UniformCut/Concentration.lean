@@ -35,7 +35,7 @@ theorem one_side (js : List J) (nd : js.Nodup) (X : J → Ω → ℝ)
   have sub (j : J) : HasSubgaussianMGF (Y j) ((1/2 : ℝ≥0)^2) μ := by
     have h := hasSubgaussianMGF_of_mem_Icc (μ := μ) (meas j).aemeasurable
       (Filter.Eventually.of_forall (unit j))
-    simpa only [sub_zero, nnnorm_one] using h
+    simpa only [sub_zero, nnNorm_one] using h
   have tail := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun ind'
     (s := s) (c := fun _ => (1/2 : ℝ≥0)^2) (fun j _ => sub j)
     (show 0 ≤ (js.length : ℝ)/6 by positivity)
@@ -181,7 +181,7 @@ theorem measurable_sample (vs : List V) (src dst : E → V)
     · exact (abs_of_nonpos (by assumption)).symm
     · exact (abs_of_pos (by linarith)).symm
   simp only [eq]
-  exact hm.abs
+  exact continuous_abs.measurable.comp hm
 
 /-- The full simultaneous bound for the computed estimates, including the
     permitted solve errors and optional uniform shifts. The only probabilistic

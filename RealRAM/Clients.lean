@@ -1,38 +1,24 @@
-import RealRAM.Synthesis
+import RealRAM.RichardsonProof
+import RealRAM.CallTrace
 
 namespace RealRAM.Clients
 noncomputable section
-open Library Richardson
+open Richardson
 
-def addition : Realization pairs sumOut
-    (GraphOf fun z => ⟨z.n,z.x + z.y⟩) false := by ram_synth
-
-def innerProduct : Realization pairs scalarOut
-    (GraphOf fun z => dotProduct z.x z.y) false := by ram_synth
-
-def addTwice : Realization pairs twiceOut
-    (GraphOf fun z => ⟨z.n,fun i => z.x i + 2 * z.y i⟩) false := by ram_synth
+def addition := VectorAdd.algorithm.realize
+def innerProduct := (Dot.algorithm 1 2 4 (by decide) (by decide) (by decide)).realize
+def addTwice := VectorAdd.twiceAlgorithm.realize
 
 theorem addTwice_time :
-    ComputableWithin pairs twiceOut (GraphOf VectorAdd.twice) (fun a => 6 + 18 * a.n) := by
-  apply addTwice.within
-  intro a
-  change 3 + 9 * a.n + (3 + 9 * a.n) ≤ _
-  ram_bound
+    ComputableWithin VectorAdd.inputs (vectorLayout 4) (GraphOf VectorAdd.twice)
+      (fun a => 6 + 18 * a.n) := VectorAdd.twiceComputable
 
 variable {F G : Family} (S : System F G)
 
-def squaredProduct (A : Operator F 0) :
-    Realization (Bilinear.inputs A.storage) scalarOut
-      (GraphOf fun z => let u := A.action z.data z.x; dotProduct u u) false := by
-  ram_synth
+def squaredProduct (A : Operator F 0) :=
+  Dot.square.realize.comp A.matVec.realize
 
-def solver : Realization (inputs S) outputs (GraphOf (solve S)) false := by
-  ram_synth
-
-def explicitSolver := construct S
-
-theorem sameProgram : (solver S).impl.program = (explicitSolver S).impl.program := rfl
+abbrev solver := construct S
 
 theorem solver_time (a b : Input F G → ℕ)
     (ha : ∀ z i, i < z.k → S.A.cost z.a
@@ -48,7 +34,7 @@ theorem dense_bound (L : Filter (Input Dense.Mat Operator.Diag)) :
   apply denseWithin.bigO L _ 40
   intro z
   unfold denseTime budget
-  ram_bound
+  ring_nf; omega
 
 theorem sparse_bound (L : Filter (Input Bilinear.Entries Operator.Diag)) :
     ComputableInO (inputs sparseSystem) outputs (GraphOf (solve sparseSystem)) L
@@ -56,7 +42,7 @@ theorem sparse_bound (L : Filter (Input Bilinear.Entries Operator.Diag)) :
   apply sparseWithin.bigO L _ 40
   intro z
   unfold sparseTime budget
-  ram_bound
+  ring_nf; omega
 
 end
 end RealRAM.Clients

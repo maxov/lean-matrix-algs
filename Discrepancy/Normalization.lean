@@ -50,18 +50,19 @@ theorem both_rank (A : Matrix δ δ ℂ) (a : ℝ) :
       zero_add, neg_mulVec, mulVec_smul, mulVec_smul, neg_smul]
     funext i
     cases i <;> simp
+  simp only [← Matrix.finrank_range_mulVecLin]
   refine (Submodule.finrank_mono inc).trans (join.finrank_range_le.trans ?_)
   rw [Module.finrank_prod, two_mul]
-  exact le_rfl
 
 omit [DecidableEq δ] in
 /-- A positive semidefinite matrix gives a positive semidefinite doubled variance. -/
 theorem diag_psd {A : Matrix δ δ ℂ} (hA : A.PosSemidef) :
     (fromBlocks A 0 0 A).PosSemidef := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
   refine ⟨hA.1.fromBlocks (by simp) hA.1, fun v => ?_⟩
   rw [fromBlocks_mulVec, zero_mulVec, zero_mulVec, add_zero, zero_add]
   rw [dotProduct_block]
-  exact add_nonneg (hA.2 (v ∘ Sum.inl)) (hA.2 (v ∘ Sum.inr))
+  exact add_nonneg (hA.dotProduct_mulVec_nonneg (v ∘ Sum.inl)) (hA.dotProduct_mulVec_nonneg (v ∘ Sum.inr))
 
 omit [Fintype δ] [DecidableEq δ] in
 theorem both_sum (A : ι → Matrix δ δ ℂ) (w : ι → ℝ) (a : ℝ) :
@@ -97,7 +98,7 @@ theorem norm_of_both {A : Matrix δ δ ℂ} (hA : A.IsHermitian)
     exact h₂
   rcases subsingleton_or_nontrivial (Matrix δ δ ℂ) with hsub | hnon
   · simp [Subsingleton.elim A 0]
-  rcases CStarAlgebra.norm_or_neg_norm_mem_spectrum hA.isSelfAdjoint with hx | hx
+  rcases CStarAlgebra.norm_or_neg_norm_mem_spectrum A hA.isSelfAdjoint with hx | hx
   · exact (le_algebraMap_iff_spectrum_le hA.isSelfAdjoint).mp hu _ hx
   · exact neg_le_neg_iff.mp ((algebraMap_le_iff_le_spectrum hA.isSelfAdjoint).mp hl _ hx)
 

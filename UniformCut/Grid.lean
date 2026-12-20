@@ -33,12 +33,12 @@ private theorem floor_meas : Measurable (Int.floor : ℝ → ℤ) :=
 theorem measurable_encode (vs : List V) (q : ℕ) (ε : ℝ) :
     Measurable (encode vs q ε) := by
   apply Measurable.prodMk
-  · apply measurable_pi_lambda
+  · apply Measurable.of_eval
     intro i
     exact floor_meas.comp (((measurable_pi_apply i).comp measurable_fst).div_const _)
-  · apply measurable_pi_lambda
+  · apply Measurable.of_eval
     intro j
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro i
     exact floor_meas.comp (((measurable_pi_apply i).comp
       ((measurable_pi_apply j.val).comp measurable_snd)).div_const _)
@@ -56,12 +56,12 @@ theorem tape_measurable [Fintype V] [MeasurableSpace S] (vs : List V) (q : ℕ) 
   let read := fun (c : Fin N → Code V q) (j : ℕ) =>
     if h : j < N then decode vs q ε (c ⟨j,h⟩) else (fun _ => 0,fun _ _ => 0)
   have m : Measurable zip :=
-    measurable_pi_lambda _ fun i => (measurable_encode vs q ε).comp (measurable_pi_apply _)
+    Measurable.of_eval fun i => (measurable_encode vs q ε).comp (measurable_pi_apply _)
   have eq : (fun z : ℕ → Draw V => f (fun i => snap vs q ε (z i))) = (f ∘ read) ∘ zip := by
     funext z
     apply dep
     intro i hi
-    simp only [read,dif_pos hi,zip,snap]
+    simp only [read,dite_eq_left hi,zip,snap]
   rw [eq]
   exact (measurable_of_countable _).comp m
 
@@ -93,7 +93,7 @@ theorem normal (vs : List V) (q : ℕ) {ε : ℝ} (h : 0 < ε) (z : Draw V) :
 theorem probe (vs : List V) (q : ℕ) {ε : ℝ} (h : 0 < ε) (z : Draw V) (j : ℕ) (hj : j < q) :
     let r := fun i => (snap vs q ε z).2 j i - z.2 j i
     dot vs r r ≤ ε^2 := by
-  simp only [snap,decode,encode,dif_pos hj]
+  simp only [snap,decode,encode,dite_eq_left hj]
   exact rounded_error vs h (z.2 j)
 
 end UniformCut.Grid

@@ -21,7 +21,7 @@ theorem refresh (ν : Measure D) [IsProbabilityMeasure ν] (k : ℕ) :
     (ν.prod (tapeLaw ν)).map (fun x => Function.update x.2 k x.1) = tapeLaw ν := by
   apply Measure.eq_infinitePi
   intro s t mt
-  rw [Measure.map_apply (measurable_refresh k) (MeasurableSet.pi (Finset.countable_toSet s) (fun i _ => mt i))]
+  rw [Measure.map_apply (measurable_refresh k) (MeasurableSet.pi (Finset.countable_toSet s) (fun i hi => mt i hi))]
   by_cases mem : k ∈ s
   · have eq : (fun x : D × (ℕ → D) => Function.update x.2 k x.1) ⁻¹' Set.pi (↑s) t =
         (t k) ×ˢ Set.pi (↑(s.erase k)) t := by
@@ -40,7 +40,7 @@ theorem refresh (ν : Measure D) [IsProbabilityMeasure ν] (k : ℕ) :
         · rw [Function.update_of_ne h]
           exact b i (Finset.mem_erase.mpr ⟨h,hi⟩)
     rw [eq, Measure.prod_prod, tapeLaw, Measure.infinitePi_pi _ (s := s.erase k)
-      (t := t) (fun i _ => mt i)]
+      (t := t) (fun i hi => mt i (Finset.mem_of_mem_erase hi))]
     exact Finset.mul_prod_erase s (fun i => ν (t i)) mem
   · have eq : (fun x : D × (ℕ → D) => Function.update x.2 k x.1) ⁻¹' Set.pi (↑s) t =
         Set.univ ×ˢ Set.pi (↑s) t := by
@@ -51,7 +51,7 @@ theorem refresh (ν : Measure D) [IsProbabilityMeasure ν] (k : ℕ) :
       refine ⟨fun h => ⟨Set.mem_univ _,?_⟩,fun h i hi => ?_⟩
       · intro i hi; simpa only [Function.update_of_ne (ne i hi)] using h i hi
       · rw [Function.update_of_ne (ne i hi)]; exact h.2 i hi
-    rw [eq, Measure.prod_prod, measure_univ, one_mul, tapeLaw, Measure.infinitePi_pi _ (s := s) (t := t) (fun i _ => mt i)]
+    rw [eq, Measure.prod_prod, measure_univ, one_mul, tapeLaw, Measure.infinitePi_pi _ (s := s) (t := t) (fun i hi => mt i hi)]
 
 /-- When the first draw is outside a small exceptional set, the remaining
     tape has failure probability at most r. Neither the exceptional set nor
@@ -131,7 +131,7 @@ theorem adaptive (danger : S → D → Prop) (δ : ℝ) (nn : 0 ≤ δ)
       by_cases he : i = k
       · subst i
         rw [same]
-        simpa only [fix,Function.update_self] using good
+        simpa only [fix,Function.update_self] using! good
       · rw [show fix t i = t i from Function.update_of_ne he d t]
         exact all i (by omega)
 

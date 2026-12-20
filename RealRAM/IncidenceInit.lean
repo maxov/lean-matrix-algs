@@ -71,7 +71,7 @@ theorem copy_spec (i : Fin m) (hr : 0 < r) (count : s.nat 0 4 = r)
     congrArg (fun v => decide ((0:ℝ) < v)) (input.weight i)
   simp only [copyEdge,Code.run,Test.eval,test,Usage.append]
   by_cases pos : 0 < G.weight i
-  · rw [if_pos (decide_eq_true pos)]
+  · rw [ite_eq_left (decide_eq_true pos)]
     let e : Edge n := ⟨G.src i,G.dst i,G.weight i/r,by positivity⟩
     let t := (RealRAM.run loadEdge (push i emptyEnv) s).value
     have f := loadEdge.frame (push i emptyEnv) s
@@ -83,10 +83,10 @@ theorem copy_spec (i : Fin m) (hr : 0 < r) (count : s.nat 0 4 = r)
         input.dst i,input.weight i]
     have cnt : t.nat 0 4 = r := count
     obtain ⟨p,tm⟩ := repeat_spec i e cnt h data
-    refine ⟨by rw [copies,dif_pos pos]; exact p,?_⟩
+    refine ⟨by rw [copies,dite_eq_left pos]; exact p,?_⟩
     change 5 + (16 + (RealRAM.run repeatEdge (push i emptyEnv) t).usage.steps) ≤ 24+r*72
     omega
-  rw [if_neg (by simpa using pos : ¬decide (0 < G.weight i) = true)]
+  rw [ite_eq_right (by simpa using pos : ¬decide (0 < G.weight i) = true)]
   exact ⟨by simpa [copies,pos] using rows,show 5 ≤ 24+r*72 by omega⟩
 
 def load : Extended 0 := .forRange (header 1) copyEdge

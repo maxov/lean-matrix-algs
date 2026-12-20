@@ -29,7 +29,7 @@ theorem levels_exp (n k : ℕ) : 2 * (n:ℝ) * k ≤ Real.exp (levels n k) := by
       (Nat.le_pow_clog (by decide) k)
   refine le_trans (show 2 * (n:ℝ) * k ≤ 2^levels n k by exact_mod_cast h) ?_
   have two : 2 ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp 1]
-  simpa [← Real.exp_nat_mul] using pow_le_pow_left₀ (by norm_num) two (levels n k)
+  simpa [← Real.exp_natCast_mul] using pow_le_pow_left₀ (by norm_num) two (levels n k)
 
 theorem tail_le (n : ℕ) (hk : 0 < k) :
     tailBound n (8 * levels n k) ≤ 1 / (k:ℝ) := by

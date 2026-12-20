@@ -54,7 +54,7 @@ theorem digits_path (h : Ready n k s) (ω : Tape) (i j : ℕ) :
     have ft : Frame writes s t :=
       (frameNat s (b := 4) (by decide) b).trans (frameNat _ (b := 3) (by decide) _)
     unfold digits
-    rw [repeatUntil,if_neg (by change ¬ false = true; decide),charge_walk,chain_walk]
+    rw [repeatUntil,ite_eq_right (by change ¬ false = true; decide),charge_walk,chain_walk]
     simp only [digit_walk,charge_walk]
     refine ⟨a,ft.trans f,by rw [Nat.add_comm]; exact congrArg (· + 1) d,?_,u.trans_le le,?_⟩
     · change 4 + (12 + (2 + (Tree.walk ω (i+1) (digits j t)).1.usage.steps)) = _
@@ -103,7 +103,7 @@ theorem attempts_path (h : Ready n k s) (hn : 0 < n) (hs : s.nat 3 0 ≤ 2^width
       simp only [Test.eval,accepted,Test.peak,reg,NatExpr.peak,NatExpr.read,h.size]
       omega
     unfold attempts
-    rw [repeatUntil]
+    simp only [repeatUntil]
     split
     · exact ⟨h,.refl _ _,Nat.zero_le _,show 6 ≤ _ by rw [Nat.succ_mul]; omega,hs,
         max_le pk (Nat.zero_le _)⟩

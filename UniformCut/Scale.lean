@@ -106,7 +106,7 @@ theorem decide_scale (g : Graph vs es src dst) (par : Parameters vs A ell L)
     cases j with
     | inl a =>
       have h := Game.point es (fun _ => (1:R)) a g.ndE
-      simpa only [q, Game.tests, Semiring.mul_one, if_pos (g.allE a)] using h
+      simpa only [q, Game.tests, Semiring.mul_one, ite_eq_left (g.allE a)] using h
     | inr i => exact (law i).unit
   rcases Adaptive.run vs es src dst c A ell K L ts js q base hK sch.nd sch.allT
       sch.nonempty sch.allJ sch.rounds sch.enough sch.bp sch.bu qp qu

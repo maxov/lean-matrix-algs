@@ -59,7 +59,7 @@ theorem cauchy_large (h : StandardCauchy ρ) {B : ℝ} (hb : 0 < B) :
   have short := Real.le_tan (Real.arctan_nonneg.mpr (inv_nonneg.mpr hb.le))
     (Real.arctan_lt_pi_div_two B⁻¹)
   rw [Real.tan_arctan, Real.arctan_inv_of_pos hb] at short
-  have m : MeasurableSet {z : ℝ | |z| ≤ B} := measurableSet_le measurable_id.abs measurable_const
+  have m : MeasurableSet {z : ℝ | |z| ≤ B} := measurableSet_le continuous_abs.measurable measurable_const
   have eq : {z : ℝ | B < |z|} = {z : ℝ | |z| ≤ B}ᶜ := by ext z; simp
   rw [eq,measureReal_compl m,show ρ.real Set.univ = 1 by simp,h.cdf _ hb.le,
     one_div, sub_le_comm]
@@ -95,7 +95,7 @@ theorem sketch_large (draw : Sampling p ν) (i : V) {B : ℝ} (hb : 0 < B) :
   have per (j : ℕ) : ν.real (bad j) ≤ 1 / B := by
     have meas : Measurable (fun d => p.probes j d i) := (measurable_pi_apply i).comp (draw.meas j)
     have m : MeasurableSet {z : ℝ | B < |z|} :=
-      measurableSet_lt measurable_const measurable_id.abs
+      measurableSet_lt measurable_const continuous_abs.measurable
     change ν.real ((fun d => p.probes j d i) ⁻¹' {z | B < |z|}) ≤ _
     rw [← map_measureReal_apply meas m, coord j i]
     exact cauchy_large h hb
@@ -152,12 +152,12 @@ theorem fresh_tape {S : Type} [MeasurableSpace S]
     simp at h
   let fill := fun (x : J → D) (i : ℕ) => if h : i ∈ J then x ⟨i,h⟩ else d₀
   have mf : Measurable fill := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro i
     by_cases h : i ∈ J
-    · simp only [fill,dif_pos h]
+    · simp only [fill,dite_eq_left h]
       exact measurable_pi_apply _
-    · simp only [fill,dif_neg h]
+    · simp only [fill,dite_eq_right h]
       exact measurable_const
   have project : (F ∘ fill) ∘ (fun (d : ℕ → D) (i : J) => d i) = F := by
     funext d
@@ -171,7 +171,7 @@ theorem fresh_tape {S : Type} [MeasurableSpace S]
   have ii' := ii.indepFun_finset J K separate (fun j => (per j).measurable)
   have pair := ii'.comp (mF.comp mf) (measurable_pi_apply (⟨k, Finset.mem_singleton_self k⟩ : K))
   rw [project] at pair
-  refine ⟨(tapeLaw ν).map F, Measure.isProbabilityMeasure_map mF.aemeasurable, ?_⟩
+  refine ⟨(tapeLaw ν).map F, inferInstance, ?_⟩
   have eq := (indepFun_iff_map_prod_eq_prod_map_map mF.aemeasurable
     (per k).measurable.aemeasurable).mp pair
   rw [(per k).map_eq] at eq

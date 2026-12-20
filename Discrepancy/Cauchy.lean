@@ -33,7 +33,7 @@ theorem cauchy_term_bound (hR : 0 < R) (hb : ∀ w ∈ sphere (0 : ℂ) R, ‖f 
       ‖(z / (w - 0)) ^ n • (w - 0)⁻¹ • f w‖ ≤
         (‖z‖ / R)^n * (R⁻¹ * (2 * B)) := by
     intro w hw
-    have hw' : ‖w - 0‖ = R := hw
+    have hw' : ‖w - 0‖ = R := by simpa [mem_sphere,dist_eq_norm] using hw
     rw [norm_smul, norm_smul, norm_pow, norm_div, norm_inv, hw']
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hb w hw)
       (inv_nonneg.mpr hR.le)) (pow_nonneg (div_nonneg (norm_nonneg _) hR.le) _)
@@ -70,8 +70,8 @@ theorem cauchy_remainder (hR : 0 < R) (hf : DifferentiableOn ℂ f (closedBall 0
     linarith only [(norm_nonneg _).trans (hb _ hs)]
   have hs : HasSum (fun n => cauchyPowerSeries f 0 R n (fun _ => z)) (f z) := by
     lift R to ℝ≥0 using hR.le
-    have hmem : z ∈ EMetric.ball 0 R := by
-      rw [Metric.emetric_ball_nnreal, mem_ball_zero_iff]
+    have hmem : z ∈ Metric.eball 0 R := by
+      rw [Metric.eball_coe, mem_ball_zero_iff]
       linarith
     simpa only [zero_add] using (hf.hasFPowerSeriesOnBall hR).hasSum hmem
   simp_rw [← cauchy_term_eq_deriv hR hf]

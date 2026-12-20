@@ -95,7 +95,7 @@ def schedule (A : Operator F 0) (p : Placement) : Schedule :=
     .last ⟨.localWork,VectorAdd.placed p.u 2 3⟩
 
 theorem once (A : Operator F 0) (p : Placement) (s : Memory) :
-    ((schedule A p).observe s).1 = run (plan A p).lower.impl.program emptyEnv s ∧
+    ((schedule A p).observe s).1 = run (plan A p).impl.program emptyEnv s ∧
     ((schedule A p).observe s).2.count .A = 1 := by
   rw [Schedule.observe_eq]
   exact ⟨rfl,rfl⟩

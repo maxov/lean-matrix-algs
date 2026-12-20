@@ -2,109 +2,80 @@ import RealRAM.FlatExpr
 
 namespace RealRAM.Flat
 noncomputable section
+open Cslib.Program.ExecWithin
 variable {w : ℕ}
 
-def arms (x y : Text) : Text :=
-  .cond false (x.length+1) :: (x ++ (.jump y.length :: y))
+def arms (x y : Block) : Block :=
+  .branch .flag (.seq (.op .clear) x) y
 
 theorem choose (m : Store w) (r : Reg) (clear : r.flag = false)
-    (b : Bool) (x y : Text) (u : State w) (k : ℕ)
+    (b : Bool) (x y : Block) (u : State w) (k : ℕ)
     (h : Fragment (if b then x else y) (m,r) u k) :
-    Fragment (arms x y) (m,{r with flag := b}) u (1+k+1) := by
-  intro p i hp hi atPC
-  have le := atPC.bound hi
-  simp only [arms,List.length_cons,List.length_append] at le ⊢
+    Fragment (arms x y) (m,{r with flag := b}) u (k+2) := by
   have fld : {r with flag := false} = r := by simp [← clear]
   cases b
-  · have jump : Within p i (m,{r with flag := false}) (i+1+x.length+1) (m,r) 1 :=
-      single hp atPC.head (by omega) (by simp [transition,fld,add_assoc])
-    have tail := h p (i+1+x.length+1) hp (by omega) atPC.tail.right.tail
-    have path := jump.trans tail
-    convert path.mono (Nat.le_succ _) using 1; simp; omega
-  · have enter : Within p i (m,{r with flag := true}) (i+1) (m,r) 1 :=
-      single hp atPC.head (by omega) (by simp [transition,fld])
-    have body := h p (i+1) hp (by omega) atPC.tail.left
-    have exit : Within p (i+1+x.length) u (i+1+x.length+1+y.length) u 1 :=
-      single hp atPC.tail.right.head (by omega) rfl
-    convert (enter.trans body).trans exit using 1; omega
+  · rw [fld]
+    exact branch_neg (by exact clear) h
+  · refine (branch_pos (by rfl) (T := 1+k) ?_).mono ?_
+    · exact (primitive .clear (by simp [perform,fld])).seq h
+    · omega
 
-def cycle (c : Bool) (x : Text) : Text :=
-  .exhausted (x.length+2) :: (x ++ [.op (.advance c),.back (x.length+2),.op (.leave c)])
-
-def spin (c : Bool) (r : Reg) (j n : ℕ) : Reg :=
+def spin (c : Bool) (r : Reg) (j n : ℕ) :=
   {r with idx := if c then j::r.idx else r.idx,fuel := n::r.fuel}
 
-def guardBody (g x : Text) := g ++ (.cond true (x.length+2) :: x)
+def cycle (c : Bool) (x : Block) : Block :=
+  .seq (.loopUntil .done x) (.op (.leave c))
 
-variable {p x : Text} {i j k n : ℕ} {c : Bool} {m u : Store w} {r : Reg}
+def guardBody (g x : Block) : Block :=
+  .seq g (.branch .flag (.op .stop) (.seq x (.op (.advance false))))
 
 theorem spin_enter (c : Bool) (m : Store w) (r : Reg) (n : ℕ) :
-    Fragment [.op (.enter c)] (m,N r n) (m,spin c r 0 n) 1 := by
+    Fragment (.op (.enter c)) (m,N r n) (m,spin c r 0 n) 1 := by
   apply primitive; rfl
 
-theorem exitAt (hp : p.length < 2^w) (hi : i ≤ p.length)
-    (h : At p i (cycle c x)) (m : Store w) (r : Reg) (j n : ℕ) :
-    Within p (i+1+x.length+2) (m,spin c r j n) (i+(cycle c x).length) (m,r) 1 := by
-  have le := h.bound hi
-  have pc : p[i+1+x.length+2]? = some (.op (.leave c)) := h.tail.right.tail.tail.head
-  apply single hp pc le
-  cases c <;> simp [transition,perform,spin,cycle] <;> omega
+variable {m u v : Store w} {r r' : Reg} {c : Bool} {x g : Block} {n j a b k : ℕ}
 
-theorem exhausted (hp : p.length < 2^w) (hi : i ≤ p.length)
-    (h : At p i (cycle c x)) (m : Store w) (r : Reg) (j : ℕ) :
-    Within p i (m,spin c r j 0) (i+(cycle c x).length) (m,r) 2 := by
-  have le := h.bound hi
-  simp [cycle] at le
-  have jump : Within p i (m,spin c r j 0) (i+1+x.length+2) (m,spin c r j 0) 1 :=
-    single hp h.head (by omega) (by simp [transition,spin,add_assoc])
-  exact jump.trans (exitAt hp hi h m r j 0)
+theorem exhausted (x : Block) (m : Store w) (r : Reg) (c : Bool) (j : ℕ) :
+    Fragment (cycle c x) (m,spin c r j 0) (m,r) 2 := by
+  apply seq (T₁ := 1) (T₂ := 1) (y := (m,spin c r j 0))
+  · exact loopUntil_exit (by rfl)
+  · apply primitive; cases c <;> rfl
 
-theorem advance {r' : Reg} (hp : p.length < 2^w) (hi : i ≤ p.length)
-    (h : At p i (cycle c x)) (small : c = true → j+1 < 2^w)
-    (work : Fragment x (m,spin c r j (n+1)) (u,spin c r' j (n+1)) k) :
-    Within p i (m,spin c r j (n+1)) i (u,spin c r' (j+1) n) (1+k+1+1) := by
-  have le := h.bound hi
-  simp [cycle] at le
-  have start : Within p i (m,spin c r j (n+1)) (i+1) (m,spin c r j (n+1)) 1 :=
-    single hp h.head (by omega) (by simp [transition,spin])
-  have go := work p _ hp (by omega) h.tail.left
-  have inc : Within p (i+1+x.length) (u,spin c r' j (n+1)) (i+1+x.length+1)
-      (u,spin c r' (j+1) n) 1 := by
-    apply single hp h.tail.right.head (by omega)
-    cases c <;> simp_all only [transition,perform,spin,if_true,if_false,Bool.false_eq_true,
-      Option.map_some,true_implies]
-  have back : Within p (i+1+x.length+1) (u,spin c r' (j+1) n) i (u,spin c r' (j+1) n) 1 :=
-    single hp h.tail.right.tail.head hi (by simp [transition,show x.length+2 ≤ i+1+x.length+1 by omega]; omega)
-  exact ((start.trans go).trans inc).trans back
+private theorem parts {I : Cslib.Program.InstructionSet} {b c : Cslib.Program.Code I.Op I.Test}
+    {m z : I.Data} {n : ℕ} (h : Cslib.Program.ExecWithin I (.seq b c) m z n) :
+    ∃ t j k, Cslib.Program.ExecWithin I b m t j ∧ Cslib.Program.ExecWithin I c t z k ∧ j+k ≤ n := by
+  obtain ⟨l,le,ex⟩ := h
+  cases ex with
+  | seq f g => exact ⟨_,_,_,f.within,g.within,le⟩
 
-theorem continueBody {r' : Reg} (g x : Text) (m u : Store w) (r : Reg) (a b : ℕ)
-    (clear : r.flag = false)
-    (test : Fragment g (m,r) (m,{r with flag := false}) a)
-    (body : Fragment x (m,r) (u,r') b) : Fragment (guardBody g x) (m,r) (u,r') (a+(1+b)) := by
-  apply test.seq
-  intro p i hp hi h
-  have le := h.bound hi
-  simp only [List.length_cons] at le ⊢
-  have go : Within p i (m,{r with flag := false}) (i+1) (m,r) 1 :=
-    single hp h.head (by omega) (by simp [transition,← clear])
-  convert go.trans (body p _ hp (by omega) h.tail) using 1; omega
+/-- Prepend a body execution to a certified suffix of the same loop. -/
+theorem advance {s t z : State w} (h : check s.2 .done = false)
+    (step : Fragment x s t a) (rest : Fragment (cycle c x) t z b) :
+    Fragment (cycle c x) s z (a+b+2) := by
+  unfold cycle at rest
+  obtain ⟨_,_,_,loop,leave,le⟩ := parts rest
+  exact ((loopUntil_iter h step loop).seq leave).mono (by omega)
 
-theorem earlyExit {g : Text} (hp : p.length < 2^w) (hi : i ≤ p.length)
-    (h : At p i (cycle false (guardBody g x))) (clear : r.flag = false)
-    (test : Fragment g (m,spin false r j (n+1))
-      (m,{spin false r j (n+1) with flag := true}) k) :
-    Within p i (m,spin false r j (n+1)) (i+(cycle false (guardBody g x)).length) (m,r) (1+k+1+1) := by
-  have le := h.bound hi
-  simp [cycle,guardBody] at le
-  have start : Within p i (m,spin false r j (n+1)) (i+1) (m,spin false r j (n+1)) 1 :=
-    single hp h.head (by omega) (by simp [transition,spin])
-  have tst := test p (i+1) hp (by omega) h.tail.left.left
-  have jump : Within p (i+1+g.length) (m,{spin false r j (n+1) with flag := true})
-      (i+1+(guardBody g x).length+2) (m,spin false r j (n+1)) 1 := by
-    apply single hp h.tail.left.right.head (by simp [guardBody]; omega)
-    simp [transition,spin,guardBody,← clear]
-    omega
-  exact ((start.trans tst).trans jump).trans (exitAt hp hi h m r j (n+1))
+theorem earlyExit (clear : r.flag = false)
+    (tst : Fragment g (m,spin false r 0 (n+1))
+      (m,{spin false r 0 (n+1) with flag := true}) a) :
+    Fragment (cycle false (guardBody g x)) (m,spin false r 0 (n+1)) (m,r) (a+6) := by
+  have stop : Fragment (.op .stop) (m,{spin false r 0 (n+1) with flag := true})
+      (m,spin false r 0 0) 1 := by
+    apply primitive
+    simp [perform,spin,← clear]
+  exact (advance (by rfl) (tst.seq (branch_pos (by rfl) stop))
+    (exhausted _ m r false 0)).mono (by omega)
+
+theorem continueBody (clear : r.flag = false)
+    (tst : Fragment g (m,spin false r 0 (n+1))
+      (m,{spin false r 0 (n+1) with flag := false}) a)
+    (body : Fragment x (m,spin false r 0 (n+1)) (u,spin false r' 0 (n+1)) b) :
+    Fragment (guardBody g x) (m,spin false r 0 (n+1)) (u,spin false r' 0 n) (a+(b+1+2)) := by
+  have eq : {spin false r 0 (n+1) with flag := false} = spin false r 0 (n+1) := by
+    simp [spin,← clear]
+  rw [eq] at tst
+  exact tst.seq (branch_neg clear (body.seq (primitive (.advance false) rfl)))
 
 end
 end RealRAM.Flat

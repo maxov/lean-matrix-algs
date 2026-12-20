@@ -61,10 +61,10 @@ theorem test_bound (vs : List V) (U : Cut V R) (rest : List V)
       OrderedRing.mul_nonpos_of_nonneg_of_nonpos capPos
     by_cases hv : total U.side d ≤ 0
     · unfold Cut.eval mag
-      rw [if_pos (n hv), if_pos hv, Ring.mul_neg]
+      rw [ite_eq_left (n hv), ite_eq_left hv, Ring.mul_neg]
     · have nonneg := p (show 0 ≤ total U.side d by grind)
       unfold Cut.eval mag
-      rw [if_neg hv]
+      rw [ite_eq_right hv]
       split <;> grind
   rw [eq]
   exact h
@@ -93,11 +93,11 @@ theorem initial [DecidableEq V] (vs : List V) (S : Cut V R) (other : List V)
   have hSide : total S.side d = r * s := by
     apply side_constant
     intro v hv
-    exact if_pos hv
+    exact ite_eq_left hv
   have hOther : total other d = -s * r := by
     apply side_constant
     intro v hv
-    exact if_neg (disjoint v hv)
+    exact ite_eq_right (disjoint v hv)
   have zero : total vs d = 0 := by
     rw [total_perm part, total_append, hSide, hOther]
     grind

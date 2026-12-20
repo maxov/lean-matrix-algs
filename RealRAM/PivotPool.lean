@@ -26,7 +26,7 @@ def remove (i : Fin m) : Fin (m+1) := if i.castSucc = j then Fin.last m else i.c
 theorem remove_inj : Function.Injective (remove j) := by
   intro a b eq
   unfold remove at eq
-  split_ifs at eq <;> simp only [Fin.ext_iff,Fin.val_last,Fin.coe_castSucc] at * <;> omega
+  split_ifs at eq <;> simp only [Fin.ext_iff,Fin.val_last,Fin.val_castSucc] at * <;> omega
 
 theorem remove_ne (i : Fin m) : remove j i ≠ j := by
   unfold remove
@@ -36,10 +36,10 @@ theorem remove_ne (i : Fin m) : remove j i ≠ j := by
 
 theorem remove_range (i : Fin (m+1)) (ne : i ≠ j) : ∃ l, remove j l = i := by
   by_cases lt : i.val < m
-  · exact ⟨⟨i,lt⟩,if_neg ne⟩
+  · exact ⟨⟨i,lt⟩,ite_eq_right ne⟩
   have last : i = Fin.last m := Fin.ext (by simp; omega)
   have hj : j.val < m := by omega
-  exact ⟨⟨j,hj⟩,(if_pos (show (⟨j,hj⟩ : Fin m).castSucc = j from rfl)).trans last.symm⟩
+  exact ⟨⟨j,hj⟩,(ite_eq_left (show (⟨j,hj⟩ : Fin m).castSucc = j from rfl)).trans last.symm⟩
 
 theorem pop_spec (h : Stored V v s) (r : s.nat 12 0 = j.val) :
     let a := RealRAM.run pop emptyEnv s
@@ -108,7 +108,7 @@ theorem law (init : ℝ → Memory) (ok : ∀ u, u ∈ Set.Ico (0:ℝ) 1 →
   rw [count]
   convert uniform i using 3
   ext u
-  simp only [Set.mem_setOf]
+  simp only [Set.mem_ofPred]
   by_cases hu : u ∈ Set.Ico (0:ℝ) 1
   · rw [(measured v u hu (ok u hu).1 (ok u hu).2).2.1,Fin.val_inj,base.inj.eq_iff]
     exact and_congr_right fun _ => Fin.ext_iff

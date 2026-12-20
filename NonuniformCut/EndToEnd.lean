@@ -34,7 +34,7 @@ theorem rounding_reduction (C D Q : V → V → ℚ)
       refine ⟨hp, ?_⟩
       rw [hz, zero_div, Rat.cast_zero]
       positivity
-    simp only [run, hf, prob, if_pos hS, av_const]
+    simp only [run, hf, prob, ite_eq_left hS, av_const]
     exact sub_le_self _ (by positivity)
   | none =>
     have hl := tolerance_le hc hw hD (freeCut_none hc hw hf)
