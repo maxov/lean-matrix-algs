@@ -113,7 +113,7 @@ theorem mv_work : RealComputableInO result (· + 1) size := by
     (program.program 14) (by decide) (by decide)
   intro a w hw fit
   obtain ⟨wide, room⟩ := space_of_width hw
-  obtain ⟨n, run, bound⟩ := mv_run a wide fit room
+  obtain ⟨n, run, bound⟩ := mv_run a wide fit (by omega)
   refine ⟨n, run, ?_⟩
   unfold size
   rw [show a.m*(9*a.n+11) = 9*(a.m*a.n) + 11*a.m by ring] at bound

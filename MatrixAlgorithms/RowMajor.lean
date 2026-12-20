@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Flat
-import MatrixAlgorithms.DenseInput
+import MatrixAlgorithms.VectorInput
 
 /-! The contiguous row-major layout used by the dense arithmetic kernels.
 Two dimension words precede a length-prefixed vector of entries. -/

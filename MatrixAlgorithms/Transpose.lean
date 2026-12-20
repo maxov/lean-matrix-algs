@@ -1,6 +1,5 @@
 import MatrixAlgorithms.Copy
 import MatrixAlgorithms.SparseInput
-import MatrixAlgorithms.DenseInput
 
 /-! Materialize a transpose in fresh memory. Three equal-sized blocks
 include their length words. Copy the columns, rows and weights in order,
@@ -227,10 +226,7 @@ theorem transpose_work : RealComputableInO transpose (· + 1) Table.z := by
     refine ⟨entry_init tableEnc Table.z a w hw fit, ?_⟩
     rw [Transpose.length]
     unfold Transpose.endInput
-    have small := Nat.lt_pow_succ_log_self (by decide : 1 < 2) a.z
-    have big : 2 ^ (Nat.log 2 a.z + 1 + 4) ≤ 2 ^ w :=
-      Nat.pow_le_pow_right (by decide) (by unfold Cslib.WordRAM.logWidth at hw; omega)
-    rw [pow_add] at big
+    have := (space_of_width hw).2
     omega
   · intro a; omega
 

@@ -52,6 +52,7 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 | --- | --- | --- |
 | [`Dense.sum`](DenseArithmetic.lean) | ≤ 10mn + 10 | Sum in the first matrix |
 | [`Dense.scale`](DenseArithmetic.lean) | ≤ 8mn + 10 | Scaled matrix in place |
+| [`Dense.transpose`](DenseTranspose.lean) | ≤ 11mn + 20 | New table after the input |
 | [`Matrix.trace`](Trace.lean) | ≤ 8n + 9 | Scalar at address zero |
 
 The second operand of addition is a length-prefixed vector with the same shape as the first matrix. For scaling, the scalar follows the first matrix. The trace theorem uses the square restriction of the same encoding and reads just the n diagonal entries after setup.

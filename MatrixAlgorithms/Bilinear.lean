@@ -1,4 +1,4 @@
-import MatrixAlgorithms.DenseInput
+import MatrixAlgorithms.Dot
 
 /-! Compose any matrix-vector implementation with the read-only dot kernel.
 The matrix and right operand come first, then the left vector y. The product

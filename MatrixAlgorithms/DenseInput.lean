@@ -7,19 +7,6 @@ namespace MatrixAlgorithms
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib Kernel
 noncomputable section
 
-/-- Reserve scratch after the entire input. No assumption on the scratch contents is needed. -/
-def withSpace {α : Type} (a : ValueEncoding real α) : Rep real 24 α :=
-  fun w x s => entry a w x s ∧ 2 * (a.encode x).length + 2 < 2 ^ w
-
-theorem space_of_width {N w : ℕ} (h : Cslib.WordRAM.logWidth 8 N ≤ w) :
-    8 ≤ w ∧ 2*N+2 < 2^w := by
-  unfold Cslib.WordRAM.logWidth at h
-  have small := Nat.lt_pow_succ_log_self (by decide : 1 < 2) N
-  have hw : 2 ^ (Nat.log 2 N + 1 + 2) ≤ 2 ^ w :=
-    Nat.pow_le_pow_right (by decide) (by omega)
-  rw [pow_add] at hw
-  omega
-
 namespace Dense
 
 structure Input where

@@ -31,6 +31,19 @@ theorem initial_slice (l : Cells) : OutputsSlice (initial l).mem 0 l :=
 def entry (enc : ValueEncoding real α) : Rep real 24 α :=
   fun w a s => 8 ≤ w ∧ InputFits w (enc.encode a) ∧ s = initial (enc.encode a)
 
+/-- Reserve scratch after the entire input. No assumption on the scratch contents is needed. -/
+def withSpace {α : Type} (a : ValueEncoding real α) : Rep real 24 α :=
+  fun w x s => entry a w x s ∧ 2 * (a.encode x).length + 2 < 2 ^ w
+
+theorem space_of_width {N w : ℕ} (h : Cslib.WordRAM.logWidth 8 N ≤ w) :
+    8 ≤ w ∧ 16*N+15 < 2^w := by
+  unfold Cslib.WordRAM.logWidth at h
+  have small := Nat.lt_pow_succ_log_self (by decide : 1 < 2) N
+  have hw : 2 ^ (Nat.log 2 N + 1 + 4) ≤ 2 ^ w :=
+    Nat.pow_le_pow_right (by decide) (by omega)
+  rw [pow_add] at hw
+  omega
+
 def Holds (s : D) (p : ℕ) (v : Vec n) : Prop :=
   ∀ i : Fin n, s.mem (p + i.val) = .inr (v i)
 

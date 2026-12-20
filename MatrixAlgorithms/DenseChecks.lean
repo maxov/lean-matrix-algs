@@ -1,3 +1,4 @@
+import MatrixAlgorithms.DenseTranspose
 import MatrixAlgorithms.DenseWork
 
 namespace MatrixAlgorithms.Dense
@@ -22,6 +23,18 @@ example : ∃ n, ExecutesSlice (M := real) 8 (program.program 14)
   have h := mv_run noCols (by decide) fit (by decide)
   rw [e] at h
   exact h
+
+def noColsTable : Table := ⟨2,0,0⟩
+
+-- The transpose has no rows. Neither word division nor remainder executes.
+example : ∃ n, ExecutesSlice (M := real) 8 (transProgram.program 16)
+    (.initList (.inl 0) (tableEnc.encode noColsTable)) [.inl 0,.inl 2,.inl 0] n ∧
+      n ≤ 20 := by
+  have ok : withSpace tableEnc 8 noColsTable (initial (tableEnc.encode noColsTable)) := by
+    refine ⟨⟨le_rfl, ⟨by decide, ?_⟩, rfl⟩, by decide⟩
+    change ∀ v ∈ ([.inl 2,.inl 0,.inl 0] : Cells), admissible 8 v = true
+    simp [admissible]
+  exact trans_time.executesSlice ok (by decide)
 
 end
 end MatrixAlgorithms.Dense

@@ -1,5 +1,4 @@
 import MatrixAlgorithms.SparseInput
-import MatrixAlgorithms.DenseInput
 
 /-! Uniform sparse multiplication with a separate output vector. The explicit
 instruction count is independent of the number of columns. The width must
