@@ -34,7 +34,7 @@ Use `import RAMLib` for the [generic verification library and migration plan](RA
 
 Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case. A rectangular matrix-vector product takes at most m(9n + 11) + 16 instructions for m rows and n columns. [Sparse multiplication](MatrixAlgorithms/SparseWork.lean) takes at most 4m + 16z + 25 instructions for z stored coordinates, including duplicates.
 
-[Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling and trace. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
+[Contiguous matrices](MatrixAlgorithms/README.md#row-major-matrices) support addition, scaling, transpose, trace and matrix multiplication. [Bilinear forms](MatrixAlgorithms/Bilinear.lean) compute yᵀAx and preserve both inputs. [Dense storage](MatrixAlgorithms/DenseBilinear.lean) costs at most 9mn + 20m + 24 instructions and [coordinate storage](MatrixAlgorithms/SparseBilinear.lean) at most 13m + 16z + 33, including halt.
 
 [Dense Richardson iteration](MatrixAlgorithms/RichardsonWork.lean) composes those kernels. It computes k iterations in at most 22 + k(9n² + 39n + 21) instructions with one temporary vector.
 

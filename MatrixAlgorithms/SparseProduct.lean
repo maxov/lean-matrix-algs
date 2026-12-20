@@ -68,9 +68,7 @@ theorem accumulate {y : Vec m} (ptr : Pointers s z r c v q p)
   obtain ⟨_, h8, h9, h10, h11⟩ := protected_ne hl
   simp [d₃, d₂, d₁, Data.set, h8, h9, h10, h11]
 
-def product : Block :=
-  .seq (.op (.const 8 (.rational 0))) <|
-  .seq (alloc 13 14 15 1 8) (scatter contribution)
+def product : Block := zeroScatter contribution
 
 /-- The cursor in 13 starts at the destination and returns its end. Only
 the output vector and registers 3, 8–11, 13 and 15 can change. -/
@@ -79,38 +77,22 @@ theorem product_spec (ptr : Pointers s z r c v q p) (cur : s.regs 13 = .inl p)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
     ∃ t, ExecWithin w product s t (4*m + 16*z + 7) ∧ Holds t p (A.matrix *ᵥ x) ∧
       t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
-  have clear := exec_zero (s := s) (w := w) (dst := 8)
-  obtain ⟨d, run, endPtr, _, zeros, frame⟩ := alloc_spec (s := s.set 8 (.inr 0))
-    (ptr := 13) (len := 14) (limit := 15) (one := 1) (value := 8)
-    (base := p) (n := m) (v := .inr 0) cur rows ptr.one rfl room rfl
-    (by decide) (by decide) (by decide)
-  have regs (l : Reg) (safe : l ∉ ({8,13,15} : Set Reg)) : d.regs l = s.regs l := by
-    simp at safe
-    exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
+  apply zeroScatter_spec cur rows ptr.one room
+  intro d regs before zeros
   have live : Pointers d z r c v q p :=
     ⟨⟨(regs 1 (by decide)).trans ptr.one, (regs 2 (by decide)).trans ptr.len⟩,
       (regs 7 (by decide)).trans ptr.rows, (regs 5 (by decide)).trans ptr.cols,
       (regs 6 (by decide)).trans ptr.weights, (regs 12 (by decide)).trans ptr.vec,
       (regs 4 (by decide)).trans ptr.dest⟩
-  have before (i : ℕ) (hi : i < p) : d.mem i = s.mem i := frame.mem i (by simp; omega)
   have data : Arrays d r c v A :=
     ⟨fun i => (before _ (by omega)).trans (mat.row i),
      fun i => (before _ (by omega)).trans (mat.col i),
      fun i => (before _ (by omega)).trans (mat.weight i)⟩
   obtain ⟨t, exec, out, keep, rest⟩ := accumulate (x := x) (y := 0) live data
-    (fun i => (before _ (by omega)).trans (vec i)) (fun i => zeros i i.isLt) hr hc hv hq room
+    (fun i => (before _ (by omega)).trans (vec i)) zeros hr hc hv hq room
   rw [zero_add] at out
-  refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega), out,
-    (keep 13 (by decide)).trans endPtr, ?_, ?_⟩
-  · intro i hi
-    simp at hi
-    have ok : Protected i := by
-      unfold Protected
-      obtain ⟨a,b,c,d,e,_⟩ := hi
-      exact ⟨a, by omega⟩
-    exact (keep i ok).trans (regs i (by simp; tauto))
-  · intro i hi
-    exact (rest i (by simp at hi; omega)).trans (frame.mem i hi)
+  rw [Nat.mul_comm z 16] at exec
+  exact ⟨t,exec,out,keep,rest⟩
 
 end
 end MatrixAlgorithms.COO

@@ -53,9 +53,12 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 | [`Dense.sum`](DenseArithmetic.lean) | ≤ 10mn + 10 | Sum in the first matrix |
 | [`Dense.scale`](DenseArithmetic.lean) | ≤ 8mn + 10 | Scaled matrix in place |
 | [`Dense.transpose`](DenseTranspose.lean) | ≤ 11mn + 20 | New table after the input |
+| [`Dense.mul`](MatrixProduct.lean) | ≤ 20mkn + 4mk + 33 | New m by k table after the two inputs |
 | [`Matrix.trace`](Trace.lean) | ≤ 8n + 9 | Scalar at address zero |
 
 The second operand of addition is a length-prefixed vector with the same shape as the first matrix. For scaling, the scalar follows the first matrix. The trace theorem uses the square restriction of the same encoding and reads just the n diagonal entries after setup.
+
+For multiplication, two tables of shapes m by n and n by k are stored consecutively. [The product kernel](DenseProduct.lean) initializes mk zeros, then adds mkn contributions. `Dense.Product.mul_work` charges mk(n + 1) plus constant work. The logarithmic width accommodates both inputs, the output and the contribution count. [The checks](ProductChecks.lean) include a 2 by 0 times 0 by 2 product that must write four zeros.
 
 ## Bilinear forms
 

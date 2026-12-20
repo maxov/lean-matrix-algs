@@ -5,7 +5,7 @@ and contribution once, then reads the current cell before adding. Repeated
 indices are allowed. -/
 
 namespace MatrixAlgorithms.Kernel
-open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
 variable {n m w p b : ℕ} {s : D} (index : Fin m → Fin n) (v : Vec m) (x : Vec n)
@@ -92,6 +92,42 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
   refine ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within.seq loop, ?_, keep, rest⟩
   intro j
   simpa [partialSum, scattered, Fin.isLt] using data j
+
+/-- Clear an output buffer before accumulating contributions. The cursor in
+13 ends immediately after the buffer, including for an empty scatter. -/
+def zeroScatter (element : Block) : Block :=
+  .seq (.op (.const 8 (.rational 0))) <| .seq (alloc 13 14 15 1 8) (scatter element)
+
+theorem zeroScatter_spec {element : Block} {result : Vec m}
+    (cur : s.regs 13 = .inl p) (rows : s.regs 14 = .inl m)
+    (one : s.regs 1 = .inl 1) (room : p+m < 2^w)
+    (accumulate : ∀ d : D, (∀ i ∉ ({8,13,15} : Set Reg), d.regs i = s.regs i) →
+      (∀ i < p, d.mem i = s.mem i) → Holds d p (0 : Vec m) →
+      ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧ Holds t p result ∧
+        Keep d t ∧ Outside d t p m) :
+    ∃ t, ExecWithin w (zeroScatter element) s t (4*m + b + 7) ∧ Holds t p result ∧
+      t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
+  have clear := exec_zero (s := s) (w := w) (dst := 8)
+  obtain ⟨d, run, endPtr, _, zeros, frame⟩ := alloc_spec (s := s.set 8 (.inr 0))
+    (ptr := 13) (len := 14) (limit := 15) (one := 1) (value := 8)
+    (base := p) (n := m) (v := .inr 0) cur rows one rfl room rfl
+    (by decide) (by decide) (by decide)
+  have regs (l : Reg) (safe : l ∉ ({8,13,15} : Set Reg)) : d.regs l = s.regs l := by
+    simp at safe
+    exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
+  have before (i : ℕ) (hi : i < p) : d.mem i = s.mem i := frame.mem i (by simp; omega)
+  obtain ⟨t,exec,out,keep,rest⟩ := accumulate d regs before (fun i => zeros i i.isLt)
+  refine ⟨t, (clear.within.seq (run.seq exec)).mono (by omega), out,
+    (keep 13 (by decide)).trans endPtr, ?_, ?_⟩
+  · intro i hi
+    simp at hi
+    have ok : Protected i := by
+      unfold Protected
+      obtain ⟨a,b,c,d,e,_⟩ := hi
+      exact ⟨a, by omega⟩
+    exact (keep i ok).trans (regs i (by simp; tauto))
+  · intro i hi
+    exact (rest i (by simp at hi; omega)).trans (frame.mem i hi)
 
 end
 end MatrixAlgorithms.Kernel
