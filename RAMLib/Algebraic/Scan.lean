@@ -29,15 +29,15 @@ theorem belowLength_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less
   simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two,
     hi, hm, le.trans_lt fit, fit]
 
-/-- Scan indices `0, …, m-1`. Frontier charges the two loop instructions per iteration
+/-- Scan indices `lo, …, m-1`. Frontier charges the two loop instructions per iteration
 and two instructions to leave, including when the length is zero. -/
-theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
-    (idx len : Fin r) (fit : m < 2 ^ w)
+theorem scanFrom {w lo m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    (idx len : Fin r) (fit : m < 2 ^ w) (le : lo ≤ m)
     (I : ℕ → Data (model K less) r → Prop)
     (header : ∀ i d, I i d → d.regs idx = .inl i ∧ d.regs len = .inl m)
-    (start : I 0 s)
+    (start : I lo s)
     (step : ∀ i d, I i d → i < m → ∃ e, ExecWithin w body d e b ∧ I (i + 1) e) :
-    ∃ t, ExecWithin w (.loop (belowLength idx len) body) s t (m * (b + 2) + 2) ∧ I m t := by
+    ∃ t, ExecWithin w (.loop (belowLength idx len) body) s t ((m - lo) * (b + 2) + 2) ∧ I m t := by
   let P (i : ℕ) (d : Data (model K less) r) := i ≤ m ∧ I i d
   have guard (i d) (h : P i d) :
       (belowLength (K := K) (less := less) idx len).eval w d = some (decide (i < m)) := by
@@ -53,7 +53,7 @@ theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K les
         have hi : i < m := by simpa [guard i d hd] using test
         obtain ⟨e, he, inv⟩ := step i d hd.2 hi
         exact ⟨i + 1, e, he, ⟨hi, inv⟩, by omega⟩)
-      (show P 0 s from ⟨Nat.zero_le _, start⟩)
+      (show P lo s from ⟨le, start⟩)
       (by
         intro i d hd test
         change ¬(belowLength idx len).eval w d = some true at test
@@ -64,6 +64,17 @@ theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K les
   have eq := h.1.antisymm hj
   subst j
   exact ⟨t, run, h.2⟩
+
+/-- Scan indices `0, …, m-1`. Frontier charges the two loop instructions per iteration
+and two instructions to leave, including when the length is zero. -/
+theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    (idx len : Fin r) (fit : m < 2 ^ w)
+    (I : ℕ → Data (model K less) r → Prop)
+    (header : ∀ i d, I i d → d.regs idx = .inl i ∧ d.regs len = .inl m)
+    (start : I 0 s)
+    (step : ∀ i d, I i d → i < m → ∃ e, ExecWithin w body d e b ∧ I (i + 1) e) :
+    ∃ t, ExecWithin w (.loop (belowLength idx len) body) s t (m * (b + 2) + 2) ∧ I m t :=
+  scanFrom idx len fit (Nat.zero_le _) I header start step
 
 end RAMLib.Algebraic
 

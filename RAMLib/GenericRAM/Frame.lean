@@ -67,3 +67,38 @@ theorem of_no_store {k : M.Config} {p : Code M r} {n : ℕ}
 
 end Frame
 end RAMLib
+
+namespace RAMLib.Frame
+open Cslib.GenericRAM
+
+variable {M : Model} {r : ℕ}
+
+/-- The register written by an operation, if any. -/
+def destination : Op M r → Option (Fin r)
+  | .const d _ | .copy d _ | .alu _ d _ | .load d _ => some d
+  | .store _ _ => none
+
+/-- Check the syntactic destinations once to keep a register live across
+arbitrary loop counts and branches. -/
+theorem reg_of_untouched {k : M.Config} {p : Code M r} {n : ℕ} {s t : Data M r}
+    (run : ExecWithin k p s t n) (i : Fin r)
+    (safe : ∀ o ∈ p.ops, destination o ≠ some i) : t.regs i = s.regs i := by
+  obtain ⟨_, _, exec⟩ := run
+  refine Cslib.Program.Exec.invariant_ops (I := instructionSet k r)
+    (fun d : Data M r => d.regs i = s.regs i) exec ?_ rfl
+  intro o ho x y step eq
+  specialize safe o ho
+  change o.eval k x = some y at step
+  cases o with
+  | store a src =>
+    obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp step
+    split at h <;> cases h; exact eq
+  | const d c | alu _ d _ | load d _ | copy d _ =>
+    have ne : i ≠ d := fun e => safe (congrArg some e.symm)
+    simp only [Op.eval, Option.bind_eq_some_iff] at step
+    try obtain ⟨_, _, step⟩ := step
+    first | unfold Data.put at step | unfold Data.move at step
+    split at step <;> cases step
+    exact (Function.update_of_ne ne _ _).trans eq
+
+end RAMLib.Frame

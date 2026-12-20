@@ -35,6 +35,9 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Prove a block with Frontier's weakest-precondition rules | [`Realizes.iff_wp`](GenericRAM/Realization.lean) |
 | Weaken a specification or increase its budget | [`Realizes.consequence`, `Realizes.mono`](GenericRAM/Realization.lean) |
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
+| Infer an untouched register from the program | [`Frame.reg_of_untouched`](GenericRAM/Frame.lean) |
+| Replay after disturbing unread memory | [`Footprint.exists_of_exec`, `Footprint.replay_program`](GenericRAM/Footprint.lean) |
+| Initialize a scratch block and advance its pointer | [`alloc_spec`](Algebraic/Allocation.lean) |
 | Combine arbitrary relations or collect changed locations | [`Realizes.comp`, `Realizes.compFrame`](GenericRAM/Composition.lean) |
 | Choose a branch with path-specific costs | [`Realizes.branch`](GenericRAM/Composition.lean) |
 | Compose searches with a shared answer across widths | [`Realizes.solves`, `Solves.comp`](GenericRAM/Composition.lean) |
@@ -67,3 +70,9 @@ The [graph energy proof](../GraphAlgorithms/Energy.lean) uses `compFrame` twice.
 | 6. Graph applications (implemented) | [GraphAlgorithms](../GraphAlgorithms/README.md) verifies energy, cut capacity and full cut scores. Uniform and nonuniform cut proofs reuse the programs. The two machine models share the mathematical inputs and Richardson convergence theorem. |
 
 `RAMLib`, `MatrixAlgorithms` and `GraphAlgorithms` have no dependency on the banked machine. Existing proofs with distinct cost, storage, tape or bit guarantees live under [MatrixAlgorithms.Banked](../MatrixAlgorithms/Banked.lean), [GraphAlgorithms.Banked](../GraphAlgorithms/Banked.lean) and [RealRAM](../RealRAM.lean). See the [model boundaries](../DESIGN.md) for how those guarantees differ.
+
+## Scratch space and replay
+
+`alloc ptr len limit one value` reads a cursor, a length, the word one and an admissible fill value from registers. The first addition checks the new frontier. A store loop initializes every cell before use. Its bound is 4n + 3, including the empty case. Only the cursor, limit and reserved interval may change. The length register can serve as the limit. A caller that needs the original base later must preserve it or charge for a copy.
+
+For a successful structured run of length n, `Footprint.exists_of_exec` gives read and write sets with combined cardinality at most n. A perturbation of initial memory disjoint from the read set gives another execution with the same registers and the same instruction count. The result concerns register values. For a returned pointer, use a slice proof to establish the contents as well.
