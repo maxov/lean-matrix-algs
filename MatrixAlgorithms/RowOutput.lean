@@ -10,7 +10,7 @@ variable {s : D} {m n p w : ℕ}
 def putWord (src : Reg) : Block :=
   .seq (.op (.store 4 src)) (.op (.alu .wordAdd 4 ![4,1]))
 
-private theorem put_spec {src : Reg} {v : ℕ}
+theorem put_spec {src : Reg} {v : ℕ}
     (dest : s.regs 4 = .inl p) (one : s.regs 1 = .inl 1) (value : s.regs src = .inl v)
     (fit : v < 2^w) (room : p+1 < 2^w) :
     Exec w (putWord src) s ((s.write p (.inl v)).set 4 (.inl (p+1))) 2 := by

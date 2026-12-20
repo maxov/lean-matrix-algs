@@ -1,5 +1,4 @@
-import GraphAlgorithms.SchurQuery
-import GraphAlgorithms.SchurStage
+import GraphAlgorithms.SchurRun
 import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
 import GraphAlgorithms.SchurClique
