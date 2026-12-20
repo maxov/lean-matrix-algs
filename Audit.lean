@@ -1,4 +1,5 @@
 import RAMLib
+import MatrixAlgorithms
 import RealRAM
 import Discrepancy
 import UniformCut
@@ -14,7 +15,7 @@ run_cmd do
   -- Check source coverage as well as axioms. Module data also includes
   -- private declarations and the bridge lemmas in the RealRAM namespace.
   let mut names : Array Name := #[]
-  for root in [`RAMLib, `RealRAM, `Discrepancy, `UniformCut, `NonuniformCut] do
+  for root in [`RAMLib, `MatrixAlgorithms, `RealRAM, `Discrepancy, `UniformCut, `NonuniformCut] do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
     names := names ++ env.header.moduleData[rootIdx]!.constNames
     let mut modules : Nat := 0

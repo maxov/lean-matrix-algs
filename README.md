@@ -25,6 +25,10 @@ example : RealComputableInO (fun a : RealRAM.Cut.Instance =>
 
 Use `import RAMLib` for the [generic verification library and migration plan](RAMLib/README.md). It composes correctness, instruction bounds and register and memory preservation directly on CSLib Frontier's `GenericRAM`. The [worked example](RAMLib/Regression.lean) negates a real, stores it and returns it in three instructions including halt.
 
+## MatrixAlgorithms
+
+Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAlgorithms/README.md). Addition, scaling and dot products run in O(n + 1) instructions, including the empty-vector case.
+
 ## Banked algorithms
 
 The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
@@ -84,7 +88,7 @@ lake env lean --run Replay.lean RealRAM
 lake env lean Audit.lean
 ```
 
-The cache step is optional if the dependencies have already been built. The default build includes `RAMLib`, `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional if the dependencies have already been built. The default build includes `RAMLib`, `MatrixAlgorithms`, `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 The replay command accepts any of the library names. It rechecks that library and its local dependencies in a fresh kernel environment. With no argument it checks `Discrepancy`.
 

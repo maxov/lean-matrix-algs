@@ -1,0 +1,83 @@
+import MatrixAlgorithms.Update
+
+/-! Vector kernels with explicit address and register guarantees. All bounds include
+the counter initialization, its increments and the terminating test. -/
+namespace MatrixAlgorithms.Kernel
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
+noncomputable section
+
+variable {n w p q : ℕ} {s : D} {x y : Vec n}
+
+/-- A pair of indexed loads. The left and right arrays can share a base. -/
+def pair : Block := .seq (loadAt 8 10 4 3) (loadAt 9 10 5 3)
+
+def loaded (d : D) (a b : ℕ) (u v : ℝ) :=
+  ((((d.set 10 (.inl a)).set 8 (.inr u)).set 10 (.inl b)).set 9 (.inr v))
+
+theorem pair_spec {d : D} {i : ℕ} {u v : ℝ} (left : d.regs 4 = .inl p)
+    (right : d.regs 5 = .inl q) (idx : d.regs 3 = .inl i)
+    (hp : p+i < 2^w) (hq : q+i < 2^w)
+    (hx : d.mem (p+i) = .inr u) (hy : d.mem (q+i) = .inr v) :
+    Exec w pair d (loaded d (p+i) (q+i) u v) 4 := by
+  have h := exec_loadFieldAt (tmp := 10) (dst := 8) left idx hp hx
+  exact h.seq (exec_loadFieldAt (tmp := 10) (dst := 9) (base := 5) (index := 3)
+    (by exact right) (by exact idx) hq hy)
+
+def add : Block := update (.seq pair (.op (.alu .add 8 ![8,9])))
+def subFrom : Block := update (.seq pair (.op (.alu .sub 8 ![9,8])))
+def scale : Block := update (.seq (loadAt 8 10 4 3) (.op (.alu .mul 8 ![7,8])))
+
+/-- The first vector is overwritten. The second vector may be identical or disjoint. -/
+private theorem zip_spec {op : Block} (f : ℝ → ℝ → ℝ)
+    (operate : ∀ (d : D) (u v : ℝ), d.regs 8 = .inr u → d.regs 9 = .inr v →
+      Exec w op d (d.set 8 (.inr (f u v))) 1)
+    (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w (update (.seq pair op)) s t (1 + (n * 10 + 2)) ∧
+      Holds t p (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t p n := by
+  apply update_spec (b := 5) head left fit hp
+  intro j d h
+  have xl := (h.keep 4 (by decide)).trans left
+  have yr := (h.keep 5 (by decide)).trans right
+  have first := pair_spec xl yr h.idx (by omega : p+j.val < 2^w) (by omega)
+    ((h.rest _ (by omega)).trans (hx j)) ((h.rest _ (by omega)).trans (hy j))
+  refine ⟨_, (first.seq (operate _ (x j) (y j) rfl rfl)).within, rfl, ?_, ?_, rfl⟩
+  · exact h.idx
+  · intro l hl
+    obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
+    simp [loaded, Data.set, h8, h9, h10]
+
+theorem add_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w add s t (1 + (n * 10 + 2)) ∧
+      Holds t p (x+y) ∧ Keep s t ∧ Outside s t p n :=
+  zip_spec (· + ·) (fun _ _ _ ha hb => exec_add ha hb) head left right fit hp hq safe hx hy
+
+theorem subFrom_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w subFrom s t (1 + (n * 10 + 2)) ∧
+      Holds t p (y-x) ∧ Keep s t ∧ Outside s t p n :=
+  zip_spec (fun u v => v-u) (fun _ _ _ ha hb => exec_sub hb ha) head left right fit hp hq safe hx hy
+
+theorem scale_spec {c : ℝ} (head : Bounds s n) (left : s.regs 4 = .inl p)
+    (rate : s.regs 7 = .inr c) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hx : Holds s p x) :
+    ∃ t, ExecWithin w scale s t (1 + (n * 8 + 2)) ∧
+      Holds t p (c • x) ∧ Keep s t ∧ Outside s t p n := by
+  apply update_spec (b := 3) head left fit hp
+  intro j d h
+  have xl := (h.keep 4 (by decide)).trans left
+  have read := exec_loadFieldAt (tmp := 10) (dst := 8) xl h.idx (by omega : p+j.val < 2^w)
+    ((h.rest _ (by omega)).trans (hx j))
+  have hc := (h.keep 7 (by decide)).trans rate
+  refine ⟨_, (read.seq (exec_mul (dst := 8) (a := 7) (b := 8) (x := c) (y := x j)
+    (by exact hc) rfl)).within, rfl, ?_, ?_, rfl⟩
+  · exact h.idx
+  · intro l hl
+    obtain ⟨_, h8, _, h10, _⟩ := protected_ne hl
+    simp [Data.set, h8, h10]
+
+end
+end MatrixAlgorithms.Kernel

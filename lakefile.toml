@@ -1,7 +1,7 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
 allowNonModules = true
-defaultTargets = ["RAMLib", "RealRAM", "Discrepancy", "UniformCut", "NonuniformCut"]
+defaultTargets = ["RAMLib", "MatrixAlgorithms", "RealRAM", "Discrepancy", "UniformCut", "NonuniformCut"]
 
 # Preserve elaboration of dependent indices in the original matrix proofs.
 moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
@@ -19,6 +19,9 @@ rev = "552d1a36b4bb772c8cdf26274efcee06ea9d190d"
 
 [[lean_lib]]
 name = "RAMLib"
+
+[[lean_lib]]
+name = "MatrixAlgorithms"
 
 [[lean_lib]]
 name = "RealRAM"

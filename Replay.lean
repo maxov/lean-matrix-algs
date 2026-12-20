@@ -11,7 +11,7 @@ open Lean
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let root := (args.headD "Discrepancy").toName
-  let libraries := #[`RAMLib, `Discrepancy, `RealRAM, `UniformCut, `NonuniformCut]
+  let libraries := #[`RAMLib, `MatrixAlgorithms, `Discrepancy, `RealRAM, `UniformCut, `NonuniformCut]
   unless args.length ≤ 1 && libraries.contains root do
     throw <| IO.userError "Expected one project library name"
   let source ← importModules #[{ module := root }] {}

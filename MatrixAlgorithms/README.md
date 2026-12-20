@@ -1,0 +1,22 @@
+# MatrixAlgorithms
+
+`import MatrixAlgorithms` provides verified linear algebra on CSLib Frontier's exact-real RAM. Each implementation uses a fixed 24-register program across all dimensions and all admitted word widths. The [common layout](Basic.lean) uses Frontier's product and length-prefixed list encodings.
+
+## Vector operations
+
+| Function | Input in memory | Result | Instructions including halt |
+| --- | --- | --- | --- |
+| `Vector.sum` | Two vectors of length n | First vector overwritten with their sum | ≤ 10n + 9 |
+| `Vector.scaled` | Vector of length n and one scalar | Vector overwritten with the scaled values | ≤ 8n + 9 |
+| `Vector.inner` | Two vectors of length n | Dot product at address zero | ≤ 9n + 11 |
+
+[VectorWork](VectorWork.lean) proves `add_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all three assembled programs on empty inputs.
+
+[Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction and scaling. The second operand can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
+
+## Verification
+
+```sh
+lake build MatrixAlgorithms
+lake env lean --run Replay.lean MatrixAlgorithms
+```

@@ -1,0 +1,81 @@
+import MatrixAlgorithms.VectorInput
+
+/-! Uniform exact-real programs for addition, scalar multiplication and dot products.
+All three programs use the same register layout for all vector lengths. -/
+namespace MatrixAlgorithms.Vector
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
+noncomputable section
+
+def sum (a : PairInput) := List.ofFn (a.x + a.y)
+def scaled (a : ScaleInput) := List.ofFn (a.c • a.x)
+def inner (a : PairInput) := dotProduct a.x a.y
+
+/-- Preserve the entire memory outside the first vector's data, including its length. -/
+def vectorFrame (s t : D) := ∀ n, s.mem 0 = .inl n → Outside s t 1 n
+
+private theorem finish {w n : ℕ} {s t : D} {x z : Vec n} (hs : Ready w n x s)
+    (data : Holds t 1 z) (keep : Keep s t) (rest : Outside s t 1 n) :
+    slice 0 vectorEnc w (List.ofFn z) t ∧ vectorFrame s t := by
+  refine ⟨vector_result ((keep 0 (by decide)).trans hs.zero) (by have := hs.room; omega)
+    ((rest 0 (by omega)).trans hs.length) data, ?_⟩
+  intro m h
+  exact (Sum.inl.inj (hs.length.symm.trans h)) ▸ rest
+
+theorem add_spec : Realizes Kernel.add pairReady (slice 0 vectorEnc) sum
+    (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by
+  rintro w a s ⟨hs, right, y, fit⟩
+  have room := hs.room
+  obtain ⟨t, run, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
+    (by omega : a.n < 2^w) (by omega) fit (by omega) hs.values y
+  exact ⟨t, run, finish hs data keep rest⟩
+
+theorem scale_spec : Realizes Kernel.scale scaleReady (slice 0 vectorEnc) scaled
+    (fun a => 1 + (a.n * 8 + 2)) vectorFrame := by
+  rintro w a s ⟨hs, rate⟩
+  have room := hs.room
+  obtain ⟨t, run, data, keep, rest⟩ := Kernel.scale_spec hs.toBounds hs.left rate
+    (by omega : a.n < 2^w) (by omega) hs.values
+  exact ⟨t, run, finish hs data keep rest⟩
+
+theorem dot_spec : Realizes Kernel.dot pairReady (scalarRegs 0 11) inner
+    (fun a => 1 + (1 + (a.n * 9 + 2))) (Frame Set.univ ∅) := by
+  rintro w a s ⟨hs, right, y, fit⟩
+  have room := hs.room
+  obtain ⟨t, run, acc, keep, mem⟩ := Kernel.dot_spec hs.toBounds hs.left right
+    (by omega : a.n < 2^w) (by omega) fit hs.values y
+  exact ⟨t, run, ⟨(keep 0 (by decide)).trans hs.zero, acc⟩, ⟨by simp, fun j _ => congrFun mem j⟩⟩
+
+private theorem pass {s t u : D} (h : Frame Set.univ ∅ s t) (g : vectorFrame t u) :
+    vectorFrame s u := by
+  intro n hn j hj
+  exact (g n (h.mem_eq.symm ▸ hn) j hj).trans (congrFun h.mem_eq j)
+
+def addProgram : Block := .seq pairSetup Kernel.add
+def scaleProgram : Block := .seq scaleSetup Kernel.scale
+def dotProgram : Block := .seq pairSetup (.seq Kernel.dot (.op (.store 0 11)))
+
+theorem add_time : Realizes addProgram (entry pairEnc) (slice 0 vectorEnc) sum
+    (fun a => 10*a.n + 8) vectorFrame :=
+  (pair_start.comp add_spec (fun _ _ _ => pass)).mono (fun a => by simp; omega)
+
+theorem scale_time : Realizes scaleProgram (entry scaleEnc) (slice 0 vectorEnc) scaled
+    (fun a => 8*a.n + 8) vectorFrame :=
+  (scale_start.comp scale_spec (fun _ _ _ => pass)).mono (fun a => by simp; omega)
+
+theorem dot_time : Realizes dotProgram (entry pairEnc) (slice 0 encReal) inner
+    (fun a => 9*a.n + 10) (Frame Set.univ {0}) := by
+  have h := pair_start.compFrame (dot_spec.compFrame (storeScalar 0 11))
+  simp only [Set.union_empty, Set.union_self, Set.empty_union, Function.comp_id, id] at h
+  exact h.mono (fun a => by omega)
+
+theorem add_work : RealComputableInO sum (· + 1) PairInput.n :=
+  work (c := 10) add_time (by decide) (by decide) (fun _ => by omega)
+
+theorem scale_work : RealComputableInO scaled (· + 1) ScaleInput.n :=
+  work (c := 9) scale_time (by decide) (by decide) (fun _ => by omega)
+
+theorem dot_work : RealComputableInO inner (· + 1) PairInput.n :=
+  work (c := 11) dot_time (by decide) (by decide) (fun _ => by omega)
+
+end
+end MatrixAlgorithms.Vector
