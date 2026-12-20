@@ -43,6 +43,8 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Update field registers or multiply checked words | [Arithmetic](Algebraic/Arithmetic.lean) |
 | Read or write a field array with checked addressing | [Array](Algebraic/Array.lean) |
 | Scan a range with a fixed bound on the body cost | [`Algebraic.scan`](Algebraic/Scan.lean) |
+| Sum variable body costs over the actual prefix values | [`Realizes.foldRange`](GenericRAM/Loop.lean) |
+| Prove early termination and an amortized bound | [`Realizes.loop`](GenericRAM/Loop.lean) |
 | Run a verified step k times with an indexed representation | [`Realizes.iterate`](Algebraic/Scan.lean) |
 | Reuse a uniform time bound under equal encodings | [`Algebraic.view`](Algebraic/Function.lean) |
 | Assemble a block returning a readable encoding | [`Realizes.executesSlice`](Algebraic/Function.lean) |

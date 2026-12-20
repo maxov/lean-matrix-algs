@@ -1,7 +1,7 @@
 module
 
 public import CslibFrontier.Computability.GenericRAM.Algebraic.Structured
-public import RAMLib.GenericRAM.Realization
+public import RAMLib.GenericRAM.Loop
 
 /-!
 # Counted scans on the algebraic RAM
@@ -22,6 +22,13 @@ variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
 /-- Continue while the index is strictly below the length. -/
 def belowLength (idx len : Fin r) : Cond (model K less) r := .test .wordLt ![idx, len]
 
+/-- A checked header suffices for a fault-free guard, including at the exit. -/
+theorem belowLength_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less) r}
+    (fit : m < 2 ^ w) (le : i ≤ m) (hi : s.regs idx = .inl i) (hm : s.regs len = .inl m) :
+    (belowLength idx len).eval w s = some (decide (i < m)) := by
+  simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two,
+    hi, hm, le.trans_lt fit, fit]
+
 /-- Scan indices `0, …, m-1`. Frontier charges the two loop instructions per iteration
 and two instructions to leave, including when the length is zero. -/
 theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
@@ -35,8 +42,7 @@ theorem scan {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K les
   have guard (i d) (h : P i d) :
       (belowLength (K := K) (less := less) idx len).eval w d = some (decide (i < m)) := by
     obtain ⟨hi, hm⟩ := header i d h.2
-    simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two,
-      hi, hm, h.1.trans_lt fit, fit]
+    exact belowLength_eval fit h.1 hi hm
   obtain ⟨j, t, run, h, stop⟩ :=
     Cslib.Program.ExecWithin.loop_invariant_state
       (I := instructionSet (M := model K less) w r)
@@ -78,14 +84,12 @@ theorem iterate {K α : Type*} [Field K] [DecidableEq K] {less : K → K → Opt
     (refl : ∀ s, F s s) (trans : ∀ s t u, F s t → F t u → F s u) :
     Realizes (.loop (belowLength idx len) body) (A 0) (A m) (f^[m])
       (fun _ => m * (b + 2) + 2) F := by
-  intro w x s hs
-  let I (i : ℕ) (d : Data (model K less) r) := A i w (f^[i] x) d ∧ F s d
-  exact scan idx len (header 0 w x s hs).1 I
-    (fun i d h => (header i w _ d h.1).2) ⟨hs, refl s⟩ (by
-      intro i d h hi
-      obtain ⟨e, run, he, frame⟩ := step i hi w _ d h.1
-      refine ⟨e, run, ?_, trans s d e h.2 frame⟩
-      rw [Function.iterate_succ_apply']
-      exact he)
+  have folded := foldRange (body := body) (c := belowLength idx len) (m := m)
+    A (fun a _ => f a) (fun _ _ => b)
+    (fun i w a s le h => by
+      obtain ⟨fit, hi, hm⟩ := header i w a s h
+      exact belowLength_eval fit le hi hm)
+    step refl trans
+  simpa [List.foldl_const] using folded
 
 end RAMLib.Realizes

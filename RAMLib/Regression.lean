@@ -129,5 +129,29 @@ example {s : Data real 2} (x : ℝ) (a : s.regs 0 = .inl 2) (i : s.regs 1 = .inl
 example (x : ℝ) : evalOp (K := ℝ) .div ![.inr x, .inr 0] = none := by
   simp [evalOp]
 
+/-- Stop immediately on zero. Positive counts pay for one checked subtraction
+and both control instructions per iteration. -/
+def counter : Rep real 3 ℕ := fun w n s =>
+  n < 2^w ∧ s.regs 0 = .inl 0 ∧ s.regs 1 = .inl 1 ∧ s.regs 2 = .inl n
+
+example : Realizes (.loop (belowLength 0 2) (.op (.alu .wordSub 2 ![2,1])))
+    counter counter (fun _ => 0) (fun n => 3*n + 2) (Frame {2} ∅) := by
+  apply Realizes.loop (next := fun n => n-1) (cost := fun _ => 1)
+    (fun n => decide (0 < n)) (fun _ => 0) (fun n => 3*n)
+  · rintro w n s ⟨fit, z, _, count⟩
+    exact belowLength_eval fit (Nat.zero_le _) z count
+  · rintro w n s ⟨⟨fit, z, one, count⟩, h⟩
+    have pos := of_decide_eq_true h
+    refine ⟨s.set 2 (.inl (n-1)), Cslib.Program.ExecWithin.op ?_,
+      ⟨(Nat.sub_le n 1).trans_lt fit, z, one, rfl⟩, Frame.set ..⟩
+    change (Op.alu (M := real) .wordSub 2 ![2,1]).eval w s = _
+    simp [Op.eval, model, evalOp, Data.put, Fin.forall_fin_two, admissible,
+      count, one, fit, show 1 ≤ n from pos, show 1 < 2^w by omega, show n-1 < 2^w by omega]
+  · intro n h; have := of_decide_eq_true h; omega
+  · exact fun _ _ => rfl
+  · intro n h; have := of_decide_eq_false h; omega
+  · exact Frame.refl
+  · exact fun _ _ _ => Frame.trans
+
 end
 end RAMLib.Regression
