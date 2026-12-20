@@ -13,6 +13,7 @@ import MatrixAlgorithms.SharedChecks
 import MatrixAlgorithms.Reciprocal
 import MatrixAlgorithms.ProductChecks
 import MatrixAlgorithms.Trace
+import MatrixAlgorithms.Normalize
 import MatrixAlgorithms.DenseArithmetic
 import MatrixAlgorithms.BilinearChecks
 import MatrixAlgorithms.Extrema

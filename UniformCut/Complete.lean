@@ -54,7 +54,8 @@ theorem measured (G : Graph vs es src dst) (n : 2 ≤ vs.length)
     let N := limit es is (2*K)
     N ≤ 5*P^3 ∧
     ∃ (i : I) (B : Tape.Engine G (E ⊕ I) (Tape.Labels es is (2*K))),
-      B.u = Clipping.clip vs es t u ∧ B.K = 2*K ∧
+      B.u = Clipping.clip vs es t u ∧ B.K = 2*K ∧ B.js = tests es is ∧
+      B.q = Persistent.tests vs es src dst B.u test ∧ B.base = uniform es ∧
       let start := Tape.initial es is test (2*K) i
       let frames := fun z => MatchTurn.frames B d c (tolerance r) N start
         (Tape.rounded vs (72*r) (Tape.accuracy vs es (tolerance r)) z)
@@ -75,7 +76,7 @@ theorem measured (G : Graph vs es src dst) (n : 2 ≤ vs.length)
   let z' := Tape.rounded vs (72*r) (Tape.accuracy vs es (tolerance r))
   have paid (z : ℕ → Draw V) := MatchTurn.charged B lay den bj bq bb d c setup sdd
     (tolerance r) hd ne (bk.le.trans top) levels setup_le sdd_le start (z' z)
-  refine ⟨calls,i,B,bu,bk,?_,?_⟩
+  refine ⟨calls,i,B,bu,bk,bj,bq,bb,?_,?_⟩
   · intro z
     have a := (paid z).2
     rw [bk] at a

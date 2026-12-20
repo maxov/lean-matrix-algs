@@ -59,17 +59,20 @@ theorem fast_time : Realizes fast
     zero' stored wide (by unfold last dest cols rows offset weightPtr; omega)
   exact ⟨_,pre.seq run.within,out,((Elimination.keeps run 0 (by decide)).trans zero').trans zero.symm⟩
 
-theorem fast_start (b : Batch) (hw : Cslib.WordRAM.logWidth 9 b.size ≤ w)
-    (fit : InputFits w (batchEnc.encode b)) :
+theorem fast_start (b : Batch) (hw : Cslib.WordRAM.logWidth 9 b.size ≤ w) :
     (initial (batchEnc.encode b)).regs 0 = .inl 0 ∧
       OutputsSlice (initial (batchEnc.encode b)).mem 0 (batchEnc.encode b) ∧
       (∀ v ∈ b.payload, admissible w v = true) ∧ Cslib.WordRAM.logWidth 9 b.size ≤ w := by
   refine ⟨rfl,initial_slice _,?_,hw⟩
   intro v hv
-  apply fit.2
-  change v ∈ Dense.tableEnc.encode b.samples ++ Operator.cellsEnc.encode b.payload
-  rw [Operator.cells_encode]
-  exact List.mem_append_right _ (List.mem_cons_of_mem _ hv)
+  have size := (space_of_width (show Cslib.WordRAM.logWidth 8 b.size ≤ w from
+    le_trans (Nat.mul_le_mul_right _ (by decide : 8 ≤ 9)) hw)).2
+  unfold Batch.size at size
+  change v ∈ .inr b.K :: (vectorEnc.encode (List.ofFn b.x) ++ b.a.raw) at hv
+  rw [Stream.raw,vector_cells,vector_cells,index_cells,index_cells] at hv
+  simp only [List.mem_cons,List.mem_append,List.mem_ofFn] at hv
+  rcases hv with rfl|((rfl|⟨i,rfl⟩)|rfl|(rfl|⟨i,rfl⟩)|(rfl|⟨i,rfl⟩)|(rfl|⟨i,rfl⟩))
+  all_goals first | rfl | apply decide_eq_true; omega
 
 theorem fast_bound (b : Batch) :
     b.cost+1 = 27*b.n+49*b.m+62*b.z+59*(b.m*b.q)+19*(b.m*b.q*Nat.log 2 b.q)+131 := by
@@ -79,7 +82,7 @@ theorem fast_bound (b : Batch) :
 theorem fast_work : UniformComputableInOLogWord batchEnc vectorEnc Batch.next Batch.size
     (fun s => s*(1+Nat.log 2 s)) := by
   apply fast_time.work (k := 9) (c := 131) (by decide) (by decide) (by decide)
-    (fun b _ => fast_start b)
+    (fun b _ hw _ => fast_start b hw)
   intro b
   rw [fast_bound]
   have le := Nat.mul_le_mul (show b.m*b.q ≤ b.size by unfold Batch.size; omega)

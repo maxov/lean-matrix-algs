@@ -1,7 +1,5 @@
-import UniformCut.FastWork
-import UniformCut.FirstReplay
 import UniformCut.Checks
-import UniformCut.Complete
+import UniformCut.MeasuredWork
 import UniformCut.DenseSolve
 import UniformCut.ExactChecks
 import UniformCut.ExactElimination
@@ -25,5 +23,6 @@ import UniformCut.SweepRAM
   `GraphAlgorithms.Graph`, against every valid finite set.
 * `UniformCut.Work.measured` bounds replay work conditional on routing,
   setup and solve costs. `UniformCut.Work.capped` handles fallible solvers.
-* `UniformCut.RAM` contains separate instruction bounds for RAM kernels.
+* `UniformCut.Game.verified` bounds actual pricing and branch executions on
+  that same controller. It takes walk plans and solver outputs as supplied.
 -/

@@ -40,15 +40,14 @@ theorem next_eq :
   rfl
 
 theorem measured_time
-    (hw : Cslib.WordRAM.logWidth 9 (measured xs u K x samples n d c).size ≤ w)
-    (fit : InputFits w (batchEnc.encode (measured xs u K x samples n d c))) :
+    (hw : Cslib.WordRAM.logWidth 9 (measured xs u K x samples n d c).size ≤ w) :
     ∃ j, ExecutesSlice (M := real) w (fast.program 21)
       (.initList (.inl 0) (batchEnc.encode (measured xs u K x samples n d c)))
       (vectorEnc.encode (List.ofFn (pack (Metered.fast n d c (List.finRange m) xs
         (capacities xs u).1 u K x samples).1.2))) j ∧
       j ≤ 27*(m+q)+49*m+62*xs.length+59*medianCost n m d c+131 := by
   have wide : 9 ≤ w := (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw
-  obtain ⟨j,run,le⟩ := fast_time.executesSlice (fast_start _ hw fit)
+  obtain ⟨j,run,le⟩ := fast_time.executesSlice (fast_start _ hw)
     ((by decide : fast.size < 2^9).trans_le (Nat.pow_le_pow_right (by decide) wide))
   rw [next_eq] at run
   refine ⟨_,run,le.trans ?_⟩
