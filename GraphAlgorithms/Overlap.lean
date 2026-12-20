@@ -1,11 +1,12 @@
 import GraphAlgorithms.ElectricalCut
-import GraphAlgorithms.Banked.SweepOrder
+import GraphAlgorithms.SweepOrder
 import Mathlib.Tactic.FinCases
 
 /-! The two spectral conditions on page 15 can hold simultaneously.
 The centered mode has Laplacian eigenvalue 2/3 and walk eigenvalue 3/5. -/
-namespace RealRAM.PhaseOneChecks
+namespace GraphAlgorithms.Sweep.Checks
 open Matrix Finset
+open MatrixAlgorithms (Vec)
 noncomputable section
 
 def thirdEdge : Graph 2 1 :=
@@ -53,4 +54,4 @@ theorem overlap : GraphAlgorithms.Electrical.Fast thirdEdge ∧
     norm_num [thirdEdge, dotProduct, Fin.sum_univ_two]
 
 end
-end RealRAM.PhaseOneChecks
+end GraphAlgorithms.Sweep.Checks

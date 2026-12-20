@@ -25,10 +25,7 @@ structure Answer (a : Instance) (d : D) : Prop extends Balanced a.graph a.side d
 
 theorem normalize_spec {w : ℕ} {d : D} (h : CountInv G S n d)
     (fit : n < 2^w) : ∃ t, Exec w normalize d t 4 ∧ Balanced G S t ∧ t.mem = d.mem := by
-  have cast : Exec (M := real) w (.op (.alu .toField 8 ![1])) d (d.set 8 (.inr n)) 1 := by
-    apply Cslib.Program.Exec.op
-    change (Op.alu (M := real) .toField 8 ![1]).eval w d = _
-    simp [Op.eval, real, model, evalOp, admissible, Data.put, h.len, fit]
+  have cast := exec_toField (dst := 8) h.len fit
   have card : d.regs 7 = .inr (S.card : ℝ) := by rw [h.acc, total_eq]
   let v := (d.set 8 (.inr n)).set 8 (.inr ((n : ℝ) - S.card))
   have diff := exec_sub (s := d.set 8 (.inr n)) (w := w) (dst := 8) (a := 8) (b := 7)

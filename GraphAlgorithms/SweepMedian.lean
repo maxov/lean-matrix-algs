@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.SweepOrder
+import GraphAlgorithms.SweepOrder
 import Mathlib.Tactic.Linarith
 
 /-! The two squared threshold families of the research draft. The upper
 median makes an exact 50/50 split on a strict gap a lower-side cut. -/
-namespace RealRAM.Sweep
+namespace GraphAlgorithms.Sweep
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset
 
@@ -123,4 +124,4 @@ theorem Gap.threshold (g : Gap x π k) (sorted : Monotone (x ∘ π))
       exact (not_lt_of_ge bad) h
 
 end
-end RealRAM.Sweep
+end GraphAlgorithms.Sweep

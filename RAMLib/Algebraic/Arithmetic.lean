@@ -75,6 +75,19 @@ theorem exec_wordMod {i j : ℕ} (ha : s.regs a = .inl i) (hb : s.regs b = .inl 
   change (Op.alu (M := model K less) .wordMod dst ![a, b]).eval w s = _
   simp [Op.eval, model, evalOp, admissible, Data.put, Fin.forall_fin_two, ha, hb, hi, hj, fit, pos.ne']
 
+/-- Convert a checked word to a field element. -/
+theorem exec_toField {i : ℕ} (ha : s.regs a = .inl i) (fit : i < 2^w) :
+    Exec (M := model K less) w (.op (.alu .toField dst ![a])) s (s.set dst (.inr i)) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.alu (M := model K less) .toField dst ![a]).eval w s = _
+  simp [Op.eval,model,evalOp,admissible,Data.put,ha,fit]
+
+theorem exec_neg (ha : s.regs a = .inr x) :
+    Exec (M := model K less) w (.op (.alu .neg dst ![a])) s (s.set dst (.inr (-x))) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.alu (M := model K less) .neg dst ![a]).eval w s = _
+  simp [Op.eval,model,evalOp,admissible,Data.put,ha]
+
 /-- Add two field registers. -/
 theorem exec_add (ha : s.regs a = .inr x) (hb : s.regs b = .inr y) :
     Exec (M := model K less) w (.op (.alu .add dst ![a, b])) s (s.set dst (.inr (x + y))) 1 := by

@@ -56,14 +56,14 @@ For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import Matri
 
 ## Phase 1 graph optimization
 
-Use `import RealRAM` for the [four verified algorithms and their exact tests](ROADMAP.md#phase-1). All four programs start from a weighted edge list. The bounds count structured RAM steps, including scratch initialization and output recovery.
+The [four verified algorithms and their exact tests](ROADMAP.md#phase-1) start from a weighted edge list. Import `GraphAlgorithms` for cut scoring, smoothing and the median sweep. The electrical current program uses `GraphAlgorithms.Banked`.
 
 | Entry point | Result | Worst-case work |
 | --- | --- | --- |
-| [`Sweep.program_spec`](GraphAlgorithms/Banked/SweepSort.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
+| [`Sweep.program_spec`](GraphAlgorithms/SweepScan.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
 | [`Electrical.dense_bound`](GraphAlgorithms/Banked/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
 
-For a short example of composing algorithms, [`Sweep.scored_spec`](GraphAlgorithms/Banked/SweepScore.lean) pays to copy the winning indicator into the evaluator's input bank and proves that both the indicator and its score survive. [`PhaseOneChecks.path_scored`](GraphAlgorithms/Banked/PhaseOneChecks.lean) verifies the whole sequence on a four-vertex path.
+For a short example of composing algorithms, [`Sweep.scored_spec`](GraphAlgorithms/SweepScore.lean) pays to copy the winning indicator into the evaluator's input vector and proves that both the indicator and its score survive. [`Sweep.Checks.path_scored`](GraphAlgorithms/SweepChecks.lean) verifies the whole sequence on a four-vertex path.
 
 ## Uniform sparsest cut
 
@@ -71,7 +71,7 @@ The [sparse solver guide](SPARSE_SOLVER.md) covers positive diagonal plus Laplac
 
 The [sampled solver](UniformCut/NearLinearTrial.lean) reads a weighted edge list, positive shifts and exact-real tickets. For $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$, [Lean proves](UniformCut/NearLinearWork.lean) $O((m+n+1)h^3(h+p))$ expected steps through the residual test. With probability at least $1-2/k$ the same step bound and relative accuracy $2^{-p}$ hold for every right-hand side and precision. The [spectral proof](GraphAlgorithms/Banked/StoppedElimination.lean) controls both signs of the error simultaneously. The [paper-specific guarantees](UniformCut/PaperSolve.lean) cover individual rate and walk solves. Generating exact-real tickets and enforcing a hard timeout remain separate tasks.
 
-Use `import UniformCut` for [uniform sparsest cut by pricing random walks](UniformCut/README.md). [The reference theorem](UniformCut/Reference.lean) bounds the probability of timeout or a poor cut on a `RealRAM.Graph`. The library also verifies RAM programs for [scoring a vertex list](UniformCut/ListScore.lean), [sorting and sweeping](UniformCut/SweepRAM.lean) and [solving a shifted Laplacian system](UniformCut/DenseSolve.lean). The [near-linear work bound](UniformCut/Complete.lean) assumes efficient routing setup and sparse solves.
+Use `import UniformCut` for [uniform sparsest cut by pricing random walks](UniformCut/README.md). [The reference theorem](UniformCut/Reference.lean) bounds the probability of timeout or a poor cut on a `GraphAlgorithms.Graph`. The library also verifies RAM programs for [scoring a vertex list](UniformCut/ListScore.lean), [sorting and sweeping](UniformCut/SweepRAM.lean) and [solving a shifted Laplacian system](UniformCut/DenseSolve.lean). The [near-linear work bound](UniformCut/Complete.lean) assumes efficient routing setup and sparse solves.
 
 ## Nonuniform sparsest cut
 

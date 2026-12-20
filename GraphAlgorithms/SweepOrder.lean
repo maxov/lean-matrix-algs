@@ -1,12 +1,14 @@
-import GraphAlgorithms.Banked.Cut
-import GraphAlgorithms.Banked.SweepDiff
+import GraphAlgorithms.Cut
 import Mathlib.Order.Interval.Finset.Fin
 
 /-! Threshold semantics for an ascending sweep. A single scan over strict
 gaps suffices for the two signs, because expansion is complement-invariant. -/
-namespace RealRAM.Sweep
+namespace GraphAlgorithms.Sweep
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset
+abbrev Order (n : ℕ) := Equiv.Perm (Fin n)
+
 variable {n m : ℕ} {π : Order n} {x : Vec n} {S : Finset (Fin n)} {k : ℕ}
 
 def pref (π : Order n) (k : ℕ) : Finset (Fin n) :=
@@ -132,4 +134,4 @@ theorem best_of_min {G : Graph n m} (sorted : Monotone (x ∘ π)) (hk : Gap x �
     simpa only [← a.prefix_eq sorted, Cut.expansion_compl] using least _ (a.gap sorted good)
 
 end
-end RealRAM.Sweep
+end GraphAlgorithms.Sweep

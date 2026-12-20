@@ -1,15 +1,15 @@
 import GraphAlgorithms.CutChecks
-import GraphAlgorithms.Banked.SweepScore
+import GraphAlgorithms.SweepWork
 import GraphAlgorithms.PathLoads
-import GraphAlgorithms.Banked.Overlap
+import GraphAlgorithms.Overlap
 import Mathlib.Data.Fin.Rev
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 
 /-! Small exact instances. Vertices are numbered from zero. No floating-point
 approximations or trusted evaluation of the real arithmetic are used here. -/
-namespace RealRAM.PhaseOneChecks
-open Matrix Finset
+namespace GraphAlgorithms.Sweep.Checks
+open Matrix Finset MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 noncomputable section
 
 open GraphAlgorithms.Electrical (path left)
@@ -50,36 +50,40 @@ theorem path_best_value {S : Finset (Fin 4)} (h : Sweep.Best path signal S) :
 private theorem signal_gap : ∃ i j, signal i < signal j :=
   ⟨3,0,by change (-5 : ℝ) < 5; norm_num⟩
 
-theorem path_time : Sweep.time 4 3 = 2108 := by
+def exampleInput := request path signal
+
+theorem path_time : time 4 3 = 763 ∧ scoredTime 4 3 = 903 := by
   have lg : Nat.log 2 4 = 2 := by
     rw [Nat.log_of_one_lt_of_le (by decide) (by decide)]
     change Nat.log 2 2 + 1 = 2
     rw [Nat.log_of_one_lt_of_le (by decide) (by decide)]
     change Nat.log 2 1 + 1 + 1 = 2
     rw [Nat.log_one_right]
-  norm_num [Sweep.time, Tournament.sortTime, Tournament.popTime, Sweep.scanTime, lg]
+  norm_num [scoredTime,time,lg]
 
-/-- The RAM must sort the scores and construct both rank arrays itself. -/
+/-- The graph and scores are the complete input. Both ranks are computed. -/
 theorem path_sweep_ram :
-    Hoare Sweep.program (fun s => path.Stored s ∧ Holds 1 signal s)
-      (fun t => ∃ S, Holds 4 (Cut.indicator S) t ∧ Cut.expansion path S = 1/2)
-      2108 := by
-  rw [← path_time]
-  apply (Sweep.program_spec path signal signal_gap).post
-  rintro t ⟨_,S,b,_,out⟩
-  exact ⟨S,out,path_best_value b⟩
+    ∃ S b, ExecutesSlice (M := real) 10 (program.program 19)
+      (.initList (.inl 0) exampleInput.cells)
+      (vectorEnc.encode (List.ofFn (Cut.indicator S))) b ∧ b ≤ 764 ∧ Cut.expansion path S = 1/2 := by
+  have space : Space 10 4 3 := by unfold Space; decide
+  obtain ⟨_,⟨_,le,exec⟩,result,_⟩ :=
+    program_spec (G := path) signal_gap space (initial_slice _)
+  obtain ⟨S,best,ans⟩ := result.answer space
+  rw [path_time.1] at le
+  exact ⟨_,_,ans.halt exec (by decide),by omega,path_best_value best.1⟩
 
-/-- The indicator survives scoring. The extra 169 steps cover a four-entry
-copy and the complete cut evaluator. -/
+/-- Score the selected side and return both its membership and all three fields. -/
 theorem path_scored :
-    Hoare Sweep.scored (fun s => path.Stored s ∧ Holds 1 signal s)
-      (fun t => (∃ S, Sweep.Best path signal S ∧ Holds 1 (Cut.indicator S) t) ∧
-        t.scalar 4 0 = 1/2) 2277 := by
-  have h := Sweep.scored_spec path signal signal_gap
-  rw [Sweep.scoredTime, path_time] at h
-  apply h.post
-  rintro t ⟨_,S,b,_,out,score⟩
-  exact ⟨⟨S,b,out⟩,score.2.2.trans (path_best_value b)⟩
+    ∃ S b, ExecutesSlice (M := real) 10 (scored.program 20)
+      (.initList (.inl 0) exampleInput.cells)
+      (scoredEnc.encode (List.ofFn (Cut.indicator S),Cut.score path S)) b ∧
+      b ≤ 904 ∧ Best path signal S ∧ (Cut.score path S).ratio = 1/2 := by
+  have space : Space 10 4 3 := by unfold Space; decide
+  obtain ⟨_,⟨_,le,exec⟩,_,S,best,_,ans⟩ :=
+    scored_spec (G := path) signal_gap space (initial_slice _)
+  rw [path_time.2] at le
+  exact ⟨_,_,ans.halt exec (by decide),by omega,best.1,path_best_value best.1⟩
 
 /-- A strict threshold cannot choose one vertex out of a tied pair. -/
 theorem no_split_tie : ¬Sweep.Candidate (![0,0,1,1] : Vec 4) {0} := by
@@ -90,4 +94,4 @@ theorem no_split_tie : ¬Sweep.Candidate (![0,0,1,1] : Vec 4) {0} := by
     norm_num at bad
 
 end
-end RealRAM.PhaseOneChecks
+end GraphAlgorithms.Sweep.Checks

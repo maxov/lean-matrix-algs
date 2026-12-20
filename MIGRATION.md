@@ -14,7 +14,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 8e · Preserve factor identities. Verify forward and backward passes with persistent factor data.
 - [x] 9a · Recover incidence, transpose, degree, Laplacian, flow and score functions with graph storage and framing.
 - [x] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
-- [ ] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
+- [x] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
 - [ ] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
 - [ ] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
 - [ ] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
@@ -23,7 +23,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [ ] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
 - [ ] 10e · Preserve stopped matrix concentration, spectral and directional risks. Connect path budgets to native trials.
-- [ ] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
+- [x] 11a · UniformCut list marking, scoring, sparse writes and sweeps on GraphAlgorithms. Preserve reference assumptions.
 - [ ] 11b · UniformCut deterministic exact, shifted and dominant solve theorems from native solvers.
 - [ ] 11c · UniformCut checked residual, sampled solver, near-linear expectation, tail and paper-specific bounds.
 - [ ] 11d · Keep independent uniform-cut mathematics. Connect schedules, tapes and operation counts to verified calls with explicit routing hypotheses.
@@ -92,7 +92,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 7b
 
-- [ ] `RealRAM.Countdown` † — `Hoare.countdown`
+- [x] `RealRAM.Countdown` † — `Hoare.countdown`
 - [ ] `RealRAM.Rules` † — `Hoare.amortized_loop`, `divide_bound`
 
 ### 7c
@@ -147,7 +147,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 9a
 
 - [ ] `GraphAlgorithms.Banked.Cut` †
-- [ ] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
+- [x] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
 - [x] `GraphAlgorithms.Banked.Examples` † — `iterations_O`, `energy_of_sum`
 - [ ] `GraphAlgorithms.Banked.Graph` † — `flowEnergy_spec`, `GraphAlgorithms.Graph.Stored.unique`
 - [ ] `GraphAlgorithms.Banked.Interfaces` † — `laplacianSolve`, `sparsify`
@@ -155,25 +155,25 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9b
 
-- [ ] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
+- [x] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
 - [x] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
 - [x] `GraphAlgorithms.Banked.Smoothing` † — `converges`, `program_error`
 - [x] `GraphAlgorithms.Banked.SmoothingRAM` † — `computes`, `linear`
 
 ### 9c
 
-- [ ] `GraphAlgorithms.Banked.Sweep` † — `scan_spec`, `scan_linear`
-- [ ] `GraphAlgorithms.Banked.SweepDiff` † — `difference`, `difference_spec`
-- [ ] `GraphAlgorithms.Banked.SweepMedian` † — `median_at`, `Gap.threshold`
-- [ ] `GraphAlgorithms.Banked.SweepOrder` † — `Gap.candidate`, `best_of_min`
-- [ ] `GraphAlgorithms.Banked.SweepPrefix` † — `Costs`, `fill_spec`
-- [ ] `GraphAlgorithms.Banked.SweepScore` † — `scored_spec`, `scored_bound`
-- [ ] `GraphAlgorithms.Banked.SweepSelect` † — `selectGap`, `select_spec`
-- [ ] `GraphAlgorithms.Banked.SweepSort` † — `time_bound`, `growth`
-- [ ] `RealRAM.Sort` † — `sort_spec`, `sort_bound`
+- [x] `GraphAlgorithms.Banked.Sweep` † — `scan_spec`, `scan_linear`
+- [x] `GraphAlgorithms.Banked.SweepDiff` † — `difference`, `difference_spec`
+- [x] `GraphAlgorithms.Banked.SweepMedian` † — `median_at`, `Gap.threshold`
+- [x] `GraphAlgorithms.Banked.SweepOrder` † — `Gap.candidate`, `best_of_min`
+- [x] `GraphAlgorithms.Banked.SweepPrefix` † — `Costs`, `fill_spec`
+- [x] `GraphAlgorithms.Banked.SweepScore` † — `scored_spec`, `scored_bound`
+- [x] `GraphAlgorithms.Banked.SweepSelect` † — `selectGap`, `select_spec`
+- [x] `GraphAlgorithms.Banked.SweepSort` † — `time_bound`, `growth`
+- [x] `RealRAM.Sort` † — `sort_spec`, `sort_bound`
 - [x] `RealRAM.Tournament` † — `Prefix.extend`, `Prefix.permutation`
-- [ ] `RealRAM.TournamentRAM` † — `Built`, `build_spec`
-- [ ] `RealRAM.TournamentRepair` † — `SortedPrefix`, `repair_spec`
+- [x] `RealRAM.TournamentRAM` † — `Built`, `build_spec`
+- [x] `RealRAM.TournamentRepair` † — `SortedPrefix`, `repair_spec`
 
 ### 9d
 
@@ -195,7 +195,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.ElectricalPath` † — `path_program`, `path_dense`
 - [ ] `GraphAlgorithms.Banked.ElectricalRAM` † — `program_spec`, `response_cost`
 - [x] `GraphAlgorithms.Banked.ElectricalWalk` † — `endpoint_law`, `eventual_stop`
-- [ ] `GraphAlgorithms.Banked.Overlap` † — `third_sweep`, `overlap`
+- [x] `GraphAlgorithms.Banked.Overlap` † — `third_sweep`, `overlap`
 - [x] `GraphAlgorithms.Banked.PathLoads` † — `path_load_one`, `path_load_mean`
 
 ### 9f
@@ -305,7 +305,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `UniformCut.ListScore` † — `scoreList`, `scoreList_spec`
 - [x] `UniformCut.Reference` † — `answer`, `reference`
 - [x] `UniformCut.SparseTests` † — `writes_eq`, `writes_bound`
-- [ ] `UniformCut.SweepRAM` † — `scan_halves`, `sweep_halves`
+- [x] `UniformCut.SweepRAM` † — `scan_halves`, `sweep_halves`
 
 ### 11b
 
@@ -635,3 +635,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9b, conditional refinement. Reused smoothing's iteration layout. The contract allows a nonlinear correction and mutable persistent scratch. Only range residuals require a query guarantee. The error theorem applies to every solution on every supported consistent input. The assembled time P+4n+31+k(Q+24n+38m+37) replaces P+5n+6+k(Q+25n+40m+17). Width accounts for solver scratch independently of time. Removed the old solver and examples. The projection example runs two steps on a singular graph in at most 325 instructions. Full build, audit of 16,897 declarations and kernel replay of GraphAlgorithms (81 modules) and RealRAM (195) passed.
 - 7a–b and 9c, width and descent. Added checked index stores, comparison rules and a descending loop rule derived from Frontier’s loop_invariant_state. Proved successful algebraic runs persist at larger widths with the same data and exact price, including partially defined tests. Frontier's Exec.map requires equivalence of positive tests on all states, which can fail when widening removes a fault. Solves.of_runs uses the least admitted width to extract one answer for all widths. RAMLib builds and kernel replay passed for 15 modules.
 - 9c, tournament sort. MatrixAlgorithms.Tournament proves order and inverse ranks independently of storage. Replaced the pure banked dependency and removed duplicated depth and repair lemmas. The full assembled program takes at most 24+59n+19n⌊log₂ n⌋ steps including both length headers and halt. The old block bound was 11+218n+93n⌊log₂ n⌋. The search theorem accepts ties, returns the same permutation at all supported widths and covers n=0. Verified scratch framing on arbitrary initial memory. The banked code still serves the pending sweep. Full build, audit of 17,181 declarations and replay of 92 MatrixAlgorithms modules passed.
+- 9c and 11a, threshold sweeps. Removed the banked sort, countdown, sweep, score evaluator and phase checks. The scan with supplied ranks costs 48n+41m+52 before halt. With sorting the assembled bound is 107n+41m+19n⌊log₂ n⌋+61, replacing the block budget 305n+60m+93n⌊log₂ n⌋+46. Copy and evaluation add 13n+17m+37. Both search theorems preserve strict thresholds on both sides of a median, the smaller-side convention, and O(m+n log n) for nonconstant scores. Verified path bounds of 764 and 904 through halt. UniformCut.SweepRAM retains the hypothesis on the iterate and walk and is now checked for transitive banked dependencies. Generation of the controller's own event stream remains in 11d. Full build, audit of 17,228 declarations and kernel replay of GraphAlgorithms (102), UniformCut (249) and RealRAM (173) passed.

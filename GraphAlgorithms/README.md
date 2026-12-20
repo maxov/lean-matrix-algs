@@ -64,9 +64,23 @@ The [smoothing program](SmoothingWork.lean) reads the three edge arrays, the inp
 
 For preparation time P and query time Q, [Solver.refinement](SolverWork.lean) costs at most P + 4n + 31 + k(Q + 24n + 38m + 37) instructions through halt. Its answer satisfies the relative bound 2⁻ᵏ for every solution. The word bound in `Solver.work` allows space for three vectors and the solver's own scratch. A [two-vertex check](SolverChecks.lean) verifies two iterations, including a zero residual, within 325 instructions.
 
+## Two-sided threshold sweep
+
+[The sweep](SweepScan.lean) reads the same edge triples and vertex vector as energy. Nonconstant scores guarantee a strict gap. [Tournament sort](../MatrixAlgorithms/Sort.lean) builds the permutation and inverse. The [edge pass](SweepEdges.lean) reuses the tree for a difference array. It adds each weight at the earlier rank and subtracts it at the later rank. [Inclusive prefix sums](SweepPrefix.lean) then give every prefix capacity.
+
+[Selection](SweepSelect.lean) considers only strict gaps. The [smaller side](SweepSide.lean) minimizes expansion among both signs of the [squared median thresholds](SweepMedian.lean). The median and thresholds serve as mathematical witnesses. The machine needs only ranks, capacities and key comparisons.
+
+| Entry point | Instructions | Result |
+| --- | --- | --- |
+| `scan_spec` with both rank arrays supplied | ≤ 48n + 41m + 52 before halt | Membership vector |
+| [`work`](SweepWork.lean) from scores | ≤ 107n + 41m + 19n⌊log₂ n⌋ + 61 through halt | Membership vector |
+| [`scored_work`](SweepWork.lean) from scores | ≤ 120n + 58m + 19n⌊log₂ n⌋ + 98 through halt | Membership, capacity, balance and expansion |
+
+[Scoring](SweepScore.lean) pays to copy the winning indicator over the input scores, then calls the cut evaluator. On the [four-vertex path](SweepChecks.lean), sorting and sweeping take at most 764 instructions, or 904 with scoring. [UniformCut](../UniformCut/SweepRAM.lean) derives a factor-two improvement for a qualifying low-energy iterate of a valid walk.
+
 ## Other graph programs
 
-`import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.
+`import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination and sampling. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.
 
 ```sh
 lake build GraphAlgorithms

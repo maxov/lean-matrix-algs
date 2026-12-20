@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.SweepSort
+import GraphAlgorithms.SweepWork
 import UniformCut.Electrical
 
 /-! A strict threshold of either squared part is a competitor in the RAM scan.
@@ -6,9 +6,11 @@ The scan uses one sorted permutation of the original scores and its inverse.
 Only the price guarantee transfers, since the two scans may break ties differently. -/
 
 namespace UniformCut.RAM
-open RealRAM Sides
+open GraphAlgorithms Sides
+open MatrixAlgorithms (Vec D vectorEnc)
+open Cslib.GenericRAM RAMLib.Algebraic
 
-variable {n m : ℕ} {G : RealRAM.Graph n m} {x : Vec n} {π : RealRAM.Sweep.Order n}
+variable {n m : ℕ} {G : GraphAlgorithms.Graph n m} {x : Vec n} {π : GraphAlgorithms.Sweep.Order n}
     {b : Bool} {a r A : ℝ}
 
 /-- Squaring preserves strict separation on the upper half and reverses it
@@ -22,7 +24,7 @@ private theorem part_lt {u v : ℝ}
 private theorem candidate {c : Vec m} (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (good : Sweep.Good (List.finRange n) (List.finRange m) G.src G.dst c A
       (Sweep.side b (fun i => x i - a) r)) :
-    ∃ U : Side ℝ (List.finRange n), RealRAM.Sweep.Candidate x U.val.toFinset ∧
+    ∃ U : Side ℝ (List.finRange n), GraphAlgorithms.Sweep.Candidate x U.val.toFinset ∧
       cost (List.finRange m) c G.src G.dst U.val ≤ A * bal ℝ (List.finRange n) U.val := by
   obtain ⟨U, sel, price⟩ := good_side g _ _ _ good
   refine ⟨U, ⟨valid U, ?_, ?_⟩, price⟩
@@ -41,7 +43,7 @@ private theorem candidate {c : Vec m} (g : Graph (List.finRange n) (List.finRang
         sep j i (by simpa using hj) (Finset.mem_compl.mp hi)
 
 /-- A strict threshold witness rules out constant scores. -/
-private theorem nonconstant {S : Finset (Fin n)} (hs : RealRAM.Sweep.Candidate x S) :
+private theorem nonconstant {S : Finset (Fin n)} (hs : GraphAlgorithms.Sweep.Candidate x S) :
     ∃ i j, x i < x j := by
   obtain ⟨i, hi⟩ := Finset.card_pos.mp hs.1.1
   obtain ⟨j, hj⟩ := Finset.card_pos.mp (show 0 < Sᶜ.card by
@@ -51,19 +53,22 @@ private theorem nonconstant {S : Finset (Fin n)} (hs : RealRAM.Sweep.Candidate x
   · exact ⟨i, j, lower i hi j (Finset.mem_compl.mp hj)⟩
   · exact ⟨j, i, upper j hj i (by simpa using hi)⟩
 
-/-- Bank 4 receives the membership vector of an improving side. -/
-def Improved (G : RealRAM.Graph n m) (H : ℝ) : Assertion := fun t =>
-  G.Stored t ∧ ∃ S, Cut.Valid S ∧ Holds 4 (Cut.indicator S) t ∧ 2 * Cut.expansion G S ≤ H
+/-- Both searches return the indicator in a length-prefixed slice. -/
+def Improved (G : GraphAlgorithms.Graph n m) (H : ℝ) (width : ℕ) (t : D) :=
+  ∃ S, Cut.Valid S ∧ slice 19 vectorEnc width (List.ofFn (Cut.indicator S)) t ∧
+    2 * Cut.expansion G S ≤ H
 
 private theorem improves {c : Vec m} {H : ℝ} (hH : 0 < H) (hA : 0 < A)
     (scale : ∀ e, H * c e = 2 * A * G.weight e)
-    (U : Side ℝ (List.finRange n)) (hs : RealRAM.Sweep.Candidate x U.val.toFinset)
+    (U : Side ℝ (List.finRange n)) (hs : GraphAlgorithms.Sweep.Candidate x U.val.toFinset)
     (price : cost (List.finRange m) c G.src G.dst U.val ≤ A * bal ℝ (List.finRange n) U.val) :
-    ∀ t, RealRAM.Sweep.Result G x t → Improved G H t := by
-  rintro t ⟨g, S, best, _, out⟩
+    ∀ {width}, GraphAlgorithms.Sweep.Space width n m → ∀ t,
+      GraphAlgorithms.Sweep.Result G x t → Improved G H width t := by
+  intro width space t result
+  obtain ⟨S,⟨best,_⟩,out⟩ := result.answer space
   have bound := rescale U hH hA scale price
   rw [value_eq] at bound
-  exact ⟨g, S, best.1.1, out, (mul_le_mul_of_nonneg_left (best.2 _ hs) (by norm_num)).trans bound⟩
+  exact ⟨S, best.1.1, out, (mul_le_mul_of_nonneg_left (best.2 _ hs) (by norm_num)).trans bound⟩
 
 /-- With ranks already stored, a linear scan using the original capacities
 suffices. The shift and threshold are used only in the proof. -/
@@ -72,11 +77,13 @@ theorem scan_halves (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (scale : ∀ e, H * c e = 2 * A * G.weight e)
     (good : Sweep.Good (List.finRange n) (List.finRange m) G.src G.dst c A
       (Sweep.side b (fun i => x i - a) r)) :
-    Hoare RealRAM.Sweep.scan (RealRAM.Sweep.Table G x π)
-      (Improved G H) (RealRAM.Sweep.scanTime n m) := by
+    ∀ {width s}, GraphAlgorithms.Sweep.Space width n m → GraphAlgorithms.Sweep.Table G x π s →
+      ∃ t, ExecWithin width GraphAlgorithms.Sweep.scan s t (GraphAlgorithms.Sweep.scanTime n m) ∧
+        Improved G H width t := by
   obtain ⟨U, hs, price⟩ := candidate (G := G) g good
-  exact (RealRAM.Sweep.scan_signed_spec G x π sorted (nonconstant hs)).weaken
-    (fun _ h => ⟨h.graph, h.scores, h.vertex, h.rank⟩) (improves hH hA scale U hs price) le_rfl
+  intro width s space table
+  obtain ⟨t,run,res,_⟩ := GraphAlgorithms.Sweep.scan_spec sorted (nonconstant hs) space table
+  exact ⟨t,run,improves hH hA scale U hs price space t res⟩
 
 /-- A low-energy iterate of a valid walk suffices for a paid sort and sweep.
 Energy uses the walk rates. The RAM reads only the original graph and the
@@ -88,17 +95,20 @@ theorem sweep_halves (g : Graph (List.finRange n) (List.finRange m) G.src G.dst)
     (hH : 0 < H) (scale : ∀ e, H * w.c e = 2 * A * G.weight e)
     (center : ∑ i, x i = 0) (pos : 0 < dotProduct x x)
     (energy : v.rateGraph.energy x ≤ dotProduct x x) :
-    Hoare RealRAM.Sweep.program (fun s => G.Stored s ∧ Holds 1 x s)
-      (Improved G H) (RealRAM.Sweep.time n m) := by
+    ∀ {width} {s : D}, GraphAlgorithms.Sweep.Space width n m →
+      OutputsSlice s.mem 0 (GraphAlgorithms.Sweep.request G x).cells →
+      ∃ t, ExecWithin width GraphAlgorithms.Sweep.program s t (GraphAlgorithms.Sweep.time n m) ∧
+        Improved G H width t := by
   obtain ⟨a,b,r,_,good⟩ := Slow.cheap _ _ _ _ w.c w.w lam w.h x w.alpha w.beta A ell
     g.allV (fun e => (v.capPos e).le) v.incidence v.ratePos v.occupation v.rate v.dominates
     par.apos par.ellpos.le par.factor (by rwa [CutCertificate.total_finRange])
     (by rw [CutCertificate.total_finRange]; exact pos) (by
       rw [CutCertificate.total_finRange, CutCertificate.total_finRange]
-      rw [RealRAM.Graph.energy_eq] at energy
+      rw [GraphAlgorithms.Graph.energy_eq] at energy
       simpa only [sq, Valid.rateGraph] using! energy)
   obtain ⟨U, hs, price⟩ := candidate (G := G) g good
-  exact (RealRAM.Sweep.program_spec G x (nonconstant hs)).post
-    (improves hH par.apos scale U hs price)
+  intro width s space cells
+  obtain ⟨t,run,res,_⟩ := GraphAlgorithms.Sweep.program_spec (G := G) (nonconstant hs) space cells
+  exact ⟨t,run,improves hH par.apos scale U hs price space t res⟩
 
 end UniformCut.RAM

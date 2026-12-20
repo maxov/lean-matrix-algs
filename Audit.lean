@@ -32,7 +32,7 @@ run_cmd do
       legacy := legacy.insert mod
       if (`NonuniformCut).isPrefixOf mod ||
           #[`UniformCut.Electrical, `UniformCut.Reference, `UniformCut.Complete,
-            `UniformCut.SparseScatter, `UniformCut.Checks].contains mod then
+            `UniformCut.SparseScatter, `UniformCut.SweepRAM, `UniformCut.Checks].contains mod then
         throwError "Banked dependency in {mod}"
     if layer mod < 3 then
       for i in data.imports do
