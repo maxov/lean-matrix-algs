@@ -23,12 +23,44 @@ variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
 /-- Continue while the index is strictly below the length. -/
 def belowLength (idx len : Fin r) : Cond (model K less) r := .test .wordLt ![idx, len]
 
+theorem wordLt_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less) r}
+    (fi : i < 2^w) (fm : m < 2^w) (hi : s.regs idx = .inl i) (hm : s.regs len = .inl m) :
+    (belowLength idx len).eval w s = some (decide (i < m)) := by
+  simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two, hi, hm, fi, fm]
+
+/-- Descend by any strictly decreasing measure, for example the depth of a
+heap cursor. The last test, jumps and back edges are all charged. -/
+theorem descend {w lo j b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    (base idx : Fin r) (fit : lo < 2^w) (μ : ℕ → ℕ)
+    (I : ℕ → Data (model K less) r → Prop)
+    (header : ∀ i d, I i d → d.regs base = .inl lo ∧ d.regs idx = .inl i ∧ i < 2^w)
+    (start : I j s)
+    (step : ∀ i d, I i d → lo < i → ∃ k e, ExecWithin w body d e b ∧ I k e ∧ μ k < μ i) :
+    ∃ k t, ExecWithin w (.loop (belowLength base idx) body) s t (μ j * (b+2)+2) ∧
+      I k t ∧ k ≤ lo := by
+  have guard (i d) (h : I i d) :
+      (belowLength (K := K) (less := less) base idx).eval w d = some (decide (lo < i)) :=
+    wordLt_eval fit (header i d h).2.2 (header i d h).1 (header i d h).2.1
+  obtain ⟨k,t,run,h,exit⟩ := Cslib.Program.ExecWithin.loop_invariant_state
+    (I := instructionSet (M := model K less) w r) (t := belowLength base idx)
+    (body := body) (T := b) I μ
+    (by
+      intro i d hd test
+      change (belowLength base idx).eval w d = some true at test
+      exact step i d hd (by simpa [guard i d hd] using test))
+    start (by
+      intro i d hd test
+      change ¬(belowLength base idx).eval w d = some true at test
+      change (belowLength base idx).eval w d = some false
+      simpa [guard i d hd] using test)
+  change (belowLength base idx).eval w t = some false at exit
+  exact ⟨k,t,run,h,by simpa [guard k t h] using exit⟩
+
 /-- A checked header suffices for a fault-free guard, including at the exit. -/
 theorem belowLength_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less) r}
     (fit : m < 2 ^ w) (le : i ≤ m) (hi : s.regs idx = .inl i) (hm : s.regs len = .inl m) :
-    (belowLength idx len).eval w s = some (decide (i < m)) := by
-  simp [belowLength, Cond.eval, admissible, evalTest, Fin.forall_fin_two,
-    hi, hm, le.trans_lt fit, fit]
+    (belowLength idx len).eval w s = some (decide (i < m)) :=
+  wordLt_eval (le.trans_lt fit) fit hi hm
 
 /-- Exact cost for a fixed-cost scan, e.g. a straight-line element update.
 The two extra exit instructions are charged even when the range is empty. -/

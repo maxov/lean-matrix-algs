@@ -49,6 +49,8 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Evaluate two functions on a shared input | [`Realizes.pair`](GenericRAM/Composition.lean) |
 | Choose a branch with path-specific costs | [`Realizes.branch`](GenericRAM/Composition.lean) |
 | Compose searches with a shared answer across widths | [`Realizes.solves`, `Solves.comp`](GenericRAM/Composition.lean) |
+| Turn width-by-width executions into a uniform search theorem | [`Solves.of_runs`](Algebraic/Width.lean) |
+| Descend by a decreasing measure with a word guard | [`descend`](Algebraic/Scan.lean) |
 | Export uniform search or function complexity including halt | [`Solves.work`, `Realizes.work`](Algebraic/Function.lean) |
 | Return a register and charge the final halt | [`Realizes.executes`](GenericRAM/Realization.lean) |
 | Update field registers or multiply checked words | [Arithmetic](Algebraic/Arithmetic.lean) |
@@ -86,3 +88,7 @@ The [graph energy proof](../GraphAlgorithms/Energy.lean) uses `compFrame` twice.
 `WritesIn k p s W` checks the destination of every store reachable from s. It follows Frontier's branch conditions and successful executions of earlier blocks. For loops, one induction over reachable loop heads suffices. The allocator and [matrix kernels](../MatrixAlgorithms/Operator.lean) prove this stronger property alongside their exit frames. A regression in [Regression.lean](Regression.lean) shows that a store of the previous value still requires write permission.
 
 For a successful structured run of length n, `Footprint.exists_of_exec` gives read and write sets with combined cardinality at most n. A perturbation of initial memory disjoint from the read set gives another execution with the same registers and the same instruction count. The result concerns register values. For a returned pointer, use a slice proof to establish the contents as well.
+
+### Returning one answer across widths
+
+For a relation with multiple answers, `Solves` requires a single choice that works at every allowed width. With `Solves.of_runs`, prove existence of an admissible entry, uniqueness of the initial data across widths, and an execution returning some valid answer at each width. The rule takes the execution at the smallest allowed width. [Widening](Algebraic/Width.lean) preserves every successful operation, both test outcomes, the result slice and the exact instruction count. Failed operations give no such guarantee.

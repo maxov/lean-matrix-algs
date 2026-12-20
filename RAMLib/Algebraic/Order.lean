@@ -14,6 +14,10 @@ abbrev ordered (K : Type*) [Field K] [LinearOrder K] :=
 variable {K : Type*} [Field K] [LinearOrder K] {r w : ℕ} {s : Data (ordered K) r}
     {a b : Fin r} {x y : K}
 
+theorem lt_eval (w : ℕ) (hx : s.regs a = .inr x) (hy : s.regs b = .inr y) :
+    (Cond.test (M := ordered K) .lt ![a,b]).eval w s = some (decide (x < y)) := by
+  simp [Cond.eval, ordered, model, admissible, evalTest, Fin.forall_fin_two, hx, hy]
+
 /-- Both outcomes cost two instructions, including the jump on false. -/
 def replaceIf (test : Cond (ordered K) r) (dst src : Fin r) : Code (ordered K) r :=
   .branch test (.op (.copy dst src)) .skip

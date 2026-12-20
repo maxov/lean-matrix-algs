@@ -46,6 +46,14 @@ theorem exec_loadFieldAt (hb : s.regs base = .inl a) (hi : s.regs index = .inl i
   rw [← cell]
   exact exec_loadAt hb hi fit (by rw [cell]; rfl)
 
+/-- Store an index, checking both the address sum and the word being written. -/
+theorem exec_storeWordAt {j : ℕ} (hb : s.regs base = .inl a) (hi : s.regs index = .inl i)
+    (fit : a + i < 2 ^ w) (ne : src ≠ tmp) (value : s.regs src = .inl j) (hj : j < 2^w) :
+    Exec w (storeAt src tmp base index) s
+      ((s.set tmp (.inl (a + i))).write (a + i) (.inl j)) 2 := by
+  rw [← value]
+  exact exec_storeAt hb hi fit ne (by rw [value]; exact decide_eq_true hj)
+
 /-- Write a field element at an array index. The scratch register must spare the source. -/
 theorem exec_storeFieldAt (hb : s.regs base = .inl a) (hi : s.regs index = .inl i)
     (fit : a + i < 2 ^ w) (ne : src ≠ tmp) (value : s.regs src = .inr x) :
