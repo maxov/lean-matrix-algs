@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.CertifiedTrial
 remaining graph is bounded by the original graph plus the errors so far. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur MatrixAlgorithms.SparseFactor Moment
+open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {a : Store n} {k : Fin n} {s : ℝ} {E : Mat n} {A : Mat d}
 
@@ -58,7 +58,7 @@ theorem sym_next (h : (comp U E).IsHermitian) (zero : a.diag k = 0)
 
 theorem safe_small {G : Graph (n+1) m} {U : Fin n → Vec (n+1)} {E : Mat (n+1)}
     (norm : Normalized G U) (span : ∀ x : Vec n, ∃ y, combine U y = Fin.cons 0 x)
-    (safe : Safe (comp U E)) : Small (Schur.restrict G.lap) (Schur.restrict E) := by
+    (safe : Safe (comp U E)) : Small (GraphAlgorithms.Schur.restrict G.lap) (GraphAlgorithms.Schur.restrict E) := by
   intro x
   obtain ⟨v,eq⟩ := span x
   rw [restrict_energy,restrict_energy,← eq,← comp_quad]

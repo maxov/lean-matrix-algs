@@ -16,7 +16,7 @@ def expectedTime (n m r : ℕ) : ℝ :=
 
 theorem budget_le {z : Store (n+1)} (path : Path (Elim.active n) (Elim.setup G d pos r hr) z) :
     budget n m r z ≤ fixed n m r + (rate ((m+n)*r) + 245) * z.draws := by
-  have h := path.budget _ (split_size (Schur.grounded G d (fun i => (pos i).le)) r hr)
+  have h := path.budget _ (split_size (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr)
   simp only [Elim.setup,initial,zero_add,zero_mul,add_zero,active_card] at h
   have := pool_bound n
   unfold budget loopTime credit fixed
@@ -32,7 +32,7 @@ theorem expected_budget :
   · intro z path
     dsimp [f]
     exact_mod_cast budget_le G d pos hr path
-  have e := (expected_setup (Schur.grounded G d (fun i => (pos i).le)) r hr (Elim.active n)).1
+  have e := (expected_setup (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr (Elim.active n)).1
   rw [active_card] at e
   rw [affine]
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left e (by positivity))

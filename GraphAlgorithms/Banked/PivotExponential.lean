@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.FillMatrix
 star. The uniform pivot pool may omit the grounded vertex. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur MatrixAlgorithms.SparseFactor Moment
+open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {a : Store n} {k : Fin n} {s : ℝ} {H : Mat d}
 

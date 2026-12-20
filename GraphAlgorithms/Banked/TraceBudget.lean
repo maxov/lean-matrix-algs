@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.PivotMoment
 the fixed energy coordinates of the original input. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur MatrixAlgorithms.SparseFactor Moment
+open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
 
 def edgeTrace (U : Fin d → Vec n) (e : Edge n) := ∑ i, cost (U i) e

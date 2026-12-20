@@ -1,11 +1,11 @@
 import GraphAlgorithms.Banked.CliqueRAM
-import GraphAlgorithms.Banked.SchurGround
+import GraphAlgorithms.SchurGround
 
 /-! Elimination with a sampled multigraph in place of the exact fill.
 The matrix interpretation and the error sum are proof objects. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur MatrixAlgorithms.SparseFactor
+open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 structure Store (n : ℕ) where
@@ -21,10 +21,10 @@ namespace Store
 variable (s : Store n) (k : Fin n)
 
 def mat := system (graph s.edges) s.diag
-def state : Schur.State n := ⟨s.mat,s.ops⟩
+def state : GraphAlgorithms.Schur.State n := ⟨s.mat,s.ops⟩
 
 /-- A copy contributes once to the pivot. -/
-def pivot := s.diag k + CliqueSample.total (weights s.edges k)
+def pivot := s.diag k + GraphAlgorithms.CliqueSample.total (weights s.edges k)
 def incident (i : Fin n) :=
   ∑ j, if endpoint s.edges k j = i then weights s.edges k j else 0
 
@@ -32,10 +32,10 @@ theorem incident_eq (i : Fin n) : s.incident k i = weight s.mat k i :=
   (listed _ _ _ _).symm
 
 theorem pivot_eq : s.pivot k = s.mat k k := by
-  have eq : ∑ i, s.incident k i = CliqueSample.total (weights s.edges k) := by
+  have eq : ∑ i, s.incident k i = GraphAlgorithms.CliqueSample.total (weights s.edges k) := by
     unfold incident
     rw [sum_comm]
-    simp [CliqueSample.total]
+    simp [GraphAlgorithms.CliqueSample.total]
   rw [pivot,← eq]
   simp only [incident_eq,weight_sum,mat,system_shift]
   ring

@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.RandomElimination
 variance charge uses the current star, averaged over eligible pivots. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur Moment
+open Finset GraphAlgorithms.Schur Moment
 variable {n m d r c : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {a : Store n} {k : Fin n} {L : Bag n}
 

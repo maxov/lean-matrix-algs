@@ -3,7 +3,7 @@ import GraphAlgorithms.Banked.TraceExponential
 /-! Spectral conversion rules for the local exponential bound. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Finset Matrix Schur MatrixAlgorithms.SparseFactor
+open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A : Mat n}
 
 theorem sym_smul (h : A.IsHermitian) (t : ℝ) : (t • A).IsHermitian := by

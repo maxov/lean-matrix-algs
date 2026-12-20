@@ -1,9 +1,11 @@
+import GraphAlgorithms.SchurPacked
 import GraphAlgorithms.Banked.SchurEmit
 
 /-! The reference builder uses two row-major matrices for exact fill.
 It pays for a full matrix pass at each pivot. -/
 namespace RealRAM.Schur.RAM
 noncomputable section
+open GraphAlgorithms.Schur
 open MatrixAlgorithms.SparseFactor
 variable {n m p : ℕ} {s t : Memory} {A : Mat n} {ops : List (Edit n)}
   {G : Graph n m} {d b : Vec n}
@@ -87,7 +89,6 @@ theorem stage_spec (h : Network A) (k : Fin n) :
 
 def stages := Code.forRange (header 0) stage
 def stagesTime (n : ℕ) := 3 + n * (stageTime n + 2)
-def order (n : ℕ) := List.finRange n
 
 theorem all_spec (h : Network A) :
     Hoare stages (Data G d b p A [])

@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SampledFactor
 The bound applies even to paths whose earlier errors were large. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur MatrixAlgorithms.SparseFactor
+open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
   {V : Finset (Fin n)} {a : Store n} {l : List (Fin n)} {E : Mat n}
 

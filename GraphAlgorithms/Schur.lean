@@ -1,11 +1,11 @@
 import GraphAlgorithms.SparseFactor
-import GraphAlgorithms.Banked.Graph
 
 /-! Elimination with fixed vertex labels. The Schur complement pads the
 removed vertex with a zero row and column. The factorization keeps its
 diagonal pivot in that slot, separate from the remaining graph. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 variable {n m : ℕ} {A : Mat n}
@@ -160,4 +160,4 @@ theorem separate_strict (h : Network A) (pos : Strict A) (k : Fin n) :
   · exact (pos i).trans_le (shift_le h ‹_›)
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

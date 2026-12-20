@@ -5,7 +5,7 @@ a statistic on final stores. It branches on a uniform remaining vertex,
 then on a fresh independent tape for the current incident list. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur MatrixAlgorithms.SparseFactor
+open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {V : Finset (Fin n)} {s z : Store n}
 
 inductive Path : Finset (Fin n) → Store n → Store n → Prop

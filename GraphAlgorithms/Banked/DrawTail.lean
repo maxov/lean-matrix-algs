@@ -66,7 +66,7 @@ theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
   let a := setup G d pos r hr
   have mp : 0 < M := Nat.succ_pos _
   have le : a.edges.length ≤ M :=
-    (split_size (Schur.grounded G d (fun i => (pos i).le)) r hr).trans (Nat.le_succ _)
+    (split_size (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr).trans (Nat.le_succ _)
   let f := fun z : Store (n+1) => failureIndicator (z.draws ≤ drawLimit n m r k)
   have cap (z : Store (n+1)) : Real.exp (4 * levels n k) * f z ≤ workExp M z := by
     unfold f failureIndicator workExp

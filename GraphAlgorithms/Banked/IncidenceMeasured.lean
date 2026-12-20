@@ -35,7 +35,7 @@ variable (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
 
 def trial (f : Supply (n+1) ((m+n)*r) → ℝ) :=
   average B Fin.succ (Nat.le_succ n) (Elim.setup G d pos r hr)
-    (split_size (Schur.grounded G d (fun i => (pos i).le)) r hr) f
+    (split_size (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr) f
 
 /-- Equality of all terminal statistics, including the constant 1. -/
 theorem trial_law (g : Store (n+1) → ℝ) :

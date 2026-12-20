@@ -1,6 +1,6 @@
 import GraphAlgorithms.Banked.ElectricalMatrix
 import GraphAlgorithms.Banked.SchurBuild
-import GraphAlgorithms.Banked.SchurGround
+import GraphAlgorithms.SchurGround
 import UniformCut.SparseSolve
 
 /-! End-to-end exact graph elimination. Setup assembles the graph, pays for
@@ -52,7 +52,7 @@ end UniformCut.RAM
 
 namespace UniformCut.RAM.Exact
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Schur RealRAM.Schur.RAM Matrix
+open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur RealRAM.Schur.RAM Matrix
 variable {n m p : ℕ} (G : RealRAM.Graph n m) (d b : Vec n)
 
 def setup := Electrical.Assembly.build ;; shiftDiagonal ;; Schur.RAM.compile

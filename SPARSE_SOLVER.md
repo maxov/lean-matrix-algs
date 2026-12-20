@@ -27,9 +27,9 @@ The [tests](UniformCut/SparseChecks.lean) prove accuracy $1/8$ for every right-h
 
 ## Phase A — deterministic elimination
 
-For a pivot $k$ with diagonal $a>0$, the [Schur update](GraphAlgorithms/Banked/Schur.lean) adds $w_{ik}w_{kj}/a$ to each remaining edge $ij$. The eliminated row and column become zero. [`graph_after_pivot`](GraphAlgorithms/Banked/SchurGraph.lean) realizes the result as a graph Laplacian using all ordered pairs. The [factorization](GraphAlgorithms/Banked/ExactFactor.lean) retains $a$ separately at coordinate $k$ and appends the [nonzero elimination operations](GraphAlgorithms/Banked/Pivot.lean). For every prefix of any vertex order, Lean proves $BAB^\top=M$, where $B$ applies the operations so far and $M$ is the remaining system with past pivots on its diagonal. Once every vertex has appeared, $M$ is diagonal.
+For a pivot $k$ with diagonal $a>0$, the [Schur update](GraphAlgorithms/Schur.lean) adds $w_{ik}w_{kj}/a$ to each remaining edge $ij$. The eliminated row and column become zero. [`graph_after_pivot`](GraphAlgorithms/SchurGraph.lean) realizes the result as a graph Laplacian using all ordered pairs. The [factorization](GraphAlgorithms/ExactFactor.lean) retains $a$ separately at coordinate $k$ and appends the [nonzero elimination operations](GraphAlgorithms/Pivot.lean). For every prefix of any vertex order, Lean proves $BAB^\top=M$, where $B$ applies the operations so far and $M$ is the remaining system with past pivots on its diagonal. Once every vertex has appeared, $M$ is diagonal.
 
-A zero pivot implies an isolated row. For $Lx=b$, [`solve_iff`](GraphAlgorithms/Banked/ExactFactor.lean) requires the entries of $Bb$ at zero pivots to vanish. The RAM theorem assumes $\exists x,\ Lx=b$ and returns a solution without prescribing additive constants. [The builder](GraphAlgorithms/Banked/SchurBuild.lean) stores one in each zero pivot slot, which leaves the solution unchanged on consistent inputs. The machine model uses total division with $0/0=0$.
+A zero pivot implies an isolated row. For $Lx=b$, [`solve_iff`](GraphAlgorithms/ExactFactor.lean) requires the entries of $Bb$ at zero pivots to vanish. The RAM theorem assumes $\exists x,\ Lx=b$ and returns a solution without prescribing additive constants. [The builder](GraphAlgorithms/Banked/SchurBuild.lean) stores one in each zero pivot slot, which leaves the solution unchanged on consistent inputs. The machine model uses total division with $0/0=0$.
 
 The [RAM program](UniformCut/ExactElimination.lean) uses natural vertex order. Setup assembles the matrix, [records operations](GraphAlgorithms/Banked/SchurEmit.lean), and [updates all $n^2$ entries per pivot](GraphAlgorithms/Banked/SchurUpdate.lean). Its budget is $33+73n+72n^2+84n^3+96m$. The resulting factor has $q\le n^2$ edits. An exact query costs at most $15+22n+50q$, preserves the factor and writes bank 6.
 
@@ -37,15 +37,15 @@ The [regression proofs](UniformCut/ExactChecks.lean) cover a middle pivot produc
 
 ## From sampled pivots to a factor
 
-[`sampled_schur`](GraphAlgorithms/Banked/SchurClique.lean) connects [the finite expectation calculation](GraphAlgorithms/Banked/CliqueSample.lean) to the actual pivot. Given the positive incident edge copies of an ungrounded pivot, removing its star and inserting the sampled clique gives the Schur energy in expectation for every vector. Parallel copies can have different weights.
+[`sampled_schur`](GraphAlgorithms/SchurClique.lean) connects [the finite expectation calculation](GraphAlgorithms/CliqueSample.lean) to the actual pivot. Given the positive incident edge copies of an ungrounded pivot, removing its star and inserting the sampled clique gives the Schur energy in expectation for every vector. Parallel copies can have different weights.
 
-[`Trace.energy`](GraphAlgorithms/Banked/SchurError.lean) allows each step to add an error matrix supported on the remaining vertices. Write $E$ for their sum in the original coordinates. At the end the factor diagonal satisfies $D=B(A+E)B^\top$. The probability proof therefore has one target,
+[`Trace.energy`](GraphAlgorithms/SchurError.lean) allows each step to add an error matrix supported on the remaining vertices. Write $E$ for their sum in the original coordinates. At the end the factor diagonal satisfies $D=B(A+E)B^\top$. The probability proof therefore has one target,
 
 $$
 \forall x,\qquad |x^\top E x|\le \tfrac12 x^\top A x.
 $$
 
-For positive shifts, `Trace.preconditioner` proves this condition implies positive pivots and a `Good` factor after doubling $D$. [Grounding](GraphAlgorithms/Banked/SchurGround.lean) adds vertex 0 and $n$ shift edges. Deleting its row and column recovers the shifted system. `grounded_preconditioner` transfers the bound when the pivot sequence leaves ground in place. The implemented pool is uniform over the remaining non-ground vertices. The variance proof below uses exactly that pivot law.
+For positive shifts, `Trace.preconditioner` proves this condition implies positive pivots and a `Good` factor after doubling $D$. [Grounding](GraphAlgorithms/SchurGround.lean) adds vertex 0 and $n$ shift edges. Deleting its row and column recovers the shifted system. `grounded_preconditioner` transfers the bound when the pivot sequence leaves ground in place. The implemented pool is uniform over the remaining non-ground vertices. The variance proof below uses exactly that pivot law.
 
 ## Phase B — randomized sparse elimination
 

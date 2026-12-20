@@ -17,7 +17,7 @@ structure Bins where
 theorem endpoint_mem (u : Vec d) (hu : ∀ i, 0 < u i) (i : Fin d) :
     cum u i.val / cum u d ∈ Set.Ico (0:ℝ) 1 ∧ InBin u (cum u i.val / cum u d) i := by
   have pos : 0 < cum u d := by
-    rw [last]; exact CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hu
+    rw [last]; exact GraphAlgorithms.CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hu
   have nn : 0 ≤ cum u i.val := by rw [← first u]; exact mono _ hu (Nat.zero_le _)
   have lt : cum u i.val < cum u (i.val+1) := by rw [succ]; exact lt_add_of_pos_right _ (hu _)
   exact ⟨⟨div_nonneg nn pos.le,(div_lt_one pos).mpr (lt.trans_le (mono _ hu i.isLt))⟩,

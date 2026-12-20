@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.Schur
+import GraphAlgorithms.Schur
 
 /-! Compile a single Schur step into elementary row additions. Both the
 forward and transposed action are taken from the sparse RAM implementation. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A : Mat n}
 
@@ -94,4 +95,4 @@ theorem pivot_energy (h : Network A) (k : Fin n) (x : Vec n) :
   ring
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

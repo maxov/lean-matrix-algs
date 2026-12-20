@@ -6,7 +6,7 @@ The combined program starts with the original graph, shifts and tickets.
 Its accuracy remains conditional on the accumulated spectral error. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim RealRAM.Schur
+open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim GraphAlgorithms.Schur
 
 theorem sampled_query {n m r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
     (box : SDD.Bounds d G.weight L D W) (hr : 0 < r) {z : Store (n+1)}

@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.EliminationWork
 kept to the end. The resulting list is no larger than the draw count. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur MatrixAlgorithms.SparseFactor
+open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 def project (e : Edit (n+1)) : Option (Edit n) :=
@@ -26,11 +26,11 @@ theorem project_column (A : Mat (n+1)) (k : Fin n) :
     by_cases e : i = k
     · simp [e,record]
     by_cases z : A i.succ k.succ = 0
-    · simp [record,Schur.restrict,z,e]
-    simp [record,e,z,project,coeff,Schur.restrict,Fin.pred_succ]
+    · simp [record,GraphAlgorithms.Schur.restrict,z,e]
+    simp [record,e,z,project,coeff,GraphAlgorithms.Schur.restrict,Fin.pred_succ]
   exact congrArg (fun f => (List.finRange n).filterMap f) (funext eq)
 
-theorem project_trace {A E : Mat (n+1)} {s : Schur.State (n+1)} {l : List (Fin (n+1))}
+theorem project_trace {A E : Mat (n+1)} {s : GraphAlgorithms.Schur.State (n+1)} {l : List (Fin (n+1))}
     (tr : Trace A l s E) {order : List (Fin n)} (ho : l = order.map Fin.succ) :
     Trace (restrict A) order ⟨restrict s.mat,s.ops.filterMap project⟩ (restrict E) := by
   induction tr generalizing order with
@@ -99,11 +99,11 @@ theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
   obtain ⟨order,eq,done⟩ := order_of_active o mem
   have tr := project_trace v.trace eq
   rw [restrict_grounded] at tr
-  let b : Schur.State n := ⟨restrict z.state.mat,z.ops.filterMap project⟩
+  let b : GraphAlgorithms.Schur.State n := ⟨restrict z.state.mat,z.ops.filterMap project⟩
   have diag : pivots b = fun i => z.diag i.succ := by
     funext i
     have gone := v.gone i.succ ((mem _).mpr (mem_image.mpr ⟨i,mem_univ _,rfl⟩))
-    simp [b,pivots,Schur.restrict,Store.state,Store.mat,system,quiet_row gone]
+    simp [b,pivots,GraphAlgorithms.Schur.restrict,Store.state,Store.mat,system,quiet_row gone]
   refine ⟨(List.length_filterMap_le _ _).trans v.edits_le,?_,?_⟩
   · intro x
     rw [← diag]; exact tr.factor_energy done x

@@ -11,8 +11,8 @@ variable {n : ℕ}
 def cum (w : Vec n) (j : ℕ) : ℝ := ∑ i : Fin n, if i.val < j then w i else 0
 
 theorem first (w : Vec n) : cum w 0 = 0 := by simp [cum]
-theorem last (w : Vec n) : cum w n = CliqueSample.total w := by
-  simp [cum,CliqueSample.total]
+theorem last (w : Vec n) : cum w n = GraphAlgorithms.CliqueSample.total w := by
+  simp [cum,GraphAlgorithms.CliqueSample.total]
 
 theorem succ (w : Vec n) (i : Fin n) :
     cum w (i.val+1) = cum w i.val + w i := by
@@ -32,7 +32,7 @@ def InBin (w : Vec n) (u : ℝ) (i : Fin n) :=
 
 theorem exists_bin (w : Vec n) (hw : ∀ i, 0 < w i) (u : ℝ) (hu : u ∈ Set.Ico 0 1)
     (hn : 0 < n) : ∃ i, InBin w u i := by
-  have pos : 0 < cum w n := by rw [last]; exact CliqueSample.total_pos _ hn hw
+  have pos : 0 < cum w n := by rw [last]; exact GraphAlgorithms.CliqueSample.total_pos _ hn hw
   have h : ∃ j, u * cum w n < cum w j := ⟨n,mul_lt_of_lt_one_left pos hu.2⟩
   let j := Nat.find h
   have high : u * cum w n < cum w j := Nat.find_spec h

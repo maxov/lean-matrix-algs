@@ -5,7 +5,7 @@ input. The extra n edges are read from the diagonal, without writing
 over the original graph or making a separate grounded edge array. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open Schur
+open GraphAlgorithms.Schur
 variable {n m r : ℕ} {G : Graph n m} {d : Vec n} {s t : Memory} {H : Bag (n+1)}
 
 structure Data (G : Graph n m) (d : Vec n) (r : ℕ) (s : Memory) : Prop where

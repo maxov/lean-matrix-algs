@@ -5,10 +5,10 @@ before sampling, logarithmic replication controls its pairing with every
 other vector. This does not allow choosing the first vector from the tape. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Matrix Schur MatrixAlgorithms.SparseFactor
+open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
 
-private theorem symmetric_error {l : List (Fin n)} {s : Schur.State n} {A E : Mat n}
+private theorem symmetric_error {l : List (Fin n)} {s : GraphAlgorithms.Schur.State n} {A E : Mat n}
     (trace : Trace A l s E) (last : Network s.mat) : ∀ i j, E i j = E j i := by
   induction trace with
   | start => simp
@@ -67,7 +67,7 @@ theorem directional_failure (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
           (mul_le_mul_of_nonneg_right h (Graph.energy_nonneg _ _))
         rw [eq,grounded_energy,← system_energy] at b
         have e : form (restrict D) x y = form D (Fin.cons 0 x) (Fin.cons 0 y) := by
-          simp [form, mulVec, dotProduct, Fin.sum_univ_succ, Schur.restrict]
+          simp [form, mulVec, dotProduct, Fin.sum_univ_succ, GraphAlgorithms.Schur.restrict]
         rw [e]
         exact b
       simpa [f,failureIndicator,ok] using mul_nonneg (Nat.cast_nonneg r) nn

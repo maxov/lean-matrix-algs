@@ -1,12 +1,12 @@
 import UniformCut.ExactElimination
 import UniformCut.SparseChecks
-import GraphAlgorithms.Banked.SchurClique
-import GraphAlgorithms.Banked.SchurGraph
+import GraphAlgorithms.SchurClique
+import GraphAlgorithms.SchurGraph
 
 /-! Regression checks from the input edge list, with no stored factor. -/
 namespace UniformCut.ExactChecks
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Schur Matrix
+open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Matrix
 open SparseChecks (chain)
 
 /-- Removing the middle vertex turns the two unit edges into one edge
@@ -21,8 +21,8 @@ theorem middle_fill : weight (schur chain.lap 1) 0 2 = 1/2 := by
 theorem split_chain (x : Vec 3) :
     let j : Fin 3 → Fin 3 := ![0,0,2]
     let w : Vec 3 := ![1/3,2/3,1]
-    quad (schur chain.lap 1) x = quad chain.lap x - CliqueSample.star w (x ∘ j) (x 1) +
-      (3 : ℝ) * ∑ a, ∑ b, CliqueSample.mass w a b * CliqueSample.sample w (x ∘ j) a b := by
+    quad (schur chain.lap 1) x = quad chain.lap x - GraphAlgorithms.CliqueSample.star w (x ∘ j) (x 1) +
+      (3 : ℝ) * ∑ a, ∑ b, GraphAlgorithms.CliqueSample.mass w a b * GraphAlgorithms.CliqueSample.sample w (x ∘ j) a b := by
   intro j w
   apply sampled_schur (lap_network chain) (lap_shift chain 1) j w (by decide)
   · intro e

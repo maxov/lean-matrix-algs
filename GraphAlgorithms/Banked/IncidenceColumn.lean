@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.SchurEmit
 machine avoid sorting or aggregating parallel edges. -/
 namespace RealRAM.Elim.Incidence
 noncomputable section
-open MatrixAlgorithms.SparseFactor Schur Finset
+open MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Finset
 variable {n : ℕ} (a : Store (n+1)) (k : Fin n)
 
 def copyOp (i : Fin (degree a.edges k.succ)) : Option (Edit n) :=
@@ -56,7 +56,7 @@ theorem raw_action (nn : ∀ i, 0 ≤ a.diag i) :
   rw [total,a.incident_eq,a.pivot_eq]
   by_cases h : j = k
   · simp [weight,coeff,h]
-  simp [weight,coeff,h,Ne.symm h,Schur.restrict,net.symm k.succ j.succ,neg_div]
+  simp [weight,coeff,h,Ne.symm h,GraphAlgorithms.Schur.restrict,net.symm k.succ j.succ,neg_div]
 
 theorem transpose_action {u v : List (Edit n)}
     (same : MatrixAlgorithms.SparseFactor.run u = MatrixAlgorithms.SparseFactor.run v) :

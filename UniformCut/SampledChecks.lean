@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.IncidenceMeasured
 /-! A complete solve without a spectral promise or a preloaded factor. -/
 namespace UniformCut.SampledChecks
 noncomputable section
-open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor RealRAM.Schur
+open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur
 
 variable (G : RealRAM.Graph 1 0)
 

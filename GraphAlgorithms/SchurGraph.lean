@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.Schur
-import MatrixAlgorithms.Banked.Dense
+import GraphAlgorithms.Schur
+import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! Realize the weighted graph after elimination. This dense enumeration
 of ordered pairs is only a witness for equality of Laplacians. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A : Mat n}
 
@@ -42,4 +43,4 @@ theorem graph_after_pivot (G : Graph n m) (k : Fin n) :
   ⟨graph h.1, lap_of_zero_shift h.1 h.2⟩
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

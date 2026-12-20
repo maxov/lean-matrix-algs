@@ -28,7 +28,7 @@ theorem pairs : exampleStar.input.pairs = (![(0,1),(1,0)] : Tape 2) := by
 theorem probability : prob exampleStar.input.w exampleStar.input.pairs = 3/64 := by
   rw [pairs]
   change prob (![1,3] : Vec 2) (![(0,1),(1,0)] : Tape 2) = _
-  norm_num [prob,Fin.prod_univ_two,CliqueSample.mass,CliqueSample.total,Fin.sum_univ_two]
+  norm_num [prob,Fin.prod_univ_two,GraphAlgorithms.CliqueSample.mass,GraphAlgorithms.CliqueSample.total,Fin.sum_univ_two]
 
 theorem two_edges (s : Memory) (h : (RAM.Source 3).holds exampleStar s) :
     let r := RealRAM.run RAM.program emptyEnv s

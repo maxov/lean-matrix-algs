@@ -1,11 +1,12 @@
-import GraphAlgorithms.Banked.SchurClique
-import GraphAlgorithms.Banked.SchurError
+import GraphAlgorithms.Banked.Graph
+import GraphAlgorithms.SchurClique
+import GraphAlgorithms.SchurError
 
 /-! Sparse elimination works with individual copies. Loops have zero
 Laplacian and are never presented to the sampler. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur MatrixAlgorithms.SparseFactor
+open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
 
 structure Edge (n : ℕ) where
@@ -158,8 +159,8 @@ theorem listed (L : Bag n) (d : Vec n) (k i : Fin n) :
 
 theorem star_energy (L : Bag n) (k : Fin n) (x : Vec n) :
     ((star L k).map (cost x)).sum =
-      CliqueSample.star (weights L k) (x ∘ endpoint L k) (x k) := by
-  rw [← Fin.sum_univ_fun_getElem,CliqueSample.star]
+      GraphAlgorithms.CliqueSample.star (weights L k) (x ∘ endpoint L k) (x k) := by
+  rw [← Fin.sum_univ_fun_getElem,GraphAlgorithms.CliqueSample.star]
   apply sum_congr rfl
   intro i _
   have h := (List.mem_filter.mp ((star L k).get_mem i)).2

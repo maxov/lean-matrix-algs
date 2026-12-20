@@ -1,12 +1,13 @@
-import GraphAlgorithms.Banked.Graph
+import GraphAlgorithms.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-! Local algebra for Kyng and Sachdeva's CliqueSample (arXiv:1605.02353,
 Algorithm 2). Indices stand for incident edge copies, so parallel edges
 are allowed. Equal endpoint potentials give zero contribution. -/
-namespace RealRAM.CliqueSample
+namespace GraphAlgorithms.CliqueSample
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Finset
 variable {k : ℕ} (w x : Vec k)
 
@@ -95,4 +96,4 @@ theorem sample_le (hw : ∀ i, 0 < w i) (i j : Fin k) (t : ℝ) :
   linarith only [sq_nonneg (w i * (t-x i) + w j * (t-x j))]
 
 end
-end RealRAM.CliqueSample
+end GraphAlgorithms.CliqueSample

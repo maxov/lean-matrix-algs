@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.SchurError
+import GraphAlgorithms.SchurError
 
 /-! Add a single ground vertex to a shifted graph. Restricting perturbations
 and pivots to the other vertices preserves the error bound. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} (G : Graph n m) (d : Vec n) (hd : ∀ i, 0 ≤ d i)
 
@@ -97,4 +98,4 @@ theorem grounded_preconditioner (pos : ∀ i, 0 < d i)
   exact ⟨F,p,g⟩
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

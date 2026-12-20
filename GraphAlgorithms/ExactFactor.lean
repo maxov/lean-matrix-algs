@@ -1,11 +1,11 @@
-import GraphAlgorithms.Banked.Pivot
-import GraphAlgorithms.Banked.FactorPass
+import GraphAlgorithms.Pivot
 
 /-! Exact elimination in any vertex order. The symmetric congruence is
 valid for every prefix and for singular systems. Strictly positive shifts
 ensure that the unmodified pivots form a positive diagonal. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A : Mat n}
 
@@ -157,19 +157,5 @@ theorem solve (h : Network A) (pos : Strict A) {l : List (Fin n)} (done : Comple
     (b : Vec n) : A *ᵥ correct (factor h pos l) b = b :=
   (solve_iff h done b).mpr fun i z => False.elim ((positive h pos l i).ne' z)
 
-/-- Query cost only. The stored factor can be reused for every RHS. -/
-theorem query (h : Network A) (pos : Strict A) {l : List (Fin n)} (done : Complete l)
-    (b : Vec n) :
-    Hoare correction (fun s => s.nat 0 0 = n ∧ Stored (factor h pos l) s ∧ Holds 7 b s)
-      (fun t => Stored (factor h pos l) t ∧ ∃ y, Holds 7 y t ∧ A *ᵥ y = b)
-      (9 + 10*n + 50*(build A l).ops.length) := by
-  apply liftHoare
-  rintro s ⟨hn,stored,hb⟩
-  apply (correction_spec stored hn hb).weaken (fun _ => id) _
-  · simp only [factor,correctionTime]
-    omega
-  rintro t ⟨f,y⟩
-  exact ⟨stored.keep f (by decide) (by decide),_,y,solve h pos done b⟩
-
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

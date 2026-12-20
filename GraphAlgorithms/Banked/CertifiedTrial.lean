@@ -5,7 +5,7 @@ import GraphAlgorithms.Banked.EliminationVariance
 works for all right-hand sides, precisions and initial scratch data. -/
 namespace RealRAM.Elim
 noncomputable section
-open Finset Schur MatrixAlgorithms.SparseFactor
+open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
 
 theorem run_add (V : Finset (Fin n)) (s : Store n) (f g : Store n → ℝ) :

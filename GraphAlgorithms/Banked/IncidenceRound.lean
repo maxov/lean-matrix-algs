@@ -41,7 +41,7 @@ theorem pack_step {le : a.edges.length ≤ M} {k : Fin (n+1)}
     · intro i
       by_cases e : i = j.succ
       · simpa [Store.step,e,Store.pivot_eq] using!
-          (Schur.system_network (graph a.edges) _ h.nn).diag j.succ
+          (GraphAlgorithms.Schur.system_network (graph a.edges) _ h.nn).diag j.succ
       simpa [Store.step,e] using h.nn i
     · intro i hi
       obtain ⟨ne,mem⟩ := mem_erase.mp hi

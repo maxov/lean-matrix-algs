@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.Schur
-import GraphAlgorithms.Banked.CliqueSample
+import GraphAlgorithms.Schur
+import GraphAlgorithms.CliqueSample
 
 /-! A pivot in the matrix model and its replacement by sampled edges.
 The incident list can contain parallel copies with different weights. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor CliqueSample
 variable {n r : ℕ} {A : Mat n} {k : Fin n}
 
@@ -53,4 +54,4 @@ theorem sampled_schur (h : Network A) (hz : shift A k = 0)
   exact replace_star h hz j w hr hw listed x
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur

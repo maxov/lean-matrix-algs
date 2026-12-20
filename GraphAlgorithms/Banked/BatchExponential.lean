@@ -5,17 +5,17 @@ import GraphAlgorithms.Banked.BatchVariance
 one position with a fresh independent draw preserves the product law. -/
 namespace RealRAM.Elim.MGF
 noncomputable section
-open Matrix Finset Schur MatrixAlgorithms.SparseFactor Moment
+open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n d : ℕ} {w : Vec d} {s r : ℝ} {H : Mat n}
 
-def law (w : Vec d) (p : Pair d) := CliqueSample.mass w p.1 p.2
+def law (w : Vec d) (p : Pair d) := GraphAlgorithms.CliqueSample.mass w p.1 p.2
 
 theorem law_nn (hw : ∀ i, 0 < w i) (p : Pair d) : 0 ≤ law w p :=
-  (CliqueSample.distribution w (Nat.zero_lt_of_lt p.1.isLt) hw).1 _ _
+  (GraphAlgorithms.CliqueSample.distribution w (Nat.zero_lt_of_lt p.1.isLt) hw).1 _ _
 
 theorem law_sum (hw : ∀ i, 0 < w i) (i : Fin d) : ∑ p, law w p = 1 := by
   rw [Fintype.sum_prod_type]
-  exact (CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
+  exact (GraphAlgorithms.CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
 
 private def swap (i : Fin d) : Equiv.Perm (Tape d × Pair d) :=
   Function.Involutive.toPerm (fun a => (Function.update a.1 i a.2, a.1 i)) (by

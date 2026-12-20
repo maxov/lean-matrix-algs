@@ -200,15 +200,15 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9f
 
-- [ ] `GraphAlgorithms.Banked.ExactFactor` † — `solve`, `query`
-- [ ] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
+- [x] `GraphAlgorithms.Banked.ExactFactor` † — `solve`, `query`
+- [x] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
 - [ ] `GraphAlgorithms.Banked.RawQuery` † — `body_cost`, `raw_query`
-- [ ] `GraphAlgorithms.Banked.Schur` † — `separate_network`, `separate_strict`
+- [x] `GraphAlgorithms.Banked.Schur` † — `separate_network`, `separate_strict`
 - [ ] `GraphAlgorithms.Banked.SchurBuild` † — `compile`, `compile_spec`
 - [ ] `GraphAlgorithms.Banked.SchurEmit` † — `column`, `column_spec`
-- [ ] `GraphAlgorithms.Banked.SchurError` † — `Trace.good`, `Trace.preconditioner`
-- [ ] `GraphAlgorithms.Banked.SchurGraph` † — `lap_of_zero_shift`, `graph_after_pivot`
-- [ ] `GraphAlgorithms.Banked.SchurGround` † — `restrict_trace`, `grounded_preconditioner`
+- [x] `GraphAlgorithms.Banked.SchurError` † — `Trace.good`, `Trace.preconditioner`
+- [x] `GraphAlgorithms.Banked.SchurGraph` † — `lap_of_zero_shift`, `graph_after_pivot`
+- [x] `GraphAlgorithms.Banked.SchurGround` † — `restrict_trace`, `grounded_preconditioner`
 - [ ] `GraphAlgorithms.Banked.SchurUpdate` † — `order`, `all_spec`
 - [ ] `GraphAlgorithms.Banked.SparseSolve` † — `standalone_spec`, `growth`
 
@@ -235,7 +235,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [ ] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
 - [ ] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
-- [ ] `GraphAlgorithms.Banked.CliqueSample` † — `unbiased`, `sample_le`
+- [x] `GraphAlgorithms.Banked.CliqueSample` † — `unbiased`, `sample_le`
 - [ ] `GraphAlgorithms.Banked.Multiedges` † — `listed`, `star_energy`
 - [ ] `GraphAlgorithms.Banked.PivotPool` † — `measured`, `law`
 - [ ] `GraphAlgorithms.Banked.PivotRank` † — `go_spec`, `rank_spec`
@@ -244,7 +244,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `GraphAlgorithms.Banked.QuantileRAM` † — `algorithm`, `complexity`
 - [ ] `GraphAlgorithms.Banked.QuantileScan` † — `Table`, `scan_spec`
 - [ ] `GraphAlgorithms.Banked.QuantileSearch` † — `half`, `search_spec`
-- [ ] `GraphAlgorithms.Banked.SchurClique` † — `replace_star`, `sampled_schur`
+- [x] `GraphAlgorithms.Banked.SchurClique` † — `replace_star`, `sampled_schur`
 
 ### 10d
 
@@ -642,3 +642,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9d and 11g, row independence. The shared row_gram_iff uses Mathlib's rank_self_mul_transpose over ordered fields. Dense.gramCheck forms the transpose and Gram product, runs checked elimination and stores a scalar flag. The execution costs 51+11dm+23m+27m²+20m²d+48m³ through halt, previously 48+17dm+30m+27m²+46m²d+75m³. Tests cover zero rows, zero columns and the identity. Removed Banked.Regularity. Discrepancy.DenseRAM hosts all three packed-input bridges and sums the exact test prices. RowSelect and Charpoly now import only the mathematics. All Discrepancy modules are free of banked dependencies, enforced transitively. The full selector, projector, sample generation and downstream counts remain open. Full build, audit of 17,587 declarations and replay of Discrepancy (108), MatrixAlgorithms (108) and RealRAM (171) passed.
 - 9e and 11b, dense shifted systems. LapMatrix builds a row-major diagonal plus Laplacian using a cleared buffer, a diagonal scatter and four edge passes. The unit variant takes 4n²+10n+62m+25 instructions from live pointers and the supplied-diagonal version takes n more. LapSolve solves from three edge arrays and two length-prefixed vectors. UniformCut.DenseSolve now gives actual Frontier execution and a uniform search theorem with the existing SDD assumptions and all residual and energy tolerances. Time from graph through halt is 48n³+41n²+38n+62m+74, replacing 75n³+69n²+49n+96m+43. The banked diagonal adjustment and memory predicate still needed by ExactElimination are local to that client. Audit protects DenseSolve transitively. Full build, audit of 17,752 declarations and replay of graph (121) and UniformCut (278) passed.
 - 9e, electrical responses. ShiftedSolver keeps arbitrary prepared data in a persistent memory range and handles every RHS. The dense version computes P once with no connectivity or degree assumption. Each readout adds 17m+10n+28 to the solver query. The program returns two length-prefixed vectors and the limiting escape mass. The assembled dense bound is 48n³+41n²+47n+79m+116 including halt, replacing 75n³+69n²+43n+110m+57. Verified 4,269 instructions on the unit path, previously 6,463. Removed the banked solver, readout, cut aliases, path test, complexity and inverse. Banked.ElectricalMatrix is still required only by UniformCut.ExactElimination. Full build, audit of 17,779 declarations and replay of graph (127), RealRAM (156) and UniformCut (276) passed.
+- 9f, Schur mathematics and prepared solves. Moved the network, pivot, exact factorization, grounding, clique law and error arguments to the mathematical library. Schur.packed_query solves every consistent system, including singular ones, directly on a packed factor, preserving its memory. The in-place query costs 34q+13n+26 instructions for q stored edits. Graph assembly and factor construction are separate obligations. The old builder and randomized clients still use the shared mathematics. Full build, audit of 17,804 declarations and replay of graph (141) and RealRAM (156) passed.

@@ -17,7 +17,7 @@ theorem box_mem (f : Fin n → Fin n) (x : Vec n) :
     x ∈ box w f ↔ (∀ i, x i ∈ Set.Ico 0 1) ∧ ∀ i, InBin w (x i) (f i) := by
   have pos (i : Fin n) : 0 < cum w n := by
     rw [last]
-    exact CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hw
+    exact GraphAlgorithms.CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hw
   constructor
   · intro h
     have bin (i : Fin n) : InBin w (x i) (f i) :=
@@ -33,10 +33,10 @@ theorem box_mem (f : Fin n → Fin n) (x : Vec n) :
 
 include hw in
 theorem volume_box (f : Fin n → Fin n) :
-    (volume (box w f)).toReal = ∏ i, w (f i) / CliqueSample.total w := by
+    (volume (box w f)).toReal = ∏ i, w (f i) / GraphAlgorithms.CliqueSample.total w := by
   have le (i : Fin n) : cum w (f i).val / cum w n ≤ cum w ((f i).val+1) / cum w n :=
     div_le_div_of_nonneg_right (mono _ hw (by omega))
-      (by rw [last]; exact (CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hw).le)
+      (by rw [last]; exact (GraphAlgorithms.CliqueSample.total_pos _ (Nat.zero_lt_of_lt i.isLt) hw).le)
   rw [box,Real.volume_pi_Ico_toReal le]
   apply Finset.prod_congr rfl
   intro i _
@@ -78,7 +78,7 @@ theorem law (init : Input → Memory) (ok : ∀ a, inputs.holds a (init a)) (t :
     volume_box _ hw,volume_box _ (fun _ => one_pos),← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro i _
-  simp [CliqueSample.mass,CliqueSample.total,div_eq_mul_inv]
+  simp [GraphAlgorithms.CliqueSample.mass,GraphAlgorithms.CliqueSample.total,div_eq_mul_inv]
 
 end
 end RealRAM.Quantile

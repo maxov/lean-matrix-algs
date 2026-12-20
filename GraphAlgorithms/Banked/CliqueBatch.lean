@@ -4,30 +4,30 @@ import GraphAlgorithms.Banked.Multiedges
 empty tape with mass one, so isolates need no special random choice. -/
 namespace RealRAM.Elim
 noncomputable section
-open Matrix Finset Schur MatrixAlgorithms.SparseFactor
+open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n r : ℕ}
 
 abbrev Pair (r : ℕ) := Fin r × Fin r
 abbrev Tape (r : ℕ) := Fin r → Pair r
 
 def prob (w : Vec r) (t : Tape r) :=
-  ∏ i, CliqueSample.mass w (t i).1 (t i).2
+  ∏ i, GraphAlgorithms.CliqueSample.mass w (t i).1 (t i).2
 
 theorem prob_nonneg (w : Vec r) (hw : ∀ i, 0 < w i) (t : Tape r) : 0 ≤ prob w t :=
-  prod_nonneg fun i _ => (CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).1 _ _
+  prod_nonneg fun i _ => (GraphAlgorithms.CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).1 _ _
 
 theorem prob_sum (w : Vec r) (hw : ∀ i, 0 < w i) : ∑ t, prob w t = 1 := by
   unfold prob
-  rw [← Fintype.prod_sum (fun (_ : Fin r) (p : Pair r) => CliqueSample.mass w p.1 p.2)]
+  rw [← Fintype.prod_sum (fun (_ : Fin r) (p : Pair r) => GraphAlgorithms.CliqueSample.mass w p.1 p.2)]
   apply prod_eq_one
   intro i _
   rw [Fintype.sum_prod_type]
-  exact (CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
+  exact (GraphAlgorithms.CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
 
 theorem one_draw (w : Vec r) (hw : ∀ i, 0 < w i) (f : Pair r → ℝ) (i : Fin r) :
-    (∑ t, prob w t * f (t i)) = ∑ a, ∑ b, CliqueSample.mass w a b * f (a,b) := by
+    (∑ t, prob w t * f (t i)) = ∑ a, ∑ b, GraphAlgorithms.CliqueSample.mass w a b * f (a,b) := by
   let g (j : Fin r) (p : Pair r) :=
-    CliqueSample.mass w p.1 p.2 * (if i = j then f p else 1)
+    GraphAlgorithms.CliqueSample.mass w p.1 p.2 * (if i = j then f p else 1)
   have eq (t : Tape r) : prob w t * f (t i) = ∏ j, g j (t j) := by
     simp only [g,prod_mul_distrib,prob,prod_ite_eq,mem_univ,ite_true]
   simp_rw [eq]
@@ -35,7 +35,7 @@ theorem one_draw (w : Vec r) (hw : ∀ i, 0 < w i) (f : Pair r → ℝ) (i : Fin
   · simp [g,Fintype.sum_prod_type]
   · intro j _ ne
     simp only [g,ite_eq_right (Ne.symm ne),mul_one,Fintype.sum_prod_type]
-    exact (CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
+    exact (GraphAlgorithms.CliqueSample.distribution w (Nat.zero_lt_of_lt i.isLt) hw).2
   · simp
 
 def join (a b : Edge n) (k : Fin n) : Edge n :=
@@ -85,7 +85,7 @@ theorem update_quiet (t : Tape (degree L k)) (j : Fin n) (h : j = k ∨ Quiet L 
 
 theorem batch_mean (x : Vec n) :
     (∑ t, prob (weights L k) t * (graph (batch L k t)).energy x) =
-    CliqueSample.clique (weights L k) (x ∘ endpoint L k) := by
+    GraphAlgorithms.CliqueSample.clique (weights L k) (x ∘ endpoint L k) := by
   by_cases h : 0 < degree L k
   · let f := fun p => cost x (draw L k p)
     have eq (t) : (graph (batch L k t)).energy x = ∑ i, f (t i) := by
@@ -95,9 +95,9 @@ theorem batch_mean (x : Vec n) :
     rw [sum_comm]
     simp_rw [one_draw _ (weights_pos L k) f]
     rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
-    exact CliqueSample.unbiased (weights L k) (x ∘ endpoint L k) h (weights_pos L k)
+    exact GraphAlgorithms.CliqueSample.unbiased (weights L k) (x ∘ endpoint L k) h (weights_pos L k)
   have : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
-  simp [batch,energy,List.map_ofFn,List.sum_ofFn,CliqueSample.clique]
+  simp [batch,energy,List.map_ofFn,List.sum_ofFn,GraphAlgorithms.CliqueSample.clique]
 
 /-- The law of the *whole* output multigraph agrees in expectation with
 the exact Schur complement, including repeated endpoints and isolates. -/
@@ -133,7 +133,7 @@ theorem update_mean (x : Vec n) :
     simp [schur,quiet_row q]
   have : IsEmpty (Fin (degree L k)) := ⟨fun i => h (Nat.zero_lt_of_lt i.isLt)⟩
   rw [same,energy,eq,← energy]
-  simp [CliqueSample.clique,Graph.energy,quad]
+  simp [GraphAlgorithms.CliqueSample.clique,Graph.energy,quad]
 
 end
 end RealRAM.Elim

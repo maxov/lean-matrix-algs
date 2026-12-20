@@ -36,7 +36,7 @@ theorem sums {ι : Type} [Fintype ι] (w : Vec d) (f : Tape d → ι → ℝ) :
   rw [sum_comm]
 
 def mean (w : Vec d) (f : Pair d → ℝ) :=
-  ∑ p : Pair d, CliqueSample.mass w p.1 p.2 * f p
+  ∑ p : Pair d, GraphAlgorithms.CliqueSample.mass w p.1 p.2 * f p
 
 theorem single (hw : ∀ i, 0 < w i) (f : Pair d → ℝ) (i : Fin d) :
     avg w (fun t => f (t i)) = mean w f := by
@@ -46,7 +46,7 @@ theorem cross (w : Vec d) (f : Pair d → ℝ) (zero : mean w f = 0)
     {i j : Fin d} (ne : i ≠ j) :
     avg w (fun t => f (t i) * f (t j)) = 0 := by
   let g (l : Fin d) (p : Pair d) :=
-    CliqueSample.mass w p.1 p.2 * ((if l = i then f p else 1) * (if l = j then f p else 1))
+    GraphAlgorithms.CliqueSample.mass w p.1 p.2 * ((if l = i then f p else 1) * (if l = j then f p else 1))
   have eq (t : Tape d) : prob w t * (f (t i) * f (t j)) = ∏ l, g l (t l) := by
     simp only [g,prob,prod_mul_distrib,prod_ite_eq',mem_univ,ite_true]
   simp only [avg,eq]

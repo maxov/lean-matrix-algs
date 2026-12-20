@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.ExactFactor
+import GraphAlgorithms.ExactFactor
 import MatrixAlgorithms.Banked.Dense
 import GraphAlgorithms.Banked.SparseSolve
 
@@ -6,6 +6,7 @@ import GraphAlgorithms.Banked.SparseSolve
 one edit per strictly negative entry. The diagonal and all zeros are skipped. -/
 namespace RealRAM.Schur.RAM
 noncomputable section
+open GraphAlgorithms.Schur
 open MatrixAlgorithms.SparseFactor
 variable {n m p : ℕ} {s t : Memory} {A : Mat n} {ops : List (Edit n)}
   {G : Graph n m} {d b : Vec n}

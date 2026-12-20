@@ -20,7 +20,7 @@ def bill (n m r p : ℕ) (z : Store (n+1)) :=
 theorem mean_bill (pos : ∀ i, 0 < d i) (hr : 0 < r) (p : ℕ) :
     Elim.run (active n) (Elim.setup G d pos r hr)
       (fun z => (bill n m r p z : ℝ)) ≤ (allowance n m r p : ℝ) := by
-  have draw := (expected_setup (Schur.grounded G d (fun i => (pos i).le)) r hr (active n)).1
+  have draw := (expected_setup (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr (active n)).1
   rw [active_card] at draw
   let f := fun z : Store (n+1) => (z.draws : ℝ)
   have query : Elim.run (active n) (Elim.setup G d pos r hr)

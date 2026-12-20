@@ -1,3 +1,7 @@
+import GraphAlgorithms.SchurQuery
+import GraphAlgorithms.SchurGraph
+import GraphAlgorithms.SchurGround
+import GraphAlgorithms.SchurClique
 import GraphAlgorithms.ElectricalChecks
 import GraphAlgorithms.SweepChecks
 import GraphAlgorithms.SolverChecks

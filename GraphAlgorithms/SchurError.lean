@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.ExactFactor
+import GraphAlgorithms.ExactFactor
 
 /-! Deterministic error accounting for approximate elimination. At each
 pivot the error is the sampled fill minus the exact fill, supported on
 the remaining vertices. The final error is their ordinary sum. -/
-namespace RealRAM.Schur
+namespace GraphAlgorithms.Schur
 noncomputable section
+open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {A D E : Mat n} {s : State n} {l : List (Fin n)}
 
@@ -150,4 +151,4 @@ theorem Trace.preconditioner {G : Graph n m} {d : Vec n} (tr : Trace (system G d
   ⟨_,rfl,fun _ => rfl,tr.good done small (tr.positive done small hd)⟩
 
 end
-end RealRAM.Schur
+end GraphAlgorithms.Schur
