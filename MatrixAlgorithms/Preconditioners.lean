@@ -76,24 +76,10 @@ theorem sparse_room (z : SparseInput) :
   unfold COO.height COO.weights COO.columns extra
   split <;> omega
 
-/-- A uniform logarithmic word bound with no prescribed iteration schedule. -/
-private theorem linear {F : Shape} (A : Family F) (size : Input F Diag → ℕ)
-    (pc : (program A diagonal reuse).size < 2^8)
-    (room : ∀ z, correction A diagonal reuse z+z.n ≤ 16*size z+15)
-    (time : ∀ z, budget A diagonal z ≤ 42*size z) :
-    UniformComputableInOLogWord (enc A diagonal) vectorEnc (solve A diagonal) size id := by
-  apply UniformComputableInOLogWord.of_program (k := 8) (c := 42)
-    ((program A diagonal reuse).program 0) (by decide) (by decide)
-  intro z w hw fit
-  obtain ⟨wide,enough⟩ := space_of_width hw
-  obtain ⟨t,run,cost⟩ := solve_run A diagonal reuse z
-    (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)) ((room z).trans_lt enough) fit
-  exact ⟨t,run,cost.trans (time z)⟩
-
 theorem dense_bound :
     UniformComputableInOLogWord (enc rows diagonal) vectorEnc (solve rows diagonal)
       (fun z => (z.k+1)*(z.n^2+z.n+1)) id := by
-  apply linear true rows _ (by decide)
+  apply solve_log rows diagonal true _ (c := 42) (by decide) (by decide)
   · intro z
     apply (dense_room true z).trans
     rw [Nat.succ_mul z.k]
@@ -108,7 +94,7 @@ theorem dense_bound :
 theorem sparse_bound :
     UniformComputableInOLogWord (enc triples diagonal) vectorEnc (solve triples diagonal)
       (fun z => (z.k+1)*(z.n+z.a.1+1)) id := by
-  apply linear true triples _ (by decide)
+  apply solve_log triples diagonal true _ (c := 42) (by decide) (by decide)
   · intro z
     apply (sparse_room true z).trans
     rw [Nat.succ_mul z.k]

@@ -56,5 +56,19 @@ theorem solve_work {size : Input F G → ℕ} {g : ℕ → ℕ} {c : ℕ}
       (fun z w => width A B reuse z ≤ w) :=
   ⟨_,solve_uniform A B reuse,c,0,pos,fun z _ _ _ _ _ => bound z⟩
 
+/-- A uniform logarithmic word bound with no prescribed iteration schedule. -/
+theorem solve_log (size : Input F G → ℕ) {c : ℕ} (pos : 0 < c)
+    (pc : (program A B reuse).size < 2^8)
+    (room : ∀ z, correction A B reuse z+z.n ≤ 16*size z+15)
+    (time : ∀ z, budget A B z ≤ c*size z) :
+    UniformComputableInOLogWord (enc A B) vectorEnc (solve A B) size id := by
+  apply UniformComputableInOLogWord.of_program (k := 8) (c := c)
+    ((program A B reuse).program 0) (by decide) pos
+  intro z w hw fit
+  obtain ⟨wide,enough⟩ := space_of_width hw
+  obtain ⟨t,run,cost⟩ := solve_run A B reuse z
+    (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)) ((room z).trans_lt enough) fit
+  exact ⟨t,run,cost.trans (time z)⟩
+
 end
 end MatrixAlgorithms.Preconditioned
