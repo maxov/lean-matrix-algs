@@ -1,4 +1,5 @@
 import GraphAlgorithms.RowChecks
+import GraphAlgorithms.CoalesceChecks
 import GraphAlgorithms.RowStep
 import GraphAlgorithms.PlainRows
 import GraphAlgorithms.Approximation
