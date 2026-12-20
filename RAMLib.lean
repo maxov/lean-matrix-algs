@@ -5,7 +5,7 @@ public import RAMLib.GenericRAM.Scratch
 public import RAMLib.Algebraic.Allocation
 public import RAMLib.Algebraic.Arithmetic
 public import RAMLib.Algebraic.Array
-public import RAMLib.Algebraic.Width
+public import RAMLib.Algebraic.Search
 public import RAMLib.Algebraic.Order
 public import RAMLib.Algebraic.Scan
 public import RAMLib.Random

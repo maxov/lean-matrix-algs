@@ -1,6 +1,5 @@
 import GraphAlgorithms.RowChecks
-import GraphAlgorithms.TargetBuilder
-import GraphAlgorithms.TargetInput
+import GraphAlgorithms.TargetWork
 import GraphAlgorithms.BuilderChecks
 import GraphAlgorithms.QuantileWork
 import GraphAlgorithms.SamplingWork
