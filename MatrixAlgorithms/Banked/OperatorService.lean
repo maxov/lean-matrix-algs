@@ -79,36 +79,5 @@ def reusable : Reusable A.service where
     · exact False.elim h
     exact Or.inr (Or.inr (A.writes 1 3 b h))
 
-/-- Use the answer as the next request. Moving it costs a full vector
-copy. The independent live vector in bank 2 survives both calls. -/
-def twice := A.service.build ;; A.service.query ;;
-  tabulate (.load 0 (.lit 0)) 1 (.load 3 (.index 0)) ;; A.service.query
-
-theorem twoQueries {n : ℕ} (a : F n n) (x y : Vec n) :
-    Hoare A.twice
-      (fun s => A.raw.holds ⟨n,n,a⟩ s ∧ Holds 1 x s ∧ Holds 2 y s)
-      (fun t => A.raw.holds ⟨n,n,a⟩ t ∧ Holds 1 (A.action a x) t ∧ Holds 2 y t ∧
-        Holds 3 (A.action a (A.action a x)) t)
-      (0 + (A.cost a x + (3 + n*6 + A.cost a (A.action a x)))) := by
-  unfold twice
-  refine Hoare.seq (p := A.service.build) (a := 0) (Q := fun s => A.raw.holds ⟨n,n,a⟩ s ∧ Holds 1 x s ∧ Holds 2 y s) (fun _ h => ⟨h,le_rfl⟩) ?_
-  apply liftHoare
-  rintro s ⟨⟨hr,hc,m⟩,v,u⟩
-  apply (A.call (src := 1) (dst := 3) a x s (by decide) (by decide) hr hc m v).bind
-  rintro t ⟨f,z⟩
-  apply (tabulate_spec (ext := false) emptyEnv t (.load 0 (.lit 0)) 1 (.load 3 (.index 0))
-    (A.action a x) ((congrFun (congrFun f.nat 0) 0).trans hr)
-    (fun i _ g e => (g.cell i e 3).trans (z i))).bind
-  rintro l ⟨g,q⟩
-  apply (A.call (src := 1) (dst := 3) a (A.action a x) l (by decide) (by decide)
-    (by rw [g.nat,f.nat,hr]) (by rw [g.nat,f.nat,hc])
-    (by rw [g.nat,f.nat,g.scalar 0 (by decide),f.scalar 0 (by decide)]; exact m) q).post
-  rintro p ⟨h,out⟩
-  refine ⟨?_, h.keep (by decide) q,
-    h.keep (by decide) (g.keep (by decide) (f.keep (by decide) u)),out⟩
-  change p.nat 0 0 = n ∧ p.nat 0 1 = n ∧ A.storage.cells a p.nat (p.scalar 0)
-  rw [h.nat,g.nat,f.nat,h.scalar 0 (by decide),g.scalar 0 (by decide),f.scalar 0 (by decide)]
-  exact ⟨hr,hc,m⟩
-
 end
 end RealRAM.Operator

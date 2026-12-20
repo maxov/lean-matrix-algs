@@ -8,7 +8,7 @@ The main `RealRAM` import includes this module. Names below are relative to
 
 | Milestone | Entry points | Source and target | Quantified inputs and guarantees |
 |---|---|---|---|
-| E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](MatrixAlgorithms/Banked/OperatorService.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. Two square applications pay one copy of cost 3 + 6n. |
+| E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](MatrixAlgorithms/OperatorCall.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. On Frontier, two square applications pay eight argument moves and one copy with setup at 7n + 6. |
 | F | [`Realization.comp`](RealRAM/Realization.lean), [`Shared.both`](MatrixAlgorithms/Banked/Shared.lean), [`Shared.once`](MatrixAlgorithms/Banked/CallTrace.lean) | Direct composition of certified calls | Every matching memory for a linked operator with r rows. Both placements cost at most M + (6 + 12r) + (3 + 9r). Only one product appears in the measured trace. |
 | G | [`Vector`](MatrixAlgorithms/VectorCompose.lean), [`Body`](MatrixAlgorithms/Banked/Combinators.lean), [`Indexed`](MatrixAlgorithms/IndexedWork.lean) | Functional specifications to core RAM witnesses | The Frontier budgets for addition, dot and x + 2y are 10n + 9, 9n + 11 and 20n + 12, including halt. Frontier gather and additive scatter cost at most 9m + 10 and 11m + 12 including halt over m valid indices, including duplicates. |
 | H | [`Clients.solver_time`](MatrixAlgorithms/Banked/Clients.lean), [`Richardson.approximation`](MatrixAlgorithms/Banked/RichardsonProof.lean) | Richardson recurrence to core RAM | All compatible square direct operators and runtime n, k. Budget 3 + k(MA + MB + 21n + 8) given per-step envelopes. Convergence also needs a solution and contraction. Dense and COO bounds below require neither. |
@@ -65,8 +65,7 @@ end
 4. With a supplied diagonal B, `Clients.dense_bound` and
    `Clients.sparse_bound` use constant 40 times (k+1)(n²+n+1) and
    (k+1)(m+n+1), respectively. COO entries may repeat. Direct setup is
-   `skip`. Computing reciprocals separately costs 3 + 8n by
-   `Operator.reciprocal_spec`.
+   `skip`. The [Frontier reciprocal program](MatrixAlgorithms/Reciprocal.lean) costs 12n + 7 including halt and guards zero denominators.
 5. `Richardson.convergence` uses the Euclidean norm √⟪v,v⟫. Given A x★ = b
    and contraction factor 0 ≤ ρ < 1, the error is at most ρᵏ times the
    initial error. The solution is quantified in the proof. `diagonalHalf`

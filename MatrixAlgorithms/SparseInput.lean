@@ -79,17 +79,19 @@ theorem length (a : Input) : (enc.encode a).length = size a := by
 
 variable {s : D}
 
-theorem unpack_arrays {A : COO m n z} (h : OutputsSlice s.mem 0 (triplesEnc.encode A.triples)) :
-    s.mem 0 = .inl z ∧ Arrays s 1 (columns z) (weights z) A := by
+theorem unpack_arrays {p : ℕ} {A : COO m n z} (h : OutputsSlice s.mem p (triplesEnc.encode A.triples)) :
+    s.mem p = .inl z ∧ Arrays s (p+1) (p+columns z) (p+weights z) A := by
   obtain ⟨rows, rest⟩ := MatrixAlgorithms.split (l := indexEnc.encode (indices A.row))
     (r := indexEnc.encode (indices A.col) ++ vectorEnc.encode (List.ofFn A.value)) h
-  rw [index_length, zero_add] at rest
+  rw [index_length] at rest
   obtain ⟨cols, vals⟩ := MatrixAlgorithms.split rest
   rw [index_length] at vals
-  have eq : z+1+(z+1)+1 = weights z := by unfold weights columns; omega
+  have eq : p+(z+1)+(z+1)+1 = p+weights z := by unfold weights columns; omega
   rw [vector_slice, eq] at vals
   obtain ⟨num, ids⟩ := index_slice.mp rows
-  exact ⟨num, ids, (index_slice.mp cols).2, vals.2⟩
+  have col := (index_slice.mp cols).2
+  rw [show p+(z+1)+1 = p+columns z by unfold columns; omega] at col
+  exact ⟨num, ids, col, vals.2⟩
 
 theorem unpack {a : Input} (h : OutputsSlice s.mem 0 (enc.encode a)) :
     s.mem 0 = .inl a.z ∧ Arrays s 1 (columns a.z) (weights a.z) a.A ∧
@@ -98,7 +100,9 @@ theorem unpack {a : Input} (h : OutputsSlice s.mem 0 (enc.encode a)) :
   obtain ⟨arr, rest⟩ := MatrixAlgorithms.split (l := triplesEnc.encode a.A.triples)
     (r := .inl a.m :: vectorEnc.encode (List.ofFn a.x)) h
   rw [triples_length, zero_add, outputsSlice_cons, vector_slice] at rest
-  exact ⟨(unpack_arrays arr).1, (unpack_arrays arr).2, rest⟩
+  obtain ⟨num, data⟩ := unpack_arrays arr
+  simp only [zero_add] at data
+  exact ⟨num, data, rest⟩
 
 end
 end MatrixAlgorithms.COO

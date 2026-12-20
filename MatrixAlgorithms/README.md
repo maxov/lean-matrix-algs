@@ -82,6 +82,21 @@ Append a length-prefixed y to the matrix-vector input. [`Bilinear.compute`](Bili
 
 The width threshold uses the full encoded length. [The regression proofs](BilinearChecks.lean) cover zero rows, zero columns and a duplicate entry whose two contributions give 60.
 
+## Reusable linear operators
+
+[`Operator.Implements`](Operator.lean) relates a fixed block, stored cells, an ordinary linear map and a query-dependent time bound. Register 14 holds the row count. The other arguments are the column count in 2, the matrix base in 7, the vector base in 5 and the result base in 4. Registers 0 and 1 contain the corresponding word constants. These constants, the row count and registers 16 through 23 survive the call. Both inputs precede the output. Leave a cell after the matrix for the last row pointer and room for the one-past output pointer.
+
+| Implementation | Persistent data | Block instructions |
+| --- | --- | --- |
+| [Identity](Operator.lean) | None | 7n + 3 |
+| [Diagonal](Operator.lean) | One length-prefixed vector | 10n + 4 |
+| [Dense](MatrixOperator.lean) | List of length-prefixed rows | m(9n + 11) + 7 |
+| [Coordinate list](MatrixOperator.lean) | Three lists of z entries each | 4m + 16z + 15 |
+
+[`invoke`](OperatorCall.lean) adds four register moves. `compose` prices the second call at the value actually produced by the first. `twoQueries` calls the same square operator twice and moves the first answer into the query buffer, for a total of T(x) + T(Ax) + 7n + 14. These are subroutine bounds before the enclosing program halts.
+
+[The query contract](OperatorService.lean) starts with the matrix and pointers in place. `Ready.put` shows that the request can be replaced without disturbing the matrix. The caller must pay to generate or copy a new request. A regression proof keeps a third value live through both calls.
+
 ## Richardson iteration
 
 For a square matrix A, the [verified step](RichardsonStep.lean) computes

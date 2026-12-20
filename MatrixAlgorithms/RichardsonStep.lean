@@ -47,7 +47,7 @@ theorem point_spec {l r : Reg} {p q : ℕ} (h : Fixed w a i s)
     (hl : s.regs l = .inl p) (hr : s.regs r = .inl q) (ne : r ≠ 4)
     (hp : p < 2^w) (hq : q < 2^w) :
     Exec w (point l r) s (pointed s p q) 2 ∧ Fixed w a i (pointed s p q) := by
-  refine ⟨(copy (dst := 4) hl hp).seq (copy (src := r) (dst := 5) ?_ hq),
+  refine ⟨(exec_copy (dst := 4) hl hp).seq (exec_copy (a := r) (dst := 5) ?_ hq),
     h.transfer ?_ ⟨by simp, fun _ _ => rfl⟩⟩
   · simp [Data.set, ne, hr]
   · intro j hj

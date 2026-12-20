@@ -95,21 +95,6 @@ def matVec (A : Operator F 0) : MatVec A.storage (fun a => A.cost a.data a.x) wh
 
 def bilinear (A : Operator F 0) := Bilinear.algorithm A.storage A.matVec
 
-/-- Composition for compatible square data. The intermediate occupies one
-bank. Its lifetime ends after the second call. -/
-theorem compose (A : Operator F 0) (B : Operator G 5) (a : F n n) (b : G n n)
-    (x : Vec n) (s : Memory) (hn : s.nat 0 0 = n) (hc : s.nat 0 1 = n)
-    (ha : A.storage.cells a s.nat (s.scalar 0)) (hb : B.storage.cells b s.nat (s.scalar 5))
-    (hx : Holds 1 x s) :
-    Hoare (B.code 1 3 ;; A.code 3 4) (· = s)
-      (fun t => Frame (Region.union (scalarBank 3) (scalarBank 4)) s t ∧
-        Holds 4 (A.action a (B.action b x)) t) (B.cost b x + A.cost a (B.action b x)) := by
-  apply (B.call (src := 1) (dst := 3) b x s (by decide) (by decide) hn hc hb hx).bind
-  rintro t ⟨f,y⟩
-  apply (A.call (src := 3) (dst := 4) a (B.action b x) t (by decide) (by decide)
-    (by rw [f.nat,hn]) (by rw [f.nat,hc]) (by rw [f.nat,f.scalar 0 (by decide)]; exact ha) y).post
-  exact fun _ h => ⟨f.frame.union h.1.frame,h.2⟩
-
 end Operator
 end
 end RealRAM

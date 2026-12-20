@@ -72,13 +72,6 @@ def live (a : Input) (i : ℕ) : Rep real 24 (Vec a.n) :=
 def pending (a : Input) (i : ℕ) : Rep real 24 (Vec a.n × Vec a.n) :=
   fun w xy s => Fixed w a i s ∧ Holds s 1 xy.1 ∧ Holds s (tmp a) xy.2
 
-/-- Copy a fitting address or counter without arithmetic. -/
-theorem copy {s : D} {w n : ℕ} {dst src : Reg} (h : s.regs src = .inl n) (fit : n < 2^w) :
-    Exec (M := real) w (.op (.copy dst src)) s (s.set dst (.inl n)) 1 := by
-  apply Cslib.Program.Exec.op
-  change (Op.copy (M := real) dst src).eval w s = _
-  simp [Op.eval, real, model, Data.move, h, admissible, fit]
-
 def setup : Block :=
   .seq Dense.locate <|
   .seq (.op (.copy 18 4)) <| .seq (.op (.copy 15 6)) <|
@@ -113,8 +106,8 @@ theorem setup_spec {a : Input} {w : ℕ} {s : D} (h : withSpace enc w a s) :
   have tmpEq := show tmp a = rhs a + a.n + 2 from rfl
   have rfit : rhs a < 2^w := by omega
   obtain ⟨d, run, reg, mem⟩ := Dense.locate_spec (dense a) rfl len m rfit
-  have first := copy (dst := 18) reg.left (by omega : base a < 2^w)
-  have bptr := copy (s := d.set 18 (.inl (base a))) (src := 6) (dst := 15) (by exact reg.dest) rfit
+  have first := exec_copy (dst := 18) reg.left (by omega : base a < 2^w)
+  have bptr := exec_copy (s := d.set 18 (.inl (base a))) (a := 6) (dst := 15) (by exact reg.dest) rfit
   refine ⟨_, run.seq (first.seq (bptr.seq
     ((exec_wordAdd (dst := 6) (a := 6) (b := 2) (u := rhs a) (v := a.n)
       (by exact reg.dest) (by exact reg.len) (by omega)).seq

@@ -1,3 +1,4 @@
+import MatrixAlgorithms.OperatorService
 import MatrixAlgorithms.Reciprocal
 import MatrixAlgorithms.ProductChecks
 import MatrixAlgorithms.Trace

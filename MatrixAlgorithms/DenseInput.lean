@@ -37,35 +37,46 @@ instance : RealEncodable Input := ⟨enc⟩
 
 def size (a : Input) := a.n + 2 + a.m * (a.n+1)
 
-theorem stride (a : Input) (l : List ℝ) (h : l ∈ rows a.A) :
-    (vectorEnc.encode l).length = a.n+1 := by
+variable {m n p : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+
+theorem stride (A : Matrix (Fin m) (Fin n) ℝ) (l : List ℝ) (h : l ∈ rows A) :
+    (vectorEnc.encode l).length = n+1 := by
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp h
   exact vector_length _
 
+theorem rows_length (A : Matrix (Fin m) (Fin n) ℝ) :
+    ((encList vectorEnc).encode (rows A)).length = m*(n+1)+1 := by
+  rw [encList_encode, List.length_cons, List.length_flatMap_of_forall_length_eq (stride A),
+    rows, List.length_ofFn]
+
 theorem length (a : Input) : (enc.encode a).length = size a := by
   change (vectorEnc.encode (List.ofFn a.x) ++ (encList vectorEnc).encode (rows a.A)).length = _
-  rw [List.length_append, vector_length, encList_encode, List.length_cons,
-    List.length_flatMap_of_forall_length_eq (stride a), rows, List.length_ofFn, size]
+  rw [List.length_append, vector_length, rows_length, size]
   omega
+
+theorem unpack_rows {s : D} (h : OutputsSlice s.mem p ((encList vectorEnc).encode (rows A))) :
+    s.mem p = .inl m ∧ Rows s (p+2) A := by
+  have nr : (rows A).length = m := List.length_ofFn
+  rw [encList_encode, nr, outputsSlice_cons] at h
+  refine ⟨h.1, ?_⟩
+  intro i j
+  have e := List.getElem?_flatMap_mul_add _ _ _ (stride A)
+    (show i.val < (rows A).length by rw [nr]; exact i.isLt)
+    (show j.val+1 < n+1 by omega)
+  unfold rows at e
+  rw [List.getElem_ofFn, vector_cells, List.getElem?_cons_succ,
+    List.getElem?_ofFn, dite_eq_left j.isLt] at e
+  obtain ⟨hi, val⟩ := List.getElem?_eq_some_iff.mp e
+  rw [show p+2+i.val*(n+1)+j.val = p+1+(i.val*(n+1)+(j.val+1)) by omega]
+  exact (h.2 _ hi).trans val
 
 /-- Expose all input coordinates from a slice. Additional inputs may follow it. -/
 theorem unpack {a : Input} {s : D} (h : OutputsSlice s.mem 0 (enc.encode a)) :
     s.mem 0 = .inl a.n ∧ Holds s 1 a.x ∧ s.mem (a.n+1) = .inl a.m ∧ Rows s (a.n+3) a.A := by
   obtain ⟨x, mat⟩ := MatrixAlgorithms.split
     (l := vectorEnc.encode (List.ofFn a.x)) (r := (encList vectorEnc).encode (rows a.A)) h
-  have nr : (rows a.A).length = a.m := List.length_ofFn
-  rw [zero_add, vector_length, encList_encode, nr, outputsSlice_cons] at mat
-  refine ⟨(vector_slice.mp x).1, (vector_slice.mp x).2, mat.1, ?_⟩
-  intro i j
-  have e := List.getElem?_flatMap_mul_add _ _ _ (stride a)
-    (show i.val < (rows a.A).length by rw [nr]; exact i.isLt)
-    (show j.val+1 < a.n+1 by omega)
-  unfold rows at e
-  rw [List.getElem_ofFn, vector_cells, List.getElem?_cons_succ,
-    List.getElem?_ofFn, dite_eq_left j.isLt] at e
-  obtain ⟨hi, val⟩ := List.getElem?_eq_some_iff.mp e
-  rw [show a.n+3+i.val*(a.n+1)+j.val = a.n+1+1+(i.val*(a.n+1)+(j.val+1)) by omega]
-  exact (mat.2 _ hi).trans val
+  rw [zero_add,vector_length] at mat
+  exact ⟨(vector_slice.mp x).1, (vector_slice.mp x).2, unpack_rows mat⟩
 
 end Dense
 end

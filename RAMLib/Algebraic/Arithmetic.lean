@@ -19,6 +19,13 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
     {r w : ℕ} {s : Data (model K less) r} {dst a b : Fin r} {x y : K}
 
+/-- Copy a fitting address or counter without arithmetic. -/
+theorem exec_copy {n : ℕ} (h : s.regs a = .inl n) (fit : n < 2^w) :
+    Exec (M := model K less) w (.op (.copy dst a)) s (s.set dst (.inl n)) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.copy (M := model K less) dst a).eval w s = _
+  simp [Op.eval, model, Data.move, h, admissible, fit]
+
 /-- Load a word constant that fits at the current width. -/
 theorem exec_word {n : ℕ} (fit : n < 2 ^ w) :
     Exec (M := model K less) w (.op (.const dst (.word n))) s (s.set dst (.inl n)) 1 := by
