@@ -1,6 +1,7 @@
 import UniformCut.Checks
 import UniformCut.MeasuredWork
 import UniformCut.PowerTrial
+import UniformCut.SampleSketch
 import UniformCut.DenseSolve
 import UniformCut.ExactChecks
 import UniformCut.ExactElimination
