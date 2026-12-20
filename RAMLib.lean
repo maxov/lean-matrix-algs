@@ -10,7 +10,8 @@ public import RAMLib.Algebraic.Scan
 public import RAMLib.Random
 public import RAMLib.Tape
 public import RAMLib.Rejection
-public import RAMLib.Algebraic.Trials
+public import RAMLib.Algebraic.SamplerLaw
+import RAMLib.SamplerChecks
 import RAMLib.Regression
 
 /-! Verified implementations on CSLib Frontier's Generic RAM. -/

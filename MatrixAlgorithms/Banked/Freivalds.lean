@@ -1,7 +1,7 @@
 import MatrixAlgorithms.Banked.FreivaldsTrial
 
 namespace RealRAM.Freivalds
-open Random Random.Sample RandomCode Matrix
+open Random RandomCode Matrix
 noncomputable section
 
 def check := Bilinear.denseAt 5 1 3 ;; Bilinear.denseAt 0 3 4 ;;

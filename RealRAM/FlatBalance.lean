@@ -1,4 +1,4 @@
-import RealRAM.FlatSampler
+import RealRAM.FlatRandom
 
 namespace RealRAM.Flat
 noncomputable section

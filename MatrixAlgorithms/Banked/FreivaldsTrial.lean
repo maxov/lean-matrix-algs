@@ -1,8 +1,7 @@
 import MatrixAlgorithms.Banked.FreivaldsMath
-import RealRAM.Sampler
 
 namespace RealRAM.Freivalds
-open Random Random.Sample RandomCode Matrix
+open Random RandomCode Matrix
 noncomputable section
 
 structure Input where
@@ -49,6 +48,10 @@ theorem Data.nat {b : ℕ} (h : Data a s) (ne : b ≠ 0) (v : ℕ) : Data a (s.w
     by simp [Memory.writeNat,Ne.symm ne,h.count],h.A,h.B,h.C⟩
 
 def flag (s : Memory) := s.nat 3 0
+def reg (b : ℕ) : NatExpr 0 := .load b (.lit 0)
+def setReg (b : ℕ) (x : NatExpr 0) : Program := .storeNat b (.lit 0) x
+def never : Test 0 := .lt (.lit 0) (.lit 0)
+
 def sampleBit : RandomCode false := .seq (.bit 2 (.lit 0))
   (.embed (.store 1 (reg 1) (.cast (reg 2)) ;; setReg 1 (.add (reg 1) (.lit 1))))
 def generate : RandomCode false := .seq (.embed (setReg 1 (.lit 0))) (.loop (reg 0) never sampleBit)

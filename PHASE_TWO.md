@@ -12,10 +12,10 @@ The main `RealRAM` import includes this module. Names below are relative to
 | F | [`Shared.once`, `Shared.verified`](MatrixAlgorithms/Shared.lean) | One Frontier product, followed by norm and addition | The two placements cost M + 17r + 31 including halt. The execution splits at the one call site. Only the output and scratch ranges can change. |
 | G | [`Vector`](MatrixAlgorithms/VectorCompose.lean), [`Vector.fold_work`](MatrixAlgorithms/Fold.lean), [`Indexed`](MatrixAlgorithms/IndexedWork.lean) | Functional specifications to Frontier | The Frontier budgets for addition, dot and x + 2y are 10n + 9, 9n + 11 and 20n + 12, including halt. Frontier gather and additive scatter cost at most 9m + 10 and 11m + 12 including halt over m valid indices, including duplicates. |
 | H | [`Preconditioned.program_spec`](MatrixAlgorithms/PreconditionedLoop.lean), [`solve_approx`](MatrixAlgorithms/PreconditionedWork.lean) | Richardson recurrence to Frontier | All compatible square direct operators and runtime n, k. Budget 23 + k(MA + MB + 21n + 23) given per-step envelopes. Convergence also needs a solution and contraction. |
-| I1 | [`Random.RandomCode.execute`](RealRAM/RandomCode.lean), [`Random.Tree.padded`](RealRAM/RandomTree.lean) | Either deterministic mode to random tape and finite law | Every tape and starting cursor. Embedding costs no draws. A draw pays address evaluation plus two. A leaf at depth d has mass 2⁻ᵈ. |
+| I1 | [Tape.supply](RAMLib/Tape.lean), [Tape.prefix_eq](RAMLib/Rejection.lean) | Frontier randomized WordRAM and supplied bits | At most 6N + 7 instructions through halt to supply N fair bits. A fixed prefix of d bits has mass 2⁻ᵈ on every padded tape. |
 | I2 | [`RAMLib.Random.joint`, `amplify`, `conditional_union`](RAMLib/Random.lean) | Frontier probabilistic computations | Success at least s and time tail at most q give joint probability at least s − q. A conditional bound p on each reachable history gives pᵏ for all failures. |
-| I3 | [`Random.Sample.algorithm`](RealRAM/Sampler.lean), [`Freivalds.sound`](MatrixAlgorithms/Banked/Freivalds.lean), [`Freivalds.time`](RealRAM/RandomChecks.lean) | Core RAM with independent fair draws | Sampler for n ≥ 1 and k attempts, b = ⌈log₂ n⌉, costs at most kb draws and 33 + 22b + k(14 + 18b) steps. Dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
-| J1 | [`Flat.linear`, `Flat.algorithm`](RealRAM/FlatTransfer.lean), [`Flat.everyTape`](RealRAM/FlatSampler.lean), [`Flat.sampler_finite`](RealRAM/RandomChecks.lean) | Both modes to bounded unsigned words and exact real cells | One translation per source program. At most 3T + 1 steps including halt if text length and source natural peak fit. The sampler uses one width chosen for all tapes. |
+| I3 | [Sampler.realization](RAMLib/Algebraic/SamplerLaw.lean), [Freivalds.sound](MatrixAlgorithms/Banked/Freivalds.lean), [Freivalds.time](RealRAM/RandomChecks.lean) | Supplied bits for rejection and banked dense product verification | The sampler uses at most kb reads and 18 + 4b + k(7b + 9) instructions. The dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
+| J1 | [`Flat.linear`, `Flat.algorithm`](RealRAM/FlatTransfer.lean), [`Flat.everyTape`](RealRAM/FlatRandom.lean) | Both modes to bounded unsigned words and exact real cells | One translation per source program. At most 3T + 1 steps including halt if text length and source natural peak fit. |
 | J2 | [`Rational.agreement`](RealRAM/RationalRAM.lean), [`Rational.Fraction`](RealRAM/Fraction.lean) | Rational structured RAM to real structured RAM | Every rational memory, program, and environment in either mode. Equal decisions, steps and natural peak. Unreduced b- and c-bit components need b+c bits for products, division and cross products, b+c+1 for sums. |
 | J3 | [`Wire.transfer`, `Wire.priced`](RealRAM/WireBound.lean), [`Wire.twoMachines`](MatrixAlgorithms/Banked/WireDot.lean), [`Bit.tapeDot`](RealRAM/BitTape.lean) | Deterministic rational core to three binary tapes. Separate paired input to a streaming machine | Every finite table of naturals and rational triples. The general budget is computed by `Wire.limit` and includes dictionary scans. For integer magnitudes below 2ᵇ the streaming bound is 146(n+1)(b+⌈log₂(n+2)⌉)² tape ticks. |
 
@@ -59,19 +59,20 @@ open MatrixAlgorithms Operator Preconditioned
 
 ## Randomness and words
 
-The bounded sampler computes b by doubling. A status cell distinguishes
-exhaustion from a valid zero. Failure has mass (1 − n/2ᵇ)ᵏ ≤ 2⁻ᵏ.
-Conditional on positive success probability the result is uniform. Expected
-cost is at most 2b draws and 73 + 58b steps. For n = 3, k = 2, each legal
-value has mass 5/16 and failure has mass 1/16. `Random.Tree.no_third`
+[Bounded rejection](RAMLib/Algebraic/Sampler.lean) computes b = ⌈log₂ n⌉ by
+doubling. A status word distinguishes exhaustion from a valid zero.
+For positive n, failure has mass (1 − n/2ᵇ)ᵏ ≤ 2⁻ᵏ. Conditional on positive
+success probability the result is uniform. The expected cost is at most
+2b bit reads and 36 + 18b instructions including halt. With n = 3 and
+k = 2, [Lean checks](RAMLib/SamplerChecks.lean) that each legal value
+has mass 5/16 and failure has mass 1/16. [Tape.no_third](RAMLib/Tape.lean)
 rules out infallible uniform thirds with bounded fair bits.
 
 Freivalds generates a fresh Boolean vector in each executed trial and uses
 three dense products. An equal product always passes. A false product passes
 with probability at most 2⁻ᵏ. Zero trials accept in six steps.
 `Freivalds.measured` and `sound` give separate path and probability
-theorems. The sampler also supplies a `RandomizedAlgorithm` record with peak,
-frame, expectations and a cap-based tail bound.
+theorems.
 
 [Flat instructions](RealRAM/Flat.lean) each cost one step. These include
 literals, lexical indices, zero, one, word-to-real cast, natural and real

@@ -1,8 +1,8 @@
 import RealRAM.FlatTransfer
-import RealRAM.Sampler
+import RealRAM.RandomCode
 
 namespace RealRAM.Flat
-open Random RandomCode Random.Sample
+open Random RandomCode
 noncomputable section
 variable {ext : Bool} {w : ℕ}
 
@@ -98,6 +98,46 @@ theorem random_simulation (p : RandomCode ext) : RandomSim w p := by
     intro pk
     exact (((nat_spec n emptyEnv s r (fun i => Fin.elim0 i) pk.1.1).seq
       (spin_enter false _ _ _)).seq (randomLoop ih s r c g _ pk.2)).mono (by omega)
+
+/-- Exact target execution with an external observation horizon. Running
+out of this observation budget returns none, as does a fault. -/
+def observe (p : Text) : ℕ → ℕ → State w → Option (State w)
+  | 0,_,_ => none
+  | n+1,i,s =>
+    match nextPC p (i,s) with
+    | some (j,t) => observe p n j t
+    | none => match p[i]? with
+      | some .halt => some s
+      | _ => none
+
+theorem observe_eq {p : Text} {n : ℕ} {x y : ℕ × State w}
+    (h : Steps p x y n) (k : ℕ) :
+    observe p (n+k) x.1 x.2 = observe p k y.1 y.2 := by
+  induction h generalizing k with
+  | refl => rw [zero_add]
+  | tail b c n _ step ih =>
+    change nextPC p b = some c at step
+    rw [Nat.add_assoc,ih,Nat.add_comm 1,observe,Prod.mk.eta,step]
+
+/-- Reject oversized text before fetching any instructions. -/
+def drive (p : Text) (fuel pc : ℕ) (s : State w) : Option (State w) :=
+  if p.length < 2^w then observe p fuel pc s else none
+
+def binary (p : RandomCode ext) := assemble (random p)
+def start (ω : Tape) (i : ℕ) : Reg := {tape := ω,cursor := i}
+
+theorem everyTape (p : RandomCode ext) (s : Memory) (ω : Tape) (i T : ℕ)
+    (space : (binary p).length < 2^w)
+    (peak : (p.execute s ω i).result.usage.peakNat < 2^w)
+    (tm : (p.execute s ω i).result.usage.steps ≤ T) :
+    drive (binary p) (3*T+1) 0 (pack w s,start ω i) =
+      some (pack w (p.execute s ω i).result.value,start ω (p.execute s ω i).cursor) := by
+  obtain ⟨n,b,path,halt⟩ := assembled (random_simulation p s (start ω i) rfl peak)
+  change n ≤ 3*(p.execute s ω i).result.usage.steps at b
+  rw [drive, ite_eq_left space]
+  change observe (assemble (random p)) _ _ _ = _
+  rw [show 3*T+1 = n+(3*T-n+1) by omega,observe_eq path,observe]
+  simp [nextPC,halt,RandomCode.execute,start,consume]
 
 end
 end RealRAM.Flat

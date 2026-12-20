@@ -87,31 +87,21 @@ theorem bind (p q : RandomCode ext) (s : Memory) (f : Outcome → ℕ → ℝ) :
 
 end RandomCode
 
-/-- Pathwise guarantees include failure. The last three fields refer to
-measured outcomes and quantify over all encodings, even dirty scratch. -/
-structure RandomizedAlgorithm {X Y : Type} (A : Layout X) (B : Layout (Option Y))
-    (R : X → Y → Prop) (ext : Bool := false) where
-  code : RandomCode ext
-  writes : Region
-  time : X → ℕ
-  bits : X → ℕ
-  peak : X → ℕ
-  success : X → ℝ
-  expectedTime : X → ℝ
-  expectedBits : X → ℝ
-  tail : X → ℕ → ℝ
-  paths : ∀ x s, A.holds x s → ∀ ω i,
-    let t := code.execute s ω i
-    Frame writes s t.result.value ∧ (∃ y, B.holds y t.result.value) ∧
-    t.result.usage.steps ≤ time x ∧ t.bits ≤ bits x ∧ t.result.usage.peakNat ≤ peak x
-  correct : ∀ x s, A.holds x s → success x ≤
-    (code.law s).prob (fun t _ => ∃ y, R x y ∧ B.holds (some y) t.value)
-  meanTime : ∀ x s, A.holds x s →
-    (code.law s).expect (fun t _ => t.usage.steps) ≤ expectedTime x
-  meanBits : ∀ x s, A.holds x s →
-    (code.law s).expect (fun _ i => i) ≤ expectedBits x
-  slow : ∀ x s, A.holds x s → ∀ k,
-    (code.law s).prob (fun t _ => k < t.usage.steps) ≤ tail x k
+theorem charge_walk (u : Usage) (t : Law) (ω : Tape) (i : ℕ) :
+    (charge u t).walk ω i =
+      (⟨(t.walk ω i).1.value,u.append (t.walk ω i).1.usage⟩,(t.walk ω i).2) := by
+  simp [charge,Tree.walk_bind,Tree.walk]
+
+theorem chain_walk (t : Law) (next : Memory → Law) (ω : Tape) (i : ℕ) :
+    (chain t next).walk ω i =
+      let a := t.walk ω i
+      let b := (next a.1.value).walk ω (i+a.2)
+      (⟨b.1.value,a.1.usage.append b.1.usage⟩,a.2+b.2) := by
+  simp only [chain,Tree.walk_bind,charge_walk]
+
+theorem charge_pay (u : Usage) (t : Law) (f : Outcome → ℕ → ℝ) :
+    (charge u t).expect f = t.expect (fun a i => f ⟨a.value,u.append a.usage⟩ i) := by
+  simp only [charge,Tree.expectation_bind,Tree.expect,add_zero]
 
 end
 end RealRAM.Random

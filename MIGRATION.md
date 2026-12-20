@@ -18,7 +18,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
 - [x] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
 - [x] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
-- [ ] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
+- [x] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
 - [ ] 10b · Verify Freivalds trials, one-sided error, repetition, matrix calls and tape consumption.
 - [ ] 10c · Implement weighted sampling, quantile search and pivot pool. Preserve exact ticket laws and batch moments.
 - [ ] 10d · Verify append-only incidence builder, stale entries, tape law, measured cap and expected work.
@@ -218,12 +218,12 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `RealRAM.RandomChecks` † — `time`, `zeroTrials`
 - [ ] `RealRAM.RandomCode` † — `RandomizedAlgorithm`, `joint`
 - [ ] `RealRAM.RandomTree` † — `prob`, `union_bound`
-- [ ] `RealRAM.SampleBounds` † — `expectedBits`, `expectedTime`
-- [ ] `RealRAM.SampleDraw` † — `expense`, `attempt_pay`
-- [ ] `RealRAM.SampleLaw` † — `average`, `attempts_mean`
-- [ ] `RealRAM.SamplePaths` † — `cap`, `paths`
-- [ ] `RealRAM.SampleSetup` † — `doubling`, `prepared`
-- [ ] `RealRAM.Sampler` † — `reached`, `algorithm`
+- [x] `RealRAM.SampleBounds` † — `expectedBits`, `expectedTime`
+- [x] `RealRAM.SampleDraw` † — `expense`, `attempt_pay`
+- [x] `RealRAM.SampleLaw` † — `average`, `attempts_mean`
+- [x] `RealRAM.SamplePaths` † — `cap`, `paths`
+- [x] `RealRAM.SampleSetup` † — `doubling`, `prepared`
+- [x] `RealRAM.Sampler` † — `reached`, `algorithm`
 
 ### 10b
 
@@ -576,7 +576,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `RealRAM.FlatControl` † — `earlyExit`, `continueBody`
 - [ ] `RealRAM.FlatExpr` † — `real_spec`, `test_spec`
 - [ ] `RealRAM.FlatRandom` † — `randomLoop`, `random_simulation`
-- [ ] `RealRAM.FlatSampler` † — `fails`, `sampler_failure`
+- [x] `RealRAM.FlatSampler` † — `fails`, `sampler_failure`
 - [ ] `RealRAM.FlatTransfer` † — `wordWidth`, `vector`
 - [ ] `RealRAM.Machine` † — `Code.times`, `zeroSteps`
 - [ ] `RealRAM.PhaseTwo` † — `solverAnswer`, `three`
@@ -655,3 +655,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10a, supply and consumption. RAMLib.Tape.supply proves a compiled Frontier randomized WordRAM law from a length word, through halt, in 6n+7 steps with at most n uniform bit calls. It writes exactly the Boolean words and frames the rest. Bounded fair inputs still cannot give an event mass of one third. RAMLib.Rejection proves prefix dependence, capped path length and exact expected attempts on Frontier's block decoder, even on padded tapes. Kept the ceiling-log decoder because the upstream dyadic interval sampler uses an extra bit on powers of two. Full build, audit of 18,368 declarations and replay of RAMLib (17) passed.
 - 10a, adaptive verification. RAMLib.Random proves the conditional union, joint time and success bound, adaptive amplification on the actual reachable histories of OracleComp.iterate and the reused-bit counterexample with ProbComp.expect. Removed the corresponding banked theorems and Amplification. The tree support lemmas are still used by the old sampler and Freivalds. Deterministic clients import the algebraic modules directly to avoid pulling in probabilistic execution. Full build, audit of 18,343 declarations and replay of RAMLib (18) and RealRAM (149) passed.
 - 7b and 10a, rejection loop. Algebraic.clog2_spec computes the ceiling logarithm b and power of two in 4b+4 instructions and preserves all other registers and memory. Sampler.draw_spec reads any b bits at the supplied cursor in 7b+4 instructions. Sampler.trials_spec proves exact work u(7b+9)+2 for u attempts, the advanced cursor and the same result as Frontier's decoder on every sufficiently long list. A zero cap exits immediately. The zero-bit singleton and empty target are both supported. Full build, audit of 18,392 declarations and RAMLib replay (21) passed.
+- 10a, sampler and retirement. Sampler.executes takes exactly 18+4b+u(7b+9) steps through halt with u≤k, b=⌈log₂ n⌉ and a supplied Boolean list. The previous block cap was 33+22b+k(14+18b). The price includes both output stores. For positive n the expected time is ≤36+18b (formerly 73+58b) and expected reads ≤2b. Sampler.realization, conditional and payoff connect every supported execution to the adaptive Frontier law and signed expectation. Tape.source proves literal word agreement of the separately priced generator. Tests include 3-way rejection, a singleton, zero attempts and exhaustion. Deleted all banked sampler modules and the randomized algorithm record. The generic flat transfer and tree support remain for Freivalds pending 10b. Full build, audit of 18,252 declarations and replay of RAMLib (25) and RealRAM (142) passed.

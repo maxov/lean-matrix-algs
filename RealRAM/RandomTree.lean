@@ -148,15 +148,20 @@ theorem mono_on (t : Tree α) {f g : α → ℕ → ℝ}
     exact div_le_div_of_nonneg_right (add_le_add (hl (fun x i hi => h x (i+1) (.left hi)))
       (hr (fun x i hi => h x (i+1) (.right hi)))) (by norm_num)
 
-theorem walk_reaches (t : Tree α) (ω : Tape) (i : ℕ) :
-    t.Reaches (t.walk ω i).1 (t.walk ω i).2 := by
-  induction t generalizing i with
-  | leaf => exact .here _
-  | fork l r hl hr =>
-    simp only [walk]
-    split
-    · exact .right (hr _)
-    · exact .left (hl _)
+theorem Reaches.tape {t : Tree α} {a : α} {i : ℕ} (h : t.Reaches a i) :
+    ∃ ω, t.walk ω 0 = (a,i) := by
+  induction h with
+  | here x => exact ⟨fun _ => false,rfl⟩
+  | @left l r x i h ih =>
+    obtain ⟨ω,hw⟩ := ih
+    let ν : Tape := fun j => Nat.casesOn j false ω
+    have e : l.walk ν 1 = (x,i) := by rw [Tree.shift]; simpa [ν,add_comm 1] using hw
+    exact ⟨ν,by change ((l.walk ν 1).1,(l.walk ν 1).2+1) = _; rw [e]⟩
+  | @right l r x i h ih =>
+    obtain ⟨ω,hw⟩ := ih
+    let ν : Tape := fun j => Nat.casesOn j true ω
+    have e : r.walk ν 1 = (x,i) := by rw [Tree.shift]; simpa [ν,add_comm 1] using hw
+    exact ⟨ν,by change ((r.walk ν 1).1,(r.walk ν 1).2+1) = _; rw [e]⟩
 
 end Tree
 end
