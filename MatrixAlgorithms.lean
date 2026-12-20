@@ -1,3 +1,4 @@
+import MatrixAlgorithms.SolvePair
 import MatrixAlgorithms.InverseChecks
 import MatrixAlgorithms.Sort
 import MatrixAlgorithms.Application

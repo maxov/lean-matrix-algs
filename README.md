@@ -141,7 +141,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
 | [Vector](MatrixAlgorithms/Banked/Vector.lean) | Initialize, copy, coordinatewise arithmetic, inner product |
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
-| [Elimination](MatrixAlgorithms/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
+| [Elimination](MatrixAlgorithms/Elimination.lean), [Inverse](MatrixAlgorithms/Inverse.lean) and [SolveWork](MatrixAlgorithms/SolveWork.lean) | Gauss–Jordan elimination on the normal equations, checked inversion and solving in O(n³+1), including singularity detection |
 | [GaussJordan](MatrixAlgorithms/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
 | [Graph](GraphAlgorithms/Banked/Graph.lean) | Degree, Laplacian and quadratic routines still used by banked clients |
 | [Refinement](GraphAlgorithms/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |

@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Banked.Inverse
+import MatrixAlgorithms.SolvePair
 import Discrepancy.Scale
 import Discrepancy.Exact
 import Mathlib.LinearAlgebra.Vandermonde
@@ -10,7 +10,7 @@ Evaluate det(tI − A) at the integers from 0 to n, inclusive. The resulting
 Vandermonde system is nonsingular even if A has repeated or zero eigenvalues.
 The rational inverse from MatrixAlgorithms.Elimination serves both the real and imaginary
 parts of the samples. The sampling bound counts scalar operations, and
-the interpolation bound covers a RAM solve for one component.
+the interpolation bounds charge one inversion and either one or two queries.
 -/
 
 namespace MatrixDiscrepancy.Gaussian
@@ -70,14 +70,38 @@ def coeffRun (A : Table n) : Vector G (n+1) :=
   Vector.ofFn fun j =>
     ((readMatrix W *ᵥ fun i => (y[i]).1) j, (readMatrix W *ᵥ fun i => (y[i]).2) j)
 
-open RealRAM in
+open MatrixAlgorithms MatrixAlgorithms.Elimination Cslib.GenericRAM in
 /-- Interpolate either component once the grid and that sample vector are in memory. -/
-theorem interpolate_spec (n : ℕ) (y : Fin (n+1) → ℚ) :
+theorem interpolate_spec (n : ℕ) (y : Fin (n+1) → ℚ) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 8 (n+1) ≤ w) :
     let f := Rat.castHom ℝ
-    Hoare Dense.solve (Dense.Input ((gridMatrix n).map f) (f ∘ y))
-      (fun s => s.nat 0 0 = n+1 ∧ Holds 6 (f ∘ (MatrixAlgorithms.Elimination.gaussJordan (gridMatrix n) *ᵥ y)) s)
-      (Dense.solveTime (n+1)) :=
-  Dense.solve_cast _ _ (gridMatrix_unit n) y
+    ExecutesSlice (M := Algebraic.real) w (solveProgram.program 16)
+      (.initList (.inl 0) (rhsEnc.encode ⟨⟨n+1,(gridMatrix n).map f⟩,f ∘ y⟩))
+      (vectorEnc.encode (List.ofFn (f ∘ (gaussJordan (gridMatrix n) *ᵥ y))))
+      (solveTime (n+1)+10) :=
+  solve_cast _ _ (gridMatrix_unit n) y hw
+
+open MatrixAlgorithms MatrixAlgorithms.Elimination Cslib.GenericRAM in
+/-- Starting with the grid and the two sample components, return both components
+of every coefficient. The second solve reuses the first inverse. -/
+theorem coefficients_spec (A : Table n) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 (n+1) ≤ w) :
+    let f := Rat.castHom ℝ
+    let a : Two := ⟨⟨⟨n+1,(gridMatrix n).map f⟩,fun i => f (samples A)[i].1⟩,
+      fun i => f (samples A)[i].2⟩
+    ExecutesSlice (M := Algebraic.real) w (pairProgram.program 23)
+      (.initList (.inl 0) (twoEnc.encode a))
+      (resultEnc.encode (List.ofFn fun i : Fin (n+1) => f (coeffRun A)[i].1,
+        List.ofFn fun i : Fin (n+1) => f (coeffRun A)[i].2)) (pairTime (n+1)+1) := by
+  intro f a
+  have eq : solutions a =
+      (List.ofFn fun i : Fin (n+1) => f (coeffRun A)[i].1,
+       List.ofFn fun i : Fin (n+1) => f (coeffRun A)[i].2) := by
+    simp [coeffRun,read_store,-List.ofFn_succ]
+    exact Prod.ext
+      (congrArg List.ofFn (solve_map _ f (gridMatrix_unit n) (fun i => (samples A)[i].1)).symm)
+      (congrArg List.ofFn (solve_map _ f (gridMatrix_unit n) (fun i => (samples A)[i].2)).symm)
+  rw [← eq]
+  exact pair_run (a := a) hw
 
 theorem scalarR_eq (n : ℕ) (q : ℚ) :
     (scalarR n q).map embed = scalar (Fin n) (q : ℂ) := by
