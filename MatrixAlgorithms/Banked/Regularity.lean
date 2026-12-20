@@ -5,7 +5,7 @@ into a running product in bank 6. If a pivot vanishes, total division
 allows the loop to continue and the product stays zero. -/
 namespace RealRAM.Dense
 noncomputable section
-open Matrix
+open Matrix MatrixAlgorithms.Elimination
 
 variable {n : ℕ} {A : Mat n n} {b : Vec n}
 

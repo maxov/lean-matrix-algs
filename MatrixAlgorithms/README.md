@@ -82,6 +82,10 @@ The second operand of addition is a length-prefixed vector with the same shape a
 
 For multiplication, two tables of shapes m by n and n by k are stored consecutively. [The product kernel](DenseProduct.lean) initializes mk zeros, then adds mkn contributions. `Dense.Product.mul_work` charges mk(n + 1) plus constant work. The logarithmic width accommodates both inputs, the output and the contribution count. [The checks](ProductChecks.lean) include a 2 by 0 times 0 by 2 product that must write four zeros.
 
+## Ordered-field elimination
+
+[Gauss–Jordan](GaussJordan.lean) starts at X = Aᵀ and computes one column of XA at each step. The [reduction invariant](Elimination.lean) shows that a zero pivot certifies singularity. `Elimination.gaussJordan_eq` includes singular and zero-dimensional matrices. The executable function works over ordered fields, including the rationals. `Elimination.solve_map` transports a nonsingular solve through a field embedding. These results have no machine dependencies.
+
 ## Bilinear forms
 
 Append a length-prefixed y to the matrix-vector input. [`Bilinear.compute`](Bilinear.lean) takes any verified kernel with the `MatVec` contract and computes yᵀAx. The product buffer starts after y. The dot product reuses the first cell of that buffer for the result. For zero rows it still needs one cell. All input cells are preserved, with no assumption about initial scratch contents.

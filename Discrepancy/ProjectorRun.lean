@@ -9,7 +9,7 @@ the final multiplication. The same Gauss–Jordan invariant as the RAM
 inverse handles the Gram matrix, including an empty selection.
 -/
 namespace MatrixDiscrepancy.RationalProjector.RowSelect
-open Matrix RealRAM.Dense
+open Matrix MatrixAlgorithms.Elimination
 variable {n d : ℕ}
 
 def rationalInverse (A : Matrix (Fin n) (Fin n) ℚ) := gaussJordan A

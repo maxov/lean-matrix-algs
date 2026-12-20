@@ -43,8 +43,8 @@ open MatrixDiscrepancy.RationalProjector.RowSelect
 #guard scanColumns (!![(1:ℚ),0,0,0; 0,1,0,0]) (fun _ => 1) 0 == (some (2, ![0,0,1,0]), 3)
 
 -- The pivot check includes an empty basis and a vanishing second pivot.
-#guard RealRAM.Dense.nonsingular (0 : Matrix (Fin 0) (Fin 0) ℚ)
-#guard !(RealRAM.Dense.nonsingular (!![(1:ℚ),2; 2,4]))
+#guard MatrixAlgorithms.Elimination.nonsingular (0 : Matrix (Fin 0) (Fin 0) ℚ)
+#guard !(MatrixAlgorithms.Elimination.nonsingular (!![(1:ℚ),2; 2,4]))
 #guard rationalInverse (!![(1:ℚ),2; 2,4]) == 0
 #guard rationalInverse (!![(0:ℚ),2; 3,1]) == !![-1/6,1/3; 1/2,0]
 #guard projection (!![(1:ℚ),1]) ![1,2] == !![1/3,-2/3; -1/3,2/3]

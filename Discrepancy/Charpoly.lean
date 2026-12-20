@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Banked.Inverse
 import Discrepancy.Scale
 import Discrepancy.Exact
 import Mathlib.LinearAlgebra.Vandermonde
@@ -7,7 +8,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 
 Evaluate det(tI − A) at the integers from 0 to n, inclusive. The resulting
 Vandermonde system is nonsingular even if A has repeated or zero eigenvalues.
-The rational inverse from RealRAM.Dense serves both the real and imaginary
+The rational inverse from MatrixAlgorithms.Elimination serves both the real and imaginary
 parts of the samples. The sampling bound counts scalar operations, and
 the interpolation bound covers a RAM solve for one component.
 -/
@@ -61,7 +62,7 @@ theorem gridMatrix_unit (n : ℕ) : IsUnit (gridMatrix n).det := by
 def samples (A : Table n) : Vector G (n+1) :=
   Vector.ofFn fun i => evaluate (materialize (scalarR n (i.val : ℚ) - A))
 
-open RealRAM.Dense in
+open MatrixAlgorithms.Elimination in
 /-- All coefficients in ascending order, using the same inverse for both components. -/
 def coeffRun (A : Table n) : Vector G (n+1) :=
   let y := samples A
@@ -74,7 +75,7 @@ open RealRAM in
 theorem interpolate_spec (n : ℕ) (y : Fin (n+1) → ℚ) :
     let f := Rat.castHom ℝ
     Hoare Dense.solve (Dense.Input ((gridMatrix n).map f) (f ∘ y))
-      (fun s => s.nat 0 0 = n+1 ∧ Holds 6 (f ∘ (Dense.gaussJordan (gridMatrix n) *ᵥ y)) s)
+      (fun s => s.nat 0 0 = n+1 ∧ Holds 6 (f ∘ (MatrixAlgorithms.Elimination.gaussJordan (gridMatrix n) *ᵥ y)) s)
       (Dense.solveTime (n+1)) :=
   Dense.solve_cast _ _ (gridMatrix_unit n) y
 
@@ -97,17 +98,17 @@ theorem samples_eq (A : Table n) (i : Fin (n+1)) :
 
 theorem coeffRun_correct (A : Table n) (j : Fin (n+1)) :
     embed ((coeffRun A)[j]) = (A.map embed).charpoly.coeff j.val := by
-  let W := RealRAM.Dense.gaussJordan (gridMatrix n)
+  let W := MatrixAlgorithms.Elimination.gaussJordan (gridMatrix n)
   have hw : W.map (Rat.castHom ℂ) * charV n = 1 := by
     rw [← gridMatrix_eq]
-    exact RealRAM.Dense.gaussJordan_map_mul _ _ (gridMatrix_unit n)
+    exact MatrixAlgorithms.Elimination.gaussJordan_map_mul _ _ (gridMatrix_unit n)
   have hy : (fun i : Fin (n+1) => embed (samples A)[i]) =
       charV n *ᵥ (fun k : Fin (n+1) => (A.map embed).charpoly.coeff k.val) :=
     (funext (samples_eq A)).trans (char_interpolate _)
   suffices embed ((coeffRun A)[j]) =
       (W.map (Rat.castHom ℂ) *ᵥ fun i => embed (samples A)[i]) j by
     rw [this, hy, mulVec_mulVec, hw, one_mulVec]
-  simp only [coeffRun, RealRAM.Dense.read_store]
+  simp only [coeffRun, MatrixAlgorithms.Elimination.read_store]
   apply Complex.ext <;>
     simp [W, embed, mulVec, dotProduct, Complex.re_sum, Complex.im_sum,
       Complex.mul_re, Complex.mul_im]

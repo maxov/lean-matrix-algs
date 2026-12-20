@@ -1,5 +1,5 @@
 import Discrepancy.Rows
-import MatrixAlgorithms.Banked.GaussJordan
+import MatrixAlgorithms.GaussJordan
 import MatrixAlgorithms.Banked.Regularity
 
 /-!
@@ -39,12 +39,12 @@ def packedRows (s : Finset (Fin n)) : Matrix (Fin s.card) (Fin d) ℚ :=
 
 def test (s : Finset (Fin n)) : Bool :=
   let M := packedRows J s
-  let G := Dense.storeMatrix (M * Mᵀ)
-  Dense.nonsingular (Dense.readMatrix G)
+  let G := MatrixAlgorithms.Elimination.storeMatrix (M * Mᵀ)
+  MatrixAlgorithms.Elimination.nonsingular (MatrixAlgorithms.Elimination.readMatrix G)
 
 theorem test_det (s : Finset (Fin n)) :
     test J s = true ↔ ((packedRows J s) * (packedRows J s)ᵀ).det ≠ 0 := by
-  simp only [test, Dense.read_store, Dense.nonsingular_iff, isUnit_iff_ne_zero]
+  simp only [test, MatrixAlgorithms.Elimination.read_store, MatrixAlgorithms.Elimination.nonsingular_iff, isUnit_iff_ne_zero]
 
 theorem test_iff (s : Finset (Fin n)) :
     test J s = true ↔ LinearIndepOn ℚ J.row (s : Set (Fin n)) := by

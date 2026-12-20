@@ -1,7 +1,8 @@
-import MatrixAlgorithms.Banked.Elimination
+import MatrixAlgorithms.Banked.Dense
+import MatrixAlgorithms.GaussJordan
 
 namespace RealRAM.Dense
-open Matrix
+open Matrix MatrixAlgorithms.Elimination
 noncomputable section
 variable {n : ℕ} {s t : Memory} {A X : Mat n n} {b v : Vec n}
 
@@ -173,6 +174,13 @@ theorem cubic_bound (n : ℕ) (hn : 1 ≤ n) :
   have h₂ : n ≤ n^2 := by simpa [pow_two] using Nat.mul_le_mul_left n hn
   have h₃ : n^2 ≤ n^3 := by rw [pow_succ n 2]; simpa using Nat.mul_le_mul_left (n^2) hn
   omega
+
+theorem solve_cast {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (A : Matrix (Fin n) (Fin n) K) (f : K →+* ℝ) (inv : IsUnit A.det) (b : Fin n → K) :
+    Hoare solve (Input (A.map f) (f ∘ b))
+      (fun s => s.nat 0 0 = n ∧ Holds 6 (f ∘ (gaussJordan A *ᵥ b)) s) (solveTime n) := by
+  rw [solve_map A f inv]
+  exact solve_eq (Matrix.isUnit_det_of_left_inverse (gaussJordan_map_mul A f inv)) _
 
 end
 end RealRAM.Dense

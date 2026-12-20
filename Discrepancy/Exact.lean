@@ -1,5 +1,5 @@
 import Discrepancy.Determinant
-import MatrixAlgorithms.Banked.GaussJordan
+import MatrixAlgorithms.GaussJordan
 
 /-!
 # Gaussian rational implementation of determinants and inverses
@@ -38,9 +38,9 @@ def next (A : Table (n+1)) (i : Fin (n+1)) : Table n :=
 
 /-- Build vectors eagerly so later lookups reuse the same reduced entries. -/
 def materialize (A : Table n) : Table n :=
-  RealRAM.Dense.readMatrix (RealRAM.Dense.storeMatrix A)
+  MatrixAlgorithms.Elimination.readMatrix (MatrixAlgorithms.Elimination.storeMatrix A)
 
-theorem materialize_eq (A : Table n) : materialize A = A := RealRAM.Dense.read_store A
+theorem materialize_eq (A : Table n) : materialize A = A := MatrixAlgorithms.Elimination.read_store A
 
 def evaluate : {n : ℕ} → Table n → G
   | 0, _ => (1, 0)

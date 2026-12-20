@@ -1,4 +1,3 @@
-import MatrixAlgorithms.Banked.Dense
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 
@@ -6,7 +5,7 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 The left block is X A, so each step needs just one new matrix-vector
 product, a rank-one update and a copy. The RAM proof uses ℝ.
 The executable rational projector uses the same invariant over ℚ. -/
-namespace RealRAM.Dense
+namespace MatrixAlgorithms.Elimination
 open Matrix
 
 variable {K : Type*} [Field K] {n : ℕ} {A X : Matrix (Fin n) (Fin n) K}
@@ -90,4 +89,4 @@ theorem Reduced.isUnit (h : Reduced A X n) : IsUnit A.det :=
 theorem finish (inv : IsUnit A.det) (h : Reduced A X n) : X = A⁻¹ := by
   rw [← Matrix.mul_nonsing_inv_cancel_right A X inv, h.leftInverse, one_mul]
 
-end RealRAM.Dense
+end MatrixAlgorithms.Elimination

@@ -38,7 +38,7 @@ The verified upper bounds are 75n³ + 22n² + 23n + 9 for inversion and 75n³ + 
 
 [`Dense.checkedInverse`](MatrixAlgorithms/Banked/Regularity.lean) also handles singular inputs. It multiplies the pivots in bank 6, starting at one. A zero pivot leaves the product at zero for the rest of the loop. Dividing the product by itself gives a success flag in cell 0 of bank 6. A one certifies that bank 2 holds the inverse. This costs at most 75n³ + 22n² + 30n + 19 steps, including the flag. `Dense.gramCheck` takes an m by d matrix in bank 7, builds its row Gram matrix and reports whether the rows are independent.
 
-[`Dense.gaussJordan`](MatrixAlgorithms/Banked/GaussJordan.lean) uses the same reduction invariant for executable arithmetic over ordered fields. It stops at a zero pivot and returns the zero matrix, matching Mathlib's inverse convention. `Dense.solve_cast` proves that the RAM solve on a nonsingular matrix returns the same solution after casting to the reals. The [discrepancy library](Discrepancy/README.md) applies this to rational interpolation and uses the Gram test to select independent constraints.
+[`Elimination.gaussJordan`](MatrixAlgorithms/GaussJordan.lean) uses the same reduction invariant for executable arithmetic over ordered fields. It stops at a zero pivot and returns the zero matrix, matching Mathlib's inverse convention. `Dense.solve_cast` proves that the RAM solve on a nonsingular matrix returns the same solution after casting to the reals. The [discrepancy library](Discrepancy/README.md) applies this to rational interpolation and uses the Gram test to select independent constraints.
 
 ## Refinement
 

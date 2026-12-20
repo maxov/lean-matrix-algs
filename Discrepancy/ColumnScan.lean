@@ -35,7 +35,7 @@ def scanAux (P : Matrix (Fin d) (Fin d) ℚ) :
 
 def scanColumns : Option (Fin d × (Fin d → ℚ)) × ℕ :=
   let P := projectionData J w
-  scanAux J w E (RealRAM.Dense.readMatrix P) (List.finRange d)
+  scanAux J w E (MatrixAlgorithms.Elimination.readMatrix P) (List.finRange d)
 
 theorem scanAux_count (P : Matrix (Fin d) (Fin d) ℚ) (l : List (Fin d)) :
     (scanAux J w E P l).2 ≤ l.length := by

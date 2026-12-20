@@ -1,9 +1,9 @@
-import MatrixAlgorithms.Banked.Inverse
+import MatrixAlgorithms.Elimination
 
 /-! An executable counterpart to the dense RAM inverse. Both use the same
 column, row update and reduction invariant. Here a zero pivot detects a
 singular input, so the result also agrees with Mathlib in that case. -/
-namespace RealRAM.Dense
+namespace MatrixAlgorithms.Elimination
 open Matrix
 
 variable {m n : ℕ} {K : Type*}
@@ -84,16 +84,10 @@ theorem gaussJordan_map_mul {F : Type*} [Field F] (f : K →+* F) (inv : IsUnit 
   rw [gaussJordan_eq, ← Matrix.map_mul, Matrix.nonsing_inv_mul A inv,
     Matrix.map_one _ (map_zero f) (map_one f)]
 
-/-- The dense RAM solver on cast inputs returns exactly the cast of the
-executable solution. The bound includes inversion and the final product. -/
-theorem solve_cast (f : K →+* ℝ) (inv : IsUnit A.det) (b : Fin n → K) :
-    Hoare solve (Input (A.map f) (f ∘ b))
-      (fun s => s.nat 0 0 = n ∧ Holds 6 (f ∘ (gaussJordan A *ᵥ b)) s) (solveTime n) := by
-  have h := gaussJordan_map_mul A f inv
-  have he : f ∘ (gaussJordan A *ᵥ b) = (A.map f)⁻¹ *ᵥ (f ∘ b) := by
-    rw [Matrix.inv_eq_left_inv h]
-    exact funext (f.map_mulVec _ _)
-  rw [he]
-  exact solve_eq (Matrix.isUnit_det_of_left_inverse h) _
+/-- The executable solve commutes with every embedding of the coefficient field. -/
+theorem solve_map {F : Type*} [Field F] (f : K →+* F) (inv : IsUnit A.det) (b : Fin n → K) :
+    f ∘ (gaussJordan A *ᵥ b) = (A.map f)⁻¹ *ᵥ (f ∘ b) := by
+  rw [Matrix.inv_eq_left_inv (gaussJordan_map_mul A f inv)]
+  exact funext (f.map_mulVec _ _)
 
-end RealRAM.Dense
+end MatrixAlgorithms.Elimination
