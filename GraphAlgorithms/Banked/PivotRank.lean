@@ -1,3 +1,4 @@
+import GraphAlgorithms.PivotPool
 import GraphAlgorithms.Banked.QuantileLaw
 
 /-! A uniform index from one real tape cell. The fuel is the pool size.
@@ -19,32 +20,7 @@ def loop : Extended 0 := .guardedLoop count stop half
 def rank : Extended 0 := .storeNat 12 (.lit 0) (.lit 0) ;;
   .storeNat 13 (.lit 0) (.sub count (.lit 1)) ;; loop
 
-def index (n : ℕ) (u : ℝ) := ⌊u * n⌋₊
 def peak (n : ℕ) := max 20 (2*n+1)
-
-theorem index_lt {n : ℕ} (hn : 0 < n) {u : ℝ} (hu : u ∈ Set.Ico 0 1) :
-    index n u < n :=
-  (Nat.floor_lt (mul_nonneg hu.1 (Nat.cast_nonneg _))).mpr
-    (mul_lt_of_lt_one_left (by positivity) hu.2)
-
-theorem uniform {n : ℕ} (i : Fin n) :
-    (volume {u : ℝ | u ∈ Set.Ico 0 1 ∧ index n u = i.val}).toReal = 1 / (n:ℝ) := by
-  have hn : 0 < (n:ℝ) := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
-  have eq : {u : ℝ | u ∈ Set.Ico 0 1 ∧ index n u = i.val} =
-      Set.Ico (i.val/(n:ℝ)) ((i.val+1)/(n:ℝ)) := by
-    ext u
-    simp only [Set.mem_ofPred,Set.mem_Ico,div_le_iff₀ hn,lt_div_iff₀ hn]
-    constructor
-    · exact fun h => (Nat.floor_eq_iff (mul_nonneg h.1.1 hn.le)).mp h.2
-    intro h
-    have nn := (Nat.cast_nonneg _).trans h.1
-    have le : (i.val : ℝ) + 1 ≤ n := by exact_mod_cast i.isLt
-    exact ⟨⟨nonneg_of_mul_nonneg_left nn hn,
-      (mul_lt_mul_iff_left₀ hn).mp (by simpa using h.2.trans_le le)⟩,
-      (Nat.floor_eq_iff nn).mpr h⟩
-  rw [eq,Real.volume_Ico,ENNReal.toReal_ofReal (sub_nonneg.mpr (div_le_div_of_nonneg_right
-    (by linarith) hn.le))]
-  ring
 
 variable {n : ℕ} {u : ℝ} {s : Memory}
 

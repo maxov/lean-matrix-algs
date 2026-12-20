@@ -22,26 +22,6 @@ structure Stored (V : Finset (Fin n)) (v : Fin m → Fin n) (s : Memory) : Prop 
 
 variable (v : Fin (m+1) → Fin n) (j : Fin (m+1))
 
-def remove (i : Fin m) : Fin (m+1) := if i.castSucc = j then Fin.last m else i.castSucc
-
-theorem remove_inj : Function.Injective (remove j) := by
-  intro a b eq
-  unfold remove at eq
-  split_ifs at eq <;> simp only [Fin.ext_iff,Fin.val_last,Fin.val_castSucc] at * <;> omega
-
-theorem remove_ne (i : Fin m) : remove j i ≠ j := by
-  unfold remove
-  split
-  · subst j; exact Ne.symm (Fin.castSucc_ne_last i)
-  assumption
-
-theorem remove_range (i : Fin (m+1)) (ne : i ≠ j) : ∃ l, remove j l = i := by
-  by_cases lt : i.val < m
-  · exact ⟨⟨i,lt⟩,ite_eq_right ne⟩
-  have last : i = Fin.last m := Fin.ext (by simp; omega)
-  have hj : j.val < m := by omega
-  exact ⟨⟨j,hj⟩,(ite_eq_left (show (⟨j,hj⟩ : Fin m).castSucc = j from rfl)).trans last.symm⟩
-
 theorem pop_spec (h : Stored V v s) (r : s.nat 12 0 = j.val) :
     let a := RealRAM.run pop emptyEnv s
     a.value.nat 18 0 = (v j).val ∧ Stored (V.erase (v j)) (v ∘ remove j) a.value ∧
@@ -58,23 +38,13 @@ theorem pop_spec (h : Stored V v s) (r : s.nat 12 0 = j.val) :
     have a : s.nat 19 i = (v i.castSucc).val := h.labels i.castSucc
     simp [t,Memory.writeNat,Function.update_apply,remove,a,Fin.ext_iff]
     split <;> rfl
-  · intro k
-    rw [mem_erase,h.mem]
-    constructor
-    · rintro ⟨ne,i,rfl⟩
-      obtain ⟨l,e⟩ := remove_range j i (fun eq => ne (congrArg v eq))
-      exact ⟨l,congrArg v e⟩
-    rintro ⟨l,rfl⟩
-    exact ⟨fun e => remove_ne j l (h.inj e),_,rfl⟩
+  · exact Pool.erase j h.inj h.mem
   · exact le_rfl
   · have a := (v j).isLt
     have b := (v (Fin.last m)).isLt
     simp [pop,Code.run,NatExpr.eval,NatExpr.peak,NatExpr.read,Usage.append,Memory.writeNat,
       low,count,h.size,r,h.labels j,tail,peak]
     omega
-
-def slot (u : ℝ) (hu : u ∈ Set.Ico 0 1) : Fin (m+1) :=
-  ⟨index (m+1) u,index_lt (Nat.succ_pos _) hu⟩
 
 theorem measured (u : ℝ) (hu : u ∈ Set.Ico 0 1) (h : Stored V v s) (ticket : s.scalar 18 0 = u) :
     let a := RealRAM.run program emptyEnv s
