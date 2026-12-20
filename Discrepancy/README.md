@@ -36,9 +36,9 @@ The [rounding algorithm](Column.lean) takes rational starting coordinates and ma
 
 | Result | Scope |
 | --- | --- |
-| [`RowSelect.test_spec`](RowSelect.lean) | Starting with packed rows, [`Dense.gramCheck`](../RealRAM/Regularity.lean) forms their Gram matrix and returns the same decision as rational elimination. |
+| [`RowSelect.test_spec`](RowSelect.lean) | Starting with packed rows, [`Dense.gramCheck`](../MatrixAlgorithms/Banked/Regularity.lean) forms their Gram matrix and returns the same decision as rational elimination. |
 | [`RowSelect.cost_bound`](RowSelect.lean) | For an $n$ by $d$ constraint matrix, the sum of the $n$ test budgets is at most `n * Dense.gramTime n d`. Packing and selection bookkeeping are excluded. |
-| [`Gaussian.Exact.interpolate_spec`](Charpoly.lean) | With the Vandermonde matrix and one component of the samples in memory, [`Dense.solve_cast`](../RealRAM/GaussJordan.lean) gives the corresponding coefficients within `Dense.solveTime (n+1)` for a degree-$n$ polynomial. The executable routine shares the inverse across both components. |
+| [`Gaussian.Exact.interpolate_spec`](Charpoly.lean) | With the Vandermonde matrix and one component of the samples in memory, [`Dense.solve_cast`](../MatrixAlgorithms/Banked/GaussJordan.lean) gives the corresponding coefficients within `Dense.solveTime (n+1)` for a degree-$n$ polynomial. The executable routine shares the inverse across both components. |
 | [`Gaussian.samples_ops`](Charpoly.lean) | An arithmetic count for the pivoted determinant calls used to generate the samples. |
 | [`Input.trial_test`](Trajectory.lean) | Every generated candidate has rational comparison operands. Once both potentials and the required decrease are in memory, the RAM compares them and writes the decision in at most 12 steps. |
 | [`StepCount.counts_bound`](Costs.lean) | Counts stopping checks, levels, candidates and tests along the accepted path. |

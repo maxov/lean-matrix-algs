@@ -1,5 +1,6 @@
 import RAMLib
 import MatrixAlgorithms
+import GraphAlgorithms
 import RealRAM
 import Discrepancy
 import UniformCut
@@ -12,10 +13,26 @@ import Lean.Elab.Command
 open Lean in
 run_cmd do
   let env ← getEnv
+  -- The public Frontier libraries must stay usable without the banked interpreter.
+  -- Check every direct local import so this also holds for transitive dependencies.
+  let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `RealRAM, `Discrepancy,
+    `UniformCut, `NonuniformCut]
+  let banked (m : Name) := (`MatrixAlgorithms.Banked).isPrefixOf m ||
+    (`GraphAlgorithms.Banked).isPrefixOf m
+  let layer (m : Name) :=
+    if (`RAMLib).isPrefixOf m then 0
+    else if (`MatrixAlgorithms).isPrefixOf m && !banked m then 1
+    else if (`GraphAlgorithms).isPrefixOf m && !banked m then 2
+    else 3
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if layer mod < 3 then
+      for i in data.imports do
+        if roots.any (·.isPrefixOf i.module) && layer i.module > layer mod then
+          throwError "Unexpected dependency from {mod} to {i.module}"
   -- Check source coverage as well as axioms. Module data also includes
   -- private declarations and the bridge lemmas in the RealRAM namespace.
   let mut names : Array Name := #[]
-  for root in [`RAMLib, `MatrixAlgorithms, `RealRAM, `Discrepancy, `UniformCut, `NonuniformCut] do
+  for root in roots do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
     names := names ++ env.header.moduleData[rootIdx]!.constNames
     let mut modules : Nat := 0

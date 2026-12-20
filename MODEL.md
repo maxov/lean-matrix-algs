@@ -80,11 +80,11 @@ input family works.
 
 ## Worked example
 
-Start with [VectorAdd](RealRAM/VectorAdd.lean). Natural cell [0,0] gives
+Start with [VectorAdd](MatrixAlgorithms/Banked/VectorAdd.lean). Natural cell [0,0] gives
 the length n. Scalar banks 1 and 2 contain the input prefixes of length n.
 
 ```lean
-import RealRAM.VectorAdd
+import MatrixAlgorithms.Banked.VectorAdd
 open RealRAM
 
 def addVectors : Program :=
@@ -113,18 +113,18 @@ at most 6 + 18n steps. The two source banks must differ. The general
 
 ## One client, two storage conventions
 
-[Bilinear.algorithm](RealRAM/Bilinear.lean) accepts a certified matrix-vector
+[Bilinear.algorithm](MatrixAlgorithms/Banked/Bilinear.lean) accepts a certified matrix-vector
 program with budget M. Both layouts supply r and c in natural cells [0,0]
 and [0,1], x in scalar bank 1 and y in scalar bank 2. Bank 3 receives Ax.
-[Dot.algorithm](RealRAM/Dot.lean) consumes y and Ax directly, explicitly
+[Dot.algorithm](MatrixAlgorithms/Banked/Dot.lean) consumes y and Ax directly, explicitly
 initializes scalar [4,0] to zero and accumulates the answer there. The
 budget is M(a) + 6 + 12r. `Bilinear.preserves` proves the matrix, both
 vectors and metadata survive.
 
 | Supplied data | Matrix-vector budget | Complete bound |
 |---|---|---|
-| [Dense](RealRAM/DenseBilinear.lean), scalar bank 0 at j + c·i | 3 + r(8 + 17c) | O(rc + r + 1) |
-| [Coordinate list](RealRAM/Bilinear.lean), m in natural [0,2], row and column arrays in natural banks 1 and 2, values in scalar bank 0 | 6 + 5r + 15m | O(m + r + 1) |
+| [Dense](MatrixAlgorithms/Banked/DenseBilinear.lean), scalar bank 0 at j + c·i | 3 + r(8 + 17c) | O(rc + r + 1) |
+| [Coordinate list](MatrixAlgorithms/Banked/Bilinear.lean), m in natural [0,2], row and column arrays in natural banks 1 and 2, values in scalar bank 0 | 6 + 5r + 15m | O(m + r + 1) |
 
 All dimensions may be zero. Dense rows are initialized even when c = 0.
 The coordinate list uses valid `Fin` indices and counts every stored entry,
@@ -132,8 +132,8 @@ including zeros and duplicates. Duplicate coordinates contribute by addition.
 The sparse claim assumes the list is already available. No conversion from
 dense storage is included.
 
-See [regressions](RealRAM/Regression.lean) for syntax checks and concrete
+See [regressions](MatrixAlgorithms/Banked/Regression.lean) for syntax checks and concrete
 counterexamples. These theorems concern structured RAM steps and natural
 values. See [the transfer and bit-cost proofs](PHASE_TWO.md) for bounded
 words, finite tapes and rational execution. The [Frontier graph energy
-theorem](RealRAM/FrontierEnergy.lean) uses the standard exact-real machine.
+theorem](GraphAlgorithms/Energy.lean) uses the standard exact-real machine.

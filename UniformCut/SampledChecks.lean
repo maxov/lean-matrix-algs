@@ -1,5 +1,5 @@
 import UniformCut.SampledSolve
-import RealRAM.IncidenceMeasured
+import GraphAlgorithms.Banked.IncidenceMeasured
 
 /-! A complete solve without a spectral promise or a preloaded factor. -/
 namespace UniformCut.SampledChecks

@@ -1,5 +1,5 @@
-import RealRAM.ElectricalMatrix
-import RealRAM.Inverse
+import GraphAlgorithms.Banked.ElectricalMatrix
+import MatrixAlgorithms.Banked.Inverse
 import UniformCut.Electrical
 import UniformCut.VerifySolve
 

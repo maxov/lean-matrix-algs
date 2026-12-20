@@ -1,6 +1,6 @@
 import RealRAM.FlatCompiler
-import RealRAM.VectorAdd
-import RealRAM.DenseBilinear
+import MatrixAlgorithms.Banked.VectorAdd
+import MatrixAlgorithms.Banked.DenseBilinear
 
 namespace RealRAM.Flat
 noncomputable section

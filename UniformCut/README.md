@@ -21,7 +21,7 @@ open UniformCut
 
 ## Using the Real RAM library
 
-For a `RealRAM.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [CutEval.lean](CutEval.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.
+For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [Score.lean](Score.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. `RAM.evaluate_work` computes all three in O(m + n + 1) instructions on Frontier given an edge list and a membership vector. The [banked evaluator](CutEval.lean) has its own layout and time theorem, `RAM.evaluate_spec`. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.
 
 | Proof | What the program or identity provides |
 |---|---|
@@ -33,7 +33,7 @@ For a `RealRAM.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [C
 | [RAM.sparse_query](SparseSolve.lean) | With a good supplied factor of $q$ elimination operations, reach the same accuracy in $O((p+1)(n+m+q+1))$ steps. [The sparse solver guide](../SPARSE_SOLVER.md) describes the assumptions and tests. |
 | [RAM.Exact.sdd_solve](ExactElimination.lean) | From any positive shifts and edge list, build the factor and solve exactly in $O(1+m+n^3)$ steps. A subsequent query takes $15+22n+50q$ steps at most. |
 | [RAM.Exact.lap_solve](ExactElimination.lean) | With zero shifts and consistent demand, solve the original Laplacian at the same cost, including disconnected graphs. |
-| [RAM.sampled_solve](SampledSolve.lean) | Build the projected factor from the graph, shifts and exact-real tickets, then query it. The [expected setup bound](../RealRAM/IncidenceMeasured.lean) covers all RAM steps. Accuracy requires small total perturbation. [A singleton check](SampledChecks.lean) proves accuracy for every tape. |
+| [RAM.sampled_solve](SampledSolve.lean) | Build the projected factor from the graph, shifts and exact-real tickets, then query it. The [expected setup bound](../GraphAlgorithms/Banked/IncidenceMeasured.lean) covers all RAM steps. Accuracy requires small total perturbation. [A singleton check](SampledChecks.lean) proves accuracy for every tape. |
 | [RAM.sampled_trial](SampledTrial.lean) | For $k>0$, use $8k(n+1)(1+\mathrm{clog}_2 n)$ copies per edge. With probability at least $1-2/k$, build and solve within the stated step budget for every right-hand side. |
 | [RAM.checked_trial](CheckedTrial.lean) | On loop-free inputs with sufficient precision, recompute the residual, set an accept bit and retain the same probability guarantee. [The path test](TrialChecks.lean) uses the sharper harmonic sum. |
 | [RAM.checked_within](CheckedAlgorithm.lean) | A typed `Realization` takes a sampled problem and threshold and returns a vector and an accept bit. [RAM.expected_checked](CheckedTrial.lean) bounds the average number of executed steps, including rejections. |

@@ -1,18 +1,18 @@
-import RealRAM.RichardsonFlat
+import MatrixAlgorithms.Banked.RichardsonFlat
 import RealRAM.WireChecks
 import RealRAM.FlatBalance
 import RealRAM.ReadFootprint
-import RealRAM.DotAgreement
+import MatrixAlgorithms.Banked.DotAgreement
 import RealRAM.RandomChecks
-import RealRAM.CallTrace
+import MatrixAlgorithms.Banked.CallTrace
 import RealRAM.BitTape
-import RealRAM.FlatBilinear
-import RealRAM.BitDot
-import RealRAM.Freivalds
-import RealRAM.Clients
-import RealRAM.Movement
+import MatrixAlgorithms.Banked.FlatBilinear
+import MatrixAlgorithms.Banked.BitDot
+import MatrixAlgorithms.Banked.Freivalds
+import MatrixAlgorithms.Banked.Clients
+import MatrixAlgorithms.Banked.Movement
 import RealRAM.Sampler
-import RealRAM.IntegerDot
+import MatrixAlgorithms.Banked.IntegerDot
 
 namespace RealRAM.PhaseTwo
 noncomputable section

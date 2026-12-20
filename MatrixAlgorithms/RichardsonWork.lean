@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Convergence
 import MatrixAlgorithms.RichardsonStep
 
 /-! Uniform Richardson iteration. The iteration count and rate are supplied as input.
@@ -26,7 +27,7 @@ theorem loop_spec (a : Input) :
   Realizes.iterate 17 16 (live a) (fun _ _ _ _ h => ⟨h.1.fits, h.1.idx, h.1.count⟩)
     (body_spec a) Frame.refl (fun _ _ _ h g => h.trans g)
 
-def solve (a : Input) := List.ofFn ((step a)^[a.k] a.x)
+def solve (a : Input) := List.ofFn (richardson a.A.mulVec id a.b a.x a.rate a.k)
 def budget (a : Input) := 22 + a.k * (9*a.n^2 + 39*a.n + 21)
 
 theorem solve_time : Realizes program (withSpace enc) (slice 0 vectorEnc) solve
@@ -65,6 +66,18 @@ theorem solve_run (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w
   obtain ⟨n, run, bound⟩ := solve_time.executesSlice (w := w) (a := a) (s := initial (enc.encode a))
     ⟨⟨wide, fit, rfl⟩, room a hw⟩ pc
   exact ⟨n, run, bound.trans (le_of_eq (by unfold stepCost budget; ring))⟩
+
+/-- The actual output of the assembled program satisfies the contraction estimate
+when the supplied matrix and rate meet its hypotheses. -/
+theorem solve_approx (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w)
+    (fit : InputFits w (enc.encode a)) (z : Vec a.n) (ρ : ℝ) (sol : a.A.mulVec z = a.b)
+    (h : Contract a.A.mulVecLin LinearMap.id a.rate ρ) :
+    ∃ (y : Vec a.n) (n : ℕ), ExecutesSlice (M := real) w (program.program 0)
+      (.initList (.inl 0) (enc.encode a)) (vectorEnc.encode (List.ofFn y)) n ∧
+      n ≤ budget a ∧ l2 (y - z) ≤ ρ^a.k * l2 (a.x - z) := by
+  obtain ⟨n, run, cost⟩ := solve_run a hw fit
+  exact ⟨richardson a.A.mulVec id a.b a.x a.rate a.k, n, run, cost,
+    convergence a.A.mulVecLin LinearMap.id a.b a.x z a.rate ρ sol h a.k⟩
 
 /-- One uniform program accepts every supplied iteration count. -/
 theorem solve_uniform : UniformComputableInTime enc vectorEnc solve (fun a _ => budget a)

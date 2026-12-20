@@ -1,4 +1,4 @@
-import RealRAM.IncidenceInput
+import GraphAlgorithms.Banked.IncidenceInput
 import UniformCut.SparseSolve
 
 /-! The randomized construction feeds the existing shifted-system query.

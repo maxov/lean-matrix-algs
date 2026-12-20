@@ -1,5 +1,5 @@
 import Discrepancy.Determinant
-import RealRAM.GaussJordan
+import MatrixAlgorithms.Banked.GaussJordan
 
 /-!
 # Gaussian rational implementation of determinants and inverses

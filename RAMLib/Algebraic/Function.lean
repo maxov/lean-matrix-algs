@@ -22,6 +22,29 @@ variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
 
 namespace Algebraic
 
+/-- Change the mathematical specification of a uniform program when both encodings are
+unchanged. The size parameter is pulled back along the input map. No conversion runs. -/
+theorem view {α' β' : Type*} {A : ValueEncoding (model K less) α}
+    {B : ValueEncoding (model K less) β} {A' : ValueEncoding (model K less) α'}
+    {B' : ValueEncoding (model K less) β'} {f : α → β} {g : α' → β'}
+    {size : α → ℕ} {T : ℕ → ℕ}
+    (h : UniformComputableInOLogWord A B f size T) (i : α' → α)
+    (input : ∀ a, A'.encode a = A.encode (i a))
+    (output : ∀ a, B'.encode (g a) = B.encode (f (i a))) :
+    UniformComputableInOLogWord A' B' g (fun a => size (i a)) T := by
+  obtain ⟨k, hk, time, ⟨r, p, run⟩, c, n₀, hc, bound⟩ := h
+  refine ⟨k, hk, fun a => time (i a), ⟨r, p, ?_⟩, c, n₀, hc, ?_⟩
+  · intro a _
+    obtain ⟨existsWidth, _, rfl, executes⟩ := run (i a) trivial
+    refine ⟨?_, g a, rfl, ?_⟩
+    · rw [input]
+      exact existsWidth
+    · rw [input, output]
+      exact executes
+  · intro a w _ large allowed fits
+    rw [input] at fits
+    exact bound (i a) w trivial large allowed fits
+
 /-- The register points to a readable encoding of the entire result. -/
 def slice (ret : Fin r) (enc : ValueEncoding (model K less) β) : Rep (model K less) r β :=
   fun w y t => ∃ ptr, t.regs ret = .inl ptr ∧ ptr < 2 ^ w ∧

@@ -1,4 +1,4 @@
-import RealRAM.WireDot
+import MatrixAlgorithms.Banked.WireDot
 
 namespace RealRAM.Wire
 

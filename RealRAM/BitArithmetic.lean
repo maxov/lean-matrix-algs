@@ -1,4 +1,4 @@
-import RealRAM.IntegerDot
+import MatrixAlgorithms.Banked.IntegerDot
 import Mathlib.Tactic.Linarith
 
 namespace RealRAM.Bit

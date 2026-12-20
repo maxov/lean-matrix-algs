@@ -1,4 +1,5 @@
 import RAMLib
+import MatrixAlgorithms.Types
 import Mathlib.Data.List.OfFn
 
 /-!
@@ -13,7 +14,6 @@ namespace MatrixAlgorithms
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib
 noncomputable section
 
-abbrev Vec (n : ℕ) := Fin n → ℝ
 abbrev D := Data real 24
 abbrev Block := Code real 24
 abbrev Reg := Fin 24

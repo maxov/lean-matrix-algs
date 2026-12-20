@@ -1,5 +1,5 @@
 import UniformCut.SparseSolve
-import RealRAM.ElectricalPath
+import GraphAlgorithms.Banked.ElectricalPath
 
 /-! Two query paths with different assumptions, including actual RAM budgets. -/
 namespace UniformCut.SparseChecks

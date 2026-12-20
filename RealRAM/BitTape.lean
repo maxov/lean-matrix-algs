@@ -1,4 +1,4 @@
-import RealRAM.BitDot
+import MatrixAlgorithms.Banked.BitDot
 
 namespace RealRAM.Bit
 

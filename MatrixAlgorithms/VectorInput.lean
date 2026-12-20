@@ -6,11 +6,6 @@ namespace MatrixAlgorithms.Vector
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 
-structure PairInput where
-  n : ℕ
-  x : Vec n
-  y : Vec n
-
 structure ScaleInput where
   n : ℕ
   x : Vec n

@@ -1,4 +1,4 @@
-import RealRAM.Vector
+import MatrixAlgorithms.Banked.Vector
 
 /-! Binary tournament on n leaves. Real keys are immutable and the tree
 stores vertex numbers. Number n marks an exhausted leaf. -/

@@ -1,5 +1,5 @@
 import RealRAM.Touches
-import RealRAM.RawQuery
+import GraphAlgorithms.Banked.RawQuery
 import UniformCut.SampledTrial
 import UniformCut.CheckResidual
 

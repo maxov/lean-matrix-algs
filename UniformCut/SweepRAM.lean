@@ -1,4 +1,4 @@
-import RealRAM.SweepSort
+import GraphAlgorithms.Banked.SweepSort
 import UniformCut.Electrical
 
 /-! A strict threshold of either squared part is a competitor in the RAM scan.

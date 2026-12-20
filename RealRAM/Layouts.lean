@@ -35,10 +35,10 @@ def scalarLayout (b : ℕ) : Layout ℝ where
   total x := ⟨⟨fun _ _ => 0, fun _ _ => x⟩, rfl⟩
   unique _ _ _ h k := h.symm.trans k
 
-structure PairInput where
-  n : ℕ
-  x : Vec n
-  y : Vec n
+export MatrixAlgorithms.Vector (PairInput)
+namespace PairInput
+export MatrixAlgorithms.Vector.PairInput (mk n x y)
+end PairInput
 
 def pairLayout (a b : ℕ) (ne : a ≠ b) : Layout PairInput where
   holds v s := s.nat 0 0 = v.n ∧ Holds a v.x s ∧ Holds b v.y s

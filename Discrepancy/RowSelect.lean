@@ -1,6 +1,6 @@
 import Discrepancy.Rows
-import RealRAM.GaussJordan
-import RealRAM.Regularity
+import MatrixAlgorithms.Banked.GaussJordan
+import MatrixAlgorithms.Banked.Regularity
 
 /-!
 # Deterministic selection of a rational row basis

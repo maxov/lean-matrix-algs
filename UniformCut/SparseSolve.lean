@@ -1,4 +1,4 @@
-import RealRAM.SparseSolve
+import GraphAlgorithms.Banked.SparseSolve
 import UniformCut.DenseSolve
 import UniformCut.Precision
 

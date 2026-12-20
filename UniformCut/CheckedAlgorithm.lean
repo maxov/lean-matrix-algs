@@ -1,4 +1,4 @@
-import RealRAM.IncidenceAlgorithm
+import GraphAlgorithms.Banked.IncidenceAlgorithm
 import UniformCut.CheckedTrial
 
 /-! A typed interface to the complete sampled run. The relation exposes

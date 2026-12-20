@@ -1,4 +1,4 @@
-import RealRAM.CertifiedTrial
+import GraphAlgorithms.Banked.CertifiedTrial
 import UniformCut.SampledSolve
 
 /-! A finite trial includes both setup and a solve. One event certifies

@@ -73,7 +73,7 @@ def signedGram (x y : Fin 2) : ℚ := if x = y then 2/3 else -2/3
 
 -- The oriented edge list has two parallel edges, a reversed edge and
 -- a loop. The loop contributes zero and each crossing is counted once.
-noncomputable def multi : RealRAM.Graph 2 4 where
+noncomputable def multi : GraphAlgorithms.Graph 2 4 where
   src := ![0, 0, 1, 0]
   dst := ![1, 1, 0, 0]
   weight := ![1, 2, 3, 5]
@@ -81,6 +81,6 @@ noncomputable def multi : RealRAM.Graph 2 4 where
 
 example : cost (graphWeights multi) (cut {0}) = 6 := by
   rw [graph_cut_cost]
-  norm_num [RealRAM.Cut.capacity, Fin.sum_univ_succ, multi]
+  norm_num [GraphAlgorithms.Cut.capacity, Fin.sum_univ_succ, multi]
 
 end SC.Examples

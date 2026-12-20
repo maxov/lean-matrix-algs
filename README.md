@@ -7,19 +7,24 @@ Lean proofs of correctness and running time for matrix discrepancy, graph cuts a
 For a graph supplied as an edge list, the function below computes the quadratic form $x^\top L x$. A proof about its implementation can use the edge sum, even though the definition uses a matrix.
 
 ```lean
-import RealRAM.FrontierEnergy
-open MatrixAlgorithms Cslib.GenericRAM.Algebraic
+import GraphAlgorithms
+open GraphAlgorithms Cslib.GenericRAM.Algebraic
 
 example : RealComputableInO (fun a : EnergyInput => a.graph.energy a.x)
     (fun m => m + 1) EnergyInput.m :=
   energy_work
 
-example : RealComputableInO (fun a : RealRAM.Cut.Instance =>
-    RealRAM.Cut.capacity a.graph a.side) (fun m => m + 1) RealRAM.Cut.Instance.m :=
+example : RealComputableInO (fun a : Cut.Instance =>
+    Cut.capacity a.graph a.side) (fun m => m + 1) Cut.Instance.m :=
   Cut.capacity_work
+
+example : RealComputableInO Cut.evaluateScore (· + 1) Cut.scoreSize :=
+  Cut.score_work
 ```
 
-[The same program](RealRAM/FrontierEnergy.lean) reads each stored edge and looks up two vertex values. It takes at most **17m + 12 instructions** including the output write and halt. The input already contains the vector, or one membership value per vertex for a cut. The whole encoding must fit. The theorem includes empty lists, self-loops and parallel edges. [The nonuniform cut proof](NonuniformCut/Graph.lean) reuses the capacity result by rewriting the objective.
+[The same program](GraphAlgorithms/Energy.lean) reads each stored edge and looks up two vertex values. It takes at most **17m + 12 instructions** including the output write and halt. The input already contains the vector, or one membership value per vertex for a cut. The whole encoding must fit. The theorem includes empty lists, self-loops and parallel edges. [The nonuniform cut proof](NonuniformCut/Graph.lean) reuses the capacity result by rewriting the objective.
+
+[The full score program](GraphAlgorithms/README.md) also counts the vertices on the selected side, finds the smaller side and divides by its size. For a proper cut its bound is **17m + 6n + 25 instructions**, including halt. [The uniform cut proof](UniformCut/Score.lean) uses it for the list-based mathematical objective.
 
 ## Verifying a new implementation
 
@@ -33,17 +38,19 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 ## Banked algorithms
 
+Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.VectorAdd`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
+
 The libraries below also use [banked arrays](MODEL.md) for in-place updates, frame guarantees and random tapes. [Frontier assembles](RealRAM/Flat.lean) the translated programs. [The transfer theorem](RealRAM/FlatTransfer.lean) bounds their running time by **3T + 1** when the program length and peak natural value fit the word width. See [the model boundaries](DESIGN.md) for the difference between these certificates and the standard exact-real machine.
 
 | Core theorem | Guarantee |
 |---|---|
-| [`VectorAdd.exactRun`](RealRAM/VectorAdd.lean) | Exact time 3 + 9n and peak natural value at most max(n, 3) |
-| [`VectorAdd.twiceComputable`](RealRAM/VectorAdd.lean) | x + 2y in at most 6 + 18n steps by composition |
-| [`Bilinear.computable`](RealRAM/Bilinear.lean) | yᵀAx using any certified matrix-vector implementation in M(a) + 6 + 12r steps |
-| [`Bilinear.dense_linear`](RealRAM/DenseBilinear.lean) | O(rc + r + 1) from row-major input |
-| [`Bilinear.sparse_linear`](RealRAM/Bilinear.lean) | O(m + r + 1) from m supplied coordinate entries |
+| [`VectorAdd.exactRun`](MatrixAlgorithms/Banked/VectorAdd.lean) | Exact time 3 + 9n and peak natural value at most max(n, 3) |
+| [`VectorAdd.twiceComputable`](MatrixAlgorithms/Banked/VectorAdd.lean) | x + 2y in at most 6 + 18n steps by composition |
+| [`Bilinear.computable`](MatrixAlgorithms/Banked/Bilinear.lean) | yᵀAx using any certified matrix-vector implementation in M(a) + 6 + 12r steps |
+| [`Bilinear.dense_linear`](MatrixAlgorithms/Banked/DenseBilinear.lean) | O(rc + r + 1) from row-major input |
+| [`Bilinear.sparse_linear`](MatrixAlgorithms/Banked/Bilinear.lean) | O(m + r + 1) from m supplied coordinate entries |
 
-The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](RealRAM/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
+The [algorithm interface](RealRAM/Complexity.lean) keeps the code available as `algorithm.program`. The [graph and elimination applications](GraphAlgorithms/Banked/Examples.lean) use the same measured interpreter with the explicitly indexed extension for quotient, remainder, min and max. See [model assumptions](MODEL.md#exact-measurements) for its charges.
 
 For the [Phase 2 solver and bit-cost tutorials](PHASE_TWO.md), use `import RealRAM.PhaseTwo`. They cover reusable operators, Richardson iteration, finite random tapes, the bounded-word compiler and the separate bit machines.
 
@@ -53,24 +60,24 @@ Use `import RealRAM` for the [four verified algorithms and their exact tests](RO
 
 | Entry point | Result | Worst-case work |
 | --- | --- | --- |
-| [`Cut.score_linear`](RealRAM/CutEval.lean) | Boundary capacity, smaller side size and expansion for a nonempty proper side | O(m + n) |
-| [`Smoothing.program_error`](RealRAM/Smoothing.lean) | A geometric Euclidean error bound after k updates, with the step size computed from weighted degrees | O((k + 1)(m + n + 1)) |
-| [`Sweep.program_spec`](RealRAM/SweepSort.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
-| [`Electrical.dense_bound`](RealRAM/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
+| [`Cut.score_linear`](GraphAlgorithms/Banked/CutEval.lean) | Boundary capacity, smaller side size and expansion for a nonempty proper side | O(m + n) |
+| [`Smoothing.program_error`](GraphAlgorithms/Banked/Smoothing.lean) | A geometric Euclidean error bound after k updates, with the step size computed from weighted degrees | O((k + 1)(m + n + 1)) |
+| [`Sweep.program_spec`](GraphAlgorithms/Banked/SweepSort.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
+| [`Electrical.dense_bound`](GraphAlgorithms/Banked/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
 
-For a short example of composing algorithms, [`Sweep.scored_spec`](RealRAM/SweepScore.lean) pays to copy the winning indicator into the evaluator's input bank and proves that both the indicator and its score survive. [`PhaseOneChecks.path_scored`](RealRAM/PhaseOneChecks.lean) verifies the whole sequence on a four-vertex path.
+For a short example of composing algorithms, [`Sweep.scored_spec`](GraphAlgorithms/Banked/SweepScore.lean) pays to copy the winning indicator into the evaluator's input bank and proves that both the indicator and its score survive. [`PhaseOneChecks.path_scored`](GraphAlgorithms/Banked/PhaseOneChecks.lean) verifies the whole sequence on a four-vertex path.
 
 ## Uniform sparsest cut
 
 The [sparse solver guide](SPARSE_SOLVER.md) covers positive diagonal plus Laplacian systems. [Exact elimination](UniformCut/ExactElimination.lean) constructs a reusable factor from the edge list in O(1 + m + n³) steps. It also solves unshifted Laplacians for consistent right-hand sides. For p bits of relative energy accuracy, the standalone iterative solver takes O((n + m + 1)(p + 1)) steps when each shift dominates the weighted degree.
 
-The [sampled solver](UniformCut/NearLinearTrial.lean) reads a weighted edge list, positive shifts and exact-real tickets. For $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$, [Lean proves](UniformCut/NearLinearWork.lean) $O((m+n+1)h^3(h+p))$ expected steps through the residual test. With probability at least $1-2/k$ the same step bound and relative accuracy $2^{-p}$ hold for every right-hand side and precision. The [spectral proof](RealRAM/StoppedElimination.lean) controls both signs of the error simultaneously. The [paper-specific guarantees](UniformCut/PaperSolve.lean) cover individual rate and walk solves. Generating exact-real tickets and enforcing a hard timeout remain separate tasks.
+The [sampled solver](UniformCut/NearLinearTrial.lean) reads a weighted edge list, positive shifts and exact-real tickets. For $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$, [Lean proves](UniformCut/NearLinearWork.lean) $O((m+n+1)h^3(h+p))$ expected steps through the residual test. With probability at least $1-2/k$ the same step bound and relative accuracy $2^{-p}$ hold for every right-hand side and precision. The [spectral proof](GraphAlgorithms/Banked/StoppedElimination.lean) controls both signs of the error simultaneously. The [paper-specific guarantees](UniformCut/PaperSolve.lean) cover individual rate and walk solves. Generating exact-real tickets and enforcing a hard timeout remain separate tasks.
 
 Use `import UniformCut` for [uniform sparsest cut by pricing random walks](UniformCut/README.md). [The reference theorem](UniformCut/Reference.lean) bounds the probability of timeout or a poor cut on a `RealRAM.Graph`. The library also verifies RAM programs for [scoring a vertex list](UniformCut/ListScore.lean), [sorting and sweeping](UniformCut/SweepRAM.lean) and [solving a shifted Laplacian system](UniformCut/DenseSolve.lean). The [near-linear work bound](UniformCut/Complete.lean) assumes efficient routing setup and sparse solves.
 
 ## Nonuniform sparsest cut
 
-Use `import NonuniformCut` for the [integrality-gap proof and rational rounding algorithm](NonuniformCut/README.md). `SC.graph_integrality_gap` takes two `RealRAM.Graph` edge lists, one for capacities and one for demands. [The graph interface](NonuniformCut/Graph.lean) reuses the sparse matrix and cut-energy proofs. The rounding algorithm uses the [uniform sweep](UniformCut/Sweep.lean) for its coarea argument and takes a certified rational SDP point when no zero-cost cut exists. See [the executable examples](NonuniformCut/Examples.lean).
+Use `import NonuniformCut` for the [integrality-gap proof and rational rounding algorithm](NonuniformCut/README.md). `SC.graph_integrality_gap` takes two `GraphAlgorithms.Graph` edge lists, one for capacities and one for demands. [The graph interface](NonuniformCut/Graph.lean) reuses the sparse matrix and cut-energy proofs. The rounding algorithm uses the [uniform sweep](UniformCut/Sweep.lean) for its coarea argument and takes a certified rational SDP point when no zero-cost cut exists. See [the executable examples](NonuniformCut/Examples.lean).
 
 ## Low-rank matrix discrepancy
 
@@ -85,12 +92,14 @@ nix-shell
 lake exe cache get
 lake build
 lake env lean --run Replay.lean RAMLib
-lake env lean RealRAM/Regression.lean
+lake env lean --run Replay.lean MatrixAlgorithms
+lake env lean --run Replay.lean GraphAlgorithms
+lake env lean MatrixAlgorithms/Banked/Regression.lean
 lake env lean --run Replay.lean RealRAM
 lake env lean Audit.lean
 ```
 
-The cache step is optional if the dependencies have already been built. The default build includes `RAMLib`, `MatrixAlgorithms`, `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
+The cache step is optional if the dependencies have already been built. The default build includes `RAMLib`, `MatrixAlgorithms`, `GraphAlgorithms`, `RealRAM`, `Discrepancy`, `UniformCut` and `NonuniformCut`. [Audit.lean](Audit.lean) checks library boundaries, source coverage and transitive axiom dependencies for every local declaration. The audit exits with an error if it finds any axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 The replay command accepts any of the library names. It rechecks that library and its local dependencies in a fresh kernel environment. With no argument it checks `Discrepancy`.
 
@@ -109,7 +118,7 @@ example {X Y Z : Type} {A : Layout X} {B : Layout Y} {C : Layout Z}
   q.comp p
 ```
 
-Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](RealRAM/Bilinear.lean). [`PairInput.squared_sum`](RealRAM/Examples.lean) passes the same bank twice to an inner product.
+Use `Algorithm.relComp` when more than one intermediate answer is valid. Its time proof covers every allowed answer. Use `Algorithm.view` to carry live inputs across a call, as in [`Bilinear.prepare`](MatrixAlgorithms/Banked/Bilinear.lean). [`PairInput.squared_sum`](MatrixAlgorithms/Banked/Examples.lean) passes the same bank twice to an inner product.
 
 `Algorithm.iterate` requires a readable count and a step bound on all reachable states. `Algorithm.fixed` specializes it to a literal count. The corresponding existence lemmas work directly on `ComputableWithin`.
 
@@ -132,15 +141,15 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Frames](RealRAM/Frames.lean) and [Layouts](RealRAM/Layouts.lean) | Tagged bank preservation, inferred write regions and literal vector layouts |
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
-| [Vector](RealRAM/Vector.lean) and [Extrema](RealRAM/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, minimum and maximum on nonempty vectors |
-| [Dense](RealRAM/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |
-| [Elimination](RealRAM/Elimination.lean), [Inverse](RealRAM/Inverse.lean) and [Cubic](RealRAM/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
-| [GaussJordan](RealRAM/GaussJordan.lean) and [Regularity](RealRAM/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
-| [Sparse](RealRAM/Sparse.lean) and [Transpose](RealRAM/Transpose.lean) | Coordinate-list product, transpose by view or physical copy, diagonal application |
-| [Graph](RealRAM/Graph.lean) and [SimpleGraph](RealRAM/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form, flow energy and a Mathlib graph bridge |
-| [Refinement](RealRAM/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
-| [Interfaces](RealRAM/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
-| [Examples](RealRAM/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
+| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, scale, coordinatewise arithmetic, inner product, squared norm, minimum and maximum on nonempty vectors |
+| [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major addition, scaling, transpose, trace, matrix-vector and matrix-matrix products |
+| [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
+| [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |
+| [Sparse](MatrixAlgorithms/Banked/Sparse.lean) and [Transpose](MatrixAlgorithms/Banked/Transpose.lean) | Coordinate-list product, transpose by view or physical copy, diagonal application |
+| [Graph](GraphAlgorithms/Banked/Graph.lean) and [SimpleGraph](GraphAlgorithms/Banked/SimpleGraph.lean) | Weighted degrees, incidence and its transpose, Laplacian application, quadratic form, flow energy and a Mathlib graph bridge |
+| [Refinement](GraphAlgorithms/Banked/Refinement.lean) | Conditional approximation and runtime for consistent Laplacian systems |
+| [Matrix interfaces](RealRAM/Interfaces.lean) and [graph interfaces](GraphAlgorithms/Banked/Interfaces.lean) | Two-stage contracts for linear and Laplacian solves, top eigenvectors and sparsification |
+| [Vector](MatrixAlgorithms/Banked/Examples.lean) and [graph examples](GraphAlgorithms/Banked/Examples.lean) | Uniform vector and graph complexity results and a conditional solver theorem |
 
 The machine charges separately for each arithmetic operation, address computation, memory access and control decision. Its exact reals are mathematical values. Arbitrary Lean functions cannot appear in the instruction syntax. Free projections are possible only when the selected value is already represented. The results are relative to the stated input and output layouts.
 

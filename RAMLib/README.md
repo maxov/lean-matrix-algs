@@ -41,23 +41,24 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Read or write a field array with checked addressing | [Array](Algebraic/Array.lean) |
 | Scan a range with a fixed bound on the body cost | [`Algebraic.scan`](Algebraic/Scan.lean) |
 | Run a verified step k times with an indexed representation | [`Realizes.iterate`](Algebraic/Scan.lean) |
+| Reuse a uniform time bound under equal encodings | [`Algebraic.view`](Algebraic/Function.lean) |
 | Assemble a block returning a readable encoding | [`Realizes.executesSlice`](Algebraic/Function.lean) |
 
 **Scope.** A representation is a predicate. An impossible input predicate makes a block contract vacuous, and an uninformative output predicate proves little. For a complete computation theorem, establish the input representation on actual encoded inputs and recover the mathematical answer from the output. `Realizes.executes` requires a represented state, valid control labels and a valid result register. It adds one instruction for halt. Frontier's function-level theorems also require encoding and word-width guarantees.
 
 ## A complete scalar computation
 
-The [graph energy proof](../RealRAM/FrontierEnergy.lean) uses `compFrame` twice. Setup costs 8 instructions, the scan costs at most `m * (15 + 2) + 2`, and writing the scalar at address zero takes one more. The block contract `MatrixAlgorithms.energy_spec` therefore bounds the total by `17m + 11` and preserves every other memory cell. `energy_time` adds the halt, and `energy_work` exports the result as Frontier's `RealComputableInO`.
+The [graph energy proof](../GraphAlgorithms/Energy.lean) uses `compFrame` twice. Setup costs 8 instructions, the scan costs at most `m * (15 + 2) + 2`, and writing the scalar at address zero takes one more. The block contract `GraphAlgorithms.energy_spec` therefore bounds the total by `17m + 11` and preserves every other memory cell. `energy_time` adds the halt, and `energy_work` exports the result as Frontier's `RealComputableInO`.
 
 ## Migration plan
 
 | Stage | Deliverable |
 | --- | --- |
 | 1. Generic contracts (implemented) | Compose blocks with instruction bounds and preservation proofs. Check an assembled program on the exact-real RAM. |
-| 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../RealRAM/FrontierEnergy.lean) of 17m + 12. |
+| 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../GraphAlgorithms/Energy.lean) of 17m + 12. |
 | 3. Vector kernels (implemented) | [MatrixAlgorithms](../MatrixAlgorithms/README.md) verifies addition, scaling and dot products, including empty inputs, and exports Frontier complexity theorems. |
 | 4. Dense matrices (implemented) | [Rectangular matrix-vector multiplication](../MatrixAlgorithms/DenseWork.lean) reuses the read-only dot product and proves the scratch requirement. |
 | 5. Iterative algorithms (implemented) | [Richardson iteration](../MatrixAlgorithms/RichardsonWork.lean) composes the kernels and charges setup, scratch access, repeated steps and loop overhead. |
-| 6. Remaining applications | Move graph algorithms into `GraphAlgorithms`, migrate downstream proofs and retire superseded code once its guarantees are covered. |
+| 6. Graph applications (implemented) | [GraphAlgorithms](../GraphAlgorithms/README.md) verifies energy, cut capacity and full cut scores. Uniform and nonuniform cut proofs reuse the programs. The two machine models share the mathematical inputs and Richardson convergence theorem. |
 
-The existing `RealRAM` applications keep their current imports during the transition. Bounds for banked programs need separate proofs on Frontier's machine.
+`RAMLib`, `MatrixAlgorithms` and `GraphAlgorithms` have no dependency on the banked machine. Existing proofs with distinct cost, storage, tape or bit guarantees live under [MatrixAlgorithms.Banked](../MatrixAlgorithms/Banked.lean), [GraphAlgorithms.Banked](../GraphAlgorithms/Banked.lean) and [RealRAM](../RealRAM.lean). See the [model boundaries](../DESIGN.md) for how those guarantees differ.

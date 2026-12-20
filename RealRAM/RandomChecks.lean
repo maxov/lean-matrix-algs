@@ -1,4 +1,4 @@
-import RealRAM.Freivalds
+import MatrixAlgorithms.Banked.Freivalds
 import RealRAM.FlatSampler
 
 namespace RealRAM.Random.Tree

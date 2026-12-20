@@ -7,7 +7,7 @@
 -/
 import UniformCut.Final
 import UniformCut.FiniteSum
-import RealRAM.Vector
+import MatrixAlgorithms.Banked.Vector
 
 noncomputable section
 namespace UniformCut.SparseTests

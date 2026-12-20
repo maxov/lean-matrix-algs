@@ -1,4 +1,4 @@
-import RealRAM.PhaseOneChecks
+import GraphAlgorithms.Banked.PhaseOneChecks
 import UniformCut.ListScore
 
 /-! Regression checks for the list and finite-set representations of a cut. -/

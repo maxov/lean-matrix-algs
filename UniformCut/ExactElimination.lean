@@ -1,5 +1,5 @@
-import RealRAM.SchurBuild
-import RealRAM.SchurGround
+import GraphAlgorithms.Banked.SchurBuild
+import GraphAlgorithms.Banked.SchurGround
 import UniformCut.SparseSolve
 
 /-! End-to-end exact graph elimination. Setup assembles the graph, pays for

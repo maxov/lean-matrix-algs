@@ -8,20 +8,20 @@ The main `RealRAM` import includes this module. Names below are relative to
 
 | Milestone | Entry points | Source and target | Quantified inputs and guarantees |
 |---|---|---|---|
-| E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](RealRAM/OperatorService.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. Two square applications pay one copy of cost 3 + 6n. |
-| F | [`Realization.comp`](RealRAM/Realization.lean), [`Shared.both`](RealRAM/Shared.lean), [`Shared.once`](RealRAM/CallTrace.lean) | Direct composition of certified calls | Every matching memory for a linked operator with r rows. Both placements cost at most M + (6 + 12r) + (3 + 9r). Only one product appears in the measured trace. |
-| G | [`Clients`](RealRAM/Clients.lean), [`Body`](RealRAM/Combinators.lean), [`Indexed`](RealRAM/Movement.lean) | Functional specifications to core RAM witnesses | Addition, dot and x + 2y have budgets 3 + 9n, 6 + 12n and 6 + 18n. Gather and additive scatter cost 3 + 7m and 3 + 11m over m valid indices, including duplicates. |
-| H | [`Clients.solver_time`](RealRAM/Clients.lean), [`Richardson.approximation`](RealRAM/RichardsonProof.lean) | Richardson recurrence to core RAM | All compatible square direct operators and runtime n, k. Budget 3 + k(MA + MB + 21n + 8) given per-step envelopes. Convergence also needs a solution and contraction. Dense and COO bounds below require neither. |
+| E | [`Reusable.repeated`](RealRAM/Reusable.lean), [`Code.reads_sound`](RealRAM/ReadFootprint.lean), [`Operator.twoQueries`](MatrixAlgorithms/Banked/OperatorService.lean) | Service contract to structured RAM | Every valid datum and history covered by the invariant. Pay setup, count evaluation plus one, then generation, moves, query and two control steps per call. Direct operators start ready. Two square applications pay one copy of cost 3 + 6n. |
+| F | [`Realization.comp`](RealRAM/Realization.lean), [`Shared.both`](MatrixAlgorithms/Banked/Shared.lean), [`Shared.once`](MatrixAlgorithms/Banked/CallTrace.lean) | Direct composition of certified calls | Every matching memory for a linked operator with r rows. Both placements cost at most M + (6 + 12r) + (3 + 9r). Only one product appears in the measured trace. |
+| G | [`Clients`](MatrixAlgorithms/Banked/Clients.lean), [`Body`](MatrixAlgorithms/Banked/Combinators.lean), [`Indexed`](MatrixAlgorithms/Banked/Movement.lean) | Functional specifications to core RAM witnesses | Addition, dot and x + 2y have budgets 3 + 9n, 6 + 12n and 6 + 18n. Gather and additive scatter cost 3 + 7m and 3 + 11m over m valid indices, including duplicates. |
+| H | [`Clients.solver_time`](MatrixAlgorithms/Banked/Clients.lean), [`Richardson.approximation`](MatrixAlgorithms/Banked/RichardsonProof.lean) | Richardson recurrence to core RAM | All compatible square direct operators and runtime n, k. Budget 3 + k(MA + MB + 21n + 8) given per-step envelopes. Convergence also needs a solution and contraction. Dense and COO bounds below require neither. |
 | I1 | [`Random.RandomCode.execute`](RealRAM/RandomCode.lean), [`Random.Tree.padded`](RealRAM/RandomTree.lean) | Either deterministic mode to random tape and finite law | Every tape and starting cursor. Embedding costs no draws. A draw pays address evaluation plus two. A leaf at depth d has mass 2⁻ᵈ. |
 | I2 | [`Random.joint`](RealRAM/RandomCode.lean), [`Random.Tree.amplify`](RealRAM/Amplification.lean), [`conditional_union`](RealRAM/RandomChecks.lean) | Path contracts to probability bounds | Success at least s and time tail at most q give joint probability at least s − q. A conditional bound p on each reachable history gives pᵏ for all failures. |
-| I3 | [`Random.Sample.algorithm`](RealRAM/Sampler.lean), [`Freivalds.sound`](RealRAM/Freivalds.lean), [`Freivalds.time`](RealRAM/RandomChecks.lean) | Core RAM with independent fair draws | Sampler for n ≥ 1 and k attempts, b = ⌈log₂ n⌉, costs at most kb draws and 33 + 22b + k(14 + 18b) steps. Dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
+| I3 | [`Random.Sample.algorithm`](RealRAM/Sampler.lean), [`Freivalds.sound`](MatrixAlgorithms/Banked/Freivalds.lean), [`Freivalds.time`](RealRAM/RandomChecks.lean) | Core RAM with independent fair draws | Sampler for n ≥ 1 and k attempts, b = ⌈log₂ n⌉, costs at most kb draws and 33 + 22b + k(14 + 18b) steps. Dense product test for n ≥ 0 costs at most kn draws and 60(1 + k(n² + n + 1)) steps. |
 | J1 | [`Flat.linear`, `Flat.algorithm`](RealRAM/FlatTransfer.lean), [`Flat.everyTape`](RealRAM/FlatSampler.lean), [`Flat.sampler_finite`](RealRAM/RandomChecks.lean) | Both modes to bounded unsigned words and exact real cells | One translation per source program. At most 3T + 1 steps including halt if text length and source natural peak fit. The sampler uses one width chosen for all tapes. |
 | J2 | [`Rational.agreement`](RealRAM/RationalRAM.lean), [`Rational.Fraction`](RealRAM/Fraction.lean) | Rational structured RAM to real structured RAM | Every rational memory, program, and environment in either mode. Equal decisions, steps and natural peak. Unreduced b- and c-bit components need b+c bits for products, division and cross products, b+c+1 for sums. |
-| J3 | [`Wire.transfer`, `Wire.priced`](RealRAM/WireBound.lean), [`Wire.twoMachines`](RealRAM/WireDot.lean), [`Bit.tapeDot`](RealRAM/BitTape.lean) | Deterministic rational core to three binary tapes. Separate paired input to a streaming machine | Every finite table of naturals and rational triples. The general budget is computed by `Wire.limit` and includes dictionary scans. For integer magnitudes below 2ᵇ the streaming bound is 146(n+1)(b+⌈log₂(n+2)⌉)² tape ticks. |
+| J3 | [`Wire.transfer`, `Wire.priced`](RealRAM/WireBound.lean), [`Wire.twoMachines`](MatrixAlgorithms/Banked/WireDot.lean), [`Bit.tapeDot`](RealRAM/BitTape.lean) | Deterministic rational core to three binary tapes. Separate paired input to a streaming machine | Every finite table of naturals and rational triples. The general budget is computed by `Wire.limit` and includes dictionary scans. For integer magnitudes below 2ᵇ the streaming bound is 146(n+1)(b+⌈log₂(n+2)⌉)² tape ticks. |
 
 ## From the recurrence to RAM
 
-The [recurrence](RealRAM/Richardson.lean) iterates
+The [recurrence](MatrixAlgorithms/Banked/Richardson.lean) iterates
 `fun v => v + η • B (b - A v)` exactly k times on the initial vector.
 `Richardson.System` links actions to two implementations and proves that their
 raw inputs can coexist. Matrix values, dimensions, right side, initial iterate,
@@ -105,9 +105,9 @@ region and reduces naturals modulo 2ʷ. Peak safety keeps every accessed
 value exact. Include exposed layout extents and required contents in B
 when reading the result. With D = text length + 1, D(B+1) < 2ʷ suffices.
 `Flat.wordWidth` gives a logarithmic choice for polynomial B+1.
-`Flat.vector` uses max(n,3). [Bilinear transfers](RealRAM/FlatBilinear.lean)
+`Flat.vector` uses max(n,3). [Bilinear transfers](MatrixAlgorithms/Banked/FlatBilinear.lean)
 use rc+r+c+4 for dense data and m+r+c+4 for sparse data.
-[Richardson.denseFlat and Richardson.sparseFlat](RealRAM/RichardsonFlat.lean)
+[Richardson.denseFlat and Richardson.sparseFlat](MatrixAlgorithms/Banked/RichardsonFlat.lean)
 transfer the same solver. Include k and the runtime parameter bank
 6 in the maximum along with the corresponding square bilinear peak. Both
 results pay at most three times the structured budget plus one.
@@ -179,7 +179,7 @@ from two yield a numerator with 2ᵏ+1 bits.
 
 ```sh
 lake build
-lake env lean RealRAM/Regression.lean
+lake env lean MatrixAlgorithms/Banked/Regression.lean
 lake env lean RealRAM/PhaseTwo.lean
 lake env lean --run PhaseTwoSmoke.lean
 lake env lean Audit.lean

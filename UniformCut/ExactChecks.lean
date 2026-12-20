@@ -1,7 +1,7 @@
 import UniformCut.ExactElimination
 import UniformCut.SparseChecks
-import RealRAM.SchurClique
-import RealRAM.SchurGraph
+import GraphAlgorithms.Banked.SchurClique
+import GraphAlgorithms.Banked.SchurGraph
 
 /-! Regression checks from the input edge list, with no stored factor. -/
 namespace UniformCut.ExactChecks

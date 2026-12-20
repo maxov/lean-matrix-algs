@@ -1,12 +1,12 @@
 import NonuniformCut.Gap
-import RealRAM.FrontierEnergy
-import RealRAM.Sparse
+import GraphAlgorithms.Energy
+import MatrixAlgorithms.Sparse
 
 /-! Evaluate either the capacity or the demand of a cut on an edge list.
 Each edge contributes in its stored orientation, so there is no factor of two. -/
 noncomputable section
 namespace SC
-open Finset Matrix RealRAM
+open Finset Matrix GraphAlgorithms MatrixAlgorithms
 
 variable {n m k : ℕ} (G : Graph n m)
 
@@ -35,16 +35,7 @@ the edge list and the membership vector. No dense matrix is allocated. -/
 theorem graph_cut_work : Cslib.GenericRAM.Algebraic.RealComputableInO
     (fun a : Cut.Instance => cost (graphWeights a.graph) (cut a.side)) (· + 1) Cut.Instance.m := by
   simp_rw [graph_cut_cost]
-  exact MatrixAlgorithms.Cut.capacity_work
-
-/-- A stored membership vector suffices to evaluate one cut weight in one pass. -/
-theorem graph_cut_spec {s : Memory} {a out : BankId} {S : Finset (Fin n)}
-    (hg : G.Stored s) (hw : 0 ≠ out) (ha : a ≠ out) (hx : Holds a (Cut.indicator S) s) :
-    Hoare (Graph.quadratic a out) (· = s)
-      (fun t => ScalarFrame out s t ∧ t.scalar out 0 = cost (graphWeights G) (cut S))
-      (3 + (3 + m * 25)) := by
-  rw [graph_cut_cost, ← Cut.energy_eq_capacity]
-  exact Graph.quadratic_spec hg hw ha hx
+  exact GraphAlgorithms.Cut.capacity_work
 
 /-- Two graphs can have different edge lists. One positive non-loop demand
 edge suffices for the nonuniform gap theorem. -/

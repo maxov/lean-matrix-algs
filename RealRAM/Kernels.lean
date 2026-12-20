@@ -1,4 +1,5 @@
 import RealRAM.Complexity
+import MatrixAlgorithms.Types
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Matrix.Mul
 
@@ -8,7 +9,7 @@ namespace RealRAM
 noncomputable section
 variable {depth : ℕ} {ext : Bool}
 open Finset
-abbrev Vec (n : ℕ) := Fin n → ℝ
+export MatrixAlgorithms (Vec)
 
 /-- Only real bank b may change. -/
 structure ScalarFrame (b : BankId) (s t : Memory) : Prop where

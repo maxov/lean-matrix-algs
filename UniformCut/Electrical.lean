@@ -1,4 +1,4 @@
-import RealRAM.ElectricalLoad
+import GraphAlgorithms.Banked.ElectricalLoad
 import UniformCut.CutEval
 
 /-! The stopped walk on an indexed edge list. The graph's weights are the
@@ -9,14 +9,14 @@ noncomputable section
 
 variable {n m : ℕ} (G : Graph n m)
 
-theorem Graph.divergence_eq (j : Vec m) :
+theorem _root_.GraphAlgorithms.Graph.divergence_eq (j : Vec m) :
     Current.divergence (List.finRange m) G.src G.dst j = G.incidenceᵀ *ᵥ j := by
   funext i
   simp only [Current.divergence, total_finRange, mulVec, dotProduct, Matrix.transpose_apply,
     Graph.incidence, of_apply, eq_comm]
 
 /-- Both the sparse matrix-vector program and the walk use this Laplacian. -/
-theorem Graph.lap_eq_rates (x : Vec n) :
+theorem _root_.GraphAlgorithms.Graph.lap_eq_rates (x : Vec n) :
     G.lap *ᵥ x =
       Rates.lap (List.finRange n) (Ground.adj (List.finRange m) G.src G.dst G.weight) x := by
   funext i

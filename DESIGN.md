@@ -4,11 +4,15 @@
 
 | Claim | Execution model | Proof |
 |---|---|---|
-| `MatrixAlgorithms.energy_work` and `Cut.capacity_work` | Frontier’s exact-real RAM, one fixed flat program | [RAMLib scan rule](RAMLib/Algebraic/Scan.lean) and [edge scan](RealRAM/FrontierEnergy.lean) |
+| `GraphAlgorithms.energy_work` and `Cut.capacity_work` | Frontier’s exact-real RAM, one fixed flat program | [RAMLib scan rule](RAMLib/Algebraic/Scan.lean) and [edge scan](GraphAlgorithms/Energy.lean) |
+| `GraphAlgorithms.Cut.score_work` | Frontier’s exact-real RAM, including checked division | [Edge and vertex scans](GraphAlgorithms/Balance.lean) and [score output](GraphAlgorithms/CutScore.lean) |
+| `MatrixAlgorithms.Richardson.solve_approx` | Frontier’s exact-real RAM with one scratch vector | [Instruction bound and conditional error estimate](MatrixAlgorithms/RichardsonWork.lean) |
 | `RealRAM.Algorithm` | Structured code on banks with exact charges, including address arithmetic | [Interpreter](RealRAM/Machine.lean) and [contracts](RealRAM/Complexity.lean) |
 | `RealRAM.Flat.algorithm` and `Flat.everyTape` | Frontier’s assembler instantiated with the bank and tape instructions | [Deterministic transfer](RealRAM/FlatTransfer.lean) and [randomized transfer](RealRAM/FlatSampler.lean) |
 
 In the first row, Frontier’s `RealComputableInO` quantifies over every allowed width at which the encoded input fits. The price parameter is the number of stored edges. The input contains a length, the triples (source, destination, weight), a vector length and the vector entries. Reading vertex entries by index avoids an initial pass over isolated vertices. Building this representation from a different layout would require a separate conversion proof.
+
+A second pass over the supplied membership vector gives the full cut score in O(m + n + 1). The [uniform cut application](UniformCut/Score.lean) and [nonuniform cut application](NonuniformCut/Graph.lean) reuse those existing programs through mathematical equalities. The [view rule](RAMLib/Algebraic/Function.lean) requires identical cell contents for both input and output, so a new mathematical description cannot hide a data conversion.
 
 The banked compiler translates expressions, loops and random draws to [Frontier structured code](https://github.com/cslib-community/cslib-frontier/blob/552d1a36b4bb772c8cdf26274efcee06ea9d190d/CslibFrontier/Computability/Program/Structured.lean). Frontier’s [assembly theorem](https://github.com/cslib-community/cslib-frontier/blob/552d1a36b4bb772c8cdf26274efcee06ea9d190d/CslibFrontier/Computability/Program/Assemble.lean) proves that control flow and instruction counts survive translation to flat jumps. The [register proof](RealRAM/FlatBalance.lean) bounds stack occupancy at every reachable program counter.
 
@@ -32,9 +36,9 @@ The program writes the new rows to bank 4, then copies them back before the next
 
 The verified upper bounds are 75n³ + 22n² + 23n + 9 for inversion and 75n³ + 43n² + 28n + 18 for solving by the computed inverse. These are exact-real results. Forming normal equations is not a numerical-stability recommendation. Both programs require nonsingularity. The graph algorithm below handles consistent singular Laplacians separately.
 
-[`Dense.checkedInverse`](RealRAM/Regularity.lean) also handles singular inputs. It multiplies the pivots in bank 6, starting at one. A zero pivot leaves the product at zero for the rest of the loop. Dividing the product by itself gives a success flag in cell 0 of bank 6. A one certifies that bank 2 holds the inverse. This costs at most 75n³ + 22n² + 30n + 19 steps, including the flag. `Dense.gramCheck` takes an m by d matrix in bank 7, builds its row Gram matrix and reports whether the rows are independent.
+[`Dense.checkedInverse`](MatrixAlgorithms/Banked/Regularity.lean) also handles singular inputs. It multiplies the pivots in bank 6, starting at one. A zero pivot leaves the product at zero for the rest of the loop. Dividing the product by itself gives a success flag in cell 0 of bank 6. A one certifies that bank 2 holds the inverse. This costs at most 75n³ + 22n² + 30n + 19 steps, including the flag. `Dense.gramCheck` takes an m by d matrix in bank 7, builds its row Gram matrix and reports whether the rows are independent.
 
-[`Dense.gaussJordan`](RealRAM/GaussJordan.lean) uses the same reduction invariant for executable arithmetic over ordered fields. It stops at a zero pivot and returns the zero matrix, matching Mathlib's inverse convention. `Dense.solve_cast` proves that the RAM solve on a nonsingular matrix returns the same solution after casting to the reals. The [discrepancy library](Discrepancy/README.md) applies this to rational interpolation and uses the Gram test to select independent constraints.
+[`Dense.gaussJordan`](MatrixAlgorithms/Banked/GaussJordan.lean) uses the same reduction invariant for executable arithmetic over ordered fields. It stops at a zero pivot and returns the zero matrix, matching Mathlib's inverse convention. `Dense.solve_cast` proves that the RAM solve on a nonsingular matrix returns the same solution after casting to the reals. The [discrepancy library](Discrepancy/README.md) applies this to rational interpolation and uses the Gram test to select independent constraints.
 
 ## Refinement
 

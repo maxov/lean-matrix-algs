@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Sparse
 import MatrixAlgorithms.VectorChecks
 import MatrixAlgorithms.DenseChecks
 import MatrixAlgorithms.RichardsonChecks

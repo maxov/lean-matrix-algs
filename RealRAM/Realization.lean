@@ -1,5 +1,4 @@
-import RealRAM.OperatorService
-import RealRAM.VectorAdd
+import RealRAM.Complexity
 
 namespace RealRAM
 noncomputable section
