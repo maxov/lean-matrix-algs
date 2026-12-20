@@ -105,11 +105,11 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 8a
 
-- [ ] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
+- [x] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
 - [ ] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
 - [ ] `MatrixAlgorithms.Banked.Examples` † — `dot_linear`, `squared_sum`
 - [ ] `MatrixAlgorithms.Banked.Extrema` † — `maximum_spec`, `minimum_spec`
-- [ ] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
+- [x] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
 - [ ] `MatrixAlgorithms.Banked.Regression` † — `duplicates`, `duplicateResult`
 - [ ] `MatrixAlgorithms.Banked.Vector` † — `inner_spec`, `squared_spec`
 - [ ] `MatrixAlgorithms.Banked.VectorAdd` † — `twiceComputable`, `preserves`
@@ -605,3 +605,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11e, graph subphase. Removed `NonuniformCut.Banked`. The graph cost theorem now calls `GraphAlgorithms.energyAt` on a stored input with arbitrary trailing memory and arbitrary registers except for the caller's output pointer. Only the destination changes. The block costs at most 17m + 13, replacing the banked 25m + 6. The fresh-input asymptotic theorem is unchanged. The audit rejects even indirect legacy imports from NonuniformCut. Rational rounding and finite-bit implementation obligations remain open.
 - Graph subphase verification passed the full build, the axiom audit (15,282 declarations), and kernel replay for GraphAlgorithms and NonuniformCut.
 - 11f replaced the trajectory's banked comparison with `Discrepancy.TrialTest`. `Input.trial_test` now gives assembled executions on both the rational and real algebraic RAM for every visited trial. The original 12-step upper bound covers input reads, the decision, the store and halt at widths ≥ 4. Inputs remain in place. Equality and strict rejection have regression proofs. Discrepancy built and kernel replay passed for 89 modules. The trajectory still imports banked elimination transitively via row selection and interpolation.
+- 8a, indexed operations. Deleted `MatrixAlgorithms.Banked.Movement` and `Agreement`. Gather and scatter now have framed kernels and uniform function theorems at 9m + 10 and 11m + 12 including halt (previous block budgets 7m + 3 and 11m + 3). Gather can target disjoint storage or reuse its index list. A preceding contribution list avoids one-past overflow for zero updates. List sum uses the shared reduction behind dot, at 6n + 9 including halt. `Realizes.pair` preserves both results, and `Realizes.skip.view` handles projections. The original sum and dot aliases duplicated `Vector.add_work` and `Vector.dot_work`.

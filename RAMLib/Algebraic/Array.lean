@@ -29,6 +29,14 @@ theorem exec_read {v : ℕ ⊕ K} (ha : s.regs addr = .inl a) (cell : s.mem a = 
     simp [ha, address, fit]
   · exact valid
 
+/-- Read an array of indices. Both the cell address and loaded word must fit. -/
+theorem exec_loadWordAt {j : ℕ} (hb : s.regs base = .inl a) (hi : s.regs index = .inl i)
+    (fit : a + i < 2 ^ w) (hj : j < 2 ^ w) (cell : s.mem (a + i) = .inl j) :
+    Exec w (loadAt dst tmp base index) s
+      ((s.set tmp (.inl (a + i))).set dst (.inl j)) 2 := by
+  rw [← cell]
+  exact exec_loadAt hb hi fit (by rw [cell]; exact decide_eq_true hj)
+
 /-- Read a field element at an array index. The index and destination may coincide. -/
 theorem exec_loadFieldAt (hb : s.regs base = .inl a) (hi : s.regs index = .inl i)
     (fit : a + i < 2 ^ w) (cell : s.mem (a + i) = .inr x) :

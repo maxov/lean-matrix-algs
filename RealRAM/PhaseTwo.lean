@@ -10,7 +10,6 @@ import MatrixAlgorithms.Banked.FlatBilinear
 import MatrixAlgorithms.Banked.BitDot
 import MatrixAlgorithms.Banked.Freivalds
 import MatrixAlgorithms.Banked.Clients
-import MatrixAlgorithms.Banked.Movement
 import RealRAM.Sampler
 import MatrixAlgorithms.Banked.IntegerDot
 

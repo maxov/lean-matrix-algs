@@ -39,6 +39,7 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 | Replay after disturbing unread memory | [`Footprint.exists_of_exec`, `Footprint.replay_program`](GenericRAM/Footprint.lean) |
 | Initialize a scratch block and advance its pointer | [`alloc_spec`](Algebraic/Allocation.lean) |
 | Combine arbitrary relations or collect changed locations | [`Realizes.comp`, `Realizes.compFrame`](GenericRAM/Composition.lean) |
+| Evaluate two functions on a shared input | [`Realizes.pair`](GenericRAM/Composition.lean) |
 | Choose a branch with path-specific costs | [`Realizes.branch`](GenericRAM/Composition.lean) |
 | Compose searches with a shared answer across widths | [`Realizes.solves`, `Solves.comp`](GenericRAM/Composition.lean) |
 | Export uniform search or function complexity including halt | [`Solves.work`, `Realizes.work`](Algebraic/Function.lean) |

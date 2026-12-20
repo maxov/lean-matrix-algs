@@ -99,3 +99,25 @@ theorem Solves.comp {ready : β → Prop} {S : β → γ → Prop} {V : α → �
   exact ⟨u, (step₁.seq step₂).mono (time a b ha hab), hu, frame s t u hf hg⟩
 
 end RAMLib
+
+namespace RAMLib.Realizes
+open Cslib.GenericRAM
+
+/-- Evaluate two functions of a shared input once each. The caller proves that
+the first call leaves the input available and the second leaves both results. -/
+theorem pair {M : Model} {r : ℕ} {α β γ : Type*} {p q : Code M r}
+    {A : Rep M r α} {B : Rep M r β} {C : Rep M r γ}
+    {f : α → β} {g : α → γ} {T U : α → ℕ}
+    {R S : Set (Fin r)} {W V : Set M.Address}
+    (hp : Realizes p A B f T (Frame R W)) (hq : Realizes q A C g U (Frame S V))
+    (out : Rep M r (β × γ))
+    (keep : ∀ k a s t, A k a s → Frame R W s t → A k a t)
+    (join : ∀ k b c t u, B k b t → C k c u → Frame S V t u → out k (b,c) u) :
+    Realizes (.seq p q) A out (fun a => (f a, g a)) (fun a => T a + U a)
+      (Frame (R ∪ S) (W ∪ V)) := by
+  intro k a s hs
+  obtain ⟨t, left, ht, hst⟩ := hp k a s hs
+  obtain ⟨u, right, hu, htu⟩ := hq k a t (keep k a s t hs hst)
+  exact ⟨u, left.seq right, join k _ _ t u ht hu htu, hst.union htu⟩
+
+end RAMLib.Realizes

@@ -14,6 +14,18 @@
 
 [Update](Update.lean) proves the in-place loop by tracking the completed prefix. [Vector](Vector.lean) uses that rule for addition, reverse subtraction and scaling. The second operand can overlap the destination when each write leaves all future reads intact. [Dot](Dot.lean) preserves all memory. Each kernel documents the registers it preserves so that callers can keep other values live.
 
+## Indexed operations and reductions
+
+| Function | Encoded input | Output | Instructions including halt |
+| --- | --- | --- | --- |
+| `Indexed.gathered` | m indices, vector | Gathered values replace the index list | ≤ 9m + 10 |
+| `Indexed.updated` | m contributions, m indices, vector | Vector updated in place | ≤ 11m + 12 |
+| `List.sum` | List of n reals | One real at address zero | ≤ 6n + 9 |
+
+Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both bounds in the number of requests, including repeated indices. Gather reads each index before overwriting it. The [kernel](Indexed.lean) can also write to a separate destination. [Scatter](Scatter.lean) reads the **current** destination for each addition, so duplicates accumulate. The [checks](IndexedChecks.lean) include the case of a full 256-cell address space with no updates.
+
+[Total](Total.lean) and [Dot](Dot.lean) use the same read-only reduction loop. Its element block must preserve the accumulator in register 11. The program charges for evaluating an element, adding it, advancing the counter, the loop test and the back jump.
+
 ## Rectangular matrices
 
 [`Dense.mv_run`](DenseWork.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.
@@ -36,7 +48,7 @@ The [input](RichardsonInput.lean) extends a dense instance with b, the rate η a
 
 ## Shared mathematical inputs
 
-[Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, preconditioners, random tapes and bit arithmetic. [Agreement](Banked/Agreement.lean) gives Frontier time theorems for the same dot product and sum functions used by banked clients.
+[Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, preconditioners, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.
 
 ## Verification
 
