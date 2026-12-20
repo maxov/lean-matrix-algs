@@ -1,3 +1,4 @@
+import MatrixAlgorithms.RankOne
 import MatrixAlgorithms.PivotColumn
 
 namespace MatrixAlgorithms.Elimination
@@ -57,11 +58,7 @@ theorem coefficient_spec (sp : Space w n q p) (h : Args n q p s)
   rw [frame.reg r (by simp [a,f])]
   simp [z,y,Data.set,a,b,c,save.reg r a]
 
-def entryUpdate : Block :=
-  .seq coefficient <| .seq (.op (.alu .wordMod 9 ![3,14])) <|
-  .seq (.op (.alu .wordMul 10 ![14,17])) <| .seq (.op (.alu .wordAdd 9 ![9,10])) <|
-  .seq (loadAt 9 9 6 9) <| .seq (.op (.alu .mul 8 ![8,9])) <|
-  .seq (loadAt 9 9 6 3) (.op (.alu .add 8 ![9,8]))
+def entryUpdate : Block := .seq coefficient addRow
 
 theorem updateRows_spec (sp : Space w n q p) (h : Args n q p s)
     (idx : s.regs 17 = .inl k.val) (pivot : s.regs 21 = .inr (v k))
@@ -70,14 +67,11 @@ theorem updateRows_spec (sp : Space w n q p) (h : Args n q p s)
     ∃ t, Exec w (update entryUpdate) s t (1+(n*n*25+2)) ∧
       Writes w (update entryUpdate) s (temp p n) (n*n) ∧
       Holds t (temp p n) (flat (eliminate X v k)) ∧ Keep s t ∧ Outside s t (temp p n) (n*n) := by
-  obtain ⟨fit,count,_,room⟩ := sp.fits
+  obtain ⟨_,count,_,room⟩ := sp.fits
   have eq : temp p n = colBase p n+n := rfl
   have ec : colBase p n = p+n*n := rfl
   apply update_spec (b := 20) h.toBounds dest count room.le rfl
   intro l d g
-  let i := l.divNat
-  let j := l.modNat
-  have a := offset_lt k j
   have arg := h.keep (d := d) (fun r hr _ _ _ _ _ => g.keep r hr)
   obtain ⟨u,factorRun,coeff,cur,keep,mem⟩ := coefficient_spec sp arg
     ((g.keep 17 (by decide)).trans idx) ((g.keep 21 (by decide)).trans pivot)
@@ -85,23 +79,11 @@ theorem updateRows_spec (sp : Space w n q p) (h : Args n q p s)
   have inv := (keep 6 (by decide)).trans arg.inv
   have dim := (keep 14 (by decide)).trans arg.dim
   have pivotIdx := (keep 17 (by decide)).trans ((g.keep 17 (by decide)).trans idx)
-  have cellEq (r) (lt : r < temp p n) : u.mem r = s.mem r :=
-    (congrFun mem _).trans (g.rest _ (.inl lt))
-  have pv := (cellEq _ (by omega : p+(j.val+n*k.val) < temp p n)).trans (cell data k j)
-  have old := (cellEq _ (by omega : p+l.val < temp p n)).trans (data l)
-  unfold entryUpdate
-  refine ⟨_,thenDo 9 factorRun <|
-    thenDo 8 (exec_wordMod cur dim (l.isLt.trans count) fit (Nat.zero_lt_of_lt k.isLt)) <|
-    thenDo 7 (exec_wordMul (i := n) (j := k.val) (by exact dim) (by exact pivotIdx)
-      fit (k.isLt.trans fit) (by omega)) <|
-    thenDo 6 (exec_wordAdd (u := j.val) (v := n*k.val) rfl rfl (by omega)) <|
-    thenDo 4 (exec_loadFieldAt (a := p) (i := j.val+n*k.val) (by exact inv) rfl (by omega) pv) <|
-    thenDo 3 (exec_mul (x := factor v k i) (y := X k j) (by exact coeff) rfl) <|
-    thenDo 1 (exec_loadFieldAt (a := p) (i := l.val) (by exact inv) (by exact cur) (by omega) old)
-      (exec_add (x := flat X l) (y := factor v k i * X k j) rfl rfl),rfl,cur,?_,mem⟩
-  intro r hr
-  obtain ⟨_,b,c,f,_⟩ := protected_ne hr
-  simp [Data.set,b,c,f,keep r hr]
+  have x : Holds u p (flat X) := fun r =>
+    (congrFun mem _).trans ((g.rest _ (by omega)).trans (data r))
+  obtain ⟨e,run,out,idx',saved,same⟩ := addRow_spec l cur dim inv pivotIdx coeff x
+    (by omega : p+n*n < 2^w)
+  exact ⟨_,factorRun.seq run,out,idx',keep.trans saved,same.trans mem⟩
 
 end
 end MatrixAlgorithms.Elimination
