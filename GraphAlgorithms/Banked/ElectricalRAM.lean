@@ -1,10 +1,12 @@
-import GraphAlgorithms.Banked.ElectricalLoad
+import GraphAlgorithms.ElectricalLoad
+import GraphAlgorithms.Banked.Cut
 
 /-! From an exact shifted solve to a voltage, signed flow and escape mass.
 A solver can retain graph-dependent state between queries. Initial setup
 and every call have separate budgets. -/
 namespace RealRAM.Electrical
 open Matrix
+open GraphAlgorithms.Electrical
 noncomputable section
 
 /-- The solver owns its preprocessing data. The caller may update the RHS

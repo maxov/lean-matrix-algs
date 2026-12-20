@@ -186,17 +186,17 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 9e
 
 - [ ] `GraphAlgorithms.Banked.Electrical` †
-- [ ] `GraphAlgorithms.Banked.ElectricalBase` † — `preserves_nonneg`, `nonneg`
+- [x] `GraphAlgorithms.Banked.ElectricalBase` † — `preserves_nonneg`, `nonneg`
 - [ ] `GraphAlgorithms.Banked.ElectricalComplexity` † — `solver_bound`, `dense_bound`
-- [ ] `GraphAlgorithms.Banked.ElectricalCut` † — `balance_le`, `fast_outflow`
+- [x] `GraphAlgorithms.Banked.ElectricalCut` † — `balance_le`, `fast_outflow`
 - [ ] `GraphAlgorithms.Banked.ElectricalDense` † — `dense_response_cost`, `dense_spec`
-- [ ] `GraphAlgorithms.Banked.ElectricalLoad` † — `cut_distance_eq`, `load_formula`
+- [x] `GraphAlgorithms.Banked.ElectricalLoad` † — `cut_distance_eq`, `load_formula`
 - [ ] `GraphAlgorithms.Banked.ElectricalMatrix` † — `cost`, `build_spec`
 - [ ] `GraphAlgorithms.Banked.ElectricalPath` † — `path_program`, `path_dense`
 - [ ] `GraphAlgorithms.Banked.ElectricalRAM` † — `program_spec`, `response_cost`
-- [ ] `GraphAlgorithms.Banked.ElectricalWalk` † — `endpoint_law`, `eventual_stop`
+- [x] `GraphAlgorithms.Banked.ElectricalWalk` † — `endpoint_law`, `eventual_stop`
 - [ ] `GraphAlgorithms.Banked.Overlap` † — `third_sweep`, `overlap`
-- [ ] `GraphAlgorithms.Banked.PathLoads` † — `path_load_one`, `path_load_mean`
+- [x] `GraphAlgorithms.Banked.PathLoads` † — `path_load_one`, `path_load_mean`
 
 ### 9f
 
@@ -301,7 +301,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [ ] `UniformCut.Checks` † — `path_list`, `parallel_value`
 - [ ] `UniformCut.CutEval` † — `evaluate_spec`
-- [ ] `UniformCut.Electrical` † — `rateGraph`, `load_formula`
+- [x] `UniformCut.Electrical` † — `rateGraph`, `load_formula`
 - [ ] `UniformCut.ListScore` † — `scoreList`, `scoreList_spec`
 - [ ] `UniformCut.Reference` † — `answer`, `reference`
 - [ ] `UniformCut.SparseTests` † — `writes_eq`, `writes_bound`
@@ -626,3 +626,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 8e, factored corrections. Stored in-place correction costs 34q+13n+26 including pointer setup and guarded division, replacing 50q+10n+9. The reusable operator costs 34q+20n+30 with a paid input copy. Raw pivot values, including zeros, retain the execution bound. A COO system and supplied factor cost 23+k(45n+16z+34q+68) through halt. The energy theorem requires the original positive factor and quality certificate, a symmetric operator, zero start, unit rate and k=4p in the input. Graph setup and factor construction remain under 9f and 10d. FactorPass remains for the old graph solver until those clients switch. Full build and audit of 16,219 declarations passed. All 83 matrix modules replayed, including dependent edits and zero pivots with both scratch placements.
 - 9a, flow energy. Removed the banked program and reused the dot-product traversal for arbitrary binary reductions. The independent resistance and signed flow vectors cost at most 10m+11 instructions through halt, previously 15m+6 before compilation. Zero resistance and negative flow give the expected exact result. Full build, audit of 16,232 declarations and replay of 33 graph and 83 matrix modules passed.
 - 9a, endpoint operators. Application.run reads the row count, vector and length-prefixed matrix, writes the output outside the input and charges 11 steps including halt beyond the verified operator. On three separate edge arrays, Bx costs 14m+22, Bᵀy costs 4n+23m+29, Lx costs 4n+38m+29 and degree costs 4n+22m+26. Previous banked prices were 11m+3, 5n+24m+9, 5n+40m+9 and 5n+22m+9 before compilation. Width includes all cells. Removed the banked incidence and transpose programs and simple graph wrapper. Edges.simple_spec and Graph.cells_inj use the same graph. The full build, audit of 16,452 declarations and graph, matrix and UniformCut replay (55, 84, 236 modules) passed. Graph checks exercise loops, parallel edges, isolates, zero edges and signed flows.
+- 9b, 9e and 11b, mathematical dependencies. The resolvent, stopped walk, outflow, edge loads, path examples and all smoothing analysis now import only mathematical results. UniformCut.Electrical uses the graph theorems and the independent score bridge. Audit rejects transitive banked imports there. No cost or setup claim is discharged by these changes. ElectricalPath and Smoothing still have separate banked program proofs to replace. Full build, audit of 16,452 declarations and replay of 62 graph modules passed.

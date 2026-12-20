@@ -1,25 +1,13 @@
+import GraphAlgorithms.Smoothing
 import GraphAlgorithms.Banked.Examples
 import MatrixAlgorithms.Banked.Extrema
 
 /-! Uniform gradient descent for graph smoothing. The program computes
 the step size from the graph once, without any input certificate. -/
 namespace RealRAM.Smoothing
-open Matrix
+open Matrix GraphAlgorithms.Smoothing
 noncomputable section
 variable {n m : ℕ} (G : Graph n m)
-
-/-- Maximum weighted degree, with value zero on the empty vertex set. -/
-def maxDegree := sSup (Set.range G.degree)
-
-def bound := 1 + (maxDegree G + maxDegree G)
-
-/-- The direction is the gradient of half the objective. -/
-def step (x : Vec n) (B : ℝ) (y : Vec n) :=
-  y - B⁻¹ • (y + G.lap *ᵥ y - x)
-
-def iterate (x : Vec n) (B : ℝ) : ℕ → Vec n
-  | 0 => 0
-  | k+1 => step G x B (iterate x B k)
 
 /-- The maximum kernel needs a nonempty input. Pay for a branch and
 write zero in the empty case. -/

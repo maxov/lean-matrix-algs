@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.ElectricalCut
+import GraphAlgorithms.ElectricalCut
 import GraphAlgorithms.Banked.SweepOrder
 import Mathlib.Tactic.FinCases
 
@@ -12,15 +12,15 @@ def thirdEdge : Graph 2 1 :=
   ⟨![0], ![1], ![1/3], by intro i; fin_cases i; norm_num⟩
 
 theorem third_resolvent (x : Vec 2) (hx : ∑ i, x i = 0) :
-    Electrical.P thirdEdge *ᵥ x = (3/5 : ℝ) • x := by
+    GraphAlgorithms.Electrical.P thirdEdge *ᵥ x = (3/5 : ℝ) • x := by
   rw [Fin.sum_univ_two] at hx
   symm
-  apply Electrical.unique
+  apply GraphAlgorithms.Electrical.unique
   rw [add_mulVec, one_mulVec, Graph.lap_apply, Graph.transpose_apply]
   ext i
   fin_cases i <;> norm_num [Graph.gather, Graph.flux, thirdEdge, Fin.sum_univ_one] <;> linarith
 
-theorem third_fast : Electrical.Fast thirdEdge := by
+theorem third_fast : GraphAlgorithms.Electrical.Fast thirdEdge := by
   intro x hx
   rw [third_resolvent x hx, dotProduct_smul, smul_eq_mul]
   exact mul_le_mul_of_nonneg_right (by norm_num) (sum_nonneg fun _ _ => mul_self_nonneg _)
@@ -41,7 +41,7 @@ theorem third_sweep : Sweep.Best thirdEdge ![-1,1] {0} ∧ Cut.expansion thirdEd
       Cut.capacity, Fin.sum_univ_one, ite_eq_right (by decide)]
     norm_num [thirdEdge]
 
-theorem overlap : Electrical.Fast thirdEdge ∧
+theorem overlap : GraphAlgorithms.Electrical.Fast thirdEdge ∧
     ∃ x : Vec 2, x ≠ 0 ∧ (∑ i, x i) = 0 ∧ thirdEdge.energy x ≤ dotProduct x x ∧
       Sweep.Best thirdEdge x {0} := by
   refine ⟨third_fast, ![-1,1], ?_, ?_, ?_, third_sweep.1⟩

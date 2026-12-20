@@ -1,5 +1,5 @@
 import UniformCut.SparseSolve
-import GraphAlgorithms.Banked.ElectricalPath
+import GraphAlgorithms.ElectricalPath
 
 /-! Two query paths with different assumptions, including actual RAM budgets. -/
 namespace UniformCut.SparseChecks
@@ -9,15 +9,15 @@ open RealRAM MatrixAlgorithms.SparseFactor Matrix
 /-- With shift two the four-vertex path needs no supplied factor.
 The caller supplies only d, b, the weighted graph and the precision. -/
 theorem standalone_path (rhs : Vec 4) :
-    Hoare standalone (fun s => Input Electrical.path (fun _ => 2) rhs s ∧ s.nat 0 2 = 3)
-      (RAM.approximateOutput Electrical.path (fun _ => 2) rhs (1/8)) 3849 := by
-  have box : SDD.Bounds (fun _ : Fin 4 => 2) Electrical.path.weight 2 2 1 :=
+    Hoare standalone (fun s => Input GraphAlgorithms.Electrical.path (fun _ => 2) rhs s ∧ s.nat 0 2 = 3)
+      (RAM.approximateOutput GraphAlgorithms.Electrical.path (fun _ => 2) rhs (1/8)) 3849 := by
+  have box : SDD.Bounds (fun _ : Fin 4 => 2) GraphAlgorithms.Electrical.path.weight 2 2 1 :=
     ⟨by norm_num, by norm_num, by norm_num, fun _ => ⟨le_rfl, le_rfl⟩,
-      fun i => ⟨Electrical.path.nonneg i, le_rfl⟩⟩
-  have dom : ∀ i, Electrical.path.degree i ≤ 2 := by
+      fun i => ⟨GraphAlgorithms.Electrical.path.nonneg i, le_rfl⟩⟩
+  have dom : ∀ i, GraphAlgorithms.Electrical.path.degree i ≤ 2 := by
     intro i
     simp only [RealRAM.Graph.degree, Pi.add_apply, RealRAM.Graph.gather, Fin.sum_univ_three]
-    fin_cases i <;> simp (config := { decide := true }) [Electrical.path] <;> norm_num
+    fin_cases i <;> simp (config := { decide := true }) [GraphAlgorithms.Electrical.path] <;> norm_num
   rw [show (1:ℝ)/8 = (2^3)⁻¹ by norm_num]
   exact RAM.dominant_solve _ box dom rhs 3
 

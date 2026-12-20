@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.ElectricalBase
+import GraphAlgorithms.ElectricalBase
 import Mathlib.Algebra.BigOperators.Field
 import GraphAlgorithms.SimpleGraph
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -7,7 +7,8 @@ import Mathlib.Tactic.FieldSimp
 /-! First-event semantics of the stopped walk. The finite-horizon law
 counts paths that have stopped by the given number of events. Its missing
 mass goes to zero, and each endpoint probability converges to P. -/
-namespace RealRAM.Electrical
+namespace GraphAlgorithms.Electrical
+open MatrixAlgorithms (Vec)
 open Matrix Finset Filter Topology
 noncomputable section
 
@@ -106,4 +107,4 @@ theorem eventual_stop (i : Fin n) :
   exact tendsto_finsetSum _ fun z _ => endpoint_law G i z
 
 end
-end RealRAM.Electrical
+end GraphAlgorithms.Electrical

@@ -1,3 +1,6 @@
+import GraphAlgorithms.Smoothing
+import GraphAlgorithms.ElectricalWalk
+import GraphAlgorithms.PathLoads
 import GraphAlgorithms.FlowEnergy
 import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph

@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.ElectricalBase
-import GraphAlgorithms.Banked.Cut
+import GraphAlgorithms.ElectricalBase
+import GraphAlgorithms.Cut
 import Mathlib.Tactic.FieldSimp
 
 /-! Electrical cut certificates. Supply is signed, so internal edges cancel
 exactly. All formulas allow repeated edges and arbitrary orientations. -/
-namespace RealRAM.Electrical
+namespace GraphAlgorithms.Electrical
+open MatrixAlgorithms (Vec)
 open Matrix Finset
 noncomputable section
 
@@ -126,4 +127,4 @@ theorem fast_outflow (fast : Fast G) (hn : 0 < n) :
   linarith [fast _ (centered_sum S hn), balance_le S hn]
 
 end
-end RealRAM.Electrical
+end GraphAlgorithms.Electrical

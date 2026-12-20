@@ -45,6 +45,12 @@ For a full score, [a second scan](Balance.lean) counts the selected vertices. [T
 
 `energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../NonuniformCut/Graph.lean) uses this contract on both trivial and proper sides.
 
+## Electrical flows and smoothing
+
+The [resolvent](ElectricalBase.lean) P = (I + L)⁻¹ is symmetric and row-stochastic. [The stopped walk](ElectricalWalk.lean) has limiting endpoint law P. [Cut escape](ElectricalCut.lean) identifies outflow with the probability mass crossing the cut. [Maximum edge loads](ElectricalLoad.lean) use the total variation distance between two rows of P. The path examples check [exact voltages and escape](ElectricalPath.lean) and [incident loads](PathLoads.lean).
+
+[The smoothing objective](Smoothing.lean) has unique minimizer Px. Gradient descent starting at zero converges for every bound B at least 1 + twice the maximum weighted degree, including disconnected graphs. These mathematical theorems do not require a machine representation.
+
 ## Other graph programs
 
 `import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.

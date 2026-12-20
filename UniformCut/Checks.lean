@@ -3,7 +3,7 @@ import UniformCut.ListScore
 
 /-! Regression checks for the list and finite-set representations of a cut. -/
 namespace UniformCut.Checks
-open RealRAM RealRAM.Electrical RealRAM.PhaseOneChecks RAM
+open RealRAM GraphAlgorithms.Electrical RealRAM.PhaseOneChecks RAM
 
 private def reversedLeft : Sides.Side ℝ (List.finRange 4) :=
   ⟨[1, 0], by decide, (bal_pos_iff _ (by decide)).mpr (by unfold Cut.Valid; decide)⟩

@@ -1,11 +1,12 @@
 import GraphAlgorithms.Banked.ElectricalDense
-import GraphAlgorithms.Banked.ElectricalWalk
+import GraphAlgorithms.ElectricalWalk
 import RealRAM.Layouts
 
 /-! Uniform computation of the voltages, currents and total escape mass
 from a weighted edge list and a cut indicator. -/
 namespace RealRAM.Electrical
 open Matrix Filter Topology
+open GraphAlgorithms.Electrical
 noncomputable section
 
 /-- The output scalar is the limiting escape mass of the finite-horizon process. -/

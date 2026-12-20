@@ -5,6 +5,7 @@ import MatrixAlgorithms.Banked.Inverse
 dense matrix-vector product per call. The graph and RHS survive setup. -/
 namespace RealRAM.Electrical
 open RealRAM.Dense Matrix
+open GraphAlgorithms.Electrical
 noncomputable section
 variable {n m : ℕ} (G : Graph n m) (x : Vec n)
 

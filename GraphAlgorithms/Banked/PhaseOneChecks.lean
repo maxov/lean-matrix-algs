@@ -1,6 +1,6 @@
 import GraphAlgorithms.Banked.Smoothing
 import GraphAlgorithms.Banked.SweepScore
-import GraphAlgorithms.Banked.PathLoads
+import GraphAlgorithms.PathLoads
 import GraphAlgorithms.Banked.Overlap
 import Mathlib.Data.Fin.Rev
 import Mathlib.Tactic.FinCases
@@ -12,7 +12,7 @@ namespace RealRAM.PhaseOneChecks
 open Matrix Finset
 noncomputable section
 
-open Electrical (path left)
+open GraphAlgorithms.Electrical (path left)
 
 theorem path_score : Cut.score path left = ⟨1,2,1/2⟩ := by
   have boundary : Cut.capacity path left = 1 := by
@@ -133,25 +133,25 @@ theorem no_split_tie : ¬Sweep.Candidate (![0,0,1,1] : Vec 4) {0} := by
 
 def edge : Graph 2 1 := ⟨![0], ![1], ![1], fun i => by fin_cases i; norm_num⟩
 
-theorem step_bound : Smoothing.bound edge = 3 := by
+theorem step_bound : GraphAlgorithms.Smoothing.bound edge = 3 := by
   have deg : ∀ i, edge.degree i = 1 := by
     intro i; fin_cases i <;> norm_num [Graph.degree, Graph.gather, edge, Fin.sum_univ_one]
   have peak : IsGreatest (Set.range edge.degree) 1 := by
     refine ⟨⟨0, deg _⟩, ?_⟩
     rintro _ ⟨i,rfl⟩
     exact (deg i).le
-  rw [Smoothing.bound, Smoothing.maxDegree, peak.csSup_eq]
+  rw [GraphAlgorithms.Smoothing.bound, GraphAlgorithms.Smoothing.maxDegree, peak.csSup_eq]
   norm_num
 
 /-- The antisymmetric mode on a unit edge reaches the optimizer in one
 step when the algorithm computes its own step size. -/
 theorem one_step :
-    Smoothing.iterate edge ![1,-1] (Smoothing.bound edge) 1 = ![1/3,-1/3] ∧
-    ∀ z, Smoothing.objective edge ![1,-1] ![1/3,-1/3] ≤ Smoothing.objective edge ![1,-1] z := by
+    GraphAlgorithms.Smoothing.iterate edge ![1,-1] (GraphAlgorithms.Smoothing.bound edge) 1 = ![1/3,-1/3] ∧
+    ∀ z, GraphAlgorithms.Smoothing.objective edge ![1,-1] ![1/3,-1/3] ≤ GraphAlgorithms.Smoothing.objective edge ![1,-1] z := by
   constructor
-  · rw [step_bound, Smoothing.iterate, Smoothing.iterate, Smoothing.step, mulVec_zero]
+  · rw [step_bound, GraphAlgorithms.Smoothing.iterate, GraphAlgorithms.Smoothing.iterate, GraphAlgorithms.Smoothing.step, mulVec_zero]
     ext i; fin_cases i <;> norm_num
-  · rw [Smoothing.minimizer_iff, add_mulVec, one_mulVec, Graph.lap_apply, Graph.transpose_apply]
+  · rw [GraphAlgorithms.Smoothing.minimizer_iff, add_mulVec, one_mulVec, Graph.lap_apply, Graph.transpose_apply]
     ext i; fin_cases i <;> norm_num [Graph.gather, Graph.flux, edge, Fin.sum_univ_one]
 
 theorem one_step_ram :
@@ -169,7 +169,7 @@ theorem empty_setup (G : Graph 0 0) :
   rw [Smoothing.time_eq] at h
   apply h.post
   intro t ht
-  simpa [Smoothing.bound, Smoothing.maxDegree] using ht.2.2.2
+  simpa [GraphAlgorithms.Smoothing.bound, GraphAlgorithms.Smoothing.maxDegree] using ht.2.2.2
 
 end
 end RealRAM.PhaseOneChecks

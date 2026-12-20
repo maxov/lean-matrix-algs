@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.ElectricalCut
+import GraphAlgorithms.ElectricalCut
 
 /-! The load formula (2). No enumeration of the cuts is part of a program.
 The maximizing cut may depend on the edge. -/
-namespace RealRAM.Electrical
+namespace GraphAlgorithms.Electrical
+open MatrixAlgorithms (Vec)
 open Matrix Finset
 noncomputable section
 variable {n m : ℕ}
@@ -75,4 +76,4 @@ theorem load_formula (e : Fin m) (c : ℝ) (hc : 0 < c) :
       (div_nonneg (G.nonneg _) hc.le)
 
 end
-end RealRAM.Electrical
+end GraphAlgorithms.Electrical

@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.ElectricalLoad
-import UniformCut.CutEval
+import GraphAlgorithms.ElectricalLoad
+import UniformCut.Score
 
 /-! The stopped walk on an indexed edge list. The graph's weights are the
 jump rates. Capacities used to normalize currents are a separate vector. -/
-namespace RealRAM
+namespace GraphAlgorithms
+open MatrixAlgorithms (Vec)
 open UniformCut Matrix UniformCut.CutCertificate
 noncomputable section
 
@@ -69,10 +70,11 @@ theorem gap_iff (h : Voltages.Resolvent (List.finRange m) G.src G.dst G.weight Q
 
 end Electrical
 end
-end RealRAM
+end GraphAlgorithms
 
 namespace UniformCut.Valid
-open RealRAM RealRAM.Electrical CutCertificate
+open GraphAlgorithms GraphAlgorithms.Electrical CutCertificate
+open MatrixAlgorithms (Vec)
 noncomputable section
 
 variable {n m : ℕ} {src dst : Fin m → Fin n} {ell : ℝ}
@@ -80,7 +82,7 @@ variable {n m : ℕ} {src dst : Fin m → Fin n} {ell : ℝ}
     (v : Valid (List.finRange n) (List.finRange m) src dst ell lam load x)
 
 /-- Use the rates from this particular walk, independently of its capacities. -/
-def rateGraph : RealRAM.Graph n m := ⟨src, dst, x.w, fun e => (v.ratePos e).le⟩
+def rateGraph : GraphAlgorithms.Graph n m := ⟨src, dst, x.w, fun e => (v.ratePos e).le⟩
 
 /-- For a valid walk, each prescribed load is attained by an actual cut.
 The maximizing cut may differ from edge to edge. -/
@@ -99,7 +101,7 @@ theorem load_formula (e : Fin m) :
     change load e = x.w e / x.c e * tv (P v.rateGraph (src e)) (P v.rateGraph (dst e))
     rw [← variation, div_mul_eq_mul_div, eq_div_iff (v.capPos e).ne', mul_comm, v.loads]
   rw [eq]
-  exact RealRAM.Electrical.load_formula v.rateGraph e _ (v.capPos e)
+  exact GraphAlgorithms.Electrical.load_formula v.rateGraph e _ (v.capPos e)
 
 end
 end UniformCut.Valid

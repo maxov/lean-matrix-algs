@@ -40,16 +40,16 @@ theorem automatic_chain (b : Vec 3) :
   RAM.Exact.sdd_solve chain 1 b (fun _ => one_pos)
 
 theorem path_voltage :
-    Hoare RAM.Exact.program (Input Electrical.path 1 (Cut.indicator Electrical.left))
-      (Holds 6 Electrical.pathVoltage) 8044 := by
-  apply (RAM.Exact.solve Electrical.path 1 (Cut.indicator Electrical.left)
+    Hoare RAM.Exact.program (Input GraphAlgorithms.Electrical.path 1 (Cut.indicator GraphAlgorithms.Electrical.left))
+      (Holds 6 GraphAlgorithms.Electrical.pathVoltage) 8044 := by
+  apply (RAM.Exact.solve GraphAlgorithms.Electrical.path 1 (Cut.indicator GraphAlgorithms.Electrical.left)
     (fun _ => one_pos)).post
   rintro t ⟨_,y,hy,sol⟩
-  have eq : system Electrical.path 1 = 1 + Electrical.path.lap := by
+  have eq : system GraphAlgorithms.Electrical.path 1 = 1 + GraphAlgorithms.Electrical.path.lap := by
     ext i j
     simp [system,Matrix.one_apply]
   rw [eq] at sol
-  rwa [← Electrical.path_voltage, ← Electrical.unique _ sol]
+  rwa [← GraphAlgorithms.Electrical.path_voltage, ← GraphAlgorithms.Electrical.unique _ sol]
 
 def disconnected : RealRAM.Graph 3 1 :=
   ⟨fun _ => 0, fun _ => 1, fun _ => 1, fun _ => zero_le_one⟩

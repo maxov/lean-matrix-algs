@@ -1,4 +1,4 @@
-import GraphAlgorithms.Banked.Graph
+import GraphAlgorithms.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Tactic.Linarith
@@ -6,7 +6,8 @@ import Mathlib.Tactic.Linarith
 /-! The resolvent as an exact, nonnegative, symmetric stochastic matrix.
 All graphs here carry jump rates in the weight field. The rates can
 vanish, and neither connectivity nor positive degrees are required. -/
-namespace RealRAM.Electrical
+namespace GraphAlgorithms.Electrical
+open MatrixAlgorithms (Vec)
 open Matrix Finset
 noncomputable section
 
@@ -84,4 +85,4 @@ theorem nonneg (i j : Fin n) : 0 ≤ P G i j := by
     preserves_nonneg G _ hx i
 
 end
-end RealRAM.Electrical
+end GraphAlgorithms.Electrical

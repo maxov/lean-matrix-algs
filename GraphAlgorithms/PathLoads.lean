@@ -1,7 +1,8 @@
-import GraphAlgorithms.Banked.ElectricalPath
+import GraphAlgorithms.ElectricalPath
 
 /-! Maximum loads at vertex 1 (the second vertex) of the four-vertex unit path. -/
-namespace RealRAM.Electrical
+namespace GraphAlgorithms.Electrical
+open MatrixAlgorithms (Vec)
 open Matrix
 noncomputable section
 
@@ -55,4 +56,4 @@ theorem path_load_mean :
   norm_num
 
 end
-end RealRAM.Electrical
+end GraphAlgorithms.Electrical
