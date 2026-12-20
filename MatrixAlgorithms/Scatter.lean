@@ -108,25 +108,25 @@ theorem scatter_spec {element : Block} (header : Bounds s m) (base : s.regs 4 = 
 /-- Clear an output buffer before accumulating contributions. The cursor in
 13 ends immediately after the buffer, including for an empty scatter. -/
 def zeroScatter (element : Block) : Block :=
-  .seq (.op (.const 8 (.rational 0))) <| .seq (alloc 13 14 15 1 8) (scatter element)
+  .seq (.op (.const 8 (.rational 0))) <| .seq (alloc 13 14 11 1 8) (scatter element)
 
 theorem zeroScatter_spec {element : Block} {result : Vec m}
     (cur : s.regs 13 = .inl p) (rows : s.regs 14 = .inl m)
     (one : s.regs 1 = .inl 1) (room : p+m < 2^w)
-    (accumulate : ∀ d : D, (∀ i ∉ ({8,13,15} : Set Reg), d.regs i = s.regs i) →
+    (accumulate : ∀ d : D, (∀ i ∉ ({8,13,11} : Set Reg), d.regs i = s.regs i) →
       (∀ i < p, d.mem i = s.mem i) → Holds d p (0 : Vec m) →
       ∃ t, ExecWithin w (scatter element) d t (1+(b+2)) ∧
         Writes w (scatter element) d p m ∧ Holds t p result ∧
         Keep d t ∧ Outside d t p m) :
     ∃ t, ExecWithin w (zeroScatter element) s t (4*m + b + 7) ∧
       Writes w (zeroScatter element) s p m ∧ Holds t p result ∧
-      t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
+      t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13} (Set.Ico p (p+m)) s t := by
   have clear := exec_zero (s := s) (w := w) (dst := 8)
   obtain ⟨d, run, initWrites, endPtr, _, zeros, frame⟩ := alloc_spec (s := s.set 8 (.inr 0))
-    (ptr := 13) (len := 14) (limit := 15) (one := 1) (value := 8)
+    (ptr := 13) (len := 14) (limit := 11) (one := 1) (value := 8)
     (base := p) (n := m) (v := .inr 0) cur rows one rfl room rfl
     (by decide) (by decide) (by decide)
-  have regs (l : Reg) (safe : l ∉ ({8,13,15} : Set Reg)) : d.regs l = s.regs l := by
+  have regs (l : Reg) (safe : l ∉ ({8,13,11} : Set Reg)) : d.regs l = s.regs l := by
     simp at safe
     exact (frame.reg l (by simp [safe])).trans (Function.update_of_ne safe.1 _ _)
   have before (i : ℕ) (hi : i < p) : d.mem i = s.mem i := frame.mem i (by simp; omega)

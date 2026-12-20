@@ -91,7 +91,6 @@ def prepare (reuse : Bool) : Block :=
 def call (code : Block) := invoke code 16 18 1 22
 def program (code : Block) (reuse : Bool) : Block := .seq (prepare reuse) (.seq (call code) finish)
 
-def extra (reuse : Bool) (m : ℕ) := if reuse then 0 else m
 
 theorem prepare_spec {z : Request F} {reuse : Bool}
     (zero : s.regs 0 = .inl 0) (h : z.Stored op s)

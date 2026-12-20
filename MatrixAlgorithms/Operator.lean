@@ -26,7 +26,7 @@ structure Space (w m n p q u : ℕ) (a : Cells) : Prop where
   vec : q+n ≤ u
   room : u+m < 2^w
 
-abbrev Live (i : Reg) := i = 0 ∨ i = 1 ∨ i = 14 ∨ 16 ≤ i.val
+abbrev Live (i : Reg) := i = 0 ∨ i = 1 ∨ i = 14 ∨ 15 ≤ i.val
 
 def Preserves (s t : D) := ∀ i, Live i → t.regs i = s.regs i
 

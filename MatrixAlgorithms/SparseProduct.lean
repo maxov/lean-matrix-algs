@@ -72,13 +72,13 @@ theorem accumulate {y : Vec m} (ptr : Pointers s z r c v q p)
 def product : Block := zeroScatter contribution
 
 /-- The cursor in 13 starts at the destination and returns its end. Only
-the output vector and registers 3, 8–11, 13 and 15 can change. -/
+the output vector and registers 3, 8–11 and 13 can change. -/
 theorem product_spec (ptr : Pointers s z r c v q p) (cur : s.regs 13 = .inl p)
     (rows : s.regs 14 = .inl m) (mat : Arrays s r c v A) (vec : Holds s q x)
     (hr : r+z ≤ p) (hc : c+z ≤ p) (hv : v+z ≤ p) (hq : q+n ≤ p) (room : p+m < 2^w) :
     ∃ t, ExecWithin w product s t (4*m + 16*z + 7) ∧ Writes w product s p m ∧
       Holds t p (A.matrix *ᵥ x) ∧
-      t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico p (p+m)) s t := by
+      t.regs 13 = .inl (p+m) ∧ Frame (M := real) {3,8,9,10,11,13} (Set.Ico p (p+m)) s t := by
   apply zeroScatter_spec cur rows ptr.one room
   intro d regs before zeros
   have live : Pointers d z r c v q p :=

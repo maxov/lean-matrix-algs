@@ -90,7 +90,7 @@ theorem product_spec (ptr : Pointers s p q u m n k)
     ∃ t, ExecWithin w (zeroScatter term) s t (4*(m*k) + m*k*n*20 + 7) ∧
       Writes w (zeroScatter term) s u (m*k) ∧
       Holds t u (flat (A*B)) ∧ t.regs 13 = .inl (u+m*k) ∧
-      Frame (M := real) {3,8,9,10,11,13,15} (Set.Ico u (u+m*k)) s t := by
+      Frame (M := real) {3,8,9,10,11,13} (Set.Ico u (u+m*k)) s t := by
   apply zeroScatter_spec cur len ptr.one room
   intro d regs before zeros
   have live : Pointers d p q u m n k :=

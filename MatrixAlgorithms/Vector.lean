@@ -42,6 +42,39 @@ theorem binary_one {op : Block} {f : ℝ → ℝ → ℝ}
   intro w d u v hu hv
   exact ⟨_,h w d u v hu hv,rfl,(Frame.set ..).mono (by simp) le_rfl⟩
 
+/-- A parameter held in a protected register stays live across the
+whole traversal, including the two loads before each operation. -/
+theorem zipWith_spec {lhs : Reg} {out b : ℕ} {op : Block} {f : ℝ → ℝ → ℝ}
+    (pure : readOnly op)
+    (operate : ∀ (d : D) (u v : ℝ), Keep s d → d.regs 8 = .inr u → d.regs 9 = .inr v →
+      ∃ e, Exec w op d e b ∧ e.regs 8 = .inr (f u v) ∧ Frame {8,10} ∅ d e)
+    (head : Bounds s n) (left : s.regs lhs = .inl p) (right : s.regs 5 = .inl q)
+    (dest : s.regs 4 = .inl out) (live : Protected lhs)
+    (room : out+n ≤ 2^w) (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
+    (sx : p+n ≤ out ∨ out ≤ p) (sy : q+n ≤ out ∨ out ≤ q)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, Exec w (update (.seq (pair lhs) op)) s t (1 + (n * (4+b+3+2) + 2)) ∧
+      Writes w (update (.seq (pair lhs) op)) s out n ∧
+      Holds t out (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t out n := by
+  apply update_spec (b := 4+b) head dest fit room
+  · simpa [readOnly,pair,loadAt] using pure
+  intro j d h
+  have xl := (h.keep lhs live).trans left
+  have yr := (h.keep 5 (by decide)).trans right
+  have first := pair_spec xl yr h.idx (by omega : p+j.val < 2^w) (by omega)
+    ((h.rest _ (by omega)).trans (hx j)) ((h.rest _ (by omega)).trans (hy j))
+  have livePair : Keep s (loaded d (p+j.val) (q+j.val) (x j) (y j)) := by
+    intro l hl
+    obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hl
+    simp [loaded,Data.set,h8,h9,h10,h.keep l hl]
+  obtain ⟨e,run,value,frame⟩ := operate (loaded d (p+j.val) (q+j.val) (x j) (y j))
+    (x j) (y j) livePair rfl rfl
+  refine ⟨e,first.seq run,value,(frame.reg 3 (by decide)).trans h.idx,?_,frame.mem_eq⟩
+  intro l hl
+  obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
+  refine (frame.reg l (by simp [h8,h10])).trans ?_
+  simp [loaded, Data.set, h8, h9, h10]
+
 /-- Each source may overlap the destination if no future read is destroyed. -/
 theorem zip_spec {lhs : Reg} {out b : ℕ} {op : Block} {f : ℝ → ℝ → ℝ}
     (operate : Binary op f b)
@@ -52,21 +85,9 @@ theorem zip_spec {lhs : Reg} {out b : ℕ} {op : Block} {f : ℝ → ℝ → ℝ
     (hx : Holds s p x) (hy : Holds s q y) :
     ∃ t, Exec w (update (.seq (pair lhs) op)) s t (1 + (n * (4+b+3+2) + 2)) ∧
       Writes w (update (.seq (pair lhs) op)) s out n ∧
-      Holds t out (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t out n := by
-  apply update_spec (b := 4+b) head dest fit room
-  · simpa [readOnly,pair,loadAt] using (show readOnly op = true from operate.1)
-  intro j d h
-  have xl := (h.keep lhs live).trans left
-  have yr := (h.keep 5 (by decide)).trans right
-  have first := pair_spec xl yr h.idx (by omega : p+j.val < 2^w) (by omega)
-    ((h.rest _ (by omega)).trans (hx j)) ((h.rest _ (by omega)).trans (hy j))
-  obtain ⟨e,run,value,frame⟩ := operate.2 w (loaded d (p+j.val) (q+j.val) (x j) (y j))
-    (x j) (y j) rfl rfl
-  refine ⟨e,first.seq run,value,(frame.reg 3 (by decide)).trans h.idx,?_,frame.mem_eq⟩
-  intro l hl
-  obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
-  refine (frame.reg l (by simp [h8,h10])).trans ?_
-  simp [loaded, Data.set, h8, h9, h10]
+      Holds t out (fun i => f (x i) (y i)) ∧ Keep s t ∧ Outside s t out n :=
+  zipWith_spec operate.1 (fun d u v _ => operate.2 w d u v) head left right dest live
+    room fit hp hq sx sy hx hy
 
 theorem add_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)

@@ -1,0 +1,130 @@
+import MatrixAlgorithms.PreconditionedInput
+import MatrixAlgorithms.Pointwise
+import MatrixAlgorithms.Axpy
+
+/-! A step calls A, subtracts from b, calls B, and updates x in place.
+The residual may replace the image because subtraction consumes each
+input before overwriting it. -/
+namespace MatrixAlgorithms.Preconditioned
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel Operator
+noncomputable section
+
+variable {F G : Shape} (A : Family F) (B : Family G) (reuse : Bool) (z : Input F G)
+
+def writable : Set ℕ :=
+  Set.Ico 1 (1+z.n) ∪ Set.Ico (image A B z) (correction A B reuse z+z.n)
+
+abbrev Changes : D → D → Prop := Frame Set.univ (writable A B reuse z)
+
+variable {A B reuse z} {s t : D} {w i p : ℕ}
+
+theorem Fixed.keep (h : Fixed A B reuse z w i s) (k : Preserves s t)
+    (fr : Changes A B reuse z s t) : Fixed A B reuse z w i t := by
+  have := offsets A B reuse z
+  refine ⟨⟨h.toHeader.keep k,(k 15 (by decide)).trans h.rate,(k 16 (by decide)).trans h.count,
+    (k 17 (by decide)).trans h.idx,(k 18 (by decide)).trans h.mat,
+    (k 19 (by decide)).trans h.precond,(k 20 (by decide)).trans h.rhs,
+    (k 21 (by decide)).trans h.img,(k 22 (by decide)).trans h.res,
+    (k 23 (by decide)).trans h.corr⟩,(fr.mem _ ?_).trans h.len,
+    fun j => (fr.mem _ ?_).trans (h.right j),keepSlice h.data (fun j hj => fr.mem _ ?_),
+    keepSlice h.aux (fun j hj => fr.mem _ ?_),h.room,h.fits⟩ <;>
+    simp [writable] <;> omega
+
+theorem writes_frame (rest : Outside s t p z.n)
+    (ok : p = 1 ∨ (image A B z ≤ p ∧ p ≤ correction A B reuse z)) :
+    Changes A B reuse z s t := by
+  refine ⟨by simp,?_⟩
+  intro j hj
+  simp [writable] at hj
+  exact rest _ (by omega)
+
+theorem saveRegs (h : Keep s t) : Preserves s t := by
+  intro j hj
+  exact h j ((by decide : ∀ l : Reg, Live l → Protected l) j hj)
+
+def difference : Block :=
+  .seq (point 14 21 22) (update (.seq (pair 20) (.op (.alu .sub 8 ![8,9]))))
+
+theorem difference_spec (h : Fixed A B reuse z w i s) {v : Vec z.n}
+    (hv : Holds s (image A B z) v) :
+    ∃ t, ExecWithin w difference s t (10*z.n+6) ∧
+      Holds t (residual A B reuse z) (z.b-v) ∧ Preserves s t ∧
+      Outside s t (residual A B reuse z) z.n := by
+  have off := offsets A B reuse z
+  have room := h.room
+  obtain ⟨d,start,bounds,r,l,k,mem⟩ := point_spec h.toHeader h.rows h.img h.res
+    (by decide) (by decide) (by omega : z.n < 2^w) (by omega) (by omega)
+  obtain ⟨t,run,_,out,keep,rest⟩ := zip_spec (x := z.b) (y := v) subtract bounds
+    ((k 20 (by decide)).trans h.rhs) r l (by decide)
+    (by omega : residual A B reuse z + z.n ≤ 2^w) (by omega) (by omega) (by omega)
+    (by omega) (by omega) (fun j => (congrFun mem _).trans (h.right j))
+    (fun j => (congrFun mem _).trans (hv j))
+  exact ⟨_,(start.seq run).within.mono (by omega),out,k.trans (saveRegs keep),
+    fun j hj => (rest j hj).trans (congrFun mem _)⟩
+
+def updateX : Block := .seq (point 14 23 1) axpy
+
+theorem updateX_spec (h : Fixed A B reuse z w i s) {x v : Vec z.n}
+    (hx : Holds s 1 x) (hv : Holds s (correction A B reuse z) v) :
+    ∃ t, ExecWithin w updateX s t (11*z.n+6) ∧
+      Holds t 1 (x+z.rate • v) ∧ Preserves s t ∧ Outside s t 1 z.n := by
+  have off := offsets A B reuse z
+  have room := h.room
+  obtain ⟨d,start,bounds,r,l,k,mem⟩ := point_spec h.toHeader h.rows h.corr h.one
+    (by decide) (by decide) (by omega : z.n < 2^w) (by omega) (by omega)
+  obtain ⟨t,run,_,out,keep,rest⟩ := axpy_spec (x := x) (y := v) bounds l r
+    ((k 15 (by decide)).trans h.rate) (by omega : z.n < 2^w)
+    (by omega) room.le (by omega) (fun j => (congrFun mem _).trans (hx j))
+    (fun j => (congrFun mem _).trans (hv j))
+  exact ⟨_,(start.seq run).within.mono (by omega),out,k.trans (saveRegs keep),
+    fun j hj => (rest j hj).trans (congrFun mem _)⟩
+
+variable (A B reuse z)
+
+def step (x : Vec z.n) := x + z.rate • B.action z.d (z.b - A.action z.a x)
+def work (x : Vec z.n) := A.cost z.a x + B.cost z.d (z.b - A.action z.a x) + 21*z.n+20
+
+def applyA := invoke A.code 14 18 1 21
+def applyB := invoke B.code 14 19 22 23
+def iteration : Block := .seq (applyA A) (.seq difference (.seq (applyB B) updateX))
+
+/-- One actual execution at each of the two call sites. These four pieces
+are linked without moving the residual or the completed iterate. -/
+def Calls (w : ℕ) (x : Vec z.n) (s t : D) : Prop :=
+  ∃ d e f, ExecWithin w (applyA A) s d (4+A.cost z.a x) ∧
+    ExecWithin w difference d e (10*z.n+6) ∧
+    ExecWithin w (applyB B) e f (4+B.cost z.d (z.b - A.action z.a x)) ∧
+    ExecWithin w updateX f t (11*z.n+6)
+
+theorem calls {x : Vec z.n} (start : live A B reuse z i w x s) :
+    ∃ t, Calls A B z w x s t ∧ live A B reuse z i w (step A B z x) t ∧
+      Changes A B reuse z s t := by
+  obtain ⟨h,hx⟩ := start
+  have off := offsets A B reuse z
+  have room := h.room
+  obtain ⟨d,runA,_,v,keepA,restA⟩ := Implements.invoke_spec (A.correct z.a)
+    h.toHeader h.rows h.mat h.one h.img (by decide) (by decide) (by decide)
+    (show Space w z.n z.n _ _ _ _ from ⟨by omega,by omega,by omega⟩) h.data hx
+  have frA : Changes A B reuse z s d := writes_frame restA (by omega)
+  have hd := h.keep keepA frA
+  obtain ⟨e,sub,r,keepD,restD⟩ := difference_spec hd v
+  have frD : Changes A B reuse z d e := writes_frame restD (by omega)
+  have he := hd.keep keepD frD
+  obtain ⟨f,runB,_,c,keepB,restB⟩ := Implements.invoke_spec (B.correct z.d)
+    he.toHeader he.rows he.precond he.res he.corr (by decide) (by decide) (by decide)
+    (show Space w z.n z.n _ _ _ _ from ⟨by omega,by omega,room⟩) he.aux r
+  have frB : Changes A B reuse z e f := writes_frame restB (by omega)
+  have hf := he.keep keepB frB
+  have current : Holds f 1 x := fun j =>
+    (restB _ (by omega)).trans ((restD _ (by omega)).trans ((restA _ (by omega)).trans (hx j)))
+  obtain ⟨t,last,out,k,rest⟩ := updateX_spec hf current c
+  have final : Changes A B reuse z f t := writes_frame rest (.inl rfl)
+  exact ⟨t,⟨d,e,f,runA,sub,runB,last⟩,⟨hf.keep k final,out⟩,frA.trans (frD.trans (frB.trans final))⟩
+
+theorem Calls.exec {x : Vec z.n} (sites : Calls A B z w x s t) :
+    ExecWithin w (iteration A B) s t (work A B z x) := by
+  obtain ⟨_,_,_,a,r,b,u⟩ := sites
+  exact (a.seq (r.seq (b.seq u))).mono (by unfold work; omega)
+
+end
+end MatrixAlgorithms.Preconditioned

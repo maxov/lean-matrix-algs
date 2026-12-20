@@ -84,7 +84,7 @@ The width threshold uses the full encoded length. [The regression proofs](Biline
 
 ## Reusable linear operators
 
-[`Operator.Implements`](Operator.lean) relates a fixed block, stored cells, an ordinary linear map and a query-dependent time bound. Register 14 holds the row count. The other arguments are the column count in 2, the matrix base in 7, the vector base in 5 and the result base in 4. Registers 0 and 1 contain the corresponding word constants. These constants, the row count and registers 16 through 23 survive the call. `Implements.query_writes` confines every store to the result interval, even a store followed by restoration. Both inputs precede the output. Leave a cell after the matrix for the last row pointer and room for the one-past output pointer.
+[`Operator.Implements`](Operator.lean) relates a fixed block, stored cells, an ordinary linear map and a query-dependent time bound. Register 14 holds the row count. The other arguments are the column count in 2, the matrix base in 7, the vector base in 5 and the result base in 4. Registers 0 and 1 contain the corresponding word constants. These constants, the row count and registers 15 through 23 survive the call. `Implements.query_writes` confines every store to the result interval, even a store followed by restoration. Both inputs precede the output. Leave a cell after the matrix for the last row pointer and room for the one-past output pointer.
 
 | Implementation | Persistent data | Block instructions |
 | --- | --- | --- |
@@ -119,9 +119,27 @@ The [input](RichardsonInput.lean) extends a dense instance with b, the rate η a
 
 [RichardsonChecks](RichardsonChecks.lean) verifies the unchanged result for zero iterations and two half steps on the scalar identity system. The latter returns 3 in at most 160 instructions.
 
+## Preconditioned Richardson iteration
+
+The [general program](PreconditionedWork.lean) applies two square operators at each step,
+
+\[
+x_{i+1}=x_i+\eta B(b-Ax_i).
+\]
+
+[The layout](PreconditionedInput.lean) contains the initial x, b and a length-prefixed A, followed by η, k and a length-prefixed B. Matrix lengths may differ. Each operator has its own memory slice, so even two unrelated coordinate lists can be used together. The iterate overwrites the entries of x. The other inputs survive. Reserve one cell after B for pointer arithmetic, then two vectors with reuse enabled or three with separate storage.
+
+[The step](PreconditionedStep.lean) invokes A once, subtracts the result from b, invokes B once, then performs an [in-place scaled addition](Axpy.lean). With reuse enabled the residual replaces the image of A. [The loop proof](PreconditionedLoop.lean) records actual execution boundaries and establishes the same price for either placement. For iteration i let Mᵢ be the sum of the prices of A on xᵢ and B on b − Axᵢ. The bound including halt is
+
+\[
+23 + \sum_{i<k} (M_i + 21n + 23).
+\]
+
+The fixed 23 covers 20 setup instructions, two exit instructions and halt. The per-step 23 includes pointer moves, counter initialization inside the two local vector loops, their exits and the outer counter and control instructions. `envelope` accepts separate uniform price bounds along the actual trajectory. `solve_uniform` handles a runtime count and `solve_work` exports Frontier asymptotic complexity. `solve_approx` gives the Euclidean error bound for every solution and contraction factor satisfying the mathematical hypotheses. Neither is used by the machine.
+
 ## Shared mathematical inputs
 
-[Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, preconditioners, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.
+[Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.
 
 ## Verification
 

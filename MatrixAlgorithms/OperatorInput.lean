@@ -9,6 +9,9 @@ noncomputable section
 
 abbrev Shape := ℕ → ℕ → Type
 
+/-- Additional scratch for an independent temporary vector. -/
+def extra (reuse : Bool) (m : ℕ) := if reuse then 0 else m
+
 /-- Bundle the uniform code and its per-datum proofs. The concrete data
 types and both dimensions are independent of this bundle. -/
 structure Family (F : Shape) where
