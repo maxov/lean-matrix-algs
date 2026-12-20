@@ -51,6 +51,8 @@ The [resolvent](ElectricalBase.lean) P = (I + L)⁻¹ is symmetric and row-stoch
 
 [The smoothing objective](Smoothing.lean) has unique minimizer Px. Gradient descent starting at zero converges for every bound B at least 1 + twice the maximum weighted degree, including disconnected graphs. These mathematical theorems do not require a machine representation.
 
+The [smoothing program](SmoothingWork.lean) reads the three edge arrays, the input vector and k. It computes degrees in one scratch vector, takes their maximum (zero on empty input), and reuses the vector for Ly. The iterate starts at zero. Each [update](SmoothingStep.lean) overwrites y in place, leaving the graph and input unchanged. `program_error` bounds the distance to any minimizer by (1 − 1/B)ᵏ times its Euclidean norm. `linear` charges at most 15n + 22m + 49 + k(19n + 38m + 30) instructions, including the result header and halt. The checked [unit edge](SmoothingChecks.lean) reaches (1/3, −1/3) in one step within 207 instructions.
+
 ## Other graph programs
 
 `import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination, sampling and sweeps. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.

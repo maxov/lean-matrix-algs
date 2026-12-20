@@ -40,6 +40,8 @@ Use `import MatrixAlgorithms` for [verified linear algebra on Frontier](MatrixAl
 
 [Graph operators](GraphAlgorithms/README.md#stored-graph-operators) compute incidence products, transposed products, degrees and Laplacian products from endpoint arrays. For n vertices and m edges, Lx takes at most 4n + 38m + 29 instructions through halt. A separate [flow energy](GraphAlgorithms/FlowEnergy.lean) reduction takes at most 10m + 11.
 
+[Graph smoothing](GraphAlgorithms/SmoothingWork.lean) derives the step size from weighted degrees. The assembled program returns the kth iterate with a geometric Euclidean error bound in at most 15n + 22m + 49 + k(19n + 38m + 30) instructions.
+
 ## Banked algorithms
 
 Use `import MatrixAlgorithms.Banked` or `import GraphAlgorithms.Banked` for the corresponding applications. `import RealRAM` brings in both collections. The banked theorems keep their `RealRAM` names. Direct imports of application files now use their domain paths, for example `MatrixAlgorithms.Banked.Freivalds`. The former `RealRAM.FrontierEnergy` module is now `GraphAlgorithms.Energy` in the `GraphAlgorithms` namespace.
@@ -57,7 +59,6 @@ Use `import RealRAM` for the [four verified algorithms and their exact tests](RO
 | Entry point | Result | Worst-case work |
 | --- | --- | --- |
 | [`Cut.score_linear`](GraphAlgorithms/Banked/CutEval.lean) | Boundary capacity, smaller side size and expansion for a nonempty proper side | O(m + n) |
-| [`Smoothing.program_error`](GraphAlgorithms/Banked/Smoothing.lean) | A geometric Euclidean error bound after k updates, with the step size computed from weighted degrees | O((k + 1)(m + n + 1)) |
 | [`Sweep.program_spec`](GraphAlgorithms/Banked/SweepSort.lean) | Best strict threshold cut on either side of a median for nonconstant scores | O(m + n log n) including sorting |
 | [`Electrical.dense_bound`](GraphAlgorithms/Banked/ElectricalComplexity.lean) | Voltages, signed currents and escape mass via an exact shifted solve | O(n³ + m + 1) including setup |
 
@@ -137,7 +138,7 @@ example {X : Type} {A : Layout X} {step : X → X} {c : ℕ}
 | [Frames](RealRAM/Frames.lean) and [Layouts](RealRAM/Layouts.lean) | Tagged bank preservation, inferred write regions and literal vector layouts |
 | [Complexity](RealRAM/Complexity.lean) | Certified programs, relational composition, iteration, filter-based big O and a soft-O predicate |
 | [Kernels](RealRAM/Kernels.lean) | Tabulation and scatter-add with memory preservation |
-| [Vector](MatrixAlgorithms/Banked/Vector.lean) and [Extrema](MatrixAlgorithms/Banked/Extrema.lean) | Initialize, copy, coordinatewise arithmetic, inner product, maximum used by smoothing |
+| [Vector](MatrixAlgorithms/Banked/Vector.lean) | Initialize, copy, coordinatewise arithmetic, inner product |
 | [Dense](MatrixAlgorithms/Banked/Dense.lean) | Row-major transpose and products used in elimination |
 | [Elimination](MatrixAlgorithms/Banked/Elimination.lean), [Inverse](MatrixAlgorithms/Banked/Inverse.lean) and [Cubic](MatrixAlgorithms/Banked/Cubic.lean) | Gauss–Jordan elimination on the normal equations, inversion and solving for nonsingular matrices in O(n³) |
 | [GaussJordan](MatrixAlgorithms/Banked/GaussJordan.lean) and [Regularity](MatrixAlgorithms/Banked/Regularity.lean) | Executable inversion over ordered fields, agreement with the RAM solver, singularity and row independence tests |

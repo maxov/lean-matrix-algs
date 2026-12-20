@@ -1,4 +1,3 @@
-import GraphAlgorithms.Banked.Smoothing
 import GraphAlgorithms.Banked.SweepScore
 import GraphAlgorithms.PathLoads
 import GraphAlgorithms.Banked.Overlap
@@ -130,46 +129,6 @@ theorem no_split_tie : ¬Sweep.Candidate (![0,0,1,1] : Vec 4) {0} := by
     norm_num at bad
   · have bad := h 1 (by decide) 0 (by decide)
     norm_num at bad
-
-def edge : Graph 2 1 := ⟨![0], ![1], ![1], fun i => by fin_cases i; norm_num⟩
-
-theorem step_bound : GraphAlgorithms.Smoothing.bound edge = 3 := by
-  have deg : ∀ i, edge.degree i = 1 := by
-    intro i; fin_cases i <;> norm_num [Graph.degree, Graph.gather, edge, Fin.sum_univ_one]
-  have peak : IsGreatest (Set.range edge.degree) 1 := by
-    refine ⟨⟨0, deg _⟩, ?_⟩
-    rintro _ ⟨i,rfl⟩
-    exact (deg i).le
-  rw [GraphAlgorithms.Smoothing.bound, GraphAlgorithms.Smoothing.maxDegree, peak.csSup_eq]
-  norm_num
-
-/-- The antisymmetric mode on a unit edge reaches the optimizer in one
-step when the algorithm computes its own step size. -/
-theorem one_step :
-    GraphAlgorithms.Smoothing.iterate edge ![1,-1] (GraphAlgorithms.Smoothing.bound edge) 1 = ![1/3,-1/3] ∧
-    ∀ z, GraphAlgorithms.Smoothing.objective edge ![1,-1] ![1/3,-1/3] ≤ GraphAlgorithms.Smoothing.objective edge ![1,-1] z := by
-  constructor
-  · rw [step_bound, GraphAlgorithms.Smoothing.iterate, GraphAlgorithms.Smoothing.iterate, GraphAlgorithms.Smoothing.step, mulVec_zero]
-    ext i; fin_cases i <;> norm_num
-  · rw [GraphAlgorithms.Smoothing.minimizer_iff, add_mulVec, one_mulVec, Graph.lap_apply, Graph.transpose_apply]
-    ext i; fin_cases i <;> norm_num [Graph.gather, Graph.flux, edge, Fin.sum_univ_one]
-
-theorem one_step_ram :
-    Hoare Smoothing.program (fun s => edge.Stored s ∧ Holds 1 ![1,-1] s ∧ s.nat 0 2 = 1)
-      (Holds 2 ![1/3,-1/3]) 200 := by
-  have h := Smoothing.program_spec edge ![1,-1] 1
-  rw [one_step.1, Smoothing.time_eq] at h
-  exact h.post fun _ ht => ht.2.2.1
-
-/-- No read of a nonexistent maximum degree is needed for empty input. -/
-theorem empty_setup (G : Graph 0 0) :
-    Hoare Smoothing.program (fun s => G.Stored s ∧ Holds 1 (0 : Vec 0) s ∧ s.nat 0 2 = 0)
-      (fun t => t.scalar 4 0 = 1) 38 := by
-  have h := Smoothing.program_spec G 0 0
-  rw [Smoothing.time_eq] at h
-  apply h.post
-  intro t ht
-  simpa [GraphAlgorithms.Smoothing.bound, GraphAlgorithms.Smoothing.maxDegree] using ht.2.2.2
 
 end
 end RealRAM.PhaseOneChecks

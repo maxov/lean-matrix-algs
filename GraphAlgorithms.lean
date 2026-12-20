@@ -1,4 +1,4 @@
-import GraphAlgorithms.Smoothing
+import GraphAlgorithms.SmoothingChecks
 import GraphAlgorithms.ElectricalWalk
 import GraphAlgorithms.PathLoads
 import GraphAlgorithms.FlowEnergy

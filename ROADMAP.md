@@ -6,16 +6,16 @@ The [uniform cut library](UniformCut/README.md) now proves the approximation gua
 
 ## Phase 1
 
-Lean verifies the following four tests. All step counts are upper bounds for uniform programs in the [structured RAM model](DESIGN.md#machine-specification). Here $m$ counts stored edges, including parallel edges and loops. The [edge-list layout](GraphAlgorithms/Banked/Graph.lean) permits zero weights and disconnected graphs.
+Lean verifies the following four tests. Smoothing counts Frontier instructions through halt. Other rows currently give upper bounds in the [structured RAM model](DESIGN.md#machine-specification). Here $m$ counts stored edges, including parallel edges and loops. The [edge-list layout](GraphAlgorithms/Banked/Graph.lean) permits zero weights and disconnected graphs.
 
 | Test | What Lean proves | RAM step budget |
 | --- | --- | --- |
 | 1. [Weighted cut evaluator](GraphAlgorithms/Banked/CutEval.lean) (pp. 1–2) | [Cut energy equals boundary capacity](GraphAlgorithms/Banked/Cut.lean). Given a nonempty proper side $S$ as a membership vector, `Cut.evaluate_keep` returns $u(\delta S)$, $b(S)=\min(\lvert S\rvert,n-\lvert S\rvert)$ and their ratio. It preserves the graph and the membership vector. | $31+9n+25m$ |
-| 2. [Graph smoothing](GraphAlgorithms/Smoothing.lean) (p. 6) | `Smoothing.unique_minimizer` and `minimizer_iff` characterize the optimum of $\lVert y-x\rVert_2^2+y^\top L_wy$ by $(I+L_w)f=x$. Starting at zero, [`program_error`](GraphAlgorithms/Banked/Smoothing.lean) proves $\lVert y_k-f\rVert_2\le (1-1/B)^k\lVert f\rVert_2$. | $38+20n+22m+k(14+23n+40m)$ |
+| 2. [Graph smoothing](GraphAlgorithms/Smoothing.lean) (p. 6) | `Smoothing.unique_minimizer` and `minimizer_iff` characterize the optimum of $\lVert y-x\rVert_2^2+y^\top L_wy$ by $(I+L_w)f=x$. Starting at zero, [`program_error`](GraphAlgorithms/SmoothingWork.lean) proves $\lVert y_k-f\rVert_2\le (1-1/B)^k\lVert f\rVert_2$. | $49+15n+22m+k(30+19n+38m)$ |
 | 3. [Two-sided median sweep](GraphAlgorithms/Banked/SweepSort.lean) (pp. 10–12) | For nonconstant scores, `Sweep.program_spec` returns a minimum-expansion cut among nonempty [strict squared thresholds](GraphAlgorithms/Banked/SweepMedian.lean) on both sides of a median. It never splits ties. | $46+305n+93n\lfloor\log_2 n\rfloor+60m$ including the sort |
 | 4. [Electrical currents and the stopped walk](GraphAlgorithms/Banked/Electrical.lean) (pp. 2–6) | `Electrical.dense_spec` computes voltages, currents and escape mass from a cut indicator. The [exact solver](GraphAlgorithms/Banked/ElectricalDense.lean) assembles and inverts $I+L_w$ once. | $57+43n+69n^2+75n^3+110m$ for setup and the first query |
 
-The [smoothing program](GraphAlgorithms/Banked/SmoothingRAM.lean) computes $B=1+2\max_i d_i^w$ and performs $y\gets y-(y+L_wy-x)/B$. The convergence proof also works with any larger $B$. For a cut indicator, `Smoothing.cut_minimum` identifies the minimum objective with the total escape mass. The number of iterations needed for a given accuracy depends on $B$.
+The [smoothing program](GraphAlgorithms/SmoothingInit.lean) computes $B=1+2\max_i d_i^w$ and performs $y\gets y-(y+L_wy-x)/B$. The convergence proof also works with any larger $B$. For a cut indicator, `Smoothing.cut_minimum` identifies the minimum objective with the total escape mass. The number of iterations needed for a given accuracy depends on $B$.
 
 The [tournament sort](RealRAM/Sort.lean) builds both rank arrays. [`Hoare.countdown`](RealRAM/Countdown.lean) charges each repair for the path to the root. Given ranks, the [scan](GraphAlgorithms/Banked/Sweep.lean) adds each edge to an interval of prefix boundaries, scores only strict gaps, then reconstructs the winner once. It uses at most $35+87n+60m$ steps. [`Sweep.scored_spec`](GraphAlgorithms/Banked/SweepScore.lean) also returns the winner's numerical score, charging $3+6n$ for a copy plus the cut evaluator.
 
@@ -36,7 +36,7 @@ The tests use the unit path $1–2–3–4$ with zero-based indices in Lean.
 | [Loads at vertex 2](GraphAlgorithms/PathLoads.lean) (p. 19) | At unit normalized capacities the two incident edges have maximum loads $8/21$ and $9/21$. Their mean square is $145/882$. |
 | [Overlapping spectral conditions](GraphAlgorithms/Banked/Overlap.lean) (p. 15) | A single edge of rate $1/3$ has centered walk eigenvalue $3/5$. It satisfies the fast condition and admits a qualifying sweep. |
 
-[`PhaseOneChecks`](GraphAlgorithms/Banked/PhaseOneChecks.lean) also covers a one-step optimum on a unit edge, empty smoothing input, invalid cut sides, parallel edges, reversed orientations, zero capacity, a self-loop and tied scores. To rerun just the Phase 1 checks in the Nix shell, use `lake build GraphAlgorithms.Banked.PhaseOneChecks RealRAM.Electrical`. The full project audit is `lake env lean Audit.lean` after `lake build`.
+[Smoothing checks](GraphAlgorithms/SmoothingChecks.lean) prove a one-step optimum on a unit edge and safe execution on empty input. [`PhaseOneChecks`](GraphAlgorithms/Banked/PhaseOneChecks.lean) also covers invalid cut sides, parallel edges, reversed orientations, zero capacity, a self-loop and tied scores. To rerun just the Phase 1 checks in the Nix shell, use `lake build GraphAlgorithms.SmoothingChecks GraphAlgorithms.Banked.PhaseOneChecks RealRAM.Electrical`. The full project audit is `lake env lean Audit.lean` after `lake build`.
 
 ## Further proof milestones
 

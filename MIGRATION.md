@@ -108,7 +108,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
 - [x] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
 - [x] `MatrixAlgorithms.Banked.Examples` † — `dot_linear`, `squared_sum`
-- [ ] `MatrixAlgorithms.Banked.Extrema` † — `maximum_spec`, `minimum_spec`
+- [x] `MatrixAlgorithms.Banked.Extrema` † — `maximum_spec`, `minimum_spec`
 - [x] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
 - [ ] `MatrixAlgorithms.Banked.Regression` † — `duplicates`, `duplicateResult`
 - [ ] `MatrixAlgorithms.Banked.Vector` † — `inner_spec`, `squared_spec`
@@ -157,8 +157,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 - [ ] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
 - [ ] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
-- [ ] `GraphAlgorithms.Banked.Smoothing` † — `converges`, `program_error`
-- [ ] `GraphAlgorithms.Banked.SmoothingRAM` † — `computes`, `linear`
+- [x] `GraphAlgorithms.Banked.Smoothing` † — `converges`, `program_error`
+- [x] `GraphAlgorithms.Banked.SmoothingRAM` † — `computes`, `linear`
 
 ### 9c
 
@@ -627,3 +627,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9a, flow energy. Removed the banked program and reused the dot-product traversal for arbitrary binary reductions. The independent resistance and signed flow vectors cost at most 10m+11 instructions through halt, previously 15m+6 before compilation. Zero resistance and negative flow give the expected exact result. Full build, audit of 16,232 declarations and replay of 33 graph and 83 matrix modules passed.
 - 9a, endpoint operators. Application.run reads the row count, vector and length-prefixed matrix, writes the output outside the input and charges 11 steps including halt beyond the verified operator. On three separate edge arrays, Bx costs 14m+22, Bᵀy costs 4n+23m+29, Lx costs 4n+38m+29 and degree costs 4n+22m+26. Previous banked prices were 11m+3, 5n+24m+9, 5n+40m+9 and 5n+22m+9 before compilation. Width includes all cells. Removed the banked incidence and transpose programs and simple graph wrapper. Edges.simple_spec and Graph.cells_inj use the same graph. The full build, audit of 16,452 declarations and graph, matrix and UniformCut replay (55, 84, 236 modules) passed. Graph checks exercise loops, parallel edges, isolates, zero edges and signed flows.
 - 9b, 9e and 11b, mathematical dependencies. The resolvent, stopped walk, outflow, edge loads, path examples and all smoothing analysis now import only mathematical results. UniformCut.Electrical uses the graph theorems and the independent score bridge. Audit rejects transitive banked imports there. No cost or setup claim is discharged by these changes. ElectricalPath and Smoothing still have separate banked program proofs to replace. Full build, audit of 16,452 declarations and replay of 62 graph modules passed.
+- 9b, smoothing. Removed the two banked smoothing modules and banked extrema. The machine computes degrees, B, the guarded reciprocal and the zero start. It reuses one scratch vector and preserves everything outside scratch and result, including the input. The assembled program costs 15n+22m+49+k(19n+38m+30) through halt, replacing 38+20n+22m+k(14+23n+40m). The same geometric bound holds for every minimizer. Checked the one-step optimum in 207 instructions and the empty case with arbitrary scratch. Full build, audit of 16,594 declarations and replay of 70 graph and 84 matrix modules passed. Refinement is still open.
