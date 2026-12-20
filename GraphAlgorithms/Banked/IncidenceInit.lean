@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceStep
 
 /-! Paid initialization of row lengths, deletion flags and split copies.
 The multiplicity is read at natural header cell 4. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 variable {n m r : ℕ} {G : Graph n m} {s : Memory} {H : Bag n}
 
@@ -148,4 +149,4 @@ theorem build_spec (G : Graph n m) (hr : 0 < r) :
       Region.union])⟩,Nat.add_le_add tc tl⟩
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.StoppedElimination
 
 /-! Choose a square-logarithmic split count. The confidence parameter k
 is a positive natural. These definitions also cover n = 0 and k = 1. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open RealRAM
 noncomputable section
 open MatrixAlgorithms.SparseFactor MGF
 variable {n m r k : ℕ}
@@ -62,4 +63,4 @@ theorem log_builder (B : Bins) (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i
 
 end Incidence
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

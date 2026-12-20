@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceStart
 
 /-! A single extended RAM program for the grounded sampled builder.
 The pathwise theorem holds for every initial scratch memory. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur
 variable {n m r p : ℕ} {G : Graph n m} {d b : Vec n} {s t : Memory}
@@ -82,4 +83,4 @@ theorem Packed.good {z : Store (n+1)} {F : Factor n} {A : Mat n}
   simpa only [transpose_action eq] using g x
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceWork
 /-! The input predicate is inhabited for every finite ticket supply.
 This encoder describes initial memory. None of its cells beyond the
 ordinary graph, headers, two vectors and random inputs are required. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 variable {n m M : ℕ}
 
@@ -42,4 +43,4 @@ theorem outcome_path {r : ℕ} (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i
   (builder_spec pos hr (encode_spec G d 0 0 r w)).1
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

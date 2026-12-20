@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.Multiedges
+import GraphAlgorithms.Multiedges
 
 /-! One batch of independent edge pairs. A star of size zero has a single
 empty tape with mass one, so isolates need no special random choice. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n r : ℕ}
@@ -136,4 +137,4 @@ theorem update_mean (x : Vec n) :
   simp [GraphAlgorithms.CliqueSample.clique,Graph.energy,quad]
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

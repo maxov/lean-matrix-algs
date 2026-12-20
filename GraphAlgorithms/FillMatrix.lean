@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.BatchExponential
-import GraphAlgorithms.Banked.TraceBudget
+import GraphAlgorithms.BatchExponential
+import GraphAlgorithms.TraceBudget
 
 /-! Express the actual perturbation as a sum of independent matrices
 minus the expected fill in the energy coordinates of the input. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur Moment MatrixAlgorithms.SparseFactor
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n} {L : Bag n}
@@ -104,4 +105,4 @@ theorem comp_delta (U : Fin d → Vec n) (zero : a.diag k = 0) (t : Tape (degree
   linarith only [expected]
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

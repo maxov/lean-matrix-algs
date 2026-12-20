@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceScan
 
 /-! From the chosen vertex and two fresh tape blocks to the updated rows.
 The degree and the search depth are produced by the commands themselves. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n : ℕ} {s : Memory} {D : Finset (Fin n)} {H L : Bag n} {k : Fin n}
@@ -55,7 +56,7 @@ def mark : Extended 0 := .storeNat 23 pivot (.lit 1)
 def commit := scatter ;; mark
 def advance := collect ;; RAM.program ;; commit
 
-def work (old d : ℕ) := 23 + 42*old + 92*d + RAM.budget d
+def work (old d : ℕ) := 23 + 42*old + 92*d + batchCost d
 
 theorem collected (fresh : k ∉ D) (h : Ready D H k s) :
     let r := RealRAM.run collect emptyEnv s
@@ -118,7 +119,7 @@ private theorem after_batch (h : Ready D H k s) :
 theorem finish_batch (a : RAM.Star n) (h : Ready D H k s) (src : (RAM.Source n).holds a s) :
     let r := RealRAM.run (RAM.program ;; commit) emptyEnv s
     Rows (H ++ List.ofFn (RAM.result a).data) r.value ∧ Marked (insert k D) r.value ∧
-    r.usage.steps ≤ RAM.budget a.input.n + (7+a.input.n*72) := by
+    r.usage.steps ≤ batchCost a.input.n + (7+a.input.n*72) := by
   obtain ⟨out,tm,_⟩ := RAM.measured_batch a s src
   obtain ⟨newRows,flags,price⟩ := commit_spec (after_batch h) (RAM.result a) out
   exact ⟨newRows,flags,Nat.add_le_add tm price⟩
@@ -138,16 +139,16 @@ theorem advance_spec (fresh : k ∉ D) {u v : Vec (degree (live D H) k)}
     exact ⟨⟨r,b⟩,c⟩
   have write : Hoare (RAM.program ;; commit) middle
       (fun s => Rows (H ++ List.ofFn (RAM.result a).data) s ∧ Marked (insert k D) s)
-      (RAM.budget a.input.n + (7+a.input.n*72)) := by
+      (batchCost a.input.n + (7+a.input.n*72)) := by
     rintro s ⟨h,p⟩
     obtain ⟨rows,flags,c⟩ := finish_batch a h p
     exact ⟨⟨rows,flags⟩,c⟩
   have eq : List.ofFn (RAM.result a).data = batch (live D H) k a.input.pairs := rfl
   rw [eq] at write
   apply (read.seq write).mono
-  change 16 + _ + _ + (RAM.budget (degree (live D H) k) + (7 + degree (live D H) k * 72)) ≤ _
+  change 16 + _ + _ + (batchCost (degree (live D H) k) + (7 + degree (live D H) k * 72)) ≤ _
   unfold work
   omega
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

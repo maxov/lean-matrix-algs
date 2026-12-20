@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceLoop
 /-! Initialize the grounded graph straight from the ordinary solver
 input. The extra n edges are read from the diagonal, without writing
 over the original graph or making a separate grounded edge array. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open GraphAlgorithms.Schur
 variable {n m r : ℕ} {G : Graph n m} {d : Vec n} {s t : Memory} {H : Bag (n+1)}
@@ -118,4 +119,4 @@ theorem populate_spec (G : Graph n m) (hr : 0 < r) :
   exact out
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

@@ -13,3 +13,6 @@ import GraphAlgorithms.SparseFactor
 import GraphAlgorithms.SimpleGraph
 import GraphAlgorithms.CutChecks
 import GraphAlgorithms.Checks
+import GraphAlgorithms.TicketLaw
+import GraphAlgorithms.PivotExponential
+import GraphAlgorithms.EliminationVariance

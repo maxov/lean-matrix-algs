@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.SamplingWork
 /-! Append-only incidence rows for sampled elimination. H records all
 insertions, in order. A deleted vertex is marked once. Scanning its
 neighbor's row later skips the stale copy without searching for a twin. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n : ℕ} (D : Finset (Fin n)) (H : Bag n) (k : Fin n)
@@ -115,4 +116,4 @@ theorem Marked.frame (h : Marked D s) (f : Frame W s t) (hn : ¬ W (.nat 23)) :
     Marked D t := fun i => by rw [f.nat _ hn,h i]
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

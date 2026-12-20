@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.TraceBudget
-import GraphAlgorithms.Banked.RandomElimination
+import GraphAlgorithms.TraceBudget
+import GraphAlgorithms.RandomElimination
 
 /-! A single pivot's contribution to squared Frobenius error. The
 variance charge uses the current star, averaged over eligible pivots. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset GraphAlgorithms.Schur Moment
 variable {n m d r c : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -92,4 +93,4 @@ theorem next_reserve (norm : Normalized G U) (light : Bounded G r a.edges)
   ring
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

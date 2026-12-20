@@ -4,7 +4,7 @@ import GraphAlgorithms.Banked.IncidenceMeasured
 /-! A complete solve without a spectral promise or a preloaded factor. -/
 namespace UniformCut.SampledChecks
 noncomputable section
-open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur
+open RealRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur
 
 variable (G : RealRAM.Graph 1 0)
 
@@ -13,9 +13,9 @@ theorem pos : ∀ i : Fin 1, 0 < (1 : Vec 1) i := fun _ => one_pos
 theorem first_pivot (w : Incidence.Supply 2 1) :
     (Incidence.outcome G 1 pos (by decide : 0 < 1) w).diag (Fin.succ 0) = 1 := by
   let A := grounded G 1 (fun i => (pos i).le)
-  let a := Elim.setup G 1 pos 1 (by decide)
+  let a := GraphAlgorithms.Elim.setup G 1 pos 1 (by decide)
   have eq : a.mat = A.lap := by
-    simp only [a,A,Elim.setup,Store.mat,system,initial,split_lap]
+    simp only [a,A,GraphAlgorithms.Elim.setup,Store.mat,system,initial,split_lap]
     rw [show Matrix.diagonal (0 : Vec 2) = 0 by ext; simp [Matrix.diagonal_apply],zero_add]
   have val : a.pivot (Fin.succ 0) = 1 := by
     rw [Store.pivot_eq,eq]
@@ -55,11 +55,11 @@ theorem singleton (w : Incidence.Supply 2 1) (b : Vec 1) :
   have size : z.draws ≤ 1 := by
     unfold z
     rw [Incidence.outcome,Incidence.unroll,Incidence.tail,Incidence.follow]
-    simp only [Store.step,Elim.setup,initial,zero_add]
+    simp only [Store.step,GraphAlgorithms.Elim.setup,initial,zero_add]
     exact (List.length_filter_le _ _).trans (split_size _ _ _)
   apply (Incidence.budget_le G 1 pos (by decide : 0 < 1) path).trans
   have h₁ : Nat.clog 2 1 = 0 := by simp
-  norm_num [Incidence.fixed,Incidence.initTime,poolFee,rate,Quantile.height,h₁]
+  norm_num [Incidence.fixed,Incidence.initTime,poolFee,rate,h₁]
   change 365 + 332 * z.draws ≤ 697
   omega
 

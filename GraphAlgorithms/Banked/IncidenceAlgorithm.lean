@@ -3,7 +3,8 @@ import RealRAM.Realization
 
 /-! Package the builder as a Realization. Its output layout permits zero
 pivots, since positivity is only known after the spectral bound. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open MatrixAlgorithms.SparseFactor
 variable {n m r : ℕ}
@@ -101,4 +102,4 @@ theorem within (n m : ℕ) (hr : 0 < r) :
   (implementation n m hr).impl.computable
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

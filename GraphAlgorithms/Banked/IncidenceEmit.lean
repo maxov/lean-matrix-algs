@@ -1,7 +1,8 @@
 import GraphAlgorithms.Banked.IncidenceColumn
 
 /-! Materialize projected operations in the query solver's own banks. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {a : Store (n+1)} {k : Fin n} {s : Memory} {ops : List (Edit n)}
@@ -150,4 +151,4 @@ theorem output_spec {M : ℕ} {w : Supply (n+1) M} {le : a.edges.length ≤ M}
   omega
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

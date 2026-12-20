@@ -1,0 +1,26 @@
+module
+
+public import RAMLib.GenericRAM.Frame
+
+/-! Check a scratch register set on the syntax, once for the whole execution. -/
+@[expose] public section
+namespace RAMLib.Frame
+open Cslib.GenericRAM
+variable {M : Model} {r : ℕ} {k : M.Config} {p : Code M r} {n : ℕ} {s t : Data M r}
+
+/-- All operations must have a destination in the scratch set. This also rules out stores. -/
+theorem scratch (run : ExecWithin k p s t n) (R : Set (Fin r)) [DecidablePred (· ∈ R)]
+    (check : p.ops.all fun o => (destination o).any fun i => decide (i ∈ R)) :
+    Frame R ∅ s t := by
+  constructor
+  · intro i hi
+    apply reg_of_untouched run i
+    intro o ho e
+    have h := List.all_eq_true.mp check o ho
+    simp [e,hi] at h
+  · apply (of_no_store run _).mem
+    intro a b h
+    have hh := List.all_eq_true.mp check _ h
+    simp [destination] at hh
+
+end RAMLib.Frame

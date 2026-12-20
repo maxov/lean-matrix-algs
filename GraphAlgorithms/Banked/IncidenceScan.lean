@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceAppend
 
 /-! Compact a single pivot row into the contiguous input the clique
 sampler consumes. Count stale records in the runtime bound. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n : ℕ} {s : Memory} {D : Finset (Fin n)} {H : Bag n} {k : Fin n}
@@ -98,4 +99,4 @@ theorem read_spec (fresh : k ∉ D) :
   exact ⟨⟨r,c⟩,tm⟩
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

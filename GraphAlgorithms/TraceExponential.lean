@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.EnergyCoordinates
+import GraphAlgorithms.EnergyCoordinates
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-! A local trace exponential estimate for a symmetric perturbation.
 Comparing the two eigenbases keeps all exponentials scalar. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A B X : Mat n}
@@ -118,4 +119,4 @@ theorem local_bound (h : A.IsHermitian) (sym : X.IsHermitian) (small : Half X) :
   exact pair _ _ _ _ _ (gap i j)
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

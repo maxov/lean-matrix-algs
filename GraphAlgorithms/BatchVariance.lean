@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.CliqueBatch
+import GraphAlgorithms.CliqueBatch
 
 /-! Second moments of additive statistics of the actual pair tapes.
 All expectations here are finite sums, including a single empty tape
 when the pivot has no incident edges. -/
-namespace RealRAM.Elim.Moment
+namespace GraphAlgorithms.Elim.Moment
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset
 variable {d : ℕ} {w : Vec d}
@@ -91,4 +92,4 @@ theorem variance (hw : ∀ i, 0 < w i) (f : Pair d → ℝ) (b c : ℝ)
   linarith only [centered_square hw f]
 
 end
-end RealRAM.Elim.Moment
+end GraphAlgorithms.Elim.Moment

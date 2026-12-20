@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceInit
 /-! Finite input tapes. Ticket q selects from a pool of q+1 vertices.
 Each pivot has a disjoint row of pair tickets. The program copies only
 the live prefix of that row, even if the incidence list has stale cells. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n M : ℕ} {s : Memory} {D : Finset (Fin n)} {H L : Bag n} {k : Fin n}
@@ -118,9 +119,9 @@ theorem updateRow_spec (fresh : k ∉ D) (e : live D H = L) (le : L.length ≤ M
       commit,scatter,addEdge,appendOne,mark,Code.writes,Region.union,scalarBank]
   have facts := savedInputs _ src next.chosen
   refine ⟨rows,marked,insert_batch _ _ _ _,facts.1,facts.2,(Nat.add_le_add c (Nat.add_le_add f p)).trans ?_⟩
-  change _ + (_ + (RAM.budget (degree (live D H) k) + (7 + degree (live D H) k * 72))) ≤ _
+  change _ + (_ + (batchCost (degree (live D H) k) + (7 + degree (live D H) k * 72))) ≤ _
   unfold work
   omega
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

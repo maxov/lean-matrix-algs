@@ -5,7 +5,7 @@ import UniformCut.CheckedAlgorithm
 side. The failure event includes exceeding the measured step bound. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor
+open RealRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor
 variable {n m k r : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W C τ : ℝ}
 
 def solveLimit (n m r k p : ℕ) :=

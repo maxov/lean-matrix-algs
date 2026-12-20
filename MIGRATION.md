@@ -233,10 +233,10 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 10c
 
-- [ ] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
+- [x] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
 - [ ] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
 - [x] `GraphAlgorithms.Banked.CliqueSample` † — `unbiased`, `sample_le`
-- [ ] `GraphAlgorithms.Banked.Multiedges` † — `listed`, `star_energy`
+- [x] `GraphAlgorithms.Banked.Multiedges` † — `listed`, `star_energy`
 - [ ] `GraphAlgorithms.Banked.PivotPool` † — `measured`, `law`
 - [ ] `GraphAlgorithms.Banked.PivotRank` † — `go_spec`, `rank_spec`
 - [ ] `GraphAlgorithms.Banked.Quantile` † — `inputs`, `outputs`
@@ -273,29 +273,29 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 10e
 
-- [ ] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
-- [ ] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
+- [x] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
+- [x] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
 - [ ] `GraphAlgorithms.Banked.CertifiedTrial` † — `built_of_accurate`, `builder_failure`
 - [ ] `GraphAlgorithms.Banked.DirectionalTrial` † — `directional_failure`, `directional_trial`
 - [ ] `GraphAlgorithms.Banked.DrawTail` † — `drawLimit`, `draws_tail`
-- [ ] `GraphAlgorithms.Banked.EdgeExponential` † — `drift`, `edge_mgf`
-- [ ] `GraphAlgorithms.Banked.EliminationVariance` † — `risk`, `spectral_failure`
+- [x] `GraphAlgorithms.Banked.EdgeExponential` † — `drift`, `edge_mgf`
+- [x] `GraphAlgorithms.Banked.EliminationVariance` † — `risk`, `spectral_failure`
 - [ ] `GraphAlgorithms.Banked.EliminationWork` † — `affine`, `expected_batches`
-- [ ] `GraphAlgorithms.Banked.EnergyCoordinates` † — `quad_bound`, `small_of_potential`
+- [x] `GraphAlgorithms.Banked.EnergyCoordinates` † — `quad_bound`, `small_of_potential`
 - [ ] `GraphAlgorithms.Banked.ExponentialBarrier` † — `barrier_bad`, `barrier_step`
-- [ ] `GraphAlgorithms.Banked.FillMatrix` † — `fill_bound`, `comp_delta`
-- [ ] `GraphAlgorithms.Banked.Leverage` † — `Bounded.draw`, `Bounded.update`
+- [x] `GraphAlgorithms.Banked.FillMatrix` † — `fill_bound`, `comp_delta`
+- [x] `GraphAlgorithms.Banked.Leverage` † — `Bounded.draw`, `Bounded.update`
 - [ ] `GraphAlgorithms.Banked.LogarithmicSplit` † — `log_spectral`, `log_builder`
-- [ ] `GraphAlgorithms.Banked.MatrixVariance` † — `pivot_reserve`, `next_reserve`
-- [ ] `GraphAlgorithms.Banked.PivotExponential` † — `pivot_mgf`, `uniform_mgf`
-- [ ] `GraphAlgorithms.Banked.PivotMoment` † — `graph_form`, `form_variance`
-- [ ] `GraphAlgorithms.Banked.RandomElimination` † — `expected`, `expected_setup`
-- [ ] `GraphAlgorithms.Banked.SampledFactor` † — `Valid.completed`, `Path.factor`
-- [ ] `GraphAlgorithms.Banked.SampledPivot` † — `start`, `Valid.next`
+- [x] `GraphAlgorithms.Banked.MatrixVariance` † — `pivot_reserve`, `next_reserve`
+- [x] `GraphAlgorithms.Banked.PivotExponential` † — `pivot_mgf`, `uniform_mgf`
+- [x] `GraphAlgorithms.Banked.PivotMoment` † — `graph_form`, `form_variance`
+- [x] `GraphAlgorithms.Banked.RandomElimination` † — `expected`, `expected_setup`
+- [x] `GraphAlgorithms.Banked.SampledFactor` † — `Valid.completed`, `Path.factor`
+- [x] `GraphAlgorithms.Banked.SampledPivot` † — `start`, `Valid.next`
 - [ ] `GraphAlgorithms.Banked.StoppedElimination` † — `tailBound`, `spectral_tail`
-- [ ] `GraphAlgorithms.Banked.TraceBudget` † — `mass_update`, `mass_batch`
-- [ ] `GraphAlgorithms.Banked.TraceExponential` † — `rows`, `local_bound`
-- [ ] `GraphAlgorithms.Banked.TraceStep` † — `phi_zero`, `detects`
+- [x] `GraphAlgorithms.Banked.TraceBudget` † — `mass_update`, `mass_batch`
+- [x] `GraphAlgorithms.Banked.TraceExponential` † — `rows`, `local_bound`
+- [x] `GraphAlgorithms.Banked.TraceStep` † — `phi_zero`, `detects`
 
 ### 11a
 
@@ -659,3 +659,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 10b, Freivalds law, input conversion and comparison. Reused Frontier's check and toOuterMeasure_mulVec_eq_le for the real ring. The upstream WordRAM implementation targets modular integers and runs all trials. The capped decoder stops on the first counterexample, accepts equal products for all tapes and has false acceptance probability ≤2⁻ᵏ, with at most two rounds on average for unequal products. The Frontier conversion costs 8n+5 per executed round. Squared distance costs at most 10n+7 and vanishes exactly at vector equality. Full build, audit of 18,286 declarations and matrix replay (112) passed.
 - 10b, product test loop. FreivaldsTrial composes B then A with Operator.compose and overwrites Bx with Cx. FreivaldsLoop pays at most 27n²+51n+53 per trial and two for the final exit. The cursor moves by exactly n words per executed trial, all three matrices survive and scratch is confined to three vectors. Full build, audit of 18,356 declarations and matrix replay (114) passed.
 - 10b, Freivalds through halt. For r ≤ k executed trials the time bound is 20+r(27n²+51n+53) including setup and output, replacing 60(1+k(n²+n+1)). Zero trials take 20 instructions (formerly six). Freivalds.realization covers every supported input, with at most 2n bits read and expected work ≤20+2(27n²+51n+53) on unequal products. Tests include a mismatch, the empty product and zero trials. Removed duplicate banked dense products, the old verifier, the flat draw instruction and random tree transfer. Full build, audit of 17,933 declarations and replays of MatrixAlgorithms (119) and RealRAM (132) passed.
+- 10c and 10e, bisection and machine-independent mathematics. MatrixAlgorithms.Bisection implements Frontier's lowerBound over a real array or unit grid in ≤10⌈log₂ n⌉+5 steps with n positive and a final sentinel. Frame.scratch checks register writes and absence of stores. Separated the real-ticket bins, multigraph update, moment, variance, sampled factor, and conditional expectation arguments from all banked imports. The path price remains a mathematical upper bound pending execution proofs for the new sampling kernels and incidence builder. Full build, audit of 18,005 declarations and replays of RAMLib (26), MatrixAlgorithms (121) and GraphAlgorithms (185) passed.

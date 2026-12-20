@@ -1,6 +1,7 @@
 module
 
 public import RAMLib.GenericRAM.Footprint
+public import RAMLib.GenericRAM.Scratch
 public import RAMLib.Algebraic.Allocation
 public import RAMLib.Algebraic.Arithmetic
 public import RAMLib.Algebraic.Array

@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.QuantileSearch
 
 /-! A single finite extended program computes a batch of weighted and
 uniform indices from two exact unit-interval tape blocks. -/
-namespace RealRAM.Quantile
+namespace GraphAlgorithms.Quantile
+open RealRAM
 noncomputable section
 
 def bank (b : Bool) : ℕ := if b then 15 else 14
@@ -105,4 +106,4 @@ theorem complexity (L : Filter Input) :
   nlinarith
 
 end
-end RealRAM.Quantile
+end GraphAlgorithms.Quantile

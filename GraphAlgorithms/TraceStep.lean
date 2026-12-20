@@ -1,7 +1,8 @@
-import GraphAlgorithms.Banked.TraceExponential
+import GraphAlgorithms.TraceExponential
 
 /-! Spectral conversion rules for the local exponential bound. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A : Mat n}
@@ -73,4 +74,4 @@ theorem detects (h : A.IsHermitian) {a : ℝ} (v : Vec n)
     (fun _ _ => (Real.exp_pos _).le) (mem_univ i)
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

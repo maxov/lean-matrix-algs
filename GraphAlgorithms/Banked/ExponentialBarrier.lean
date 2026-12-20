@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.PivotExponential
+import GraphAlgorithms.PivotExponential
 import GraphAlgorithms.Banked.CertifiedTrial
 
 /-! A two-sided exponential barrier. Before any threshold crossing the
 remaining graph is bounded by the original graph plus the errors so far. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open RealRAM
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -100,4 +101,4 @@ theorem barrier_step (norm : Normalized G U) (light : Bounded G r a.edges)
   exact add_le_add a₁ a₂
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.CertifiedTrial
 /-! The variance estimate before taking the trace. For a direction chosen
 before sampling, logarithmic replication controls its pairing with every
 other vector. This does not allow choosing the first vector from the tape. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open RealRAM
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
@@ -99,4 +100,4 @@ theorem directional_trial (B : Bins) (G : Graph n m) (d : Vec n) (pos : ∀ i, 0
 
 end Incidence
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

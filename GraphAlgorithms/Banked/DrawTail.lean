@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.LogarithmicSplit
 
 /-! Exponential work tail for adaptive pivot degrees. A large degree can
 occur at any step, but no pivot ever sees more than the copy budget. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open RealRAM
 noncomputable section
 open Finset MGF
 variable {n m M r k : ℕ} {V : Finset (Fin n)} {a : Store n}
@@ -95,4 +96,4 @@ theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
   linarith only [levels_harmonic n k]
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

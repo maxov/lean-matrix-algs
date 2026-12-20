@@ -4,7 +4,7 @@ import UniformCut.NearLinearTrial
 indirect accesses, and the final acceptance test. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM RealRAM.Elim MatrixAlgorithms.SparseFactor Asymptotics
+open RealRAM GraphAlgorithms.Elim MatrixAlgorithms.SparseFactor Asymptotics
 variable {n m k p : ℕ}
 
 def nearWork (n m k p : ℕ) :=
@@ -78,7 +78,7 @@ theorem checkedLimit_le (n m k p : ℕ) : checkedLimit n m k p ≤ 16000000 * ne
     omega
   have search : rate ((m+n)*r) + 245 ≤ 1200*h := by
     have dep : Nat.clog 2 ((m+n)*r) ≤ 13*h := search_depth _ _ _
-    unfold rate Quantile.height
+    unfold rate
     omega
   have setup : (rate ((m+n)*r) + 245)*drawLimit n m r k ≤ 9840000*(T*h) :=
     (Nat.mul_le_mul search draws).trans_eq (by ring)

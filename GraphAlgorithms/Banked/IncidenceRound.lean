@@ -1,7 +1,8 @@
 import GraphAlgorithms.Banked.IncidenceEmit
 
 /-! One paid iteration, including selection and factor output. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset MatrixAlgorithms.SparseFactor
 variable {n M q : ℕ} {V D : Finset (Fin (n+1))} {a : Store (n+1)}
@@ -113,7 +114,7 @@ theorem rows_output (rows : Rows H s) (f : Frame output.writes s t) (hdr : Heade
   exact ⟨(congrFun (f.nat 22 (by banks)) _).trans ((rows.row j).cells l hl).1,
     (congrFun (f.scalar 22 (by banks)) _).trans ((rows.row j).cells l hl).2⟩
 
-def price (q old d : ℕ) := 53 + poolFee q + 42*old + 161*d + RAM.budget d
+def price (q old d : ℕ) := 53 + poolFee q + 42*old + 161*d + batchCost d
 
 private theorem pay_body (q u d : ℕ) :
     7 + poolFee q + (work u d + (3 + d * 22) + (20 + d * 47)) ≤ price q u d := by
@@ -171,4 +172,4 @@ theorem body_spec {v : Fin (q+1) → Fin (n+1)} (hq : q+1 ≤ n+1)
   exact pay_body _ _ _
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

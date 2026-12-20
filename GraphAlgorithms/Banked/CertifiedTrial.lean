@@ -1,9 +1,10 @@
 import GraphAlgorithms.Banked.IncidenceMeasured
-import GraphAlgorithms.Banked.EliminationVariance
+import GraphAlgorithms.EliminationVariance
 
 /-! Probability bounds for the stored projected factor. The same event
 works for all right-hand sides, precisions and initial scratch data. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open RealRAM
 noncomputable section
 open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m r k : ℕ}
@@ -103,4 +104,4 @@ theorem builder_failure :
 
 end Incidence
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

@@ -1,9 +1,11 @@
+import GraphAlgorithms.SampledPivot
 import GraphAlgorithms.Banked.QuantileRAM
 
 /-! Compose the inverse-CDF program with an edge-emission pass. The two
 tape blocks have exactly the size of the star. The caller retains the
 star, including its original endpoint labels. -/
-namespace RealRAM.Elim.RAM
+namespace GraphAlgorithms.Elim.RAM
+open RealRAM
 noncomputable section
 open Quantile
 variable {N : ℕ}
@@ -146,18 +148,17 @@ def emission (N : ℕ) : Algorithm (Prepared N) (Target N) (GraphOf result)
     (fun a => 3 + a.input.n * 29) emit.writes true :=
   .ofHoare emit (fun a s hs => ⟨(emit_spec a s hs).1,(emit_spec a s hs).2.1⟩)
 
-def budget (n : ℕ) := 21 + n * (87 + 62 * height n)
 def program := Quantile.program ;; emit
 
 def algorithm (N : ℕ) : Algorithm (Source N) (Target N) (GraphOf result)
-    (fun a => budget a.input.n) program.writes true :=
+    (fun a => batchCost a.input.n) program.writes true :=
   ((emission N).comp (setup N)).mono (fun a => by
-    change time a.input.n + (3+a.input.n*29) ≤ budget a.input.n
-    exact le_of_eq (by unfold budget time; ring))
+    change time a.input.n + (3+a.input.n*29) ≤ batchCost a.input.n
+    exact le_of_eq (by unfold batchCost time height; ring))
 
 theorem measured_batch (a : Star N) (s : Memory) (hs : (Source N).holds a s) :
     let r := RealRAM.run program emptyEnv s
-    (Target N).holds (result a) r.value ∧ r.usage.steps ≤ budget a.input.n ∧
+    (Target N).holds (result a) r.value ∧ r.usage.steps ≤ batchCost a.input.n ∧
       r.usage.peakNat ≤ max N (peak a.input.n) := by
   obtain ⟨⟨_,y,eq,h⟩,_⟩ := (setup N).correct a s hs
   change y = a at eq
@@ -171,8 +172,8 @@ theorem near_linear (N : ℕ) (L : Filter (Star N)) :
       (fun a => 1 + a.input.n * (1 + height a.input.n)) true := by
   apply (algorithm N).computable.bigO L _ 87
   intro a
-  unfold budget
+  unfold batchCost height
   nlinarith
 
 end
-end RealRAM.Elim.RAM
+end GraphAlgorithms.Elim.RAM

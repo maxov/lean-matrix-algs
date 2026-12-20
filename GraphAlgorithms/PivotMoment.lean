@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.EnergyCoordinates
-import GraphAlgorithms.Banked.BatchVariance
-import GraphAlgorithms.Banked.SampledPivot
+import GraphAlgorithms.EnergyCoordinates
+import GraphAlgorithms.BatchVariance
+import GraphAlgorithms.SampledPivot
 
 /-! The increment in the error trace is centered as a matrix. Each
 entry in any fixed coordinates is an additive statistic of one batch. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n : ℕ} {a : Store n} {k : Fin n}
@@ -87,4 +88,4 @@ theorem form_variance (zero : a.diag k = 0) (E : Mat n) (x y : Vec n) :
   ring
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

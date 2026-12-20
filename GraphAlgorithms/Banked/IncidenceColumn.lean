@@ -3,7 +3,8 @@ import GraphAlgorithms.ExactFactor
 
 /-! Emit one operation per live copy, skipping ground. This lets the
 machine avoid sorting or aggregating parallel edges. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open MatrixAlgorithms.SparseFactor GraphAlgorithms.Schur Finset
 variable {n : ℕ} (a : Store (n+1)) (k : Fin n)
@@ -66,4 +67,4 @@ theorem transpose_action {u v : List (Edit n)}
   simpa only [adjoint,single_dotProduct,one_mul] using eq
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

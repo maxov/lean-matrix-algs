@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceInput
 /-! Realize every branch of the finite law by actual ticket arrays.
 Representatives can be chosen anywhere in the corresponding half-open
 intervals. The lower endpoints provide a concrete choice. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Quantile
 variable {n M q d : ℕ}
@@ -70,4 +71,4 @@ theorem pairs_prepend : pairs (prepend (a := a) B w hq i k t) k le = t := by
   exact B.draw_ok _ _ _
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

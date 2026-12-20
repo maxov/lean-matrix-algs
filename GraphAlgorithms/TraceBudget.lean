@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.PivotMoment
+import GraphAlgorithms.PivotMoment
 
 /-! Average trace of the remaining Laplacian and the sampled fill, in
 the fixed energy coordinates of the original input. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -102,4 +103,4 @@ theorem mass_batch (U : Fin d → Vec n) (L : Bag n) (k : Fin n) :
   exact le_of_add_le_add_left h
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

@@ -1,10 +1,10 @@
-import GraphAlgorithms.Banked.Graph
 import GraphAlgorithms.SchurClique
 import GraphAlgorithms.SchurError
 
 /-! Sparse elimination works with individual copies. Loops have zero
 Laplacian and are never presented to the sampler. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
@@ -173,4 +173,4 @@ theorem star_energy (L : Bag n) (k : Fin n) (x : Vec n) :
   · rw [other,ite_eq_right (Ne.symm h),cost]; ring
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

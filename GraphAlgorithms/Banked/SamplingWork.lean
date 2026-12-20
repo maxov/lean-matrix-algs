@@ -1,10 +1,12 @@
-import GraphAlgorithms.Banked.SampledFactor
+import GraphAlgorithms.Banked.EliminationWork
+import GraphAlgorithms.SampledFactor
 import GraphAlgorithms.Banked.PivotPool
 
 /-! Expected work and a cap bound for the two sampling kernels. One
 uniform tape entry selects the vertex. Two independent blocks of length
 equal to its degree supply all pairs. Each call uses a fresh block. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open RealRAM
 noncomputable section
 open Finset MeasureTheory Quantile
 variable {n m : ℕ} {V : Finset (Fin n)}
@@ -24,7 +26,7 @@ def charge (k : ℕ) (z : Store n) := poolBudget k + z.batchBudget
 theorem charge_step (s : Store n) (k : Fin n) (hk : k ∈ V) (t : Tape (degree s.edges k))
     (z : Store n) :
     charge V.card z + (s.step k t).batchBudget =
-      poolFee V.card + RAM.budget (degree s.edges k) +
+      poolFee V.card + batchCost (degree s.edges k) +
       (charge (V.erase k).card z + s.batchBudget) := by
   have pos := card_pos.mpr (show V.Nonempty from ⟨k,hk⟩)
   have eq : poolBudget V.card = poolBudget (V.card-1) + poolFee V.card := by
@@ -86,4 +88,4 @@ theorem cap (G : Graph n m) (r : ℕ) (hr : 0 < r) (V : Finset (Fin n))
   simp
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

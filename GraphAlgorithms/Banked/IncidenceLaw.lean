@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceBins
 /-! Finite expectation on complete machine inputs. Each branch has the
 product of the pivot and batch bin volumes (Pool.uniform, Quantile.law).
 No restriction is placed on initial scratch contents. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n M q : ℕ} {a : Store (n+1)} {v : Fin q → Fin (n+1)}
@@ -97,4 +98,4 @@ theorem average_le (inj : Function.Injective v) (hq : q ≤ n+1) (le : a.edges.l
     simpa only [follow_prepend B w inj] using bound (prepend (a := a) B w hq i (v i) t)
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

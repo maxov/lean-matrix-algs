@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Bisection
 import MatrixAlgorithms.Prepared
 import MatrixAlgorithms.Compact
 import MatrixAlgorithms.GramChecks

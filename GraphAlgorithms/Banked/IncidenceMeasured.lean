@@ -1,6 +1,7 @@
 import GraphAlgorithms.Banked.IncidenceLaw
 
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n M q m r p : ℕ} {a : Store (n+1)} {v : Fin q → Fin (n+1)}
@@ -73,4 +74,4 @@ theorem measured_cap (limit : ℝ) (hl : 0 < limit) :
   split <;> norm_num
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

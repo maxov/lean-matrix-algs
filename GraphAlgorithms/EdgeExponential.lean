@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.TraceStep
+import GraphAlgorithms.TraceStep
 
 /-! The negative drift of a single corrected edge pays for its second
 moment. All expectations are finite. Both signs use the same drift. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {ι : Type} [Fintype ι] {s r : ℝ} {H A : Mat n}
@@ -111,4 +112,4 @@ theorem edge_mgf (nn : ∀ i, 0 ≤ μ i) (total : ∑ i, μ i = 1)
   exact mul_le_of_le_one_right (Real.exp_pos _).le (drift nn total hs large h thin _)
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

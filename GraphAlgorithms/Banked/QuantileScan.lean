@@ -21,7 +21,12 @@ theorem Triple.measuredLoop {d : ℕ} {ext : Bool} (body : Code ext (d+1)) (e : 
   · rintro _ rfl; exact init
   · exact fun i hi _ _ t ht => ⟨(step i hi t ht).1,(step i hi t ht).2.2⟩
 
-namespace Quantile
+end
+end RealRAM
+
+namespace GraphAlgorithms.Quantile
+open RealRAM
+noncomputable section
 variable {d : ℕ}
 
 def count : NatExpr d true := .load 8 (.lit 0)
@@ -88,6 +93,5 @@ theorem scan_spec (a : Input) (b : Bool) (s : Memory) (hs : inputs.holds a s) :
   · exact fr.keep (by decide) hs.2.2.2.1
   exact fr.keep (by decide) hs.2.2.2.2
 
-end Quantile
 end
-end RealRAM
+end GraphAlgorithms.Quantile

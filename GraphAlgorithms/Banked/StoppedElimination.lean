@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.ExponentialBarrier
 
 /-! Stop the analysis at the first unsafe prefix. The executable program
 and the finite sampling law continue without any spectral test. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open RealRAM
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -102,4 +103,4 @@ theorem spectral_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
   linarith only [bound]
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

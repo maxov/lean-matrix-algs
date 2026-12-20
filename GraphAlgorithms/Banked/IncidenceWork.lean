@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceBuilder
 
 /-! Bound the complete construction, including all memory traffic for
 stale rows, the projected factor, and preparation of sampler inputs. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n m r : ℕ} (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
@@ -53,4 +54,4 @@ theorem budget_cap (limit : ℝ) (hl : 0 < limit) :
   simp
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

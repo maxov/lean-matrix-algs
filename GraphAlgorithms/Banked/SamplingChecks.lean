@@ -1,7 +1,9 @@
-import GraphAlgorithms.Banked.SampledFactor
+import GraphAlgorithms.Banked.EliminationWork
+import GraphAlgorithms.SampledFactor
 import Mathlib.Tactic.FinCases
 
-namespace RealRAM.Elim.Checks
+namespace GraphAlgorithms.Elim.Checks
+open RealRAM
 noncomputable section
 open Quantile
 
@@ -46,11 +48,13 @@ theorem two_edges (s : Memory) (h : (RAM.Source 3).holds exampleStar s) :
   have c : height 2 = 1 := by
     rw [height,Nat.clog_of_two_le (by decide) (by decide)]
     norm_num
-  change _ ≤ RAM.budget 2 at tm
+  change _ ≤ batchCost 2 at tm
   change _ ≤ max 3 (peak 2) at pk
-  unfold RAM.budget at tm
+  unfold batchCost at tm
   unfold peak at pk
-  rw [c] at tm pk
+  rw [c] at pk
+  unfold height at c
+  rw [c] at tm
   exact ⟨⟨a.1,a.2.1,a.2.2.trans (show (1:ℝ)*3/(1+3) = 3/4 by norm_num)⟩,
     ⟨b.1,b.2.1,b.2.2.trans (show (3:ℝ)*1/(3+1) = 3/4 by norm_num)⟩,tm,pk⟩
 
@@ -72,4 +76,4 @@ theorem isolate_mass : prob isolate.input.w isolate.input.pairs = 1 := by
   simp [isolate,prob]
 
 end
-end RealRAM.Elim.Checks
+end GraphAlgorithms.Elim.Checks

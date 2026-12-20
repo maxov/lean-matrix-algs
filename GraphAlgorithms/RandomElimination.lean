@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.SampledPivot
+import GraphAlgorithms.SampledPivot
 
 /-! Random pivot elimination. The recursion is the finite expectation of
 a statistic on final stores. It branches on a uniform remaining vertex,
 then on a fresh independent tape for the current incident list. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ} {V : Finset (Fin n)} {s z : Store n}
@@ -182,4 +183,4 @@ theorem expected_setup (G : Graph n m) (r : ℕ) (hr : 0 < r) (V : Finset (Fin n
   exact_mod_cast h.edits_le
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

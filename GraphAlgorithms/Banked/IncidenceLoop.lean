@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.IncidenceRound
 
 /-! Refine the finite elimination process by a single counted RAM loop.
 The potential counts both live and stale records of eligible vertices. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset
 variable {n M q : ℕ} {V D : Finset (Fin (n+1))} {a : Store (n+1)}
@@ -88,4 +89,4 @@ theorem loop_spec (hq : q ≤ n+1) (le : a.edges.length ≤ M) (h : State w V v 
   exact ⟨path,out,hdr,by omega⟩
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

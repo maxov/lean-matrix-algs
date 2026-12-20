@@ -3,7 +3,8 @@ import GraphAlgorithms.Banked.IncidenceGround
 
 /-! Set up the live pivot pool and empty output in the same memory
 as the original shifted system. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 open Finset MatrixAlgorithms.SparseFactor
 variable {n m r M : ℕ} {G : Graph n m} {d b : Vec n} {s t : Memory}
@@ -97,4 +98,4 @@ theorem init_spec (pos : ∀ i, 0 < d i) (hr : 0 < r) (inp : Input G d b s)
   simp [Elim.active]
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

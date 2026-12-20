@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.Incidence
 
 /-! Two constant-time writes to append a non-loop edge. Addresses use
 the row length local to each vertex. There is no global free-list scan. -/
-namespace RealRAM.Elim.Incidence
+namespace GraphAlgorithms.Elim.Incidence
+open RealRAM
 noncomputable section
 variable {n d : ℕ} {s t : Memory} {x y z : Fin n} {l H : Bag n} {e : Edge n}
 
@@ -116,4 +117,4 @@ theorem scatter_spec (B : RAM.Block n) :
     all_goals simp [addEdge,appendOne,Code.writes,Region.union,scalarBank]
 
 end
-end RealRAM.Elim.Incidence
+end GraphAlgorithms.Elim.Incidence

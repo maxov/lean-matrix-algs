@@ -1,6 +1,7 @@
 import GraphAlgorithms.Banked.IncidenceMeasured
 
-namespace RealRAM.Elim.Incidence.Checks
+namespace GraphAlgorithms.Elim.Incidence.Checks
+open RealRAM
 noncomputable section
 
 def light : Edge 3 := ⟨1,2,1,one_pos⟩
@@ -35,7 +36,7 @@ theorem three_vertices (G : Graph 3 2) (b : Vec 3) (p : ℕ) (B : Bins) :
   have ten : Nat.clog 2 10 = 4 :=
     le_antisymm ((Nat.clog_le_iff_le_pow (by decide)).mpr (by decide))
       ((Nat.lt_clog_iff_pow_lt (by decide)).mpr (by decide : 2^3 < 10))
-  norm_num [expectedTime,fixed,initTime,poolFee,rate,Quantile.height,three,ten]
+  norm_num [expectedTime,fixed,initTime,poolFee,rate,three,ten]
 
 end
-end RealRAM.Elim.Incidence.Checks
+end GraphAlgorithms.Elim.Incidence.Checks

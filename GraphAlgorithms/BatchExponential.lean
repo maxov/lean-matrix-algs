@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.EdgeExponential
-import GraphAlgorithms.Banked.BatchVariance
+import GraphAlgorithms.EdgeExponential
+import GraphAlgorithms.BatchVariance
 
 /-! Tensorize the one-edge bound over the actual finite tape. Swapping
 one position with a fresh independent draw preserves the product law. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n d : ℕ} {w : Vec d} {s r : ℝ} {H : Mat n}
@@ -73,4 +74,4 @@ theorem batch_mgf (hw : ∀ i, 0 < w i) (hs : 1 ≤ |s|) (large : 16*s^2 ≤ r)
     rw [sum_insert fresh,eq,Function.update_self,add_comm (Y p),← add_assoc]
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF

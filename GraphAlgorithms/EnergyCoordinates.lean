@@ -1,10 +1,11 @@
-import GraphAlgorithms.Banked.Leverage
+import GraphAlgorithms.Leverage
 import GraphAlgorithms.SchurGround
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-! Coordinates for the concentration proof only. The actual builder
 never computes an exact factor or materializes the error matrix. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m d : ℕ}
@@ -102,4 +103,4 @@ theorem small_of_potential {G : Graph (n+1) m} {U : Fin n → Vec (n+1)}
   constructor <;> nlinarith only [nn,sq]
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

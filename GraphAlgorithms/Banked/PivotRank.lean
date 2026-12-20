@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.QuantileLaw
 
 /-! A uniform index from one real tape cell. The fuel is the pool size.
 The branch guard ends the search in logarithmically many attempts. -/
-namespace RealRAM.Elim.Pool
+namespace GraphAlgorithms.Elim.Pool
+open RealRAM
 noncomputable section
 open MeasureTheory
 
@@ -154,4 +155,4 @@ theorem rank_spec (sn : s.nat 20 0 = n) (su : s.scalar 18 0 = u) (hn : 0 < n)
   unfold peak at *; omega
 
 end
-end RealRAM.Elim.Pool
+end GraphAlgorithms.Elim.Pool

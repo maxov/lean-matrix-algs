@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.MatrixVariance
-import GraphAlgorithms.Banked.SampledFactor
+import GraphAlgorithms.MatrixVariance
+import GraphAlgorithms.SampledFactor
 
 /-! Telescope the matrix variance estimate over the finite elimination law.
 The bound applies even to paths whose earlier errors were large. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -111,4 +112,4 @@ theorem spectral_failure (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr 
   linarith only [bound]
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

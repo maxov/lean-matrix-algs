@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.EliminationWork
+import GraphAlgorithms.EliminationWork
 
 /-! Project the actual list of operations when the grounded vertex is
 kept to the end. The resulting list is no larger than the draw count. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
@@ -122,4 +123,4 @@ theorem Path.factor {r : ℕ} {hr : 0 < r} {z : Store (n+1)}
   exact ⟨restrict D,v.completed G d pos mem⟩
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

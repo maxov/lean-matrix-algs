@@ -5,7 +5,7 @@ import UniformCut.SampledSolve
 every right-hand side. Work and error may be arbitrarily correlated. -/
 namespace UniformCut.RAM
 noncomputable section
-open RealRAM MatrixAlgorithms.SparseFactor RealRAM.Elim
+open RealRAM MatrixAlgorithms.SparseFactor GraphAlgorithms.Elim
 variable {n m r k : ℕ} (G : RealRAM.Graph n m) {d : Vec n} {L D W : ℝ}
 
 def drawAllowance (n m r : ℕ) := 2 * (m+n) * r * (1 + Nat.clog 2 n)
@@ -18,12 +18,12 @@ def bill (n m r p : ℕ) (z : Store (n+1)) :=
   Incidence.budget n m r z + time n m z.draws p
 
 theorem mean_bill (pos : ∀ i, 0 < d i) (hr : 0 < r) (p : ℕ) :
-    Elim.run (active n) (Elim.setup G d pos r hr)
+    GraphAlgorithms.Elim.run (active n) (GraphAlgorithms.Elim.setup G d pos r hr)
       (fun z => (bill n m r p z : ℝ)) ≤ (allowance n m r p : ℝ) := by
   have draw := (expected_setup (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr (active n)).1
   rw [active_card] at draw
   let f := fun z : Store (n+1) => (z.draws : ℝ)
-  have query : Elim.run (active n) (Elim.setup G d pos r hr)
+  have query : GraphAlgorithms.Elim.run (active n) (GraphAlgorithms.Elim.setup G d pos r hr)
       (fun z => (time n m z.draws p : ℝ)) ≤ (time n m (drawAllowance n m r) p : ℝ) := by
     have eq : (fun z : Store (n+1) => (time n m z.draws p : ℝ)) =
         (fun z => (time n m 0 p : ℝ) + (4*p*50:ℝ) * f z) := by

@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.PivotRank
 
 /-! Uniform pivot removal. Copy the last live label into the chosen
 slot and shrink the pool. Stale storage beyond the new end is ignored. -/
-namespace RealRAM.Elim.Pool
+namespace GraphAlgorithms.Elim.Pool
+open RealRAM
 noncomputable section
 open Finset MeasureTheory
 variable {n m : ℕ} {V : Finset (Fin n)} {s : Memory}
@@ -115,4 +116,4 @@ theorem law (init : ℝ → Memory) (ok : ∀ u, u ∈ Set.Ico (0:ℝ) 1 →
   simp [hu]
 
 end
-end RealRAM.Elim.Pool
+end GraphAlgorithms.Elim.Pool

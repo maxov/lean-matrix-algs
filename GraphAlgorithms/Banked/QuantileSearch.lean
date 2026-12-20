@@ -2,7 +2,8 @@ import GraphAlgorithms.Banked.QuantileScan
 
 /-! Binary search over cumulative sums. Registers 12 and 13 contain
 inclusive bounds. A target on a boundary goes to the bin on its right. -/
-namespace RealRAM.Quantile
+namespace GraphAlgorithms.Quantile
+open RealRAM
 noncomputable section
 
 def lo : NatExpr 2 true := .load 12 (.lit 0)
@@ -123,4 +124,4 @@ theorem search_spec (i : Fin a.n) (h : Table a b s) :
   exact ⟨by omega,by omega,by omega⟩
 
 end
-end RealRAM.Quantile
+end GraphAlgorithms.Quantile

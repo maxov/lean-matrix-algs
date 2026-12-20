@@ -1,9 +1,10 @@
-import GraphAlgorithms.Banked.CliqueBatch
+import GraphAlgorithms.CliqueBatch
 
 /-! An energy formulation of the effective-resistance triangle inequality.
 Clip the test vector at the pivot's potential. The two clipped energies
 share one budget, so the bound per copy never deteriorates with depth. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset
 variable {n m r : ℕ} {G : Graph n m} {L : Bag n} {k : Fin n}
@@ -99,4 +100,4 @@ theorem Bounded.update (h : Bounded G r L) (k : Fin n) (t : Tape (degree L k)) :
   exact h.draw _ _
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

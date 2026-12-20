@@ -1,12 +1,15 @@
-import GraphAlgorithms.Banked.CliqueRAM
+import GraphAlgorithms.CliqueBatch
 import GraphAlgorithms.SchurGround
 
 /-! Elimination with a sampled multigraph in place of the exact fill.
 The matrix interpretation and the error sum are proof objects. -/
-namespace RealRAM.Elim
+namespace GraphAlgorithms.Elim
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Matrix Finset GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor
 variable {n m : ℕ}
+
+def batchCost (n : ℕ) := 21 + n * (87 + 62 * Nat.clog 2 n)
 
 structure Store (n : ℕ) where
   edges : Bag n
@@ -84,7 +87,7 @@ theorem column_eq (h : Network s.mat) : s.column k = edits s.mat k := by
 def step (t : Tape (degree s.edges k)) : Store n :=
   ⟨update s.edges k t, Function.update s.diag k (s.pivot k),
     s.ops ++ s.column k,s.draws + degree s.edges k,
-    s.batchBudget + RAM.budget (degree s.edges k)⟩
+    s.batchBudget + batchCost (degree s.edges k)⟩
 
 def delta (t : Tape (degree s.edges k)) := (s.step k t).mat - separate s.mat k
 
@@ -138,4 +141,4 @@ theorem Valid.next (v : Valid A l s E) (k : Fin n) (t : Tape (degree s.edges k))
     exact Nat.add_le_add v.edits_le (s.column_size k)
 
 end
-end RealRAM.Elim
+end GraphAlgorithms.Elim

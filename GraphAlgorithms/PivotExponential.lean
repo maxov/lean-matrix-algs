@@ -1,8 +1,9 @@
-import GraphAlgorithms.Banked.FillMatrix
+import GraphAlgorithms.FillMatrix
 
 /-! First condition on the pivot, then charge the expected fill to its
 star. The uniform pivot pool may omit the grounded vertex. -/
-namespace RealRAM.Elim.MGF
+namespace GraphAlgorithms.Elim.MGF
+open MatrixAlgorithms (Vec)
 noncomputable section
 open Finset Matrix GraphAlgorithms.Schur MatrixAlgorithms.SparseFactor Moment
 variable {n m d r : ℕ} {G : Graph n m} {U : Fin d → Vec n}
@@ -94,4 +95,4 @@ theorem uniform_mgf (norm : Normalized G U) (light : Bounded G r a.edges)
   ring
 
 end
-end RealRAM.Elim.MGF
+end GraphAlgorithms.Elim.MGF
