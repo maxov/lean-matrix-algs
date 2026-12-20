@@ -4,7 +4,7 @@ import MatrixAlgorithms.Compact
 import MatrixAlgorithms.GramChecks
 import MatrixAlgorithms.SolvePair
 import MatrixAlgorithms.InverseChecks
-import MatrixAlgorithms.MedianWork
+import MatrixAlgorithms.MedianTail
 import MatrixAlgorithms.Application
 import MatrixAlgorithms.FreivaldsChecks
 import MatrixAlgorithms.FactorChecks
