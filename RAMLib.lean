@@ -7,6 +7,7 @@ public import RAMLib.Algebraic.Array
 public import RAMLib.Algebraic.Width
 public import RAMLib.Algebraic.Order
 public import RAMLib.Algebraic.Scan
+public import RAMLib.Random
 public import RAMLib.Tape
 public import RAMLib.Rejection
 import RAMLib.Regression

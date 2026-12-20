@@ -1,4 +1,10 @@
-import RAMLib
+import RAMLib.GenericRAM.Footprint
+import RAMLib.Algebraic.Allocation
+import RAMLib.Algebraic.Arithmetic
+import RAMLib.Algebraic.Array
+import RAMLib.Algebraic.Width
+import RAMLib.Algebraic.Order
+import RAMLib.Algebraic.Scan
 import MatrixAlgorithms.Types
 import Mathlib.Data.List.OfFn
 

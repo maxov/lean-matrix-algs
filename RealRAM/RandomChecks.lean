@@ -33,28 +33,6 @@ theorem leaf_mass (t : Tree α) (f : α → ℕ → ℝ) (d : ℕ) :
     simp only [add_assoc,add_comm 1]
     ring
 
-/-- The second failure bound is needed only on first-stage successes.
-The continuation sees the actual outcome and may choose its law adaptively. -/
-theorem conditional_union (t : Tree α) (next : α → Tree β)
-    (bad : α → Prop) (err : α → β → Prop) (p q : ℝ) (hq : 0 ≤ q)
-    (first : t.prob (fun a _ => bad a) ≤ p)
-    (second : ∀ a i, t.Reaches a i → ¬ bad a → (next a).prob (fun b _ => err a b) ≤ q) :
-    (t.bind (fun a => (next a).bind (fun b => .leaf (a,b)))).prob
-      (fun r _ => bad r.1 ∨ err r.1 r.2) ≤ p + q := by
-  apply le_trans _ (add_le_add_left first q)
-  unfold prob
-  simp only [expectation_bind,expect]
-  rw [add_comm _ q]
-  have eq := t.linear (fun _ _ => q) (fun a _ => if bad a then 1 else 0) 1
-  rw [const,one_mul] at eq
-  rw [← eq]
-  apply mono_on
-  intro a i h
-  by_cases e : bad a
-  · simp [e,const,hq]
-  simp only [e,false_or,ite_false,one_mul,add_zero]
-  exact second a i h e
-
 end
 end RealRAM.Random.Tree
 

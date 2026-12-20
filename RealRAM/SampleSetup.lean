@@ -1,4 +1,4 @@
-import RealRAM.Amplification
+import RealRAM.RandomCode
 
 namespace RealRAM.Random.Sample
 noncomputable section

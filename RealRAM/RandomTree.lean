@@ -132,15 +132,31 @@ open Classical in
 def prob (t : Tree α) (p : α → ℕ → Prop) :=
   t.expect fun x i => if p x i then 1 else 0
 
-open Classical in
-theorem union_bound (t : Tree α) (p q : α → ℕ → Prop) :
-    t.prob (fun x i => p x i ∨ q x i) ≤ t.prob p + t.prob q := by
-  unfold prob
-  rw [← one_mul (t.expect (fun x i => if q x i then 1 else 0)), ← linear]
-  apply mono
-  intro x i
-  split_ifs <;> norm_num
-  tauto
+/-- Membership includes the depth. This lets a history carry elapsed
+time, an adaptive next request or the entire previous transcript. -/
+inductive Reaches : Tree α → α → ℕ → Prop where
+  | here (x : α) : Reaches (.leaf x) x 0
+  | left {l r : Tree α} {x i} : Reaches l x i → Reaches (.fork l r) x (i+1)
+  | right {l r : Tree α} {x i} : Reaches r x i → Reaches (.fork l r) x (i+1)
+
+theorem mono_on (t : Tree α) {f g : α → ℕ → ℝ}
+    (h : ∀ x i, t.Reaches x i → f x i ≤ g x i) : t.expect f ≤ t.expect g := by
+  induction t generalizing f g with
+  | leaf x => exact h _ _ (.here x)
+  | fork l r hl hr =>
+    rw [expect,expect]
+    exact div_le_div_of_nonneg_right (add_le_add (hl (fun x i hi => h x (i+1) (.left hi)))
+      (hr (fun x i hi => h x (i+1) (.right hi)))) (by norm_num)
+
+theorem walk_reaches (t : Tree α) (ω : Tape) (i : ℕ) :
+    t.Reaches (t.walk ω i).1 (t.walk ω i).2 := by
+  induction t generalizing i with
+  | leaf => exact .here _
+  | fork l r hl hr =>
+    simp only [walk]
+    split
+    · exact .right (hr _)
+    · exact .left (hl _)
 
 end Tree
 end

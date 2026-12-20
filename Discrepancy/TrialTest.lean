@@ -1,4 +1,7 @@
-import RAMLib
+import RAMLib.Algebraic.Arithmetic
+import RAMLib.Algebraic.Array
+import RAMLib.Algebraic.Function
+import RAMLib.Algebraic.Order
 
 /-! Test a candidate's potential decrease on Frontier. Both the exact-real and
 rational machines take three field elements and return a field-valued flag.

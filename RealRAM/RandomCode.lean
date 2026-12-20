@@ -113,18 +113,5 @@ structure RandomizedAlgorithm {X Y : Type} (A : Layout X) (B : Layout (Option Y)
   slow : ∀ x s, A.holds x s → ∀ k,
     (code.law s).prob (fun t _ => k < t.usage.steps) ≤ tail x k
 
-open Classical in
-theorem joint {X Y : Type} {A : Layout X} {B : Layout (Option Y)} {R : X → Y → Prop}
-    (p : RandomizedAlgorithm A B R ext) (x : X) (s : Memory) (h : A.holds x s) (k : ℕ) :
-    p.success x - p.tail x k ≤ (p.code.law s).prob
-      (fun t _ => (∃ y, R x y ∧ B.holds (some y) t.value) ∧ t.usage.steps ≤ k) := by
-  apply sub_le_iff_le_add.mpr
-  refine (p.correct x s h).trans (le_trans ?_ (add_le_add le_rfl (p.slow x s h k)))
-  apply le_trans _ (Tree.union_bound _ _ _)
-  apply Tree.mono
-  intro t i
-  split_ifs <;> first | norm_num
-  simp_all; omega
-
 end
 end RealRAM.Random
