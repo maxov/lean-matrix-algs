@@ -1,4 +1,4 @@
-import GraphAlgorithms.ShiftOperator
+import GraphAlgorithms.SparseCost
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
