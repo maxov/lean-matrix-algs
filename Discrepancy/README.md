@@ -36,9 +36,9 @@ The [rounding algorithm](Column.lean) takes rational starting coordinates and ma
 
 | Result | Scope |
 | --- | --- |
-| [`RowSelect.test_spec`](RowSelect.lean) | Starting with packed rows, [`Dense.gramCheck`](../MatrixAlgorithms/Banked/Regularity.lean) forms their Gram matrix and returns the same decision as rational elimination. |
-| [`RowSelect.cost_bound`](RowSelect.lean) | For an $n$ by $d$ constraint matrix, the sum of the $n$ test budgets is at most `n * Dense.gramTime n d`. Packing and selection bookkeeping are excluded. |
-| [`Gaussian.Exact.interpolate_spec`](Charpoly.lean) | With the Vandermonde matrix and one component of the samples in memory, [`Elimination.solve_cast`](../MatrixAlgorithms/SolveWork.lean) gives the corresponding coefficients in exactly `solveTime (n+1)+10` instructions for a degree-$n$ polynomial. [`coefficients_spec`](Charpoly.lean) returns both coefficient vectors in `pairTime (n+1)+1` instructions, sharing the inverse. Both bounds assume the grid and samples are supplied. |
+| [`RowSelect.test_spec`](DenseRAM.lean) | Starting with packed rows, [`Dense.gramCheck`](../MatrixAlgorithms/Gram.lean) forms their Gram matrix and returns the same decision as rational elimination. |
+| [`RowSelect.cost_bound`](DenseRAM.lean) | For an $n$ by $d$ constraint matrix, the sum of the $n$ test budgets is at most `n * Dense.gramTime n d`. Packing and selection bookkeeping are excluded. |
+| [`Gaussian.Exact.interpolate_spec`](DenseRAM.lean) | With the Vandermonde matrix and one component of the samples in memory, [`Elimination.solve_cast`](../MatrixAlgorithms/SolveWork.lean) gives the corresponding coefficients in exactly `solveTime (n+1)+10` instructions for a degree-$n$ polynomial. [`coefficients_spec`](DenseRAM.lean) returns both coefficient vectors in `pairTime (n+1)+1` instructions, sharing the inverse. Both bounds assume the grid and samples are supplied. |
 | [`Gaussian.samples_ops`](Charpoly.lean) | An arithmetic count for the pivoted determinant calls used to generate the samples. |
 | [`Input.trial_test`](Trajectory.lean) | Every generated candidate has rational comparison operands. The [Frontier program](TrialTest.lean) reads the two potentials and required decrease from cells 0–2. It accepts equality, writes the flag to cell 3, and halts within 12 instructions at every width of at least four bits. This holds over both ℚ and ℝ. The comparison excludes computing its operands. |
 | [`StepCount.counts_bound`](Costs.lean) | Counts stopping checks, levels, candidates and tests along the accepted path. |
@@ -47,7 +47,7 @@ The full search is a mathematical function that uses classical choice for ration
 
 ## Verification
 
-From the repository root, use the [project toolchain](../README.md#build-and-audit). The default build runs the [exact arithmetic checks](Examples.lean). To repeat the checks for this library and replay its declarations with their imported RealRAM dependencies, run
+From the repository root, use the [project toolchain](../README.md#build-and-audit). The default build runs the [exact arithmetic checks](Examples.lean). To repeat the checks for this library and replay its declarations with their Frontier dependencies, run
 
 ```sh
 lake build Discrepancy

@@ -15,7 +15,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 9a · Recover incidence, transpose, degree, Laplacian, flow and score functions with graph storage and framing.
 - [x] 9b · Prove smoothing and refinement with their existing hypotheses, geometric error and total work.
 - [x] 9c · Preserve tournament permutation and median arguments. Verify sorting, threshold sweeps, copying and scoring.
-- [ ] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
+- [x] 9d · Separate ordered-field reduction and executable inversion. Verify checked pivots, inverse, solve and Gram rank test.
 - [ ] 9e · Keep walk, current and escape proofs independent. Verify electrical setup, solve and readout with cubic bound.
 - [ ] 9f · Verify Schur construction and deterministic sparse queries. Preserve consistency, singular and grounded cases.
 - [ ] 10a · Use Frontier sampling and probability, account for bits, rejection, amplification, supplied tapes and per-path costs.
@@ -181,7 +181,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Elimination` † — `Reduced.isUnit`, `finish`
 - [x] `MatrixAlgorithms.Banked.GaussJordan` † — `gaussJordan_map_mul`, `solve_cast`
 - [ ] `MatrixAlgorithms.Banked.Inverse` † — `solve_polynomial`, `cubic_bound`
-- [ ] `MatrixAlgorithms.Banked.Regularity` † — `gramTime`, `gramCheck_spec`
+- [x] `MatrixAlgorithms.Banked.Regularity` † — `gramTime`, `gramCheck_spec`
 
 ### 9e
 
@@ -639,3 +639,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 9d and 11g, executable and mathematical dependencies. Moved the ordered-field reduction invariant, pivot proof, executable inverse, singularity test and embedding theorem into MatrixAlgorithms with no machine imports. The new solve_map separates field transport from the solver implementation. Discrepancy.Exact now has an audit check against transitive banked imports. The machine bridge for interpolation and the Gram test still use the old solver. No machine cost is discharged in this step. Full build, audit of 17,229 declarations, executable examples and kernel replay of 93 Discrepancy modules passed.
 - 9d, total inversion. PivotColumn and PivotUpdate compute every reduction stage using guarded division. The product of the pivots yields a success bit even at dimension zero. CheckedInverse returns the inverse or the zero matrix on singular input, with the source preserved. Elimination.inverse_cubic charges 48n³+23n²+23n+36 through halt including the output header, replacing the nonsingular block bound 75n³+22n²+23n+9. The empty matrix, singular scalar and exchange matrix execute in exactly 36, 130 and 558 instructions. The old inversion code still supplies solves, Gram tests and electrical setup. Full build, audit of 17,401 declarations and replay of 101 matrix modules passed.
 - 9d and 11g, systems and interpolation. RowMatVec applies contiguous rectangular data. The standalone total solve costs 48n³+37n²+27n+41 through halt (formerly 75n³+43n²+28n+18 for the nonsingular block). The residual equation still requires invertibility. Two solves sharing the inverse cost 48n³+51n²+31n+60. Elimination.solve_cast and Discrepancy.Charpoly prove exact execution for either component and for the pair returned by coeffRun. Both assume a supplied grid and sample data. Grid generation and determinant sampling are separate obligations. Removed Banked.Cubic. Transitive audit includes Charpoly. Full build, audit of 17,516 declarations and replay of MatrixAlgorithms (105) and Discrepancy (114) passed.
+- 9d and 11g, row independence. The shared row_gram_iff uses Mathlib's rank_self_mul_transpose over ordered fields. Dense.gramCheck forms the transpose and Gram product, runs checked elimination and stores a scalar flag. The execution costs 51+11dm+23m+27m²+20m²d+48m³ through halt, previously 48+17dm+30m+27m²+46m²d+75m³. Tests cover zero rows, zero columns and the identity. Removed Banked.Regularity. Discrepancy.DenseRAM hosts all three packed-input bridges and sums the exact test prices. RowSelect and Charpoly now import only the mathematics. All Discrepancy modules are free of banked dependencies, enforced transitively. The full selector, projector, sample generation and downstream counts remain open. Full build, audit of 17,587 declarations and replay of Discrepancy (108), MatrixAlgorithms (108) and RealRAM (171) passed.

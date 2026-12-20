@@ -2,5 +2,4 @@ import MatrixAlgorithms.Banked.BitDot
 import MatrixAlgorithms.Banked.Freivalds
 import MatrixAlgorithms.Banked.IntegerDot
 import MatrixAlgorithms.Banked.Regression
-import MatrixAlgorithms.Banked.Regularity
 import MatrixAlgorithms.Banked.WireDot
