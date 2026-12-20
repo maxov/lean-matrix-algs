@@ -1,5 +1,5 @@
 import GraphAlgorithms.SchurQuery
-import GraphAlgorithms.SchurRow
+import GraphAlgorithms.SchurStage
 import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurGround
 import GraphAlgorithms.SchurClique
