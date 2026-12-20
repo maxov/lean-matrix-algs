@@ -1,3 +1,4 @@
+import GraphAlgorithms.RowScatter
 import GraphAlgorithms.QuantileWork
 import GraphAlgorithms.SamplingWork
 import GraphAlgorithms.SamplingChecks
