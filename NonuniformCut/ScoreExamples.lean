@@ -1,4 +1,4 @@
-import NonuniformCut.ScoreTrials
+import NonuniformCut.ScoreWork
 import NonuniformCut.Examples
 
 namespace SC.Scores

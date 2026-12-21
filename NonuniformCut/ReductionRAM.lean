@@ -1,10 +1,9 @@
-import NonuniformCut.BitSupply
+import NonuniformCut.BatchTrial
 import NonuniformCut.ComponentWork
-import NonuniformCut.ScoreTrials
 
 /-! Preserve the two cases of the SDP reduction. Both deterministic
-calls are separate initialized programs. In the second case the score
-generation connecting the bit array to the second input is explicit. -/
+calls are separate initialized programs. Only after a failed component search do we
+use a solver point. The rounding program reads the actual generated bits. -/
 namespace SC.Tapes
 open Cslib Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
 
@@ -19,19 +18,11 @@ def Checked (C D : Fin n → Fin n → ℚ) (w : ℕ) : Prop :=
 
 def OnTrials (C D G : Fin n → Fin n → ℚ) (t : ℕ) : Prop :=
   let m := 67108864*t
-  ∀ b, (∀ x y, Small (G x y) (2^b)) →
+  ∃ h : Ready D G, ∀ b (small : ∀ x y, Small (G x y) (2^b)),
     let k := m*bitBound n b
-    let w := WordRAM.logWidth 8 (Scores.size n m + k)
-    (source w k).IsQueryBounded k ∧ OracleComp.QueriesSatisfy (· = 1) (source w k) ∧
-    (∀ cfg ∈ (source w k).support, ∃ d, cfg = .halted 0 d ∧ RAMLib.Tape.filled (start k) k d ∧
-      ∀ i : Fin m, ∀ j : Fin (tapeLength G),
-        d.mem (1+(j.val+tapeLength G*i.val)) = (arrays m (tapeLength G) k cfg i j).toNat) ∧
-    ∀ F : (Fin m → Fin (tapeLength G) → Bool) → Matrix (Fin m) (Fin n) ℚ,
-      (∀ a i, F a i = fastSampler (factor G).2 (unpack G (a i))) →
-      1 - (1/2:ℝ)^t ≤
-        (((source w k).eval.map (arrays m (tapeLength G) k)).toOuterMeasure
-          {a | Scores.Runs C D (F a) w (run C D G a) ∧
-            achieves C D (2 * sdpValue (realWeights C) (realWeights D)) (run C D G a)}).toReal
+    let w := WordRAM.logWidth 11 (BatchRAM.extent n b m k)
+    Certified C h small m k w (achieves C D (2 * sdpValue (realWeights C) (realWeights D)))
+      (1-(1/2:ℝ)^t)
 
 theorem reduction (hc : ∀ x y, 0 ≤ C x y) (hd : ∀ x y, 0 ≤ D x y)
     (hD : ∃ x y, x ≠ y ∧ 0 < D x y)
@@ -50,23 +41,12 @@ theorem reduction (hc : ∀ x y, 0 ≤ C x y) (hd : ∀ x y, 0 ≤ D x y)
     rw [free,zero_div,Rat.cast_zero]
     positivity
   | none =>
+    have ready := (point e).1
+    refine ⟨ready,?_⟩
     intro b small k u
-    let m := 67108864*t
-    have hw : WordRAM.logWidth 8 (Scores.size n m) ≤ u := by
-      unfold WordRAM.logWidth
-      exact Nat.mul_le_mul_left _ (Nat.succ_le_succ (Nat.log_mono_right (Nat.le_add_right _ k)))
-    have fit : WordRAM.Fits u (1+k) := by
-      have h := (MatrixAlgorithms.space_of_width (N := Scores.size n m+k) (w := u) le_rfl).2
-      change 1+k < 2^u
-      omega
-    have le : m*tapeLength G ≤ k :=
-      Nat.mul_le_mul_left m (by simpa using tapeLength_le G (point e).1.symm b small)
-    obtain ⟨queries,bits,post,law⟩ := supply_arrays le fit
-    refine ⟨queries,bits,post,fun F hf => ?_⟩
-    rw [law]
-    apply (rounding_reduction C D G hc hd hD point t).trans
-    refine prob_mono fun a ha => ⟨?_,ha⟩
-    rw [run,e]
-    exact Scores.repeat_run (factor G).2 (fun i => unpack G (a i)) (F a) (hf a) hw
+    have le : (67108864*t)*tapeLength G ≤ k :=
+      Nat.mul_le_mul_left _ (by simpa using tapeLength_le G ready.symm b small)
+    apply certify ready small le le_rfl
+    simpa only [run,e] using rounding_reduction C D G hc hd hD point t
 
 end SC.Tapes

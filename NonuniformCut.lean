@@ -21,4 +21,6 @@ import NonuniformCut.DigitChecks
 * `SC.graph_integrality_gap` takes capacity and demand edge lists.
 * `SC.run` checks for a free cut before rounding a supplied rational matrix.
 * `SC.rounding_reduction` proves the guarantee conditional on the solver point.
+* `SC.BatchRAM.work` verifies rounding from raw inputs on the rational RAM.
+* `SC.Tapes.reduction` includes the component search and fair bit generation.
 -/
