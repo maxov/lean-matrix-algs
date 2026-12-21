@@ -1,5 +1,6 @@
 module
 
+public import RAMLib.Bounds
 public import RAMLib.GenericRAM.Footprint
 public import RAMLib.GenericRAM.Scratch
 public import RAMLib.GenericRAM.Registers

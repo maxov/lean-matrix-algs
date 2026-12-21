@@ -34,7 +34,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
 - [x] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
 - [x] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
-- [ ] 12c · Delete interpreter, compiler, flat stack, tape simulation, banked roots and obsolete smoke tests after recovery of client guarantees.
+- [x] 12c · Delete interpreter, compiler, flat stack, tape simulation, banked roots and obsolete smoke tests after recovery of client guarantees.
 - [ ] 12d · Update roots, docs, examples and final comparison. Run full build, axiom audit and seven kernel replays, commit and push.
 
 ## Source decisions
@@ -87,22 +87,22 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 7a
 
-- [ ] `RealRAM.Complexity` † — `ComputableInSoftO`, `ComputableInO.soft`
-- [ ] `RealRAM.Interfaces` † — `linearSolve`, `topVector`
+- [x] `RealRAM.Complexity` † — `ComputableInSoftO`, `ComputableInO.soft`
+- [x] `RealRAM.Interfaces` † — `linearSolve`, `topVector`
 - [x] `RealRAM.Realization` † — `iterate`, `iterateWithin`
 
 ### 7b
 
 - [x] `RealRAM.Countdown` † — `Hoare.countdown`
-- [ ] `RealRAM.Rules` † — `Hoare.amortized_loop`, `divide_bound`
+- [x] `RealRAM.Rules` † — `Hoare.amortized_loop`, `divide_bound`
 
 ### 7c
 
-- [ ] `RealRAM.Frames` † — `Code.writes`, `Code.frame`
-- [ ] `RealRAM.Layouts` † — `pairLayout`, `ScalarFrame.frame`
-- [ ] `RealRAM.ReadFootprint` † — `SameRun`, `Code.reads_sound`
-- [ ] `RealRAM.Reusable` † — `Reusable`, `repeated`
-- [ ] `RealRAM.Touches` † — `touches`, `untouched`
+- [x] `RealRAM.Frames` † — `Code.writes`, `Code.frame`
+- [x] `RealRAM.Layouts` † — `pairLayout`, `ScalarFrame.frame`
+- [x] `RealRAM.ReadFootprint` † — `SameRun`, `Code.reads_sound`
+- [x] `RealRAM.Reusable` † — `Reusable`, `repeated`
+- [x] `RealRAM.Touches` † — `touches`, `untouched`
 
 ### 8a
 
@@ -111,10 +111,10 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Examples` † — `dot_linear`, `squared_sum`
 - [x] `MatrixAlgorithms.Banked.Extrema` † — `maximum_spec`, `minimum_spec`
 - [x] `MatrixAlgorithms.Banked.Movement` † — `project`, `sum`
-- [ ] `MatrixAlgorithms.Banked.Regression` † — `duplicates`, `duplicateResult`
-- [ ] `MatrixAlgorithms.Banked.Vector` † — `inner_spec`, `squared_spec`
+- [x] `MatrixAlgorithms.Banked.Regression` † — `duplicates`, `duplicateResult`
+- [x] `MatrixAlgorithms.Banked.Vector` † — `inner_spec`, `squared_spec`
 - [x] `MatrixAlgorithms.Banked.VectorAdd` † — `twiceComputable`, `preserves`
-- [ ] `RealRAM.Kernels` † — `scatterCost`, `scatter_spec`
+- [x] `RealRAM.Kernels` † — `scatterCost`, `scatter_spec`
 
 ### 8b
 
@@ -568,19 +568,19 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 12c
 
 - [x] `GraphAlgorithms.Banked` †
-- [ ] `MatrixAlgorithms.Banked` †
+- [x] `MatrixAlgorithms.Banked` †
 - [x] `PhaseTwoSmoke` † — `check`, `main`
-- [ ] `RealRAM` †
-- [ ] `RealRAM.Flat` † — `Steps`, `assembled`
-- [ ] `RealRAM.FlatBalance` † — `net_le`, `registerBound`
-- [ ] `RealRAM.FlatCompiler` † — `guardedSim`, `simulation`
-- [ ] `RealRAM.FlatControl` † — `earlyExit`, `continueBody`
-- [ ] `RealRAM.FlatExpr` † — `real_spec`, `test_spec`
+- [x] `RealRAM` †
+- [x] `RealRAM.Flat` † — `Steps`, `assembled`
+- [x] `RealRAM.FlatBalance` † — `net_le`, `registerBound`
+- [x] `RealRAM.FlatCompiler` † — `guardedSim`, `simulation`
+- [x] `RealRAM.FlatControl` † — `earlyExit`, `continueBody`
+- [x] `RealRAM.FlatExpr` † — `real_spec`, `test_spec`
 - [x] `RealRAM.FlatRandom` † — `randomLoop`, `random_simulation`
 - [x] `RealRAM.FlatSampler` † — `fails`, `sampler_failure`
-- [ ] `RealRAM.FlatTransfer` † — `wordWidth`, `vector`
-- [ ] `RealRAM.Machine` † — `Code.times`, `zeroSteps`
-- [ ] `RealRAM.PhaseTwo` † — `solverAnswer`, `three`
+- [x] `RealRAM.FlatTransfer` † — `wordWidth`, `vector`
+- [x] `RealRAM.Machine` † — `Code.times`, `zeroSteps`
+- [x] `RealRAM.PhaseTwo` † — `solverAnswer`, `three`
 
 ### 12d
 
@@ -754,3 +754,5 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 12b, `Wire.RAM.decode` reads a pair of finite dictionaries of tagged cells, with word zero on a miss. The `List.lookup` fold permits arbitrary duplicate keys, so each write costs an actual encoded prepend. `update_eq` and `test_eq` link the compiled routines to Frontier’s operations and conditions on successful evaluations. Full build, audit of 25,334 declarations and BitComplexity replay (69) passed.
 - 12b, `Wire.RAM.transfer` and `table_time` simulate any successful rational program including arbitrary jumps, loops and halt, with exact final register file, memory, returned value and a real execution witness. The initial table size bound admits duplicate keys. Preparation, dispatch and extraction are charged, along with standard tape I/O. The source step count bounds the trace but is never a machine input. No fault-handling theorem is claimed for this compiler. Full build and audit of 25,407 declarations passed, BitComplexity replayed 75 modules.
 - 12b, `compiledDot` and `twoMachines` start the generic compiler on raw length-prefixed integer arrays. The tapes build both dictionaries and follow the returned pointer. With N=2(n+1)(n+6+2^b)+1 bits the bound is twice the budget for 9n+11 dispatches plus 4N+4. The signed stream retains its separate 146 bound. The three `WireChecks` include explicit compiled division, comparison and final denominator 15. Removed the banked rational semantics, source translation and remaining dot wrappers. `Rational.agreement` covers exceptional behavior and all widths. Full build and audit of 25,023 declarations passed. BitComplexity replayed 81 modules and the remaining RealRAM stack replayed 22.
+
+- 12c, removed the final 21 obsolete sources, including the banked interpreter, rules, flat stack compiler and both library roots. The assembly interface now uses Frontier programs, finite registers and actual execution including halt. The old stack-balance lemmas and 3T+1 transfer compared two retired semantics. `RAMLib.Bounds` preserves the numerical recurrence and polynomial width results and connects the latter to `logWidth`. Soft bounds can use the actual polylog factor in the uniform Frontier theorem. `Prepared` and callable factor and operator proofs recover repeated queries. `Footprint.replay_program` covers read dependence. The abstract service, linear-solve and top-vector problem declarations had no implementation of their own. Actual solvers and spectral guarantees are tracked above. Regression cases about the retired syntax end with it. `Audit.lean` now rejects any retired import and checks the library graph. Build and audit of 23,187 declarations passed. RAMLib and MatrixAlgorithms replayed 49 and 142 modules.

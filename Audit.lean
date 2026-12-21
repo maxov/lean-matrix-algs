@@ -1,7 +1,6 @@
 import RAMLib
 import MatrixAlgorithms
 import GraphAlgorithms
-import RealRAM
 import BitComplexity
 import Discrepancy
 import UniformCut
@@ -14,31 +13,22 @@ import Lean.Elab.Command
 open Lean in
 run_cmd do
   let env ← getEnv
-  -- The public Frontier libraries must stay usable without the banked interpreter.
-  -- Check every direct local import so this also holds for transitive dependencies.
-  let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `RealRAM, `BitComplexity, `Discrepancy,
+  -- Check the import boundary at every local module, including private imports.
+  let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `BitComplexity, `Discrepancy,
     `UniformCut, `NonuniformCut]
-  let banked (m : Name) := (`MatrixAlgorithms.Banked).isPrefixOf m
-  let layer (m : Name) :=
-    if (`RAMLib).isPrefixOf m then 0
-    else if (`MatrixAlgorithms).isPrefixOf m && !banked m then 1
-    else if (`GraphAlgorithms).isPrefixOf m then 2
-    else 3
-  -- Imports precede their clients in the environment. Track indirect paths
-  -- through the shared UniformCut mathematics as well as direct machine imports.
-  let mut legacy : NameSet := {}
+  let uses (src dst : Name) :=
+    src == dst || dst == `RAMLib ||
+    (src != `RAMLib && dst == `MatrixAlgorithms) ||
+    (#[`UniformCut, `NonuniformCut].contains src && dst == `GraphAlgorithms) ||
+    (src == `NonuniformCut && dst == `UniformCut)
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    if banked mod || (`RealRAM).isPrefixOf mod || data.imports.any (legacy.contains ·.module) then
-      legacy := legacy.insert mod
-      if (`BitComplexity).isPrefixOf mod || (`NonuniformCut).isPrefixOf mod || (`Discrepancy).isPrefixOf mod ||
-          (`UniformCut).isPrefixOf mod then
-        throwError "Banked dependency in {mod}"
-    if layer mod < 3 then
+    if #[`RealRAM, `MatrixAlgorithms.Banked, `GraphAlgorithms.Banked].any (·.isPrefixOf mod) then
+      throwError "Retired machine dependency {mod}"
+    if roots.contains mod.getRoot then
       for i in data.imports do
-        if roots.any (·.isPrefixOf i.module) && layer i.module > layer mod then
+        if roots.contains i.module.getRoot && !uses mod.getRoot i.module.getRoot then
           throwError "Unexpected dependency from {mod} to {i.module}"
-  -- Check source coverage as well as axioms. Module data also includes
-  -- private declarations and the bridge lemmas in the RealRAM namespace.
+  -- Include private declarations and require every library source to be imported.
   let mut names : Array Name := #[]
   for root in roots do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
