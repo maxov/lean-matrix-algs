@@ -11,8 +11,8 @@ structure ScaleInput where
   x : Vec n
   c : ℝ
 
-def pairEnc : ValueEncoding real PairInput :=
-  (encProd vectorEnc vectorEnc).comap (fun a => (List.ofFn a.x, List.ofFn a.y)) (by
+def pairEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (PairInput K) :=
+  (encProd (encList encField) (encList encField)).comap (fun a => (List.ofFn a.x, List.ofFn a.y)) (by
     rintro ⟨n,x,y⟩ ⟨m,z,t⟩ e
     obtain ⟨h,k⟩ := Prod.mk.inj e
     have hn : n = m := by simpa using congrArg List.length h

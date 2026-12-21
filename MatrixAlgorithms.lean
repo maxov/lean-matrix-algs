@@ -6,6 +6,7 @@ import MatrixAlgorithms.GramChecks
 import MatrixAlgorithms.SolvePair
 import MatrixAlgorithms.RationalProduct
 import MatrixAlgorithms.RationalPair
+import MatrixAlgorithms.RationalDot
 import MatrixAlgorithms.InverseChecks
 import MatrixAlgorithms.MedianTail
 import MatrixAlgorithms.Application

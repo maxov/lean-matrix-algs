@@ -1,13 +1,13 @@
 import Mathlib.Basic.Real.Basic
 
-/-! Mathematical vector inputs shared by both sets of machine certificates. -/
+/-! Vector inputs for algebraic RAM programs. -/
 namespace MatrixAlgorithms
 
 abbrev Vec (n : ℕ) := Fin n → ℝ
 
-structure Vector.PairInput where
+structure Vector.PairInput (K : Type := ℝ) where
   n : ℕ
-  x : Vec n
-  y : Vec n
+  x : Fin n → K
+  y : Fin n → K
 
 end MatrixAlgorithms
