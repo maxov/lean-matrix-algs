@@ -4,6 +4,7 @@ import RAMLib.Algebraic.Arithmetic
 import RAMLib.Algebraic.Array
 import RAMLib.Algebraic.Function
 import RAMLib.Algebraic.Scan
+import RAMLib.GenericRAM.Registers
 
 /-!
 # A two-instruction example on Frontier's exact-real RAM
@@ -59,6 +60,14 @@ example {s : Data real 2} {w : ℕ} {x : ℝ} (h : input w x s) (same : s.mem 0 
 theorem both : Realizes (.seq negate save) input output Neg.neg (fun _ => 2)
     (Frame {1} {0}) := by
   simpa using negate_spec.compFrame save_spec
+
+-- Embed the two-register block in the odd registers of a four-register caller.
+def oddSlots : Fin 2 ↪ Fin 4 :=
+  ⟨fun i => ⟨2*i.val+1,by omega⟩,fun i j h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
+
+example : Realizes (Registers.rename oddSlots (.seq negate save)) (Registers.onRegs oddSlots input)
+    (Registers.onRegs oddSlots output) Neg.neg (fun _ => 2) (Frame {3} {0}) := by
+  simpa [Set.image_singleton,show oddSlots 1 = 3 by rfl] using Registers.realizes oddSlots both
 
 -- Reversing the calls loses the pointer guarantee in the intermediate representation.
 #guard_msgs (drop info) in

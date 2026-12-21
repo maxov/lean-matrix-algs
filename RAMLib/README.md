@@ -17,6 +17,8 @@ lake env lean --run Replay.lean RAMLib
 
 ## Composing two implementations
 
+[Registers.rename](GenericRAM/Registers.lean) embeds a routine in any injective selection of caller registers. The callee sees the same memory. `Registers.realizes` transports its contract and maps the register frame to those slots. `Registers.call` keeps every register outside the image unchanged. Renaming changes neither the program length nor the execution count. The [regression](Regression.lean) places a two-register routine in slots 1 and 3 of a four-register caller.
+
 `Realizes p A B f T F` means that whenever the starting state represents an input `a` under `A`, the block `p` finishes in at most `T a` instructions. Its final state represents `f a` under `B`, and the two states satisfy `F`. A frame `Frame R W` allows changes to registers in `R` and memory addresses in `W`. All other locations must have their original values at exit.
 
 ```lean
