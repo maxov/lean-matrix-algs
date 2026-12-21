@@ -18,7 +18,7 @@ Open [Regression.lean](Regression.lean) and follow `opposite_work`. The entire e
 
 The file also checks failure cases. An incorrect address tag can fault. Storing a value back unchanged still requires write permission. Omitting an instruction from a tight budget breaks the contract.
 
-For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) starts from the ordinary function $\sum_i R_i f_i^2$. Supply two multiplications and a `Kernel.Binary` proof to [the pair reduction](../MatrixAlgorithms/VectorWork.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../GraphAlgorithms/Energy.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
+For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) starts from the ordinary function $\sum_i R_i f_i^2$. The [scalar compiler](../MatrixAlgorithms/Scalar.lean) derives two multiplications and a `Kernel.Binary` proof for [the pair reduction](../MatrixAlgorithms/PairReduction.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../GraphAlgorithms/Energy.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
 
 ## Scalar routines
 
@@ -31,6 +31,10 @@ For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) s
 [Denominator.work](Algebraic/DenominatorWork.lean) recovers the reduced denominator from a single rational field cell. At each step the distance to the nearest integer preserves the denominator, and inversion of a nonzero distance reduces it by at least a factor of two. The accumulated product of these inverses gives the answer. For $b$ equal to the ceiling logarithm of the larger of the denominator and the rounded-up absolute input, the bound including halt is $26(b+1)^2$. This counts rational RAM instructions. It makes no claim about the bit cost of field arithmetic.
 
 ## Composing two implementations
+
+Use [Routine](GenericRAM/Routine.lean) to keep the program, price, effect and `Realizes` proof together. An existing proof `h` gives `h.routine`. Matching representations compose with `p.andThen q`, at price T(x) + U(f(x)). For a different intermediate representation use `p.via adapter q`, which adds adapter.cost(f(x)). The adapter implements the identity on the mathematical value. A proof that the representations already agree gives `Routine.view` at zero cost. `via_bound` combines monotone bounds on conversion and consumer costs with an upper bound on the size of f(x).
+
+[Source and Target](Algebraic/Routine.lean) supply the initial-state proof and output convention once. For a linked routine p, use `p.call` inside a program, `p.run src dst` through halt, `p.uniform src dst` for a single executable and `p.work src dst` for big O. The code determines the label width. The source supplies the memory width. All widths additionally require a fitting encoded input, and the uniform proof includes existence of an admissible width. The [stored pair example](../MatrixAlgorithms/StoredPair.lean) pays five instructions to recover live pointers. The [batch solver](../MatrixAlgorithms/BatchSolve.lean) overwrites its first matrix with an inverse, then calls the unchanged product routine.
 
 [Registers.rename](GenericRAM/Registers.lean) embeds a routine in any injective selection of caller registers. The callee sees the same memory. `Registers.realizes` transports its contract and maps the register frame to those slots. `Registers.call` keeps every register outside the image unchanged. Renaming changes neither the program length nor the execution count. The [regression](Regression.lean) places a two-register routine in slots 1 and 3 of a four-register caller.
 
@@ -85,6 +89,8 @@ Both calls share the intermediate representation `B`. The second call runs on th
 
 ## Loops and time bounds
 
+For tail recursion define a [TailRec](TailRec.lean) with a Boolean continuation test, a next state, a natural rank and a proof that the rank decreases on every taken step. `finish`, `stops` and `invariant` are purely mathematical. `total` sums any per-step charge on the nonterminal states. `amortized` telescopes the credits and keeps the final balance. [Realizes.tailRec](GenericRAM/Recursion.lean) takes a guard proof and a framed body. It produces a fixed loop with cost `total (fun x => cost x + 2) a + 2`. Neither the rank nor a stopping index has to fit in a word. See the [stopping proof](../UniformCut/LocalMinimum.lean) and [execution](../UniformCut/LocalSearch.lean) for one use. For recursion requiring a stack, storage and access to the stack still need an implementation.
+
 For the [early-exit rule](GenericRAM/Loop.lean), choose a mathematical state, a Boolean guard, a step and a final-result function. Show that taking a step preserves the final result, and at exit the state is the result. A natural potential must drop by at least the body cost plus two on every taken iteration. The conclusion charges the initial potential plus two for exit. The countdown at the end of [Regression.lean](Regression.lean) has potential 3n. The zero case executes no subtraction.
 
 For a fold of length n, use `foldRange` when the cost depends on the prefix. Its bound sums the individual costs on the actual fold states, adds two per iteration, and pays two at exit. The [algebraic scan rules](Algebraic/Scan.lean) specialize this to checked word guards. The [recurrence lemma](Bounds.lean) accepts repeated subproblem sizes. `fits_scaled` converts a polynomial space bound into a Frontier `logWidth` precondition.
@@ -114,6 +120,8 @@ For a relation with multiple answers, `Solves` requires a single choice that wor
 [Block rejection](Rejection.lean) uses Frontier's `BlockRejectionSpec.decodeTrials`. For any fair tape of sufficient length, `mean_blocks` gives the exact sum of survival probabilities. `prefix_eq` only needs agreement through the last attempted block. A consumer may read a short prefix even if the supplier generated the full budget. The algebraic RAM accepts the bits as input. Running the WordRAM supplier is a separate cost.
 
 [Adaptive trials](Random.lean) can retain state across calls. Use `amplify` with a predicate marking histories that still need a successful trial. On each reachable active history, prove that the chance of remaining active is at most p. On finished histories, use a pure identity step. The probability of still needing a success after k iterations is at most pᵏ. Reusing a past bit can invalidate this conditional bound.
+
+[Tape.delivered](SharedTape.lean) exposes the final word buffer of a halted supplier after an immutable real-RAM prefix. Every cell, including the length, agrees with the Boolean encoding. The consumer in [FreivaldsSupply](../MatrixAlgorithms/FreivaldsSupply.lean) runs directly on that view. Its early stopping time changes the number of bits consumed. The producer still generates the full tape.
 
 ### Sampling a bounded index
 

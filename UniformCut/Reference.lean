@@ -1,3 +1,4 @@
+import UniformCut.Improve
 import GraphAlgorithms.ChooseWork
 import UniformCut.Score
 import UniformCut.SingletonCalls
@@ -32,10 +33,6 @@ theorem connected_iff (loopfree : ∀ e, G.src e ≠ G.dst e) (pos : ∀ e, 0 < 
       refine Finset.sum_eq_zero fun e _ => ite_eq_left ?_
       simpa [S] using closed e (List.mem_finRange e)
     exact (positive S validS).ne' zero
-
-/-- Uniform demand 1/n for each unordered pair. -/
-def sparsity (S : Finset (Fin n)) : ℝ :=
-  Cut.capacity G S * n / (S.card * ((n:ℝ) - S.card))
 
 theorem sparsity_eq (S : Side ℝ (List.finRange n)) :
     RealCut.sparsity (List.finRange n) (List.finRange m) G.weight G.src G.dst S =

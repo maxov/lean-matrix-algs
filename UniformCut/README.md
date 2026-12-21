@@ -19,6 +19,16 @@ open UniformCut
 | Does the measured replay produce the right cut? | [Work.measured](Complete.lean) | The probability bound is about the vertex list produced by that replay, with the original-graph fallback. It includes small integer codes for every probe used by the schedule. The block count holds even on bad tapes. |
 | Can a solver fail or time out? | [Work.capped](Capped.lean) | A transfer theorem for causal implementations using approximate, randomized solves. A valid numerical trace is required only after successful setup, accepted trials and bounded draws. |
 
+## Stateful improvement on the original graph
+
+[Improve.pass](Improve.lean) visits vertices in numerical order. Each trial toggles the current membership bit and [computes uniform sparsity](ImproveScore.lean) from the actual graph, including the size of each side. [The decision](ImproveStep.lean) accepts a strictly better valid cut and undoes every other flip. It rejects an empty or full side before comparing scores. Success updates the current score, so later vertices see the new side. This coordinate-descent algorithm works on the original edge list with a valid initial indicator. It requires no owner table, random bits, solve, plan or candidate stream.
+
+[Improve.call](ImproveWork.lean) reestablishes the same input representation and permits changes only to the n indicator cells in memory. `Improve.run` takes at most 17m + 6n + 32 + n(17m + 6n + 44) instructions through halt. The dimension, every endpoint, both side sizes and all score calculations come from the encoded input.
+
+[Search.run](LocalSearch.lean) keeps the previous score and starts the next pass directly in the state left by the previous one. Write P = n(17m + 6n + 44) + 4. With r strictly improving passes it takes at most 17m + 6n + 31 + P + r(P + 2) instructions, including the final unsuccessful pass and halt. The proof uses a [decreasing rank](LocalMinimum.lean) bounded by 2ⁿ. Width is logarithmic in m + n + 1. The rank is never computed or stored. [The four-vertex path](ImproveChecks.lean) stops at {0, 1} from {0} within 1,068 instructions.
+
+`Improve.correct` proves that the output is valid, is at least as good as the initial cut and admits no strictly improving valid one-vertex change. Local optimality gives no global approximation ratio here. The random-walk controller below retains its own separate calls and assumptions.
+
 ## Verified RAM implementations
 
 For a `GraphAlgorithms.Graph n m`, vertices and edges have types `Fin n` and `Fin m`. [Score.lean](Score.lean) identifies a duplicate-free vertex list with its finite set and proves that validity, capacity, balance and expansion agree. `RAM.evaluate_work` computes all three in O(m + n + 1) instructions on Frontier given an edge list and a membership vector. The [reusable call](CutEval.lean) preserves both the graph and the membership vector. It accepts a destination after the input and takes at most 17m + 6n + 30 instructions. [RAM.reference](Reference.lean) counts timeout as failure. On success the returned finite set meets both approximation bounds against **every** valid competitor on the original capacities.

@@ -21,7 +21,27 @@ example : RealComputableInO (fun a : Cut.Instance =>
 
 [The proof](GraphAlgorithms/Energy.lean) gives **17m + 12 instructions** for m stored edges, including the output write and halt. A cut uses a supplied membership vector. Starting from a vertex list instead requires [building that vector](UniformCut/ListScore.lean). Counting the smaller side and dividing to compute expansion gives [a different bound](GraphAlgorithms/CutScore.lean) of 17m + 6n + 25 for a proper cut on n vertices.
 
-To verify a new algorithm, follow [RAMLib’s worked example](RAMLib/README.md#verify-a-new-function). It goes from negation of a real to a complete function theorem in four instructions. [Flow energy](GraphAlgorithms/FlowEnergy.lean) shows how to supply a new scalar computation to a verified loop. [Preconditioned iteration](MatrixAlgorithms/PreconditionedWork.lean) composes whole operators and proves a bound on the actual trajectory.
+For a vector reduction, [compile the scalar formula](MatrixAlgorithms/README.md#compile-a-scalar-expression). For a solver that takes an accuracy request, see [box-constrained quadratic optimization](MatrixAlgorithms/README.md#box-constrained-quadratic-optimization). The [progress ledger](PROGRESS.md) records ongoing work.
+
+To verify a new algorithm, follow [RAMLib’s worked example](RAMLib/README.md#verify-a-new-function). It goes from negation of a real to a complete function theorem in four instructions. [Flow energy](GraphAlgorithms/FlowEnergy.lean) uses a compiled scalar computation in a verified loop. [Preconditioned iteration](MatrixAlgorithms/PreconditionedWork.lean) composes whole operators and proves a bound on the actual trajectory.
+
+## Add an algorithm
+
+The [compiling tutorial](MatrixAlgorithms/Tutorial.lean) derives the cost of a weighted error and proves the formula and execution bound for k corrections of the form x ↦ x + B(b − Ax). It uses just the two operator prices, a width condition and the mathematical expression. Start with the narrowest import for the task.
+
+| Import | What it supplies |
+| --- | --- |
+| `RAMLib.Algebraic.Routine` | Compose calls, account for conversions and export a uniform algorithm |
+| `RAMLib.GenericRAM.Recursion` | Run a decreasing tail recursion with a cost on the actual trajectory |
+| `MatrixAlgorithms.PairReduction` | Compile a binary expression to a vector pass |
+| `MatrixAlgorithms.StoredPair` | Keep two inputs live, reuse one in place and link reductions |
+| `MatrixAlgorithms.PlanSolver` | Compose, sum, scale and shift operators and use them in a solver |
+| `MatrixAlgorithms.NormalWork` | Solve with AᵀDA + μI using one sparse coordinate table |
+| `GraphAlgorithms.ShiftedLap` | Reuse that construction with implicit graph incidence |
+| `MatrixAlgorithms.BatchSolve` | Prepare a dense inverse once and solve a runtime-sized batch |
+| `MatrixAlgorithms.ProjectedWork` | Specify an objective tolerance and obtain feasibility, accuracy and time |
+| `MatrixAlgorithms.FreivaldsSupply` | Use the actual generated bits, with both halts and a shared word port |
+| `UniformCut.LocalSearch` | Run in-place sparsest-cut passes to a one-vertex local minimum |
 
 ## Libraries
 
@@ -46,6 +66,8 @@ RAMLib has no application dependencies. MatrixAlgorithms builds on RAMLib. Graph
 
 ## Research guarantees and assumptions
 
+[Local improvement](UniformCut/LocalSearch.lean) executes a complete, repeatable uniform sparsest-cut iteration on an edge list and an initial cut. It passes the membership array and score directly between calls. It guarantees local optimality and monotonicity. The separate random-walk approximation results below have additional hypotheses.
+
 [Uniform cut](UniformCut/Reference.lean) proves the reference approximation and failure guarantee on edge lists. [The fast reduction](UniformCut/MeasuredWork.lean) assumes routing, setup and solve bounds. It records executions for pricing, branch computations and a separate dense solve route on supplied frames. It leaves the general planner, adaptive trial integration and continuous randomness outside those machine budgets.
 
 [Nonuniform cut](NonuniformCut/ReductionRAM.lean) checks components before rounding. If no free cut exists it requires a certified rational solver point. [The batch program](NonuniformCut/BatchWork.lean) starts with the raw Gram matrix, entry bound, capacities, demands, trial count and bits. The SDP optimizer and cross-machine tape transfer are outside this bound.
@@ -66,5 +88,7 @@ done
 ```
 
 [Audit.lean](Audit.lean) checks source coverage, dependency boundaries and transitive axioms, including private declarations. It allows only `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](Replay.lean) rechecks each library and its local dependencies in a fresh kernel environment containing the external imports.
+
+Each library has a separate test root, for instance `MatrixAlgorithms.Tests`. Lake builds both roots. The audit and replay include the regression declarations. Import the test root to access examples previously imported through the library root. Run `lake env python3 scripts/check-tutorials.py` to check the guide snippets independently. The [upstream preparation notes](UPSTREAM.md) describe how to generate and check the portable Frontier contributions.
 
 See the [comparison with 49da1e9](COMPARISON.md) for changes to costs, assumptions and implementations, and the [module ledger](MIGRATION.md) for the disposition of each baseline file.

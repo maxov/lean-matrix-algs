@@ -12,15 +12,21 @@ abbrev Shape := ℕ → ℕ → Type
 /-- Additional scratch for an independent temporary vector. -/
 def extra (reuse : Bool) (m : ℕ) := if reuse then 0 else m
 
-/-- Bundle the uniform code and its per-datum proofs. The concrete data
-types and both dimensions are independent of this bundle. -/
-structure Family (F : Shape) where
+/-- Only the persistent representation is needed to locate arguments.
+It can be shared by operators with different workspace requirements. -/
+structure Storage (F : Shape) where
   cells : ∀ {m n}, F m n → Cells
   inj : ∀ {m n}, Function.Injective (@cells m n)
+
+/-- Bundle the uniform code and its per-datum proofs. The concrete data
+types and both dimensions are independent of this bundle. -/
+structure Family (F : Shape) extends Storage F where
   action : ∀ {m n}, F m n → Vec n →ₗ[ℝ] Vec m
   cost : ∀ {m n}, F m n → Vec n → ℕ
   code : Block
   correct : ∀ {m n} (a : F m n), Implements code (cells a) (action a) (cost a)
+
+instance {F : Shape} : Coe (Family F) (Storage F) := ⟨Family.toStorage⟩
 
 def rows : Family Dense.Mat where
   cells A := (encList vectorEnc).encode (Dense.rows A)
@@ -56,7 +62,7 @@ structure Request (F : Shape) where
   x : Vec n
   y : Vec m
 
-variable {F : Shape} (op : Family F)
+variable {F : Shape} (op : Storage F)
 
 def cellsEnc : ValueEncoding real Cells :=
   encList (.ofFixedLength (fun v => [v]) 1 (fun _ => rfl) (by intro a b h; simpa using h))

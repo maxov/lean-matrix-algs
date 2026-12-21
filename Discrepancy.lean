@@ -1,16 +1,10 @@
-import Discrepancy.CharChecks
-import Discrepancy.ColumnChecks
+import Discrepancy.BasisWork
 import Discrepancy.DenseRAM
-import Discrepancy.DetChecks
-import Discrepancy.GridChecks
-import Discrepancy.HalvingChecks
-import Discrepancy.MoveChecks
-import Discrepancy.NearChecks
-import Discrepancy.ProjectChecks
-import Discrepancy.RealifyChecks
+import Discrepancy.Examples
+import Discrepancy.RealifyWork
 import Discrepancy.RoundWork
-import Discrepancy.ScaleChecks
-import Discrepancy.TaylorChecks
+import Discrepancy.ScaleWork
+import Discrepancy.TaylorWork
 import Discrepancy.TrialTest
 
 /-! Low-rank matrix discrepancy.

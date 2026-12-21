@@ -9,7 +9,7 @@ namespace MatrixAlgorithms.Preconditioned
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel Operator
 noncomputable section
 
-variable {F G : Shape} (A : Family F) (B : Family G) (z : Input F G) (buf : Buffers)
+variable {F G : Shape} (A : Storage F) (B : Storage G) (z : Input F G) (buf : Buffers)
 
 def writable : Set ℕ :=
   Set.Ico (buf.out+1) (buf.out+1+z.n) ∪ Set.Ico buf.image (buf.correction+z.n)
@@ -82,7 +82,7 @@ theorem updateX_spec (h : Fixed A B z buf w i s) {x v : Vec z.n}
   exact ⟨_,(start.seq run).within.mono (by omega),out,k.trans (saveRegs keep),
     fun j hj => (rest j hj).trans (congrFun mem _)⟩
 
-variable (A B z buf)
+variable (A : Family F) (B : Family G) (z : Input F G) (buf : Buffers)
 
 def step (x : Vec z.n) := x + z.rate • B.action z.d (z.b - A.action z.a x)
 def work (x : Vec z.n) := A.cost z.a x + B.cost z.d (z.b - A.action z.a x) + 21*z.n+20

@@ -2,7 +2,7 @@ import Lean
 import Lean.Replay
 
 /-!
-Recheck a library and its local dependencies in a fresh environment containing
+Recheck a library, its regression suite and its local dependencies in a fresh environment containing
 only external imports. Use `lake env lean --run Replay.lean UniformCut` or
 omit the argument to check `Discrepancy`.
 -/
@@ -15,7 +15,7 @@ def main (args : List String) : IO Unit := do
     `UniformCut, `NonuniformCut]
   unless args.length ≤ 1 && libraries.contains root do
     throw <| IO.userError "Expected one project library name"
-  let source ← importModules #[{ module := root }] {}
+  let source ← importModules #[{ module := root }, { module := root ++ `Tests }] {}
   let mut deps : Array Import := #[]
   let mut count := 0
   let isProj (n : Name) := libraries.any (·.isPrefixOf n)

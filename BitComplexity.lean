@@ -1,3 +1,2 @@
-import BitComplexity.Checks
-import BitComplexity.ScalarChecks
-import BitComplexity.WireChecks
+import BitComplexity.DotTime
+import BitComplexity.Fraction

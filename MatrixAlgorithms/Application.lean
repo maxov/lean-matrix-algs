@@ -14,7 +14,7 @@ structure Application (F : Shape) where
   x : Vec n
 
 namespace Application
-variable {F : Shape} (op : Family F)
+variable {F : Shape} (op : Storage F)
 
 def enc : ValueEncoding real (Application F) :=
   (encProd encWord (encProd vectorEnc cellsEnc)).comap
@@ -26,7 +26,7 @@ def enc : ValueEncoding real (Application F) :=
       dsimp only at hx ha
       rw [List.ofFn_injective hx,op.inj ha])
 
-def result (z : Application F) := List.ofFn (op.action z.a z.x)
+def result (op : Family F) (z : Application F) := List.ofFn (op.action z.a z.x)
 def base (z : Application F) := 2+z.n+1
 def limit (z : Application F) := z.base+(op.cells z.a).length
 def extent (z : Application F) := z.limit op+z.m+1
@@ -37,7 +37,7 @@ def setup : Block :=
   .seq (.op (.load 4 7)) <| .seq (.op (.alu .wordAdd 7 ![7,1])) <|
   .seq (.op (.alu .wordAdd 16 ![7,4])) (.op (.alu .wordAdd 4 ![16,1]))
 
-def program : Block := setup.seq (op.code.seq (.op (.store 16 14)))
+def program (op : Family F) : Block := setup.seq (op.code.seq (.op (.store 16 14)))
 
 variable (z : Application F) {s : D} {w : ℕ}
 
@@ -76,6 +76,8 @@ theorem setup_spec (zero : s.regs 0 = .inl 0)
       (exec_wordAdd (u := z.limit op) (v := 1) rfl rfl (by omega)),
     ⟨⟨rfl,rfl⟩,zero,rfl,rfl,rfl,rfl⟩,rfl,data,mat.2,rfl⟩
 
+variable (op : Family F) (z : Application F)
+
 theorem run (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 ((enc op).encode z)) (room : z.extent op < 2^w) :
     ∃ t, ExecWithin w (program op) s t (op.cost z.a z.x+10) ∧
@@ -104,7 +106,7 @@ def ready : Rep real 24 (Application F) := fun w a s => entry (enc op) w a s ∧
 
 theorem time : Realizes (program op) (ready op) (slice 16 vectorEnc) (result op)
     (fun a => op.cost a.a a.x+10)
-    (fun s t => ∃ a, OutputsSlice s.mem 0 ((enc op).encode a) ∧ Outside s t (a.limit op) (a.m+1)) := by
+    (fun s t => ∃ a : Application F, OutputsSlice s.mem 0 ((enc op).encode a) ∧ Outside s t (a.limit op) (a.m+1)) := by
   rintro w a _ ⟨⟨_,_,rfl⟩,room⟩
   obtain ⟨t,exec,out,rest⟩ := run op a rfl (initial_slice _) room
   exact ⟨t,exec,out,a,initial_slice _,rest⟩

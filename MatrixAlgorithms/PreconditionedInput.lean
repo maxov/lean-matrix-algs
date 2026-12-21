@@ -17,7 +17,7 @@ structure Input (F G : Shape) where
   rate : ℝ
   k : ℕ
 
-variable {F G : Shape} (A : Family F) (B : Family G) (reuse : Bool)
+variable {F G : Shape} (A : Storage F) (B : Storage G) (reuse : Bool)
 
 def request (z : Input F G) : Request F := ⟨z.n,z.n,z.a,z.x,z.b⟩
 

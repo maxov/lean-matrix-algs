@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Reductions
 import MatrixAlgorithms.Freivalds
 import MatrixAlgorithms.OperatorInput
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -51,17 +52,10 @@ theorem readBits_spec (h : Header s n) (cur : s.regs 21 = .inl p) (dst : s.regs 
     exact (exec_copy h.rows (by omega)).seq ((exec_copy (n := u) (by exact dst) (by omega)).seq run)
   exact ⟨_,full,out,preserves full.within (by decide),rest⟩
 
-def squareDiff : Block :=
-  .seq (.op (.alu .sub 8 ![8,9])) (.op (.alu .mul 8 ![8,8]))
+def squareDiff : Block := Vector.differenceSquared.code
 
-theorem squareDiff_spec : Binary squareDiff (fun x y => (x-y)^2) 2 := by
-  refine ⟨rfl,?_⟩
-  intro w d x y hx hy
-  simp only [sq]
-  refine ⟨_,thenDo 1 (exec_sub hx hy) (exec_mul (x := x-y) (y := x-y) rfl rfl),rfl,?_,fun _ _ => rfl⟩
-  intro i hi
-  simp at hi
-  simp [Data.set,hi.1]
+theorem squareDiff_spec : Binary squareDiff (fun x y => (x-y)^2) 2 :=
+  Vector.differenceSquared.correct
 
 def compareVec : Block :=
   .seq (point 14 19 20) (reduce (.seq (pair 4) squareDiff))

@@ -20,6 +20,8 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 
 ## Stored graph operators
 
+[ShiftedLap](ShiftedLap.lean) instantiates the same normal equation code as the coordinate-list example with an implicit incidence matrix and its transpose. It stores the graph once and the diagonal weights separately. It computes (L + μI)x at a query price of 54m + 36n + 241. With a diagonal preconditioner the assembled solver takes at most 23 + k(54m + 67n + 278) instructions. The action and bound follow from the operator laws.
+
 [The 24-register operators](Edges.lean) read three length-prefixed arrays of source indices, target indices and weights. They use the supplied edge order. The [application layout](../MatrixAlgorithms/Application.lean) puts the output dimension first, followed by the length-prefixed operand and the graph block prefixed by its cell count. It writes a length-prefixed answer after the input and needs space for the one-past pointer. The word bound includes the full layout, even when the work for Bx depends only on the number of edges. Degree computation uses the three arrays followed by n and reuses n as the output header. It reads the weight array twice.
 
 [Assembly](Assembly.lean) clears one output vector and accumulates the two endpoint contributions. A self-loop adds its weight twice to the degree. Its two signed contributions cancel for the transposed incidence, and its flux is zero for the Laplacian. `Edges.simple_spec` specializes the Laplacian to a Mathlib simple graph when the adjacency matrices agree. [Assembled checks](Checks.lean) verify parallel edges, an isolated vertex, a loop and an edgeless graph.

@@ -1,0 +1,20 @@
+import MatrixAlgorithms.BatchChecks
+import MatrixAlgorithms.BilinearChecks
+import MatrixAlgorithms.DenseChecks
+import MatrixAlgorithms.FactorChecks
+import MatrixAlgorithms.FreivaldsChecks
+import MatrixAlgorithms.FreivaldsSupplyChecks
+import MatrixAlgorithms.GramChecks
+import MatrixAlgorithms.IndexedChecks
+import MatrixAlgorithms.InverseChecks
+import MatrixAlgorithms.NormalChecks
+import MatrixAlgorithms.PipelineChecks
+import MatrixAlgorithms.ProductChecks
+import MatrixAlgorithms.ProjectedChecks
+import MatrixAlgorithms.ReductionChecks
+import MatrixAlgorithms.RichardsonChecks
+import MatrixAlgorithms.SharedChecks
+import MatrixAlgorithms.SparseChecks
+import MatrixAlgorithms.VectorChecks
+
+/-! Regression suite for MatrixAlgorithms. Built, audited and replayed alongside the library. -/

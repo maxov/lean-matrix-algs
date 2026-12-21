@@ -98,7 +98,7 @@ theorem prepare_spec {z : Request F} {reuse : Bool}
     ∃ d, Exec w (prepare reuse) s d 12 ∧ Located op z d ∧
       d.regs 23 = .inl (z.limit op+2) ∧ d.regs 22 = .inl (z.limit op+2+extra reuse z.m) ∧
       d.mem = s.mem := by
-  obtain ⟨e,start,b,mem⟩ := locate_spec op zero h (by omega : z.limit op < 2^w)
+  obtain ⟨e,start,b,mem⟩ := locate_spec (z := z) op zero h (by omega : z.limit op < 2^w)
   have increment : e.regs (if reuse then 0 else 14) = .inl (extra reuse z.m) := by
     cases reuse
     · exact b.rows

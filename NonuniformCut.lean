@@ -1,18 +1,8 @@
-import NonuniformCut.BatchChecks
-import NonuniformCut.ComponentChecks
 import NonuniformCut.CubeCuts
-import NonuniformCut.DigitChecks
 import NonuniformCut.Embedding
-import NonuniformCut.GramChecks
 import NonuniformCut.GraphRAM
-import NonuniformCut.GridChecks
-import NonuniformCut.MeshChecks
-import NonuniformCut.ProjectChecks
-import NonuniformCut.RadiusChecks
 import NonuniformCut.ReductionRAM
 import NonuniformCut.ScoreExamples
-import NonuniformCut.TrialChecks
-import NonuniformCut.WeightChecks
 
 /-! Nonuniform sparsest cut with finite sign sampling.
 
