@@ -1,4 +1,4 @@
-import Discrepancy.BasisChecks
+import Discrepancy.ProjectChecks
 import Discrepancy.DenseRAM
 import Discrepancy.Unique
 import Discrepancy.Examples
