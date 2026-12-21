@@ -487,11 +487,11 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Bridge` — `real_slack_of_bound`, `controlled_of_small`
 - [ ] `Discrepancy.Cauchy` — `freeze_estimate`, `paired_estimate`
 - [ ] `Discrepancy.Clip` — `spectralCap`, `spectralCap_reserve`
-- [ ] `Discrepancy.Column` † — `directions`, `round_correct`
+- [x] `Discrepancy.Column` † — `directions`, `round_correct`
 - [ ] `Discrepancy.Combine` — `combined_curvature_bound`, `combined_curvature`
 - [ ] `Discrepancy.Compact` — `level_compact`, `exists_best`
 - [ ] `Discrepancy.Compression` — `sq_le_scalar`, `axis_bounds`
-- [ ] `Discrepancy.Costs` — `counts`, `counts_bound`
+- [x] `Discrepancy.Costs` — `counts`, `counts_bound`
 - [ ] `Discrepancy.Cubic` — `value_smooth`, `cubic_derivatives`
 - [ ] `Discrepancy.Curves` — `Small`, `Controlled`
 - [x] `Discrepancy.Determinant` — `detRun`, `detRun_correct`
@@ -521,16 +521,16 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Reset` — `Feas.enlarge`, `Feas.reset`
 - [ ] `Discrepancy.Rounded` — `controlled_center`, `rounded_trial`
 - [ ] `Discrepancy.Rows` — `rational_cost_column_of_basis`, `rational_direction`
-- [ ] `Discrepancy.Run` — `Visited`, `visited_output`
+- [x] `Discrepancy.Run` — `Visited`, `visited_output`
 - [ ] `Discrepancy.Scalar` — `barrier_second_le`, `barrier_descent`
 - [ ] `Discrepancy.Scale` — `positive_eval`, `charpoly_test`
-- [ ] `Discrepancy.Search` — `machine`, `certified`
+- [x] `Discrepancy.Search` — `machine`, `certified`
 - [ ] `Discrepancy.Select` — `linear_smul_ineq`, `select_direction`
 - [ ] `Discrepancy.Snap` — `rationalIndex_eq`, `rndRat_cast`
-- [ ] `Discrepancy.Solve` † — `trajectory`, `solve_correct`
+- [x] `Discrepancy.Solve` † — `trajectory`, `solve_correct`
 - [ ] `Discrepancy.Start` † — `initial`, `start_le`
 - [ ] `Discrepancy.State` — `IsBest`, `Endpoint`
-- [ ] `Discrepancy.StepCount` — `estimates_of_freeze`, `estimates_of_pair`
+- [x] `Discrepancy.StepCount` — `estimates_of_freeze`, `estimates_of_pair`
 - [ ] `Discrepancy.Support` — `projector_rational`, `support_rational`
 - [ ] `Discrepancy.Surrogate` — `budget`, `grid_signing`
 - [ ] `Discrepancy.Tangent` — `curvature_of_unit`
@@ -740,3 +740,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11g, `Double.execute` and `inverse_work` charge the doubled layout, signed quadrants, one rational Gauss–Jordan inverse, two strided extraction passes and halt. All dimensions including zero cost at most 384n³+204n²+46n+46. `RealifyChecks` tests swaps, signs and a singular input. Full build and audit of 24,482 declarations passed, Discrepancy replayed 246 modules.
 - 11h, `Input.direction_run` realizes both velocity blocks of the unique projected branch. The input is the ordered rational Jacobian, diagonal weights and symmetric cost, with dimensions. Each complete call costs at most 11,900(B+1)⁴, excluding formation of these data. Full build and audit of 24,500 declarations passed, Discrepancy replayed 248 modules.
 - 11h, `Halving.prefix_work` and `search_work` implement both loops from the budget, initial potential and all ordered tagged potential lists. Both decrease thresholds are computed on the machine. The charge is 23+11 levels+15 tests through halt. The 75-step example stops at equality with a nonempty suffix. Full build and audit of 24,706 declarations passed, Discrepancy replayed 258 modules.
+- 11h, `Input.search_calls` and `round_calls` give the original signing guarantee with a chain of through-halt stop and halving executions. Every returned position determines the actual successor even on ties. `path` gives at most 29 checks+11 scales+15 tests using the actual counts. This charges ordered potential selection and active-dimension checks, excluding generation of the state and potential data. Full build and audit of 24,772 declarations passed, Discrepancy replayed 264 modules.
