@@ -1,4 +1,4 @@
-import Discrepancy.RealifyIndex
+import Discrepancy.RealifyChecks
 import Discrepancy.ScaleChecks
 import Discrepancy.TaylorChecks
 import Discrepancy.GridChecks

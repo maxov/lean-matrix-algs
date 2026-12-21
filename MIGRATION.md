@@ -30,7 +30,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 11d · Keep independent uniform-cut mathematics. Connect schedules, tapes and operation counts to verified calls with explicit routing hypotheses.
 - [x] 11e · Keep nonuniform gap and rounding mathematics. Replace banked graph certificate, verify rational computation and finite randomness.
 - [x] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
-- [ ] 11g · Use independent elimination mathematics and native Gram and solve bounds for row selection, projection and interpolation.
+- [x] 11g · Use independent elimination mathematics and native Gram and solve bounds for row selection, projection and interpolation.
 - [ ] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
 - [ ] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
 - [ ] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
@@ -473,9 +473,9 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11g
 
-- [ ] `Discrepancy.Charpoly` † — `scaleFor_spec`, `rational_grid_signing`
+- [x] `Discrepancy.Charpoly` † — `scaleFor_spec`, `rational_grid_signing`
 - [x] `Discrepancy.ColumnScan` † — `fin_prefix`, `scanColumns_spec`
-- [ ] `Discrepancy.Exact` † — `inverse`, `inverse_correct`
+- [x] `Discrepancy.Exact` † — `inverse`, `inverse_correct`
 - [x] `Discrepancy.ProjectorRun` † — `projection`, `projection_eq`
 - [x] `Discrepancy.RowSelect` † — `cost_bound`, `rational_column`
 
@@ -737,3 +737,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11g, `Translate.psd_work` and `decides` include input negation and a cached test at zero. The exact Boolean has a bound of 16n⁴+85n³+290n²+421n+359 through halt, with the equivalence to positive semidefiniteness conditional on Hermiticity. Full build and audit of 24,236 declarations passed, Discrepancy replayed 217 modules.
 - 11g, `Dyadic.execute` computes the original `search` through halt. It derives the trace from the cached polynomial, extracts the reduced numerator and denominator, doubles to the radius and halves exactly `2H+7` times. For trace height H, work is O((n²+H+1)²), with width depending only on n. `approximates` retains the nonzero PSD hypotheses. Full build and audit of 24,317 declarations passed, Discrepancy replayed 234 modules.
 - 11g, `doubled_inverse` proves the doubled real action has exactly the same inverse as `Exact.inverse` in all four quadrants. The reverse argument uses the first block column of an arbitrary right inverse, so singular inputs are covered. Full build and audit of 24,344 declarations passed, Discrepancy replayed 237 modules.
+- 11g, `Double.execute` and `inverse_work` charge the doubled layout, signed quadrants, one rational Gauss–Jordan inverse, two strided extraction passes and halt. All dimensions including zero cost at most 384n³+204n²+46n+46. `RealifyChecks` tests swaps, signs and a singular input. Full build and audit of 24,482 declarations passed, Discrepancy replayed 246 modules.
