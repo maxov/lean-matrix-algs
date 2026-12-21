@@ -433,7 +433,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `NonuniformCut.Entropy` — `av_div_const`, `entropy`
 - [ ] `NonuniformCut.Exact` — `gramDist`, `rational_rounding`
 - [ ] `NonuniformCut.Examples` — `signedGram`, `multi`
-- [ ] `NonuniformCut.Fast` — `fastScore_size`, `fastScore_cast`
+- [x] `NonuniformCut.Fast` — `fastScore_size`, `fastScore_cast`
 - [x] `NonuniformCut.Frequencies` — `gridSet_ball`, `ball_grid_compress`
 - [ ] `NonuniformCut.FromGram` — `roundGram`, `gram_rounding`
 - [ ] `NonuniformCut.Gap` — `two_le_card_of_demand`, `integrality_gap`
@@ -443,7 +443,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `NonuniformCut.Height` — `small_div`, `digits_of_small`
 - [ ] `NonuniformCut.Local` — `growth`, `AtScale`
 - [ ] `NonuniformCut.Matrix` — `feasible_iff_gram`, `sdp_as_matrices`
-- [ ] `NonuniformCut.Mesh` — `mesh_step`, `mesh_spec`
+- [x] `NonuniformCut.Mesh` — `mesh_step`, `mesh_spec`
 - [ ] `NonuniformCut.Minima` — `optimal_cut_of_rounding`, `transfer`
 - [ ] `NonuniformCut.Minor` — `det_extend`
 - [ ] `NonuniformCut.Moments` — `partial_exp`, `proj_exp`
@@ -697,3 +697,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11e, finite randomness. Tapes.supply_arrays produces m independent, contiguous trial arrays on Frontier WordRAM. A budget k at least their total length allows an unused suffix. The program uses single-bit queries, at most k of them, and 6k+7 instructions including halt. Tapes.reduction combines the free-cut execution and the original conditional SolverPoint theorem with this distribution and selection on the exact score rows. The nonfree case can take k = m·bitBound(n,b), with b bounding the solver entries. No bit-size hypothesis on the original graph implies such a bound on the external solver output. These are separate calls, without a claim of computing the scores or moving the data between machines. Full build, audit of 20,794 declarations and NonuniformCut replay (128) passed.
 - 11e, compressed frequencies. Compressed.work computes the weighted midrange from entry indices, mesh size and inner means using no stored sets. The proof splits each ball among tied entries. Its cost for one vertex and scale is at most 16n²+21n+14 through halt, with grid positions in field cells. Compressed.fast_run specializes the result to the arrays used in fastScore. Includes an example with 16-bit addresses and 10^80 grid positions, simultaneous entries and a late vertex. Computing those arrays is separate. Full build, audit of 20,945 declarations and NonuniformCut replay (136) passed.
 - 7b/11e, rounding arithmetic. IntegerSearch uses doubling and halving on seven caller-chosen registers. ceil_spec returns the natural ceiling in a field cell in 7 steps for zero output and 11·clog₂(output)+11 otherwise. sqrt_spec on a natural field input returns its integer square root in 11·clog₂(output+1)+10 steps. Both costs are exact for the block. The proofs use no rounding opcode or word-sized output assumption. Full build, audit of 21,035 declarations and RAMLib replay (36) passed.
+- 11e, complete per-scale evaluation. MeshRAM.work computes fastScore directly from the vertex, radius, distance matrix and projected vector. Setup maximizes total quotients and takes one ceiling, then two working rows hold entry positions and inner means. Through halt the bound is 39n²+57n+43+11·clog₂(mesh)+11n·max(clog₂(entry)). Width depends only on n². No positivity assumption is required, even for empty inner balls. The 10^80+1 mesh regression costs at most 12,335 instructions with 32-bit addresses. Full build, audit of 21,235 declarations and NonuniformCut replay (149) passed.
