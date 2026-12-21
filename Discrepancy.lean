@@ -1,4 +1,4 @@
-import Discrepancy.TaylorCall
+import Discrepancy.TaylorChecks
 import Discrepancy.GridChecks
 import Discrepancy.CharChecks
 import Discrepancy.DetChecks
