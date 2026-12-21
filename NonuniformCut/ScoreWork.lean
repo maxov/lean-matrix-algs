@@ -7,7 +7,8 @@ namespace SC.Scores
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic MatrixAlgorithms.Dense
 
 def answer (a : Input) := List.ofFn (indicator (result a.C a.D a.F 0))
-def program : Block := .seq setup (.seq batch output)
+def selectOutput : Block := .seq batch output
+def program : Block := .seq setup selectOutput
 
 def size (n m : ℕ) := n + m*(n^3+1)
 def budget (n m : ℕ) := 10+(batchCost n m + outputCost n)
@@ -50,6 +51,18 @@ theorem space {n m w : ℕ} (width : Cslib.WordRAM.logWidth 8 (size n m) ≤ w) 
   rw [Nat.succ_mul,Nat.mul_succ] at square
   omega
 
+theorem selectOutput_spec {n m w p q r : ℕ} {C D : Fin n → Fin n → ℚ}
+    {F : Matrix (Fin m) (Fin n) ℚ} {s : State} (h : Trials s w p q r C D F)
+    (idx : s.regs 21 = .inl m) (cols : n < 2^w) :
+    ∃ d, ExecWithin w selectOutput s d (batchCost n m + outputCost n) ∧
+      slice 26 Rational.vector w (List.ofFn (indicator (result C D F 0))) d := by
+  obtain ⟨v,loop,win⟩ := batch_spec h idx
+  have keep := Frame.scratch loop {3,4,10,11,12,13,14,15,16,17,18,19,21,23,24,25,26} (by decide)
+  obtain ⟨d,run,out⟩ := output_spec win ((keep.reg 0 (by decide)).trans h.control)
+    ((keep.reg 1 (by decide)).trans h.one) ((keep.reg 2 (by decide)).trans h.size)
+    ((keep.reg 8 (by decide)).trans h.zero) cols
+  exact ⟨d,loop.seq run,out⟩
+
 theorem realizes :
     Realizes program start (slice 26 Rational.vector) answer
       (fun a => budget a.n a.m) (fun _ _ => True) := by
@@ -57,12 +70,8 @@ theorem realizes :
   obtain ⟨fit,rows,cols⟩ := space width
   obtain ⟨u,init,h,idx⟩ := setup_spec (s := initial a) a rfl
     (Cslib.GenericRAM.State.outputsSlice_initList (M := Q) (r := 28) (.inl 0) _ rfl) fit rows cols
-  obtain ⟨v,loop,win⟩ := batch_spec h idx
-  have keep := Frame.scratch loop {3,4,10,11,12,13,14,15,16,17,18,19,21,23,24,25,26} (by decide)
-  obtain ⟨d,run,out⟩ := output_spec win ((keep.reg 0 (by decide)).trans h.control)
-    ((keep.reg 1 (by decide)).trans h.one) ((keep.reg 2 (by decide)).trans h.size)
-    ((keep.reg 8 (by decide)).trans h.zero) cols
-  exact ⟨d,init.within.seq (loop.seq run),out,trivial⟩
+  obtain ⟨d,run,out⟩ := selectOutput_spec h idx cols
+  exact ⟨d,init.within.seq run,out,trivial⟩
 
 theorem work : UniformComputableInOLogWord input Rational.vector answer
     (fun a => size a.n a.m) (· + 1) :=
