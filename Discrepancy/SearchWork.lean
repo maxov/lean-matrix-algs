@@ -28,35 +28,32 @@ theorem potentials (pick : a.Choose) :
 def searchTime (B : ℕ) :=
   29*(2000*B^66+1)+41*(2000*B^66*(32*Nat.clog 2 B))
 
-theorem search_calls (pick : a.Choose) :
+theorem search_calls (pick : a.Choose) {extra : a.Space → ℕ → Prop} {P : ℕ}
+    (aux : ∀ x, Visited (a.searcher pick) (limit n d) a.initial x → x.done = false →
+      ∃ t, extra x t ∧ t ≤ P) :
     let b := limit n d
     let m := a.searcher pick
     let u := counts m b (2000*b^66) a.initial
     ∃ (y : a.Space) (q : a.Space → ℚ), a.solveWith pick = some y.output ∧ Goal r a.A a.z y.output ∧
       charge u ≤ searchTime b ∧
-      ∀ w, Width b w → ∃ t, Calls m b q a.active w a.initial y t ∧ t ≤ charge u := by
+      ∀ w, Width b w → ∃ t, Calls m b q a.active extra w a.initial y t ∧
+        t ≤ charge u+2000*b^66*P := by
   obtain ⟨j,y,hr,hs,hj,_,hg,_⟩ := a.trajectory pick
   obtain ⟨q,data⟩ := a.potentials pick
   have count : ∀ x k, ((a.searcher pick).trials x k).length ≤ 2 :=
     fun x => x.count (parameters n d r) pick
   refine ⟨y,q,hs,hg,(charge_bound count hr).trans ?_,fun w hw =>
-    path (certified (parameters n d r) pick) hw ?_ count data .start hr⟩
+    ?_⟩
   · unfold searchTime
     have le := (Nat.sub_le (depth (limit n d)) 1).trans (depth_le _)
     gcongr
-  · intro x
-    have := x.size
-    exact ⟨by unfold active; omega,rfl⟩
+  · have check (x : a.Space) : a.active x ≤ limit n d ∧
+        (a.searcher pick).done x = decide (a.active x = 0) := by
+      have := x.size
+      exact ⟨by unfold active; omega,rfl⟩
+    obtain ⟨t,run,le⟩ := path (certified (parameters n d r) pick) hw check count data aux .start hr
+    exact ⟨_,run,le.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hj) _)⟩
 
-theorem round_calls :
-    let b := limit n d
-    ∃ (y : a.Space) (q : a.Space → ℚ), a.round = some y.output ∧ Goal r a.A a.z y.output ∧
-      ∀ w, Width b w → ∃ t, Calls (a.searcher a.pickColumn) b q a.active w a.initial y t ∧
-        t ≤ searchTime b := by
-  obtain ⟨y,q,eq,goal,bound,exec⟩ := a.search_calls a.pickColumn
-  refine ⟨y,q,eq,goal,fun w hw => ?_⟩
-  obtain ⟨t,run,le⟩ := exec w hw
-  exact ⟨_,run,le.trans bound⟩
 
 end
 end MatrixDiscrepancy.Algorithm.Input

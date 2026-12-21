@@ -42,15 +42,15 @@ theorem select_run (h : ExactAt m q x) (a : AnalyticSearch m B)
   obtain ⟨eq,scales,trials⟩ := agrees h a (depth B-1) 2
   exact ⟨_,_,go,eq,by rw [← scales,← trials]; exact ht⟩
 
-/-- A sequence of Frontier executions indexed by its total instruction
-count, with each successor identified by the machine's returned pair. -/
-inductive Calls (m : Machine α) (B : ℕ) (q : α → ℚ) (active : α → ℕ) (w : ℕ) :
+/-- A sequence of Frontier executions indexed by its instruction budget, with each successor identified by the machine's returned pair. -/
+inductive Calls (m : Machine α) (B : ℕ) (q : α → ℚ) (active : α → ℕ)
+    (extra : α → ℕ → Prop) (w : ℕ) :
     α → α → ℕ → Prop where
-  | done {x t} (check : StopRun w (active x) true t) : Calls m B q active w x x t
-  | next {x y z k b i t u r} (check : StopRun w (active x) false t)
-      (exactData : ExactAt m q x) (call : SelectRun w (request m B q x) i u)
-      (picked : decode m x i = some (k,b,y)) (tail : Calls m B q active w y z r) :
-      Calls m B q active w x z (t+u+r)
+  | done {x t} (check : StopRun w (active x) true t) : Calls m B q active extra w x x t
+  | next {x y z k b i t u r d} (check : StopRun w (active x) false t)
+      (paid : extra x d) (exactData : ExactAt m q x) (call : SelectRun w (request m B q x) i u)
+      (picked : decode m x i = some (k,b,y)) (tail : Calls m B q active extra w y z r) :
+      Calls m B q active extra w x z (t+d+u+r)
 
 def charge (u : Usage) := 29*u.checks+11*u.scales+15*u.tested
 

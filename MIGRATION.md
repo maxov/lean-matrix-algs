@@ -31,7 +31,7 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 11e · Keep nonuniform gap and rounding mathematics. Replace banked graph certificate, verify rational computation and finite randomness.
 - [x] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
 - [x] 11g · Use independent elimination mathematics and native Gram and solve bounds for row selection, projection and interpolation.
-- [ ] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
+- [x] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
 - [ ] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
 - [ ] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
 - [ ] 12c · Delete interpreter, compiler, flat stack, tape simulation, banked roots and obsolete smoke tests after recovery of client guarantees.
@@ -481,63 +481,63 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11h
 
-- [ ] `Discrepancy.Base` — `projected_column`, `projected_descent`
-- [ ] `Discrepancy.Binomial` — `second_index`, `moments`
-- [ ] `Discrepancy.Branch` — `branch_exists`, `reverse_path`
-- [ ] `Discrepancy.Bridge` — `real_slack_of_bound`, `controlled_of_small`
-- [ ] `Discrepancy.Cauchy` — `freeze_estimate`, `paired_estimate`
-- [ ] `Discrepancy.Clip` — `spectralCap`, `spectralCap_reserve`
+- [x] `Discrepancy.Base` — `projected_column`, `projected_descent`
+- [x] `Discrepancy.Binomial` — `second_index`, `moments`
+- [x] `Discrepancy.Branch` — `branch_exists`, `reverse_path`
+- [x] `Discrepancy.Bridge` — `real_slack_of_bound`, `controlled_of_small`
+- [x] `Discrepancy.Cauchy` — `freeze_estimate`, `paired_estimate`
+- [x] `Discrepancy.Clip` — `spectralCap`, `spectralCap_reserve`
 - [x] `Discrepancy.Column` † — `directions`, `round_correct`
-- [ ] `Discrepancy.Combine` — `combined_curvature_bound`, `combined_curvature`
-- [ ] `Discrepancy.Compact` — `level_compact`, `exists_best`
-- [ ] `Discrepancy.Compression` — `sq_le_scalar`, `axis_bounds`
+- [x] `Discrepancy.Combine` — `combined_curvature_bound`, `combined_curvature`
+- [x] `Discrepancy.Compact` — `level_compact`, `exists_best`
+- [x] `Discrepancy.Compression` — `sq_le_scalar`, `axis_bounds`
 - [x] `Discrepancy.Costs` — `counts`, `counts_bound`
-- [ ] `Discrepancy.Cubic` — `value_smooth`, `cubic_derivatives`
-- [ ] `Discrepancy.Curves` — `Small`, `Controlled`
+- [x] `Discrepancy.Cubic` — `value_smooth`, `cubic_derivatives`
+- [x] `Discrepancy.Curves` — `Small`, `Controlled`
 - [x] `Discrepancy.Determinant` — `detRun`, `detRun_correct`
-- [ ] `Discrepancy.Direction` — `weighted_direction`, `good_direction`
-- [ ] `Discrepancy.Disk` — `disk_holomorphic_inverse`, `disk_model_of_perturbations`
-- [ ] `Discrepancy.Examples` † — `edgeExample`, `rowsExample`
-- [ ] `Discrepancy.Existence` — `endpoint`, `signing`
-- [ ] `Discrepancy.Faces` — `round_le`, `rounding`
+- [x] `Discrepancy.Direction` — `weighted_direction`, `good_direction`
+- [x] `Discrepancy.Disk` — `disk_holomorphic_inverse`, `disk_model_of_perturbations`
+- [x] `Discrepancy.Examples` † — `edgeExample`, `rowsExample`
+- [x] `Discrepancy.Existence` — `endpoint`, `signing`
+- [x] `Discrepancy.Faces` — `round_le`, `rounding`
 - [x] `Discrepancy.Freeze` — `freeze_sum`, `freeze_trial`
-- [ ] `Discrepancy.Grid` — `bcap`, `bcap_reserve`
-- [ ] `Discrepancy.GridSlopes` — `bcap_Q_rational`, `bcap_slopes`
-- [ ] `Discrepancy.Init` — `initial_feasible`, `normalized_of_endpoint`
-- [ ] `Discrepancy.Local` — `gap_continuousAt`, `local_min_of_best`
-- [ ] `Discrepancy.Moment` — `moment_deriv_eventually`, `moment_continuousAt`
-- [ ] `Discrepancy.Normalization` — `normalized_variance`, `signing_of_normalized`
+- [x] `Discrepancy.Grid` — `bcap`, `bcap_reserve`
+- [x] `Discrepancy.GridSlopes` — `bcap_Q_rational`, `bcap_slopes`
+- [x] `Discrepancy.Init` — `initial_feasible`, `normalized_of_endpoint`
+- [x] `Discrepancy.Local` — `gap_continuousAt`, `local_min_of_best`
+- [x] `Discrepancy.Moment` — `moment_deriv_eventually`, `moment_continuousAt`
+- [x] `Discrepancy.Normalization` — `normalized_variance`, `signing_of_normalized`
 - [x] `Discrepancy.OrderedScan` † — `Scanned`, `real_scan`
-- [ ] `Discrepancy.Perturb` — `cubic_small`, `freeze_small`
-- [ ] `Discrepancy.Pieces` — `cap_and_slopes_rational`, `piece_moments`
-- [ ] `Discrepancy.Positive` — `margin_bound`, `pd_eventually`
-- [ ] `Discrepancy.Power` — `reserve_change`, `reciprocal_slack_bound`
+- [x] `Discrepancy.Perturb` — `cubic_small`, `freeze_small`
+- [x] `Discrepancy.Pieces` — `cap_and_slopes_rational`, `piece_moments`
+- [x] `Discrepancy.Positive` — `margin_bound`, `pd_eventually`
+- [x] `Discrepancy.Power` — `reserve_change`, `reciprocal_slack_bound`
 - [x] `Discrepancy.Program` — `snap`, `freeze`
-- [ ] `Discrepancy.Quantitative` — `flip_curvature`, `normalized_trial`
-- [ ] `Discrepancy.RationalData` — `trialJac_rational`, `rational_data`
+- [x] `Discrepancy.Quantitative` — `flip_curvature`, `normalized_trial`
+- [x] `Discrepancy.RationalData` — `trialJac_rational`, `rational_data`
 - [x] `Discrepancy.RationalDirection` † — `FromColumn`, `rational_good_direction`
-- [ ] `Discrepancy.RationalProjector` — `rational_column`, `rational_cost_column`
-- [ ] `Discrepancy.RealRows` — `ProjectedDirection`, `real_direction`
-- [ ] `Discrepancy.Reset` — `Feas.enlarge`, `Feas.reset`
+- [x] `Discrepancy.RationalProjector` — `rational_column`, `rational_cost_column`
+- [x] `Discrepancy.RealRows` — `ProjectedDirection`, `real_direction`
+- [x] `Discrepancy.Reset` — `Feas.enlarge`, `Feas.reset`
 - [x] `Discrepancy.Rounded` — `controlled_center`, `rounded_trial`
-- [ ] `Discrepancy.Rows` — `rational_cost_column_of_basis`, `rational_direction`
+- [x] `Discrepancy.Rows` — `rational_cost_column_of_basis`, `rational_direction`
 - [x] `Discrepancy.Run` — `Visited`, `visited_output`
 - [x] `Discrepancy.Scalar` — `barrier_second_le`, `barrier_descent`
-- [ ] `Discrepancy.Scale` — `positive_eval`, `charpoly_test`
+- [x] `Discrepancy.Scale` — `positive_eval`, `charpoly_test`
 - [x] `Discrepancy.Search` — `machine`, `certified`
-- [ ] `Discrepancy.Select` — `linear_smul_ineq`, `select_direction`
+- [x] `Discrepancy.Select` — `linear_smul_ineq`, `select_direction`
 - [x] `Discrepancy.Snap` — `rationalIndex_eq`, `rndRat_cast`
 - [x] `Discrepancy.Solve` † — `trajectory`, `solve_correct`
-- [ ] `Discrepancy.Start` † — `initial`, `start_le`
-- [ ] `Discrepancy.State` — `IsBest`, `Endpoint`
+- [x] `Discrepancy.Start` † — `initial`, `start_le`
+- [x] `Discrepancy.State` — `IsBest`, `Endpoint`
 - [x] `Discrepancy.StepCount` — `estimates_of_freeze`, `estimates_of_pair`
-- [ ] `Discrepancy.Support` — `projector_rational`, `support_rational`
-- [ ] `Discrepancy.Surrogate` — `budget`, `grid_signing`
-- [ ] `Discrepancy.Tangent` — `curvature_of_unit`
+- [x] `Discrepancy.Support` — `projector_rational`, `support_rational`
+- [x] `Discrepancy.Surrogate` — `budget`, `grid_signing`
+- [x] `Discrepancy.Tangent` — `curvature_of_unit`
 - [x] `Discrepancy.Trial` — `trialM_pd`, `trialM_margin`
 - [x] `Discrepancy.Unique` † — `projected_unique`, `Input.directions_unique`
-- [ ] `Discrepancy.Unit` — `unit_factor`, `select_unit_direction`
-- [ ] `Discrepancy.WeightedCap` — `slopes_with_support`, `slopes`
+- [x] `Discrepancy.Unit` — `unit_factor`, `select_unit_direction`
+- [x] `Discrepancy.WeightedCap` — `slopes_with_support`, `slopes`
 
 ### 12a
 
@@ -744,3 +744,6 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 7c/11h, `IntegerSearch.floor_spec` computes the signed floor by two natural ceiling searches. Frontier has no floor instruction. A magnitude bound n costs at most 22 clog₂(n+1)+25 instructions in the ordered field, with no conversion to a word. Full build and audit of 24,782 declarations passed, RAMLib replayed 48 modules.
 - 11h, `Motion.move_work` charges exponentiation, quadratic curvature, both signed floors, stores and halt. `Input.move_calls` applies this to both orientations at every visited active state. Each pair costs at most 96+136k+44 clog₂(B+7) at level k. `MoveChecks` covers both directions of a half-grid tie. Full build and audit of 24,912 declarations passed, Discrepancy replayed 275 modules.
 - 11h, `Near.find_work` computes the first strictly eligible active position and sign, costing at most 22+4k+13i through halt after i inspections. `Input.freeze_call` matches the shrinking state’s enumeration. Tests include equality, ties between eligible positions, no hit and empty data. Full build and audit of 25,039 declarations passed, Discrepancy replayed 283 modules.
+- 11h, `Input.round_calls` combines the signing guarantee with the full schedule of verified calls on their own operands. `path` charges 29 checks+11 scales+15 tests+j P with P covering each update’s scan, freeze and both motions at every level. `roundTime B` is bounded by 700000029(B+1)⁷⁰. Full build and audit of 25,054 declarations passed, Discrepancy replayed 285 modules.
+
+  Scope of 11h at 49da1e9 is a count on `StepCount.Machine`, whose generator and potential are arbitrary functions. The analytic `State` uses changing index types and a reconstruction function. The projected direction uses certified support and rational representatives obtained by choice. A single RAM signing theorem from raw matrices would additionally require an effective construction of supports and slopes, the weight, Jacobian and energy arrays, potential evaluation, routing and reconstruction. None of that work is charged by this sum of executions or included implicitly in a raw matrix encoding. The original analytic results, hypotheses, counts and exact arithmetic checks remain.

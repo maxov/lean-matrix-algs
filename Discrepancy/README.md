@@ -56,9 +56,11 @@ The [rounding algorithm](Column.lean) takes rational starting coordinates and ma
 | [`Input.trial_test`](Trajectory.lean) | Every generated candidate has rational comparison operands. The [Frontier program](TrialTest.lean) reads the two potentials and required decrease from cells 0–2. It accepts equality, writes the flag to cell 3, and halts within 12 instructions at every width of at least four bits. This holds over both ℚ and ℝ. The comparison excludes computing its operands. |
 | [`StepCount.counts_bound`](Costs.lean) | Counts stopping checks, levels, candidates and tests along the accepted path. |
 | [`StepCount.Halving.prefix_work`](HalvingWork.lean) | Given B, the starting potential and ordered lists of (freeze tag, potential) at each scale, [`execute`](HalvingWork.lean) returns the first passing exponent and position, or a zero position on exhaustion. It computes both thresholds and costs at most 23 + 11 per visited level + 15 per tested candidate through halt. |
-| [`Input.round_calls`](SearchWork.lean) | On the original signing trajectory, the stop and search executions return the same successor at each step, including ties. [`path`](SearchTrajectory.lean) bounds the sum of the instruction counts by `29 checks + 11 scales + 15 tests`. The initial potential and full ordered candidate lists are supplied at each update. |
+| [`Input.round_calls`](RoundWork.lean) | The signing theorem with executions for every update. [`path`](SearchTrajectory.lean) charges at most `29 checks + 11 scales + 15 tests + j P` for j updates. [P](RoundLevels.lean) covers direction selection once per update, a freeze scan and both orientations at every scheduled exponent, even those skipped after acceptance. The total budget `roundTime B` is at most `700000029(B+1)⁷⁰`. |
 
-The full search is a mathematical function that uses classical choice for rational representatives and certified branches. The executable routines cover individual operations. The search counts alone give no end-to-end RAM time or bit complexity bound.
+This is a sum of call budgets for the original operation counts. Each program runs through halt on its own input at a sufficient width. The caller supplies the active coordinates, the ordered weight, Jacobian and energy arrays, and the two types of potential input (the current value and ordered tagged candidate values). Each selected position determines the actual next state, including ties.
+
+An end-to-end signing program would also need to construct these data, evaluate the potentials, route intermediate results and reconstruct signs. The mathematical states use changing index types and a reconstruction function. The generator uses classical choices of rational representatives and certified branches. The search counts do not bound this work or give bit complexity.
 
 ## Verification
 
@@ -67,7 +69,7 @@ From the repository root, use the [project toolchain](../README.md#build-and-aud
 ```sh
 lake build Discrepancy
 lake env lean -DwarningAsError=true Discrepancy/Examples.lean
-lake env lean --run Replay.lean
+lake env lean --run Replay.lean Discrepancy
 ```
 
 [`Audit.lean`](../Audit.lean) checks the axiom dependencies of all project libraries after a full build.

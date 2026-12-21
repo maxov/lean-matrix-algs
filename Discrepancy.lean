@@ -1,6 +1,6 @@
 import Discrepancy.NearChecks
 import Discrepancy.MoveChecks
-import Discrepancy.SearchWork
+import Discrepancy.RoundWork
 import Discrepancy.HalvingChecks
 import Discrepancy.DirectionRun
 import Discrepancy.RealifyChecks
@@ -21,8 +21,11 @@ import Discrepancy.Examples
 * `Algorithm.Input.round_correct` gives the signing and search counts for
   Gaussian-rational data. `Algorithm.Input.directions_unique` characterizes
   each branch by an ordered scan of the weighted projector.
-* `RationalProjector.RowSelect.test_spec` and `Gaussian.Exact.interpolate_spec`
-  verify the dense RAM programs used for individual matrix operations.
+* `Algorithm.Input.round_calls` combines the signing theorem with verified
+  executions for direction selection, coordinate updates, freezing and
+  search on supplied operands. See the README for the scope of the bound.
+* `Gaussian.Exact.RAM.Dyadic.search_work` and
+  `Gaussian.Exact.RAM.Double.inverse_work` start from raw matrix entries.
 -/
 namespace MatrixDiscrepancy
 open scoped Matrix.Norms.L2Operator
