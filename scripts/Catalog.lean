@@ -3,6 +3,8 @@ import Lean
 /-!
 Find declarations and their defining modules in the compiled public roots.
 Use `lake env lean --run scripts/Catalog.lean mulVec` for a substring search.
+Use `--math` to search just AlgorithmMath, or `--tests`
+to add AlgorithmTests to the public roots.
 With `--tsv` emit module rows (M, name, direct imports) and declaration rows
 (D, module, full name, kind, type hash). Hashes are a change detector within
 one Lean version. Compare types in Lean before drawing conclusions.
@@ -11,12 +13,17 @@ open Lean
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let libs := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `UniformCut, `NonuniformCut,
-    `BitComplexity, `Discrepancy]
-  let all := args.contains "--tests"
+  let libs := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers, `GraphAlgorithms,
+    `BitComplexity, `Discrepancy, `SparsestCut, `AlgorithmTests]
+  let math := args.contains "--math"
+  let tests := args.contains "--tests"
+  if math && tests then
+    throw <| IO.userError "Choose either --math or --tests."
   let tsv := args.contains "--tsv"
   let queries := args.filter (!·.startsWith "--")
-  let roots := if all then libs ++ libs.map (· ++ `Tests) else libs
+  let roots := if math then #[`AlgorithmMath]
+    else if tests then libs
+    else libs.filter (· != `AlgorithmTests)
   let env ← importModules (roots.map fun n => { module := n }) {}
   for mod in env.header.moduleNames, md in env.header.moduleData do
     if !libs.contains mod.getRoot then continue

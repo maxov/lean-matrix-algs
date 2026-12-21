@@ -1,33 +1,84 @@
-# Migrating from the composable algorithms release
+# Migrating to the new libraries
 
-The baseline is [e4a1dbf](https://github.com/maxov/lean-matrix-algs/commit/e4a1dbfc8abebf6fc17ac4629fa5d5ef7ae9c366).
-All previous module paths still compile. Most moves preserve the entire
-declaration name. The old [Frontier migration ledger](../MIGRATION.md) and
-[comparison](../COMPARISON.md) refer to the earlier machine migration.
+All seven original umbrella imports still work. The library split preserves
+declaration names and namespaces from [53ab6a0](https://github.com/maxov/lean-matrix-algs/commit/53ab6a067a8e9fda5fa6ac44d8a3bfc515684b11).
+Use the new targets in build and replay commands.
 
-## Matrix imports
+| Previous subject | Production target | Mathematical import | Test import |
+|---|---|---|---|
+| RAMLib | `RAMLib` | `AlgorithmMath.Foundations` | `AlgorithmTests.Foundations` |
+| MatrixAlgorithms | `MatrixKernels` and `LinearSolvers` | `AlgorithmMath.Matrix` | `AlgorithmTests.Matrix` |
+| GraphAlgorithms | `GraphAlgorithms` | `AlgorithmMath.Graph` | `AlgorithmTests.Graph` |
+| BitComplexity | `BitComplexity` | `AlgorithmMath.Bits` | `AlgorithmTests.Bits` |
+| Discrepancy | `Discrepancy` | `AlgorithmMath.Discrepancy` | `AlgorithmTests.Discrepancy` |
+| UniformCut | `SparsestCut` via `SparsestCut.Uniform` | `AlgorithmMath.UniformCut` | `AlgorithmTests.UniformCut` |
+| NonuniformCut | `SparsestCut` via `SparsestCut.Nonuniform` | `AlgorithmMath.NonuniformCut` | `AlgorithmTests.NonuniformCut` |
 
-Prefix both columns with `MatrixAlgorithms.`. The first nine old modules
-in this table are forwarding imports. New code should use the right column.
+[MatrixAlgorithms](../MatrixAlgorithms.lean) imports both matrix libraries.
+[UniformCut](../UniformCut.lean) and [NonuniformCut](../NonuniformCut.lean)
+import the corresponding branch. The three files are compatibility roots.
+For a single operation use the [topic index](TOPICS.md).
 
-| Old import | Preferred import | Use |
+**Focused imports and test imports have moved.** The [map](imports.tsv)
+covers 1,029 retired paths from the flat layout and 687 from the intermediate directory layout. The 1,680 distinct entries include
+`Library.Math` and `Library.Tests`. Each old module maps directly to
+one or more current imports. For example, `MatrixAlgorithms.OperatorCost`
+exposed both plan prices and diagonal preconditioning. Clients using
+only plans can import `MatrixKernels.Operator.Plans`.
+
+## Update an existing project
+
+From this repository, look up a name, preview changes to a client and
+then apply them with `--write`.
+
+```sh
+python3 scripts/migrate_imports.py --lookup Discrepancy.Existence
+python3 scripts/migrate_imports.py ../MyProject/MyLibrary
+python3 scripts/migrate_imports.py --write ../MyProject/MyLibrary
+```
+
+The [script](../scripts/migrate_imports.py) accepts Lean files or directories.
+It handles one import per line, including `public import` and `import all`.
+It scans file headers, skips hidden directories and symbolic links, and
+leaves declarations and namespaces alone. Review the diff and rebuild the
+client. Change any module names in Lake targets, command lines and prose
+separately. A missing entry in the table means the path stayed the same
+or was outside the baseline. The script does not rename declarations.
+
+## Common moves
+
+| Previous import | Current import |
+|---|---|
+| `RAMLib.Algebraic.SamplerLaw` | [RAMLib.Sampling.Law](../RAMLib/Sampling/Law.lean) |
+| `MatrixAlgorithms.Convergence` | [AlgorithmMath.Matrix.Solver.Convergence](../AlgorithmMath/Matrix/Solver/Convergence.lean) |
+| `MatrixAlgorithms.SparseProduct` | [MatrixKernels.COO.Kernel](../MatrixKernels/COO/Kernel.lean) |
+| `MatrixAlgorithms.FreivaldsLaw` | [MatrixKernels.Freivalds.Law](../MatrixKernels/Freivalds/Law.lean) |
+| `GraphAlgorithms.Energy` | [GraphAlgorithms.Energy.Work](../GraphAlgorithms/Energy/Work.lean) |
+| `GraphAlgorithms.SampleCertified` | [GraphAlgorithms.Sampled.Certified](../GraphAlgorithms/Sampled/Certified.lean) |
+| `BitComplexity.TapeDot` | [BitComplexity.Streaming.TapeDot](../BitComplexity/Streaming/TapeDot.lean) |
+| `Discrepancy.Existence` | [AlgorithmMath.Discrepancy.Signing.Existence](../AlgorithmMath/Discrepancy/Signing/Existence.lean) |
+| `UniformCut.Reference` | [SparsestCut.Uniform.Reference.Policy](../SparsestCut/Uniform/Reference/Policy.lean) |
+| `NonuniformCut.EndToEnd` | [AlgorithmMath.NonuniformCut.Reduction.EndToEnd](../AlgorithmMath/NonuniformCut/Reduction/EndToEnd.lean) |
+
+## Earlier matrix imports
+
+For clients of [e4a1dbf](https://github.com/maxov/lean-matrix-algs/commit/e4a1dbfc8abebf6fc17ac4629fa5d5ef7ae9c366),
+prefix the old imports with `MatrixAlgorithms.`. The recommended imports are complete.
+
+| Old import | Recommended import | Use |
 |---|---|---|
-| `PairSums` | `Vector.Basic` | Pure pair, scale, dot and reduction definitions |
-| `PairReduction`, `Reductions` | `Vector.Reduction` | Compiled expressions and standard examples together |
-| `Sparse` | `COO.Basic` | Coordinate matrices, table, input, result and row formula |
-| `SparseWork` | `COO.MulVec` | Live, initialized, through-halt and asymptotic guarantees |
-| `DenseWork` | `Dense.MulVec` | The same stages with length-prefixed rows |
-| `OperatorAlgebra`, `OperatorCost` | `Operator.Plans` | Constructors, action and cost rules, and standalone queries |
-| `PlanSolver` | `Solver.Richardson` | Plans with a compositional iterative solver |
-| `VectorInput`, `VectorWork`, `Pointwise`, `VectorCompose`, `Normalize`, `Reciprocal` | `Vector.Basic` for functions | Keep the original imports for the respective programs |
-| `DenseInput` | `Dense.Basic` for inputs and results | Keep `DenseInput` for encodings |
-| `SparseInput` | `COO.Basic` for `Table` and `Input` | Keep `SparseInput` for encodings |
-| `SparseProduct` | `COO.MulVec` for complete execution | Keep `SparseProduct` for the live scatter kernel |
-| `DenseWork`, `SparseWork` for address calculations | `Dense.Layout`, `COO.Layout` | Locate data without setting up or executing the product |
-| `RowMajor`, `Inverse`, `SolveWork`, `BatchSolve`, `Gram` | `Flat`, `Elimination.Basic`, `Rank` for mathematics | Keep the old program imports for machine results |
-| `Middle` | `Median` for the upper median and tie law | Keep `Middle` for the kernel |
-| `OperatorInput`, `Preconditioners` for leaves | `Operator.Family` | Storage and standard implementations without a solver |
-| `NormalWork` for `Operator.weightedNormal` | `Operator.Normal` | Shared plan construction. Keep `NormalWork` for the sparse instance |
+| `PairSums` | `AlgorithmMath.Matrix.Vector.Basic` | Pure functions and laws |
+| `PairReduction`, `Reductions` | `MatrixKernels.Vector.Reduction` | Compiled expressions and standard examples |
+| `Sparse` | `AlgorithmMath.Matrix.COO.Basic` | Coordinate matrices, input and row formula |
+| `SparseWork`, `DenseWork` | `MatrixKernels.COO.MulVec`, `MatrixKernels.Dense.MulVec` | Live calls, initialized programs and costs |
+| `OperatorAlgebra`, `OperatorCost` | `MatrixKernels.Operator.Plans` | Constructors, action and price rules, and queries |
+| `PlanSolver` | `LinearSolvers.Plans.Richardson` | Iteration on plans |
+| `VectorWork`, `VectorCompose` | `MatrixKernels.Vector.Arithmetic`, `MatrixKernels.Vector.Composition` | Direct programs and buffer reuse |
+| `Flat`, `RowMajor` | `AlgorithmMath.Matrix.RowMajor.Basic`, `MatrixKernels.RowMajor.Layout` | Pure indexing and the contiguous storage layout |
+| `NormalWork` | `LinearSolvers.Plans.NormalWork` | Use `MatrixKernels.Operator.Normal` for the general construction |
+
+See also the historical [Frontier ledger](../MIGRATION.md) and
+[comparison](../COMPARISON.md).
 
 ## Declaration names
 
@@ -60,32 +111,29 @@ The following spellings coexist without a deprecation warning.
 `Chain.of a b` takes data in the order of `A.comp B`. The existing
 constructor `⟨k,b,a⟩` retains the execution order. To construct shifted or diagonally preconditioned
 inputs, use `Operator.shiftInput` or `Solver.diagonalProblem`. Existing namespaces
-`MatrixDiscrepancy` and `SC` and all seven library root names are unchanged.
+`MatrixDiscrepancy` and `SC` and the original umbrella imports are unchanged.
 
 ## Focused imports and tests
 
-* Import `Discrepancy.Existence` for `MatrixDiscrepancy.signing_operatorNorm`.
+* Import `AlgorithmMath.Discrepancy.Signing.Existence` for `MatrixDiscrepancy.signing_operatorNorm`.
   The theorem remains available through `Discrepancy`.
-* Import `GraphAlgorithms.Energy.Basic` for `EnergyInput`, `energy` and
-  the cut-to-indicator conversion. `GraphAlgorithms.Energy` includes the
+* Import `AlgorithmMath.Graph.Energy.Basic` for `EnergyInput`, `energy` and
+  the cut-to-indicator conversion. `GraphAlgorithms.Energy.Work` includes the
   scan and execution theorem.
-* `MatrixAlgorithms.Vector.LowerBound` exports `Vector.dot_not_free` and
+* `MatrixKernels.Vector.LowerBound` exports `Vector.dot_not_free` and
   `Vector.add_not_free` from `VectorChecks`. The dense solver law
-  `Richardson.zero_steps` moved from `RichardsonChecks` to `RichardsonWork`.
+  `Richardson.zero_steps` moved from `RichardsonChecks` to `LinearSolvers.Dense.Work`.
 * The projection solver is in `GraphAlgorithms.Solver.Projection` as
   `GraphAlgorithms.Solver.projection`. The old `Solver.Checks.projection`
   forwarding definition is deprecated. The `Preconditioned` short schedules are available
-  from `MatrixAlgorithms.PreconditionedLoop`. The negation example has
+  from `LinearSolvers.Preconditioned.Loop`. The negation example has
   public names under `RAMLib.Algebraic.Negation`.
-* The library roots no longer load the 15 fixture declarations from
-  `Discrepancy.Examples`, `NonuniformCut.Examples` and
-  `NonuniformCut.ScoreExamples`. Import the relevant original example file
-  or the library's `.Tests` root. For the small `SC.Examples` path alone,
-  `NonuniformCut.Tests.Rounding` suffices. Each historical check file still
-  works. [Compatibility tests](../MatrixAlgorithms/Tests/Compatibility.lean)
-  exercise the forwarding imports.
-* When relying on transitive imports, add an explicit import for each
-  operation. For example, the graph shifted solver no longer brings in
-  `MatrixAlgorithms.NormalWork`, and plan algebra no longer requires a
-  preconditioned loop. For a single query the `Operator.Application` data
-  type comes from `MatrixAlgorithms.Application`.
+* The 15 example declarations removed from the public roots at 53ab6a0
+  are in `AlgorithmTests.Discrepancy.Rational`, `AlgorithmTests.NonuniformCut.Examples` and
+  `AlgorithmTests.NonuniformCut.Score`. For the short `SC.Examples` path use
+  `AlgorithmTests.NonuniformCut.Rounding`. [Alias checks](../AlgorithmTests/Matrix/Aliases.lean)
+  exercise the older matrix spellings.
+* Import each operation you use directly. The graph shifted solver shares
+  `MatrixKernels.Operator.Normal` with the COO solver. It no longer
+  imports `LinearSolvers.Plans.NormalWork`. For a single query use
+  `MatrixKernels.Operator.Application`.

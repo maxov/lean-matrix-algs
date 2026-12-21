@@ -8,7 +8,8 @@ root = Path(__file__).resolve().parents[1]
 
 def candidate(target, base, extension, namespace):
     """Combine a contract and its lemmas, dropping the local module dependency."""
-    parts = [(root / "RAMLib" / f"{name}.lean").read_text() for name in (base, extension)]
+    parts = [root.joinpath(*name.split(".")).with_suffix(".lean").read_text()
+             for name in (base, extension)]
     imports = []
     bodies = []
     for source in parts:
@@ -16,7 +17,7 @@ def candidate(target, base, extension, namespace):
         if not marker:
             raise ValueError(f"Unrecognized module header in {base} or {extension}")
         imports.extend(line for line in header.splitlines()
-                       if line.startswith("public import ") and "RAMLib" not in line)
+                       if line.startswith("public import ") and line != f"public import {base}")
         body = body.replace("RAMLib", namespace).replace(f"open {namespace}\n", "")
         bodies.append(marker + body)
     combined = "module\n\n" + "\n".join(sorted(set(imports))) + "\n\n" + "\nend\n\n".join(bodies)
@@ -35,7 +36,9 @@ def candidate(target, base, extension, namespace):
 
 
 if __name__ == "__main__":
-    recursion = candidate("Program/TailRec", "TailRec", "Program/Recursion", "Cslib.Program")
-    frames = candidate("GenericRAM/Frame", "GenericRAM/Frame", "GenericRAM/Scratch", "Cslib.GenericRAM")
+    recursion = candidate("Program/TailRec", "AlgorithmMath.Foundations.Program.TailRec",
+                          "RAMLib.Program.Recursion", "Cslib.Program")
+    frames = candidate("GenericRAM/Frame", "RAMLib.GenericRAM.Frame",
+                       "RAMLib.GenericRAM.Scratch", "Cslib.GenericRAM")
     print(recursion)
     print(frames)

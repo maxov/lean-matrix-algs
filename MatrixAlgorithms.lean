@@ -1,30 +1,7 @@
-import MatrixAlgorithms.Application
-import MatrixAlgorithms.Backfill
-import MatrixAlgorithms.BatchSolve
-import MatrixAlgorithms.Bisection
-import MatrixAlgorithms.COO.MulVec
-import MatrixAlgorithms.Compact
-import MatrixAlgorithms.Dense.MulVec
-import MatrixAlgorithms.DenseArithmetic
-import MatrixAlgorithms.DenseBilinear
-import MatrixAlgorithms.Extrema
-import MatrixAlgorithms.FactorWork
-import MatrixAlgorithms.Fold
-import MatrixAlgorithms.FreivaldsSupply
-import MatrixAlgorithms.MedianTail
-import MatrixAlgorithms.NormalWork
-import MatrixAlgorithms.Normalize
-import MatrixAlgorithms.OperatorScalar
-import MatrixAlgorithms.Prepared
-import MatrixAlgorithms.ProjectedWork
-import MatrixAlgorithms.RationalDot
-import MatrixAlgorithms.RationalPair
-import MatrixAlgorithms.RationalProduct
-import MatrixAlgorithms.Reciprocal
-import MatrixAlgorithms.RichardsonWork
-import MatrixAlgorithms.SparseBilinear
-import MatrixAlgorithms.StoredPair
-import MatrixAlgorithms.Trace
-import MatrixAlgorithms.Transpose
-import MatrixAlgorithms.Vector.LowerBound
-import MatrixAlgorithms.WeightedScatter
+import LinearSolvers
+import MatrixKernels
+
+/-!
+Compatibility import for matrix kernels and iterative solvers.
+For new clients choose `MatrixKernels` or `LinearSolvers`.
+-/

@@ -1,0 +1,6 @@
+import AlgorithmTests.Foundations.IntegerSearch
+import AlgorithmTests.Foundations.Rational
+import AlgorithmTests.Foundations.Regression
+import AlgorithmTests.Foundations.Sampling
+
+/-! Regression suite for RAMLib. Part of the separate `AlgorithmTests` target. -/

@@ -1,5 +1,5 @@
-import GraphAlgorithms.Energy.Basic
-import GraphAlgorithms.Scan
+import AlgorithmMath.Graph.Energy.Basic
+import GraphAlgorithms.Energy.Layout
 
 /-! Encoding and proof of the edge scan. The common loop contract feeds
 both the live pointer call and the uniform energy program. -/
@@ -12,7 +12,7 @@ namespace EnergyInput
 abbrev triple : ValueEncoding real Edge := encProd encWord (encProd encWord encReal)
 abbrev raw := encProd (encList triple) (encList encReal)
 
-instance : RealEncodable EnergyInput := ⟨raw.comap pack injective⟩
+instance instRealEncodable : RealEncodable EnergyInput := ⟨raw.comap pack injective⟩
 
 def cells (a : EnergyInput) := raw.encode a.pack
 

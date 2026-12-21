@@ -1,4 +1,4 @@
-import GraphAlgorithms.SolverWork
+import GraphAlgorithms.Solver.Work
 
 /-! For a projection Laplacian the residual itself is an exact correction.
 The range condition still matters, since these Laplacians can be singular. -/

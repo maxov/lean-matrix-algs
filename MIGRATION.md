@@ -89,7 +89,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 7a
 
-[Composition](RAMLib/GenericRAM/Composition.lean) and [uniform complexity](RAMLib/Algebraic/Function.lean) replace the local existential wrappers. The abstract problem declarations had no implementations to port.
+[GenericRAM.Composition](RAMLib/GenericRAM/Composition.lean) and [uniform complexity](RAMLib/Algebraic/Function.lean) replace the local existential wrappers. The abstract problem declarations had no implementations to port.
 
 - [x] `RealRAM.Complexity` † — `ComputableInSoftO`, `ComputableInO.soft`
 - [x] `RealRAM.Interfaces` † — `linearSolve`, `topVector`
@@ -97,14 +97,14 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 7b
 
-[Generic loops](RAMLib/GenericRAM/Loop.lean), [scans](RAMLib/Algebraic/Scan.lean) and [recurrences](RAMLib/Bounds.lean) recover the bounds directly on Frontier.
+[Generic loops](RAMLib/GenericRAM/Loop.lean), [scans](RAMLib/Algebraic/Scan.lean) and [recurrences](RAMLib/GenericRAM/Bounds.lean) recover the bounds directly on Frontier.
 
 - [x] `RealRAM.Countdown` † — `Hoare.countdown`
 - [x] `RealRAM.Rules` † — `Hoare.amortized_loop`, `divide_bound`
 
 ### 7c
 
-Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.lean), [footprints](RAMLib/GenericRAM/Footprint.lean) and [persistent queries](MatrixAlgorithms/OperatorService.lean) on one tagged store.
+Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.lean), [footprints](RAMLib/GenericRAM/Footprint.lean) and [persistent queries](MatrixKernels/Operator/Service.lean) on one tagged store.
 
 - [x] `RealRAM.Frames` † — `Code.writes`, `Code.frame`
 - [x] `RealRAM.Layouts` † — `pairLayout`, `ScalarFrame.frame`
@@ -114,7 +114,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 8a
 
-[Composition and exact time](MatrixAlgorithms/VectorCompose.lean), [pointwise operations](MatrixAlgorithms/Pointwise.lean), [extrema](MatrixAlgorithms/Extrema.lean) and [indexed programs](MatrixAlgorithms/IndexedWork.lean) supersede the second vector library.
+[Composition and exact time](MatrixKernels/Vector/Composition.lean), [pointwise operations](MatrixKernels/Vector/Pointwise.lean), [extrema](MatrixKernels/Vector/Extrema.lean) and [indexed programs](MatrixKernels/Indexed/GatherScatter.lean) supersede the second vector library.
 
 - [x] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
 - [x] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
@@ -128,14 +128,14 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 8b
 
-[COO multiplication](MatrixAlgorithms/SparseWork.lean), [diagonal multiplication](MatrixAlgorithms/VectorWork.lean) and [physical transpose](MatrixAlgorithms/Transpose.lean) preserve duplicate entries.
+[COO multiplication](MatrixKernels/COO/MulVec.lean), [diagonal multiplication](MatrixKernels/Vector/Arithmetic.lean) and [physical transpose](MatrixKernels/COO/Transpose.lean) preserve duplicate entries.
 
 - [x] `MatrixAlgorithms.Banked.Sparse` † — `mul_spec`, `diagonal_spec`
 - [x] `MatrixAlgorithms.Banked.Transpose` † — `transposeCopy`, `transpose_copy`
 
 ### 8c
 
-[Dense algorithms](MatrixAlgorithms/README.md#row-major-matrices) and [bilinear calls](MatrixAlgorithms/Bilinear.lean) now include the assembled implementation.
+[Dense algorithms](MatrixKernels/README.md#row-major-matrices) and [bilinear calls](MatrixKernels/Operator/Bilinear.lean) now include the assembled implementation.
 
 - [x] `MatrixAlgorithms.Banked.Bilinear` † — `sparseAlgorithm`, `sparse_linear`
 - [x] `MatrixAlgorithms.Banked.Dense` † — `mmTerm`, `mul_spec`
@@ -144,7 +144,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 8d
 
-[Operators](MatrixAlgorithms/Operator.lean), [shared products](MatrixAlgorithms/Shared.lean) and [Richardson](MatrixAlgorithms/PreconditionedWork.lean) retain the map, call history and reachable-state prices.
+[Operators](MatrixKernels/Operator/Basic.lean), [shared products](MatrixKernels/Operator/Shared.lean) and [Richardson](LinearSolvers/Preconditioned/Work.lean) retain the map, call history and reachable-state prices.
 
 - [x] `MatrixAlgorithms.Banked.CallTrace` † — `schedule`, `once`
 - [x] `MatrixAlgorithms.Banked.Clients` † — `dense_bound`, `sparse_bound`
@@ -158,14 +158,14 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 8e
 
-[Factor mathematics](MatrixAlgorithms/SparseFactor.lean) is separate from [passes](MatrixAlgorithms/FactorPass.lean) and [iteration](MatrixAlgorithms/FactorWork.lean).
+[Factor mathematics](AlgorithmMath/Matrix/Factor/Basic.lean) is separate from [passes](LinearSolvers/Factor/Pass.lean) and [iteration](LinearSolvers/Factor/Work.lean).
 
 - [x] `GraphAlgorithms.Banked.FactorPass` † — `correctionTime`, `correction_spec`
 - [x] `GraphAlgorithms.Banked.SparseFactor` † — `degree_energy`, `local_good`
 
 ### 9a
 
-[Graph identities](GraphAlgorithms/Basic.lean), [incidence](GraphAlgorithms/Incidence.lean), [Laplacian](GraphAlgorithms/Assembly.lean) and [cut calls](GraphAlgorithms/CutCall.lean) replace the banked graph. [Compression](GraphAlgorithms/CoalesceWork.lean) instantiates the former sparsification contract.
+[Graph identities](AlgorithmMath/Graph/Core/Basic.lean), [incidence](GraphAlgorithms/Edges/Incidence.lean), [Laplacian](GraphAlgorithms/Edges/Laplacian.lean) and [cut calls](GraphAlgorithms/Cut/Call.lean) replace the banked graph. [Compression](GraphAlgorithms/Coalesce/Work.lean) instantiates the former sparsification contract.
 
 - [x] `GraphAlgorithms.Banked.Cut` †
 - [x] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
@@ -176,7 +176,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 9b
 
-[Smoothing](GraphAlgorithms/SmoothingWork.lean) and [refinement](GraphAlgorithms/SolverWork.lean) retain the geometric estimates and include setup.
+[Smoothing](GraphAlgorithms/Smoothing/Work.lean) and [refinement](GraphAlgorithms/Solver/Work.lean) retain the geometric estimates and include setup.
 
 - [x] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
 - [x] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
@@ -185,7 +185,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 9c
 
-[Sorting](MatrixAlgorithms/Sort.lean), [threshold selection and scoring](GraphAlgorithms/SweepWork.lean) cover both signs and tied keys.
+[Sorting](MatrixKernels/Order/Sort.lean), [threshold selection and scoring](GraphAlgorithms/Sweep/Work.lean) cover both signs and tied keys.
 
 - [x] `GraphAlgorithms.Banked.Sweep` † — `scan_spec`, `scan_linear`
 - [x] `GraphAlgorithms.Banked.SweepDiff` † — `difference`, `difference_spec`
@@ -202,7 +202,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 9d
 
-[Gauss–Jordan](MatrixAlgorithms/GaussJordan.lean) is machine-independent. [Inversion](MatrixAlgorithms/Inverse.lean), [solving](MatrixAlgorithms/SolveWork.lean) and [rank testing](MatrixAlgorithms/Gram.lean) have assembled bounds.
+[Gauss–Jordan](AlgorithmMath/Matrix/Elimination/GaussJordan.lean) is machine-independent. [Inversion](MatrixKernels/Elimination/Inverse.lean), [solving](MatrixKernels/Elimination/SolveWork.lean) and [rank testing](MatrixKernels/Elimination/Gram.lean) have assembled bounds.
 
 - [x] `MatrixAlgorithms.Banked.Cubic` † — `inverse_cubic`, `solve_cubic`
 - [x] `MatrixAlgorithms.Banked.Elimination` † — `Reduced.isUnit`, `finish`
@@ -212,7 +212,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 9e
 
-[Walk analysis](GraphAlgorithms/ElectricalWalk.lean) and [electrical responses](GraphAlgorithms/ElectricalWork.lean) separate the proof from the measured readout.
+[Walk analysis](AlgorithmMath/Graph/Electrical/Walk.lean) and [electrical responses](GraphAlgorithms/Electrical/Work.lean) separate the proof from the measured readout.
 
 - [x] `GraphAlgorithms.Banked.Electrical` †
 - [x] `GraphAlgorithms.Banked.ElectricalBase` † — `preserves_nonneg`, `nonneg`
@@ -229,7 +229,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 9f
 
-[Exact factors](GraphAlgorithms/ExactFactor.lean), [construction](GraphAlgorithms/SchurWork.lean) and [reusable queries](GraphAlgorithms/SparseQuery.lean) retain the positive and singular cases.
+[Exact factors](AlgorithmMath/Graph/Schur/ExactFactor.lean), [construction](GraphAlgorithms/Schur/Machine/Work.lean) and [reusable queries](GraphAlgorithms/Refinement/SparseQuery.lean) retain the positive and singular cases.
 
 - [x] `GraphAlgorithms.Banked.ExactFactor` † — `solve`, `query`
 - [x] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
@@ -245,7 +245,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 10a
 
-[Conditional laws](RAMLib/Random.lean), [bit supply](RAMLib/Tape.lean) and [capped sampling](RAMLib/Algebraic/SamplerLaw.lean) use Frontier randomness and explicit tape reads.
+[Conditional laws](AlgorithmMath/Foundations/Probability/Conditional.lean), [bit supply](RAMLib/Sampling/Tape.lean) and [capped sampling](RAMLib/Sampling/Law.lean) use Frontier randomness and explicit tape reads.
 
 - [x] `RealRAM.Amplification` † — `amplify`, `reuse_counterexample`
 - [x] `RealRAM.RandomChecks` † — `time`, `zeroTrials`
@@ -260,7 +260,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 10b
 
-[Freivalds](MatrixAlgorithms/FreivaldsLaw.lean) relates the answer, early stopping, consumed prefix and one-sided error.
+[Freivalds](MatrixKernels/Freivalds/Law.lean) relates the answer, early stopping, consumed prefix and one-sided error.
 
 - [x] `MatrixAlgorithms.Banked.Freivalds` † — `rounds_sound`, `sound`
 - [x] `MatrixAlgorithms.Banked.FreivaldsMath` † — `separates`, `one_sided`
@@ -268,7 +268,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 10c
 
-[Pivot draws](GraphAlgorithms/PivotDraw.lean), [weighted pairs](GraphAlgorithms/QuantileLaw.lean) and [clique batches](GraphAlgorithms/CliqueBatchRun.lean) realize the original ticket laws.
+[Pivot draws](GraphAlgorithms/Elimination/PivotDraw.lean), [weighted pairs](GraphAlgorithms/Quantile/Law.lean) and [clique batches](GraphAlgorithms/Clique/BatchRun.lean) realize the original ticket laws.
 
 - [x] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
 - [x] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
@@ -285,7 +285,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 10d
 
-[Row updates](GraphAlgorithms/RowStep.lean), [factor construction](GraphAlgorithms/SampleBuilder.lean) and [expected execution](GraphAlgorithms/SampleMeasured.lean) include stale entries and tape loading.
+[Row updates](GraphAlgorithms/Incidence/Rows/Step.lean), [factor construction](GraphAlgorithms/Sampled/Builder.lean) and [expected execution](GraphAlgorithms/Sampled/Measured.lean) include stale entries and tape loading.
 
 - [x] `GraphAlgorithms.Banked.Incidence` † — `Rows.frame`, `Marked.frame`
 - [x] `GraphAlgorithms.Banked.IncidenceAlgorithm` † — `implementation`, `within`
@@ -312,7 +312,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 10e
 
-[Second moments](GraphAlgorithms/EliminationVariance.lean), [exponential barrier](GraphAlgorithms/StoppedElimination.lean) and [draw tails](GraphAlgorithms/DrawTail.lean) imply [stored factor quality](GraphAlgorithms/SampleCertified.lean) and [joint trial bounds](UniformCut/NearLinearTrial.lean).
+[Second moments](AlgorithmMath/Graph/Concentration/EliminationVariance.lean), [exponential barrier](AlgorithmMath/Graph/Concentration/StoppedElimination.lean) and [draw tails](AlgorithmMath/Graph/Elimination/DrawTail.lean) imply [stored factor quality](GraphAlgorithms/Sampled/Certified.lean) and [joint trial bounds](SparsestCut/Uniform/Solver/NearLinearTrial.lean).
 
 - [x] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
 - [x] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
@@ -340,7 +340,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 11a
 
-[Scoring](UniformCut/ListScore.lean), [sweep](UniformCut/SweepRAM.lean) and [reference output](UniformCut/Reference.lean) use the verified graph programs.
+[Scoring](SparsestCut/Uniform/Score/List.lean), [sweep](SparsestCut/Uniform/Sweep/Work.lean) and [reference output](SparsestCut/Uniform/Reference/Policy.lean) use the verified graph programs.
 
 - [x] `UniformCut.Checks` † — `path_list`, `parallel_value`
 - [x] `UniformCut.CutEval` † — `evaluate_spec`
@@ -352,7 +352,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 11b
 
-[Dense](UniformCut/DenseSolve.lean), [exact Schur](UniformCut/ExactElimination.lean) and [sparse](UniformCut/SparseSolve.lean) solvers use the shared matrix and graph libraries.
+[Dense](SparsestCut/Uniform/Solver/Dense.lean), [exact Schur](SparsestCut/Uniform/Solver/Exact.lean) and [sparse](SparsestCut/Uniform/Solver/Sparse.lean) solvers use the shared matrix and graph libraries.
 
 - [x] `UniformCut.DenseSolve` † — `solve`, `solve_spec`
 - [x] `UniformCut.ExactChecks` † — `singular`, `empty`
@@ -362,7 +362,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 11c
 
-[Checked results](UniformCut/CheckedAlgorithm.lean), [expected work](UniformCut/NearLinearWork.lean) and [rate and walk bounds](UniformCut/PaperSolve.lean) include actual trial execution.
+[Checked results](SparsestCut/Uniform/Solver/CheckedAlgorithm.lean), [expected work](SparsestCut/Uniform/Solver/NearLinearWork.lean) and [rate and walk bounds](SparsestCut/Uniform/Solver/PaperSolve.lean) include actual trial execution.
 
 - [x] `UniformCut.CheckResidual` † — `Pass`, `check_spec`
 - [x] `UniformCut.CheckedAlgorithm` † — `checkedImplementation`, `checked_within`
@@ -378,7 +378,7 @@ Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.
 
 ### 11d
 
-The original policy, concentration, routing, scheduling and replay arguments remain. [Game.verified](UniformCut/MeasuredWork.lean) and [singleton calls](UniformCut/SingletonCalls.lean) link the controller to executed calls. See [the exact scope](UniformCut/README.md#execution-on-the-controllers-tapes).
+The original policy, concentration, routing, scheduling and replay arguments remain. [Game.verified](SparsestCut/Uniform/Game/MeasuredWork.lean) and [singleton calls](SparsestCut/Uniform/Game/SingletonCalls.lean) link the controller to executed calls. See [the exact scope](SparsestCut/Uniform/README.md#execution-on-the-controllers-tapes).
 
 - [x] `UniformCut.Adaptive` — `run`, `fixed_scale`
 - [x] `UniformCut.Budget` — `probe_budget`, `tuned`
@@ -461,7 +461,7 @@ The original policy, concentration, routing, scheduling and replay arguments rem
 
 ### 11e
 
-The gap, finite-sign and solver-point proofs remain. [Graph evaluation](NonuniformCut/GraphRAM.lean), [component search](NonuniformCut/ComponentWork.lean), [raw rounding](NonuniformCut/BatchWork.lean) and [fair-bit reduction](NonuniformCut/ReductionRAM.lean) give the machine results.
+The gap, finite-sign and solver-point proofs remain. [Graph evaluation](SparsestCut/Nonuniform/Score/Graph.lean), [component search](SparsestCut/Nonuniform/Components/Work.lean), [raw rounding](SparsestCut/Nonuniform/Batch/Work.lean) and [fair-bit reduction](SparsestCut/Nonuniform/Supply/Reduction.lean) give the machine results.
 
 - [x] `NonuniformCut.Algorithm` — `exact_grid`, `algorithm_success`
 - [x] `NonuniformCut.Amplify` — `plan_failure`, `plan_amplified`
@@ -519,13 +519,13 @@ The gap, finite-sign and solver-point proofs remain. [Graph evaluation](Nonunifo
 
 ### 11f
 
-[Trajectory rationality](Discrepancy/Trajectory.lean) supplies both operands to [the comparison](Discrepancy/TrialTest.lean).
+[Trajectory rationality](AlgorithmMath/Discrepancy/Algorithm/Trajectory.lean) supplies both operands to [the comparison](Discrepancy/Algorithm/TrialTest.lean).
 
 - [x] `Discrepancy.Trajectory` † — `visited_rational`, `trial_test`
 
 ### 11g
 
-The exact algorithms retain their pure definitions. [Packed tests](Discrepancy/DenseRAM.lean), [column selection](Discrepancy/ColumnWork.lean), [interpolation](Discrepancy/GridWork.lean), [scale search](Discrepancy/ScaleWork.lean) and [inversion](Discrepancy/RealifyWork.lean) use the rational RAM.
+The exact algorithms retain their pure definitions. [Packed tests](Discrepancy/Gaussian/DenseRAM.lean), [column selection](Discrepancy/Projector/Columns/Work.lean), [interpolation](Discrepancy/Gaussian/Interpolation/Work.lean), [scale search](Discrepancy/Gaussian/Dyadic/Work.lean) and [inversion](Discrepancy/Gaussian/Inverse/Work.lean) use the rational RAM.
 
 - [x] `Discrepancy.Charpoly` † — `scaleFor_spec`, `rational_grid_signing`
 - [x] `Discrepancy.ColumnScan` † — `fin_prefix`, `scanColumns_spec`
@@ -535,7 +535,7 @@ The exact algorithms retain their pure definitions. [Packed tests](Discrepancy/D
 
 ### 11h
 
-The existence, potential, trajectory and signing proofs remain. [Round calls](Discrepancy/RoundWork.lean) charge the actual selection and update schedule on the [specified operands](Discrepancy/README.md#what-is-timed).
+The existence, potential, trajectory and signing proofs remain. [Round calls](Discrepancy/Algorithm/RoundWork.lean) charge the actual selection and update schedule on the [specified operands](Discrepancy/README.md#what-is-timed).
 
 - [x] `Discrepancy.Base` — `projected_column`, `projected_descent`
 - [x] `Discrepancy.Binomial` — `second_index`, `moments`
@@ -597,13 +597,13 @@ The existence, potential, trajectory and signing proofs remain. [Round calls](Di
 
 ### 12a
 
-[Rational specialization](RAMLib/Algebraic/Rational.lean) and [block reflection](RAMLib/Algebraic/RationalBlock.lean) use the ordered field instance.
+[Rational specialization](RAMLib/Rational/Transfer.lean) and [block reflection](RAMLib/Rational/Block.lean) use the ordered field instance.
 
 - [x] `RealRAM.RationalRAM` † — `execute`, `agreement`
 
 ### 12b
 
-[BitComplexity](BitComplexity/README.md) retains the fraction, signed arithmetic and wire accounting specific to the original encodings. [Tape execution](BitComplexity/TapeDot.lean) and [simulation](BitComplexity/Transfer.lean) use CSLib machines.
+[BitComplexity](BitComplexity/README.md) retains the fraction, signed arithmetic and wire accounting specific to the original encodings. [Tape execution](BitComplexity/Streaming/TapeDot.lean) and [simulation](BitComplexity/Wire/RAM/Transfer.lean) use CSLib machines.
 
 - [x] `MatrixAlgorithms.Banked.BitDot` † — `paired`, `mixed`
 - [x] `MatrixAlgorithms.Banked.DotAgreement` † — `rational_dot`, `sameDot`
@@ -627,7 +627,7 @@ The existence, potential, trajectory and signing proofs remain. [Round calls](Di
 
 ### 12c
 
-Removed the obsolete roots, interpreter, stack compiler, balance proofs and runner. The [replacement rationale](COMPARISON.md#verification-framework) covers assembly and [the wire checks](BitComplexity/WireChecks.lean) exercise the original smoke cases.
+Removed the obsolete roots, interpreter, stack compiler, balance proofs and runner. The [replacement rationale](COMPARISON.md#verification-framework) covers assembly and [the wire checks](AlgorithmTests/Bits/Wire.lean) exercise the original smoke cases.
 
 - [x] `GraphAlgorithms.Banked` †
 - [x] `MatrixAlgorithms.Banked` †
@@ -666,7 +666,7 @@ Kept the toolchain, manifest, Nix shell and ignore rules. Replaced the RealRAM t
 This chronological log records the state at each subphase. Later entries supersede interim dependencies, counts and open items.
 
 - Initial inventory and baseline build complete. No migration credit for the baseline Frontier modules.
-- 7a implemented in `RAMLib.GenericRAM.Composition` and `RAMLib.Algebraic.Function`. A single answer must work at every admitted width. The existing vector, energy and score theorems now use the common export rule without changes to their constants. `lake build MatrixAlgorithms GraphAlgorithms` passed. The banked ledger entries remain open until the clients have migrated.
+- 7a implemented in `RAMLib.GenericRAM.Composition` and `RAMLib.Algebraic.Function`. A single answer must work at every admitted width. The existing vector, energy and score theorems now use the common export rule without changes to their constants. `lake build MatrixKernels GraphAlgorithms` passed. The banked ledger entries remain open until the clients have migrated.
 - 7b added `Realizes.foldRange` and `Realizes.loop` on Frontier's `loop_potential_state`. Fixed-cost iteration now specializes the fold using Mathlib's `List.foldl_const`. The countdown regression and `MatrixAlgorithms.RichardsonWork` build, retaining the full iteration bound.
 - 7c added memory replay, a bound on combined footprint size, and scratch allocation at 4n + 3 for an already supplied fill value, word one and cursor. The one-past pointer must fit. `lake build RAMLib` and kernel replay passed for all 12 modules.
 - 11e, graph subphase. Removed `NonuniformCut.Banked`. The graph cost theorem now calls `GraphAlgorithms.energyAt` on a stored input with arbitrary trailing memory and arbitrary registers except for the caller's output pointer. Only the destination changes. The block costs at most 17m + 13, replacing the banked 25m + 6. The fresh-input asymptotic theorem is unchanged. The audit rejects even indirect legacy imports from NonuniformCut. Rational rounding and finite-bit implementation obligations remain open.
@@ -720,7 +720,7 @@ This chronological log records the state at each subphase. Later entries superse
 - 9f, standalone degree builder. LocalBuilder reads the same input graph as the query, writes all empty edit headers, assembles weighted degrees and adds twice the degree to each shift. It costs 15n+22m+45 from dirty scratch. The full program pays 19n+22m+84+4p(58n+38m+77) through halt, formerly 23+22n+22m+4p(26+40n+40m). The logarithmic width constant is 9. No spectral or degree hypothesis is needed for execution. Full build, audit of 18,333 declarations and replay of graph (166) passed.
 - 9f and 11b, UniformCut integration. SparseSolve and SparseChecks use assembled executions, including the precision specialization and the same energy error guarantees for every RHS. The shifted four-vertex path takes at most 5,302 steps and the two-edit chain 4,791 through halt, formerly 3,849 and 3,935. Removed the banked standalone solver, degree and quadratic routines. The sampled builder and residual test still need the banked Laplacian and refinement loop pending 10d and 11c. The audit checks the deterministic clients transitively. Full build, audit of 18,326 declarations and replay of graph (166), RealRAM (152) and UniformCut (308) passed.
 - 10a, supply and consumption. RAMLib.Tape.supply proves a compiled Frontier randomized WordRAM law from a length word, through halt, in 6n+7 steps with at most n uniform bit calls. It writes exactly the Boolean words and frames the rest. Bounded fair inputs still cannot give an event mass of one third. RAMLib.Rejection proves prefix dependence, capped path length and exact expected attempts on Frontier's block decoder, even on padded tapes. Kept the ceiling-log decoder because the upstream dyadic interval sampler uses an extra bit on powers of two. Full build, audit of 18,368 declarations and replay of RAMLib (17) passed.
-- 10a, adaptive verification. RAMLib.Random proves the conditional union, joint time and success bound, adaptive amplification on the actual reachable histories of OracleComp.iterate and the reused-bit counterexample with ProbComp.expect. Removed the corresponding banked theorems and Amplification. The tree support lemmas are still used by the old sampler and Freivalds. Deterministic clients import the algebraic modules directly to avoid pulling in probabilistic execution. Full build, audit of 18,343 declarations and replay of RAMLib (18) and RealRAM (149) passed.
+- 10a, adaptive verification. RAMLib.Probability.Conditional proves the conditional union, joint time and success bound, adaptive amplification on the actual reachable histories of OracleComp.iterate and the reused-bit counterexample with ProbComp.expect. Removed the corresponding banked theorems and Amplification. The tree support lemmas are still used by the old sampler and Freivalds. Deterministic clients import the algebraic modules directly to avoid pulling in probabilistic execution. Full build, audit of 18,343 declarations and replay of RAMLib (18) and RealRAM (149) passed.
 - 7b and 10a, rejection loop. Algebraic.clog2_spec computes the ceiling logarithm b and power of two in 4b+4 instructions and preserves all other registers and memory. Sampler.draw_spec reads any b bits at the supplied cursor in 7b+4 instructions. Sampler.trials_spec proves exact work u(7b+9)+2 for u attempts, the advanced cursor and the same result as Frontier's decoder on every sufficiently long list. A zero cap exits immediately. The zero-bit singleton and empty target are both supported. Full build, audit of 18,392 declarations and RAMLib replay (21) passed.
 - 10a, sampler and retirement. Sampler.executes takes exactly 18+4b+u(7b+9) steps through halt with u≤k, b=⌈log₂ n⌉ and a supplied Boolean list. The previous block cap was 33+22b+k(14+18b). The price includes both output stores. For positive n the expected time is ≤36+18b (formerly 73+58b) and expected reads ≤2b. Sampler.realization, conditional and payoff connect every supported execution to the adaptive Frontier law and signed expectation. Tape.source proves literal word agreement of the separately priced generator. Tests include 3-way rejection, a singleton, zero attempts and exhaustion. Deleted all banked sampler modules and the randomized algorithm record. The generic flat transfer and tree support remain for Freivalds pending 10b. Full build, audit of 18,252 declarations and replay of RAMLib (25) and RealRAM (142) passed.
 - 10b, Freivalds law, input conversion and comparison. Reused Frontier's check and toOuterMeasure_mulVec_eq_le for the real ring. The upstream WordRAM implementation targets modular integers and runs all trials. The capped decoder stops on the first counterexample, accepts equal products for all tapes and has false acceptance probability ≤2⁻ᵏ, with at most two rounds on average for unequal products. The Frontier conversion costs 8n+5 per executed round. Squared distance costs at most 10n+7 and vanishes exactly at vector equality. Full build, audit of 18,286 declarations and matrix replay (112) passed.
@@ -822,7 +822,7 @@ This chronological log records the state at each subphase. Later entries superse
 - 12b, `compiledDot` and `twoMachines` start the generic compiler on raw length-prefixed integer arrays. The tapes build both dictionaries and follow the returned pointer. With N=2(n+1)(n+6+2^b)+1 bits the bound is twice the budget for 9n+11 dispatches plus 4N+4. The signed stream retains its separate 146 bound. The three `WireChecks` include explicit compiled division, comparison and final denominator 15. Removed the banked rational semantics, source translation and remaining dot wrappers. `Rational.agreement` covers exceptional behavior and all widths. Full build and audit of 25,023 declarations passed. BitComplexity replayed 81 modules and the remaining RealRAM stack replayed 22.
 
 - 12c, removed the final 21 obsolete sources, including the banked interpreter, rules, flat stack compiler and both library roots. The assembly interface now uses Frontier programs, finite registers and actual execution including halt. The old stack-balance lemmas and 3T+1 transfer compared two retired semantics. `RAMLib.Bounds` preserves the numerical recurrence and polynomial width results and connects the latter to `logWidth`. Soft bounds can use the actual polylog factor in the uniform Frontier theorem. `Prepared` and callable factor and operator proofs recover repeated queries. `Footprint.replay_program` covers read dependence. The abstract service, linear-solve and top-vector problem declarations had no implementation of their own. Actual solvers and spectral guarantees are tracked above. Regression cases about the retired syntax end with it. `Audit.lean` now rejects any retired import and checks the library graph. Build and audit of 23,187 declarations passed. RAMLib and MatrixAlgorithms replayed 49 and 142 modules.
-- 12d, simplified the seven entry points using transitive reachability, preserving RAMLib's public imports. The [tutorial](RAMLib/README.md) follows `Regression.opposite_work` from one raw field cell to a uniform function theorem with an explicit four-instruction bound. `lake env lean -DwarningAsError=true RAMLib/Regression.lean` passed. Build, audit of 23,193 declarations and RAMLib replay (49 modules) passed.
+- 12d, simplified the seven entry points using transitive reachability, preserving RAMLib's public imports. The [tutorial](RAMLib/README.md) follows `Regression.opposite_work` from one raw field cell to a uniform function theorem with an explicit four-instruction bound. `lake env lean -DwarningAsError=true AlgorithmTests/Foundations/Regression.lean` passed. Build, audit of 23,193 declarations and RAMLib replay (49 modules) passed.
 - 12d, isolated `NonuniformCut.Graph` and `Discrepancy.Trajectory` from the corresponding execution proofs in `GraphRAM` and `TrialTest`. Removed a redundant concentration alias. The audit now checks fifteen mathematical entry points for transitive imports of machine code. A negative test marking `Discrepancy.RoundWork` as mathematical failed as intended through `RoundLevels`. The actual full build and warning-as-error audit passed for 23,193 declarations.
 
 - 12d, closed the ledger against `git ls-tree` at `49da1e9`. All 449 original modules appear exactly once, including all 246 transitive machine clients. The [comparison](COMPARISON.md) covers the final source tree at `c2eaf4f`. The [build and audit](README.md#build-and-audit) passed with 9,197 jobs and 23,193 declarations. All seven kernel replays passed, covering 49, 142, 298, 81, 285, 398 and 231 modules respectively in the documented order. All six Lean snippets in the guides passed with warnings treated as errors.

@@ -1,6 +1,6 @@
 module
 
-public import RAMLib.TailRec
+public import AlgorithmMath.Foundations.Program.TailRec
 public import CslibFrontier.Computability.Program.Structured
 
 /-! Tail recursion on any Frontier instruction set. The two guard

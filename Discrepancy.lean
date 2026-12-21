@@ -1,14 +1,11 @@
-import Discrepancy.BasisWork
-import Discrepancy.Charpoly
-import Discrepancy.ColumnScan
-import Discrepancy.DenseRAM
-import Discrepancy.Existence
-import Discrepancy.RealifyWork
-import Discrepancy.RoundWork
-import Discrepancy.ScaleWork
-import Discrepancy.Snap
-import Discrepancy.TaylorWork
-import Discrepancy.TrialTest
+import AlgorithmMath.Discrepancy
+import Discrepancy.Algorithm.RoundWork
+import Discrepancy.Algorithm.TrialTest
+import Discrepancy.Gaussian.DenseRAM
+import Discrepancy.Gaussian.Dyadic.Work
+import Discrepancy.Gaussian.Inverse.Work
+import Discrepancy.Gaussian.Taylor.Work
+import Discrepancy.Projector.Basis.Work
 
 /-! Low-rank matrix discrepancy.
 

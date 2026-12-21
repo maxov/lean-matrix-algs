@@ -4,13 +4,13 @@
 
 ## Tail recursion on structured programs
 
-Propose `CslibFrontier.Computability.Program.TailRec`. The [mathematical recursion](RAMLib/TailRec.lean) contains a Boolean guard, successor and decreasing natural rank. Its cost fold supports amortization and leaves the terminal credit intact. [The execution rule](RAMLib/Program/Recursion.lean) uses Frontier's `ExecWithin.loop_iter` and `loop_exit`. Separate proofs for accepted and rejected tests cover partial instruction sets. The rule charges the reached states even if the user has no closed form for the number of iterations.
+Propose `CslibFrontier.Computability.Program.TailRec`. The [mathematical recursion](AlgorithmMath/Foundations/Program/TailRec.lean) contains a Boolean guard, successor and decreasing natural rank. Its cost fold supports amortization and leaves the terminal credit intact. [The execution rule](RAMLib/Program/Recursion.lean) uses Frontier's `ExecWithin.loop_iter` and `loop_exit`. Separate proofs for accepted and rejected tests cover partial instruction sets. The rule charges the reached states even if the user has no closed form for the number of iterations.
 
-The [GenericRAM specialization](RAMLib/GenericRAM/Recursion.lean) and [sparsest-cut application](UniformCut/LocalSearch.lean) stay here. The rank in that application may exceed the machine word range.
+The [GenericRAM specialization](RAMLib/GenericRAM/Recursion.lean) and [sparsest-cut application](SparsestCut/Uniform/LocalSearch/Work.lean) stay here. The rank in that application may exceed the machine word range.
 
 ## GenericRAM frames and scratch registers
 
-Propose `CslibFrontier.Computability.GenericRAM.Frame`. [Frames](RAMLib/GenericRAM/Frame.lean) express agreement at exit. The [syntax checks](RAMLib/GenericRAM/Scratch.lean) use Frontier's enumeration of operations to check which registers survive. A scratch check also excludes stores. The [cut evaluator](UniformCut/ImproveScore.lean) uses this to preserve caller state across two loops. An exit frame alone allows temporary changes. For applications requiring store confinement this project separately uses `WritesIn`.
+Propose `CslibFrontier.Computability.GenericRAM.Frame`. [Frames](RAMLib/GenericRAM/Frame.lean) express agreement at exit. The [syntax checks](RAMLib/GenericRAM/Scratch.lean) use Frontier's enumeration of operations to check which registers survive. A scratch check also excludes stores. The [cut evaluator](SparsestCut/Uniform/LocalSearch/Score.lean) uses this to preserve caller state across two loops. An exit frame alone allows temporary changes. For applications requiring store confinement this project separately uses `WritesIn`.
 
 ## Reproduce the patch
 

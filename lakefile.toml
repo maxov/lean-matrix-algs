@@ -1,7 +1,7 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
 allowNonModules = true
-defaultTargets = ["RAMLib", "MatrixAlgorithms", "GraphAlgorithms", "BitComplexity", "Discrepancy", "UniformCut", "NonuniformCut"]
+defaultTargets = ["AlgorithmMath", "RAMLib", "MatrixKernels", "LinearSolvers", "GraphAlgorithms", "BitComplexity", "Discrepancy", "SparsestCut", "AlgorithmTests"]
 
 # Preserve elaboration of dependent indices in the original matrix proofs.
 moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
@@ -18,29 +18,30 @@ git = "https://github.com/cslib-community/cslib-frontier.git"
 rev = "552d1a36b4bb772c8cdf26274efcee06ea9d190d"
 
 [[lean_lib]]
-name = "RAMLib"
-roots = ["RAMLib", "RAMLib.Tests"]
+name = "AlgorithmMath"
 
 [[lean_lib]]
-name = "MatrixAlgorithms"
-roots = ["MatrixAlgorithms", "MatrixAlgorithms.Tests"]
+name = "RAMLib"
+
+[[lean_lib]]
+name = "MatrixKernels"
+
+[[lean_lib]]
+name = "LinearSolvers"
+roots = ["LinearSolvers", "MatrixAlgorithms"]
 
 [[lean_lib]]
 name = "GraphAlgorithms"
-roots = ["GraphAlgorithms", "GraphAlgorithms.Tests"]
 
 [[lean_lib]]
 name = "BitComplexity"
-roots = ["BitComplexity", "BitComplexity.Tests"]
 
 [[lean_lib]]
 name = "Discrepancy"
-roots = ["Discrepancy", "Discrepancy.Tests"]
 
 [[lean_lib]]
-name = "UniformCut"
-roots = ["UniformCut", "UniformCut.Tests"]
+name = "SparsestCut"
+roots = ["SparsestCut", "UniformCut", "NonuniformCut"]
 
 [[lean_lib]]
-name = "NonuniformCut"
-roots = ["NonuniformCut", "NonuniformCut.Tests"]
+name = "AlgorithmTests"
