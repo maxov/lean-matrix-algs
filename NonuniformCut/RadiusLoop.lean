@@ -1,3 +1,4 @@
+import RAMLib.Algebraic.Rational
 import NonuniformCut.RadiusEmit
 
 /-! A callable scale enumerator. The output buffer needs at most one
@@ -8,12 +9,6 @@ open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n i j p w r : ℕ} {s a b : Scores.State} {d : Fin n → Fin n → ℚ} {lo z q : ℚ}
-
-theorem literal {dst : Fin 28} (w : ℕ) (q : ℚ) :
-    Exec (M := Q) w (.op (.const dst (.rational q))) s (s.set dst (.inr q)) 1 := by
-  apply Cslib.Program.Exec.op
-  change (Op.const (M := Q) dst (.rational q)).eval w s = _
-  simp [Op.eval,constant,Data.put,admissible,q.den_ne_zero,Rat.num_div_den]
 
 def prepare : Block :=
   .seq (.op (.const 6 (.rational 0))) <| .seq (.op (.const 7 (.rational 8))) <|
@@ -32,7 +27,7 @@ theorem enumerate_spec (one : s.regs 1 = .inl 1) (len : s.regs 2 = .inl (n*n))
   have start : ∃ b, Exec w prepare s b 5 ∧ DataAt b w p d ∧
       b.regs 7 = .inr 8 ∧ b.regs 9 = .inr 0 ∧ b.regs 12 = .inl 0 ∧
       b.regs 5 = .inl r ∧ b.mem = s.mem := by
-    exact ⟨_,thenDo 4 exec_zero <| thenDo 3 (literal w 8) <| thenDo 2 (literal w 4096) <|
+    exact ⟨_,thenDo 4 exec_zero <| thenDo 3 (Rational.exec_literal w 8) <| thenDo 2 (Rational.exec_literal w 4096) <|
       thenDo 1 exec_zero (exec_word (Nat.two_pow_pos w)),⟨one,len,src,rfl,rfl,data.keep rfl⟩,
       rfl,rfl,rfl,dst,rfl⟩
   obtain ⟨b,setup,h,eight,lo,c,ptr,mem⟩ := start

@@ -12,6 +12,12 @@ noncomputable section
 
 variable {r w : ℕ}
 
+theorem exec_literal {s : Data (ordered ℚ) r} {dst : Fin r} (w : ℕ) (q : ℚ) :
+    Exec (M := ordered ℚ) w (.op (.const dst (.rational q))) s (s.set dst (.inr q)) 1 := by
+  apply Cslib.Program.Exec.op
+  change (Op.const (M := ordered ℚ) dst (.rational q)).eval w s = _
+  simp [Op.eval,constant,Data.put,admissible,q.den_ne_zero,Rat.num_div_den]
+
 variable {p : Program real r} {input output : List (ℕ ⊕ ℚ)} {n : ℕ}
 
 theorem init (l : List (ℕ ⊕ ℚ)) : state (r := r) (.initList (.inl 0) l) =
