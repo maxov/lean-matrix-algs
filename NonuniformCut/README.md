@@ -16,6 +16,8 @@ The main proofs are [Gap](Gap.lean), [Embedding](Embedding.lean), [Tape](Tape.le
 
 Within a trial the least threshold breaks ties. Across trials the earliest trial wins. If no trial has an eligible threshold the output is all zeros. [Scores.trial_success](ScoreTrials.lean) applies the original probability bound to these actual executions when the rows are the scores of the supplied bit arrays. Its instruction count covers selection. Factoring the Gram matrix and generating those rows are separate tasks. [ScoreExamples](ScoreExamples.lean) tests both tie rules, zero demand and empty dimensions.
 
+[SC.Tapes.reduction](ReductionRAM.lean) also verifies the free-cut call and the fair-bit source. After a failed free-cut search, an entry size bound $b$ on the solver point gives a supply of $k=m\cdot\mathrm{bitBound}(n,b)$ bits. The WordRAM source halts within $6k+7$ steps using one-bit queries. Each trial occupies a contiguous block of length `tapeLength G`. Ignoring the unused suffix preserves the exact finite probability. The two RAMs run separately. The theorem assumes their stated inputs and does not charge a transfer between them.
+
 ## What is proved
 
 For a finite vertex set of size $n$, write $W[d]=\sum_{x,y}W_{xy}d(x,y)$. These are ordered pairs. An undirected instance can put its weights in just one orientation, or give both orientations the same weights. A cut has distance one on separated pairs and zero elsewhere. Only cuts of positive demand enter the minimum.
