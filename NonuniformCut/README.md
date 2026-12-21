@@ -10,6 +10,8 @@ The main proofs are [Gap](Gap.lean), [Embedding](Embedding.lean), [Tape](Tape.le
 
 ## Selecting a cut on the rational RAM
 
+[SC.Scores.Component.work](ComponentWork.lean) runs the free-cut search from the two weight matrices. The shared input format has zero trial rows. It returns the first qualifying component, or the all-zero vector exactly when `freeCut` returns `none`. Scratch space is one row plus the extra cell for the output length. [ComponentPass](ComponentPass.lean) proves that updating in place reaches the same component as synchronous expansion. The program stops at the first hit and takes at most $19n^4+18n^3+10n^2+38n+24$ instructions through halt.
+
 [Scores.work](ScoreWork.lean) takes two dimensions, the capacity and demand matrices, and one score row per trial. All three matrices are ordinary length-prefixed row-major arrays. The output is the selected cut's zero-one vector. For $m$ trials on $n$ vertices the program takes at most $21+12n+m(17+21n+18n^3)$ instructions through halt, including all loads and stores. It requires no sorting. It scans all ordered pairs for each observed score and divides only for strictly positive demand.
 
 Within a trial the least threshold breaks ties. Across trials the earliest trial wins. If no trial has an eligible threshold the output is all zeros. [Scores.trial_success](ScoreTrials.lean) applies the original probability bound to these actual executions when the rows are the scores of the supplied bit arrays. Its instruction count covers selection. Factoring the Gram matrix and generating those rows are separate tasks. [ScoreExamples](ScoreExamples.lean) tests both tie rules, zero demand and empty dimensions.

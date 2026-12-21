@@ -11,10 +11,10 @@ namespace SC
 
 variable {V : Type} [Fintype V] [LinearOrder V]
 
-private def expand (C : V → V → ℚ) (S : Finset V) : Finset V :=
+def expand (C : V → V → ℚ) (S : Finset V) : Finset V :=
   S ∪ univ.filter fun y => ∃ x ∈ S, 0 < C x y ∨ 0 < C y x
 
-private def explore (C : V → V → ℚ) (x : V) : ℕ → Finset V
+def explore (C : V → V → ℚ) (x : V) : ℕ → Finset V
   | 0 => {x}
   | n + 1 => expand C (explore C x n)
 
@@ -22,7 +22,7 @@ private def explore (C : V → V → ℚ) (x : V) : ℕ → Finset V
 def capacityComponent (C : V → V → ℚ) (x : V) : Finset V :=
   explore C x (Fintype.card V)
 
-private def freeSeeds (C D : V → V → ℚ) : Finset V :=
+def freeSeeds (C D : V → V → ℚ) : Finset V :=
   univ.filter fun x => 0 < rationalCutCost D (capacityComponent C x) ∧
     rationalCutCost C (capacityComponent C x) = 0
 
@@ -41,7 +41,7 @@ theorem freeCut_some (h : freeCut C D = some S) :
     exact (mem_filter.mp ((freeSeeds C D).min'_mem ha)).2
   · simp [freeCut, ha] at h
 
-private theorem stable (C : V → V → ℚ) (x : V) :
+theorem capacityComponent_stable (C : V → V → ℚ) (x : V) :
     capacityComponent C x = expand C (capacityComponent C x) := by
   have aux (n : ℕ) : explore C x n = expand C (explore C x n) ∨
       n < (explore C x n).card := by
@@ -81,10 +81,10 @@ private theorem component_zero (hc : ∀ x y, 0 ≤ C x y) (x : V) :
   refine (zero_iff hc _).mpr fun u v huv => ?_
   constructor
   · intro hu
-    rw [stable C x]
+    rw [capacityComponent_stable C x]
     exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _, u, hu, Or.inl huv⟩)
   · intro hv
-    rw [stable C x]
+    rw [capacityComponent_stable C x]
     exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _, v, hv, Or.inr huv⟩)
 
 private theorem component_side (hc : ∀ x y, 0 ≤ C x y) (hS : rationalCutCost C S = 0)
