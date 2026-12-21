@@ -34,7 +34,7 @@ theorem pass_spec (h : Layout s w r C D) (a : ArrayAt s w r (indicator S)) :
     obtain ⟨v,set,out,mem⟩ := touch_spec data (arr.keep fr.mem_eq) i.divNat i.modNat y seen xy yx
     have now := data.keep set (by decide) mem
     have bump := exec_wordAdd (dst := 10)
-      ((saved set 10 (by decide)).trans ((fr.reg 10 (by decide)).trans idx)) now.one
+      ((Frame.saved set 10 (by decide)).trans ((fr.reg 10 (by decide)).trans idx)) now.one
       (show j+1 < 2^w by omega)
     refine ⟨_,get.within.seq (set.seq bump.within),
       now.keep bump.within (by decide) (fun _ _ => rfl),rfl,?_⟩
@@ -63,7 +63,7 @@ theorem flood_spec (x : Fin n) (h : Layout s w r C D) (a : ArrayAt s w r (indica
         I (j+1) b := by
     obtain ⟨lay,idx,arr⟩ := inv
     obtain ⟨v,run,live,out⟩ := pass_spec lay arr
-    have bump := exec_wordAdd (dst := 21) ((saved run 21 (by decide)).trans idx) live.one
+    have bump := exec_wordAdd (dst := 21) ((Frame.saved run 21 (by decide)).trans idx) live.one
       (show j+1 < 2^w by omega)
     exact ⟨_,run.seq bump.within,live.keep bump.within (by decide) (fun _ _ => rfl),rfl,out.keep rfl⟩
   obtain ⟨v,run,lay,_,out⟩ := scan 21 2 fit I (fun _ _ a => ⟨a.2.1,a.1.size⟩) base iter

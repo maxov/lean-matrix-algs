@@ -19,11 +19,6 @@ structure Layout (s : State) (w r : ℕ) (C D : Fin n → Fin n → ℚ) : Prop
   sep : scores n ≤ r
   room : r+n < 2^w
 
-theorem saved {c : Block} {b : ℕ} (run : ExecWithin w c s d b) (i : Fin 28)
-    (test : c.ops.all (fun o => decide (Frame.destination o ≠ some i))) :
-    d.regs i = s.regs i :=
-  Frame.reg_of_untouched run i fun o ho => of_decide_eq_true (List.all_eq_true.mp test o ho)
-
 theorem Layout.keep (h : Layout s w r C D) {c : Block} {b : ℕ} (run : ExecWithin w c s d b)
     (test : c.ops.all (fun o => (Frame.destination o).all fun i => decide (10 ≤ i)))
     (mem : ∀ a < r, d.mem a = s.mem a) : Layout d w r C D := by

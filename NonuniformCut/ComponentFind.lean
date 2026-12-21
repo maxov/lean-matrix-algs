@@ -35,8 +35,8 @@ private theorem inspect_spec {i : ℕ} (inv : SearchInv w r C D (i+1) s) :
   have live := h.keep seed.within (by decide) (fun _ _ => rfl)
   obtain ⟨a,first,data,arr,ca,da⟩ := weigh_spec x live rfl
   obtain ⟨d,j,run,ptr,less,next⟩ := check_spec x data arr ca da
-    ((saved first 22 (by decide)).trans inv.idx) (by omega)
-    ((saved first 23 (by decide)).trans empty)
+    ((Frame.saved first 22 (by decide)).trans inv.idx) (by omega)
+    ((Frame.saved first 23 (by decide)).trans empty)
   have fr := Frame.scratch run {22,23,24,25,26} (by decide)
   refine ⟨j,d,seed.within.seq (first.seq run),
     ⟨data.keep run (by decide) (fun i _ => congrFun fr.mem_eq i),ptr,by omega,?_⟩,less⟩
