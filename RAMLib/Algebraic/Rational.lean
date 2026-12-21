@@ -1,5 +1,6 @@
 module
 public import RAMLib.Algebraic.RationalStep
+public import RAMLib.Algebraic.Vector
 public import CslibFrontier.Computability.GenericRAM.Function
 
 /-! Transport the input, returned slice and exact cost. No certificate
@@ -65,14 +66,7 @@ abbrev vector : ValueEncoding (ordered ℚ) (List ℚ) := encList encField
 theorem vector_cast (x : Fin n → ℚ) :
     (encList encReal).encode (List.ofFn (fun i => (x i : ℝ))) =
       (vector.encode (List.ofFn x)).map value := by
-  have cells {K : Type} [Field K] [LinearOrder K] (a : Fin n → K) :
-      (encList (less := fun x y : K => some (decide (x < y))) encField).encode (List.ofFn a) =
-        .inl n :: List.ofFn (fun i => Sum.inr (α := ℕ) (a i)) := by
-    have h : (encField (less := fun x y : K => some (decide (x < y)))).encode =
-        (fun x => [Sum.inr (α := ℕ) x]) := funext fun x => encField_encode x
-    simp only [encList_encode,List.length_ofFn,h,← List.map_eq_flatMap,List.map_ofFn,
-      Function.comp_def]
-  rw [cells,cells,List.map_cons,List.map_ofFn]
+  rw [vectorCells,vectorCells,List.map_cons,List.map_ofFn]
   rfl
 
 variable {α β γ δ : Type*}

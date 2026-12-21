@@ -6,7 +6,7 @@ import RAMLib.Algebraic.Width
 import RAMLib.Algebraic.Order
 import RAMLib.Algebraic.Scan
 import MatrixAlgorithms.Types
-import Mathlib.Data.List.OfFn
+import RAMLib.Algebraic.Vector
 
 /-!
 # Common layouts for exact-real linear algebra
@@ -54,49 +54,26 @@ def Holds (s : D) (p : ℕ) (v : Vec n) : Prop :=
   ∀ i : Fin n, s.mem (p + i.val) = .inr (v i)
 
 theorem split {s : D} {l r : Cells} (h : OutputsSlice s.mem p (l ++ r)) :
-    OutputsSlice s.mem p l ∧ OutputsSlice s.mem (p + l.length) r := by
-  constructor
-  · intro i hi
-    have e := h i (by simp; omega)
-    rw [List.getElem_append_left hi] at e
-    exact e
-  · intro i hi
-    have e := h (l.length + i) (by simp; omega)
-    rw [List.getElem_append_right (by omega : l.length ≤ l.length + i)] at e
-    simpa [Nat.add_assoc] using e
+    OutputsSlice s.mem p l ∧ OutputsSlice s.mem (p + l.length) r :=
+  RAMLib.Algebraic.splitCells h
 
 theorem vector_cells (x : Vec n) : vectorEnc.encode (List.ofFn x) =
-    .inl n :: List.ofFn (fun i => Sum.inr (α := ℕ) (x i)) := by
-  have h : encReal.encode = (fun x => [Sum.inr (α := ℕ) x]) := funext fun x => encField_encode x
-  simp only [vectorEnc, encList_encode, List.length_ofFn, h, ← List.map_eq_flatMap,
-    List.map_ofFn, Function.comp_def]
+    .inl n :: List.ofFn (fun i => Sum.inr (α := ℕ) (x i)) :=
+  RAMLib.Algebraic.vectorCells x
 
 @[simp] theorem vector_length (x : Vec n) :
     (vectorEnc.encode (List.ofFn x)).length = n + 1 := by rw [vector_cells]; simp
 
 theorem vector_slice {s : D} {x : Vec n} :
     OutputsSlice s.mem p (vectorEnc.encode (List.ofFn x)) ↔
-      s.mem p = .inl n ∧ Holds s (p+1) x := by
-  rw [vector_cells, outputsSlice_cons]
-  apply and_congr_right
-  intro _
-  constructor
-  · intro h i
-    simpa using h i.val (by simp)
-  · intro h i hi
-    simpa using h ⟨i, by simpa using hi⟩
+      s.mem p = .inl n ∧ Holds s (p+1) x :=
+  RAMLib.Algebraic.vectorSlice (less := fun a b : ℝ => some (decide (a < b)))
 
 /-- Return a vector at any fitting pointer, including the length word when it is empty. -/
 theorem vector_result {s : D} {ret : Reg} {x : Vec n} (ptr : s.regs ret = .inl p)
     (room : p + n < 2^w) (head : s.mem p = .inl n) (data : Holds s (p + 1) x) :
-    RAMLib.Algebraic.slice ret vectorEnc w (List.ofFn x) s := by
-  refine ⟨p, ptr, by omega, by rw [vector_length]; omega, vector_slice.mpr ⟨head, data⟩, ?_⟩
-  rw [vector_cells]
-  intro v hv
-  rcases List.mem_cons.mp hv with rfl | hv
-  · exact decide_eq_true (show n < 2^w by omega)
-  · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
-    rfl
+    RAMLib.Algebraic.slice ret vectorEnc w (List.ofFn x) s :=
+  RAMLib.Algebraic.vectorResult ptr room head data
 
 theorem entry_init (enc : ValueEncoding real α) (size : α → ℕ) (x : α) (w : ℕ)
     (hw : Cslib.WordRAM.logWidth 8 (size x) ≤ w) (fit : InputFits w (enc.encode x)) :
