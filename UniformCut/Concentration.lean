@@ -15,8 +15,6 @@ open scoped NNReal BigOperators
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {J E : Type}
 
-alias as_sum := CutCertificate.total_toFinset
-
 /-- If the expected fraction of bad probes is at most 1/3, then reaching
     even half is an upward deviation of at least n/6. -/
 theorem one_side (js : List J) (nd : js.Nodup) (X : J → Ω → ℝ)
@@ -48,7 +46,7 @@ theorem one_side (js : List J) (nd : js.Nodup) (X : J → Ω → ℝ)
       {ω | (js.length : ℝ)/6 ≤ ∑ j ∈ s, Y j ω} := by
     intro ω hω
     change (js.length : ℝ) ≤ 2 * total js (fun j => X j ω) at hω
-    rw [as_sum js nd] at hω
+    rw [total_toFinset js nd] at hω
     change (js.length : ℝ) ≤ 2 * ∑ j ∈ s, X j ω at hω
     change (js.length : ℝ)/6 ≤ ∑ j ∈ s, (X j ω - m j)
     rw [Finset.sum_sub_distrib]

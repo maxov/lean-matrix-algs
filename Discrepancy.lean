@@ -11,6 +11,7 @@ import Discrepancy.RealifyChecks
 import Discrepancy.RoundWork
 import Discrepancy.ScaleChecks
 import Discrepancy.TaylorChecks
+import Discrepancy.TrialTest
 
 /-! Low-rank matrix discrepancy.
 

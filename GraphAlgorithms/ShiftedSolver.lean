@@ -140,4 +140,3 @@ def dense : ShiftedSolver where
 
 end
 end GraphAlgorithms.Electrical
-

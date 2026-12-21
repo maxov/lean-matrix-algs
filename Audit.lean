@@ -21,13 +21,27 @@ run_cmd do
     (src != `RAMLib && dst == `MatrixAlgorithms) ||
     (#[`UniformCut, `NonuniformCut].contains src && dst == `GraphAlgorithms) ||
     (src == `NonuniformCut && dst == `UniformCut)
+  -- The import header lists dependencies before clients. Mark each local
+  -- module that reaches a machine, including through another library.
+  let math := #[`MatrixAlgorithms.GaussJordan, `MatrixAlgorithms.SparseFactor,
+    `MatrixAlgorithms.Convergence, `GraphAlgorithms.ElectricalWalk, `GraphAlgorithms.Smoothing,
+    `GraphAlgorithms.ExactFactor, `GraphAlgorithms.IncidenceLaw, `GraphAlgorithms.StoppedElimination,
+    `UniformCut.Complete, `UniformCut.Capped, `NonuniformCut.Graph, `NonuniformCut.EndToEnd,
+    `Discrepancy.Existence, `Discrepancy.Charpoly, `Discrepancy.Unique]
+  let mut machine : Std.HashSet Name := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    if #[`RealRAM, `MatrixAlgorithms.Banked, `GraphAlgorithms.Banked].any (·.isPrefixOf mod) then
+    if #[`RealRAM, `MatrixAlgorithms.Banked, `GraphAlgorithms.Banked, `NonuniformCut.Banked].any
+        (·.isPrefixOf mod) then
       throwError "Retired machine dependency {mod}"
     if roots.contains mod.getRoot then
       for i in data.imports do
         if roots.contains i.module.getRoot && !uses mod.getRoot i.module.getRoot then
           throwError "Unexpected dependency from {mod} to {i.module}"
+        if machine.contains i.module || i.module.getRoot == `RAMLib ||
+            #[`CslibFrontier.Computability, `Cslib.Computability].any (·.isPrefixOf i.module) then
+          if math.contains mod then
+            throwError "Mathematical module {mod} imports machine code via {i.module}"
+          machine := machine.insert mod
   -- Include private declarations and require every library source to be imported.
   let mut names : Array Name := #[]
   for root in roots do

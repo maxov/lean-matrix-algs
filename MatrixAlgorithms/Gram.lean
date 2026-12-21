@@ -203,4 +203,3 @@ theorem gram_work :
 
 end
 end MatrixAlgorithms.Dense
-

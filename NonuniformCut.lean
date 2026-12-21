@@ -4,6 +4,7 @@ import NonuniformCut.CubeCuts
 import NonuniformCut.DigitChecks
 import NonuniformCut.Embedding
 import NonuniformCut.GramChecks
+import NonuniformCut.GraphRAM
 import NonuniformCut.GridChecks
 import NonuniformCut.MeshChecks
 import NonuniformCut.ProjectChecks
