@@ -8,7 +8,7 @@ import NonuniformCut.ReductionRAM
 import NonuniformCut.GridChecks
 import NonuniformCut.MeshChecks
 import NonuniformCut.WeightChecks
-import NonuniformCut.BatchWeights
+import NonuniformCut.BatchReady
 import NonuniformCut.TrialChecks
 import NonuniformCut.ProjectChecks
 import NonuniformCut.RadiusChecks
