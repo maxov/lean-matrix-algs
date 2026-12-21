@@ -1,2 +1,3 @@
+import BitComplexity.ScalarChecks
 import BitComplexity.Certificate
 import BitComplexity.Checks
