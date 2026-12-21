@@ -1,9 +1,9 @@
 # Kyng–Sachdeva solver verification inventory
 
 Lean verifies a randomized near-linear solve for **ordinary singular
-Laplacians** and for **positive diagonal shifts**. The main remaining time
-gap with [Kyng and Sachdeva](https://arxiv.org/pdf/1605.02353#page=5)
-is one logarithm in expected factor construction on the Frontier RAM.
+Laplacians** and for **positive diagonal shifts**. The verified expected construction time matches the cubic logarithm in
+[Kyng and Sachdeva](https://arxiv.org/pdf/1605.02353#page=5) with a
+lossless two-cell representation of each edge ticket.
 
 ## Ordinary Laplacians
 
@@ -99,16 +99,40 @@ The program performs the splitting.
 | Residual check | The bit tests $\|Ay-b\|_2^2\le\tau^2$ on every tape. On loop-free graphs with $d_i\ge1$ and $\tau\ge0$, acceptance certifies $\|y-x\|_2\le\tau$ even on a bad tape. High-probability acceptance requires an RHS norm bound and sufficient precision. | [verdict](../SparsestCut/Uniform/Solver/CheckedAlgorithm.lean), [accepted_error](../SparsestCut/Uniform/Solver/CheckedTrial.lean), [checked_near_trial](../SparsestCut/Uniform/Solver/NearLinearTrial.lean) |
 | Cut applications | The rate and stopped-walk precision schedules meet the checked trial hypotheses for individual eligible systems. | [rate_trial and walk_trial](../SparsestCut/Uniform/Solver/PaperSolve.lean) |
 
-## What remains for the paper's result
+## Expected construction time
 
-The [current cost](../AlgorithmMath/Graph/Elimination/Work.lean) charges
-binary searches for each sampled pair. At fixed tolerance and polynomial
-$k$, the expected edit count is $O((m+n)\log^3 n)$, while the construction
-budget has an extra $\log(2+(m+n)r)$ factor. Matching the expected
-$O(m\log^3 n)$ construction time of [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5)
-requires a faster verified implementation or a sharper work analysis.
-The cubic bound on nonzeros controls storage of the mathematical factor.
-The work bound must also pay for finding the sampled endpoints.
+[`Radix.cubic_cholesky`](../GraphAlgorithms/Sampled/Radix/Factor.lean)
+gives $O(m\log^3 n)$ expected Frontier instructions through halt for
+fixed tolerance and polynomial confidence. It counts the original edge
+list, including parallel edges. The theorem assumes at least one edge
+and that every vertex appears in the list, so $n\le2m$.
+`Radix.cholesky_trial` and `Radix.cubic_work` give the more general
+$m+n$ version, including empty graphs.
+
+The two programs take the same exact [ticket supply](../AlgorithmMath/Graph/Incidence/Supply.lean)
+and use the same finite law for every choice of bin representatives.
+They differ in how the ticket supplier writes edge tickets to memory.
+
+* The single-field program reads $u\in[0,1)$ directly. Its binary
+  searches incur an extra $\log(2+(m+n)r)$ factor.
+* [The radix input](../GraphAlgorithms/Sampled/Radix/Input.lean) splits
+  $Mu$ into a word and a fractional field element, where $M=(m+n)r$
+  is the static row capacity. [`digit_equiv`](../AlgorithmMath/Graph/Incidence/Digit.lean)
+  proves this representation bijective for $M>0$. When $M=0$ there are
+  no edge tickets. The supplier needs no graph weights or pivot history.
+  Conversion from an existing single-field array is outside this bound.
+  The RAM has no field-to-word floor operation.
+* [The reader](../GraphAlgorithms/Quantile/Bucket/Read.lean) uses word
+  division and one field comparison to locate the correct uniform bucket
+  at the current degree. The program [builds a table](../GraphAlgorithms/Quantile/Bucket/Table.lean)
+  by a single forward pass. It [tests the last candidate](../GraphAlgorithms/Quantile/Bucket/Lookup.lean)
+  before scanning from the first. [The expected scan count](../AlgorithmMath/Graph/Quantile/Bucket.lean)
+  is at most one skipped endpoint per draw. [`lap_scan_mean`](../AlgorithmMath/Graph/Incidence/Scan.lean)
+  extends this to every round of the adaptive process.
+* [The path cost](../GraphAlgorithms/Sampled/Radix/Build.lean) counts live
+  and stale records, index reads, scans, edits and packing. The output
+  represents a permutation through the elimination order. The RAM returns
+  sparse edits and pivots without a separate permutation array.
 
 ## Separate implementation and application gaps
 
@@ -144,7 +168,8 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
 - [x] Connect the stored factor and its size to the same random tape.
 - [x] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
 - [x] Prove the permuted triangular matrix guarantee and cubic-logarithmic expected sparsity.
-- [ ] Match cubic-logarithmic expected construction work.
+- [x] Match cubic-logarithmic expected construction work with radix tickets.
+- [ ] Connect the radix builder to refinement and bound the scan tail.
 - [x] Add regression proofs and update the guide.
 - [x] Run the full verification suite on the singular solver and triangular
   factor theorem. At `f640a60` the build, audit of 24,639 declarations,

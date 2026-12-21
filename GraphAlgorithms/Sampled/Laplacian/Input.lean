@@ -22,7 +22,7 @@ def prepare : Block :=
 
 def prepTime (n : ℕ) := 4*n + 15
 
-private theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
+theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
     (data : OutputsSlice s.mem 0 (G.cells ++ (.inl n :: List.replicate n (.inl 0)) ++ tail))
     (room : COO.width m + n < 2^w) :
     ∃ t, Exec w prepare s t (prepTime n) ∧ t.regs 0 = .inl 0 ∧

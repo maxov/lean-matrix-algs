@@ -1,3 +1,4 @@
+import GraphAlgorithms.Sampled.Radix.Factor
 import GraphAlgorithms.Sampled.Laplacian.Cholesky
 import GraphAlgorithms.Sampled.Laplacian.Solve
 import Mathlib.Tactic.FinCases
@@ -81,6 +82,24 @@ theorem null_direction (B : Bins) {w : ℕ}
       Finset.sum_const_zero] at bounds
     exact (h (le_antisymm bounds.2 bounds.1)).elim
   exact le_rfl
+
+theorem chain_cubic (B : Bins) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 12 (volume 3 3 (copiesFor 3 8 (1/2))) ≤ w) :
+    let r := copiesFor 3 8 (1/2)
+    ∃ (f : LapTape 3 3 r → Raw 3 3) (j : LapTape 3 3 r → ℕ),
+      (∀ t, Radix.Built chain t w (j t) (f t)) ∧
+      lapTrial B chain (copiesFor_pos 3 8 (by norm_num : (0:ℝ) < 1/2))
+        (fun t => (j t : ℝ)) ≤ 1600 * ((Radix.coefficient 2 (1/2) * 3 * (1+Nat.clog 2 3)^3 : ℕ) : ℝ) := by
+  have cover : ∀ i, ∃ j, chain.src j = i ∨ chain.dst j = i := by
+    intro i
+    fin_cases i
+    · exact ⟨0,.inl rfl⟩
+    · exact ⟨0,.inr rfl⟩
+    exact ⟨2,.inr rfl⟩
+  obtain ⟨f,L,j,run,_,_,mean⟩ := Radix.cubic_cholesky chain B
+    (by norm_num : (0:ℝ) < 1/2) le_rfl (by decide : 0 < 8)
+    (by decide : 8 ≤ 3^2) (by decide) cover hw
+  exact ⟨f,j,fun t => (run t).1,mean⟩
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Laplacian.Checks
