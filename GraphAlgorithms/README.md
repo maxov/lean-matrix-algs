@@ -117,7 +117,7 @@ Two clients reuse the inverse.
 
 [Schur elimination](Schur/Machine/Work.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../SparsestCut/Uniform/Solver/Exact.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
 
-For singular systems, [the Laplacian solver](Sampled/Laplacian/Solve.lean) reads the original graph and demand and returns a vector with a relative energy guarantee. [The standalone factor theorem](Sampled/Laplacian/Factor.lean) gives tunable spectral accuracy and bounds expected output size and work.
+For singular systems, [the connected solver](Sampled/Radix/Connected.lean) accepts zero-sum demand. [The general solver](Sampled/Radix/Solve.lean) handles consistent demand even on disconnected graphs. [The factor theorem](Sampled/Radix/Paper.lean) gives tunable spectral accuracy and cubic-logarithmic expected size and work. The [verification inventory](../docs/KYNG_SACHDEVA.md) describes the lossless radix ticket encoding and the [single-field alternative](Sampled/Laplacian/Solve.lean).
 
 [The randomized builder](Sampled/Builder.lean) processes a uniform pivot from a pool, reads the live row, draws a clique batch and appends the new edges. The [path proof](Sampled/Cost.lean) pays for stale entries, sampling and producing the packed factor. [The law](../AlgorithmMath/Graph/Incidence/Law.lean) and [the execution bound](Sampled/Measured.lean) use supplied exact-real tickets. [The checked solver](Sampled/Solve/Work.lean) constructs the factor, iterates and tests the residual on one store. See [the solver guide](../SPARSE_SOLVER.md) for the ticket law, simultaneous spectral event, logarithmic split schedule, second moments and step bounds.
 

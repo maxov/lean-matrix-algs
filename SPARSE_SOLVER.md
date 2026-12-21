@@ -1,11 +1,37 @@
 # Sparse Laplacian and shifted solvers
 
-For an ordinary Laplacian and consistent demand, start with
-[`Laplacian.near_linear`](GraphAlgorithms/Sampled/Laplacian/Solve.lean).
-The same run witnesses the expected step bound and the joint accuracy and
-time guarantee. Its error is measured in the Laplacian seminorm against
-every exact solution. [The inventory](docs/KYNG_SACHDEVA.md) gives the
-input layout, the tunable factorization theorem and outstanding work.
+## Ordinary Laplacians
+
+For a connected graph and zero-sum demand, start with
+[`Radix.paper_solve`](GraphAlgorithms/Sampled/Radix/Connected.lean).
+It proves a relative energy error bound against the centered exact solution.
+For any consistent demand, including on disconnected graphs,
+[`Radix.cubic_solve`](GraphAlgorithms/Sampled/Radix/Solve.lean)
+compares the answer with every exact solution. Both the expected cost
+and the joint accuracy and runtime guarantee include construction,
+refinement and halt.
+
+For precision $p$ and confidence parameter $k>0$, set
+$\ell=1+\mathrm{clog}_2 n+\mathrm{clog}_2 k$ and $r=1024\ell^2$.
+The two programs use the same law of exact tickets in $[0,1)$.
+
+| Edge ticket supplied to the RAM | Expected steps and joint step threshold | Probability of error above $2^{-p}$ or excessive work |
+|---|---|---|
+| [Word and fractional part of $(m+n)r$ times the ticket](GraphAlgorithms/Sampled/Radix/Input.lean) | $5000000(m+n+1)\ell^3(1+p)$ | At most $3/k$ |
+| [One field element](GraphAlgorithms/Sampled/Laplacian/Solve.lean) | $16000000(m+n+1)h^3(h+p)$ with $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$ | At most $2/k$ |
+
+The radix form permits constant-time uniform bucket selection without
+a field-to-word floor instruction. The RAM builds a table for each live
+star and checks the last interval of a bucket before scanning from its
+first interval. [The scan estimate](AlgorithmMath/Graph/Incidence/ScanTail.lean)
+bounds the sum of these costs across all pivots. The supplier chooses
+the encoding. No conversion from a single-field array is included in
+the radix bound.
+
+For a standalone factor with tolerance $0<\epsilon\le1/2$, use
+[`Radix.paper_factor`](GraphAlgorithms/Sampled/Radix/Paper.lean).
+The [verification inventory](docs/KYNG_SACHDEVA.md) maps the paper to
+the public Lean theorems and lists the computational assumptions.
 
 ## Shifted systems for uniform cut
 

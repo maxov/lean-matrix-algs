@@ -188,6 +188,7 @@ and sampled elimination see the [graph guide](../GraphAlgorithms/README.md).
 | [GraphAlgorithms.Electrical.Probe.Work](../GraphAlgorithms/Electrical/Probe/Work.lean) | `Electrical.Probe.work` | Response table with q probes, O(n³+m+qn²+mq+q+1). |
 | [GraphAlgorithms.Electrical.Power.Work](../GraphAlgorithms/Electrical/Power/Work.lean) | `Electrical.Power.execute`, `Electrical.Power.work` | Repeated electrical response with cap r, O(n³+m+r(n²+1)+1). [Example](../AlgorithmTests/Graph/Power.lean). |
 | [GraphAlgorithms.Sampled.Certified](../GraphAlgorithms/Sampled/Certified.lean) | `Elim.Incidence.Machine.measured`, `Elim.Incidence.Machine.log_builder` | Positive shifts and supplied finite-law samples. Expected cost from `measured`, failure ≤ 1/k with enough copies and k positive. [Builder example](../AlgorithmTests/Graph/Builder.lean). |
+| [GraphAlgorithms.Sampled.Radix.Connected](../GraphAlgorithms/Sampled/Radix/Connected.lean) | `Elim.Incidence.Machine.Radix.paper_factor`, `Elim.Incidence.Machine.Radix.paper_solve` | [Kyng–Sachdeva](KYNG_SACHDEVA.md) with supplied radix tickets. Connected graph and zero-sum demand, expected and high-probability O(m log³ n (1+p)) steps for p bits of relative energy accuracy at polynomial confidence. [Examples](../AlgorithmTests/Graph/Laplacian.lean). |
 
 ## Sparsest cut
 

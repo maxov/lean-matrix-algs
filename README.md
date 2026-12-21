@@ -31,7 +31,7 @@ Each row is a Lake target. Use `lake build MatrixKernels` for a whole library or
 | [RAMLib](RAMLib/README.md#source-map) | Programs, effects, loop rules, arithmetic and randomness |
 | [MatrixKernels](MatrixKernels/README.md#source-map) | Vector, dense and sparse kernels, elimination, operators and Freivalds |
 | [LinearSolvers](LinearSolvers/README.md#source-map) | Iteration, preconditioning, supplied factors and projection |
-| [GraphAlgorithms](GraphAlgorithms/README.md#source-map) | Graph operators, cuts, elimination and Laplacian solvers |
+| [GraphAlgorithms](GraphAlgorithms/README.md#source-map) | Graph operators, cuts, elimination and the [Kyng–Sachdeva Laplacian solver](docs/KYNG_SACHDEVA.md) |
 | [BitComplexity](BitComplexity/README.md#source-map) | Tape programs and bit costs |
 | [Discrepancy](Discrepancy/README.md#source-map) | Certified signing algorithms |
 | [SparsestCut](SparsestCut/README.md#source-map) | [Uniform pricing walks](SparsestCut/Uniform/README.md) and [nonuniform rounding](SparsestCut/Nonuniform/README.md) |

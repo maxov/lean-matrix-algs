@@ -1,11 +1,58 @@
 # Kyng–Sachdeva solver verification inventory
 
-Lean verifies a randomized near-linear solve for **ordinary singular
-Laplacians** and for **positive diagonal shifts**. The verified expected construction time matches the cubic logarithm in
-[Kyng and Sachdeva](https://arxiv.org/pdf/1605.02353#page=5) with a
-lossless two-cell representation of each edge ticket.
+Lean verifies randomized near-linear solves for ordinary singular
+Laplacians and for positive diagonal shifts. The strongest unshifted
+program represents each edge ticket losslessly with a word and a
+field element. Both unshifted programs use the same Frontier algebraic real RAM and
+[supplied ticket law](../AlgorithmMath/Graph/Incidence/Laplacian.lean).
 
-## Ordinary Laplacians
+## Public results for unshifted systems
+
+Import `GraphAlgorithms.Sampled.Radix.Connected` and open
+`GraphAlgorithms.Elim.Incidence.Machine.Radix`. The theorems include
+Frontier execution from the input cells through halt.
+
+| Paper result | Lean entry point | Guarantee |
+|---|---|---|
+| [Theorem 1.1](https://arxiv.org/pdf/1605.02353#page=2) | [`cubic_cholesky`](../GraphAlgorithms/Sampled/Radix/Factor.lean) and [`factor_joint`](../GraphAlgorithms/Sampled/Radix/Connected.lean) | At half error and polynomial confidence, expected construction work and expected nonzeros are $O(m\log^3 n)$. The joint theorem also bounds spectral error, edit count, nonzeros and time with failure at most $3/k$. |
+| [Theorem 1.2](https://arxiv.org/pdf/1605.02353#page=3) | [`paper_solve`](../GraphAlgorithms/Sampled/Radix/Connected.lean) | For a connected graph with $n>1$ and $\sum_i b_i=0$, the returned vector has relative energy error at most any requested $\eta>0$. Both expected work and the joint error/time threshold are $O(m\log^3 n\,(1+p))$ for $k\le n^a$ with fixed $a$. Joint failure is at most $3/k$. |
+| [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5) | [`paper_factor`](../GraphAlgorithms/Sampled/Radix/Paper.lean) | For $\delta>1$ and $0<\epsilon\le1/2$, the quadratic form of $PCDC^\top P^\top$ is within $1\pm\epsilon$ of the input Laplacian with failure at most $1/n^\delta$. Expected work and nonzeros of the unit lower triangular $C$ are $O((\delta/\epsilon)^2 m\log^3 n)$. |
+
+Here $m$ counts input edge records, including parallel edges. The
+$m$-only factor bounds require $m>0$ and that every vertex appears in
+the edge list. [Positive-weight connectivity](../AlgorithmMath/Graph/Refinement/Connected.lean)
+implies this coverage for $n>1$. The same file proves existence and
+uniqueness of the centered solution for zero-sum demand. The solver
+can return any additive constant. It uses $4p$ refinement steps,
+with $p=\mathrm{clog}_2\lceil1/\eta\rceil$. Division at a zero pivot is
+guarded. The proof works directly in the energy seminorm.
+
+For any nonnegatively weighted input including disconnected or empty
+graphs, take an integer $k>0$, set $\ell=1+\mathrm{clog}_2 n+\mathrm{clog}_2 k$ and
+$r=1024\ell^2$. Supply the [input cells](../GraphAlgorithms/Sampled/Radix/Input.lean)
+and word width at least `logWidth 12 (scale n m r p)`.
+[`cubic_solve`](../GraphAlgorithms/Sampled/Radix/Solve.lean) gives
+
+$$
+T=5000000(m+n+1)\ell^3(1+p),\quad
+\mathbb E[J]\le T,\quad
+\Pr[J>T\text{ or }\|y-x\|_L>2^{-p}\|x\|_L]\le 3/k
+$$
+
+for every exact solution $x$ of $Lx=b$. The time $J$ and vector $y$
+refer to the same execution, which halts on every tape. The
+[scan tail](../AlgorithmMath/Graph/Incidence/ScanTail.lean) charges
+the cumulative search work on the same path as the spectral event and
+draw count. No independence between the three events is assumed.
+
+The RAM returns ordered sparse edits and doubled pivots. The permutation
+and the triangular matrix are mathematical interpretations of this
+output. The program never materializes the dense matrix or an inverse.
+The theorem counts the work of reading tickets, including exact radix
+decoding. It assumes the requested representation is supplied.
+[The construction section](#expected-construction-time) explains both encodings.
+
+## Single-field tickets
 
 Start at [`Laplacian.near_linear`](../GraphAlgorithms/Sampled/Laplacian/Solve.lean).
 The namespace is `GraphAlgorithms.Elim.Incidence.Machine.Laplacian`.
@@ -55,6 +102,9 @@ and the theorem's logarithmic word width.
   three-vertex path with unequal parallel weights. They bound the energy
   error by $1/32$, test a factor at tolerance $1/4$ and check that the
   returned factor has zero energy on constant vectors on the success event.
+  The radix tests check a bucket-boundary correction, the expected
+  construction bound and a solve at relative tolerance $1/10$ against
+  the centered solution.
 
 ## Positive shifts
 
@@ -130,14 +180,16 @@ They differ in how the ticket supplier writes edge tickets to memory.
   is at most one skipped endpoint per draw. [`lap_scan_mean`](../AlgorithmMath/Graph/Incidence/Scan.lean)
   extends this to every round of the adaptive process.
 * [The path cost](../GraphAlgorithms/Sampled/Radix/Build.lean) counts live
-  and stale records, index reads, scans, edits and packing. The output
-  represents a permutation through the elimination order. The RAM returns
-  sparse edits and pivots without a separate permutation array.
+  and stale records, index reads, scans, edits and packing. The proof
+  obtains a suitable permutation from the elimination order. The RAM
+  returns sparse edits and pivots without a separate permutation array.
 
-## Separate implementation and application gaps
+## Outside this verification
 
-* **Randomness, storage and precision.** The [encoded input](../GraphAlgorithms/Sampled/Setup/Input.lean)
-  contains $(n+1)(1+2M)$ exact-real tickets. The program pays for ticket
+* **Randomness, storage and precision.** For $M=(m+n)r$ the
+  [supplied tape](../AlgorithmMath/Graph/Incidence/Laplacian.lean)
+  contains $n+1$ pivot tickets and $2(n+1)M$ edge tickets. The radix
+  input uses one extra word per edge ticket. The program pays for ticket
   reads and for the memory it writes. Generating the tape is outside that
   bound. The [row layout](../GraphAlgorithms/Sampled/Setup/Layout.lean)
   reserves $(n+1)M$ records per row and uses initialized prefixes.
@@ -169,9 +221,15 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
 - [x] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
 - [x] Prove the permuted triangular matrix guarantee and cubic-logarithmic expected sparsity.
 - [x] Match cubic-logarithmic expected construction work with radix tickets.
-- [ ] Connect the radix builder to refinement and bound the scan tail.
+- [x] Connect the radix builder to refinement and bound the scan tail.
+- [x] State the real confidence exponent and permuted matrix bounds.
+- [x] Prove consistency and a centered reference solution from zero-sum demand.
 - [x] Add regression proofs and update the guide.
 - [x] Run the full verification suite on the singular solver and triangular
   factor theorem. At `f640a60` the build, audit of 24,639 declarations,
   guide checks and kernel replay of all nine libraries passed.
-- [ ] Repeat the verification suite after the construction optimization.
+- [x] Repeat the verification suite after the construction optimization.
+  At `040ec89`, `bash scripts/verify.sh` passed all 9,489 build jobs,
+  the audit of 25,193 declarations, guide and Frontier checks and kernel
+  replay of all nine libraries. The updated topic index also passed
+  `scripts/check-tutorials.py` with 120 focused imports.
