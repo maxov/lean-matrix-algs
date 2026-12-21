@@ -556,13 +556,13 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `RealRAM.Fraction` † — `growth`, `growth_bits`
 - [x] `RealRAM.Wire` † — `simulate`, `bound`
 - [x] `RealRAM.WireArithmetic` † — `below`, `equal`
-- [ ] `RealRAM.WireBound` † — `size`, `priced`
+- [x] `RealRAM.WireBound` † — `size`, `priced`
 - [ ] `RealRAM.WireChecks` † — `empty`, `cancel`
-- [ ] `RealRAM.WireCompiler` † — `env_bind`, `correct`
-- [ ] `RealRAM.WireExpr` † — `real_eq`, `guard_eq`
+- [x] `RealRAM.WireCompiler` † — `env_bind`, `correct`
+- [x] `RealRAM.WireExpr` † — `real_eq`, `guard_eq`
 - [x] `RealRAM.WirePrice` † — `unary_size`, `series_size`
 - [x] `RealRAM.WireRules` † — `right`, `change`
-- [ ] `RealRAM.WireStore` † — `writeNat`, `writeQ`
+- [x] `RealRAM.WireStore` † — `writeNat`, `writeQ`
 - [x] `RealRAM.WireTape` † — `rewind_steps`, `execute_steps`
 
 ### 12c
@@ -752,3 +752,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 12b, `Wire.compile` is a deterministic binary CSLib machine with three work tapes. It loads the read-only input, executes the fixed finite routing and arithmetic control, emits the encoded result, then halts. `Certificate` recovers the original scan log, growth and structural bounds, with 4|input|+2|output|+4 additional ticks for standard I/O. `Proc.computes` uses CSLib’s `ComputesInTimeAndSpace` and Frontier’s tape-space lemma. Deleted the auxiliary tape datatype, `Execute`, `Native`, the inductive tape semantics and `PhaseTwoSmoke` runner. All three former smoke cases have compiled execution proofs. The remaining banked source translation still awaits replacement. Full build, audit of 25,157 declarations and replays of BitComplexity (58) and RealRAM (56) passed.
 - 12b, `Wire.RAM` computes word quotient and remainder by a unary counter. It uses a tagged cell with redundant signed fraction components. `scalar_eq` and `compare_eq` cover each successful rational operation and test, including conversion, negation and division. Literal decoding works for all rational constants. Tests exercise carry, the 14/15 unreduced quotient and comparison with one. Full build and audit of 25,277 declarations passed, BitComplexity replayed 64 modules.
 - 12b, `Wire.RAM.decode` reads a pair of finite dictionaries of tagged cells, with word zero on a miss. The `List.lookup` fold permits arbitrary duplicate keys, so each write costs an actual encoded prepend. `update_eq` and `test_eq` link the compiled routines to Frontier’s operations and conditions on successful evaluations. Full build, audit of 25,334 declarations and BitComplexity replay (69) passed.
+- 12b, `Wire.RAM.transfer` and `table_time` simulate any successful rational program including arbitrary jumps, loops and halt, with exact final register file, memory, returned value and a real execution witness. The initial table size bound admits duplicate keys. Preparation, dispatch and extraction are charged, along with standard tape I/O. The source step count bounds the trace but is never a machine input. No fault-handling theorem is claimed for this compiler. Full build and audit of 25,407 declarations passed, BitComplexity replayed 75 modules.
