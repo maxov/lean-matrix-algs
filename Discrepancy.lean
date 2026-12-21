@@ -1,3 +1,4 @@
+import Discrepancy.HalvingChecks
 import Discrepancy.DirectionRun
 import Discrepancy.RealifyChecks
 import Discrepancy.ScaleChecks
