@@ -123,10 +123,54 @@ theorem initialize_nonneg_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
   unfold initTime
   omega
 
-def builder : Block := .seq initializeRows (.seq loop finish)
+/-- The edit-value and pivot pointers differ by one full array length.
+Use that difference twice to recover the original cache address. -/
+def relocate : Block :=
+  .seq (.op (.alu .wordSub 11 ![21,20])) <|
+  .seq (.op (.alu .wordSub 4 ![4,11])) <|
+  .seq (.op (.alu .wordSub 4 ![4,11])) (.op (.copy 7 4))
+
+private theorem relocate_spec {p f B z : ℕ} (h : Send n f B (p+B+B) z s)
+    (hp : p+B+B < 2^w) (fit : piv f B < 2^w) :
+    ∃ t, Exec w relocate s t 4 ∧ Send n f B p z t ∧ t.mem = s.mem := by
+  have diff : piv f B - val f B = B := Nat.add_sub_cancel_left ..
+  have sub := exec_wordSub (dst := 11) h.pivot h.weight fit (Nat.le_add_right _ _)
+  rw [diff] at sub
+  let d := s.set 11 (.inl B)
+  have first := back (s := d) (r := 4) (i := p+B) (j := B) (a := 4) (b := 11) h.start rfl hp
+  let e := d.set 4 (.inl (p+B))
+  have second := back (s := e) (r := 4) (i := p) (j := B) (a := 4) (b := 11) rfl rfl
+    (by omega : p+B < 2^w)
+  have ret := exec_copy (s := e.set 4 (.inl p)) (dst := 7) (a := 4) (n := p) rfl (by omega : p < 2^w)
+  exact ⟨_,sub.seq (first.seq (second.seq ret)),⟨⟨h.one,h.len⟩,h.zero,rfl,rfl,h.row,h.col,
+    h.weight,h.pivot,h.dim,h.size⟩,rfl⟩
+
+def pack : Block := .seq Machine.prepare (.seq relocate send)
+
+private theorem pack_spec {z : Store (a.n+1)} (h : Header (layout a r) s)
+    (stored : Packed ∅ z (layout a r).factor ((a.n+1)*((a.m+a.n)*r)) s)
+    (cap : z.draws ≤ (a.n+1)*((a.m+a.n)*r)) (fit : (layout a r).high < 2^w) :
+    ∃ t, ∃ F : Raw a.n a.n, ExecWithin w pack s t (21*z.draws+7*a.n+57) ∧
+      Represents z F ∧ OutputsSlice t.mem (cache a) (Refinement.packed a F) ∧
+      t.regs 7 = .inl (cache a) ∧ t.regs 0 = .inl 0 ∧
+      (∀ j, j < cache a → t.mem j = s.mem j) := by
+  obtain ⟨u,F,run,ok,ready,mat,diag,mem⟩ := ready_to_send (p := place a r) h rfl stored cap fit
+  have eq := (layout a r).layout
+  have off : (layout a r).tickets = place a r+1+1 := rfl
+  unfold place at ready off
+  obtain ⟨v,mv,hv,old⟩ := relocate_spec (w := w) ready (by omega) (by omega)
+  obtain ⟨t,work,out,ret,zero,rest,_⟩ := send_spec (w := w) (l := F.ops) (d := F.pivot) hv
+    ⟨fun i => (congrFun old _).trans (mat.row i),fun i => (congrFun old _).trans (mat.col i),
+      fun i => (congrFun old _).trans (mat.weight i)⟩
+    (fun i => (congrFun old _).trans (diag i)) (ok.length.trans cap) (by omega) (by omega)
+  have len := ok.length
+  exact ⟨_,F,(run.seq (mv.seq work)).within.mono (by omega),ok,out,ret,zero,
+    fun j hj => (rest j hj).trans ((congrFun old j).trans (congrFun mem j))⟩
+
+def builder : Block := .seq initializeRows (.seq loop pack)
 
 def fixed (n m r : ℕ) :=
-  initTime n m r + 11 + 38*((m+n)*r) + n*(Pool.Machine.fee n+100) + 2 + 7*n + 53
+  initTime n m r + 11 + 38*((m+n)*r) + n*(Pool.Machine.fee n+100) + 2 + 7*n + 57
 
 theorem builder_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
     (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (Refinement.enc.encode a))
@@ -138,17 +182,21 @@ theorem builder_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
       (split_size (Schur.grounded a.G a.x nn) r hr)
     ∃ t, ∃ F : Raw a.n a.n,
       ExecWithin w builder s t (fixed a.n a.m r + 274*z.draws + 7*entries) ∧
-      Represents z F ∧ slice 7 resultEnc w ⟨a.n,F⟩ t := by
+      Represents z F ∧ slice 7 resultEnc w ⟨a.n,F⟩ t ∧
+      OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
+      OutputsSlice t.mem (cache a) (Refinement.packed a F) ∧ t.regs 0 = .inl 0 ∧
+      F.ops.length ≤ (a.n+1)*((a.m+a.n)*r) := by
   let x := layout a r
   let A := Schur.grounded a.G a.x nn
   let L := Elim.split A r hr
   have cap : L.length ≤ (a.m+a.n)*r := split_size A r hr
   obtain ⟨wide,old,fit,square⟩ := space a r hw
   obtain ⟨u,init,h,mem⟩ := initialize_nonneg_spec nn hr zero data count tape wide old fit
-  obtain ⟨d,b,run,head,out,sz,_,pay⟩ :=
+  obtain ⟨d,b,run,head,out,sz,pre,pay⟩ :=
     loop_spec h (digits.keep mem) square (Nat.le_succ a.n) cap fit
-  obtain ⟨t,F,pack,rep,stored,ret,_⟩ := finish_spec (p := place a r) head rfl out sz fit
-  refine ⟨_,F,(init.seq (run.seq pack)).mono ?_,rep,result_slice ret stored ?_⟩
+  obtain ⟨t,F,pack,rep,stored,ret,z,rest⟩ := pack_spec head out sz fit
+  refine ⟨_,F,(init.seq (run.seq pack)).mono ?_,rep,result_slice ret stored ?_,
+    keepSlice data ?_,stored,z,rep.length.trans sz⟩
   · have p : potential L (Elim.active a.n) ≤ 2*L.length := handshake L _
     change b+credit (initial L) ≤ 19*potential L (Elim.active a.n)+
       loopTime a.n (outcomeNonneg a.G a.x nn hr supply)
@@ -156,11 +204,19 @@ theorem builder_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
     unfold fixed loopTime credit at *
     dsimp only [outcomeNonneg,initial] at *
     omega
-  have len := rep.length.trans sz
-  have off : x.tickets = place a r+1+1 := rfl
-  have eq := x.layout
-  change x.high < 2^w at fit
-  omega
+  · have len := rep.length.trans sz
+    have off : x.tickets = place a r+1+1 := rfl
+    have eq := x.layout
+    change x.high < 2^w at fit
+    unfold place at off
+    omega
+  intro i hi
+  rw [Refinement.size] at hi
+  have eq := (layout a r).layout
+  have off : (layout a r).tickets = place a r+1+1 := rfl
+  unfold place at off
+  rw [zero_add]
+  exact (rest i (by omega)).trans ((pre i (by omega)).trans (mem i (by omega)))
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Radix

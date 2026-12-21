@@ -26,8 +26,8 @@ theorem execute (u : LapTape n m r) (hw : Cslib.WordRAM.logWidth 12 (volume n m 
   let a := problem G 0 0
   have bits : Cslib.WordRAM.logWidth 8 (volume a.n a.m r) ≤ w :=
     (Nat.mul_le_mul_right _ (by decide : 8 ≤ 12)).trans hw
-  obtain ⟨s,init,zero,data,count,loaded,digits⟩ := prepare_spec G u (width a r bits).2
-  obtain ⟨t,F,build,rep,out⟩ := builder_spec (fun _ => le_rfl) hr
+  obtain ⟨s,init,zero,data,count,loaded,digits⟩ := prepare_spec G u 0 0 (width a r bits).2
+  obtain ⟨t,F,build,rep,out,_⟩ := builder_spec (fun _ => le_rfl) hr
     zero data count loaded digits bits
   obtain ⟨j,le,exec⟩ := init.within.seq build
   have pc : program.size < 2^12 := by decide

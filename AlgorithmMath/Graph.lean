@@ -17,9 +17,10 @@ import AlgorithmMath.Graph.Incidence.Digit
 import AlgorithmMath.Graph.Incidence.History
 import AlgorithmMath.Graph.Incidence.Law
 import AlgorithmMath.Graph.Incidence.Laplacian
-import AlgorithmMath.Graph.Incidence.Scan
+import AlgorithmMath.Graph.Incidence.ScanTail
 import AlgorithmMath.Graph.Quantile.TicketLaw
 import AlgorithmMath.Graph.Refinement.Basic
+import AlgorithmMath.Graph.Refinement.Connected
 import AlgorithmMath.Graph.Refinement.Singular
 import AlgorithmMath.Graph.Schur.Graph
 import AlgorithmMath.Graph.Schur.Packed

@@ -35,26 +35,28 @@ theorem real_at {d : ℕ} {v : Vec d} (h : OutputsSlice s.mem p (reals v)) :
   rw [h i.val (by simp [reals])]
   simp [reals]
 
-def input : Cells :=
+def request (b : Vec n) (bits : ℕ) : Cells :=
   (((G.cells ++ (.inl n :: List.replicate n (.inl 0))) ++
-    vectorEnc.encode (List.ofFn (0 : Vec n))) ++ [.inl 0]) ++
+    vectorEnc.encode (List.ofFn b)) ++ [.inl bits]) ++
       (.inl r :: .inl (n+1) :: (heads u.u ++ (heads u.v ++ reals (tickets (low u)))))
 
-theorem prepare_spec (fit : (arena (problem G 0 0) r).high < 2^w) :
-    let a := problem G 0 0
-    ∃ t, Exec w Laplacian.prepare (MatrixAlgorithms.initial (input G u)) t (prepTime n) ∧
+def input := request G u 0 0
+
+theorem prepare_spec (b : Vec n) (bits : ℕ) (fit : (arena (problem G b bits) r).high < 2^w) :
+    let a := problem G b bits
+    ∃ t, Exec w Laplacian.prepare (MatrixAlgorithms.initial (request G u b bits)) t (prepTime n) ∧
       t.regs 0 = .inl 0 ∧ OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
       t.mem (Refinement.cache a) = .inl r ∧ Loaded (layout a r) (low u) t ∧
       Digits (layout a r) u t := by
-  let a := problem G 0 0
+  let a := problem G b bits
   let B := (n+1)*((m+n)*r)
   have size : (arena a r).tickets = COO.width m+n+1+n+1+1+1 := rfl
   have space := (arena a r).layout
   change (arena a r).high < 2^w at fit
   let rest : Cells := .inl r :: .inl (n+1) :: (heads u.u ++ (heads u.v ++ reals (tickets (low u))))
-  let s := MatrixAlgorithms.initial (input G u)
-  have h : OutputsSlice s.mem 0 (input G u) := initial_slice _
-  unfold input at h
+  let s := MatrixAlgorithms.initial (request G u b bits)
+  have h : OutputsSlice s.mem 0 (request G u b bits) := initial_slice _
+  unfold request at h
   rw [List.append_assoc,List.append_assoc] at h
   obtain ⟨t,run,z,out⟩ := prepare_cells G rfl h (by omega : COO.width m+n < 2^w)
   rw [← List.append_assoc,← List.append_assoc] at out

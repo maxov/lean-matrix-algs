@@ -1,4 +1,4 @@
-import GraphAlgorithms.Sampled.Radix.Factor
+import GraphAlgorithms.Sampled.Radix.Connected
 import GraphAlgorithms.Sampled.Laplacian.Cholesky
 import GraphAlgorithms.Sampled.Laplacian.Solve
 import Mathlib.Tactic.FinCases
@@ -100,6 +100,51 @@ theorem chain_cubic (B : Bins) {w : ℕ}
     (by norm_num : (0:ℝ) < 1/2) le_rfl (by decide : 0 < 8)
     (by decide : 8 ≤ 3^2) (by decide) cover hw
   exact ⟨f,j,fun t => (run t).1,mean⟩
+
+/-- At an exact bucket boundary the fractional part changes the integer
+quotient. Dropping the correction in the radix reader would return zero. -/
+theorem boundary :
+    let u : Ticket := ⟨1/3,by norm_num,by norm_num⟩
+    digit 5 u * 3 / 5 = 0 ∧ bucket u 3 = 1 := by
+  let u : Ticket := ⟨1/3,by norm_num,by norm_num⟩
+  have d : digit 5 u = 1 := (Nat.floor_eq_iff (by norm_num [u])).mpr (by norm_num [u])
+  change digit 5 u * 3 / 5 = 0 ∧ bucket u 3 = 1
+  rw [bucket_step 5 u (by decide) (by decide),d]
+  norm_num [u]
+
+theorem connected : chain.PositiveConnected := by
+  let R := fun x y => ∃ e, chain.src e = x ∧ chain.dst e = y ∧ 0 < chain.weight e
+  have l : Relation.EqvGen R 0 1 := .rel _ _ ⟨0,rfl,rfl,by norm_num [chain]⟩
+  have r : Relation.EqvGen R 1 2 := .rel _ _ ⟨2,rfl,rfl,by norm_num [chain]⟩
+  have middle (i : Fin 3) : Relation.EqvGen R i 1 := by
+    fin_cases i
+    · exact l
+    · exact .refl _
+    exact .symm _ _ r
+  exact fun i j => .trans _ _ _ (middle i) (.symm _ _ (middle j))
+
+theorem centered : chain.lap *ᵥ ![1,0,-1] = ![1,0,-1] := by
+  rw [Graph.lap_apply,Graph.transpose_apply]
+  ext i
+  fin_cases i <;> norm_num (config := {decide := true})
+    [chain,Graph.gather,Graph.flux,Fin.sum_univ_three]
+
+theorem chain_fast (B : Bins) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 12 (scale 3 3 (logCopies 3 12) (precision (1/10))) ≤ w) :
+    ∃ (y : LapTape 3 3 (logCopies 3 12) → Vec 3) (j : LapTape 3 3 (logCopies 3 12) → ℕ),
+      (∀ t, Radix.Returns chain ![1,0,-1] (precision (1/10)) t w (j t) (y t)) ∧
+      lapTrial B chain (logCopies_pos 3 12) (fun t => failureIndicator
+        (chain.seminorm (y t - ![1,0,-1]) ≤ (1/10) * chain.seminorm ![1,0,-1])) ≤ 1/4 := by
+  have sum : ∑ i : Fin 3, (![1,0,-1] : Vec 3) i = 0 := by norm_num [Fin.sum_univ_three]
+  obtain ⟨x,y,j,sol,zero,run,_,tail⟩ := Radix.paper_solve chain B connected (by decide)
+    ![1,0,-1] sum (by norm_num : (0:ℝ) < 1/10) (by decide : 0 < 12) (by decide : 12 ≤ 3^3) hw
+  have eq : x = ![1,0,-1] := (connected.centered (by decide) sum).unique
+    ⟨sol,zero⟩ ⟨centered,sum⟩
+  subst x
+  refine ⟨y,j,run,(average_mono B _ _ ?_).trans (tail.trans (by norm_num))⟩
+  intro t
+  unfold failureIndicator
+  split_ifs <;> first | norm_num1; done | grind
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Laplacian.Checks

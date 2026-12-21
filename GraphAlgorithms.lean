@@ -13,7 +13,7 @@ import GraphAlgorithms.Refinement.LocalSolve
 import GraphAlgorithms.Clique.Bucket
 import GraphAlgorithms.Sampled.Laplacian.Cholesky
 import GraphAlgorithms.Sampled.Laplacian.Solve
-import GraphAlgorithms.Sampled.Radix.Factor
+import GraphAlgorithms.Sampled.Radix.Connected
 import GraphAlgorithms.Sampled.Solve.Work
 import GraphAlgorithms.Schur.Machine.Work
 import GraphAlgorithms.Smoothing.Work
