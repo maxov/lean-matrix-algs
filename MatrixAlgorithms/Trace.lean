@@ -5,19 +5,6 @@ namespace MatrixAlgorithms.Dense
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 
-structure Square where
-  n : ℕ
-  A : Mat n n
-
-def Square.table (a : Square) : Table := ⟨a.n,a.n,a.A⟩
-def squareEnc : ValueEncoding real Square := tableEnc.comap Square.table (by
-  rintro ⟨n,A⟩ ⟨m,B⟩ h
-  simp [Square.table] at h
-  obtain ⟨rfl,eq⟩ := h
-  simp_all)
-
-instance : RealEncodable Square := ⟨squareEnc⟩
-
 def traceEntry : Block :=
   .seq (.op (.alu .wordMul 9 ![2,3])) <| .seq (.op (.alu .wordAdd 9 ![3,9]))
     (loadAt 8 10 4 9)

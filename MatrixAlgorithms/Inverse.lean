@@ -8,21 +8,7 @@ noncomputable section
 
 variable {n w q p : ℕ} {s d t : D} {A X : Mat n n} {v : Vec n} {k : Fin n}
 
-structure Square where
-  n : ℕ
-  A : Mat n n
-
-def Square.table (a : Square) : Table := ⟨a.n,a.n,a.A⟩
-
-def squareEnc : ValueEncoding real Square :=
-  tableEnc.comap Square.table (by
-    rintro ⟨n,A⟩ ⟨m,B⟩ h
-    have : n = m := congrArg Table.m h
-    subst m
-    simp [Square.table] at h
-    rw [h])
-
-def invert (a : Square) : Square := ⟨a.n,a.A⁻¹⟩
+def invert {K : Type} [Field K] [DecidableEq K] (a : Square K) : Square K := ⟨a.n,a.A⁻¹⟩
 
 theorem keeps {c : Block} {b : ℕ} (run : Exec w c s t b) (i : Reg)
     (test : c.ops.all (fun o => decide (Frame.destination o ≠ some i))) :

@@ -7,8 +7,8 @@ namespace MatrixAlgorithms.Dense
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 
-def tableEnc : ValueEncoding real Table :=
-  (encProd encWord (encProd encWord vectorEnc)).comap
+def tableEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (Table K) :=
+  (encProd encWord (encProd encWord (encList encField))).comap
     (fun a => (a.m, a.n, List.ofFn (flat a.A))) (by
       rintro ⟨m,n,A⟩ ⟨r,c,B⟩ h
       simp only [Prod.mk.injEq] at h
@@ -16,6 +16,22 @@ def tableEnc : ValueEncoding real Table :=
       rw [flat_injective (List.ofFn_injective eq)])
 
 instance : RealEncodable Table := ⟨tableEnc⟩
+
+structure Square (K : Type := ℝ) where
+  n : ℕ
+  A : Matrix (Fin n) (Fin n) K
+
+def Square.table {K : Type} (a : Square K) : Table K := ⟨a.n,a.n,a.A⟩
+
+def squareEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (Square K) :=
+  (tableEnc K).comap Square.table (by
+    rintro ⟨n,A⟩ ⟨m,B⟩ h
+    have : n = m := congrArg Table.m h
+    subst m
+    simp [Square.table] at h
+    rw [h])
+
+instance : RealEncodable Square := ⟨squareEnc⟩
 
 variable {p m n w : ℕ} {s : D} {a : Table}
 

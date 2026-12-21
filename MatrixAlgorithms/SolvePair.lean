@@ -9,18 +9,19 @@ noncomputable section
 variable {n w q p : ℕ} {s d t : D} {A X : Mat n n} {v : Vec n} {k : Fin n}
 
 /-- Two successive solves sharing one inverse. Both results are returned contiguously. -/
-structure Two extends RHS where
-  c : Vec n
+structure Two (K : Type := ℝ) extends RHS K where
+  c : Fin n → K
 
-def twoEnc : ValueEncoding real Two :=
-  (encProd rhsEnc vectorEnc).comap (fun a => (a.toRHS,List.ofFn a.c)) (by
+def twoEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (Two K) :=
+  (encProd (rhsEnc K) (encList encField)).comap (fun a => (a.toRHS,List.ofFn a.c)) (by
     rintro ⟨a,b⟩ ⟨c,d⟩ h
     obtain ⟨rfl,e⟩ := Prod.mk.inj h
     exact congrArg (Two.mk a) (List.ofFn_injective e))
 
 abbrev resultEnc := encProd vectorEnc vectorEnc
 
-def solutions (a : Two) := (solution a.toRHS,List.ofFn (a.A⁻¹ *ᵥ a.c))
+def solutions {K : Type} [Field K] [DecidableEq K] (a : Two K) :=
+  (solution a.toRHS,List.ofFn (a.A⁻¹ *ᵥ a.c))
 
 abbrev pairBase (n : ℕ) := base n+1+n
 abbrev stride (n : ℕ) := n*n+1+n

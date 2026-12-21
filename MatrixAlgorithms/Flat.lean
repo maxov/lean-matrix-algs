@@ -10,15 +10,15 @@ abbrev Mat (m n : ℕ) := Matrix (Fin m) (Fin n) ℝ
 
 variable {m n k : ℕ}
 
-def flat (A : Mat m n) : Vec (m*n) := fun l => A l.divNat l.modNat
+def flat {K : Type*} (A : Matrix (Fin m) (Fin n) K) : Fin (m*n) → K := fun l => A l.divNat l.modNat
 
-theorem flat_apply (A : Mat m n) (i : Fin m) (j : Fin n) :
+theorem flat_apply {K : Type*} (A : Matrix (Fin m) (Fin n) K) (i : Fin m) (j : Fin n) :
     flat A (finProdFinEquiv (i,j)) = A i j := by
   change A (finProdFinEquiv.symm (finProdFinEquiv (i,j))).1
     (finProdFinEquiv.symm (finProdFinEquiv (i,j))).2 = _
   rw [Equiv.symm_apply_apply]
 
-theorem flat_injective : Function.Injective (flat (m := m) (n := n)) := by
+theorem flat_injective {K : Type*} : Function.Injective (flat (K := K) (m := m) (n := n)) := by
   intro A B h
   ext i j
   rw [← flat_apply A i j, h, flat_apply]
@@ -26,10 +26,10 @@ theorem flat_injective : Function.Injective (flat (m := m) (n := n)) := by
 theorem offset_lt (i : Fin m) (j : Fin n) : j.val + n*i.val < m*n :=
   (finProdFinEquiv (i,j)).isLt
 
-structure Table where
+structure Table (K : Type := ℝ) where
   m : ℕ
   n : ℕ
-  A : Mat m n
+  A : Matrix (Fin m) (Fin n) K
 
 def transpose (a : Table) : Table := ⟨a.n,a.m,a.Aᵀ⟩
 

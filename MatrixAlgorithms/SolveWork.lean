@@ -8,16 +8,17 @@ noncomputable section
 
 variable {n w q p : ℕ} {s d t : D} {A X : Mat n n} {v : Vec n} {k : Fin n}
 
-structure RHS extends Square where
-  b : Vec n
+structure RHS (K : Type := ℝ) extends Square K where
+  b : Fin n → K
 
-def rhsEnc : ValueEncoding real RHS :=
-  (encProd squareEnc vectorEnc).comap (fun a => (a.toSquare,List.ofFn a.b)) (by
+def rhsEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (RHS K) :=
+  (encProd (squareEnc K) (encList encField)).comap (fun a => (a.toSquare,List.ofFn a.b)) (by
     rintro ⟨a,b⟩ ⟨c,d⟩ h
     obtain ⟨rfl,e⟩ := Prod.mk.inj h
     exact congrArg (RHS.mk a) (List.ofFn_injective e))
 
-def solution (a : RHS) : List ℝ := List.ofFn (a.A⁻¹ *ᵥ a.b)
+def solution {K : Type} [Field K] [DecidableEq K] (a : RHS K) : List K :=
+  List.ofFn (a.A⁻¹ *ᵥ a.b)
 
 def solveSetup : Block := .seq tableHeader <| .seq (.op (.load 14 0)) <|
   .seq (.op (.alu .wordAdd 15 ![5,1])) <| .seq (.op (.alu .wordAdd 6 ![15,14]))

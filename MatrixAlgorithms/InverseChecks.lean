@@ -23,7 +23,7 @@ example : ExecutesSlice (M := real) 8 (invProgram.program 16)
 example : ExecutesSlice (M := real) 8 (invProgram.program 16)
     (.initList (.inl 0) (squareEnc.encode ⟨1,0⟩)) [.inl 1,.inl 1,.inl 1,.inr 0] 130 := by
   have h := example_run ⟨1,0⟩ (by decide)
-  have eq : invert ⟨1,0⟩ = ⟨1,0⟩ := by simp [invert]
+  have eq : invert (K := ℝ) ⟨1,0⟩ = ⟨1,0⟩ := by simp [invert]
   rw [eq] at h
   exact h
 
