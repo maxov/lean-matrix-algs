@@ -7,17 +7,7 @@ namespace MatrixAlgorithms
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 noncomputable section
 
-variable {n p q w : ℕ} {s t : D} {l r : Cells}
-
-theorem joinSlices (left : OutputsSlice s.mem p l)
-    (right : OutputsSlice s.mem (p+l.length) r) : OutputsSlice s.mem p (l ++ r) := by
-  intro i hi
-  by_cases h : i < l.length
-  · rw [List.getElem_append_left h]
-    exact left i h
-  · rw [List.getElem_append_right (by omega : l.length ≤ i)]
-    rw [show p+i = p+l.length+(i-l.length) by omega]
-    exact right _ _
+variable {n p q w : ℕ} {s t : D} {l : Cells}
 
 theorem keepSlice (h : OutputsSlice s.mem p l)
     (eq : ∀ i < l.length, t.mem (p+i) = s.mem (p+i)) : OutputsSlice t.mem p l :=

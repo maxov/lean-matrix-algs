@@ -20,6 +20,16 @@ theorem splitCells {V : Type*} {mem : ℕ → V} {l t : List V} (h : OutputsSlic
     rw [List.getElem_append_right (by omega : l.length ≤ l.length + i)] at e
     simpa [Nat.add_assoc] using e
 
+theorem joinSlices {V : Type*} {mem : ℕ → V} {l r : List V} (left : OutputsSlice mem p l)
+    (right : OutputsSlice mem (p+l.length) r) : OutputsSlice mem p (l ++ r) := by
+  intro i hi
+  by_cases h : i < l.length
+  · rw [List.getElem_append_left h]
+    exact left i h
+  · rw [List.getElem_append_right (by omega : l.length ≤ i)]
+    rw [show p+i = p+l.length+(i-l.length) by omega]
+    exact right _ _
+
 theorem vectorCells (x : Fin n → K) :
     (encList (less := less) encField).encode (List.ofFn x) =
       .inl n :: List.ofFn (fun i => Sum.inr (α := ℕ) (x i)) := by
