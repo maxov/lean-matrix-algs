@@ -1,3 +1,4 @@
+import Discrepancy.GridChecks
 import Discrepancy.CharChecks
 import Discrepancy.DetChecks
 import Discrepancy.ProjectChecks
