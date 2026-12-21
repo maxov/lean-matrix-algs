@@ -1,6 +1,7 @@
 import RealRAM.WireExpr
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
+open RealRAM
 variable {X E : Type} [Format X] [Format E] {d : ℕ}
 
 def guarded (g : X → Bool) (f : X → X) : ℕ → X → X
@@ -136,4 +137,4 @@ theorem correct (p : Cmd d) (a : Scope d E) (e : E) (s : Store) :
     rw [number_eq]
     exact aux _ _
 
-end RealRAM.Wire
+end BitComplexity.Wire

@@ -1,6 +1,7 @@
 import RealRAM.WireStore
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
+open RealRAM
 variable {d : ℕ} {E : Type} [Format E]
 abbrev Scope (d : ℕ) (E : Type) [Format E] := Fin d → Arrow E ℕ
 def env (a : Scope d E) (e : E) : Env d := fun i => (a i).eval e
@@ -62,4 +63,4 @@ theorem guard_eq (x : Test d false) :
     (guard a x).eval (e,s) = Rational.test (env a e) (decode s) x := by
   cases x <;> simp only [guard,Arrow.lift,Rational.test,number_eq,real_eq]
 
-end RealRAM.Wire
+end BitComplexity.Wire

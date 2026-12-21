@@ -25,9 +25,9 @@ def push (b : Bool) : E := .push (.digit b)
 
 def act (f : Bool) (s : Stage) (x y a u v : E := .keep) (shift : SignType := 0) :
     Transition :=
-  ⟨shift,![x,y,if f then .keep else a,if f then a else .keep,u,v],some s⟩
+  ⟨shift,![x,y,if f then .keep else a,if f then a else .keep,u,v],some s,none⟩
 
-def finishRun : Transition := ⟨0,fun _ => .keep,none⟩
+def finishRun : Transition := ⟨0,fun _ => .keep,none,none⟩
 
 def headBit : Option Symbol → Option Bool
   | some (.digit b) => some b
@@ -75,6 +75,10 @@ def controller : Table 6 Symbol Stage := fun q input h =>
     match headBit (h 5) with
     | some b => act f (.restoreA f) .keep .keep (push b) .keep .pop
     | none => act f (.multiply f) .keep (push false)
+
+@[simp] theorem silent (s : Stage) (input : Option Symbol) (h : Fin 6 → Option Symbol) :
+    (controller s input h).output = none := by
+  cases s <;> simp only [controller] <;> split <;> rfl
 
 def tm := machine .ready controller
 

@@ -1,7 +1,8 @@
 import RealRAM.WireBound
 import MatrixAlgorithms.Banked.DotAgreement
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
+open RealRAM
 variable {n b : ℕ} {x y : Fin n → ℤ}
 
 def integer (x : ℤ) : Q := ((x.toNat,(-x).toNat),0)
@@ -32,7 +33,7 @@ theorem found {k : Key} {v : Q} {l : Table Q} (h : (k,v) ∈ l)
       exact h
 
 theorem dotLayout (x y : Fin n → ℤ) :
-    (pairLayout 1 2 (by decide)).holds (Bit.input x y) (Rational.cast (decode (dotInput x y))) := by
+    (pairLayout 1 2 (by decide)).holds (RealRAM.Bit.input x y) (Rational.cast (decode (dotInput x y))) := by
   refine ⟨rfl,fun i => ?_,fun i => ?_⟩
   · have h : lookup (Q.ofNat 0) (1,i.val) (dotInput x y).2 = integer (x i) := by
       apply found
@@ -86,7 +87,7 @@ theorem dotValue (x y : Fin n → ℤ) :
     Q.val (genericDot.eval (dotInput x y)) = (BitComplexity.IntegerDot.dot x y : ℚ) := by
   change (decode ((compiler (inner 1 2 4 false)).eval (dotInput x y))).scalar 4 0 = _
   rw [compiler_eq]
-  exact (Bit.rational_dot _ (dotLayout x y)).1
+  exact (RealRAM.Bit.rational_dot _ (dotLayout x y)).1
 
 theorem compiledDot (hx : BitComplexity.IntegerDot.Small x b) (hy : BitComplexity.IntegerDot.Small y b) :
     ∃ v l k, Certificate genericDot.proc.code (encode (dotInput x y)) (encode v) l k ∧
@@ -104,4 +105,4 @@ theorem twoMachines (hx : BitComplexity.IntegerDot.Small x b) (hy : BitComplexit
   obtain ⟨p,q,j,g,t,u⟩ := BitComplexity.Bit.tapeDot hx hy
   exact ⟨v,l,k,p,q,j,c,h,t,g,by rw [u,r],u⟩
 
-end RealRAM.Wire
+end BitComplexity.Wire

@@ -1,6 +1,7 @@
 import MatrixAlgorithms.Banked.WireDot
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
+open RealRAM
 
 def division : Program :=
   .seq (.store 2 (.lit 0) (.div (.load 1 (.lit 0)) (.load 1 (.lit 1))))
@@ -35,4 +36,4 @@ theorem cancel :
     (x := ![2,-2]) (y := ![-3,-3]) (by intro i; fin_cases i <;> decide)
       (by intro i; fin_cases i <;> decide)
 
-end RealRAM.Wire
+end BitComplexity.Wire

@@ -64,7 +64,7 @@ theorem advance {x y : Snapshot} (h : Follows x y) {l : Stream} (u : x.rest <:+ 
     have a := Stack.two .ready controller (p := cursor l s) (x := m)
       (congrArg (fun i => controller q i (fun j => (m j).head?)) (symbol (some q) m u)) edits
     refine ⟨su,a.trans ?_⟩
-    rw [same,eq]
+    rw [same,eq,silent]
     rfl
 
 theorem simulate {l : Stream} {c : Config} {p q : Bits} {k : ℕ}

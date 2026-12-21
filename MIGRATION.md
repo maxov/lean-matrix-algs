@@ -554,22 +554,22 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `RealRAM.BitMachine` † — `addShift`, `multiply`
 - [x] `RealRAM.BitTape` † — `simulate`, `tapeDot`
 - [x] `RealRAM.Fraction` † — `growth`, `growth_bits`
-- [ ] `RealRAM.Wire` † — `simulate`, `bound`
-- [ ] `RealRAM.WireArithmetic` † — `below`, `equal`
+- [x] `RealRAM.Wire` † — `simulate`, `bound`
+- [x] `RealRAM.WireArithmetic` † — `below`, `equal`
 - [ ] `RealRAM.WireBound` † — `size`, `priced`
 - [ ] `RealRAM.WireChecks` † — `empty`, `cancel`
 - [ ] `RealRAM.WireCompiler` † — `env_bind`, `correct`
 - [ ] `RealRAM.WireExpr` † — `real_eq`, `guard_eq`
-- [ ] `RealRAM.WirePrice` † — `unary_size`, `series_size`
-- [ ] `RealRAM.WireRules` † — `right`, `change`
+- [x] `RealRAM.WirePrice` † — `unary_size`, `series_size`
+- [x] `RealRAM.WireRules` † — `right`, `change`
 - [ ] `RealRAM.WireStore` † — `writeNat`, `writeQ`
-- [ ] `RealRAM.WireTape` † — `rewind_steps`, `execute_steps`
+- [x] `RealRAM.WireTape` † — `rewind_steps`, `execute_steps`
 
 ### 12c
 
 - [x] `GraphAlgorithms.Banked` †
 - [ ] `MatrixAlgorithms.Banked` †
-- [ ] `PhaseTwoSmoke` † — `check`, `main`
+- [x] `PhaseTwoSmoke` † — `check`, `main`
 - [ ] `RealRAM` †
 - [ ] `RealRAM.Flat` † — `Steps`, `assembled`
 - [ ] `RealRAM.FlatBalance` † — `net_le`, `registerBound`
@@ -749,3 +749,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
   Scope of 11h at 49da1e9 is a count on `StepCount.Machine`, whose generator and potential are arbitrary functions. The analytic `State` uses changing index types and a reconstruction function. The projected direction uses certified support and rational representatives obtained by choice. A single RAM signing theorem from raw matrices would additionally require an effective construction of supports and slopes, the weight, Jacobian and energy arrays, potential evaluation, routing and reconstruction. None of that work is charged by this sum of executions or included implicitly in a raw matrix encoding. The original analytic results, hypotheses, counts and exact arithmetic checks remain.
 - 12a, shared vector pairs. `MatrixAlgorithms.Rational.dot_call` accepts arbitrary pointers and preserves all memory. `dot_time` and `dot_work` transfer the assembled dot product on the two length-prefixed vectors over ℚ, at most 9n+11 through halt including setup and the output store. The old 12n+6 used prearranged banks and a different step model. Full build, audit of 25,070 declarations and MatrixAlgorithms replay (142) passed.
 - 12b, `BitComplexity` replaces the existential tape motion relation by `Turing.MultiTapeTM.runFrom` from `Cfg.init`. The finite transition table consumes the real input stream and keeps six work tapes. `Stack.two` and `Bit.follows` give every physical action. `tapeDot` retains 146(n+1)(b+clog₂(n+2))² ticks to halted positive and negative accumulators. `sameDot` links the result to the Frontier rational call. Retained the original shift/add invariant, fixed-width injectivity, subset bounds and unreduced fraction growth, all independent of banked state. Old wire clients alone still use the old tape operations and rational dot lemma. Full build, audit of 25,311 declarations and replays of BitComplexity (43) and RealRAM (47) passed.
+- 12b, `Wire.compile` is a deterministic binary CSLib machine with three work tapes. It loads the read-only input, executes the fixed finite routing and arithmetic control, emits the encoded result, then halts. `Certificate` recovers the original scan log, growth and structural bounds, with 4|input|+2|output|+4 additional ticks for standard I/O. `Proc.computes` uses CSLib’s `ComputesInTimeAndSpace` and Frontier’s tape-space lemma. Deleted the auxiliary tape datatype, `Execute`, `Native`, the inductive tape semantics and `PhaseTwoSmoke` runner. All three former smoke cases have compiled execution proofs. The remaining banked source translation still awaits replacement. Full build, audit of 25,157 declarations and replays of BitComplexity (58) and RealRAM (56) passed.

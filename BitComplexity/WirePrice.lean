@@ -1,6 +1,6 @@
-import RealRAM.Wire
+import BitComplexity.Wire
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
 
 /-- Static upper envelope for compiled arrows. Its argument covers the
 current data length plus the work already charged. A counted loop may
@@ -101,4 +101,4 @@ theorem series_size {X : Type} [Format X] (l : List X) :
   induction l <;> simp [series]
   omega
 
-end RealRAM.Wire
+end BitComplexity.Wire

@@ -1,6 +1,6 @@
-import RealRAM.WirePrice
+import BitComplexity.WirePrice
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
 
 variable {X Y Z A B : Type} [Format X] [Format Y] [Format Z] [Format A] [Format B]
 
@@ -156,4 +156,4 @@ def change {v : X → Y} (u : Proc f) (h : ∀ x, f x = v x) : Proc v :=
   (funext h : f = v) ▸ u
 
 end Proc
-end RealRAM.Wire
+end BitComplexity.Wire

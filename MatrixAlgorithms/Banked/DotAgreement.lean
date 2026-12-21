@@ -1,6 +1,7 @@
 import MatrixAlgorithms.Banked.Vector
 import RealRAM.Layouts
-import RealRAM.BitTape
+import RealRAM.RationalRAM
+import BitComplexity.TapeDot
 
 namespace RealRAM.Bit
 open Rational BitComplexity

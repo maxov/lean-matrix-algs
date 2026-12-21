@@ -21,3 +21,17 @@ ticks. Work tapes 2 and 3 hold the positive and negative accumulators in little-
 ## Fraction growth
 
 [Fraction](Fraction.lean) tracks unreduced integer numerators and positive denominators, including the total inverse convention at zero. Its size lemmas apply to the displayed arithmetic rules. Repeatedly squaring 2 for k steps needs 2^k + 1 numerator bits even with denominator one. A Frontier field cell has no such height bound.
+
+## Wire execution
+
+A [prefix code](Wire.lean) represents products by concatenation, and lists and unary naturals with a tag before each item and a final zero. A scan routes each bit to zero, one or two temporary tapes. Rewinding restores the selected values in order. [The compiler](Control.lean) gives each fixed scan, branch and loop finitely many labels. The [transition proof](Translate.lean) includes the final tag and all scratch-tape motion.
+
+For log L, each entry j contributes 2(3j+1) to `ticks L`. [The compiled machine](WireMachine.lean) has a binary alphabet and three work tapes. If the original work-tape computation takes k ticks, the run on the standard read-only input and write-only output takes exactly
+
+```
+k + 4 * input.length + 2 * output.length + 4
+```
+
+ticks through halt. [Proc.computes](Certificate.lean) proves CSLib's `ComputesInTimeAndSpace` from an input-size bound alone. For input size N and the structural envelope U = `limit code N`, time is at most T = 2U + 4N + 4 and space is at most 3(T+1). The bound need not be polynomial.
+
+The retained routing instructions, scan log and structural envelope are specific to this prefix code. Frontier's `GenericRAM.Simulation.Turing` supplies a finite-state step theorem given separate native scalar certificates. Its address encoding, sparse-memory representation and costs do not supply these prefix-code bounds. CSLib provides the actual machine, configuration, transition semantics and resource definitions here. The old custom tape type, motion relation and separate executable runner have been removed.

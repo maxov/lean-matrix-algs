@@ -1,6 +1,8 @@
-import RealRAM.WireRules
+import BitComplexity.WireRules
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Ring
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
 open Proc
 
 variable {X : Type} [Format X]
@@ -142,4 +144,4 @@ def equal (x : Proc f) (y : Proc g) : Proc (fun z => decide (val (f z) = val (g 
      exact decide_eq_decide.mpr h.symm)
 
 end Q
-end RealRAM.Wire
+end BitComplexity.Wire

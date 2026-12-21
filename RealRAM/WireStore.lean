@@ -1,6 +1,8 @@
-import RealRAM.WireArithmetic
+import BitComplexity.WireArithmetic
+import RealRAM.RationalRAM
 
-namespace RealRAM.Wire
+namespace BitComplexity.Wire
+open RealRAM
 
 variable {X Y Z : Type} [Format X] [Format Y] [Format Z]
 
@@ -104,4 +106,4 @@ def writeQ (b : ℕ) (i : Arrow (E × Store) ℕ) (v : Arrow (E × Store) Q) : A
   let table := (memory E).thenDo (.snd _ _)
   .lift (((memory E).thenDo (.fst _ _)).pair ((entry.pair table).thenDo (.cons _)))
 
-end RealRAM.Wire
+end BitComplexity.Wire
