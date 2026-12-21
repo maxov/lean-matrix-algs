@@ -500,7 +500,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Examples` † — `edgeExample`, `rowsExample`
 - [ ] `Discrepancy.Existence` — `endpoint`, `signing`
 - [ ] `Discrepancy.Faces` — `round_le`, `rounding`
-- [ ] `Discrepancy.Freeze` — `freeze_sum`, `freeze_trial`
+- [x] `Discrepancy.Freeze` — `freeze_sum`, `freeze_trial`
 - [ ] `Discrepancy.Grid` — `bcap`, `bcap_reserve`
 - [ ] `Discrepancy.GridSlopes` — `bcap_Q_rational`, `bcap_slopes`
 - [ ] `Discrepancy.Init` — `initial_feasible`, `normalized_of_endpoint`
@@ -512,7 +512,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Pieces` — `cap_and_slopes_rational`, `piece_moments`
 - [ ] `Discrepancy.Positive` — `margin_bound`, `pd_eventually`
 - [ ] `Discrepancy.Power` — `reserve_change`, `reciprocal_slack_bound`
-- [ ] `Discrepancy.Program` — `snap`, `freeze`
+- [x] `Discrepancy.Program` — `snap`, `freeze`
 - [ ] `Discrepancy.Quantitative` — `flip_curvature`, `normalized_trial`
 - [ ] `Discrepancy.RationalData` — `trialJac_rational`, `rational_data`
 - [x] `Discrepancy.RationalDirection` † — `FromColumn`, `rational_good_direction`
@@ -743,3 +743,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11h, `Input.search_calls` and `round_calls` give the original signing guarantee with a chain of through-halt stop and halving executions. Every returned position determines the actual successor even on ties. `path` gives at most 29 checks+11 scales+15 tests using the actual counts. This charges ordered potential selection and active-dimension checks, excluding generation of the state and potential data. Full build and audit of 24,772 declarations passed, Discrepancy replayed 264 modules.
 - 7c/11h, `IntegerSearch.floor_spec` computes the signed floor by two natural ceiling searches. Frontier has no floor instruction. A magnitude bound n costs at most 22 clog₂(n+1)+25 instructions in the ordered field, with no conversion to a word. Full build and audit of 24,782 declarations passed, RAMLib replayed 48 modules.
 - 11h, `Motion.move_work` charges exponentiation, quadratic curvature, both signed floors, stores and halt. `Input.move_calls` applies this to both orientations at every visited active state. Each pair costs at most 96+136k+44 clog₂(B+7) at level k. `MoveChecks` covers both directions of a half-grid tie. Full build and audit of 24,912 declarations passed, Discrepancy replayed 275 modules.
+- 11h, `Near.find_work` computes the first strictly eligible active position and sign, costing at most 22+4k+13i through halt after i inspections. `Input.freeze_call` matches the shrinking state’s enumeration. Tests include equality, ties between eligible positions, no hit and empty data. Full build and audit of 25,039 declarations passed, Discrepancy replayed 283 modules.
