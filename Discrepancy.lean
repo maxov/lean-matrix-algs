@@ -1,4 +1,4 @@
-import Discrepancy.DetPivot
+import Discrepancy.DetSwap
 import Discrepancy.ProjectChecks
 import Discrepancy.ColumnChecks
 import Discrepancy.DenseRAM
