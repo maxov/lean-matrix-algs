@@ -1,23 +1,11 @@
 import UniformCut.Checks
-import UniformCut.MeasuredWork
-import UniformCut.OwnerChecks
-import UniformCut.PowerTrial
-import UniformCut.SampleSketch
-import UniformCut.DenseSolve
 import UniformCut.ExactChecks
-import UniformCut.ExactElimination
+import UniformCut.MeasuredWork
+import UniformCut.NearLinearChecks
+import UniformCut.OwnerChecks
+import UniformCut.PaperSolve
 import UniformCut.Reference
 import UniformCut.SampledChecks
-import UniformCut.SampledSolve
-import UniformCut.CheckedTrial
-import UniformCut.CheckedAlgorithm
-import UniformCut.TrialChecks
-import UniformCut.NearLinearWork
-import UniformCut.NearLinearChecks
-import UniformCut.PaperSolve
-import UniformCut.SparseScatter
-import UniformCut.SparseChecks
-import UniformCut.SparseSolve
 import UniformCut.SweepRAM
 
 /-! Uniform sparsest cut by pricing random walks.

@@ -7,6 +7,21 @@ lake build RAMLib
 lake env lean --run Replay.lean RAMLib
 ```
 
+## Verify a new function
+
+Open [Regression.lean](Regression.lean) and follow `opposite_work`. The entire example uses Frontier's `Code`, assembler, execution and complexity definitions. Run it with `lake env lean RAMLib/Regression.lean` after building the library.
+
+1. **Choose the mathematical function and the external encoding.** Here `opposite (x : ℝ) := -x`. Frontier's `encReal` puts x in one field cell. Use `entry` to state that memory address 0 contains x and register 0 contains the word zero. The other register is free for scratch.
+2. **Prove one instruction at a time.** `load_spec` uses `exec_read` to prove a load into register 1. Its address fits at every width and a field value is admissible. `negate_spec` uses Frontier's weakest precondition to establish the new value in the same register. Each can only change register 1.
+3. **Connect the calls.** `load_spec.compFrame negate_spec` supplies the exact intermediate state to the negation. Compose with `storeScalar 0 1` to write the answer and obtain `slice 0 encReal`. It certifies the pointer, length, contents and admissibility. The block costs at most three steps and changes at most register 1 and cell 0.
+4. **Prove the external theorem.** `program_spec.work` needs a word bound for the labels, a proof of `entry` on `State.initList`, and the numerical bound including halt. Two bits suffice for labels 0 through 3. The resulting theorem is `RealComputableInO opposite (fun _ => 1)` with constant 4. Its witness is one assembled program for every real input and every admitted fitting width.
+
+The file also checks failure cases. An incorrect address tag can fault. Storing a value back unchanged still requires write permission. Omitting an instruction from a tight budget breaks the contract.
+
+For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) starts from the ordinary function $\sum_i R_i f_i^2$. Supply two multiplications and a `Kernel.Binary` proof to [the pair reduction](../MatrixAlgorithms/VectorWork.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../GraphAlgorithms/Energy.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
+
+## Scalar routines
+
 [Order](Algebraic/Order.lean) proves that `takeMin` and `takeMax` each cost two instructions over a linearly ordered field with a total comparison. The branch either copies the new value or jumps over the copy. Both paths preserve memory and all other registers. The same operations work for the rational model and Frontier’s exact-real RAM.
 
 [`checkedDiv`](Algebraic/Arithmetic.lean) implements field division in four instructions, including the zero test. It returns zero and sets a field flag to one when the divisor is zero. Otherwise it performs the RAM division and clears the flag. The flag needs its own register. [Pointwise division](../MatrixAlgorithms/Pointwise.lean) uses the quotient on both paths.
@@ -38,14 +53,12 @@ example {M : Model} {r : ℕ} {α β γ : Type} {p q : Code M r}
 
 Both calls share the intermediate representation `B`. The second call runs on the exact state left by the first. If it needs a different layout, prove that the same cells satisfy that layout with `Realizes.view`, or include the code and time for a conversion.
 
-The [exact-real example](Regression.lean) proves separate contracts for negation and storage, then combines them. It also checks that Lean rejects incompatible calls, an understated bound, an incorrect preservation claim and a missing address precondition.
-
 | Proof task | Entry point |
 | --- | --- |
 | Prove a block with Frontier's weakest-precondition rules | [`Realizes.iff_wp`](GenericRAM/Realization.lean) |
 | Weaken a specification or increase its budget | [`Realizes.consequence`, `Realizes.mono`](GenericRAM/Realization.lean) |
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](GenericRAM/Frame.lean) |
-| Infer an untouched register from the program | [`Frame.reg_of_untouched`](GenericRAM/Frame.lean) |
+| Infer an untouched register or a scratch set by `decide` | [`Frame.saved`, `Frame.scratch`](GenericRAM/Scratch.lean) |
 | Restrict each store, including temporary writes | [`AtOps`, `WritesIn`](GenericRAM/Access.lean) |
 | Prove exact cost from a nonzero initial index | [`scanFromExact`](Algebraic/Scan.lean) |
 | Prove time and store confinement with one invariant | [`scanWithWrites`](Algebraic/Scan.lean) |
@@ -70,22 +83,17 @@ The [exact-real example](Regression.lean) proves separate contracts for negation
 
 **Scope.** A representation is a predicate. An impossible input predicate makes a block contract vacuous, and an uninformative output predicate proves little. For a complete computation theorem, establish the input representation on actual encoded inputs and recover the mathematical answer from the output. `Realizes.executes` requires a represented state, valid control labels and a valid result register. It adds one instruction for halt. Frontier's function-level theorems also require encoding and word-width guarantees.
 
-## A complete scalar computation
+## Loops and time bounds
 
-The [graph energy proof](../GraphAlgorithms/Energy.lean) uses `compFrame` twice. Setup costs 8 instructions, the scan costs at most `m * (15 + 2) + 2`, and writing the scalar at address zero takes one more. The block contract `GraphAlgorithms.energy_spec` therefore bounds the total by `17m + 11` and preserves every other memory cell. `energy_time` adds the halt, and `energy_work` exports the result as Frontier's `RealComputableInO`.
+For the [early-exit rule](GenericRAM/Loop.lean), choose a mathematical state, a Boolean guard, a step and a final-result function. Show that taking a step preserves the final result, and at exit the state is the result. A natural potential must drop by at least the body cost plus two on every taken iteration. The conclusion charges the initial potential plus two for exit. The countdown at the end of [Regression.lean](Regression.lean) has potential 3n. The zero case executes no subtraction.
 
-## Migration plan
+For a fold of length n, use `foldRange` when the cost depends on the prefix. Its bound sums the individual costs on the actual fold states, adds two per iteration, and pays two at exit. The [algebraic scan rules](Algebraic/Scan.lean) specialize this to checked word guards. The [recurrence lemma](Bounds.lean) accepts repeated subproblem sizes. `fits_scaled` converts a polynomial space bound into a Frontier `logWidth` precondition.
 
-| Stage | Deliverable |
-| --- | --- |
-| 1. Generic contracts (implemented) | Compose blocks with instruction bounds and preservation proofs. Check an assembled program on the exact-real RAM. |
-| 2. Algebraic RAM (implemented) | Reuse Frontier's checked array operations and loop rules. Prove reusable arithmetic and scan lemmas, then recover the existing [graph energy bound](../GraphAlgorithms/Energy.lean) of 17m + 12. |
-| 3. Vector kernels (implemented) | [MatrixAlgorithms](../MatrixAlgorithms/README.md) verifies addition, scaling and dot products, including empty inputs, and exports Frontier complexity theorems. |
-| 4. Dense matrices (implemented) | [Rectangular matrix-vector multiplication](../MatrixAlgorithms/DenseWork.lean) reuses the read-only dot product and proves the scratch requirement. |
-| 5. Iterative algorithms (implemented) | [Richardson iteration](../MatrixAlgorithms/RichardsonWork.lean) composes the kernels and charges setup, scratch access, repeated steps and loop overhead. |
-| 6. Graph applications (implemented) | [GraphAlgorithms](../GraphAlgorithms/README.md) verifies energy, cut capacity and full cut scores. Uniform and nonuniform cut proofs reuse the programs. The two machine models share the mathematical inputs and Richardson convergence theorem. |
+Use `workAt` when the time parameter differs from the extent needed for memory. For example, a sparse query may touch very few elements of a long vector. Time counts the actual reads. The whole encoding and any scratch space must fit at every allowed width.
 
-`RAMLib`, `MatrixAlgorithms` and `GraphAlgorithms` have no dependency on the banked machine. Existing proofs with distinct cost, storage, tape or bit guarantees live under [MatrixAlgorithms.Banked](../MatrixAlgorithms/Banked.lean), [GraphAlgorithms.Banked](../GraphAlgorithms/Banked.lean) and [RealRAM](../RealRAM.lean). See the [model boundaries](../DESIGN.md) for how those guarantees differ.
+## Rational inputs
+
+[Agreement](Algebraic/RationalStep.lean) relates each step of the ordered rational instance and the exact-real instance on embedded data, including faults. [Rational.slice_iff](Algebraic/Rational.lean) preserves encoded outputs and exact times. Use `Rational.function` for functions or `Rational.specialize` for relational answers, proving both encoding equalities and the appropriate output property. To reuse a block inside a larger rational program, [Rational.reflectExec](Algebraic/RationalBlock.lean) also recovers its exit state. [Rational dot product](../MatrixAlgorithms/RationalDot.lean) illustrates both levels. A field instruction has unit cost in either model. [BitComplexity](../BitComplexity/README.md) studies separate tape bounds.
 
 ## Scratch space and replay
 

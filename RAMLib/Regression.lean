@@ -7,10 +7,10 @@ import RAMLib.Algebraic.Scan
 import RAMLib.GenericRAM.Registers
 
 /-!
-# A two-instruction example on Frontier's exact-real RAM
+# From negation to a complete program on Frontier's exact-real RAM
 
-Register 0 points to cell 0 and register 1 holds an arbitrary real. Negate the real,
-store the result, and return it. All other memory may contain arbitrary data.
+The inner block negates register 1 and saves it at address zero.
+The uniform program also loads the input from memory and halts with a pointer.
 -/
 
 namespace RAMLib.Regression
@@ -60,6 +60,43 @@ example {s : Data real 2} {w : ℕ} {x : ℝ} (h : input w x s) (same : s.mem 0 
 theorem both : Realizes (.seq negate save) input output Neg.neg (fun _ => 2)
     (Frame {1} {0}) := by
   simpa using negate_spec.compFrame save_spec
+
+section Tutorial
+
+open RAMLib.Algebraic
+
+-- 1. Specify the answer independently of instruction order or register choices.
+def opposite (x : ℝ) : ℝ := -x
+
+-- 2. The input is one cell. The accumulator can contain anything at entry.
+def entry : Rep real 2 ℝ := fun _ x s => s.regs 0 = .inl 0 ∧ s.mem 0 = .inr x
+
+theorem load_spec : Realizes (.op (.load 1 0)) entry input id (fun _ => 1)
+    (Frame {1} ∅) := by
+  rintro w x s ⟨ptr, cell⟩
+  exact ⟨_, (exec_read (dst := 1) ptr cell (Nat.two_pow_pos w) rfl).within,
+    ⟨ptr, rfl⟩, Frame.set ..⟩
+
+-- 3. Use the reusable scalar store to obtain a readable output slice.
+def program : Code real 2 := .seq (.seq (.op (.load 1 0)) negate) save
+
+theorem program_spec : Realizes program entry (slice 0 encReal) opposite
+    (fun _ => 3) (Frame {1} {0}) := by
+  simpa using!
+    (load_spec.compFrame negate_spec).compFrame (storeScalar 0 1)
+
+-- 4. All labels fit in two bits. The input condition holds on initList.
+-- The fourth instruction halts, returning the pointer in register 0.
+theorem opposite_work : RealComputableInO opposite (fun _ => 1) := by
+  apply program_spec.work (k := 2) (c := 4) (by decide) (by decide) (by decide)
+  · intro x w _ _
+    change entry w x (State.initList (M := real) (.inl 0) (encReal.encode x)).data
+    rw [encField_encode]
+    exact ⟨rfl, rfl⟩
+  · intro x
+    exact le_rfl
+
+end Tutorial
 
 -- Embed the two-register block in the odd registers of a four-register caller.
 def oddSlots : Fin 2 ↪ Fin 4 :=
