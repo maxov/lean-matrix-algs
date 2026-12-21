@@ -474,7 +474,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 ### 11g
 
 - [ ] `Discrepancy.Charpoly` † — `scaleFor_spec`, `rational_grid_signing`
-- [ ] `Discrepancy.ColumnScan` † — `fin_prefix`, `scanColumns_spec`
+- [x] `Discrepancy.ColumnScan` † — `fin_prefix`, `scanColumns_spec`
 - [ ] `Discrepancy.Exact` † — `inverse`, `inverse_correct`
 - [x] `Discrepancy.ProjectorRun` † — `projection`, `projection_eq`
 - [x] `Discrepancy.RowSelect` † — `cost_bound`, `rational_column`
@@ -725,3 +725,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11g, weighted projection. `RowSelect.RAM.project_work` runs on a length-prefixed weight vector and original matrix. The bound through halt is at most 500 times `n(n+1)²(n+d+1)+(n+1)d²+d+1`. The width proof includes all products and intermediate arrays. `ProjectChecks` covers a dependent row, empty basis, zero weight and a nontrivial weighted projection. Full build, audit of 23,136 declarations and Discrepancy replay (149 modules) passed.
 - 7c/11g, rational constants. Generalized the scale enumerator's instruction proof to `RAMLib.Algebraic.Rational.exec_literal` for any register count and rational. The enumerator and the column acceptance threshold use this rule. Full build and audit of 23,136 declarations passed, with RAMLib (47 modules) and NonuniformCut (230) replayed.
 - 11g, `Rows` and `ColumnScan` remain pure. `RowSelect.RAM.Columns.run_spec` uses the projector and both products, checks kernel membership by the sum of squared residuals, tests both inequalities exactly, stops on the first success and divides by the maximum absolute coordinate. The bound counts precisely the attempted columns and the returned coordinates, including zero on failure. Full build, audit of 23,340 declarations and Discrepancy replay (161 modules) passed.
+- 11g, `RowSelect.RAM.Columns.execute` charges the complete path including the two extra products, writing the normalized vector and halt. `Columns.work` bounds this by 700 times `n(n+1)²(n+d+1)+(n+1)d²+d+d³+1`. `ColumnChecks` covers empty, dependent, zero weight, exact threshold, normalization and failure with all columns tried. The dependent two-row example has a 2,722 instruction budget. Full build and audit of 23,457 declarations passed, Discrepancy replayed 167 modules.

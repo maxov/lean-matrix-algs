@@ -1,4 +1,4 @@
-import Discrepancy.ProjectChecks
+import Discrepancy.ProjectWork
 import Discrepancy.ColumnScan
 
 /-! Test an entire projected column via the two precomputed products.

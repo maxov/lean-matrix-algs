@@ -1,4 +1,5 @@
-import Discrepancy.ColumnResult
+import Discrepancy.ProjectChecks
+import Discrepancy.ColumnChecks
 import Discrepancy.DenseRAM
 import Discrepancy.Unique
 import Discrepancy.Examples
