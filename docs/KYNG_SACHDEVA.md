@@ -1,0 +1,119 @@
+# Kyng–Sachdeva solver verification inventory
+
+At `f1d68bf`, Lean verifies randomized sparse elimination, spectral concentration,
+iterative refinement and the instruction count of a Frontier real-RAM program
+for **one fixed, positively shifted Laplacian**. For **unshifted Laplacians**,
+the verified general solver uses exact elimination in cubic time.
+
+## Strongest assembled guarantee
+
+Fix $A=L_w+\operatorname{diag}(d)$ on $n$ vertices and $m$ input edges.
+[SDD.Bounds](../AlgorithmMath/UniformCut/Solver/SDD.lean) requires
+$0<L\le d_i\le D$ and $0\le w_e\le W$. The [graph type](../AlgorithmMath/Graph/Core/Basic.lean)
+allows parallel edges, loops and isolated vertices. No connectivity or
+degree domination hypothesis is needed for the sampled solve.
+
+Write $c(t)=\mathrm{clog}_2(t)$, $\ell=1+c(n)+c(k)$ and
+$h=1+c(m+n)+c(k)$. For integer $k>0$, supply the split count $r=1024\ell^2$,
+a ticket array drawn under the [finite trial law](../AlgorithmMath/Graph/Incidence/Law.lean)
+and [sufficient word width](../GraphAlgorithms/Sampled/Solve/Cost.lean).
+The program performs the splitting.
+
+* [log_builder](../GraphAlgorithms/Sampled/Certified.lean) bounds the chance
+  of failing to produce a good stored factor by $1/k$.
+* [near_trial](../SparsestCut/Uniform/Solver/NearLinearTrial.lean) bounds the
+  chance of either excessive work or inaccurate output by $2/k$.
+  On the same successful tape, **every** right-hand side $b$ and precision
+  $p\in\mathbb N$ satisfy $\|y-x\|_A\le 2^{-p}\|x\|_A$ for $Ax=b$.
+  The [quantifiers](../SparsestCut/Uniform/Solver/SampledTrial.lean) give a
+  separate execution and budget for each request. The matrix stays fixed.
+* [near_bigO and expected_near](../SparsestCut/Uniform/Solver/NearLinearWork.lean)
+  give $O((m+n+1)h^3(h+p))$ instructions for the checked budget and for
+  expected executed work, including rejected runs. For $p=O(h)$ this is
+  $O((m+n+1)h^4)$. The probability bound describes finishing within budget.
+  The program can continue past that budget.
+
+## Proof inventory
+
+| Stage | What Lean establishes | Proof entry points |
+|---|---|---|
+| Clique sampling | One weighted and one uniform incident copy per draw give the correct Schur energy in expectation. The batch handles parallel copies, coincident endpoints and zero degree. | [sampled_schur](../AlgorithmMath/Graph/Schur/Clique.lean), [update_mean](../AlgorithmMath/Graph/Clique/Batch.lean) |
+| Elimination | Splitting preserves the Laplacian. On each path the edits diagonalize the perturbed system in quadratic form. Even for a plain graph there is a pathwise identity with an error term. | [Path.diagonal](../AlgorithmMath/Graph/Elimination/Process.lean), [Trace.energy](../AlgorithmMath/Graph/Schur/Error.lean) |
+| Grounding and factor | A new ground vertex represents the shifts and stays out of the pivot pool. Projecting away ground gives the factor for $A+E$. On the event $\lvert x^\top E x\rvert\le x^\top A x/2$ for every $x$, pivots are positive and doubling them gives $A\preceq H\preceq3A$. | [Ground](../AlgorithmMath/Graph/Schur/Ground.lean), [Path.factor](../AlgorithmMath/Graph/Elimination/SampledFactor.lean), [Good](../AlgorithmMath/Matrix/Factor/Basic.lean) |
+| Concentration | Splitting bounds edge leverage. A stopped trace-exponential argument proves the simultaneous spectral event at the stated copy count. The stopping rule is used only in the proof. | [Leverage](../AlgorithmMath/Graph/Elimination/Leverage.lean), [spectral_tail](../AlgorithmMath/Graph/Concentration/StoppedElimination.lean), [log_spectral](../AlgorithmMath/Graph/Elimination/LogarithmicSplit.lean) |
+| Work and factor size | For $M=(m+n)r$, expected draws and edits are each at most $2M(1+c(n))$. Draws exceed $8(M+1)\ell$ with probability at most $1/k$. The joint theorem uses a union bound. | [expected_setup](../AlgorithmMath/Graph/Elimination/Process.lean), [draws_tail](../AlgorithmMath/Graph/Elimination/DrawTail.lean), [joint_failure](../SparsestCut/Uniform/Solver/NearLinearTrial.lean) |
+| Random inputs | The pivot and pair samplers implement their respective probability bins. A finite law on representative ticket arrays matches the mathematical elimination recurrence for every terminal statistic. | [PivotDraw](../GraphAlgorithms/Elimination/PivotDraw.lean), [Quantile law](../GraphAlgorithms/Quantile/Law.lean), [trial_law](../AlgorithmMath/Graph/Incidence/Law.lean) |
+| RAM execution | The builder reads the graph and tickets, scans live and stale records and packs edits and pivots. The solver applies this factor and halts on every valid tape of sufficient word width. Accuracy depends on the spectral event. | [builder_spec](../GraphAlgorithms/Sampled/Builder.lean), [measured](../GraphAlgorithms/Sampled/Measured.lean), [solve_execute](../GraphAlgorithms/Sampled/Solve/Work.lean) |
+| Iteration | A good factor contracts squared energy error by at least a third per step. Starting at zero, $4p$ steps suffice. The stored factor survives a query. | [contraction and accuracy](../AlgorithmMath/Matrix/Factor/Basic.lean), [sparse_query and build_and_query](../SparsestCut/Uniform/Solver/Sparse.lean) |
+| Residual check | The bit tests $\|Ay-b\|_2^2\le\tau^2$ on every tape. On loop-free graphs with $d_i\ge1$ and $\tau\ge0$, acceptance certifies $\|y-x\|_2\le\tau$ even on a bad tape. High-probability acceptance requires an RHS norm bound and sufficient precision. | [verdict](../SparsestCut/Uniform/Solver/CheckedAlgorithm.lean), [accepted_error](../SparsestCut/Uniform/Solver/CheckedTrial.lean), [checked_near_trial](../SparsestCut/Uniform/Solver/NearLinearTrial.lean) |
+| Cut applications | The rate and stopped-walk precision schedules meet the checked trial hypotheses for individual eligible systems. | [rate_trial and walk_trial](../SparsestCut/Uniform/Solver/PaperSolve.lean) |
+
+## What remains for the paper's result
+
+1. **Cover singular Laplacians in near-linear time.** The paper treats
+   connected Laplacians and measures solve error in the Laplacian seminorm.
+   [Kyng and Sachdeva, Theorems 1.2 and 3.1](https://arxiv.org/pdf/1605.02353#page=3)
+   The repository already defines [Graph.Relative](../AlgorithmMath/Graph/Core/Approximation.lean).
+   [Exact.lap_solve and lap_relative](../SparsestCut/Uniform/Solver/Exact.lean)
+   handle consistent demand even on disconnected graphs in $O(1+m+n^3)$.
+   A sampled counterpart would connect the spectral and work bounds to
+   that same output contract.
+
+   A possible first step is to pin one vertex of a connected input.
+   The reduced diagonal shifts are the weights to that vertex, so they
+   can vanish at non-neighbors. The reduced matrix is positive definite,
+   but [coordinates](../AlgorithmMath/Graph/Concentration/EnergyCoordinates.lean),
+   [Trace.positive](../AlgorithmMath/Graph/Schur/Error.lean) and the
+   [RAM request](../GraphAlgorithms/Sampled/Setup/Input.lean) currently use
+   strict positivity of every shift. Generalize these assumptions and the
+   solve contract, then prove that lifting the reduced answer preserves
+   relative energy error and charge the reduction. This route would give
+   a solver without requiring the paper's exact pivot distribution.
+2. **Match the factor theorem if desired.** The paper gives a permuted
+   triangular factor with tunable $1\pm\epsilon$ accuracy and expected
+   $O(m\log^3 n)$ construction time for fixed accuracy and confidence
+   exponent. [Theorem 3.1 and Algorithms 1–2](https://arxiv.org/pdf/1605.02353#page=5)
+   Lean uses ordered sparse edits, a fixed ground and factor error $1/2$.
+   Arbitrary solution precision already follows by refinement. The
+   [directional bound](../AlgorithmMath/Graph/Concentration/DirectionalTrial.lean)
+   permits variable error for one preselected direction. It does not give
+   a tunable simultaneous factor bound. Expected edit count has cubic
+   logarithmic dependence for polynomial $k$. The [sampling cost](../AlgorithmMath/Graph/Elimination/Work.lean)
+   includes an extra logarithm for binary searches, so the proved RAM
+   setup bound has a fourth logarithm.
+
+## Separate implementation and application gaps
+
+* **Randomness, storage and precision.** The [encoded input](../GraphAlgorithms/Sampled/Setup/Input.lean)
+  contains $(n+1)(1+2M)$ exact-real tickets. The program pays for ticket
+  reads and for the memory it writes. Generating the tape is outside that
+  bound. The [row layout](../GraphAlgorithms/Sampled/Setup/Layout.lean)
+  reserves $(n+1)M$ records per row and uses initialized prefixes.
+  A practical implementation needs a randomness
+  source, a storage strategy and analysis of finite-precision sampling and
+  arithmetic. The real-RAM bound gives no end-to-end bit complexity.
+* **Adaptive use.** [capped_solver](../AlgorithmMath/UniformCut/Solver/VerifySolve.lean),
+  [retry bounds](../AlgorithmMath/UniformCut/Trials/Retries.lean) and
+  [Work.capped](../AlgorithmMath/UniformCut/Complexity/Capped.lean) already
+  prove conditional results. To apply them to the sampled RAM solver,
+  supply the trial law conditional on reaching each attempt, implement
+  interruption and retry, and compose accepted results with the adaptive
+  trace. Uniformity in $b$ and $p$ leaves the changing matrix to handle.
+
+See the [sparse solver guide](../SPARSE_SOLVER.md) for instruction formulas,
+alternate variance estimates and worked examples.
+
+## Implementation checklist
+
+The implementation takes the direct singular route. All original vertices
+remain eligible for elimination. Zero shifts leave the auxiliary vertex
+isolated. The exact coordinates used in the proof never enter the RAM input.
+
+- [x] Prove [seminorm refinement](../AlgorithmMath/Graph/Refinement/Singular.lean)
+  for every solution, including zero pivots and multiple components.
+- [ ] Prove simultaneous spectral error for unshifted elimination and
+  configurable factor tolerance.
+- [ ] Connect the stored factor and its size to the same random tape.
+- [ ] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
+- [ ] Match cubic-logarithmic expected construction work.
+- [ ] Add regression proofs, update the guide and run the full verification suite.

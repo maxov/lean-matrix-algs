@@ -84,37 +84,55 @@ def divide (d r : Vec n) : Vec n := fun i => r i / d i
 
 def correct (r : Vec n) := run (transposed F.ops) (divide F.pivot (run F.ops r))
 
+/-- Zero pivots are allowed when the corresponding transformed residual
+vanishes for every error vector. This is the compatibility needed by
+total division in a singular solve. -/
+structure Compatible (ops : List (Edit n)) (d : Vec n) (A : Matrix (Fin n) (Fin n) ℝ) : Prop where
+  nn : ∀ i, 0 ≤ d i
+  zero : ∀ e i, d i = 0 → run ops (A *ᵥ e) i = 0
+  bounds : ∀ u, quad A (run (transposed ops) u) ≤ diagEnergy d u ∧
+    diagEnergy d u ≤ 3 * quad A (run (transposed ops) u)
+
+theorem Good.compatible {F : Factor n} {A : Matrix (Fin n) (Fin n) ℝ} (h : Good F A) :
+    Compatible F.ops F.pivot A :=
+  ⟨fun i => (F.pos i).le, fun _ i hz => ((F.pos i).ne' hz).elim, h⟩
+
+section
+variable {A} {ops : List (Edit n)} {d : Vec n}
+
 /-- Writing y = D⁻¹ B r, the correction is Bᵀ y. -/
-private theorem pairing (r u : Vec n) :
-    dotProduct r (run (transposed F.ops) u) =
-      ∑ i, F.pivot i * (divide F.pivot (run F.ops r) i * u i) := by
+private theorem pairing (h : Compatible ops d A) (e u : Vec n) :
+    dotProduct (A *ᵥ e) (run (transposed ops) u) =
+      ∑ i, d i * (divide d (run ops (A *ᵥ e)) i * u i) := by
   rw [← adjoint]
   apply sum_congr rfl
   intro i _
   unfold divide
-  field_simp [(F.pos i).ne']
+  by_cases hz : d i = 0
+  · simp [hz,h.zero e i hz]
+  field_simp
 
 /-- One damped Richardson step. Completing squares avoids diagonalization. -/
-theorem contraction (symm : Aᵀ = A) (good : Good F A) (e : Vec n) :
-    quad A (e - correct F (A *ᵥ e)) ≤ (2/3 : ℝ) * quad A e := by
+theorem Compatible.contraction (good : Compatible ops d A) (symm : Aᵀ = A) (e : Vec n) :
+    quad A (e - run (transposed ops) (divide d (run ops (A *ᵥ e)))) ≤ (2/3 : ℝ) * quad A e := by
   let r := A *ᵥ e
-  let y := divide F.pivot (run F.ops r)
-  let z := run (transposed F.ops) y
-  obtain ⟨u,hu⟩ := onto (transposed F.ops) e
-  have ez : dotProduct r z = diagEnergy F.pivot y := by
-    simpa only [z,diagEnergy,sq,y] using pairing F r y
-  have eu : dotProduct r (run (transposed F.ops) u) = quad A e := by
+  let y := divide d (run ops r)
+  let z := run (transposed ops) y
+  obtain ⟨u,hu⟩ := onto (transposed ops) e
+  have ez : dotProduct r z = diagEnergy d y := by
+    simpa only [z,diagEnergy,sq,y] using pairing good e y
+  have eu : dotProduct r (run (transposed ops) u) = quad A e := by
     rw [hu, dotProduct_comm]; rfl
-  have bound : 6 * quad A e ≤ diagEnergy F.pivot u + 9 * diagEnergy F.pivot y := by
-    rw [← eu, pairing]
+  have bound : 6 * quad A e ≤ diagEnergy d u + 9 * diagEnergy d y := by
+    rw [← eu, pairing good]
     unfold diagEnergy
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_le_sum
     intro i _
-    change 6 * (F.pivot i * (y i * u i)) ≤ _
-    linarith only [mul_nonneg (F.pos i).le (sq_nonneg (u i - 3 * y i))]
-  have low : quad A z ≤ diagEnergy F.pivot y := (good y).1
-  have high := (good u).2
+    change 6 * (d i * (y i * u i)) ≤ _
+    linarith only [mul_nonneg (good.nn i) (sq_nonneg (u i - 3 * y i))]
+  have low : quad A z ≤ diagEnergy d y := (good.bounds y).1
+  have high := (good.bounds u).2
   rw [hu] at high
   have cross : dotProduct e (A *ᵥ z) = dotProduct r z := by
     rw [dotProduct_mulVec, ← mulVec_transpose, symm]
@@ -127,6 +145,34 @@ theorem contraction (symm : Aᵀ = A) (good : Good F A) (e : Vec n) :
   change quad A (e-z) ≤ _
   linarith only [ez,bound,low,high,expand]
 
+/-- Four iterations per binary digit of relative energy norm accuracy. -/
+theorem Compatible.accuracy (good : Compatible ops d A) (symm : Aᵀ = A)
+    {b : Vec n} (v : ℕ → Vec n) (init : v 0 = 0)
+    (next : ∀ k, v (k+1) = v k - run (transposed ops) (divide d (run ops (A *ᵥ v k - b))))
+    {x : Vec n} (sol : A *ᵥ x = b)
+    (p : ℕ) :
+    quad A (v (4*p) - x) ≤ ((1/2 : ℝ)^p)^2 * quad A x := by
+  have decay (k : ℕ) : quad A (v k - x) ≤ (2/3 : ℝ)^k * quad A x := by
+    induction k with
+    | zero => simp [init,quad,mulVec_neg]
+    | succ k ih =>
+      rw [next, sub_right_comm, ← sol, ← mulVec_sub, pow_succ', mul_assoc]
+      exact (good.contraction symm _).trans (mul_le_mul_of_nonneg_left ih (by norm_num))
+  obtain ⟨u,rfl⟩ := onto (transposed ops) x
+  have h := (good.bounds u).2
+  have nn : 0 ≤ diagEnergy d u := sum_nonneg fun i _ =>
+    mul_nonneg (good.nn i) (sq_nonneg _)
+  apply (decay _).trans
+  apply mul_le_mul_of_nonneg_right _ (by linarith)
+  rw [← pow_mul, mul_comm p 2, pow_mul, pow_mul]
+  exact pow_le_pow_left₀ (by norm_num) (by norm_num) p
+
+end
+
+theorem contraction (symm : Aᵀ = A) (good : Good F A) (e : Vec n) :
+    quad A (e - correct F (A *ᵥ e)) ≤ (2/3 : ℝ) * quad A e :=
+  good.compatible.contraction symm e
+
 def step (b x : Vec n) := x - correct F (A *ᵥ x - b)
 
 def iterate (b : Vec n) : ℕ → Vec n
@@ -136,22 +182,8 @@ def iterate (b : Vec n) : ℕ → Vec n
 /-- Four iterations per binary digit of relative energy norm accuracy. -/
 theorem accuracy (symm : Aᵀ = A) (good : Good F A) {b x : Vec n} (sol : A *ᵥ x = b)
     (p : ℕ) :
-    quad A (iterate F A b (4*p) - x) ≤ ((1/2 : ℝ)^p)^2 * quad A x := by
-  have decay (k : ℕ) : quad A (iterate F A b k - x) ≤ (2/3 : ℝ)^k * quad A x := by
-    induction k with
-    | zero => simp [iterate,quad,mulVec_neg]
-    | succ k ih =>
-      rw [iterate, step, sub_right_comm, ← sol, ← mulVec_sub, pow_succ', mul_assoc]
-      rw [sol]
-      exact (contraction F A symm good _).trans (mul_le_mul_of_nonneg_left ih (by norm_num))
-  obtain ⟨u,rfl⟩ := onto (transposed F.ops) x
-  have h := (good u).2
-  have nn : 0 ≤ diagEnergy F.pivot u := sum_nonneg fun i _ =>
-    mul_nonneg (F.pos i).le (sq_nonneg _)
-  apply (decay _).trans
-  apply mul_le_mul_of_nonneg_right _ (by linarith)
-  rw [← pow_mul, mul_comm p 2, pow_mul, pow_mul]
-  exact pow_le_pow_left₀ (by norm_num) (by norm_num) p
+    quad A (iterate F A b (4*p) - x) ≤ ((1/2 : ℝ)^p)^2 * quad A x :=
+  good.compatible.accuracy symm (iterate F A b) rfl (fun _ => rfl) sol p
 
 end
 end MatrixAlgorithms.SparseFactor

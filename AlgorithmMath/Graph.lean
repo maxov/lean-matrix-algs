@@ -15,6 +15,7 @@ import AlgorithmMath.Graph.Incidence.History
 import AlgorithmMath.Graph.Incidence.Law
 import AlgorithmMath.Graph.Quantile.TicketLaw
 import AlgorithmMath.Graph.Refinement.Basic
+import AlgorithmMath.Graph.Refinement.Singular
 import AlgorithmMath.Graph.Schur.Graph
 import AlgorithmMath.Graph.Schur.Packed
 import AlgorithmMath.Graph.Smoothing.Basic
