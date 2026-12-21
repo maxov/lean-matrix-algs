@@ -22,20 +22,22 @@ theorem growth_step {q : ℕ} (pos : 0 < q) :
   rw [add_comm]
   exact Real.add_one_le_exp _
 
-theorem stopped (norm : Normalized G U) (light : Bounded G r a.edges)
+/-- The comparison graph used for normalization can differ from the input
+matrix. At termination, charge any remaining payoff to the barrier. -/
+theorem stopped_bound {A : Mat n} (norm : Normalized G U) (light : Bounded G r a.edges)
     (hr : 0 < r) (hs : 1 ≤ s) (large : 16*s^2 ≤ r)
-    (valid : Valid G.lap l a E) (zero : ∀ k ∈ V, a.diag k = 0)
+    (valid : Valid A l a E) (zero : ∀ k ∈ V, a.diag k = 0)
     (env : Envelope U a E) (sym : (comp U E).IsHermitian)
     (f : Store n → ℝ) (cap : ∀ z, f z ≤ Real.exp (s/2))
-    (terminal : ∀ z o D, Valid G.lap (o ++ l) z D → (∀ i, i ∈ o ↔ i ∈ V) →
-      Safe (comp U D) → f z = 0) :
+    (terminal : ∀ z o D, Valid A (o ++ l) z D → (∀ i, i ∈ o ↔ i ∈ V) →
+      (comp U D).IsHermitian → Safe (comp U D) → f z ≤ barrier s (comp U D)) :
     Elim.run V a f ≤ growth V.card * barrier s (comp U E) := by
   induction V using Finset.strongInductionOn generalizing a l E with
   | _ V ih =>
     by_cases safe : Safe (comp U E)
     · rcases V.eq_empty_or_nonempty with rfl|ne
-      · rw [run_empty,terminal a [] E valid (by simp) safe]
-        exact mul_nonneg (Real.exp_pos _).le (barrier_nn _ _)
+      · rw [run_empty,card_empty,growth,harmonic,mul_zero,Real.exp_zero,one_mul]
+        exact terminal a [] E valid (by simp) sym safe
       rw [unfold_run ne]
       let b := fun k => avg (weights a.edges k)
         (fun t => barrier s (comp U (E + a.delta k t)))
@@ -68,6 +70,19 @@ theorem stopped (norm : Normalized G U) (light : Bounded G r a.edges)
       refine (barrier_bad sym hs safe).trans (le_mul_of_one_le_left (barrier_nn _ _) ?_)
       have h : 0 ≤ harmonic V.card := harmonic_mono (Nat.zero_le _)
       exact Real.one_le_exp (by positivity)
+
+theorem stopped (norm : Normalized G U) (light : Bounded G r a.edges)
+    (hr : 0 < r) (hs : 1 ≤ s) (large : 16*s^2 ≤ r)
+    (valid : Valid G.lap l a E) (zero : ∀ k ∈ V, a.diag k = 0)
+    (env : Envelope U a E) (sym : (comp U E).IsHermitian)
+    (f : Store n → ℝ) (cap : ∀ z, f z ≤ Real.exp (s/2))
+    (terminal : ∀ z o D, Valid G.lap (o ++ l) z D → (∀ i, i ∈ o ↔ i ∈ V) →
+      Safe (comp U D) → f z = 0) :
+    Elim.run V a f ≤ growth V.card * barrier s (comp U E) := by
+  apply stopped_bound norm light hr hs large valid zero env sym f cap
+  intro z o D v mem _ safe
+  rw [terminal z o D v mem safe]
+  exact barrier_nn _ _
 
 def tailBound (n : ℕ) (s : ℝ) := (2*n : ℝ) * Real.exp (3 * harmonic n - s/2)
 

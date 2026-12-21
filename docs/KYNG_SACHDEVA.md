@@ -111,7 +111,7 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
 
 - [x] Prove [seminorm refinement](../AlgorithmMath/Graph/Refinement/Singular.lean)
   for every solution, including zero pivots and multiple components.
-- [ ] Prove simultaneous spectral error for unshifted elimination and
+- [x] Prove simultaneous spectral error for unshifted elimination and
   configurable factor tolerance.
 - [ ] Connect the stored factor and its size to the same random tape.
 - [ ] Verify the uniform RAM solve, expected work and joint work/accuracy tail.

@@ -1,5 +1,6 @@
 import AlgorithmMath.Graph.Coalesce.Size
 import AlgorithmMath.Graph.Concentration.DirectionalTrial
+import AlgorithmMath.Graph.Concentration.Singular
 import AlgorithmMath.Graph.Electrical.Load
 import AlgorithmMath.Graph.Electrical.Power.Basic
 import AlgorithmMath.Graph.Electrical.Walk

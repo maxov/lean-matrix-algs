@@ -72,6 +72,11 @@ private theorem order_of_active (l : List (Fin (n+1))) (mem : ∀ i, i ∈ l ↔
 
 variable (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
 
+/-- The auxiliary vertex can be isolated. In particular all zero shifts
+give ordinary elimination of the original graph. -/
+def setupNonneg (nn : ∀ i, 0 ≤ d i) (r : ℕ) (hr : 0 < r) :=
+  initial (split (grounded G d nn) r hr)
+
 def setup (r : ℕ) (hr : 0 < r) :=
   initial (split (grounded G d (fun i => (pos i).le)) r hr)
 
@@ -89,13 +94,13 @@ theorem setup_bounds (r : ℕ) (hr : 0 < r) :
     e.2,b⟩
 
 /-- Read the actual accumulated perturbation off a completed trace. -/
-theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
-    (v : Valid (grounded G d (fun i => (pos i).le)).lap o z D)
+theorem Valid.projected (nn : ∀ i, 0 ≤ d i) {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
+    (v : Valid (grounded G d nn).lap o z D)
     (mem : ∀ i, i ∈ o ↔ i ∈ active n) :
     (z.ops.filterMap project).length ≤ z.draws ∧
       (∀ x, quad (system G d + restrict D) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x)
         = diagEnergy (fun i => z.diag i.succ) x) ∧
-      (Small (system G d) (restrict D) → ∃ F : Factor n, F.ops = z.ops.filterMap project ∧
+      ((∀ i, 0 < d i) → Small (system G d) (restrict D) → ∃ F : Factor n, F.ops = z.ops.filterMap project ∧
         (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ Good F (system G d)) := by
   obtain ⟨order,eq,done⟩ := order_of_active o mem
   have tr := project_trace v.trace eq
@@ -108,9 +113,20 @@ theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
   refine ⟨(List.length_filterMap_le _ _).trans v.edits_le,?_,?_⟩
   · intro x
     rw [← diag]; exact tr.factor_energy done x
-  intro small
-  obtain ⟨F,ops,piv,g⟩ := tr.preconditioner done small pos
+  intro positive small
+  obtain ⟨F,ops,piv,g⟩ := tr.preconditioner done small positive
   exact ⟨F,ops,fun i => by rw [piv]; exact congrArg (2 * ·) (congrFun diag i),g⟩
+
+theorem Valid.completed {z : Store (n+1)} {o : List (Fin (n+1))} {D : Mat (n+1)}
+    (v : Valid (grounded G d (fun i => (pos i).le)).lap o z D)
+    (mem : ∀ i, i ∈ o ↔ i ∈ active n) :
+    (z.ops.filterMap project).length ≤ z.draws ∧
+      (∀ x, quad (system G d + restrict D) (MatrixAlgorithms.SparseFactor.run (transposed (z.ops.filterMap project)) x)
+        = diagEnergy (fun i => z.diag i.succ) x) ∧
+      (Small (system G d) (restrict D) → ∃ F : Factor n, F.ops = z.ops.filterMap project ∧
+        (∀ i, F.pivot i = 2 * z.diag i.succ) ∧ Good F (system G d)) := by
+  obtain ⟨len,eq,good⟩ := v.projected G d (fun i => (pos i).le) mem
+  exact ⟨len,eq,good pos⟩
 
 theorem Path.factor {r : ℕ} {hr : 0 < r} {z : Store (n+1)}
     (p : Path (active n) (setup G d pos r hr) z) :
