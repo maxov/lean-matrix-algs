@@ -1,3 +1,4 @@
+import Discrepancy.MoveChecks
 import Discrepancy.SearchWork
 import Discrepancy.HalvingChecks
 import Discrepancy.DirectionRun

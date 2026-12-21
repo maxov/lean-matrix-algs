@@ -519,14 +519,14 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.RationalProjector` — `rational_column`, `rational_cost_column`
 - [ ] `Discrepancy.RealRows` — `ProjectedDirection`, `real_direction`
 - [ ] `Discrepancy.Reset` — `Feas.enlarge`, `Feas.reset`
-- [ ] `Discrepancy.Rounded` — `controlled_center`, `rounded_trial`
+- [x] `Discrepancy.Rounded` — `controlled_center`, `rounded_trial`
 - [ ] `Discrepancy.Rows` — `rational_cost_column_of_basis`, `rational_direction`
 - [x] `Discrepancy.Run` — `Visited`, `visited_output`
-- [ ] `Discrepancy.Scalar` — `barrier_second_le`, `barrier_descent`
+- [x] `Discrepancy.Scalar` — `barrier_second_le`, `barrier_descent`
 - [ ] `Discrepancy.Scale` — `positive_eval`, `charpoly_test`
 - [x] `Discrepancy.Search` — `machine`, `certified`
 - [ ] `Discrepancy.Select` — `linear_smul_ineq`, `select_direction`
-- [ ] `Discrepancy.Snap` — `rationalIndex_eq`, `rndRat_cast`
+- [x] `Discrepancy.Snap` — `rationalIndex_eq`, `rndRat_cast`
 - [x] `Discrepancy.Solve` † — `trajectory`, `solve_correct`
 - [ ] `Discrepancy.Start` † — `initial`, `start_le`
 - [ ] `Discrepancy.State` — `IsBest`, `Endpoint`
@@ -534,7 +534,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Support` — `projector_rational`, `support_rational`
 - [ ] `Discrepancy.Surrogate` — `budget`, `grid_signing`
 - [ ] `Discrepancy.Tangent` — `curvature_of_unit`
-- [ ] `Discrepancy.Trial` — `trialM_pd`, `trialM_margin`
+- [x] `Discrepancy.Trial` — `trialM_pd`, `trialM_margin`
 - [x] `Discrepancy.Unique` † — `projected_unique`, `Input.directions_unique`
 - [ ] `Discrepancy.Unit` — `unit_factor`, `select_unit_direction`
 - [ ] `Discrepancy.WeightedCap` — `slopes_with_support`, `slopes`
@@ -742,3 +742,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11h, `Halving.prefix_work` and `search_work` implement both loops from the budget, initial potential and all ordered tagged potential lists. Both decrease thresholds are computed on the machine. The charge is 23+11 levels+15 tests through halt. The 75-step example stops at equality with a nonempty suffix. Full build and audit of 24,706 declarations passed, Discrepancy replayed 258 modules.
 - 11h, `Input.search_calls` and `round_calls` give the original signing guarantee with a chain of through-halt stop and halving executions. Every returned position determines the actual successor even on ties. `path` gives at most 29 checks+11 scales+15 tests using the actual counts. This charges ordered potential selection and active-dimension checks, excluding generation of the state and potential data. Full build and audit of 24,772 declarations passed, Discrepancy replayed 264 modules.
 - 7c/11h, `IntegerSearch.floor_spec` computes the signed floor by two natural ceiling searches. Frontier has no floor instruction. A magnitude bound n costs at most 22 clog₂(n+1)+25 instructions in the ordered field, with no conversion to a word. Full build and audit of 24,782 declarations passed, RAMLib replayed 48 modules.
+- 11h, `Motion.move_work` charges exponentiation, quadratic curvature, both signed floors, stores and halt. `Input.move_calls` applies this to both orientations at every visited active state. Each pair costs at most 96+136k+44 clog₂(B+7) at level k. `MoveChecks` covers both directions of a half-grid tie. Full build and audit of 24,912 declarations passed, Discrepancy replayed 275 modules.
