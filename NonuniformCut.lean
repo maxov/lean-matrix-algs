@@ -2,6 +2,7 @@ import NonuniformCut.CubeCuts
 import NonuniformCut.Embedding
 import NonuniformCut.EndToEnd
 import NonuniformCut.Examples
+import NonuniformCut.ScoreExamples
 
 /-! Nonuniform sparsest cut with finite sign sampling.
 

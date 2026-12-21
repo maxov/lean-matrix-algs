@@ -8,6 +8,12 @@ For a pair of [weighted edge lists](../GraphAlgorithms/Basic.lean), apply `SC.gr
 
 The main proofs are [Gap](Gap.lean), [Embedding](Embedding.lean), [Tape](Tape.lean) and [EndToEnd](EndToEnd.lean). The gap proof needs no SDP solver. The executable reduction takes a certified rational matrix when no zero-cost cut exists.
 
+## Selecting a cut on the rational RAM
+
+[Scores.work](ScoreWork.lean) takes two dimensions, the capacity and demand matrices, and one score row per trial. All three matrices are ordinary length-prefixed row-major arrays. The output is the selected cut's zero-one vector. For $m$ trials on $n$ vertices the program takes at most $21+12n+m(17+21n+18n^3)$ instructions through halt, including all loads and stores. It requires no sorting. It scans all ordered pairs for each observed score and divides only for strictly positive demand.
+
+Within a trial the least threshold breaks ties. Across trials the earliest trial wins. If no trial has an eligible threshold the output is all zeros. [Scores.trial_success](ScoreTrials.lean) applies the original probability bound to these actual executions when the rows are the scores of the supplied bit arrays. Its instruction count covers selection. Factoring the Gram matrix and generating those rows are separate tasks. [ScoreExamples](ScoreExamples.lean) tests both tie rules, zero demand and empty dimensions.
+
 ## What is proved
 
 For a finite vertex set of size $n$, write $W[d]=\sum_{x,y}W_{xy}d(x,y)$. These are ordered pairs. An undirected instance can put its weights in just one orientation, or give both orientations the same weights. A cut has distance one on separated pairs and zero elsewhere. Only cuts of positive demand enter the minimum.
