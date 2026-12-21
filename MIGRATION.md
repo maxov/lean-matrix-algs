@@ -1,6 +1,6 @@
 # Frontier migration from `49da1e9`
 
-The baseline has 449 Lean files and 54,208 lines. Direct imports and their transitive closure were checked for every file. 246 files reach `RealRAM.Machine`, counting roots and tests. The unmodified build passed with Lean 4.37.0 and Frontier `552d1a36`. Recover guarantees before deleting old code. Moving a proof does not discharge an implementation obligation.
+The baseline has 449 Lean files and 54,208 lines. Direct imports and their transitive closure were checked for every file. 246 files reach `RealRAM.Machine`, counting roots and tests. The unmodified build passed with Lean 4.37.0 and Frontier `552d1a36`. See [the final comparison](COMPARISON.md) for the resulting 963 files, cost changes, original assumptions, limits of the research theorems and kernel replay results.
 
 ## Work and acceptance criteria
 
@@ -35,57 +35,59 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
 - [x] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
 - [x] 12c · Delete interpreter, compiler, flat stack, tape simulation, banked roots and obsolete smoke tests after recovery of client guarantees.
-- [ ] 12d · Update roots, docs, examples and final comparison. Run full build, axiom audit and seven kernel replays, commit and push.
+- [x] 12d · Update roots, docs, examples and final comparison. Run full build, axiom audit and seven kernel replays, commit and push.
 
 ## Source decisions
 
 * Frontier `Program.Structured` has `ExecWithin.loop_potential_state` and branch costs of one or two. Use those rules and `Program.WP` with `GenericRAM.Structured`. The corresponding WordRAM realization rules in `Basic`, `ForRangeFold`, `While` and `RWConfined` specialize to word memory and client histories. Reuse their proof ideas on actual GenericRAM states. The algebraic RAM checks words and can fault on division by zero. Account for guards explicitly.
 * `GenericRAM.Function` already gives uniform search and function bounds with a nonempty width domain. Require concrete input construction, output slices and paid conversion code. Use `GenericRAM.Algebraic.real` for exact reals. A banked flat assembly certificate does not imply execution on this machine.
 * `WordRAM.Randomized.Defs` uses `ProbComp` and charges uniform bounded draws. The algebraic instruction set has no random opcode. Separate acquisition, representation and reads of supplied bits. The sampled solver uses exact real tickets, so a finite-bit generation claim needs a separate proof.
-* CSLib `MultiTape.Configuration` provides a read-only input and write-only output plus work tapes. `GenericRAM.Simulation.Turing` prices a fixed finite RAM step with scalar certificates. Neither result directly supplies the existing signed streaming dot bound, the two synchronous ticks per transition, or the wire compiler's unary table scan log. Preserve those specific results pending a reduction, including output and initialization. Fraction height growth remains a separate arithmetic theorem.
+* CSLib `MultiTape.Configuration` provides a read-only input and write-only output plus work tapes. `GenericRAM.Simulation.Turing` prices a fixed finite RAM step with scalar certificates. Neither result directly supplies the existing signed streaming dot bound, the two synchronous ticks per transition, or the wire compiler's unary table scan log. The [bit library](BitComplexity/README.md) proves those results on CSLib machines, with explicit input and output conventions. Fraction height growth remains a separate arithmetic theorem.
 
 ## File ledger
 
-Every baseline Lean module appears once below. The section number specifies the destination or retirement condition above. A dagger marks a transitive dependency on the original interpreter. Entries without a dagger in research sections retain their pure results and require review of any computational claims. Names after the dash are sample declarations for tracing proofs through changes.
+Every baseline Lean module appears once below. The section number specifies the destination or retirement condition above. A dagger marks a transitive dependency on the original interpreter. A check records that the baseline item was reviewed and its guarantees recovered or the machine-specific item retired. The links under each heading give the destination. Pure research arguments remain in their original libraries. Names after the dash are sample declarations for tracing proofs through changes.
 
 ### Existing Frontier code and independent specifications to keep
 
-- `GraphAlgorithms.Balance` — `tally`, `tally_spec`
-- `GraphAlgorithms.Basic` — `seminorm_sq`, `degree`
-- `GraphAlgorithms.Checks` — `large`, `tie`
-- `GraphAlgorithms.Cut` — `score`, `Instance`
-- `GraphAlgorithms.CutScore` — `scoreSize`, `score_work`
-- `GraphAlgorithms.Energy` — `injective`, `capacity_work`
-- `GraphAlgorithms.Scan` — `Header`, `program`
-- `GraphAlgorithms.SimpleGraph` — `lap_eq`, `simple_lap`
-- `MatrixAlgorithms.Basic` — `vector_result`, `work`
-- `MatrixAlgorithms.Convergence` — `Contract`, `convergence`
-- `MatrixAlgorithms.Dense` — `Loop`, `mv_spec`
-- `MatrixAlgorithms.DenseChecks` — `noRows`, `noCols`
-- `MatrixAlgorithms.DenseInput` — `length`, `unpack`
-- `MatrixAlgorithms.DenseWork` — `mv_run`, `mv_work`
-- `MatrixAlgorithms.Dot` — `Inv`, `dot_spec`
-- `MatrixAlgorithms.RichardsonChecks` — `zero_steps`, `small`
-- `MatrixAlgorithms.RichardsonInput` — `setup`, `setup_spec`
-- `MatrixAlgorithms.RichardsonStep` — `stepCost`, `step_spec`
-- `MatrixAlgorithms.RichardsonWork` — `Scheduled`, `solve_work`
-- `MatrixAlgorithms.Sparse` — `swap`, `matrix_swap`
-- `MatrixAlgorithms.Types` — `Vec`, `Vector.PairInput`
-- `MatrixAlgorithms.Update` — `update`, `update_spec`
-- `MatrixAlgorithms.Vector` — `subFrom_spec`, `scale_spec`
-- `MatrixAlgorithms.VectorChecks` — `emptyScale`, `emptyPairEntry`
-- `MatrixAlgorithms.VectorInput` — `pair_start`, `scale_start`
-- `MatrixAlgorithms.VectorWork` — `scale_work`, `dot_work`
-- `RAMLib.Algebraic.Arithmetic` — `exec_mul`, `exec_div`
-- `RAMLib.Algebraic.Array` — `exec_loadFieldAt`, `exec_storeFieldAt`
-- `RAMLib.Algebraic.Function` — `storeScalar`, `Realizes.executesSlice`
-- `RAMLib.Algebraic.Scan` — `scan`, `iterate`
-- `RAMLib.GenericRAM.Composition` — `comp`, `compFrame`
-- `RAMLib.GenericRAM.Frame` — `mem_eq`, `of_no_store`
-- `RAMLib.GenericRAM.Realization` — `view`, `executes`
-- `RAMLib.Regression` — `both`, `start`
+- [x] `GraphAlgorithms.Balance` — `tally`, `tally_spec`
+- [x] `GraphAlgorithms.Basic` — `seminorm_sq`, `degree`
+- [x] `GraphAlgorithms.Checks` — `large`, `tie`
+- [x] `GraphAlgorithms.Cut` — `score`, `Instance`
+- [x] `GraphAlgorithms.CutScore` — `scoreSize`, `score_work`
+- [x] `GraphAlgorithms.Energy` — `injective`, `capacity_work`
+- [x] `GraphAlgorithms.Scan` — `Header`, `program`
+- [x] `GraphAlgorithms.SimpleGraph` — `lap_eq`, `simple_lap`
+- [x] `MatrixAlgorithms.Basic` — `vector_result`, `work`
+- [x] `MatrixAlgorithms.Convergence` — `Contract`, `convergence`
+- [x] `MatrixAlgorithms.Dense` — `Loop`, `mv_spec`
+- [x] `MatrixAlgorithms.DenseChecks` — `noRows`, `noCols`
+- [x] `MatrixAlgorithms.DenseInput` — `length`, `unpack`
+- [x] `MatrixAlgorithms.DenseWork` — `mv_run`, `mv_work`
+- [x] `MatrixAlgorithms.Dot` — `Inv`, `dot_spec`
+- [x] `MatrixAlgorithms.RichardsonChecks` — `zero_steps`, `small`
+- [x] `MatrixAlgorithms.RichardsonInput` — `setup`, `setup_spec`
+- [x] `MatrixAlgorithms.RichardsonStep` — `stepCost`, `step_spec`
+- [x] `MatrixAlgorithms.RichardsonWork` — `Scheduled`, `solve_work`
+- [x] `MatrixAlgorithms.Sparse` — `swap`, `matrix_swap`
+- [x] `MatrixAlgorithms.Types` — `Vec`, `Vector.PairInput`
+- [x] `MatrixAlgorithms.Update` — `update`, `update_spec`
+- [x] `MatrixAlgorithms.Vector` — `subFrom_spec`, `scale_spec`
+- [x] `MatrixAlgorithms.VectorChecks` — `emptyScale`, `emptyPairEntry`
+- [x] `MatrixAlgorithms.VectorInput` — `pair_start`, `scale_start`
+- [x] `MatrixAlgorithms.VectorWork` — `scale_work`, `dot_work`
+- [x] `RAMLib.Algebraic.Arithmetic` — `exec_mul`, `exec_div`
+- [x] `RAMLib.Algebraic.Array` — `exec_loadFieldAt`, `exec_storeFieldAt`
+- [x] `RAMLib.Algebraic.Function` — `storeScalar`, `Realizes.executesSlice`
+- [x] `RAMLib.Algebraic.Scan` — `scan`, `iterate`
+- [x] `RAMLib.GenericRAM.Composition` — `comp`, `compFrame`
+- [x] `RAMLib.GenericRAM.Frame` — `mem_eq`, `of_no_store`
+- [x] `RAMLib.GenericRAM.Realization` — `view`, `executes`
+- [x] `RAMLib.Regression` — `both`, `start`
 
 ### 7a
+
+[Composition](RAMLib/GenericRAM/Composition.lean) and [uniform complexity](RAMLib/Algebraic/Function.lean) replace the local existential wrappers. The abstract problem declarations had no implementations to port.
 
 - [x] `RealRAM.Complexity` † — `ComputableInSoftO`, `ComputableInO.soft`
 - [x] `RealRAM.Interfaces` † — `linearSolve`, `topVector`
@@ -93,10 +95,14 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 7b
 
+[Generic loops](RAMLib/GenericRAM/Loop.lean), [scans](RAMLib/Algebraic/Scan.lean) and [recurrences](RAMLib/Bounds.lean) recover the bounds directly on Frontier.
+
 - [x] `RealRAM.Countdown` † — `Hoare.countdown`
 - [x] `RealRAM.Rules` † — `Hoare.amortized_loop`, `divide_bound`
 
 ### 7c
+
+Use [frames](RAMLib/GenericRAM/Frame.lean), [scratch](RAMLib/GenericRAM/Scratch.lean), [footprints](RAMLib/GenericRAM/Footprint.lean) and [persistent queries](MatrixAlgorithms/OperatorService.lean) on one tagged store.
 
 - [x] `RealRAM.Frames` † — `Code.writes`, `Code.frame`
 - [x] `RealRAM.Layouts` † — `pairLayout`, `ScalarFrame.frame`
@@ -105,6 +111,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `RealRAM.Touches` † — `touches`, `untouched`
 
 ### 8a
+
+[Composition and exact time](MatrixAlgorithms/VectorCompose.lean), [pointwise operations](MatrixAlgorithms/Pointwise.lean), [extrema](MatrixAlgorithms/Extrema.lean) and [indexed programs](MatrixAlgorithms/IndexedWork.lean) supersede the second vector library.
 
 - [x] `MatrixAlgorithms.Banked.Agreement` † — `Dot.frontier_work`, `VectorAdd.frontier_work`
 - [x] `MatrixAlgorithms.Banked.Dot` † — `algorithm`, `square`
@@ -118,10 +126,14 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 8b
 
+[COO multiplication](MatrixAlgorithms/SparseWork.lean), [diagonal multiplication](MatrixAlgorithms/VectorWork.lean) and [physical transpose](MatrixAlgorithms/Transpose.lean) preserve duplicate entries.
+
 - [x] `MatrixAlgorithms.Banked.Sparse` † — `mul_spec`, `diagonal_spec`
 - [x] `MatrixAlgorithms.Banked.Transpose` † — `transposeCopy`, `transpose_copy`
 
 ### 8c
+
+[Dense algorithms](MatrixAlgorithms/README.md#row-major-matrices) and [bilinear calls](MatrixAlgorithms/Bilinear.lean) now include the assembled implementation.
 
 - [x] `MatrixAlgorithms.Banked.Bilinear` † — `sparseAlgorithm`, `sparse_linear`
 - [x] `MatrixAlgorithms.Banked.Dense` † — `mmTerm`, `mul_spec`
@@ -129,6 +141,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.FlatBilinear` † — `dense_flat`, `sparse_flat`
 
 ### 8d
+
+[Operators](MatrixAlgorithms/Operator.lean), [shared products](MatrixAlgorithms/Shared.lean) and [Richardson](MatrixAlgorithms/PreconditionedWork.lean) retain the map, call history and reachable-state prices.
 
 - [x] `MatrixAlgorithms.Banked.CallTrace` † — `schedule`, `once`
 - [x] `MatrixAlgorithms.Banked.Clients` † — `dense_bound`, `sparse_bound`
@@ -142,10 +156,14 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 8e
 
+[Factor mathematics](MatrixAlgorithms/SparseFactor.lean) is separate from [passes](MatrixAlgorithms/FactorPass.lean) and [iteration](MatrixAlgorithms/FactorWork.lean).
+
 - [x] `GraphAlgorithms.Banked.FactorPass` † — `correctionTime`, `correction_spec`
 - [x] `GraphAlgorithms.Banked.SparseFactor` † — `degree_energy`, `local_good`
 
 ### 9a
+
+[Graph identities](GraphAlgorithms/Basic.lean), [incidence](GraphAlgorithms/Incidence.lean), [Laplacian](GraphAlgorithms/Assembly.lean) and [cut calls](GraphAlgorithms/CutCall.lean) replace the banked graph. [Compression](GraphAlgorithms/CoalesceWork.lean) instantiates the former sparsification contract.
 
 - [x] `GraphAlgorithms.Banked.Cut` †
 - [x] `GraphAlgorithms.Banked.CutEval` † — `score_time`, `score_linear`
@@ -156,12 +174,16 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9b
 
+[Smoothing](GraphAlgorithms/SmoothingWork.lean) and [refinement](GraphAlgorithms/SolverWork.lean) retain the geometric estimates and include setup.
+
 - [x] `GraphAlgorithms.Banked.PhaseOneChecks` † — `one_step_ram`, `empty_setup`
 - [x] `GraphAlgorithms.Banked.Refinement` † — `refinement`, `runtime`
 - [x] `GraphAlgorithms.Banked.Smoothing` † — `converges`, `program_error`
 - [x] `GraphAlgorithms.Banked.SmoothingRAM` † — `computes`, `linear`
 
 ### 9c
+
+[Sorting](MatrixAlgorithms/Sort.lean), [threshold selection and scoring](GraphAlgorithms/SweepWork.lean) cover both signs and tied keys.
 
 - [x] `GraphAlgorithms.Banked.Sweep` † — `scan_spec`, `scan_linear`
 - [x] `GraphAlgorithms.Banked.SweepDiff` † — `difference`, `difference_spec`
@@ -178,6 +200,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9d
 
+[Gauss–Jordan](MatrixAlgorithms/GaussJordan.lean) is machine-independent. [Inversion](MatrixAlgorithms/Inverse.lean), [solving](MatrixAlgorithms/SolveWork.lean) and [rank testing](MatrixAlgorithms/Gram.lean) have assembled bounds.
+
 - [x] `MatrixAlgorithms.Banked.Cubic` † — `inverse_cubic`, `solve_cubic`
 - [x] `MatrixAlgorithms.Banked.Elimination` † — `Reduced.isUnit`, `finish`
 - [x] `MatrixAlgorithms.Banked.GaussJordan` † — `gaussJordan_map_mul`, `solve_cast`
@@ -185,6 +209,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.Regularity` † — `gramTime`, `gramCheck_spec`
 
 ### 9e
+
+[Walk analysis](GraphAlgorithms/ElectricalWalk.lean) and [electrical responses](GraphAlgorithms/ElectricalWork.lean) separate the proof from the measured readout.
 
 - [x] `GraphAlgorithms.Banked.Electrical` †
 - [x] `GraphAlgorithms.Banked.ElectricalBase` † — `preserves_nonneg`, `nonneg`
@@ -201,6 +227,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 9f
 
+[Exact factors](GraphAlgorithms/ExactFactor.lean), [construction](GraphAlgorithms/SchurWork.lean) and [reusable queries](GraphAlgorithms/SparseQuery.lean) retain the positive and singular cases.
+
 - [x] `GraphAlgorithms.Banked.ExactFactor` † — `solve`, `query`
 - [x] `GraphAlgorithms.Banked.Pivot` † — `pivot_spec`, `pivot_energy`
 - [x] `GraphAlgorithms.Banked.RawQuery` † — `body_cost`, `raw_query`
@@ -215,6 +243,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 10a
 
+[Conditional laws](RAMLib/Random.lean), [bit supply](RAMLib/Tape.lean) and [capped sampling](RAMLib/Algebraic/SamplerLaw.lean) use Frontier randomness and explicit tape reads.
+
 - [x] `RealRAM.Amplification` † — `amplify`, `reuse_counterexample`
 - [x] `RealRAM.RandomChecks` † — `time`, `zeroTrials`
 - [x] `RealRAM.RandomCode` † — `RandomizedAlgorithm`, `joint`
@@ -228,11 +258,15 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 10b
 
+[Freivalds](MatrixAlgorithms/FreivaldsLaw.lean) relates the answer, early stopping, consumed prefix and one-sided error.
+
 - [x] `MatrixAlgorithms.Banked.Freivalds` † — `rounds_sound`, `sound`
 - [x] `MatrixAlgorithms.Banked.FreivaldsMath` † — `separates`, `one_sided`
 - [x] `MatrixAlgorithms.Banked.FreivaldsTrial` † — `compareRows`, `comparison`
 
 ### 10c
+
+[Pivot draws](GraphAlgorithms/PivotDraw.lean), [weighted pairs](GraphAlgorithms/QuantileLaw.lean) and [clique batches](GraphAlgorithms/CliqueBatchRun.lean) realize the original ticket laws.
 
 - [x] `GraphAlgorithms.Banked.CliqueBatch` † — `batch_mean`, `update_mean`
 - [x] `GraphAlgorithms.Banked.CliqueRAM` † — `measured_batch`, `near_linear`
@@ -248,6 +282,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.SchurClique` † — `replace_star`, `sampled_schur`
 
 ### 10d
+
+[Row updates](GraphAlgorithms/RowStep.lean), [factor construction](GraphAlgorithms/SampleBuilder.lean) and [expected execution](GraphAlgorithms/SampleMeasured.lean) include stale entries and tape loading.
 
 - [x] `GraphAlgorithms.Banked.Incidence` † — `Rows.frame`, `Marked.frame`
 - [x] `GraphAlgorithms.Banked.IncidenceAlgorithm` † — `implementation`, `within`
@@ -273,6 +309,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `GraphAlgorithms.Banked.SamplingWork` † — `expected_charge`, `cap`
 
 ### 10e
+
+[Second moments](GraphAlgorithms/EliminationVariance.lean), [exponential barrier](GraphAlgorithms/StoppedElimination.lean) and [draw tails](GraphAlgorithms/DrawTail.lean) imply [stored factor quality](GraphAlgorithms/SampleCertified.lean) and [joint trial bounds](UniformCut/NearLinearTrial.lean).
 
 - [x] `GraphAlgorithms.Banked.BatchExponential` † — `resample`, `batch_mgf`
 - [x] `GraphAlgorithms.Banked.BatchVariance` † — `centered_square`, `variance`
@@ -300,6 +338,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11a
 
+[Scoring](UniformCut/ListScore.lean), [sweep](UniformCut/SweepRAM.lean) and [reference output](UniformCut/Reference.lean) use the verified graph programs.
+
 - [x] `UniformCut.Checks` † — `path_list`, `parallel_value`
 - [x] `UniformCut.CutEval` † — `evaluate_spec`
 - [x] `UniformCut.Electrical` † — `rateGraph`, `load_formula`
@@ -310,6 +350,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11b
 
+[Dense](UniformCut/DenseSolve.lean), [exact Schur](UniformCut/ExactElimination.lean) and [sparse](UniformCut/SparseSolve.lean) solvers use the shared matrix and graph libraries.
+
 - [x] `UniformCut.DenseSolve` † — `solve`, `solve_spec`
 - [x] `UniformCut.ExactChecks` † — `singular`, `empty`
 - [x] `UniformCut.ExactElimination` † — `sdd_solve`, `cubic`
@@ -317,6 +359,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `UniformCut.SparseSolve` † — `sparse_precision`, `dominant_solve`
 
 ### 11c
+
+[Checked results](UniformCut/CheckedAlgorithm.lean), [expected work](UniformCut/NearLinearWork.lean) and [rate and walk bounds](UniformCut/PaperSolve.lean) include actual trial execution.
 
 - [x] `UniformCut.CheckResidual` † — `Pass`, `check_spec`
 - [x] `UniformCut.CheckedAlgorithm` † — `checkedImplementation`, `checked_within`
@@ -332,146 +376,154 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 11d
 
-- [ ] `UniformCut.Adaptive` — `run`, `fixed_scale`
-- [ ] `UniformCut.Budget` — `probe_budget`, `tuned`
-- [ ] `UniformCut.Capped` † — `randomLaw`, `capped`
-- [ ] `UniformCut.Cauchy` — `edge_tails`, `cauchy_sketch`
-- [ ] `UniformCut.CauchyDensity` — `cdf`, `integral_law`
-- [ ] `UniformCut.CauchyFourier` — `simplify`, `transform`
-- [ ] `UniformCut.CauchyLaw` — `characteristic`, `standard`
-- [ ] `UniformCut.Clipping` — `exists_certificate`, `ratio`
-- [ ] `UniformCut.Complete` † — `SmallCodes`, `measured`
-- [ ] `UniformCut.Concentration` — `estimate_failure`, `budget`
-- [ ] `UniformCut.Conditioning` — `raw_rates`, `scale_interval`
-- [ ] `UniformCut.Core` — `alternative`, `approximation`
-- [ ] `UniformCut.Current` — `total_complement`, `test_bound`
-- [ ] `UniformCut.CutCertificate` — `ordinary_sum`, `certificate`
-- [ ] `UniformCut.Deterministic` — `deterministic`
-- [ ] `UniformCut.Draws` — `tapeLaw_probability`, `fresh_tape`
-- [ ] `UniformCut.Eigen` — `slow_eigenvector`, `noisy_sweep`
-- [ ] `UniformCut.Energy` — `entropy_cap`, `price`
-- [ ] `UniformCut.Entropy` — `cross_mixture`, `row`
-- [ ] `UniformCut.Escape` — `escape`, `fast_bound`
-- [ ] `UniformCut.ExactEntropy` — `rescale`, `price`
-- [ ] `UniformCut.Experiment` — `Replay`, `replay`
-- [ ] `UniformCut.Fast` — `bound`
-- [ ] `UniformCut.Final` — `from_routing`, `reference_game`
-- [ ] `UniformCut.FiniteSum` — `total_finRange`, `mag_eq_abs`
-- [ ] `UniformCut.Fresh` — `fresh_bound`, `union_bound`
-- [ ] `UniformCut.Game` — `point`, `bound`
-- [ ] `UniformCut.Gaussian` — `gaussian_sweep`, `gaussian_parameters`
-- [ ] `UniformCut.Grid` — `normal`, `probe`
-- [ ] `UniformCut.Ground` — `green`, `incidence_of_adj`
-- [ ] `UniformCut.Initial` — `reuse_current`, `test_net`
-- [ ] `UniformCut.InputBits` † — `approx_growth`, `power_size`
-- [ ] `UniformCut.InverseLaw` — `invert`, `rescale`
-- [ ] `UniformCut.MatchTurn` † — `horizon`, `charged`
-- [ ] `UniformCut.Metered` † — `bill_bound`, `near_linear`
-- [ ] `UniformCut.Network` — `symmetric`, `positive_definite`
-- [ ] `UniformCut.Observed` — `Success`, `safe_run`
-- [ ] `UniformCut.Oracle` — `exists_walk`, `oracle`
-- [ ] `UniformCut.Persistent` — `Run.stops`, `persistent`
-- [ ] `UniformCut.Precision` — `certify_resolvent`, `perturb`
-- [ ] `UniformCut.Pricing` — `average`, `half_price`
-- [ ] `UniformCut.Quantized` † — `roundedBatch`, `quantized`
-- [ ] `UniformCut.RateGlue` — `endpoint_positive`, `build`
-- [ ] `UniformCut.RateWalk` — `power_miss`, `sketch_batch`
-- [ ] `UniformCut.Rates` — `trace_exists`, `exists_rates`
-- [ ] `UniformCut.RealSpec` — `Run`, `uniform_sparsest_cut`
-- [ ] `UniformCut.Results` † — `CostBound`, `fast`
-- [ ] `UniformCut.Retries` — `joint`, `overhead`
-- [ ] `UniformCut.Risk` — `first_failure`, `returned_cut`
-- [ ] `UniformCut.Routing` — `integer_range`, `clipped`
-- [ ] `UniformCut.RunGuarantee` † — `CertifiedRun`, `run_bound`
-- [ ] `UniformCut.SDD` — `from_residual`, `rate_trace`
-- [ ] `UniformCut.Sampled` — `Program`, `sampled`
-- [ ] `UniformCut.Scale` — `Stops`, `search_oracle`
-- [ ] `UniformCut.ScheduleCost` — `risk_room`, `precision_polynomial`
+The original policy, concentration, routing, scheduling and replay arguments remain. [Game.verified](UniformCut/MeasuredWork.lean) and [singleton calls](UniformCut/SingletonCalls.lean) link the controller to executed calls. See [the exact scope](UniformCut/README.md#execution-on-the-controllers-tapes).
+
+- [x] `UniformCut.Adaptive` — `run`, `fixed_scale`
+- [x] `UniformCut.Budget` — `probe_budget`, `tuned`
+- [x] `UniformCut.Capped` † — `randomLaw`, `capped`
+- [x] `UniformCut.Cauchy` — `edge_tails`, `cauchy_sketch`
+- [x] `UniformCut.CauchyDensity` — `cdf`, `integral_law`
+- [x] `UniformCut.CauchyFourier` — `simplify`, `transform`
+- [x] `UniformCut.CauchyLaw` — `characteristic`, `standard`
+- [x] `UniformCut.Clipping` — `exists_certificate`, `ratio`
+- [x] `UniformCut.Complete` † — `SmallCodes`, `measured`
+- [x] `UniformCut.Concentration` — `estimate_failure`, `budget`
+- [x] `UniformCut.Conditioning` — `raw_rates`, `scale_interval`
+- [x] `UniformCut.Core` — `alternative`, `approximation`
+- [x] `UniformCut.Current` — `total_complement`, `test_bound`
+- [x] `UniformCut.CutCertificate` — `ordinary_sum`, `certificate`
+- [x] `UniformCut.Deterministic` — `deterministic`
+- [x] `UniformCut.Draws` — `tapeLaw_probability`, `fresh_tape`
+- [x] `UniformCut.Eigen` — `slow_eigenvector`, `noisy_sweep`
+- [x] `UniformCut.Energy` — `entropy_cap`, `price`
+- [x] `UniformCut.Entropy` — `cross_mixture`, `row`
+- [x] `UniformCut.Escape` — `escape`, `fast_bound`
+- [x] `UniformCut.ExactEntropy` — `rescale`, `price`
+- [x] `UniformCut.Experiment` — `Replay`, `replay`
+- [x] `UniformCut.Fast` — `bound`
+- [x] `UniformCut.Final` — `from_routing`, `reference_game`
+- [x] `UniformCut.FiniteSum` — `total_finRange`, `mag_eq_abs`
+- [x] `UniformCut.Fresh` — `fresh_bound`, `union_bound`
+- [x] `UniformCut.Game` — `point`, `bound`
+- [x] `UniformCut.Gaussian` — `gaussian_sweep`, `gaussian_parameters`
+- [x] `UniformCut.Grid` — `normal`, `probe`
+- [x] `UniformCut.Ground` — `green`, `incidence_of_adj`
+- [x] `UniformCut.Initial` — `reuse_current`, `test_net`
+- [x] `UniformCut.InputBits` † — `approx_growth`, `power_size`
+- [x] `UniformCut.InverseLaw` — `invert`, `rescale`
+- [x] `UniformCut.MatchTurn` † — `horizon`, `charged`
+- [x] `UniformCut.Metered` † — `bill_bound`, `near_linear`
+- [x] `UniformCut.Network` — `symmetric`, `positive_definite`
+- [x] `UniformCut.Observed` — `Success`, `safe_run`
+- [x] `UniformCut.Oracle` — `exists_walk`, `oracle`
+- [x] `UniformCut.Persistent` — `Run.stops`, `persistent`
+- [x] `UniformCut.Precision` — `certify_resolvent`, `perturb`
+- [x] `UniformCut.Pricing` — `average`, `half_price`
+- [x] `UniformCut.Quantized` † — `roundedBatch`, `quantized`
+- [x] `UniformCut.RateGlue` — `endpoint_positive`, `build`
+- [x] `UniformCut.RateWalk` — `power_miss`, `sketch_batch`
+- [x] `UniformCut.Rates` — `trace_exists`, `exists_rates`
+- [x] `UniformCut.RealSpec` — `Run`, `uniform_sparsest_cut`
+- [x] `UniformCut.Results` † — `CostBound`, `fast`
+- [x] `UniformCut.Retries` — `joint`, `overhead`
+- [x] `UniformCut.Risk` — `first_failure`, `returned_cut`
+- [x] `UniformCut.Routing` — `integer_range`, `clipped`
+- [x] `UniformCut.RunGuarantee` † — `CertifiedRun`, `run_bound`
+- [x] `UniformCut.SDD` — `from_residual`, `rate_trace`
+- [x] `UniformCut.Sampled` — `Program`, `sampled`
+- [x] `UniformCut.Scale` — `Stops`, `search_oracle`
+- [x] `UniformCut.ScheduleCost` — `risk_room`, `precision_polynomial`
 - [x] `UniformCut.Score` — `value_eq`, `evaluate_work`
-- [ ] `UniformCut.Search` — `approximate`, `execute_correct`
-- [ ] `UniformCut.Sides` — `good_side`, `halves`
-- [ ] `UniformCut.SingleWork` † — `singleLayout`, `reference_measured`
-- [ ] `UniformCut.Singleton` — `singletonK_ge`, `singleton_cover`
-- [ ] `UniformCut.Sketch` — `samples`, `estimates`
-- [ ] `UniformCut.Slow` — `witness`, `dichotomy`
-- [ ] `UniformCut.Snapped` † — `compiled`, `snapped`
-- [ ] `UniformCut.Spectral` — `test`, `sweep_or_gap`
-- [ ] `UniformCut.Stability` — `abs_total`, `cauchy_projection`
-- [ ] `UniformCut.Start` — `comparison`, `initial`
-- [ ] `UniformCut.Sweep` — `round_down`, `finite_grid`
-- [ ] `UniformCut.SweepScan` — `choose`, `choose_step`
-- [ ] `UniformCut.TailBudget` † — `size_per_call`, `oversized_tape`
-- [ ] `UniformCut.Tape` † — `initial`, `program_exists`
-- [ ] `UniformCut.TapeRisk` † — `backward`, `sampled`
-- [ ] `UniformCut.UnionTests` † — `one_good`, `one_cover`
-- [ ] `UniformCut.VerifySolve` — `checked`, `capped_solver`
-- [ ] `UniformCut.Voltages` — `edge`, `final_edge`
-- [ ] `UniformCut.WalkChoice` — `valid`, `choice`
-- [ ] `UniformCut.WeightTrace` — `distribution_from`, `distribution`
-- [ ] `UniformCut.Weights` — `regret_from`, `regret`
-- [ ] `UniformCut.WorkModel` † — `budget_for`, `budget`
+- [x] `UniformCut.Search` — `approximate`, `execute_correct`
+- [x] `UniformCut.Sides` — `good_side`, `halves`
+- [x] `UniformCut.SingleWork` † — `singleLayout`, `reference_measured`
+- [x] `UniformCut.Singleton` — `singletonK_ge`, `singleton_cover`
+- [x] `UniformCut.Sketch` — `samples`, `estimates`
+- [x] `UniformCut.Slow` — `witness`, `dichotomy`
+- [x] `UniformCut.Snapped` † — `compiled`, `snapped`
+- [x] `UniformCut.Spectral` — `test`, `sweep_or_gap`
+- [x] `UniformCut.Stability` — `abs_total`, `cauchy_projection`
+- [x] `UniformCut.Start` — `comparison`, `initial`
+- [x] `UniformCut.Sweep` — `round_down`, `finite_grid`
+- [x] `UniformCut.SweepScan` — `choose`, `choose_step`
+- [x] `UniformCut.TailBudget` † — `size_per_call`, `oversized_tape`
+- [x] `UniformCut.Tape` † — `initial`, `program_exists`
+- [x] `UniformCut.TapeRisk` † — `backward`, `sampled`
+- [x] `UniformCut.UnionTests` † — `one_good`, `one_cover`
+- [x] `UniformCut.VerifySolve` — `checked`, `capped_solver`
+- [x] `UniformCut.Voltages` — `edge`, `final_edge`
+- [x] `UniformCut.WalkChoice` — `valid`, `choice`
+- [x] `UniformCut.WeightTrace` — `distribution_from`, `distribution`
+- [x] `UniformCut.Weights` — `regret_from`, `regret`
+- [x] `UniformCut.WorkModel` † — `budget_for`, `budget`
 
 ### 11e
 
-- [ ] `NonuniformCut.Algorithm` — `exact_grid`, `algorithm_success`
-- [ ] `NonuniformCut.Amplify` — `plan_failure`, `plan_amplified`
-- [ ] `NonuniformCut.Approximate` — `additive_solver`, `perturb_cost`
-- [ ] `NonuniformCut.Averages` — `toggle_twice`, `sum_toggle`
+The gap, finite-sign and solver-point proofs remain. [Graph evaluation](NonuniformCut/GraphRAM.lean), [component search](NonuniformCut/ComponentWork.lean), [raw rounding](NonuniformCut/BatchWork.lean) and [fair-bit reduction](NonuniformCut/ReductionRAM.lean) give the machine results.
+
+- [x] `NonuniformCut.Algorithm` — `exact_grid`, `algorithm_success`
+- [x] `NonuniformCut.Amplify` — `plan_failure`, `plan_amplified`
+- [x] `NonuniformCut.Approximate` — `additive_solver`, `perturb_cost`
+- [x] `NonuniformCut.Averages` — `toggle_twice`, `sum_toggle`
 - [x] `NonuniformCut.Banked` † — `graph_cut_spec`
-- [ ] `NonuniformCut.Base` — `Valid.of_energy`, `dist_of_gram`
-- [ ] `NonuniformCut.Bounds` — `scale_witness`, `scale_lower`
-- [ ] `NonuniformCut.Clear` — `clear_entries`
-- [ ] `NonuniformCut.Clip` — `clip_lower_strong`, `clip_lower`
+- [x] `NonuniformCut.Base` — `Valid.of_energy`, `dist_of_gram`
+- [x] `NonuniformCut.Bounds` — `scale_witness`, `scale_lower`
+- [x] `NonuniformCut.Clear` — `clear_entries`
+- [x] `NonuniformCut.Clip` — `clip_lower_strong`, `clip_lower`
 - [x] `NonuniformCut.Components` — `component_side`, `freeCut_none`
-- [ ] `NonuniformCut.Cube` — `cube_sharpness`, `cube_attains`
-- [ ] `NonuniformCut.CubeCuts` — `hamming_cuts`, `hamming_rounding`
-- [ ] `NonuniformCut.Density` — `rational_near_optimal`, `rational_infimum`
-- [ ] `NonuniformCut.DetBound` — `integer_det_size`
-- [ ] `NonuniformCut.Eliminate` — `rational_gram`, `rational_distances`
-- [ ] `NonuniformCut.Embedding` — `euclidean_embedding`
-- [ ] `NonuniformCut.EndToEnd` — `rounding_reduction`, `rational_guarantee`
-- [ ] `NonuniformCut.Entropy` — `av_div_const`, `entropy`
-- [ ] `NonuniformCut.Exact` — `gramDist`, `rational_rounding`
-- [ ] `NonuniformCut.Examples` — `signedGram`, `multi`
+- [x] `NonuniformCut.Cube` — `cube_sharpness`, `cube_attains`
+- [x] `NonuniformCut.CubeCuts` — `hamming_cuts`, `hamming_rounding`
+- [x] `NonuniformCut.Density` — `rational_near_optimal`, `rational_infimum`
+- [x] `NonuniformCut.DetBound` — `integer_det_size`
+- [x] `NonuniformCut.Eliminate` — `rational_gram`, `rational_distances`
+- [x] `NonuniformCut.Embedding` — `euclidean_embedding`
+- [x] `NonuniformCut.EndToEnd` — `rounding_reduction`, `rational_guarantee`
+- [x] `NonuniformCut.Entropy` — `av_div_const`, `entropy`
+- [x] `NonuniformCut.Exact` — `gramDist`, `rational_rounding`
+- [x] `NonuniformCut.Examples` — `signedGram`, `multi`
 - [x] `NonuniformCut.Fast` — `fastScore_size`, `fastScore_cast`
 - [x] `NonuniformCut.Frequencies` — `gridSet_ball`, `ball_grid_compress`
-- [ ] `NonuniformCut.FromGram` — `roundGram`, `gram_rounding`
-- [ ] `NonuniformCut.Gap` — `two_le_card_of_demand`, `integrality_gap`
-- [ ] `NonuniformCut.Gram` — `vectors_psd`, `real_distances_iff`
-- [ ] `NonuniformCut.Graph` — `graph_cut_work`, `graph_integrality_gap`
-- [ ] `NonuniformCut.Growth` — `pivot_growth`, `factor_polynomial`
-- [ ] `NonuniformCut.Height` — `small_div`, `digits_of_small`
-- [ ] `NonuniformCut.Local` — `growth`, `AtScale`
-- [ ] `NonuniformCut.Matrix` — `feasible_iff_gram`, `sdp_as_matrices`
+- [x] `NonuniformCut.FromGram` — `roundGram`, `gram_rounding`
+- [x] `NonuniformCut.Gap` — `two_le_card_of_demand`, `integrality_gap`
+- [x] `NonuniformCut.Gram` — `vectors_psd`, `real_distances_iff`
+- [x] `NonuniformCut.Graph` — `graph_cut_work`, `graph_integrality_gap`
+- [x] `NonuniformCut.Growth` — `pivot_growth`, `factor_polynomial`
+- [x] `NonuniformCut.Height` — `small_div`, `digits_of_small`
+- [x] `NonuniformCut.Local` — `growth`, `AtScale`
+- [x] `NonuniformCut.Matrix` — `feasible_iff_gram`, `sdp_as_matrices`
 - [x] `NonuniformCut.Mesh` — `mesh_step`, `mesh_spec`
-- [ ] `NonuniformCut.Minima` — `optimal_cut_of_rounding`, `transfer`
-- [ ] `NonuniformCut.Minor` — `det_extend`
-- [ ] `NonuniformCut.Moments` — `partial_exp`, `proj_exp`
-- [ ] `NonuniformCut.Normalize` — `normalizeGram_ready`, `Ready.feasible`
-- [ ] `NonuniformCut.Perturb` — `shift_psd`, `rational_perturb`
-- [ ] `NonuniformCut.PivotSize` — `factorList_size`, `factor_size`
-- [ ] `NonuniformCut.Radii` — `radii_on_grid`, `radii`
-- [ ] `NonuniformCut.RationalScore` — `rationalSampler_cast`, `rationalSampler_av`
+- [x] `NonuniformCut.Minima` — `optimal_cut_of_rounding`, `transfer`
+- [x] `NonuniformCut.Minor` — `det_extend`
+- [x] `NonuniformCut.Moments` — `partial_exp`, `proj_exp`
+- [x] `NonuniformCut.Normalize` — `normalizeGram_ready`, `Ready.feasible`
+- [x] `NonuniformCut.Perturb` — `shift_psd`, `rational_perturb`
+- [x] `NonuniformCut.PivotSize` — `factorList_size`, `factor_size`
+- [x] `NonuniformCut.Radii` — `radii_on_grid`, `radii`
+- [x] `NonuniformCut.RationalScore` — `rationalSampler_cast`, `rationalSampler_av`
 - [x] `NonuniformCut.RationalSweep` — `rationalSweep_min`, `rationalSweep_wins`
 - [x] `NonuniformCut.Repeat` — `seed_size`, `repeat_success`
-- [ ] `NonuniformCut.Rounding` — `randomized_rounding`, `nonuniform_sparsest_cut`
-- [ ] `NonuniformCut.Sampler` — `inc_sq`, `sample_upper`
-- [ ] `NonuniformCut.Scales` — `rationalScales_card`, `rationalScales_spec`
-- [ ] `NonuniformCut.Separation` — `retention_pos`, `sample_lower`
-- [ ] `NonuniformCut.Smoother` — `smooth_scale_on_grid`, `smooth_scale`
-- [ ] `NonuniformCut.Success` — `capped_le`, `truncated_success`
-- [ ] `NonuniformCut.Sweep` — `threshold`, `sweep`
+- [x] `NonuniformCut.Rounding` — `randomized_rounding`, `nonuniform_sparsest_cut`
+- [x] `NonuniformCut.Sampler` — `inc_sq`, `sample_upper`
+- [x] `NonuniformCut.Scales` — `rationalScales_card`, `rationalScales_spec`
+- [x] `NonuniformCut.Separation` — `retention_pos`, `sample_lower`
+- [x] `NonuniformCut.Smoother` — `smooth_scale_on_grid`, `smooth_scale`
+- [x] `NonuniformCut.Success` — `capped_le`, `truncated_success`
+- [x] `NonuniformCut.Sweep` — `threshold`, `sweep`
 - [x] `NonuniformCut.Tape` — `error_bound`, `high_probability`
-- [ ] `NonuniformCut.Tolerance` — `SolverPoint`, `solver_point_exists`
-- [ ] `NonuniformCut.Transport` — `labelEquiv`, `transport`
+- [x] `NonuniformCut.Tolerance` — `SolverPoint`, `solver_point_exists`
+- [x] `NonuniformCut.Transport` — `labelEquiv`, `transport`
 - [x] `NonuniformCut.Weight` — `scaleWeight`, `scaleWeight_spec`
-- [ ] `NonuniformCut.Zero` — `endpoint_lower`, `zero_or_lower`
+- [x] `NonuniformCut.Zero` — `endpoint_lower`, `zero_or_lower`
 
 ### 11f
+
+[Trajectory rationality](Discrepancy/Trajectory.lean) supplies both operands to [the comparison](Discrepancy/TrialTest.lean).
 
 - [x] `Discrepancy.Trajectory` † — `visited_rational`, `trial_test`
 
 ### 11g
+
+The exact algorithms retain their pure definitions. [Packed tests](Discrepancy/DenseRAM.lean), [column selection](Discrepancy/ColumnWork.lean), [interpolation](Discrepancy/GridWork.lean), [scale search](Discrepancy/ScaleWork.lean) and [inversion](Discrepancy/RealifyWork.lean) use the rational RAM.
 
 - [x] `Discrepancy.Charpoly` † — `scaleFor_spec`, `rational_grid_signing`
 - [x] `Discrepancy.ColumnScan` † — `fin_prefix`, `scanColumns_spec`
@@ -480,6 +532,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `Discrepancy.RowSelect` † — `cost_bound`, `rational_column`
 
 ### 11h
+
+The existence, potential, trajectory and signing proofs remain. [Round calls](Discrepancy/RoundWork.lean) charge the actual selection and update schedule on the [specified operands](Discrepancy/README.md#what-is-timed).
 
 - [x] `Discrepancy.Base` — `projected_column`, `projected_descent`
 - [x] `Discrepancy.Binomial` — `second_index`, `moments`
@@ -541,9 +595,13 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 12a
 
+[Rational specialization](RAMLib/Algebraic/Rational.lean) and [block reflection](RAMLib/Algebraic/RationalBlock.lean) use the ordered field instance.
+
 - [x] `RealRAM.RationalRAM` † — `execute`, `agreement`
 
 ### 12b
+
+[BitComplexity](BitComplexity/README.md) retains the fraction, signed arithmetic and wire accounting specific to the original encodings. [Tape execution](BitComplexity/TapeDot.lean) and [simulation](BitComplexity/Transfer.lean) use CSLib machines.
 
 - [x] `MatrixAlgorithms.Banked.BitDot` † — `paired`, `mixed`
 - [x] `MatrixAlgorithms.Banked.DotAgreement` † — `rational_dot`, `sameDot`
@@ -567,6 +625,8 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 12c
 
+Removed the obsolete roots, interpreter, stack compiler, balance proofs and runner. The [replacement rationale](COMPARISON.md#verification-framework) covers assembly and [the wire checks](BitComplexity/WireChecks.lean) exercise the original smoke cases.
+
 - [x] `GraphAlgorithms.Banked` †
 - [x] `MatrixAlgorithms.Banked` †
 - [x] `PhaseTwoSmoke` † — `check`, `main`
@@ -584,20 +644,24 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 12d
 
-- [ ] `Audit` †
-- [ ] `Discrepancy` † — `signing_operatorNorm`
-- [ ] `GraphAlgorithms`
-- [ ] `MatrixAlgorithms`
-- [ ] `NonuniformCut` †
-- [ ] `RAMLib`
-- [ ] `Replay` — `main`
-- [ ] `UniformCut` †
+[Lake targets](lakefile.toml), [audit](Audit.lean), [replay](Replay.lean) and all library roots reflect the final dependency graph.
+
+- [x] `Audit` †
+- [x] `Discrepancy` † — `signing_operatorNorm`
+- [x] `GraphAlgorithms`
+- [x] `MatrixAlgorithms`
+- [x] `NonuniformCut` †
+- [x] `RAMLib`
+- [x] `Replay` — `main`
+- [x] `UniformCut` †
 
 ## Documentation and project files
 
-Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the Lake targets as libraries retire. Consolidate README, DESIGN, MODEL, ROADMAP, PHASE_TWO, RealRAM-Phase-3 and SPARSE_SOLVER, and the six library READMEs, against the actual surviving APIs and assumptions.
+Kept the toolchain, manifest, Nix shell and ignore rules. Replaced the RealRAM target with BitComplexity. Consolidated DESIGN, MODEL, ROADMAP, PHASE_TWO and RealRAM-Phase-3 into the [project guide](README.md), [solver analysis](SPARSE_SOLVER.md), [comparison](COMPARISON.md) and seven library guides.
 
 ## Evidence and differences from the baseline
+
+This chronological log records the state at each subphase. Later entries supersede interim dependencies, counts and open items.
 
 - Initial inventory and baseline build complete. No migration credit for the baseline Frontier modules.
 - 7a implemented in `RAMLib.GenericRAM.Composition` and `RAMLib.Algebraic.Function`. A single answer must work at every admitted width. The existing vector, energy and score theorems now use the common export rule without changes to their constants. `lake build MatrixAlgorithms GraphAlgorithms` passed. The banked ledger entries remain open until the clients have migrated.
@@ -758,3 +822,5 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 12c, removed the final 21 obsolete sources, including the banked interpreter, rules, flat stack compiler and both library roots. The assembly interface now uses Frontier programs, finite registers and actual execution including halt. The old stack-balance lemmas and 3T+1 transfer compared two retired semantics. `RAMLib.Bounds` preserves the numerical recurrence and polynomial width results and connects the latter to `logWidth`. Soft bounds can use the actual polylog factor in the uniform Frontier theorem. `Prepared` and callable factor and operator proofs recover repeated queries. `Footprint.replay_program` covers read dependence. The abstract service, linear-solve and top-vector problem declarations had no implementation of their own. Actual solvers and spectral guarantees are tracked above. Regression cases about the retired syntax end with it. `Audit.lean` now rejects any retired import and checks the library graph. Build and audit of 23,187 declarations passed. RAMLib and MatrixAlgorithms replayed 49 and 142 modules.
 - 12d, simplified the seven entry points using transitive reachability, preserving RAMLib's public imports. The [tutorial](RAMLib/README.md) follows `Regression.opposite_work` from one raw field cell to a uniform function theorem with an explicit four-instruction bound. `lake env lean -DwarningAsError=true RAMLib/Regression.lean` passed. Build, audit of 23,193 declarations and RAMLib replay (49 modules) passed.
 - 12d, isolated `NonuniformCut.Graph` and `Discrepancy.Trajectory` from the corresponding execution proofs in `GraphRAM` and `TrialTest`. Removed a redundant concentration alias. The audit now checks fifteen mathematical entry points for transitive imports of machine code. A negative test marking `Discrepancy.RoundWork` as mathematical failed as intended through `RoundLevels`. The actual full build and warning-as-error audit passed for 23,193 declarations.
+
+- 12d, closed the ledger against `git ls-tree` at `49da1e9`. All 449 original modules appear exactly once, including all 246 transitive machine clients. The [comparison](COMPARISON.md) covers the final source tree at `c2eaf4f`. The [build and audit](README.md#build-and-audit) passed with 9,197 jobs and 23,193 declarations. All seven kernel replays passed, covering 49, 142, 298, 81, 285, 398 and 231 modules respectively in the documented order. All six Lean snippets in the guides passed with warnings treated as errors.

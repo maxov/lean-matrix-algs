@@ -8,24 +8,24 @@ $$
 
 This is [`UniformCut.SDD.Approx`](UniformCut/SDD.lean). The exact [`Electrical.ShiftedSolver`](GraphAlgorithms/ShiftedSolver.lean) has a different contract. Its equalities cannot be used directly for approximate answers.
 
-## What works now
+## Solver guarantees
 
-| Input | Verified result | Structured RAM budget |
+| Input | Verified result | Frontier budget through halt |
 | --- | --- | --- |
 | Weighted edge list, positive shifts with $d_i\ge\deg_w(i)$, RHS and precision $p$ | [`RAM.dominant_solve`](UniformCut/SparseSolve.lean) computes its own diagonal preconditioner and returns an approximate answer. | $19n+22m+84+4p(58n+38m+77)$ |
 | General positive shifts plus a good factor with $q$ elimination operations | [`RAM.sparse_query`](UniformCut/SparseSolve.lean) returns an approximate answer and preserves the factor for future queries. | $4n+39+4p(58n+38m+34q+77)$ |
-| Any successful factor builder with a size bound and RAM cost $T$ | [`RAM.build_and_query`](UniformCut/SparseSolve.lean) composes the builder and the query. | $T$ plus the query budget |
+| Any successful factor builder with a size bound and RAM cost $T$ | [`RAM.build_and_query`](UniformCut/SparseSolve.lean) composes the builder and the query. | $T$ plus the query budget, with one halt for the combined program |
 | Edge list, positive shifts, RHS, precision and supplied exact-real tickets with the logarithmic split schedule below | [RAM.near_trial](UniformCut/NearLinearTrial.lean) gives relative accuracy $2^{-p}$ and a joint step bound with probability at least $1-2/k$. | $O((m+n+1)h^3(h+p))$ with $h=1+\mathrm{clog}_2(m+n)+\mathrm{clog}_2 k$. [The expected bound](UniformCut/NearLinearWork.lean) includes verification. |
-| Edge list, positive shifts, RHS, precision, split count and exact-real tickets | [RAM.solve_failure](UniformCut/SampledTrial.lean) bounds the chance of missing accuracy or exceeding $T>0$ steps by $8nH_n/r+\mathrm{allowance}/T$. | [Expected setup bound](GraphAlgorithms/Banked/IncidenceMeasured.lean) plus the query budget at the expected draw bound gives the allowance. |
-| Same inputs on a loop-free graph with a norm bound and sufficient precision for threshold $\tau$ | Both [RAM.checked_near_trial](UniformCut/NearLinearTrial.lean) and [RAM.checked_trial](UniformCut/CheckedTrial.lean) include an accept bit for the raw residual. | Add $30+32n+40m$ steps. |
+| Edge list, positive shifts, RHS, precision, split count and exact-real tickets | [RAM.solve_failure](UniformCut/SampledTrial.lean) bounds the chance of missing accuracy or exceeding $T>0$ steps by $8nH_n/r+\mathrm{allowance}/T$. | [Expected setup bound](GraphAlgorithms/SampleMeasured.lean) plus the query budget at the expected draw bound gives the allowance. |
+| Same inputs on a loop-free graph with a norm bound and sufficient precision for threshold $\tau$ | Both [RAM.checked_near_trial](UniformCut/NearLinearTrial.lean) and [RAM.checked_trial](UniformCut/CheckedTrial.lean) include an accept bit for the raw residual. | Add $66+27n+38m$ steps. |
 | Edge list, any positive shifts and RHS | [`RAM.Exact.sdd_solve`](UniformCut/ExactElimination.lean) builds a factor and solves exactly. | $117+63n+75n^2+24n^3+62m$ including halt |
 | Same inputs with zero shifts and consistent RHS | [`RAM.Exact.lap_solve`](UniformCut/ExactElimination.lean) returns a solution even for disconnected graphs. | Same bound |
 
-Here `RAM` abbreviates `UniformCut.RAM`. The first row is a standalone solver. Its runtime is nearly linear for logarithmic precision. The second row is nearly linear when $p$ is polylogarithmic and $q$ is nearly linear in $m+n$. The sampled solver now handles arbitrary positive shifts in nearly linear work at logarithmic precision and polynomial inverse failure probability. This result uses the finite law of exact-real tickets described below.
+Here `RAM` abbreviates `UniformCut.RAM`. The first row is a standalone solver. Its runtime is nearly linear for logarithmic precision. The second row is nearly linear when $p$ is polylogarithmic and $q$ is nearly linear in $m+n$. The sampled solver handles arbitrary positive shifts in nearly linear work at logarithmic precision and polynomial inverse failure probability. This result uses the finite law of exact-real tickets described below.
 
 The [tests](UniformCut/SparseChecks.lean) prove accuracy $1/8$ for every right-hand side on two small graphs. The four-vertex path with shift two meets the first condition. The three-vertex path with unit shift violates it at the middle vertex. For that case Lean verifies a supplied two-operation factor by an exact quadratic-form identity. Its second operation reads a value written by the first.
 
-## Phase A — deterministic elimination
+## Deterministic elimination
 
 For a pivot $k$ with diagonal $a>0$, the [Schur update](GraphAlgorithms/Schur.lean) adds $w_{ik}w_{kj}/a$ to each remaining edge $ij$. The eliminated row and column become zero. [`graph_after_pivot`](GraphAlgorithms/SchurGraph.lean) realizes the result as a graph Laplacian using all ordered pairs. The [factorization](GraphAlgorithms/ExactFactor.lean) retains $a$ separately at coordinate $k$ and appends the [nonzero elimination operations](GraphAlgorithms/Pivot.lean). For every prefix of any vertex order, Lean proves $BAB^\top=M$, where $B$ applies the operations so far and $M$ is the remaining system with past pivots on its diagonal. Once every vertex has appeared, $M$ is diagonal.
 
@@ -47,7 +47,7 @@ $$
 
 For positive shifts, `Trace.preconditioner` proves this condition implies positive pivots and a `Good` factor after doubling $D$. [Grounding](GraphAlgorithms/SchurGround.lean) adds vertex 0 and $n$ shift edges. Deleting its row and column recovers the shifted system. `grounded_preconditioner` transfers the bound when the pivot sequence leaves ground in place. The implemented pool is uniform over the remaining non-ground vertices. The variance proof below uses exactly that pivot law.
 
-## Phase B — randomized sparse elimination
+## Randomized sparse elimination
 
 [`Elim.setup`](GraphAlgorithms/SampledFactor.lean) adds the ground and [splits positive edges](GraphAlgorithms/Multiedges.lean) into $r>0$ equal copies. Zero weights disappear. The initial Laplacian is unchanged. [`Elim.run`](GraphAlgorithms/RandomElimination.lean) evaluates a final statistic by finite expectations. At each step it chooses a uniform remaining vertex, then a fresh batch of pairs conditional on its incident list. Ground stays out of the pivot pool.
 
@@ -77,7 +77,7 @@ The pivot kernel takes the pool size in register 2, the label pointer in 4 and t
 
 Each ticket is an independent exact real in $[0,1)$. [Quantile.Machine.law](GraphAlgorithms/QuantileLaw.lean) proves that each joint output event has its product mass, including when $d=0$. [from_tapes](GraphAlgorithms/SamplingWork.lean) connects both measured output laws to the finite recurrence. [Regression proofs](GraphAlgorithms/SamplingChecks.lean) cover unequal weights, equality at both kinds of cumulative boundaries, a prescribed pair of edges with mass $3/64$ and the exact 12-instruction empty kernel.
 
-[`expected_charge` and `cap`](GraphAlgorithms/SamplingWork.lean) bound the expected sum of the two kernel budgets and the probability of exceeding a chosen limit. The path budget retains the conservative pivot charge used in the incidence builder. Writing $h(x)=\mathrm{clog}_2(x)$, the expected sum is at most
+[`expected_charge` and `cap`](GraphAlgorithms/SamplingWork.lean) bound the expected sum of the two kernel budgets and the probability of exceeding a chosen limit. This estimate uses a conservative pivot charge. The complete builder below uses the tighter measured charge. Writing $h(x)=\mathrm{clog}_2(x)$, the expected sum is at most
 
 $$
 k(37+37h(k))+21k+(87+62h(M))\,2M(1+h(k)).
@@ -85,26 +85,28 @@ $$
 
 ### Complete construction on the RAM
 
-[`Incidence.builder_spec`](GraphAlgorithms/Banked/IncidenceBuilder.lean) starts with the ordinary shifted-system input, reads the split count $r>0$ from natural header cell 4, and restores the original dimensions and precision. [`Incidence.implementation`](GraphAlgorithms/Banked/IncidenceAlgorithm.lean) packages the same program as a `Realization` with unambiguous input and output layouts. Raw pivots may be zero on a bad tape. The `Small` hypothesis certifies positivity and the factor inequalities.
+[`Machine.builder_spec`](GraphAlgorithms/SampleBuilder.lean) starts with the three graph arrays, shifts, right-hand side, precision, split count and a [flat ticket vector](GraphAlgorithms/SampleInput.lean). It preserves the system and replaces the area after it with a [packed factor](GraphAlgorithms/SampleResults.lean). Register 7 points to that factor. Bad tapes can produce zero pivots. The relative error event certifies positive pivots and the factor inequalities.
 
-* [Initialization](GraphAlgorithms/Banked/IncidenceGround.lean) reads the $m$ original edges and the $n$ shifts directly. Each positive copy appends two directed records unless its endpoints coincide. Row lengths use bank 21, neighbors and weights use bank 22, and deletion flags use bank 23.
-* [Pivot scans](GraphAlgorithms/Banked/IncidenceScan.lean) skip deleted neighbors and compact the live row. The [loop proof](GraphAlgorithms/Banked/IncidenceLoop.lean) charges 42 steps per scanned entry. Each inserted edge adds at most two entries to the rows still to be visited. With $M=(m+n)r$ and $D$ total pair draws, all scans together cost at most $84(M+D)$ in entry processing. Fixed loop costs are charged separately.
-* [Tape loading](GraphAlgorithms/Banked/IncidenceTape.lean) uses scalar bank 24 for pivot tickets and 25 and 26 for the two draws. Each vertex has a disjoint row. The layout reserves $n+1$ pivot tickets and two arrays of $(n+1)M$ exact reals. Only $n+2D$ of these inputs are read. The step count includes the reads and copies. Providing the random input arrays is an assumption.
-* [Factor emission](GraphAlgorithms/Banked/IncidenceEmit.lean) skips ground and writes one operation per remaining live copy. [`raw_action` and `transpose_action`](GraphAlgorithms/IncidenceColumn.lean) prove that retaining parallel contributions separately gives the same action as the combined column in both directions. No neighbor sorting is needed.
+* [Grounding and splitting](GraphAlgorithms/SampleGround.lean) append two directed records for each positive non-loop copy. [The memory layout](GraphAlgorithms/SampleLayout.lean) separates the pool, deletion flags, append-only rows, live buffers, edit arrays, diagonal and scratch. Each row reserves room for $(n+1)M$ records. Only initialized prefixes are read.
+* [Pivot scans](GraphAlgorithms/RowScan.lean) skip deleted neighbors and compact the live row. [One round](GraphAlgorithms/SampleRound.lean) charges 19 instructions per historical entry in addition to costs for live entries. With $D$ total pair draws the scans encounter at most $2(M+D)$ historical entries. [The loop potential](GraphAlgorithms/SampleLoop.lean) accounts for inserts and stale entries.
+* [Ticket loading](GraphAlgorithms/SampleFeed.lean) uses $n+1$ pivot tickets and two arrays of $(n+1)M$ exact reals. The pivots use n tickets and each draw uses two. The budget covers locating and copying the live prefixes. The bound assumes the arrays are supplied.
+* [Factor emission](GraphAlgorithms/SampleColumn.lean) skips ground. [The action identities](GraphAlgorithms/IncidenceColumn.lean) show that keeping parallel contributions separate has the same effect as the combined column in both directions. [Final packing](GraphAlgorithms/SampleFinish.lean) produces the layout required by the query.
 
-For $h(x)=\mathrm{clog}_2(x)$, let $I=16+7n+3+8(n+1)+8+(m+n)(37+72r)$. The [expected setup budget](GraphAlgorithms/Banked/IncidenceWork.lean) is
+Write $h(x)=\mathrm{clog}_2(x)$. With $I=67+18n+(m+n)(17+27r)$, [the path bound](GraphAlgorithms/SampleCost.lean) for construction before halt is
 
 $$
-I+9+84M+n(113+37h(n))+(332+62h(M))\,2M(1+h(n)).
+F_0+(196+62h(M))D,\qquad F_0=I+38M+n(101+10h(n))+55.
 $$
 
-This grows as $O(1+n\log(2+n)+M\log(2+n)\log(2+M))$. The factor $\log(2+n)$ comes from summing the expected degrees of uniform pivots. The factor $\log(2+M)$ comes from binary searches in cumulative weights. The [new concentration bound](GraphAlgorithms/LogarithmicSplit.lean) justifies a square-logarithmic split count under the implemented pivot law.
+The bound includes factor packing. Add one for a standalone halt. Substituting $2M(1+h(n))$ for $D$ gives [the expected setup bound](GraphAlgorithms/SampleMeasured.lean), of order $O(1+n\log(2+n)+M\log(2+n)\log(2+M))$. The first logarithm comes from averaging pivot degrees. The second pays for the cumulative-weight searches.
 
-The [finite trial law](GraphAlgorithms/IncidenceLaw.lean) weights each branch by its bin probability. A representative ticket can be chosen anywhere in each bin. [`trial_law`](GraphAlgorithms/IncidenceLaw.lean) identifies all terminal statistics with the reference recurrence. `measured_steps` bounds the expected executed instructions and `measured_cap` bounds the probability of reaching a positive step limit by the displayed budget divided by that limit. The bound includes runs with large spectral error. These results use supplied exact reals. They do not charge for generating exact tickets from fair bits, bound total allocated storage, or supply a finite-precision guarantee.
+[`trial_law`](GraphAlgorithms/IncidenceLaw.lean) equates terminal statistics with the finite reference recurrence. Each bin uses its probability mass and any representative in the bin. `Machine.measured` bounds the expected executed instructions through halt, including paths with large spectral error. For any positive step limit it bounds the probability of reaching the limit by the mean bound divided by the limit. This gives no finite-bit ticket generator or finite-precision error bound.
 
-[Regression proofs](GraphAlgorithms/Banked/IncidenceChecks.lean) cover stale entries, parallel copies, a loop, the empty graph, and a 37,195-step expectation bound for three vertices, two input edges and two copies. [The singleton solve](UniformCut/SampledChecks.lean) reaches relative accuracy $1/8$ in at most 1,502 steps for every tape and right-hand side.
+On every tape, $D\le nM$. [`Machine.work`](GraphAlgorithms/SampleCost.lean) gives a uniform search theorem with time at most $600U(1+h(U))$ through halt where $U=(n+1)M+n+m+r+1$. The word bound accommodates the reserved address space, which can be much larger than the number of visited cells. The precision word must fit like every other part of the input. The [solver and checked solver](GraphAlgorithms/TargetWork.lean) use $(p+1)U$ as their size.
 
-## Phase C — simultaneous spectral accuracy with logarithmic replication
+[Row checks](GraphAlgorithms/RowChecks.lean) cover stale entries, parallel copies and a loop. [Builder checks](GraphAlgorithms/BuilderChecks.lean) include the empty graph and a 27,915-step expected bound for three vertices, two input edges and two copies. [The singleton solve](UniformCut/SampledChecks.lean) reaches relative accuracy $1/8$ in at most 2,182 steps for every tape and right-hand side.
+
+## Simultaneous spectral accuracy with logarithmic replication
 
 Let $k$ be a positive integer, $H_j=\sum_{i=1}^j 1/i$, and write $c(x)=\mathrm{clog}_2 x$ with $c(0)=0$. The [proved schedule](GraphAlgorithms/LogarithmicSplit.lean) is
 
@@ -112,7 +114,7 @@ $$
 \ell=1+c(n)+c(k),\qquad r=1024\ell^2,\qquad M=(m+n)r.
 $$
 
-[Incidence.log_builder](GraphAlgorithms/Banked/CertifiedTrial.lean) guarantees a good stored factor with probability at least $1-1/k$. [RAM.near_trial](UniformCut/NearLinearTrial.lean) gives a single event of probability at least $1-2/k$ on which every right-hand side and requested precision meets the relative error goal within the step budget. With $k=8$ the joint guarantee is 75%. Choosing $k$ polynomial in the input size gives a polynomially small failure bound for growing $k$.
+[Machine.log_builder](GraphAlgorithms/SampleCertified.lean) guarantees a good stored factor with probability at least $1-1/k$. [RAM.near_trial](UniformCut/NearLinearTrial.lean) gives a single event of probability at least $1-2/k$ on which every right-hand side and requested precision meets the relative error goal within the step budget. With $k=8$ the joint guarantee is 75%. Choosing $k$ polynomial in the input size gives a polynomially small failure bound for growing $k$.
 
 ### Why a trace exponential helps
 
@@ -133,7 +135,7 @@ Taking $s=8\ell$ makes the right-hand side at most $1/k$. The dimension now ente
 
 Every pivot sees at most $M$ incident copies. Their conditional average is at most $2M/j$. [draws_mgf](GraphAlgorithms/DrawTail.lean) uses these two facts to bound the exponential moment of total draws scaled by $2(M+1)$. With probability at least $1-1/k$ the draw count is at most $q=8(M+1)\ell$. This holds even when intermediate degrees depend on all earlier choices.
 
-Use the setup formula above with the expected draw term $2M(1+c(n))$ replaced by $q$, then add the query budget for $q$ operations. This is `solveLimit`. A union bound combines the two failure events without an independence assumption. The [checked program](UniformCut/NearLinearTrial.lean) adds $30+32n+40m$ steps for residual verification. [checkedLimit_le and near_bigO](UniformCut/NearLinearWork.lean) simplify this to
+Use the setup formula above with the expected draw term $2M(1+c(n))$ replaced by $q$, then add the query budget for $q$ operations. This is `solveLimit`. A union bound combines the two failure events without an independence assumption. The [checked program](UniformCut/NearLinearTrial.lean) adds $66+27n+38m$ steps for residual verification. [checkedLimit_le and near_bigO](UniformCut/NearLinearWork.lean) simplify this to
 
 $$
 O((m+n+1)h^3(h+p)),\qquad h=1+c(m+n)+c(k).
@@ -180,11 +182,11 @@ For $k>0$, choose $r=8k(n+1)(1+h(n))$ and $T=kF$. Failure is at most $2/k$. For 
 
 ### Checking the answer
 
-[checkResidual](UniformCut/CheckResidual.lean) recomputes $Ay-b$ in scalar bank 7, puts its squared length in scalar cell $(27,0)$ and compares with the square of the supplied threshold in scalar cell $(28,0)$. Natural cell $(27,0)$ is 1 exactly when the test passes, including equality. The solver preserves the data needed by the test. [verdict](UniformCut/CheckedTrial.lean) holds on every tape. For a loop-free graph with shifts at least one, [accepted_error](UniformCut/CheckedTrial.lean) also certifies Euclidean solution error at most $\tau$ on every accepting run with $\tau\ge 0$. For loop-free graphs, $\|b\|_2\le C$ and $2^{-p}$ at most [SDD.tolerance](UniformCut/SDD.lean), the same success event covers acceptance within $T+30+32n+40m$ steps.
+[The verifier](GraphAlgorithms/Residual.lean) recomputes $Ay$ from the stored graph and shifts and compares $\lVert Ay-b\rVert_2^2$ with $\tau^2$. It appends the Boolean to the length-prefixed answer and accepts equality. [`verdict`](UniformCut/CheckedAlgorithm.lean) specifies the actual returned bit on every tape. For a loop-free graph with shifts at least one, [`accepted_error`](UniformCut/CheckedTrial.lean) certifies Euclidean solution error at most $\tau$ on every accepting run with $\tau\ge0$.
 
-The framework's [checkedImplementation](UniformCut/CheckedAlgorithm.lean) is a `Realization` from a sampled problem and threshold to a vector and a Boolean. Its time bound depends on the draw count for that tape. [expected_checked](UniformCut/CheckedTrial.lean) bounds the mean number of executed instructions by $F+30+32n+40m$ for every valid encoding, including rejected runs. [raw_query](GraphAlgorithms/Banked/RawQuery.lean) proves the loop counts without a factor-quality assumption, even when the machine's total real division encounters a zero pivot. The accept bit can be used on those runs. The relative accuracy guarantee still depends on the spectral event.
+[`checked_within`](UniformCut/CheckedAlgorithm.lean) gives a uniform Frontier search bound. [The solver](GraphAlgorithms/TargetSolve.lean) charges the actual draw budget and [an extra $66+27n+38m$](UniformCut/CheckResidual.lean) for locating the threshold and verifying the answer. [`expected_checked`](UniformCut/CheckedTrial.lean) includes rejected runs. Even zero pivots are guarded, so a bad factor cannot cause a division fault. Relative accuracy still depends on the spectral event.
 
-The [three-vertex path regression](UniformCut/TrialChecks.lean) uses unit shifts, $C=1$, $\tau=1/8$ and $p=9$. Since $8nH_n=44$, $r=352$ gives a spectral failure bound of $1/8$. The allowance is 29,999,394 steps. Eight times that plus 206 for the verifier gives 239,995,358 steps at joint failure probability at most $1/4$. The step count is a conservative upper bound.
+For a loop-free graph, $\|b\|_2\le C$ and $2^{-p}$ at most [`SDD.tolerance`](UniformCut/SDD.lean), the same success event covers acceptance. The [three-vertex path](UniformCut/TrialChecks.lean) uses unit shifts, $C=1$, $\tau=1/8$ and $p=9$. Since $8nH_n=44$, $r=352$ gives spectral failure at most $1/8$. The allowance is 22,323,967 steps. Eight times that plus 223 for verification gives 178,591,959 steps at joint failure probability at most $1/4$.
 
 ## How the iterative query works
 
@@ -202,7 +204,7 @@ Completing squares gives a factor of at most $2/3$ in squared energy error per s
 
 For an explicit coordinate matrix with z entries, [the Frontier implementation](MatrixAlgorithms/FactorWork.lean) takes the initial vector, right side, matrix, rate, iteration count and raw factor. It uses at most $23+k(45n+16z+34q+68)$ instructions through halt. The same program handles zero pivots. The accuracy theorem assumes a positive factor satisfying `Good`, symmetry, zero initial iterate, rate one and $k=4p$. These are conditions on the supplied data. Constructing the factor and converting a graph to a matrix would require separate work.
 
-The [Frontier graph query](GraphAlgorithms/SparseQuery.lean) reads three edge arrays, shifts, RHS, precision and a packed factor with three edit arrays and a pivot vector. It applies the shifted Laplacian directly. The [standalone solver](GraphAlgorithms/LocalSolve.lean) constructs the degree factor itself. Both budgets above include setup, zero initialization, output and halt. The answer starts at the address in register 17. Execution tolerates zero pivots. Accuracy requires a good factor, which the standalone proof derives from the degree bound. The sampled trials below still use the banked query and its separate budget.
+The [Frontier graph query](GraphAlgorithms/SparseQuery.lean) reads three edge arrays, shifts, RHS, precision and a packed factor with three edit arrays and a pivot vector. It applies the shifted Laplacian directly. The [standalone solver](GraphAlgorithms/LocalSolve.lean) constructs the degree factor itself. Both budgets above include setup, zero initialization, output and halt. The answer starts at the address in register 17. Execution tolerates zero pivots. Accuracy requires a good factor, which the standalone proof derives from the degree bound. The sampled solver feeds its packed output directly to the same query.
 
 ## Why approximate elimination
 
@@ -212,7 +214,7 @@ Their half-to-three-halves guarantee matches the query after doubling the pivot 
 
 The alternative KOSZ solver has a simple cycle update and scalar expected-progress proof. Its runtime also needs low-stretch tree construction and efficient path updates. Approximate elimination fits our existing sparse passes and repeated queries, at the cost of a more difficult matrix concentration proof. [KOSZ, Algorithm 1 and Sections 4–6](https://arxiv.org/pdf/1301.6628#page=8)
 
-## Next proof obligations
+## Scope of the adaptive reduction
 
 1. **Random inputs.** Supply fresh tickets conditionally on the prior history of each requested solve. A finite-bit implementation would also need a precision analysis for the sampler.
 2. **Integration.** Enforce a step cap, retry on timeout or rejection, and compose the [checked trial](UniformCut/NearLinearTrial.lean) with the adaptive trace and [controller](UniformCut/VerifySolve.lean).
@@ -228,6 +230,6 @@ To check the implementation from the Nix shell, run
 ```sh
 lake build
 lake env lean Audit.lean
-lake env lean --run Replay.lean RealRAM
+lake env lean --run Replay.lean GraphAlgorithms
 lake env lean --run Replay.lean UniformCut
 ```

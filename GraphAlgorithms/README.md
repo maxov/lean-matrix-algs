@@ -40,13 +40,13 @@ example : RealComputableInO (fun a : Cut.Instance => a.graph.energy (Cut.indicat
 
 For a full score, [a second scan](Balance.lean) counts the selected vertices. [The final block](CutScore.lean) compares that count with its complement and proves the smaller size positive before dividing. `Cut.Instance.valid` excludes empty and full sides. `Cut.score_spec` permits writes only at addresses 0, 1 and 2, which receive capacity, balance encoded as a real and expansion. `Cut.score_run` includes assembly and halt. [The checks](Checks.lean) cover both comparison paths, parallel edges, a self-loop, an edgeless graph and rejection of improper cuts.
 
-[UniformCut](../UniformCut/Score.lean) uses the score theorem for its list-based objective. [NonuniformCut](../NonuniformCut/Graph.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
+[UniformCut](../UniformCut/Score.lean) uses the score theorem for its list-based objective. [NonuniformCut](../NonuniformCut/GraphRAM.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
 
 [Energy of a sum](EnergySum.lean) takes two length-prefixed vectors and the stored graph. It builds the sum in scratch and applies the Laplacian to it. The final dot product uses the same result routine as the matrix scalar programs. Both vectors and all three graph arrays remain available for later calls.
 
 ## Calling energy with live data
 
-`energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../NonuniformCut/Graph.lean) uses this contract on both trivial and proper sides.
+`energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../NonuniformCut/GraphRAM.lean) uses this contract on both trivial and proper sides.
 
 [`Cut.evaluate_keep`](CutCall.lean) uses register 11 for a destination after the membership vector. It writes the capacity, smaller side size and ratio in three consecutive cells, preserving the rest of memory. The call costs at most 17m + 6n + 30 instructions including initialization and a zero-denominator test. Empty and full sides return ratio zero. The standalone program above accepts proper sides, which have positive denominator, and uses the first three cells for output.
 
@@ -82,9 +82,26 @@ For preparation time P and query time Q, [Solver.refinement](SolverWork.lean) co
 
 [Supplied factors](SparseCost.lean) and [degree preconditioning](LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](ShiftOperator.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [UniformCut](../UniformCut/SparseSolve.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../SPARSE_SOLVER.md) gives the full budgets through halt.
 
-## Other graph programs
+## Exact electrical responses
 
-`import GraphAlgorithms.Banked` loads the [banked applications](Banked.lean), including the remaining solver clients, elimination and sampling. Their `RealRAM` theorems retain the original storage, time and randomness guarantees. The graph type, Laplacian and cut definitions are shared with the Frontier programs.
+[`Electrical.dense_bound`](ElectricalWork.lean) takes the graph and a side. It returns $P1_S$, signed edge currents and the escape mass. [The output proof](ElectricalResult.lean) identifies the scalar with the limit of the stopped walk. Preparing the inverse costs at most $48n^3+27n^2+33n+62m+59$. A response costs $14n^2+14n+17m+56$ after setup. One complete request costs at most $48n^3+41n^2+47n+79m+116$ through halt. A different [shifted solver](ShiftedSolver.lean) can reuse the proof if it satisfies the exact solve and storage contract.
+
+On the four-vertex unit path with starts at the first two vertices, [the program](ElectricalChecks.lean) returns voltages $(6,5,2,1)/7$, currents $(1,3,1)/7$ and escape mass $3/7$ within 4,269 instructions. [The load example](PathLoads.lean) computes maximum loads $8/21$ and $9/21$ on the edges at the second vertex. [A single edge](Overlap.lean) of rate $1/3$ illustrates the overlap of the two spectral cases.
+
+Two clients reuse the inverse.
+
+* [Power iteration](PowerWork.lean) centers the supplied vector. It stops at the first nonzero iterate whose Laplacian energy is at most its squared norm, or after k solves. It returns the iterate, a flag and the number u of solves. The bound is $48n^3+27n^2+47n+62m+106+u(14n^2+29n+71)$ including halt.
+* [The probe program](ProbeWork.lean) applies P to q supplied probes with a rectangular product. It returns an m by q table of absolute currents divided by twice the supplied capacities, using guarded division. The work through halt is $O(n^3+m+qn^2+mq+1)$. [Row medians](../MatrixAlgorithms/MedianWork.lean) can reduce this table.
+
+## Sparsification and elimination
+
+[Exact compression](CoalesceWork.lean) combines the two orientations of every unordered vertex pair and drops loops and zero totals. With z output edges, the result preserves every quadratic form and satisfies $z\le\min(m,n(n-1)/2)$. It costs at most $52+20n^2+17m+14z$ including halt. The algorithm uses quadratic space. The edge bound can be attained on a complete graph.
+
+[Schur elimination](SchurWork.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../UniformCut/ExactElimination.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
+
+[The randomized builder](SampleBuilder.lean) processes a uniform pivot from a pool, reads the live row, draws a clique batch and appends the new edges. The [path proof](SampleCost.lean) pays for stale entries, sampling and producing the packed factor. [The law](IncidenceLaw.lean) and [the execution bound](SampleMeasured.lean) use supplied exact-real tickets. [The checked solver](TargetWork.lean) constructs the factor, iterates and tests the residual on one store. See [the solver guide](../SPARSE_SOLVER.md) for the ticket law, simultaneous spectral event, logarithmic split schedule, second moments and step bounds.
+
+## Verification
 
 ```sh
 lake build GraphAlgorithms

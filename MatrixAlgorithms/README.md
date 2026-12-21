@@ -1,6 +1,6 @@
 # MatrixAlgorithms
 
-`import MatrixAlgorithms` provides verified linear algebra on CSLib Frontier's exact-real RAM. Each implementation uses a fixed 24-register program across all dimensions and all admitted word widths. The [common layout](Basic.lean) uses Frontier's product and length-prefixed list encodings.
+`import MatrixAlgorithms` provides verified linear algebra on CSLib Frontier's exact-real RAM. The matrix kernels use fixed 24-register programs across all dimensions and all admitted word widths. The [common layout](Basic.lean) uses Frontier's product and length-prefixed list encodings.
 
 ## Vector operations
 
@@ -52,6 +52,8 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 `Tournament.run` provides one answer across all admissible widths. It costs at most 24 + 59n + 19n⌊log₂ n⌋ instructions through halt. It permits ties and empty input. For use inside another program, `Tournament.sort_spec` reads from an arbitrary base, allows dirty output and scratch, and preserves memory outside the two arrays and tree.
 
+[Row medians](MedianWork.lean) apply the sort to each row of a dense table and return the entry at zero-based index ⌊n/2⌋, or zero on an empty row. For m rows the total is at most 16 + m(`sortTime n` + 12) through halt. [The callable version](MedianTail.lean) works with a table already in memory.
+
 ## Sparse matrices
 
 [`COO.mv_sparse`](SparseWork.lean) proves O(m + z + 1) time for an m by n matrix with z stored entries. The program takes at most **4m + 16z + 25** instructions including halt. [The encoding](SparseInput.lean) contains three length-prefixed arrays of row indices, column indices and weights, then the row count and the length-prefixed vector. The word width accounts for this entire layout and the output, even when n is much larger than z.
@@ -85,6 +87,25 @@ For multiplication, two tables of shapes m by n and n by k are stored consecutiv
 ## Ordered-field elimination
 
 [Gauss–Jordan](GaussJordan.lean) starts at X = Aᵀ and computes one column of XA at each step. The [reduction invariant](Elimination.lean) shows that a zero pivot certifies singularity. `Elimination.gaussJordan_eq` includes singular and zero-dimensional matrices. The executable function works over ordered fields, including the rationals. `Elimination.solve_map` transports a nonsingular solve through a field embedding. These results have no machine dependencies.
+
+### Inverse, solve and rank
+
+[Checked inversion](CheckedInverse.lean) initializes $X=A^\top$ and maintains the left block $XA$ implicitly. At pivot k it forms just the current column v and writes each updated row to a second buffer before copying back.
+
+$$
+X_i \gets X_i+\frac{\delta_{ik}-v_i}{v_k} X_k.
+$$
+
+Completed columns of $XA$ are identity columns. The invariant also shows that the pivot equals the squared norm of the pivot row. A zero pivot therefore certifies singularity. The program guards division and uses the final success flag to zero the singular result. A solve returns the product with the total inverse. For nonsingular A this is the unique solution. All arithmetic is exact.
+
+| Complete computation | Instructions including halt |
+| --- | --- |
+| [Inverse](Inverse.lean) | 48n³ + 23n² + 23n + 36 |
+| [One right-hand side](SolveWork.lean) | 48n³ + 37n² + 27n + 41 |
+| [Two right-hand sides, sharing one inverse](SolvePair.lean) | 48n³ + 51n² + 31n + 60 |
+| [Row independence of an m by d table](Gram.lean) | 51 + 11dm + 23m + 27m² + 20m²d + 48m³ |
+
+The [Gram test](Rank.lean) uses Mathlib's rank identity for $AA^\top$. The program builds the transpose and product, then reads the pivot success flag. [Rational versions](RationalMatrix.lean) use the same assembled instructions and budgets on the ordered rational RAM. The [rational product](RationalProduct.lean) and [paired solve](RationalPair.lean) also have callable proofs on live arrays. [Characteristic polynomial interpolation](../Discrepancy/GridWork.lean) uses the paired solve for the two components of Gaussian-rational samples.
 
 ## Bilinear forms
 
@@ -171,9 +192,11 @@ For [diagonal preconditioning](Preconditioners.lean), the entries of B are suppl
 
 [The factored solver](FactorWork.lean) takes a coordinate matrix with z entries and a supplied factor. For runtime k the complete program costs at most 23 + k(45n + 16z + 34q + 68). `factored_bound` proves uniform logarithmic-word complexity with size (k+1)(n+z+q+1). The separate `energy_run` theorem assumes a symmetric matrix, a positive factor satisfying `Good`, initial iterate zero, rate one and k = 4p. For any solution the relative energy norm error is at most 2⁻ᵖ. [The assembled check](FactorChecks.lean) runs two dependent edits and returns [4, 9] under both placements. With zero pivots the result is [0, 0] and only the execution guarantee applies.
 
-## Shared mathematical inputs
+## Freivalds verification
 
-[Vector pairs](Types.lean), [coordinate lists](Sparse.lean) and [Richardson iteration](Convergence.lean) are independent of the machine representation. The [banked applications](Banked.lean) retain separate guarantees for in-place layouts, exact costs, random tapes and bit arithmetic. The shared input type lets the [Frontier theorems](VectorWork.lean) apply directly to dot products and sums.
+The [input](FreivaldsInput.lean) supplies n, trial cap k, three square matrices as lists of rows, and a length-prefixed Boolean tape of at least kn bits. [The verifier](FreivaldsWork.lean) returns true if every attempted check passes. It converts n words to real entries of x, computes Bx and A(Bx), replaces Bx by Cx, and checks the squared distance. It stops at the first mismatch. The matrices and the tape are preserved. Zero trials accept in exactly 20 instructions through halt.
+
+For r executed trials the program uses rn bits and takes at most 20 + r(27n² + 51n + 53) instructions through halt. [The proof](FreivaldsLaw.lean) covers all supplied tapes. Equal products always pass. For a false product under the uniform law, acceptance has probability at most 2⁻ᵏ and the expected budget is at most 20 + 2(27n² + 51n + 53). Generating a full fair tape is charged separately by [RAMLib](../RAMLib/Tape.lean). [Regression checks](FreivaldsChecks.lean) cover a one-cell mismatch, early exit and empty matrices.
 
 ## Verification
 
@@ -181,9 +204,3 @@ For [diagonal preconditioning](Preconditioners.lean), the entries of B are suppl
 lake build MatrixAlgorithms
 lake env lean --run Replay.lean MatrixAlgorithms
 ```
-
-## Freivalds verification
-
-The [input](FreivaldsInput.lean) supplies n, trial cap k, three square matrices as lists of rows, and a length-prefixed Boolean tape of at least kn bits. [The verifier](FreivaldsWork.lean) returns true if every attempted check passes. It converts n words to real entries of x, computes Bx and A(Bx), replaces Bx by Cx, and checks the squared distance. It stops at the first mismatch. The matrices and the tape are preserved. Zero trials accept in exactly 20 instructions through halt.
-
-For r executed trials the program uses rn bits and takes at most 20 + r(27n² + 51n + 53) instructions through halt. [The proof](FreivaldsLaw.lean) covers all supplied tapes. Equal products always pass. For a false product under the uniform law, acceptance has probability at most 2⁻ᵏ and the expected budget is at most 20 + 2(27n² + 51n + 53). Generating a full fair tape is charged separately by [RAMLib](../RAMLib/Tape.lean). [Regression checks](FreivaldsChecks.lean) cover a one-cell mismatch, early exit and empty matrices.
