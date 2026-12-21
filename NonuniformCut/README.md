@@ -85,6 +85,8 @@ $$
 
 The factor has at most $3n(2L+1)$ coordinates. There are at most $n^2$ scale signs. A trial uses at most $3n(2L+1)+n^2$ independent fair bits. [Tape](Tape.lean) gives a computable bijection from Boolean arrays to the sign choices.
 
+[GramRAM.work](GramWork.lean) implements this factorization on the rational RAM. Use `GramRAM.symmetric` with symmetry and the entry bound above. The input consists of $n$, $b$ and a length-prefixed row-major matrix. The program computes $k=2L+1$, saves each pivot column, extracts the reciprocal's [square vector](DigitWork.lean) and updates the residual in place. It returns the transpose of `SC.factor` as a rectangular table. Stacking blocks from the end keeps the original coordinate order for the random signs. The through-halt cost is at most $31+n(16n^2+36kn+9n+90(2k+1)^2+24)$. The [singular example](GramChecks.lean) checks a vanished pivot and a repeated coordinate.
+
 [WeightRAM.work](WeightWork.lean) computes the exact scale weight from one rational cell. For $r=a/b$ in lowest terms, the program recovers $b$, computes $|a|b$, takes its integer square root and divides by $b$. It uses at most $44(1+\lceil\log_2(|a|b+1)\rceil)^2$ rational RAM instructions through halt.
 
 The grid can have exponentially many positions. [Fast](Fast.lean) and [Frequencies](Frequencies.lean) count the whole interval of indices giving each distinct ball by computing its two endpoints. At most $n$ terms remain per vertex and scale. The executable route uses `fastScore`. [Exact](Exact.lean) provides a separate reference implementation based on precomputed tables.
