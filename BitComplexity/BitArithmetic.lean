@@ -1,7 +1,8 @@
-import MatrixAlgorithms.Banked.IntegerDot
+import Mathlib.Data.Nat.Log
+import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
-namespace RealRAM.Bit
+namespace BitComplexity.Bit
 abbrev Bits := List Bool
 
 def value : Bits → ℕ
@@ -94,4 +95,4 @@ theorem mac_width (x y a : Bits) (w : ℕ) (len : x.length+y.length ≤ w)
       omega
     exact ha
 
-end RealRAM.Bit
+end BitComplexity.Bit

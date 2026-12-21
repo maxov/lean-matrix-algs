@@ -1,11 +1,13 @@
-import RealRAM.RationalRAM
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-namespace RealRAM.Rational
+namespace BitComplexity
+
 /-- Unreduced sign-magnitude numerator and positive denominator. Every
 0/d represents zero. No sign or gcd normalization is charged implicitly. -/
 structure Fraction where
@@ -127,4 +129,4 @@ theorem growth_bits (k : ℕ) : (squareFromTwo k).num.natAbs.size = 2^k + 1 := b
   rw [(growth k).1,Nat.size_pow]
 
 end Fraction
-end RealRAM.Rational
+end BitComplexity

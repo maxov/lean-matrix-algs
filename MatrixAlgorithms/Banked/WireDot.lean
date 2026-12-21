@@ -57,7 +57,7 @@ theorem dotLayout (x y : Fin n → ℤ) :
 
 def word (n : ℕ) := Nat.clog 2 (n+4)
 
-theorem dotFields (hx : IntegerDot.Small x b) (hy : IntegerDot.Small y b) :
+theorem dotFields (hx : BitComplexity.IntegerDot.Small x b) (hy : BitComplexity.IntegerDot.Small y b) :
     Fields (dotInput x y) (word n) b := by
   have cap : n+4 ≤ 2^word n := Nat.le_pow_clog (by decide) _
   constructor
@@ -83,25 +83,25 @@ def genericDot := (recover 4 0).after (compiler (inner 1 2 4 false))
 def dotBudget (n b : ℕ) := limit genericDot.proc.code (space (1+(n+n)) (word n) b)
 
 theorem dotValue (x y : Fin n → ℤ) :
-    Q.val (genericDot.eval (dotInput x y)) = (IntegerDot.dot x y : ℚ) := by
+    Q.val (genericDot.eval (dotInput x y)) = (BitComplexity.IntegerDot.dot x y : ℚ) := by
   change (decode ((compiler (inner 1 2 4 false)).eval (dotInput x y))).scalar 4 0 = _
   rw [compiler_eq]
   exact (Bit.rational_dot _ (dotLayout x y)).1
 
-theorem compiledDot (hx : IntegerDot.Small x b) (hy : IntegerDot.Small y b) :
+theorem compiledDot (hx : BitComplexity.IntegerDot.Small x b) (hy : BitComplexity.IntegerDot.Small y b) :
     ∃ v l k, Certificate genericDot.proc.code (encode (dotInput x y)) (encode v) l k ∧
-      k ≤ dotBudget n b ∧ Q.val v = (IntegerDot.dot x y : ℚ) := by
+      k ≤ dotBudget n b ∧ Q.val v = (BitComplexity.IntegerDot.dot x y : ℚ) := by
   obtain ⟨l,k,c⟩ := certify genericDot.proc (dotInput x y)
   refine ⟨_,l,k,c,c.measured.trans (c.static _ ?_),dotValue x y⟩
   simpa [dotInput,array] using size (dotFields hx hy)
 
-theorem twoMachines (hx : IntegerDot.Small x b) (hy : IntegerDot.Small y b) :
+theorem twoMachines (hx : BitComplexity.IntegerDot.Small x b) (hy : BitComplexity.IntegerDot.Small y b) :
     ∃ v l k p q j, Certificate genericDot.proc.code (encode (dotInput x y)) (encode v) l k ∧
-      k ≤ dotBudget n b ∧ Bit.Execution (.ready (Bit.stream (Bit.pairs x y)) [] []) (.halt p q) j ∧
-      j ≤ 146 * Bit.scale n b ∧ Q.val v = (Bit.answer p q : ℚ) ∧
-      Bit.answer p q = IntegerDot.dot x y := by
+      k ≤ dotBudget n b ∧ BitComplexity.Bit.Computes (BitComplexity.Bit.stream (BitComplexity.Bit.pairs x y)) p q j ∧
+      j ≤ 146 * BitComplexity.Bit.scale n b ∧ Q.val v = (BitComplexity.Bit.answer p q : ℚ) ∧
+      BitComplexity.Bit.answer p q = BitComplexity.IntegerDot.dot x y := by
   obtain ⟨v,l,k,c,h,r⟩ := compiledDot hx hy
-  obtain ⟨p,q,j,g,t,u⟩ := Bit.tapeDot hx hy
+  obtain ⟨p,q,j,g,t,u⟩ := BitComplexity.Bit.tapeDot hx hy
   exact ⟨v,l,k,p,q,j,c,h,t,g,by rw [u,r],u⟩
 
 end RealRAM.Wire

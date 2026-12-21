@@ -24,14 +24,14 @@ theorem fractionRun :
 theorem empty :
     ∃ v l k, Certificate genericDot.proc.code (encode (dotInput (n := 0) 0 0)) (encode v) l k ∧
       k ≤ dotBudget 0 0 ∧ Q.val v = 0 := by
-  simpa [IntegerDot.dot] using compiledDot (b := 0) (n := 0) (x := 0) (y := 0)
+  simpa [BitComplexity.IntegerDot.dot] using compiledDot (b := 0) (n := 0) (x := 0) (y := 0)
     (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
 
 theorem cancel :
     ∃ v l k, Certificate genericDot.proc.code
       (encode (dotInput (n := 2) ![2,-2] ![-3,-3])) (encode v) l k ∧
       k ≤ dotBudget 2 2 ∧ Q.val v = 0 := by
-  simpa [IntegerDot.dot,Fin.sum_univ_two] using compiledDot (b := 2) (n := 2)
+  simpa [BitComplexity.IntegerDot.dot,Fin.sum_univ_two] using compiledDot (b := 2) (n := 2)
     (x := ![2,-2]) (y := ![-3,-3]) (by intro i; fin_cases i <;> decide)
       (by intro i; fin_cases i <;> decide)
 

@@ -1,9 +1,10 @@
-import RealRAM.Fraction
+import Mathlib.Data.Nat.Size
+import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Int.Order.Basic
 
-namespace RealRAM.IntegerDot
+namespace BitComplexity.IntegerDot
 open Finset
 
 variable {n b : ℕ}
@@ -56,4 +57,4 @@ theorem injective {x y : ℤ} (hx : x.natAbs < 2^b) (hy : y.natAbs < 2^b)
   simp only [decide_eq_decide] at sign
   omega
 
-end RealRAM.IntegerDot
+end BitComplexity.IntegerDot

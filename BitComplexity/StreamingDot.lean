@@ -1,6 +1,7 @@
-import RealRAM.BitMachine
+import BitComplexity.BitMachine
+import Mathlib.Tactic.Positivity
 
-namespace RealRAM.Bit
+namespace BitComplexity.Bit
 
 structure Pair where
   sx : Bool
@@ -148,4 +149,4 @@ theorem streaming (s : List Pair) (b : ℕ) (h : Fits s b) :
   ring_nf at bound ⊢
   omega
 
-end RealRAM.Bit
+end BitComplexity.Bit

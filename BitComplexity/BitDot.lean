@@ -1,7 +1,9 @@
-import MatrixAlgorithms.Banked.StreamingDot
+import BitComplexity.StreamingDot
+import BitComplexity.IntegerDot
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
-namespace RealRAM.Bit
+namespace BitComplexity.Bit
 variable {n b : ℕ}
 
 def pair (x y : ℤ) : Pair :=
@@ -44,4 +46,4 @@ theorem mixed : ∃ u v,
     (by intro i; fin_cases i <;> decide) (by intro i; fin_cases i <;> decide)
   simpa [IntegerDot.dot,Fin.sum_univ_two] using h
 
-end RealRAM.Bit
+end BitComplexity.Bit

@@ -1,4 +1,2 @@
-import MatrixAlgorithms.Banked.BitDot
-import MatrixAlgorithms.Banked.IntegerDot
 import MatrixAlgorithms.Banked.Regression
 import MatrixAlgorithms.Banked.WireDot

@@ -1,12 +1,17 @@
-import RealRAM.BitArithmetic
+import BitComplexity.BitArithmetic
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Option
+import Mathlib.Tactic.DeriveFintype
 
-namespace RealRAM.Bit
+namespace BitComplexity.Bit
 
 inductive Symbol where
   | signs (x y : Bool)
   | digit (b : Bool)
   | sep
-  deriving DecidableEq
+  deriving DecidableEq, Fintype
 
 abbrev Stream := List Symbol
 
@@ -153,4 +158,4 @@ theorem multiply (w : ℕ) (len : x.length+y.length ≤ w) (ha : a.length ≤ w)
     · simp only [ite_true] at size
       exact ((addShift s f x y a z).seq rest).mono (by omega)
 
-end RealRAM.Bit
+end BitComplexity.Bit

@@ -2,6 +2,7 @@ import RAMLib
 import MatrixAlgorithms
 import GraphAlgorithms
 import RealRAM
+import BitComplexity
 import Discrepancy
 import UniformCut
 import NonuniformCut
@@ -15,7 +16,7 @@ run_cmd do
   let env ← getEnv
   -- The public Frontier libraries must stay usable without the banked interpreter.
   -- Check every direct local import so this also holds for transitive dependencies.
-  let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `RealRAM, `Discrepancy,
+  let roots := #[`RAMLib, `MatrixAlgorithms, `GraphAlgorithms, `RealRAM, `BitComplexity, `Discrepancy,
     `UniformCut, `NonuniformCut]
   let banked (m : Name) := (`MatrixAlgorithms.Banked).isPrefixOf m
   let layer (m : Name) :=
@@ -29,7 +30,7 @@ run_cmd do
   for mod in env.header.moduleNames, data in env.header.moduleData do
     if banked mod || (`RealRAM).isPrefixOf mod || data.imports.any (legacy.contains ·.module) then
       legacy := legacy.insert mod
-      if (`NonuniformCut).isPrefixOf mod || (`Discrepancy).isPrefixOf mod ||
+      if (`BitComplexity).isPrefixOf mod || (`NonuniformCut).isPrefixOf mod || (`Discrepancy).isPrefixOf mod ||
           (`UniformCut).isPrefixOf mod then
         throwError "Banked dependency in {mod}"
     if layer mod < 3 then
