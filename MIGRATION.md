@@ -507,7 +507,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Local` — `gap_continuousAt`, `local_min_of_best`
 - [ ] `Discrepancy.Moment` — `moment_deriv_eventually`, `moment_continuousAt`
 - [ ] `Discrepancy.Normalization` — `normalized_variance`, `signing_of_normalized`
-- [ ] `Discrepancy.OrderedScan` † — `Scanned`, `real_scan`
+- [x] `Discrepancy.OrderedScan` † — `Scanned`, `real_scan`
 - [ ] `Discrepancy.Perturb` — `cubic_small`, `freeze_small`
 - [ ] `Discrepancy.Pieces` — `cap_and_slopes_rational`, `piece_moments`
 - [ ] `Discrepancy.Positive` — `margin_bound`, `pd_eventually`
@@ -515,7 +515,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Program` — `snap`, `freeze`
 - [ ] `Discrepancy.Quantitative` — `flip_curvature`, `normalized_trial`
 - [ ] `Discrepancy.RationalData` — `trialJac_rational`, `rational_data`
-- [ ] `Discrepancy.RationalDirection` † — `FromColumn`, `rational_good_direction`
+- [x] `Discrepancy.RationalDirection` † — `FromColumn`, `rational_good_direction`
 - [ ] `Discrepancy.RationalProjector` — `rational_column`, `rational_cost_column`
 - [ ] `Discrepancy.RealRows` — `ProjectedDirection`, `real_direction`
 - [ ] `Discrepancy.Reset` — `Feas.enlarge`, `Feas.reset`
@@ -535,7 +535,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Surrogate` — `budget`, `grid_signing`
 - [ ] `Discrepancy.Tangent` — `curvature_of_unit`
 - [ ] `Discrepancy.Trial` — `trialM_pd`, `trialM_margin`
-- [ ] `Discrepancy.Unique` † — `projected_unique`, `Input.directions_unique`
+- [x] `Discrepancy.Unique` † — `projected_unique`, `Input.directions_unique`
 - [ ] `Discrepancy.Unit` — `unit_factor`, `select_unit_direction`
 - [ ] `Discrepancy.WeightedCap` — `slopes_with_support`, `slopes`
 
@@ -738,3 +738,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11g, `Dyadic.execute` computes the original `search` through halt. It derives the trace from the cached polynomial, extracts the reduced numerator and denominator, doubles to the radius and halves exactly `2H+7` times. For trace height H, work is O((n²+H+1)²), with width depending only on n. `approximates` retains the nonzero PSD hypotheses. Full build and audit of 24,317 declarations passed, Discrepancy replayed 234 modules.
 - 11g, `doubled_inverse` proves the doubled real action has exactly the same inverse as `Exact.inverse` in all four quadrants. The reverse argument uses the first block column of an arbitrary right inverse, so singular inputs are covered. Full build and audit of 24,344 declarations passed, Discrepancy replayed 237 modules.
 - 11g, `Double.execute` and `inverse_work` charge the doubled layout, signed quadrants, one rational Gauss–Jordan inverse, two strided extraction passes and halt. All dimensions including zero cost at most 384n³+204n²+46n+46. `RealifyChecks` tests swaps, signs and a singular input. Full build and audit of 24,482 declarations passed, Discrepancy replayed 246 modules.
+- 11h, `Input.direction_run` realizes both velocity blocks of the unique projected branch. The input is the ordered rational Jacobian, diagonal weights and symmetric cost, with dimensions. Each complete call costs at most 11,900(B+1)⁴, excluding formation of these data. Full build and audit of 24,500 declarations passed, Discrepancy replayed 248 modules.
