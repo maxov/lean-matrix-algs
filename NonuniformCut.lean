@@ -8,6 +8,7 @@ import NonuniformCut.ReductionRAM
 import NonuniformCut.GridChecks
 import NonuniformCut.MeshChecks
 import NonuniformCut.WeightChecks
+import NonuniformCut.RadiusChecks
 import NonuniformCut.GramChecks
 import NonuniformCut.DigitChecks
 

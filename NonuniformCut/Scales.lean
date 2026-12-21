@@ -72,14 +72,15 @@ private theorem greedyScales_spec (d : V → V → K) :
     (∀ r ∈ R, 0 < r) ∧
     (∀ x y, 0 < d x y → ∃ r ∈ R, d x y / 32768 < r ∧ r ≤ d x y / 4096) ∧
     (∀ r ∈ R, ∀ s ∈ R, r < s → 8*r ≤ s) ∧
-    R.card ≤ Fintype.card V * Fintype.card V := by
+    R.card ≤ Fintype.card V * Fintype.card V ∧
+    ∀ r ∈ R, ∃ x y, d x y / 4096 = r := by
   intro R
   let T := radiusCandidates d
   have hT : ∀ q ∈ T, 0 < q := fun _ hq => (mem_filter.mp hq).2
   obtain ⟨hsub, hcov, hsep⟩ := scanRadii_spec 0 _ (T.pairwise_sort (· ≤ ·))
     (fun q hq => hT q ((mem_sort _).mp hq))
   have sub : R ⊆ T := fun r hr => (mem_sort _).mp (hsub r hr).1
-  refine ⟨fun r hr => hT r (sub hr), ?_, hsep, ?_⟩
+  refine ⟨fun r hr => hT r (sub hr), ?_, hsep, ?_, ?_⟩
   · intro x y hxy
     have hmem : d x y / 4096 ∈ T := mem_filter.mpr
       ⟨mem_image.mpr ⟨(x, y), mem_univ _, rfl⟩, by positivity⟩
@@ -90,6 +91,10 @@ private theorem greedyScales_spec (d : V → V → K) :
       _ ≤ (univ.image (fun p : V × V => d p.1 p.2 / 4096)).card := card_filter_le ..
       _ ≤ (univ : Finset (V × V)).card := card_image_le
       _ = Fintype.card V * Fintype.card V := by rw [card_univ, Fintype.card_prod]
+
+  · intro r hr
+    obtain ⟨⟨x,y⟩,_,e⟩ := mem_image.mp (mem_filter.mp (sub hr)).1
+    exact ⟨x,y,e⟩
 
 end
 
@@ -169,7 +174,7 @@ theorem scales {V : Type} [Fintype V] [Nonempty V] {d : V → V → ℝ} (hd : V
       (∀ x, ∑ r ∈ R, Real.log (((ball d x (7*r)).card : ℝ) / ((ball d x r).card : ℝ)) ≤
         Real.log (Fintype.card V : ℝ)) ∧
       R.card ≤ Fintype.card V * Fintype.card V := by
-  obtain ⟨hpos, hcov, hsep, hsize⟩ := greedyScales_spec d
+  obtain ⟨hpos, hcov, hsep, hsize, _⟩ := greedyScales_spec d
   obtain ⟨htail, hlog⟩ := scale_estimates hd hpos hsep
   exact ⟨greedyScales d, hpos, hcov, htail, hlog, hsize⟩
 
@@ -180,7 +185,17 @@ def rationalScales (d : V → V → ℚ) : Finset ℚ := greedyScales d
 
 theorem rationalScales_card (d : V → V → ℚ) :
     (rationalScales d).card ≤ Fintype.card V * Fintype.card V :=
-  (greedyScales_spec d).2.2.2
+  (greedyScales_spec d).2.2.2.1
+
+/-- Selection without a metric hypothesis. The chosen radii are input
+candidates, and cover every positive candidate with a factor-eight gap. -/
+theorem rationalScales_greedy (d : V → V → ℚ) :
+    let R := rationalScales d
+    (∀ r ∈ R, 0 < r) ∧ (∀ r ∈ R, ∃ x y, d x y / 4096 = r) ∧
+    (∀ x y, 0 < d x y → ∃ r ∈ R, d x y / 32768 < r ∧ r ≤ d x y / 4096) ∧
+    (∀ r ∈ R, ∀ s ∈ R, r < s → 8*r ≤ s) := by
+  obtain ⟨pos,cov,sep,_,mem⟩ := greedyScales_spec d
+  exact ⟨pos,mem,cov,sep⟩
 
 /-- The executable rational family satisfies the same coverage, summation
 and size estimates as the real scale construction. -/
@@ -195,7 +210,7 @@ theorem rationalScales_spec [Nonempty V] (d : V → V → ℚ)
        ((ball (fun a b => (d a b : ℝ)) x r).card : ℝ)) ≤ Real.log (Fintype.card V : ℝ)) ∧
     R.card ≤ Fintype.card V * Fintype.card V := by
   intro R
-  obtain ⟨hpos', hcov, hsep, hsize⟩ := greedyScales_spec d
+  obtain ⟨hpos', hcov, hsep, hsize, _⟩ := greedyScales_spec d
   have hpos : ∀ r ∈ R, 0 < r := by
     intro r hr
     obtain ⟨q, hq, rfl⟩ := mem_image.mp hr
