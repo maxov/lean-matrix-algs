@@ -59,15 +59,15 @@ theorem draws_mgf (le : a.edges.length ≤ M) (pos : 0 < M) (V : Finset (Fin n))
 
 def drawLimit (n m r k : ℕ) := 8 * ((m+n)*r+1) * levels n k
 
-theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
+theorem draws_tail_nonneg (G : Graph n m) (d : Vec n) (nn : ∀ i, 0 ≤ d i)
     (hr : 0 < r) (hk : 0 < k) :
-    Elim.run (active n) (setup G d pos r hr)
+    Elim.run (active n) (setupNonneg G d nn r hr)
       (fun z => failureIndicator (z.draws ≤ drawLimit n m r k)) ≤ 1 / (k:ℝ) := by
   let M := (m+n)*r+1
-  let a := setup G d pos r hr
+  let a := setupNonneg G d nn r hr
   have mp : 0 < M := Nat.succ_pos _
   have le : a.edges.length ≤ M :=
-    (split_size (GraphAlgorithms.Schur.grounded G d (fun i => (pos i).le)) r hr).trans (Nat.le_succ _)
+    (split_size (GraphAlgorithms.Schur.grounded G d nn) r hr).trans (Nat.le_succ _)
   let f := fun z : Store (n+1) => failureIndicator (z.draws ≤ drawLimit n m r k)
   have cap (z : Store (n+1)) : Real.exp (4 * levels n k) * f z ≤ workExp M z := by
     unfold f failureIndicator workExp
@@ -80,7 +80,7 @@ theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
       linarith only [big]
   have bound := (run_mono (V := active n) (s := a) (fun z _ => cap z)).trans
     (draws_mgf le mp _)
-  rw [run_scale,active_card,show workExp M a = 1 by simp [workExp,a,setup,initial],mul_one] at bound
+  rw [run_scale,active_card,show workExp M a = 1 by simp [workExp,a,setupNonneg,initial],mul_one] at bound
   have ek : (k:ℝ) ≤ Real.exp (levels n k) := by
     have e := levels_exp 1 k
     rw [Nat.cast_one] at e
@@ -94,6 +94,12 @@ theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
   refine (mul_le_mul_of_nonneg_left ek (Real.exp_pos _).le).trans ?_
   rw [← Real.exp_add,Real.exp_le_exp]
   linarith only [levels_harmonic n k]
+
+theorem draws_tail (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i)
+    (hr : 0 < r) (hk : 0 < k) :
+    Elim.run (active n) (setup G d pos r hr)
+      (fun z => failureIndicator (z.draws ≤ drawLimit n m r k)) ≤ 1 / (k:ℝ) :=
+  draws_tail_nonneg G d (fun i => (pos i).le) hr hk
 
 end
 end GraphAlgorithms.Elim

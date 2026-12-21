@@ -19,19 +19,23 @@ def solveSize (b : Request) := scale b.n b.m b.r b.bits
 def fits (b : Request) (w : ℕ) := b.r < 2^w ∧
   (arena b.toProblem b.r).high < 2^w ∧ 4*b.bits < 2^w
 
-theorem fits_width (b : Request) (hw : Cslib.WordRAM.logWidth 12 (solveSize b) ≤ w) :
-    fits b w := by
-  have h : Cslib.WordRAM.logWidth 8 (solveSize b) ≤ w :=
+theorem fits_scale (b : Problem) (r : ℕ) (hw : Cslib.WordRAM.logWidth 12 (scale b.n b.m r b.bits) ≤ w) :
+    r < 2^w ∧ (arena b r).high < 2^w ∧ 4*b.bits < 2^w := by
+  have h : Cslib.WordRAM.logWidth 8 (scale b.n b.m r b.bits) ≤ w :=
     (Nat.mul_le_mul_right _ (by decide : 8 ≤ 12)).trans hw
-  have le : volume b.n b.m b.r ≤ solveSize b := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-  have low : Cslib.WordRAM.logWidth 8 (volume b.n b.m b.r) ≤ w := by
+  have le : volume b.n b.m r ≤ scale b.n b.m r b.bits := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+  have low : Cslib.WordRAM.logWidth 8 (volume b.n b.m r) ≤ w := by
     refine le_trans ?_ h
     exact Nat.mul_le_mul_left _ (Nat.succ_le_succ
       (Nat.log_mono_right le))
-  obtain ⟨wide,room⟩ := width b.toProblem b.r low
+  obtain ⟨wide,room⟩ := width b r low
   have space := (space_of_width h).2
-  have bits : b.bits+1 ≤ solveSize b := Nat.le_mul_of_pos_right _ (by unfold volume; omega)
+  have bits : b.bits+1 ≤ scale b.n b.m r b.bits := Nat.le_mul_of_pos_right _ (by unfold volume; omega)
   exact ⟨wide,room,by omega⟩
+
+theorem fits_width (b : Request) (hw : Cslib.WordRAM.logWidth 12 (solveSize b) ≤ w) :
+    fits b w :=
+  fits_scale b.toProblem b.r hw
 
 def solveCharge (b : Request) := charge b.n b.m b.r b.bits b.trace
 def checkCharge (bt : Request × ℝ) := solveCharge bt.1 + overhead bt.1.n bt.1.m

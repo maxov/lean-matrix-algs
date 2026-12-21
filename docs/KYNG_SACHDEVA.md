@@ -113,7 +113,7 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
   for every solution, including zero pivots and multiple components.
 - [x] Prove simultaneous spectral error for unshifted elimination and
   configurable factor tolerance.
-- [ ] Connect the stored factor and its size to the same random tape.
+- [x] Connect the stored factor and its size to the same random tape.
 - [ ] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
 - [ ] Match cubic-logarithmic expected construction work.
 - [ ] Add regression proofs, update the guide and run the full verification suite.

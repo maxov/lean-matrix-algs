@@ -33,17 +33,26 @@ theorem cost_mono {i j : ℕ} (h : i ≤ j) (n m p : ℕ) :
   unfold Refinement.cost Refinement.stepCost
   exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
 
+theorem solve_nonneg_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r) (h : Source a r supply w s)
+    (wide : 4*a.bits < 2^w) :
+    let z := outcomeNonneg a.G a.x nn hr supply
+    ∃ t, ∃ F : Raw a.n a.n, ExecWithin w solve s t (charge a.n a.m r a.bits z) ∧
+      Represents z F ∧ slice 17 vectorEnc w (List.ofFn (answer a F)) t ∧
+      OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
+      OutputsSlice t.mem (cache a) (packed a F) := by
+  obtain ⟨d,F,build,ok,cap,sys,store,_,zero⟩ := builder_nonneg_spec nn hr h
+  obtain ⟨t,run,out,sys',keep,_⟩ := Refinement.query_spec a F zero sys store
+    ⟨room_of_cap (F := F) cap h.fit,wide⟩
+  exact ⟨_,_,build.seq (run.mono (cost_mono ok.length ..)),ok,out,sys',keep⟩
+
 theorem solve_spec (pos : ∀ i, 0 < a.x i) (hr : 0 < r) (h : Source a r supply w s)
     (wide : 4*a.bits < 2^w) :
     let z := outcome a.G a.x pos hr supply
     ∃ t, ∃ F : Raw a.n a.n, ExecWithin w solve s t (charge a.n a.m r a.bits z) ∧
       Represents z F ∧ slice 17 vectorEnc w (List.ofFn (answer a F)) t ∧
       OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
-      OutputsSlice t.mem (cache a) (packed a F) := by
-  obtain ⟨d,F,build,ok,cap,sys,store,_,zero⟩ := builder_spec pos hr h
-  obtain ⟨t,run,out,sys',keep,_⟩ := Refinement.query_spec a F zero sys store
-    ⟨room_of_cap (F := F) cap h.fit,wide⟩
-  exact ⟨_,_,build.seq (run.mono (cost_mono ok.length ..)),ok,out,sys',keep⟩
+      OutputsSlice t.mem (cache a) (packed a F) :=
+  solve_nonneg_spec (fun i => (pos i).le) hr h wide
 
 theorem checked_spec (pos : ∀ i, 0 < a.x i) (hr : 0 < r) (h : Source a r supply w s)
     (wide : 4*a.bits < 2^w) (target : s.mem (cache a+1) = .inr τ) :

@@ -49,6 +49,11 @@ def follow (w : Supply (n+1) M) : {q : ℕ} → (Fin q → Fin (n+1)) → q ≤ 
 
 variable {m r : ℕ}
 
+def outcomeNonneg (G : Graph n m) (d : Vec n) (nn : ∀ i, 0 ≤ d i) (hr : 0 < r)
+    (w : Supply (n+1) ((m+n)*r)) :=
+  follow w Fin.succ (Nat.le_succ n) (Elim.setupNonneg G d nn r hr)
+    (split_size (Schur.grounded G d nn) r hr)
+
 def outcome (G : Graph n m) (d : Vec n) (pos : ∀ i, 0 < d i) (hr : 0 < r)
     (w : Supply (n+1) ((m+n)*r)) :=
   follow w Fin.succ (Nat.le_succ n) (Elim.setup G d pos r hr)

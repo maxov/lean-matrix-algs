@@ -18,13 +18,17 @@ variable {G : Graph n m} {d : Vec n} {pos : ∀ i, 0 < d i} {hr : 0 < r}
 def fixed (n m r : ℕ) :=
   initTime n m r + 38*((m+n)*r) + n*(Pool.Machine.fee n+60) + 2 + 21*n + 7*n + 53
 
-theorem budget_le (path : Path (Elim.active n) (Elim.setup G d pos r hr) z) :
+theorem budget_le_nonneg {nn : ∀ i, 0 ≤ d i} (path : Path (Elim.active n) (Elim.setupNonneg G d nn r hr) z) :
     budget n m r z ≤ fixed n m r + (rate ((m+n)*r)+109)*z.draws := by
-  have h := path.budget _ (split_size (Schur.grounded G d (fun i => (pos i).le)) r hr)
-  simp only [Elim.setup,initial,zero_add,zero_mul,add_zero,active_card] at h
+  have h := path.budget _ (split_size (Schur.grounded G d nn) r hr)
+  simp only [Elim.setupNonneg,initial,zero_add,zero_mul,add_zero,active_card] at h
   unfold budget pathTime loopTime credit fixed
   rw [Nat.add_mul (rate _) 109,Nat.mul_comm (rate _)]
   omega
+
+theorem budget_le (path : Path (Elim.active n) (Elim.setup G d pos r hr) z) :
+    budget n m r z ≤ fixed n m r + (rate ((m+n)*r)+109)*z.draws :=
+  budget_le_nonneg (nn := fun i => (pos i).le) path
 
 theorem draws_le {a z : Store n} {V : Finset (Fin n)} (path : Path V a z)
     (le : a.edges.length ≤ M) : z.draws ≤ a.draws+V.card*M := by
