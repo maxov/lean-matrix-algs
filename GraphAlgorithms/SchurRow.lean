@@ -63,7 +63,7 @@ theorem adjust_spec (h : Row n p s) (idx : s.regs 17 = .inl k.val)
     intro j hj
     obtain ⟨_,b,f,z,_⟩ := protected_ne hj
     simp [u,Data.set,b,f,z]
-  have live := g.keep.trans keep
+  have live := Keep.trans g.keep keep
   obtain ⟨t,run,val,cur,regs,mem⟩ := Dense.addRow_spec (s := u) l g.idx dim
     ((live 6 (by decide)).trans h.src) ((live 17 (by decide)).trans idx) (z := mult A k i) rfl
     (A := A) (fun j => (g.rest _ (by omega)).trans (data j)) (by omega : p+n*n < 2^w)

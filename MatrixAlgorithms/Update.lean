@@ -1,4 +1,5 @@
 import MatrixAlgorithms.Basic
+import RAMLib.Algebraic.Tabulate
 
 /-! In-place vector updates. Registers 0, 1 and 2 hold zero, one and the length.
 Register 3 is the counter. Register 4 points to the output, and the element block
@@ -32,17 +33,12 @@ theorem protected_ne {j : Reg} (h : Protected j) :
 
 variable {n w p b : ℕ} {s : D} {z : Fin n → ℕ ⊕ ℝ}
 
-/-- After i stores, the completed prefix is correct and cells outside it are untouched. -/
-structure Prefix (s : D) (p : ℕ) (z : Fin n → ℕ ⊕ ℝ) (i : ℕ) (d : D) : Prop where
-  keep : Keep s d
-  idx : d.regs 3 = .inl i
-  written : ∀ j : Fin n, j.val < i → d.mem (p + j.val) = z j
-  rest : Outside s d p i
+def slots : Tabulate 24 := ⟨3,2,1,4,8,10,by decide,by decide⟩
 
-def update (element : Block) : Block :=
-  .seq (.op (.const 3 (.word 0))) <|
-  .loop (belowLength 3 2) <|
-  .seq element (.seq (storeAt 8 10 4 3) (.op (.alu .wordAdd 3 ![3,1])))
+abbrev Prefix := Tabulate.Prefix (K := ℝ) (less := fun x y => some (decide (x < y)))
+  (n := n) slots Protected
+
+def update (element : Block) : Block := slots.program element
 
 /-- An element block may read the current cell, even when it doubles as its own output.
 Its cost includes all computations needed to produce the new value. -/
@@ -53,52 +49,9 @@ theorem updateCells_spec {element : Block} (valid : ∀ j, admissible w (z j) = 
       ∃ e, Exec w element d e b ∧ e.regs 8 = z j ∧ e.regs 3 = .inl j.val ∧
         Keep d e ∧ e.mem = d.mem) :
     ∃ t, Exec w (update element) s t (1 + (n * (b + 3 + 2) + 2)) ∧
-      Writes w (update element) s p n ∧ (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
-  have start : Prefix s p z 0 (s.set 3 (.inl 0)) := by
-    refine ⟨fun j hj => Function.update_of_ne hj.1 _ _, by simp [Data.set], ?_, fun _ _ => rfl⟩
-    exact fun _ h => False.elim (Nat.not_lt_zero _ h)
-  let step : Block := .seq element (.seq (storeAt 8 10 4 3) (.op (.alu .wordAdd 3 ![3,1])))
-  have next (i : ℕ) (d : D) (h : Prefix s p z i d) (hi : i < n) :
-      ∃ t, Exec w step d t (b + 3) ∧ Writes w step d p n ∧ Prefix s p z (i+1) t := by
-    let j : Fin n := ⟨i, hi⟩
-    obtain ⟨e, run, val, idx, keep, mem⟩ := eval j d h
-    have k := h.keep.trans keep
-    have hp : e.regs 4 = .inl p := (k 4 (by decide)).trans base
-    have one : e.regs 1 = .inl 1 := (k 1 (by decide)).trans header.one
-    have store := exec_storeAt (src := 8) (tmp := 10) hp idx (by change p+i < 2^w; omega)
-      (by decide) (by rw [val]; exact valid j)
-    rw [val] at store
-    let u := (e.set 10 (.inl (p+i))).write (p+i) (z j)
-    have inc := exec_wordAdd (x := u) (dst := 3) (a := 3) (b := 1) (u := i) (v := 1)
-      (by exact idx) (by exact one) (by omega : i+1 < 2^w)
-    refine ⟨_, run.seq (store.seq inc), ?_, ?_, ?_, ?_, ?_⟩
-    · exact AtOps.seq run.within (WritesIn.read pure)
-        (AtOps.seq store.within (writesAt hp idx (by change p+i < 2^w; omega)
-          (by simp [j,hi])) (WritesIn.read rfl))
-    · intro l hl
-      obtain ⟨h3, _, _, h10, _⟩ := protected_ne hl
-      simp [u, Data.set, Data.write, h3, h10, k l hl]
-    · simp [Data.set]
-    · intro l hl
-      by_cases eq : l = j
-      · subst l
-        simp [u, Data.set, Data.write, j]
-      have ne : l.val ≠ i := fun e => eq (Fin.ext e)
-      simp [u, Data.set, Data.write, Function.update_of_ne (by omega : p+l.val ≠ p+i),
-        mem, h.written l (by omega)]
-    · intro a ha
-      simp [u, Data.set, Data.write, Function.update_of_ne (by omega : a ≠ p+i),
-        mem, h.rest a (by omega)]
-  have bounds (i : ℕ) (d : D) (h : Prefix s p z i d) :=
-    And.intro h.idx ((h.keep 2 (by decide)).trans header.len)
-  obtain ⟨t, loop, done⟩ := scanExact (body := step) (b := b+3) 3 2 fit (Prefix s p z)
-    bounds start (fun i d h hi => let ⟨t,r,_,inv⟩ := next i d h hi; ⟨t,r,inv⟩)
-  have writes := writesScan (body := step) (b := b+3) (W := Set.Ico p (p+n)) 3 2 fit
-    (Prefix s p z) bounds start (fun i d h hi =>
-      let ⟨t,r,h',inv⟩ := next i d h hi; ⟨t,r.within,h',inv⟩)
-  exact ⟨t, (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).seq loop,
-    AtOps.seq (exec_word (s := s) (dst := 3) (Nat.two_pow_pos w)).within (WritesIn.read rfl) writes,
-    fun j => done.written j j.isLt, done.keep, done.rest⟩
+      Writes w (update element) s p n ∧ (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n :=
+  slots.spec Protected (fun _ h => ⟨h.1,(protected_ne h).2.2.2.1⟩)
+    (by decide) valid header.one header.len base fit room pure eval
 
 /-- Field entries are admissible at every width. -/
 theorem update_spec {element : Block} {v : Vec n}
