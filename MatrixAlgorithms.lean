@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Backfill
 import MatrixAlgorithms.Bisection
 import MatrixAlgorithms.Prepared
 import MatrixAlgorithms.Compact
