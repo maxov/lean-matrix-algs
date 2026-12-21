@@ -13,6 +13,8 @@ lake env lean --run Replay.lean RAMLib
 
 [IntegerSearch](Algebraic/IntegerSearch.lean) computes the natural ceiling of a field element and the integer square root of a natural supplied in a field register. Choose seven distinct registers via an embedding `Fin 7 ↪ Fin r`. Slot 0 holds the input and slot 3 receives the result. Doubling and halving take logarithmic time in the result plus one and require no memory. The size of the result does not constrain the address width. The [checks](IntegerChecks.lean) include a square root of 1,000,000 under a six-bit word setting.
 
+[Denominator.work](Algebraic/DenominatorWork.lean) recovers the reduced denominator from a single rational field cell. At each step the distance to the nearest integer preserves the denominator, and inversion of a nonzero distance reduces it by at least a factor of two. The accumulated product of these inverses gives the answer. For $b$ equal to the ceiling logarithm of the larger of the denominator and the rounded-up absolute input, the bound including halt is $26(b+1)^2$. This counts rational RAM instructions. It makes no claim about the bit cost of field arithmetic.
+
 ## Composing two implementations
 
 `Realizes p A B f T F` means that whenever the starting state represents an input `a` under `A`, the block `p` finishes in at most `T a` instructions. Its final state represents `f a` under `B`, and the two states satisfy `F`. A frame `Frame R W` allows changes to registers in `R` and memory addresses in `W`. All other locations must have their original values at exit.
