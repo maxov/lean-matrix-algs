@@ -146,4 +146,7 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
 - [x] Prove the permuted triangular matrix guarantee and cubic-logarithmic expected sparsity.
 - [ ] Match cubic-logarithmic expected construction work.
 - [x] Add regression proofs and update the guide.
-- [ ] Run the full verification suite.
+- [x] Run the full verification suite on the singular solver and triangular
+  factor theorem. At `f640a60` the build, audit of 24,639 declarations,
+  guide checks and kernel replay of all nine libraries passed.
+- [ ] Repeat the verification suite after the construction optimization.
