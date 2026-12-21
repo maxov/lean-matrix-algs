@@ -1,5 +1,5 @@
 import GraphAlgorithms.Endpoints
-import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.COO.Layout
 
 /-! Degree assembly uses the original weight array for both scatters.
 The vertex count at the end of the input also serves as the length

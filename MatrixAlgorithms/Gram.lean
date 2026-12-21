@@ -118,12 +118,6 @@ def gramCheck : Block := .seq transSetup (.seq rankTest (.op (.store 6 7)))
 /-- Includes the final store and halt. -/
 def gramTime (m d : ℕ) := 51+11*d*m+23*m+27*m^2+20*m^2*d+48*m^3
 
-def gramFlag (a : Table) := success (a.A * a.Aᵀ)
-
-theorem gramFlag_eq_one (a : Table) : gramFlag a = 1 ↔ LinearIndependent ℝ a.A.row := by
-  rw [← row_gram_iff]
-  simp [gramFlag,success]
-
 def gramReady : Rep real 24 Table := fun w a s =>
   s.regs 0 = .inl 0 ∧ Stored s 0 a ∧ GramLayout w a.m a.n 3 (3+a.m*a.n)
 

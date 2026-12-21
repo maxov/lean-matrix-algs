@@ -1,6 +1,6 @@
-import MatrixAlgorithms.Reductions
+import MatrixAlgorithms.Vector.Reduction
 import MatrixAlgorithms.Freivalds
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-! Convert one block of tape words, then compare real output vectors by

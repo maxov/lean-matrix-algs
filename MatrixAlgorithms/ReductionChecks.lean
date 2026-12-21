@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Reductions
+import MatrixAlgorithms.Vector.Reduction
 
 /-! Standalone executions, including degeneracies and nested scalar expressions. -/
 namespace MatrixAlgorithms.Vector

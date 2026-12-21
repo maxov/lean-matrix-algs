@@ -20,6 +20,19 @@ def program : Block := .seq (setup reuse) (loop A B 1 21)
 def fees := ∑ i ∈ Finset.range z.k, (work A B z (iterate A B z i) + 1 + 2)
 def budget := fees A B z + 23
 
+theorem zero_iterations (h : z.k = 0) : solve A B z = List.ofFn z.x ∧ budget A B z = 23 := by
+  simp [solve,iterate,richardson,budget,fees,h]
+
+theorem zero_dimension (h : z.n = 0) : solve A B z = List.ofFn z.x := by
+  have : IsEmpty (Fin z.n) := h ▸ inferInstanceAs (IsEmpty (Fin 0))
+  exact congrArg List.ofFn (Subsingleton.elim _ _)
+
+theorem one (h : z.k = 1) : solve A B z = List.ofFn (step A B z z.x) := by
+  rw [solve,h]; rfl
+
+theorem two (h : z.k = 2) : solve A B z = List.ofFn (step A B z (step A B z z.x)) := by
+  rw [solve,h]; rfl
+
 /-- A sequence of actual execution boundaries. This concerns the two
 linked calls in the body, independently of each operator's internal code. -/
 def History (w i : ℕ) (start last : D) : Prop :=

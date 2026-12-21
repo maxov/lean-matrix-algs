@@ -1,6 +1,6 @@
 # Low-rank matrix discrepancy
 
-Import `Discrepancy` to use the existence theorem, the rounding proof and the exact arithmetic routines. For Hermitian matrices $A_1,\ldots,A_n$ of size $d$ and rank at most $r\ge 1$, put $p=\max\{2,\lceil\log_2(2r)\rceil\}$. Given $z\in[-1,1]^n$, [the signing theorem](../Discrepancy.lean) gives signs $s_i\in\{-1,1\}$ satisfying
+Import [`Discrepancy.Existence`](Existence.lean) for the [signing theorem alone](Tests/Signing.lean). The [topic index](../docs/TOPICS.md#matrix-discrepancy) separates existence, rounding and exact arithmetic. For Hermitian matrices $A_1,\ldots,A_n$ of size $d$ and rank at most $r\ge 1$, put $p=\max\{2,\lceil\log_2(2r)\rceil\}$. Given $z\in[-1,1]^n$, [the signing theorem](../Discrepancy.lean) gives signs $s_i\in\{-1,1\}$ satisfying
 
 $$
 \left\|\sum_i(s_i-z_i)A_i\right\|_{\rm op}
@@ -8,7 +8,9 @@ $$
 $$
 
 ```lean
-import Discrepancy
+import Discrepancy.Existence
+import Discrepancy.RoundWork
+import Discrepancy.ColumnScan
 
 open MatrixDiscrepancy
 

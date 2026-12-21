@@ -16,6 +16,11 @@ abbrev Store := Table × Table
 def read (l : Table) (k : ℕ) : Cell :=
   (l.lookup k).getD (word 0)
 
+theorem read_shadow (l : Table) (i : ℕ) (x y : Cell) :
+    read ((i,x)::(i,y)::l) i = x := by simp [read]
+
+theorem val_read_nil (i : ℕ) : val (read [] i) = .inl 0 := rfl
+
 def decode (s : Store) : Data M r :=
   ⟨fun i => val (read s.1 i.val),fun i => val (read s.2 i)⟩
 

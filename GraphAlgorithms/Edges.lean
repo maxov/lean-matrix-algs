@@ -1,5 +1,5 @@
 import GraphAlgorithms.Basic
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Graph operators read three length-prefixed arrays in their supplied
 order. A coordinate records one oriented edge, including loops, parallel

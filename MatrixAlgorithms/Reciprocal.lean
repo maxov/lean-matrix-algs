@@ -33,8 +33,6 @@ theorem reciprocal_spec {s : D} {n p q w : ℕ} {x : Vec n} {src : Reg}
 end Kernel
 namespace Vector
 
-def reciprocals (x : List ℝ) := x.map (fun v => 1 / v)
-
 def reciprocalProgram : Block := .seq singleSetup (reciprocal 4)
 
 theorem reciprocal_time : Realizes reciprocalProgram (entry vectorEnc) (slice 0 vectorEnc)

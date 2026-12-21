@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Dense.Basic
 import MatrixAlgorithms.Dense
 import MatrixAlgorithms.VectorInput
 
@@ -8,27 +9,6 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib Kernel
 noncomputable section
 
 namespace Dense
-
-structure Input where
-  m : ℕ
-  n : ℕ
-  A : Matrix (Fin m) (Fin n) ℝ
-  x : Vec n
-
-def rows {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) := List.ofFn fun i => List.ofFn (A i)
-
-def pack (a : Input) := (List.ofFn a.x, rows a.A)
-
-theorem pack_injective : Function.Injective pack := by
-  rintro ⟨m,n,A,x⟩ ⟨r,c,B,y⟩ h
-  obtain ⟨hx, ha⟩ := Prod.mk.inj h
-  have hn : n = c := by simpa using congrArg List.length hx
-  have hm : m = r := by simpa [rows] using congrArg List.length ha
-  subst r c
-  dsimp only [rows] at hx ha
-  have hab : A = B := Matrix.ext fun i j => congrFun (List.ofFn_injective
-    (congrFun (List.ofFn_injective ha) i)) j
-  rw [hab, List.ofFn_injective hx]
 
 def enc : ValueEncoding real Input :=
   (encProd vectorEnc (encList vectorEnc)).comap pack pack_injective

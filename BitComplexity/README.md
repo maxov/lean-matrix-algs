@@ -2,6 +2,8 @@
 
 These results distinguish exact arithmetic instructions, Boolean stream input and tape transitions. The matrix and graph kernels do not import this library.
 
+For pure bit bounds use [`BitComplexity.IntegerDot`](IntegerDot.lean) and [`BitComplexity.Fraction`](Fraction.lean). The [topic index](../docs/TOPICS.md#bit-complexity) lists the tape programs and their charges. [Division](Tests/Fractions.lean) illustrates how to use a width bound with a value theorem.
+
 ## Signed integer dot product
 
 [Small](IntegerDot.lean) bounds each input magnitude by a strict power of two. Partial sums on arbitrary subsets have at most `2b + clog₂(n+1) + 2` signed bits. The fixed-width sign and magnitude encoding is injective on that domain.

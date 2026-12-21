@@ -17,12 +17,6 @@ def tableEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordere
 
 instance : RealEncodable Table := ⟨tableEnc⟩
 
-structure Square (K : Type := ℝ) where
-  n : ℕ
-  A : Matrix (Fin n) (Fin n) K
-
-def Square.table {K : Type} (a : Square K) : Table K := ⟨a.n,a.n,a.A⟩
-
 def squareEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (Square K) :=
   (tableEnc K).comap Square.table (by
     rintro ⟨n,A⟩ ⟨m,B⟩ h

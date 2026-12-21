@@ -1,4 +1,4 @@
-import MatrixAlgorithms.OperatorAlgebra
+import MatrixAlgorithms.Operator.Algebra
 
 /-! Reuse the forward representation for a second, reverse-shaped view.
 A typical application is a matrix and its transpose. The middle map can

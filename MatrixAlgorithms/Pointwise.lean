@@ -32,7 +32,6 @@ end Kernel
 
 namespace Vector
 
-def pointwise (f : ℝ → ℝ → ℝ) (a : PairInput) := List.ofFn fun i => f (a.x i) (a.y i)
 def zipProgram (op : Block) : Block := .seq pairSetup (update (.seq (pair 4) op))
 
 variable {op : Block} {b : ℕ} {f : ℝ → ℝ → ℝ}
@@ -41,19 +40,11 @@ theorem zip_time (h : Binary op f b) :
     Realizes (zipProgram op) (entry pairEnc) (slice 0 vectorEnc) (pointwise f)
       (fun a => a.n*(b+9)+8) vectorFrame := by
   rintro w a _ ⟨wide,fit,rfl⟩
-  obtain ⟨d,start,⟨hs,right,y,room⟩,mem⟩ := pair_setup (a := a) rfl (initial_slice _) wide fit.1
-  have := hs.room
-  obtain ⟨t,run,_,data,keep,rest⟩ := zip_spec h hs.toBounds hs.left right hs.left (by decide)
-    (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) room (by omega) (by omega) hs.values y
-  have same := (congrFun mem 0).symm.trans hs.length
-  refine ⟨t,(start.seq run).within.mono ?_,vector_result ((keep 0 (by decide)).trans hs.zero)
-    (by omega) ((rest _ (by omega)).trans hs.length) data, ?_⟩
-  · dsimp
-    rw [show 4+b+3+2 = b+9 by omega]
-    omega
+  obtain ⟨d,start,ready,mem⟩ := pair_setup (a := a) rfl (initial_slice _) wide fit.1
+  obtain ⟨t,run,_,out,rest⟩ := zip_step h ready
+  refine ⟨t,(start.seq run).within.mono (by dsimp; omega),out,?_⟩
   intro n hn i hi
-  have eq := Sum.inl.inj (hn.symm.trans same)
-  exact (rest _ (by omega)).trans (congrFun mem i)
+  exact (rest n ((congrFun mem 0).trans hn) i hi).trans (congrFun mem i)
 
 theorem zip_work (h : Binary op f b) (pc : (zipProgram op).size < 2^8) :
     RealComputableInO (pointwise f) (· + 1) PairInput.n := by
@@ -73,23 +64,6 @@ theorem min_work : RealComputableInO (pointwise min) (· + 1) PairInput.n :=
 
 theorem max_work : RealComputableInO (pointwise max) (· + 1) PairInput.n :=
   zip_work larger (by decide)
-
-example (x y : ℝ) : ∃ t, ExecutesSlice (M := real) 8 ((zipProgram (checkedDiv 8 9 10)).program 0)
-    (.initList (.inl 0) (pairEnc.encode ⟨2,![x,y],![0,2]⟩)) [.inl 2,.inr 0,.inr (y/2)] t ∧
-      t ≤ 35 := by
-  let a : PairInput := ⟨2,![x,y],![0,2]⟩
-  have ok : entry pairEnc 8 a (initial (pairEnc.encode a)) := by
-    refine ⟨le_rfl,⟨?_,?_⟩,rfl⟩
-    · change 6 ≤ 2^8
-      decide
-    · change ∀ v ∈ ([.inl 2,.inr x,.inr y,.inl 2,.inr 0,.inr 2] : Cells), admissible 8 v = true
-      simp [admissible]
-  have run := (zip_time divide).executesSlice ok (by decide)
-  have eq : pointwise (· / ·) a = [0,y/2] := by
-    change [x/0,y/2] = _
-    rw [div_zero]
-  rw [eq] at run
-  exact run
 
 end Vector
 end

@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Indexed
-import MatrixAlgorithms.Sparse
+import MatrixAlgorithms.COO.Basic
 
 /-! Coordinate-list multiplication on Frontier's exact-real machine. The
 destination is set to zero before the first entry is read. Stored zeros,

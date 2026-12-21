@@ -1,4 +1,4 @@
-import MatrixAlgorithms.DenseWork
+import MatrixAlgorithms.Dense.Layout
 
 /-! Richardson input and the persistent state of the outer loop. The input is a dense
 matrix-vector instance (initial iterate first), followed by the right-hand side, rate

@@ -25,10 +25,5 @@ theorem test_eq {s : Store} {b : Bool} (c : Cond M r)
     · exact compare_eq f (fun i => reg (a i) s) h
     contradiction
 
-example (l : Table) (i : ℕ) (x y : Cell) :
-    read ((i,x)::(i,y)::l) i = x := by simp [read]
-
-example (i : ℕ) : val (read [] i) = .inl 0 := rfl
-
 end
 end BitComplexity.Wire.RAM

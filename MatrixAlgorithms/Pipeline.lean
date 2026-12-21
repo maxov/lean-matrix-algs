@@ -1,4 +1,4 @@
-import MatrixAlgorithms.PairReduction
+import MatrixAlgorithms.Vector.Reduction
 import RAMLib.Algebraic.Routine
 
 /-! Composable binary passes. Setup and output conversion occur once for
@@ -24,29 +24,14 @@ def load : Routine inputs pairReady id where
     obtain ⟨t,run,out,mem⟩ := pair_setup (a := a) zero h wide size
     exact ⟨t,run.within,out,⟨by simp,fun j _ => congrFun mem j⟩⟩
 
-def replace (f : ℝ → ℝ → ℝ) (a : PairInput) : PairInput :=
-  ⟨a.n,fun i => f (a.x i) (a.y i),a.y⟩
-
 def map (e : Scalar f) : Routine pairReady pairReady (replace f) where
   code := update (.seq (pair 4) e.code)
   cost a := (e.cost+9)*a.n+3
   effect := vectorFrame
   call := by
-    rintro w a s ⟨hs,right,y,room⟩
-    have := hs.room
-    obtain ⟨t,run,_,data,keep,rest⟩ := zip_spec e.correct hs.toBounds hs.left right hs.left
-      (by decide) (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) room (by omega) (by omega) hs.values y
-    refine ⟨_,run.within.mono ?_,⟨⟨⟨(keep 1 (by decide)).trans hs.one,(keep 2 (by decide)).trans hs.len⟩,
-      (keep 0 (by decide)).trans hs.zero,(keep 4 (by decide)).trans hs.left,
-      (rest 0 (by omega)).trans hs.length,data,hs.room⟩,(keep 5 (by decide)).trans right,
-      fun i => (rest (a.n+2+i.val) (by omega)).trans (y i),room⟩,?_⟩
-    · dsimp only
-      rw [show 4+e.cost+3+2 = e.cost+9 by omega,Nat.mul_comm a.n]
-      omega
-    intro n hn
-    have eq := Sum.inl.inj (hn.symm.trans hs.length)
-    rw [eq]
-    exact rest
+    intro w a s h
+    obtain ⟨t,run,ready,_,frame⟩ := zip_step e.correct h
+    exact ⟨t,run.within.mono (by dsimp; rw [Nat.mul_comm a.n]; omega),ready,frame⟩
 
 def collect (e : Scalar f) : Routine pairReady (scalarRegs 0 11) (sumPairs f) where
   code := e.call

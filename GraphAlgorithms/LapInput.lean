@@ -1,4 +1,4 @@
-import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.COO.Layout
 import GraphAlgorithms.LapDiagonal
 
 namespace GraphAlgorithms.LapMatrix

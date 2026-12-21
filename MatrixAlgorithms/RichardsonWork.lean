@@ -67,6 +67,14 @@ theorem solve_run (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w
     ⟨⟨wide, fit, rfl⟩, room a hw⟩ pc
   exact ⟨n, run, bound.trans (le_of_eq (by unfold stepCost budget; ring))⟩
 
+/-- With zero iterations even an arbitrary nonzero initial iterate must be returned intact. -/
+theorem zero_steps (a : Input) (hk : a.k = 0) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w) (fit : InputFits w (enc.encode a)) :
+    ∃ n, ExecutesSlice (M := real) w (program.program 0) (.initList (.inl 0) (enc.encode a))
+      (vectorEnc.encode (List.ofFn a.x)) n ∧ n ≤ 22 := by
+  simpa only [solve, richardson, budget, hk, Function.iterate_zero_apply, Nat.zero_mul, Nat.add_zero]
+    using solve_run a hw fit
+
 /-- The actual output of the assembled program satisfies the contraction estimate
 when the supplied matrix and rate meet its hypotheses. -/
 theorem solve_approx (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w)

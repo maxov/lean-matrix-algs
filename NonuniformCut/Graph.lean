@@ -1,6 +1,6 @@
 import NonuniformCut.Gap
 import GraphAlgorithms.Cut
-import MatrixAlgorithms.Sparse
+import MatrixAlgorithms.COO.Basic
 
 /-! Evaluate either the capacity or the demand of a cut on an edge list.
 Each edge contributes in its stored orientation, so there is no factor of two. -/

@@ -1,6 +1,7 @@
 import GraphAlgorithms.Incidence
 import GraphAlgorithms.Endpoints
-import MatrixAlgorithms.NormalWork
+import MatrixAlgorithms.Operator.Normal
+import MatrixAlgorithms.Solver.Richardson
 
 /-! The same normal equation construction with an implicit incidence
 matrix. The two orientations share an edge list. -/
@@ -29,15 +30,14 @@ theorem query_cost (G : Graph n m) (μ : ℝ) (x : Vec n) :
 
 def problem (G : Graph n m) (μ : ℝ) (p x b : Vec n) (η : ℝ) (k : ℕ) :
     Preconditioned.Input (Shifted (fun m n => Graph n m)) Diag :=
-  ⟨n,data G μ,⟨rfl,p⟩,x,b,η,k⟩
+  Solver.diagonalProblem (data G μ) p x b η k
 
 theorem solve_time (G : Graph n m) (μ : ℝ) (p x b : Vec n) (η : ℝ) (k : ℕ) {w : ℕ}
     (fit : Solver.Fits op diagonal.plan (problem G μ p x b η k) w) :
     Solver.ReturnsWithin op diagonal.plan (problem G μ p x b η k) w
       (k*(54*m+67*n+278)+23) := by
-  rw [show 54*m+67*n+278 = 54*m+36*n+241 + (10*n+4) + 21*n + 33 by omega]
-  exact Solver.solve_time op diagonal.plan _ fit (fun v => (query_cost G μ v).le)
-    (fun _ => le_rfl)
+  rw [show 54*m+67*n+278 = 54*m+36*n+241 + 31*n + 37 by omega]
+  exact Solver.diagonal_time op _ fit (fun v => (query_cost G μ v).le)
 
 end
 end GraphAlgorithms.ShiftedLap

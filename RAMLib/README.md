@@ -9,16 +9,16 @@ lake env lean --run Replay.lean RAMLib
 
 ## Verify a new function
 
-Open [Regression.lean](Regression.lean) and follow `opposite_work`. The entire example uses Frontier's `Code`, assembler, execution and complexity definitions. Run it with `lake env lean RAMLib/Regression.lean` after building the library.
+Import [`RAMLib.Algebraic.Negation`](Algebraic/Negation.lean) and follow `RAMLib.Algebraic.Negation.opposite_work`. The entire example uses Frontier's `Code`, assembler, execution and complexity definitions. Run it with `lake env lean RAMLib/Algebraic/Negation.lean` after building the library.
 
 1. **Choose the mathematical function and the external encoding.** Here `opposite (x : ℝ) := -x`. Frontier's `encReal` puts x in one field cell. Use `entry` to state that memory address 0 contains x and register 0 contains the word zero. The other register is free for scratch.
 2. **Prove one instruction at a time.** `load_spec` uses `exec_read` to prove a load into register 1. Its address fits at every width and a field value is admissible. `negate_spec` uses Frontier's weakest precondition to establish the new value in the same register. Each can only change register 1.
 3. **Connect the calls.** `load_spec.compFrame negate_spec` supplies the exact intermediate state to the negation. Compose with `storeScalar 0 1` to write the answer and obtain `slice 0 encReal`. It certifies the pointer, length, contents and admissibility. The block costs at most three steps and changes at most register 1 and cell 0.
 4. **Prove the external theorem.** `program_spec.work` needs a word bound for the labels, a proof of `entry` on `State.initList`, and the numerical bound including halt. Two bits suffice for labels 0 through 3. The resulting theorem is `RealComputableInO opposite (fun _ => 1)` with constant 4. Its witness is one assembled program for every real input and every admitted fitting width.
 
-The file also checks failure cases. An incorrect address tag can fault. Storing a value back unchanged still requires write permission. Omitting an instruction from a tight budget breaks the contract.
+[Regression.lean](Regression.lean) checks failure cases separately. An incorrect address tag can fault. Storing a value back unchanged still requires write permission. Omitting an instruction from a tight budget breaks the contract.
 
-For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) starts from the ordinary function $\sum_i R_i f_i^2$. The [scalar compiler](../MatrixAlgorithms/Scalar.lean) derives two multiplications and a `Kernel.Binary` proof for [the pair reduction](../MatrixAlgorithms/PairReduction.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../GraphAlgorithms/Energy.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
+For a variable-size example, [flow energy](../GraphAlgorithms/FlowEnergy.lean) starts from the ordinary function $\sum_i R_i f_i^2$. The [scalar compiler](../MatrixAlgorithms/Scalar.lean) derives two multiplications and a `Kernel.Binary` proof for [the pair reduction](../MatrixAlgorithms/Vector/Reduction.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../GraphAlgorithms/Energy.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
 
 ## Scalar routines
 
@@ -41,7 +41,7 @@ Use [Routine](GenericRAM/Routine.lean) to keep the program, price, effect and `R
 `Realizes p A B f T F` means that whenever the starting state represents an input `a` under `A`, the block `p` finishes in at most `T a` instructions. Its final state represents `f a` under `B`, and the two states satisfy `F`. A frame `Frame R W` allows changes to registers in `R` and memory addresses in `W`. All other locations must have their original values at exit.
 
 ```lean
-import RAMLib
+import RAMLib.GenericRAM.Composition
 open RAMLib Cslib.GenericRAM
 
 example {M : Model} {r : ℕ} {α β γ : Type} {p q : Code M r}

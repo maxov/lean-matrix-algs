@@ -3,6 +3,7 @@ module
 public import RAMLib.Algebraic.Allocation
 public import RAMLib.Algebraic.DenominatorWork
 public import RAMLib.Algebraic.Floor
+public import RAMLib.Algebraic.Negation
 public import RAMLib.Algebraic.RationalBlock
 public import RAMLib.Algebraic.Region
 public import RAMLib.Algebraic.Routine

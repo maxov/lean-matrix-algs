@@ -1,4 +1,4 @@
-import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.COO.MulVec
 import MatrixAlgorithms.Transpose
 
 /-! Assembled coordinate-list multiplication, including setup and halt. -/
@@ -15,7 +15,7 @@ example : ∃ t, ExecutesSlice (M := real) 8 (program.program 16)
     change ∀ v ∈ ([.inl 2,.inl 0,.inl 0,.inl 2,.inl 0,.inl 0,.inl 2,.inr 3,.inr 4,
       .inl 2,.inl 1,.inr 5] : Cells), admissible 8 v = true
     simp [admissible]
-  have run := mv_time.executesSlice ok (by decide)
+  have run := mulVec_time.executesSlice ok (by decide)
   have h : duplicate.A.matrix.mulVec duplicate.x = ![35,0] := by
     funext i
     rw [mul_apply]
@@ -35,7 +35,7 @@ example : ∃ t, ExecutesSlice (M := real) 8 (program.program 16)
     refine ⟨⟨le_rfl, ⟨by decide, ?_⟩, rfl⟩, by decide⟩
     change ∀ v ∈ ([.inl 0,.inl 0,.inl 0,.inl 2,.inl 0] : Cells), admissible 8 v = true
     simp [admissible]
-  have run := mv_time.executesSlice ok (by decide)
+  have run := mulVec_time.executesSlice ok (by decide)
   have h : noEntries.A.matrix.mulVec noEntries.x = 0 := by
     funext i
     rw [mul_apply]

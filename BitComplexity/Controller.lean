@@ -82,7 +82,5 @@ def controller : Table 6 Symbol Stage := fun q input h =>
 
 def tm := machine .ready controller
 
-example : Finite (Control 6 Symbol Stage) := by infer_instance
-
 end
 end BitComplexity.Bit

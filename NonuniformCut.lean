@@ -1,8 +1,10 @@
 import NonuniformCut.CubeCuts
 import NonuniformCut.Embedding
+import NonuniformCut.EndToEnd
+import NonuniformCut.Graph
 import NonuniformCut.GraphRAM
 import NonuniformCut.ReductionRAM
-import NonuniformCut.ScoreExamples
+import NonuniformCut.ScoreWork
 
 /-! Nonuniform sparsest cut with finite sign sampling.
 

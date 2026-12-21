@@ -1,4 +1,4 @@
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 import MatrixAlgorithms.OperatorStack
 
 /-!

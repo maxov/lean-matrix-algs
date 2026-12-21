@@ -36,12 +36,6 @@ theorem triples_injective {A B : COO m n z} (h : A.triples = B.triples) : A = B 
   unfold height weights columns
   omega
 
-structure Table where
-  m : ℕ
-  n : ℕ
-  z : ℕ
-  A : COO m n z
-
 def tableEnc : ValueEncoding real Table :=
   (encProd triplesEnc (encProd encWord encWord)).comap (fun a => (a.A.triples, a.m, a.n)) (by
     rintro ⟨m,n,z,A⟩ ⟨m',n',z',B⟩ h
@@ -52,9 +46,6 @@ def tableEnc : ValueEncoding real Table :=
     rw [triples_injective h])
 
 instance : RealEncodable Table := ⟨tableEnc⟩
-
-structure Input extends Table where
-  x : Vec n
 
 def enc : ValueEncoding real Input :=
   (encProd triplesEnc (encProd encWord vectorEnc)).comap

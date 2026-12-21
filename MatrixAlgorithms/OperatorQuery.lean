@@ -74,21 +74,31 @@ theorem query {s : D} (zero : s.regs 0 = .inl 0)
 
 def width := Cslib.WordRAM.logWidth 8 (extent A z + (program A).size)
 
+/-- Single encoded query through halt. Width covers the program, the input
+and all scratch. The call proof reads each needed cell directly. -/
+theorem query_run (wide : A.width z ≤ w) :
+    ∃ t, ExecutesSlice (M := real) w ((program A).program 16)
+      (.initList (.inl 0) ((encoding A).encode z)) (vectorEnc.encode (result A z)) t ∧
+      t ≤ A.cost z.a z.x + 14 := by
+  have hw := (space_of_width wide).2
+  obtain ⟨_,⟨_,time,exec⟩,out,_⟩ := query A z (w := w) (s := initial ((encoding A).encode z))
+    rfl (initial_slice _) (by omega)
+  exact ⟨_,out.halt exec (by omega),by omega⟩
+
 theorem uniform :
     UniformComputableInTime (encoding A) vectorEnc (result A) (fun z _ => A.cost z.a z.x+14)
       (fun z w => width A z ≤ w) := by
-  refine ⟨24,(program A).program 16,fun x _ =>
-    ⟨InputFits.exists_ge _ _,result A x,rfl,fun k wide _ => ?_⟩⟩
-  have hw := (space_of_width wide).2
-  obtain ⟨_,⟨_,time,exec⟩,out,_⟩ := query A x (w := k) (s := initial ((encoding A).encode x))
-    rfl (initial_slice _) (by omega)
-  exact ⟨_,out.halt exec (by omega),by dsimp only; omega⟩
+  exact ⟨24,(program A).program 16,fun x _ =>
+    ⟨InputFits.exists_ge _ _,result A x,rfl,fun _ wide _ => A.query_run x wide⟩⟩
 
 theorem work {size : Application F → ℕ} {c : ℕ} (pos : 0 < c)
     (price : ∀ z, A.cost z.a z.x + 14 ≤ c*(size z+1)) :
     UniformComputableInO (encoding A) vectorEnc (result A) size (· + 1)
       (fun z w => width A z ≤ w) :=
   ⟨_,uniform A,c,0,pos,fun x _ _ _ _ _ => price x⟩
+
+alias query_call := query
+alias query_work := work
 
 end
 end MatrixAlgorithms.Operator.Plan

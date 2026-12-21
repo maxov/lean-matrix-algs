@@ -101,5 +101,17 @@ theorem endpoint : Endpoint := by
 theorem signing : SigningBound :=
   signing_of_normalized (normalized_of_endpoint endpoint)
 
+/-- The discrepancy theorem, with both norms written as norms of continuous
+linear operators on Euclidean space. There are no algorithmic hypotheses. -/
+theorem signing_operatorNorm (n d r : ℕ) (hr : 1 ≤ r)
+    (A : Fin n → Matrix (Fin d) (Fin d) ℂ)
+    (hA : ∀ i, (A i).IsHermitian) (hrk : ∀ i, (A i).rank ≤ r)
+    (z : Fin n → ℝ) (hz : ∀ i, |z i| ≤ 1) :
+    ∃ s : Fin n → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧
+      ‖Matrix.toEuclideanLin (∑ i, (s i - z i) • A i) |>.toContinuousLinearMap‖ ≤
+        32 * Real.sqrt ((max 2 (Nat.clog 2 (2*r)) : ℕ) : ℝ) *
+          Real.sqrt ‖Matrix.toEuclideanLin (∑ i, A i ^ 2) |>.toContinuousLinearMap‖ := by
+  exact signing n d r hr A hA hrk z hz
+
 end
 end MatrixDiscrepancy

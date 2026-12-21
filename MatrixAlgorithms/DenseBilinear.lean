@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Bilinear
-import MatrixAlgorithms.DenseWork
+import MatrixAlgorithms.Dense.Layout
 
 /-! Row-wise matrix-vector multiplication followed by a dot product.
 The destination skips the left operand even for a matrix with no columns. -/

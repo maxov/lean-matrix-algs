@@ -8,36 +8,6 @@ namespace MatrixAlgorithms
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 noncomputable section
 
-namespace Operator
-structure Diag (m n : ℕ) where
-  square : m = n
-  values : Vec m
-
-def diagonal : Family Diag where
-  cells d := vectorEnc.encode (List.ofFn d.values)
-  inj := by
-    rintro m n ⟨rfl,x⟩ ⟨_,y⟩ eq
-    have h : x = y := List.ofFn_injective (vectorEnc.injective eq)
-    subst y
-    rfl
-  action d := d.square ▸ (Matrix.diagonal d.values).mulVecLin
-  cost {m _} _ _ := 10*m+4
-  code := diag
-  correct := by
-    rintro m n ⟨rfl,v⟩
-    exact diagonal_map v
-
-def unit : Family (fun m n => PLift (m = n)) where
-  cells _ := []
-  inj := fun _ => Subsingleton.elim _ _
-  action {m _} d := d.down ▸ (LinearMap.id : Vec m →ₗ[ℝ] Vec m)
-  cost {m _} _ _ := 7*m+3
-  code := Kernel.copy 5
-  correct := by
-    rintro m n ⟨rfl⟩
-    exact identity m
-
-end Operator
 namespace Preconditioned
 open Operator
 

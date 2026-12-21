@@ -1,4 +1,4 @@
-import MatrixAlgorithms.Types
+import MatrixAlgorithms.Vector.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
@@ -29,14 +29,15 @@ def project (x : Vec n) : Vec n := fun i => min (max (x i) (C.lower i)) (C.upper
 theorem feasible_project (x : Vec n) : C.Feasible (C.project x) :=
   fun i => ⟨le_min (le_max_right ..) (C.ordered i),min_le_right ..⟩
 
-def distSq (x y : Vec n) := ∑ i, (x i - y i)^2
+def distSq (x y : Vec n) := Vector.squaredDistance ⟨n,x,y⟩
 def diameterSq := distSq C.upper C.lower
 
 theorem distSq_nonneg (x y : Vec n) : 0 ≤ distSq x y :=
-  Finset.sum_nonneg fun _ _ => sq_nonneg _
+  Vector.squaredDistance_nonneg _
 
 theorem diameter_bound {x y : Vec n} (hx : C.Feasible x) (hy : C.Feasible y) :
     distSq x y ≤ C.diameterSq := by
+  unfold diameterSq distSq Vector.squaredDistance
   apply Finset.sum_le_sum
   intro i _
   have h₁ := hx i
@@ -114,7 +115,7 @@ private theorem projected (h : Curvature A L) (hy : C.Feasible y) (x : Vec n) :
     let p := C.step A b (1/L) x
     dotProduct (A x-b) (p-y) + L/2 * distSq p x ≤ L/2 * (distSq x y - distSq p y) := by
   intro p
-  unfold dotProduct distSq
+  unfold dotProduct distSq Vector.squaredDistance
   rw [← Finset.sum_sub_distrib,Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro i _
@@ -127,7 +128,7 @@ theorem descent (h : Curvature A L) (hy : C.Feasible y) (x : Vec n) :
     value A b p - value A b y ≤ L/2 * (distSq x y - distSq p y) := by
   intro p
   have smooth := h.smooth (p-x)
-  rw [show dotProduct (p-x) (p-x) = distSq p x by simp [dotProduct,distSq,sq]] at smooth
+  rw [show dotProduct (p-x) (p-x) = distSq p x by exact (Vector.squaredDistance_eq ⟨n,p,x⟩).symm] at smooth
   have grad : dotProduct (A x-b) (p-y) =
       dotProduct (A x-b) (p-x) - dotProduct (A x-b) (y-x) := by
     simp only [dotProduct_sub]
@@ -150,7 +151,7 @@ theorem feasible_iterate (hx : C.Feasible x) (η : ℝ) (k : ℕ) :
 theorem monotone_step (h : Curvature A L) (hx : C.Feasible x) :
     value A b (C.step A b (1/L) x) ≤ value A b x := by
   have d := descent b h hx x
-  rw [show distSq x x = 0 by simp [distSq]] at d
+  rw [show distSq x x = 0 by simp [distSq,Vector.squaredDistance]] at d
   linarith only [d,mul_nonneg h.positive.le (distSq_nonneg (C.step A b (1/L) x) x)]
 
 /-- The bound is for the last iterate, so no extra average is computed. -/

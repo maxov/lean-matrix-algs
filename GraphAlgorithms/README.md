@@ -2,6 +2,8 @@
 
 `import GraphAlgorithms` provides the weighted graph definitions and verified programs on CSLib Frontier's exact-real RAM. The graph has n vertices and m stored edges. Each edge has two endpoints and a nonnegative real weight. Parallel edges count separately, loops contribute zero to energy, and the vertex vector includes isolated vertices.
 
+See the [topic index](../docs/TOPICS.md#graph-algorithms) for focused imports. [Basic](Basic.lean), [Cut](Cut.lean) and [Energy.Basic](Energy/Basic.lean) contain the mathematical definitions. The [edge scan](Energy/Scan.lean) feeds the [energy and capacity API](Energy.lean).
+
 | Mathematical function | Theorem | Instructions including halt |
 | --- | --- | --- |
 | ∑ Rᵢ fᵢ² | [`flowEnergy_work`](FlowEnergy.lean) | ≤ 10m + 11 |
@@ -31,7 +33,7 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 [The graph identity](Basic.lean) rewrites xᵀLx as a sum over edges. [The cut identity](Cut.lean) specializes the same expression to capacity. The [view rule](../RAMLib/Algebraic/Function.lean) then reuses the energy bound without changing the machine input or output.
 
 ```lean
-import GraphAlgorithms
+import GraphAlgorithms.Energy
 open GraphAlgorithms Cslib.GenericRAM.Algebraic
 
 example : RealComputableInO (fun a : Cut.Instance => a.graph.energy (Cut.indicator a.side))
@@ -62,7 +64,7 @@ The [smoothing program](SmoothingWork.lean) reads the three edge arrays, the inp
 
 ## Laplacian refinement
 
-[Refinement](Refinement.lean) starts at zero and adds a correction for b − Lx at each step. The [solver interface](Solver.lean) asks for a factor of two improvement in the energy seminorm only on the range of L. The [iteration input](Iteration.lean) contains the three edge arrays, a length-prefixed b and k. Consistency is a proof obligation. No solution or prepared solver data is encoded.
+The [projection solver](Solver/Projection.lean) is a minimal instance for idempotent Laplacians. [Refinement](Refinement.lean) starts at zero and adds a correction for b − Lx at each step. The [solver interface](Solver.lean) asks for a factor of two improvement in the energy seminorm only on the range of L. The [iteration input](Iteration.lean) contains the three edge arrays, a length-prefixed b and k. Consistency is a proof obligation. No solution or prepared solver data is encoded.
 
 For preparation time P and query time Q, [Solver.refinement](SolverWork.lean) costs at most P + 4n + 31 + k(Q + 24n + 38m + 37) instructions through halt. Its answer satisfies the relative bound 2⁻ᵏ for every solution. The word bound in `Solver.work` allows space for three vectors and the solver's own scratch. A [two-vertex check](SolverChecks.lean) verifies two iterations, including a zero residual, within 325 instructions.
 

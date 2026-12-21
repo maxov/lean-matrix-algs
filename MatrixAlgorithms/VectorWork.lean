@@ -6,11 +6,6 @@ namespace MatrixAlgorithms.Vector
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 
-def sum (a : PairInput) := List.ofFn (a.x + a.y)
-def diagonal (a : PairInput) := List.ofFn ((Matrix.diagonal a.x).mulVec a.y)
-def scaled (a : ScaleInput) := List.ofFn (a.c • a.x)
-def inner (a : PairInput) := dotProduct a.x a.y
-
 /-- Preserve the entire memory outside the first vector's data, including its length. -/
 def vectorFrame (s t : D) := ∀ n, s.mem 0 = .inl n → Outside s t 1 n
 
@@ -22,20 +17,29 @@ private theorem finish {w n : ℕ} {s t : D} {x z : Vec n} (hs : Ready w n x s)
   intro m h
   exact (Sum.inl.inj (hs.length.symm.trans h)) ▸ rest
 
-def intermediate (a : PairInput) : PairInput := ⟨a.n,a.x+a.y,a.y⟩
+/-- In-place pointwise pass, including the exact loop count and the live
+input relation needed to compose another pass. -/
+theorem zip_step {op : Block} {f : ℝ → ℝ → ℝ} {b w : ℕ} {a : PairInput} {s : D}
+    (operate : Binary op f b) (h : pairReady w a s) :
+    ∃ t, Exec w (update (.seq (pair 4) op)) s t (1+(a.n*(b+9)+2)) ∧
+      pairReady w (Pipeline.replace f a) t ∧
+      slice 0 vectorEnc w (pointwise f a) t ∧ vectorFrame s t := by
+  obtain ⟨hs,right,y,room⟩ := h
+  have := hs.room
+  obtain ⟨t,run,_,data,keep,rest⟩ := zip_spec operate hs.toBounds hs.left right hs.left
+    (by decide) (by omega : 1+a.n ≤ 2^w) (by omega) (by omega) room (by omega) (by omega) hs.values y
+  rw [show 4+b+3+2 = b+9 by omega] at run
+  refine ⟨t,run,?_,finish hs data keep rest⟩
+  exact ⟨⟨⟨(keep 1 (by decide)).trans hs.one,(keep 2 (by decide)).trans hs.len⟩,
+    (keep 0 (by decide)).trans hs.zero,(keep 4 (by decide)).trans hs.left,
+    (rest 0 (by omega)).trans hs.length,data,hs.room⟩,(keep 5 (by decide)).trans right,
+    fun i => (rest (a.n+2+i.val) (by omega)).trans (y i),room⟩
 
 theorem add_step {w : ℕ} {a : PairInput} {s : D} (h : pairReady w a s) :
     ∃ t, Exec w Kernel.add s t (1+(a.n*10+2)) ∧ pairReady w (intermediate a) t ∧
       slice 0 vectorEnc w (sum a) t ∧ vectorFrame s t := by
-  obtain ⟨hs, right, y, fit⟩ := h
-  have room := hs.room
-  obtain ⟨t, run, _, data, keep, rest⟩ := Kernel.add_spec hs.toBounds hs.left right
-    (by omega : a.n < 2^w) (by omega) fit (by omega) hs.values y
-  refine ⟨t,run,?_,finish hs data keep rest⟩
-  exact ⟨⟨⟨(keep 1 (by decide)).trans hs.one,(keep 2 (by decide)).trans hs.len⟩,
-    (keep 0 (by decide)).trans hs.zero,(keep 4 (by decide)).trans hs.left,
-    (rest 0 (by omega)).trans hs.length,data,room⟩,(keep 5 (by decide)).trans right,
-    fun i => (rest (a.n+2+i.val) (by omega)).trans (y i),fit⟩
+  exact zip_step (op := .op (.alu .add 8 ![8,9])) (f := (· + ·)) (b := 1)
+    (binary_one rfl (fun _ _ _ _ ha hb => exec_add ha hb)) h
 
 theorem add_spec : Realizes Kernel.add pairReady (slice 0 vectorEnc) sum
     (fun a => 1 + (a.n * 10 + 2)) vectorFrame := by

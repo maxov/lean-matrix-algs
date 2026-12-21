@@ -1,5 +1,7 @@
 # Reusable algorithms and execution proofs
 
+For the current imports and API names, see the [navigation migration guide](docs/MIGRATION.md). This ledger records the earlier implementation work.
+
 Base checked on 2026-12-21 against [remote main](https://github.com/maxov/lean-matrix-algs/commit/fee97994653889de0148a008f1578f4bad7d09d6). The [migration ledger](MIGRATION.md) describes the earlier machine migration. This ledger tracks the subsequent library work. A block theorem alone does not establish an end-to-end runtime.
 
 ## Stage ledger

@@ -1,6 +1,6 @@
 # Nonuniform sparsest cut in Lean
 
-Use `import NonuniformCut` for the finite-sign proof of the $O(\sqrt{\log n})$ integrality-gap upper bound and the executable rational rounding algorithm. The declarations use the `SC` namespace. [Examples.lean](Examples.lean) runs the sampler and sweep on small inputs.
+Use `import NonuniformCut.Graph` for the edge-list gap and `import NonuniformCut.EndToEnd` for the executable rational rounding algorithm. See the [topic index](../docs/TOPICS.md#sparsest-cut) for machine imports. The declarations use the `SC` namespace. [Examples.lean](Examples.lean) runs the sampler and sweep on small inputs.
 
 For a pair of [weighted edge lists](../GraphAlgorithms/Basic.lean), apply `SC.graph_integrality_gap` to the capacity and demand edge lists. A single positive non-loop demand edge suffices. The denominator is the weight of the demand edges crossing the cut.
 
@@ -113,10 +113,10 @@ Yet Hamming distance is a sum of coordinate cuts. [CubeCuts](CubeCuts.lean) prov
 
 ## How to use the code
 
-To run one deterministic trial on the three-vertex path, use the example data included in the library.
+To run one deterministic trial on the three-vertex path, import the [path fixture](Tests/Rounding.lean) explicitly.
 
 ```lean
-import NonuniformCut
+import NonuniformCut.Tests.Rounding
 open SC.Examples
 
 #eval SC.fromBits Q cap dem (m := 1) (fun _ _ => true)  -- {1, 2}

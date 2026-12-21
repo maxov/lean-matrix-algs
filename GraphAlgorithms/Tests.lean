@@ -9,5 +9,7 @@ import GraphAlgorithms.SamplingChecks
 import GraphAlgorithms.SmoothingChecks
 import GraphAlgorithms.SolverChecks
 import GraphAlgorithms.SweepChecks
+import GraphAlgorithms.Tests.Energy
+import GraphAlgorithms.Tests.FlowEnergy
 
 /-! Regression suite for GraphAlgorithms. Built, audited and replayed alongside the library. -/

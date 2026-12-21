@@ -1,6 +1,6 @@
-import MatrixAlgorithms.Reductions
+import MatrixAlgorithms.Vector.Reduction
 import MatrixAlgorithms.StoredPair
-import MatrixAlgorithms.PlanSolver
+import MatrixAlgorithms.Solver.Richardson
 
 /-!
 # Two client proofs
@@ -50,8 +50,7 @@ theorem correction {T U w : ℕ} (fit : Solver.Fits A B (request a d x b k) w)
     Solver.solve A B (request a d x b k) =
       List.ofFn ((fun v => v + B.action d (b - A.action a v))^[k] x) ∧
     Solver.ReturnsWithin A B (request a d x b k) w (k*(T+U+21*n+33)+23) := by
-  refine ⟨?_, Solver.solve_time A B _ fit left right⟩
-  simp only [Solver.solve,Solver.iterate,request,richardson,one_smul]
+  simpa only [request] using Solver.correction A B _ fit rfl left right
 
 end Solver
 end

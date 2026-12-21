@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Vector.Basic
 import MatrixAlgorithms.Dot
 
 /-! The first vector doubles as the destination. The second input is either a vector
@@ -5,11 +6,6 @@ of the same length or a single scalar. Both layouts use Frontier product encodin
 namespace MatrixAlgorithms.Vector
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
-
-structure ScaleInput where
-  n : ℕ
-  x : Vec n
-  c : ℝ
 
 def pairEnc (K : Type := ℝ) [Field K] [LinearOrder K] : ValueEncoding (ordered K) (PairInput K) :=
   (encProd (encList encField) (encList encField)).comap (fun a => (List.ofFn a.x, List.ofFn a.y)) (by

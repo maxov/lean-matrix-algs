@@ -15,6 +15,18 @@ import MatrixAlgorithms.ReductionChecks
 import MatrixAlgorithms.RichardsonChecks
 import MatrixAlgorithms.SharedChecks
 import MatrixAlgorithms.SparseChecks
+import MatrixAlgorithms.Tests.Box
+import MatrixAlgorithms.Tests.Compatibility
+import MatrixAlgorithms.Tests.Composite
+import MatrixAlgorithms.Tests.Convergence
+import MatrixAlgorithms.Tests.Dense
+import MatrixAlgorithms.Tests.Iteration
+import MatrixAlgorithms.Tests.LiveProduct
+import MatrixAlgorithms.Tests.OperatorService
+import MatrixAlgorithms.Tests.Pointwise
+import MatrixAlgorithms.Tests.Randomized
+import MatrixAlgorithms.Tests.Reduction
+import MatrixAlgorithms.Tests.Sparse
 import MatrixAlgorithms.VectorChecks
 
 /-! Regression suite for MatrixAlgorithms. Built, audited and replayed alongside the library. -/

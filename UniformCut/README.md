@@ -3,7 +3,9 @@
 The reference controller gives an $O(\sqrt{\log n})$ approximation under the graph assumptions below. Start with [RAM.reference](Reference.lean) for the repository's edge-list graphs or [Work.reference](Results.lean) for arbitrary finite vertex and edge types. The [measured controller](Complete.lean) has a separate near-linear work bound conditional on efficient graph primitives.
 
 ```lean
-import UniformCut
+import UniformCut.Reference
+import UniformCut.ListScore
+import UniformCut.Complete
 open UniformCut
 
 #check RAM.reference
@@ -20,6 +22,8 @@ open UniformCut
 | Can a solver fail or time out? | [Work.capped](Capped.lean) | A transfer theorem for causal implementations using approximate, randomized solves. A valid numerical trace is required only after successful setup, accepted trials and bounded draws. |
 
 ## Stateful improvement on the original graph
+
+Use [`UniformCut.LocalMinimum`](LocalMinimum.lean) for the mathematics or [`UniformCut.LocalSearch`](LocalSearch.lean) for the [callable implementation](Tests/LocalSearch.lean). See the [topic index](../docs/TOPICS.md#sparsest-cut) for the other routes.
 
 [Improve.pass](Improve.lean) visits vertices in numerical order. Each trial toggles the current membership bit and [computes uniform sparsity](ImproveScore.lean) from the actual graph, including the size of each side. [The decision](ImproveStep.lean) accepts a strictly better valid cut and undoes every other flip. It rejects an empty or full side before comparing scores. Success updates the current score, so later vertices see the new side. This coordinate-descent algorithm works on the original edge list with a valid initial indicator. It requires no owner table, random bits, solve, plan or candidate stream.
 

@@ -1,4 +1,4 @@
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Apply a stored operator to a single vector. The row count, the
 length-prefixed vector and the length-prefixed operator are the entire

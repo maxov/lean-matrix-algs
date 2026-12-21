@@ -28,7 +28,6 @@ theorem undercharge (zero : s.regs 0 = .inl 0) (h : OutputsSlice s.mem 0 (pairEn
   have := (h₁.unique h₂).2
   omega
 
-def twice (a : PairInput) := List.ofFn (fun i => a.x i + 2 * a.y i)
 def twiceProgram : Block := .seq addProgram Kernel.add
 
 theorem twice_time : Realizes twiceProgram (entry pairEnc) (slice 0 vectorEnc) twice
@@ -70,11 +69,6 @@ theorem square_spec {n p : ℕ} {x : Vec n} (head : Bounds s n) (base : s.regs 4
   obtain ⟨_,h8,_,h10,_⟩ := protected_ne hl
   simp [Data.set,h8,h10]
 
-def squaredNorm (v : List ℝ) := dotProduct v.get v.get
-
-theorem squaredNorm_eq (v : List ℝ) : squaredNorm v = ∑ i, (v.get i)^2 := by
-  simp [squaredNorm,dotProduct,pow_two]
-
 theorem square_time : Realizes (scalarProgram 11 square) (entry vectorEnc) (slice 0 encReal)
     squaredNorm (fun v => 7*v.length+8) (Frame Set.univ {0}) :=
   reduction_time 11 (cost := fun v => 7*v.length+4) List.length List.get (by simp)
@@ -84,7 +78,6 @@ theorem square_work : RealComputableInO squaredNorm (· + 1) List.length :=
   square_time.work (k := 8) (c := 9) (by decide) (by decide) (by decide)
     (entry_init vectorEnc _) (fun _ => by omega)
 
-def squaredSum (a : PairInput) := dotProduct (a.x+a.y) (a.x+a.y)
 def squaredProgram : Block := .seq addProgram (.seq square (.op (.store 0 11)))
 
 theorem squared_time : Realizes squaredProgram (entry pairEnc) (slice 0 encReal) squaredSum

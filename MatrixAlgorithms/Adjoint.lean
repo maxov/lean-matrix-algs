@@ -1,4 +1,4 @@
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Transpose multiplication using the forward matrix's coordinate storage.
 Only the two index pointers are exchanged, in three instructions. -/

@@ -12,17 +12,6 @@ open MatrixAlgorithms.Dense Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic R
 open scoped Matrix
 noncomputable section
 
-structure Systems extends Square where
-  k : ℕ
-  B : Mat n k
-
-def Systems.product (a : Systems) : Product := ⟨a.toSquare.table,a.k,a.B⟩
-def prepared (a : Systems) : Product := ⟨(invert a.toSquare).table,a.k,a.B⟩
-def solutions (a : Systems) := mul (prepared a)
-
-theorem solves (a : Systems) (ok : IsUnit a.A.det) : a.A * (a.A⁻¹ * a.B) = a.B := by
-  rw [← Matrix.mul_assoc,Matrix.mul_nonsing_inv _ ok,Matrix.one_mul]
-
 def encoding := productEnc.comap Systems.product (by
   rintro ⟨⟨n,A⟩,k,B⟩ ⟨⟨m,C⟩,l,D⟩ e
   simp only [Systems.product,Square.table,Product.mk.injEq,Table.mk.injEq] at e

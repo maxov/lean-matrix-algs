@@ -1,3 +1,4 @@
+import MatrixAlgorithms.Elimination.Basic
 import MatrixAlgorithms.PivotLoop
 
 namespace MatrixAlgorithms.Elimination
@@ -7,8 +8,6 @@ open scoped Matrix
 noncomputable section
 
 variable {n w q p : ℕ} {s d t : D} {A X : Mat n n} {v : Vec n} {k : Fin n}
-
-def success (A : Mat n n) : ℝ := if A.det = 0 then 0 else 1
 
 theorem result {z : ℝ} (good : z ≠ 0 → Reduced A X n) (unit : IsUnit A.det → z ≠ 0) :
     z/z = success A ∧ (z/z) • flat X = flat A⁻¹ := by

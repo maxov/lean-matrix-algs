@@ -1,5 +1,5 @@
 import MatrixAlgorithms.FactorCorrection
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Sparse factors as direct linear operators. The ordered edits and
 pivots are stored once. An in-place query consumes the residual. The

@@ -70,6 +70,15 @@ theorem executes (hw : Cslib.WordRAM.logWidth 8 (volume x) ≤ w) :
   computes.executesSlice (init hw) (lt_of_lt_of_le (by decide : program.size < 2^8)
     (Nat.pow_le_pow_right (by decide) (space_of_width hw).1))
 
+/-- Live verifier, charged only for trials reached on this tape. -/
+alias verify_call := measured
+
+/-- Through halt on an encoded input and supplied tape. -/
+alias verify_run := executes
+
+/-- Worst-case cap, independent of whether the product is correct. -/
+alias verify_work := work
+
 theorem zero_trials (hw : Cslib.WordRAM.logWidth 8 (volume x) ≤ w) (z : x.k = 0) :
     used x = 0 ∧ ExecutesSlice (M := real) w (program.program 18)
       (.initList (.inl 0) (enc.encode x)) [.inl 1] 20 := by

@@ -6,6 +6,8 @@ import NonuniformCut.GridChecks
 import NonuniformCut.MeshChecks
 import NonuniformCut.ProjectChecks
 import NonuniformCut.RadiusChecks
+import NonuniformCut.ScoreExamples
+import NonuniformCut.Tests.Rounding
 import NonuniformCut.TrialChecks
 import NonuniformCut.WeightChecks
 

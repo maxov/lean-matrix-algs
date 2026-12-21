@@ -8,8 +8,6 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 noncomputable section
 variable {n w : ℕ} {s : D} {x : Vec n}
 
-def normalized (x : Vec n) : Vec n := fun i => x i / ∑ j, x j
-
 def normalize : Block :=
   .seq singleSetup <| .seq Kernel.sum <| .seq (.op (.const 7 (.rational 1))) <|
     .seq (checkedDiv 7 11 10) scale

@@ -1,4 +1,4 @@
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Attach persistent data after a stored operator. Its length is fixed for each
 shape, so the combined encoding remains injective without an extra length word.

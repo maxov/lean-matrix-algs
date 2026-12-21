@@ -31,6 +31,12 @@ structure Table (K : Type := ℝ) where
   n : ℕ
   A : Matrix (Fin m) (Fin n) K
 
+structure Square (K : Type := ℝ) where
+  n : ℕ
+  A : Matrix (Fin n) (Fin n) K
+
+def Square.table {K : Type} (a : Square K) : Table K := ⟨a.n,a.n,a.A⟩
+
 def transpose (a : Table) : Table := ⟨a.n,a.m,a.Aᵀ⟩
 
 structure Pair extends Table where

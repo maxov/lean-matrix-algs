@@ -68,13 +68,5 @@ theorem estimate_time {V : Type} [DecidableEq V] {vs : List V} {src dst : Fin m 
   rw [← MatchTurn.matched_medians s d c τ z]
   exact medians_time d c _ hw
 
-example : medianTime 0 0 + 1 = 16 := by decide
-
-example (a b : ℝ) (le : a ≤ b) : middle [a,a,b,b] = b := by
-  have h : Monotone (![a,a,b,b] ∘ Equiv.refl (Fin 4)) := by
-    intro i j ij
-    fin_cases i <;> fin_cases j <;> simp_all
-  simpa [List.ofFn_succ] using sorted_middle (by decide) h
-
 end
 end UniformCut.Metered

@@ -18,6 +18,6 @@ import GraphAlgorithms.SchurGraph
 import GraphAlgorithms.SchurWork
 import GraphAlgorithms.ShiftedLap
 import GraphAlgorithms.SmoothingWork
-import GraphAlgorithms.SolverWork
+import GraphAlgorithms.Solver.Projection
 import GraphAlgorithms.SweepWork
 import GraphAlgorithms.TargetWork

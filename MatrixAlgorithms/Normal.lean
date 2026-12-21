@@ -1,4 +1,5 @@
-import MatrixAlgorithms.Convergence
+import MatrixAlgorithms.Types
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-! Shifted weighted normal equations. -/
 namespace MatrixAlgorithms

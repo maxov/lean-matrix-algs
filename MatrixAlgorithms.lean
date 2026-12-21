@@ -2,7 +2,9 @@ import MatrixAlgorithms.Application
 import MatrixAlgorithms.Backfill
 import MatrixAlgorithms.BatchSolve
 import MatrixAlgorithms.Bisection
+import MatrixAlgorithms.COO.MulVec
 import MatrixAlgorithms.Compact
+import MatrixAlgorithms.Dense.MulVec
 import MatrixAlgorithms.DenseArithmetic
 import MatrixAlgorithms.DenseBilinear
 import MatrixAlgorithms.Extrema
@@ -24,4 +26,5 @@ import MatrixAlgorithms.SparseBilinear
 import MatrixAlgorithms.StoredPair
 import MatrixAlgorithms.Trace
 import MatrixAlgorithms.Transpose
+import MatrixAlgorithms.Vector.LowerBound
 import MatrixAlgorithms.WeightedScatter

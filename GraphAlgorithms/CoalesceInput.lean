@@ -1,5 +1,5 @@
 import GraphAlgorithms.CoalescePass
-import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.COO.Layout
 
 namespace GraphAlgorithms.Coalesce
 open MatrixAlgorithms MatrixAlgorithms.Kernel GraphAlgorithms.Elim

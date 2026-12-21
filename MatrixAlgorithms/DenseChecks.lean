@@ -1,5 +1,5 @@
 import MatrixAlgorithms.DenseTranspose
-import MatrixAlgorithms.DenseWork
+import MatrixAlgorithms.Dense.MulVec
 
 namespace MatrixAlgorithms.Dense
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
@@ -10,7 +10,7 @@ def noCols : Input := ⟨2, 0, 0, 0⟩
 
 example : ∃ n, ExecutesSlice (M := real) 8 (program.program 14)
     (.initList (.inl 0) (enc.encode noRows)) [.inl 0] n ∧ n ≤ 16 := by
-  apply mv_run noRows (by decide) _ (by decide)
+  apply mulVec_run noRows (by decide) _ (by decide)
   change InputFits 8 ([.inl 3, .inr 0, .inr 0, .inr 0, .inl 0] : Cells)
   simp [InputFits, admissible]
 
@@ -20,7 +20,7 @@ example : ∃ n, ExecutesSlice (M := real) 8 (program.program 14)
   have fit : InputFits 8 (enc.encode noCols) := by
     change InputFits 8 ([.inl 0, .inl 2, .inl 0, .inl 0] : Cells)
     simp [InputFits, admissible]
-  have h := mv_run noCols (by decide) fit (by decide)
+  have h := mulVec_run noCols (by decide) fit (by decide)
   rw [e] at h
   exact h
 

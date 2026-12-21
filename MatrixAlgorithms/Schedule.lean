@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Projection
-import MatrixAlgorithms.Reductions
+import MatrixAlgorithms.Vector.Reduction
 import MatrixAlgorithms.StepCount
 import RAMLib.GenericRAM.Scratch
 

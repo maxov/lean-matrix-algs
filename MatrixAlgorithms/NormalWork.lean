@@ -1,7 +1,5 @@
-import MatrixAlgorithms.Normal
-import MatrixAlgorithms.OperatorCost
-import MatrixAlgorithms.PlanSolver
-import MatrixAlgorithms.OperatorQuery
+import MatrixAlgorithms.Operator.Normal
+import MatrixAlgorithms.Solver.Richardson
 
 /-!
 # Solving shifted normal equations
@@ -14,19 +12,6 @@ namespace MatrixAlgorithms
 open Operator
 open scoped Matrix
 noncomputable section
-
-namespace Operator
-abbrev Shifted (F : Shape) (m n : ℕ) :=
-  Sandwich F Diag m n × (ℝ × PLift (m = n))
-
-def weightedNormal {F : Shape} (A : Plan F) (B : Plan (fun m n => F n m))
-    (same : ∀ {m n} (a : F m n), B.cells a = A.cells a) : Plan (Shifted F) :=
-  (A.sandwich diagonal.plan B same).shift
-
-def weights {F : Shape} {m n : ℕ} (a : F m n) (d : Vec m) (μ : ℝ) : Shifted F n n :=
-  (⟨rfl,m,a,⟨rfl,d⟩⟩,μ,⟨rfl⟩)
-
-end Operator
 
 namespace Normal
 variable {m n z : ℕ}
@@ -61,7 +46,7 @@ theorem storage (A : COO m n z) (d : Vec m) (μ : ℝ) :
 
 abbrev problem (A : COO m n z) (d : Vec m) (μ : ℝ) (p x b : Vec n) (η : ℝ) (k : ℕ) :
     Preconditioned.Input (Shifted Entries) Diag :=
-  ⟨n,data A d μ,⟨rfl,p⟩,x,b,η,k⟩
+  Solver.diagonalProblem (data A d μ) p x b η k
 
 variable (A : COO m n z) (d : Vec m) (μ : ℝ) (p x b : Vec n) (η : ℝ) (k : ℕ)
 
@@ -69,15 +54,14 @@ theorem solution :
     Solver.solve op diagonal.plan (problem A d μ p x b η k) =
       List.ofFn (richardson (normal A.matrix d μ).mulVecLin (Matrix.diagonal p).mulVecLin b x η k) := by
   rw [← action]
-  rfl
+  exact Solver.solve_eq op diagonal.plan (problem A d μ p x b η k)
 
 theorem solve_time {w : ℕ}
     (fit : Solver.Fits op diagonal.plan (problem A d μ p x b η k) w) :
     Solver.ReturnsWithin op diagonal.plan (problem A d μ p x b η k) w
       (k*(21*m+67*n+32*z+282)+23) := by
-  rw [show 21*m+67*n+32*z+282 = 21*m+36*n+32*z+245 + (10*n+4) + 21*n + 33 by omega]
-  exact Solver.solve_time op diagonal.plan _ fit (fun v => (query_cost A d μ v).le)
-    (fun _ => le_rfl)
+  rw [show 21*m+67*n+32*z+282 = 21*m+36*n+32*z+245 + 31*n + 37 by omega]
+  exact Solver.diagonal_time op _ fit (fun v => (query_cost A d μ v).le)
 
 /-- Reuse the mathematical contraction analysis without analyzing any implementation. -/
 theorem error (target : Vec n) (ρ : ℝ) (sol : (normal A.matrix d μ).mulVecLin target = b)
@@ -85,9 +69,8 @@ theorem error (target : Vec n) (ρ : ℝ) (sol : (normal A.matrix d μ).mulVecLi
       (Matrix.diagonal p).mulVecLin η ρ) :
     Richardson.l2 (Solver.iterate op diagonal.plan (problem A d μ p x b η k) k - target)
       ≤ ρ^k * Richardson.l2 (x-target) := by
-  have h := Richardson.convergence _ _ b x target η ρ sol contract k
-  rw [← action] at h
-  exact h
+  rw [← action] at sol contract
+  exact Solver.convergence op diagonal.plan (problem A d μ p x b η k) target ρ sol contract
 
 end Normal
 end

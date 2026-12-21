@@ -1,5 +1,5 @@
 import MatrixAlgorithms.MedianWork
-import MatrixAlgorithms.OperatorInput
+import MatrixAlgorithms.Operator.Family
 
 /-! Reduce each nonempty row to its upper median and slide the remaining
 arguments down after the vector. The tail may contain words as well as fields. -/

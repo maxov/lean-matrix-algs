@@ -1,5 +1,5 @@
 import MatrixAlgorithms.Bilinear
-import MatrixAlgorithms.SparseWork
+import MatrixAlgorithms.COO.Layout
 
 /-! Coordinate-list bilinear forms. The program reads only the requested
 entries of x, and visits y once regardless of the number of duplicates. -/

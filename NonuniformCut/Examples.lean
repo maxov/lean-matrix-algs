@@ -1,4 +1,4 @@
-import NonuniformCut.EndToEnd
+import NonuniformCut.Tests.Rounding
 import NonuniformCut.Graph
 
 /-!
@@ -9,11 +9,6 @@ open SC Finset
 namespace SC.Examples
 
 def path (x : Fin 3) (i : Fin 2) : ℚ := if i.val < x.val then 1 else 0
-
-def cap (x y : Fin 3) : ℚ :=
-  if x = 0 ∧ y = 1 then 1 else if x = 1 ∧ y = 2 then 4 else 0
-
-def dem (x y : Fin 3) : ℚ := if x = 0 ∧ y = 2 then 1 else 0
 
 def allPlus (v : Fin 3 → Fin 2 → ℚ) : Seed v :=
   (fun _ => true, fun _ => true)
@@ -45,13 +40,11 @@ def wide (x : Fin 3) (i : Fin 2) : ℚ :=
 
 -- The full computation, starting from the Gram matrix of the three path
 -- vectors. The first pivot is zero. The two identical trials also test ties.
-def Q (x y : Fin 3) : ℚ := (min x.val y.val : ℕ)
 def seeds (_ : Fin 2) : GramSeed Q := (fun _ => true, fun _ => true)
 #guard roundGram Q cap dem seeds == ({1,2} : Finset (Fin 3))
 
 -- The flattened input to fromBits is a Boolean array for each trial.
 #guard tapeLength Q == 3
-#guard fromBits Q cap dem (m := 1) (fun _ _ => true) == ({1,2} : Finset (Fin 3))
 
 -- Two capacity components. Even without trials the first is a free cut.
 def broken (x y : Fin 3) : ℚ := if x = 1 ∧ y = 0 then 1 else 0

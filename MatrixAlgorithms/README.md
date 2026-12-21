@@ -2,6 +2,8 @@
 
 `import MatrixAlgorithms` provides verified linear algebra on CSLib Frontier's exact-real RAM. The matrix kernels use fixed 24-register programs across all dimensions and all admitted word widths. The [common layout](Basic.lean) uses Frontier's product and length-prefixed list encodings.
 
+For focused imports, see the [topic index](../docs/TOPICS.md#vectors-and-order-statistics). Start with [Vector.Basic](Vector/Basic.lean), [COO.Basic](COO/Basic.lean), [Dense.Basic](Dense/Basic.lean) or [Elimination.Basic](Elimination/Basic.lean) for the mathematical functions. Choose [Operator.Plans](Operator/Plans.lean) to compose operators or [Solver.Richardson](Solver/Richardson.lean) to iterate them.
+
 ## Vector operations
 
 | Function | Input in memory | Result | Instructions including halt |
@@ -18,7 +20,7 @@
 | `Vector.reciprocals` | List of n reals | Reciprocal entries | ≤ 12n + 7 |
 | `Vector.inner` | Two vectors of length n | Dot product at address zero | ≤ 9n + 11 |
 
-[VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs.
+[VectorWork](VectorWork.lean) proves `add_work`, `diagonal_work`, `scale_work` and `dot_work` as `RealComputableInO` theorems with size n and bound O(n + 1). The corresponding `_time` theorems count structured blocks. The final halt adds one instruction. [VectorChecks](VectorChecks.lean) instantiates all four assembled programs on empty inputs. [Lower bounds](Vector/LowerBound.lean) rule out zero-cost programs for dot product and addition with these encodings.
 
 [Pointwise](Pointwise.lean) proves that any store-free scalar block satisfying `Kernel.Binary` at cost b gives a vector operation costing at most (b + 9)n + 9, including halt. The result replaces the first operand. Division and [reciprocals](Reciprocal.lean) agree with Mathlib even at a zero denominator. The reciprocal kernel can also write to separate storage.
 
@@ -32,10 +34,10 @@
 
 ## Compile a scalar expression
 
-[Reductions](Reductions.lean) is a compiling tutorial. For example, a contributor can write
+[Vector.Reduction](Vector/Reduction.lean) connects a scalar proof to a live call and a uniform algorithm. Here is a complete client.
 
 ```lean
-import MatrixAlgorithms.PairReduction
+import MatrixAlgorithms.Vector.Reduction
 open MatrixAlgorithms Cslib.GenericRAM.Algebraic
 
 noncomputable def loss : Scalar (fun x y => (x-y)^2) := by compile_scalar
@@ -48,7 +50,7 @@ example (n : ℕ) : loss.steps n = 10*n+11 := rfl
 
 The [compiler](Scalar.lean) constructs a proof-carrying program by composing operations on an accumulator. Start from either argument, negate or square it, or combine the accumulator with the second argument using addition, subtraction, multiplication, total division, minimum or maximum. A product with the square of the second argument uses two multiplications by associativity. This grammar keeps the second argument live. General expression trees with two independently computed subexpressions need a separate implementation.
 
-For a scalar cost b, [`sum_call`](PairReduction.lean) reads two live vectors in at most (b+8)n+4 instructions, preserving memory. `sum_run` adds setup, output and halt to obtain (b+8)n+11. `sum_work` chooses a sufficient logarithmic width using the compiled code size. `zip_work` instead returns all pointwise results. Dot product costs 9n+11. Squared distance and weighted squares each cost 10n+11. [Tests](ReductionChecks.lean) include nested operations and a zero denominator.
+For a scalar cost b, [`sum_call`](Vector/Reduction.lean) reads two live vectors in at most (b+8)n+4 instructions, preserving memory. `sum_run` adds setup, output and halt to obtain (b+8)n+11. `sum_work` chooses a sufficient logarithmic width using the compiled code size. `zip_work` instead returns all pointwise results. Dot product costs 9n+11. Squared distance and weighted squares each cost 10n+11. [Tests](ReductionChecks.lean) include nested operations and a zero denominator.
 
 ### Compose passes or fuse them
 
@@ -80,17 +82,17 @@ Each list has its own length word. [IndexedWork](IndexedWork.lean) proves both b
 
 ## Sparse matrices
 
-[`COO.mv_sparse`](SparseWork.lean) proves O(m + z + 1) time for an m by n matrix with z stored entries. The program takes at most **4m + 16z + 25** instructions including halt. [The encoding](SparseInput.lean) contains three length-prefixed arrays of row indices, column indices and weights, then the row count and the length-prefixed vector. The word width accounts for this entire layout and the output, even when n is much larger than z.
+[`COO.mulVec_work`](COO/MulVec.lean) proves O(m + z + 1) time for an m by n matrix with z stored entries. `COO.mulVec_exact` proves exactly **4m + 16z + 25** instructions including halt. [The encoding](SparseInput.lean) contains three length-prefixed arrays of row indices, column indices and weights, then the row count and the length-prefixed vector. The word width accounts for this entire layout and the output, even when n is much larger than z.
 
-[The kernel](SparseProduct.lean) initializes m zeros, then adds one product to the current output per stored entry. `Arrays.swap` gives a transpose view without moving cells. [The checks](SparseChecks.lean) verify two products with the same coordinate and a matrix with no columns.
+[The live call](Tests/LiveProduct.lean) takes exactly 4m + 16z + 24 instructions before halt. `COO.mulVec_time` specializes to initialized input. Use [`COO.mulVec_run`](Tests/Sparse.lean) for an assembled execution. [The kernel](SparseProduct.lean) initializes m zeros, then adds one product to the current output per stored entry. `Arrays.swap` gives a transpose view without moving cells. [The checks](SparseChecks.lean) verify two products with the same coordinate and a matrix with no columns.
 
 [`COO.transpose_work`](Transpose.lean) materializes the transpose in **21z + 49** instructions or fewer, including halt. [Forward copy](Copy.lean) moves each array together with its length word. The program reads the two dimension words and writes them in reverse order. The result occupies 3z + 5 cells immediately after the original table. Both tables remain available.
 
 ## Rectangular matrices
 
-[`Dense.mv_run`](DenseWork.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.
+[`Dense.mulVec_run`](Dense/MulVec.lean) computes Mathlib's `A.mulVec x` for an m by n matrix in at most **m(9n + 11) + 16** instructions including halt. [The input](DenseInput.lean) is the vector followed by a list of rows. Its length N is n + 2 + m(n + 1), including the length words. The input remains intact and the output occupies m + 1 cells immediately after it. The [kernel](Dense.lean) checks the final row pointer increment even on the last iteration.
 
-`Dense.mv_work` proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
+[`Dense.mulVec_work`](Tests/Dense.lean) proves O(N + 1) time for all fitting inputs at Frontier's logarithmic width threshold. That threshold guarantees room for scratch. [DenseChecks](DenseChecks.lean) checks the assembled program on a 0 by 3 matrix and a 2 by 0 matrix.
 
 ## Row-major matrices
 
@@ -167,7 +169,7 @@ For one complete call, [`Operator.Application`](Application.lean) encodes the ro
 
 ## Compose operators and solve
 
-Import [NormalWork](NormalWork.lean) for the complete shifted normal equation example. Start with `A.plan` for any existing operator family, including sparse factors and graph operators. [Plan](OperatorPlan.lean) keeps the storage, linear map, cost function and execution proof together. Each [operation](OperatorAlgebra.lean) returns another plan. The operator expression determines the program. Dimensions, coefficients, stored matrices, query vectors and iteration counts are runtime inputs.
+Import [`MatrixAlgorithms.Operator.Plans`](Operator/Plans.lean) for [composition and queries](Tests/Composite.lean). Use [`MatrixAlgorithms.Solver.Richardson`](Solver/Richardson.lean) for [iteration](Tests/Iteration.lean). Start with `A.plan` for any existing operator family, including sparse factors and graph operators. [Plan](OperatorPlan.lean) keeps the storage, linear map, cost function and execution proof together. Each [operation](Operator/Algebra.lean) returns another plan. The operator expression determines the program. Dimensions, coefficients, stored matrices, query vectors and iteration counts are runtime inputs.
 
 | Expression | Result on x | Charge in addition to children for m outputs |
 | --- | --- | --- |
@@ -176,9 +178,9 @@ Import [NormalWork](NormalWork.lean) for the complete shifted normal equation ex
 | `A.scale` | c Ax | 8m + 26 |
 | `A.shift` | Ax + c x | 25m + 88, including the identity |
 
-[Plan.query](OperatorQuery.lean) accepts live memory. `Plan.uniform` includes the assembled setup, length store and halt for 14 extra instructions. Each nested call saves five words, restores the caller's arguments and reuses scratch after the intermediate vector. The input encoding includes one capacity word for temporary vectors. For the constructors here it is determined by the expression and dimensions. The caller supplies this metadata with the encoded instance. A custom plan must account for any work to prepare its representation. The width covers all address ranges, stack depth and program labels. The proofs allow arbitrary initial scratch contents.
+[Plan.query_call](OperatorQuery.lean) accepts live memory. `Plan.query_run` includes the assembled setup, length store and halt for 14 extra instructions. Each nested call saves five words, restores the caller's arguments and reuses scratch after the intermediate vector. The input encoding includes one capacity word for temporary vectors. For the constructors here it is determined by the expression and dimensions. The caller supplies this metadata with the encoded instance. A custom plan must account for any work to prepare its representation. The width covers all address ranges, stack depth and program labels. The proofs allow arbitrary initial scratch contents.
 
-[Solver](PlanSolver.lean) runs x ↦ x + η B(b − Ax) on the two plans. `Solver.call` preserves the operator data and right-hand side, updates x in place and uses scratch after the input. `Solver.run` charges the actual trajectory. For bounds T and U on each query, `Solver.solve_time` gives 23 + k(T + U + 21n + 33) through halt. `Solver.solve_work` gives the uniform asymptotic result. The minimum word width accounts separately for k, labels, input and workspace.
+[Solver](Solver/Richardson.lean) runs x ↦ x + η B(b − Ax) on the two plans. Use `Solver.diagonalProblem` with a diagonal preconditioner, `Solver.solve_eq` for the returned iterate and `Solver.convergence` for the conditional error estimate. The [loop proof](Solver/Loop.lean) establishes the live call. `Solver.solve_call` preserves the operator data and right-hand side, updates x in place and uses scratch after the input. `Solver.solve_run` charges the actual trajectory. For bounds T and U on each query, `Solver.solve_time` gives 23 + k(T + U + 21n + 33) through halt. `Solver.solve_work` gives the uniform asymptotic result. The minimum word width accounts separately for k, labels, input and workspace.
 
 [Normal.op](NormalWork.lean) applies AᵀDA + μI using one rectangular coordinate list with z entries. [The transpose view](Adjoint.lean) swaps index pointers. [Sandwich](Sandwich.lean) shares the two views of A. The representation uses 3z + m + 11 cells. The bound with a diagonal preconditioner is 23 + k(21m + 67n + 32z + 282). `Normal.error` requires a solution and the stated contraction hypothesis. [The rectangular check](NormalChecks.lean) includes repeated coordinates.
 
@@ -191,6 +193,8 @@ Import [NormalWork](NormalWork.lean) for the complete shifted normal equation ex
 [Scalar clients](OperatorScalar.lean) use the same call to return yᵀAx or ‖Ax‖² while preserving Ax at a cost of at most M + 9m + 25 including halt.
 
 ## Richardson iteration
+
+For the mathematical estimate alone use [`MatrixAlgorithms.Convergence`](Convergence.lean). The [diagonal example](Tests/Convergence.lean) derives a geometric rate with no machine hypotheses.
 
 For a square matrix A, the [verified step](RichardsonStep.lean) computes
 
@@ -263,6 +267,8 @@ The input stores x, b and the operator, then L, the counter, the two bounds and 
 [The factored solver](FactorWork.lean) takes a coordinate matrix with z entries and a supplied factor. For runtime k the complete program costs at most 23 + k(45n + 16z + 34q + 68). `factored_bound` proves uniform logarithmic-word complexity with size (k+1)(n+z+q+1). The separate `energy_run` theorem assumes a symmetric matrix, a positive factor satisfying `Good`, initial iterate zero, rate one and k = 4p. For any solution the relative energy norm error is at most 2⁻ᵖ. [The assembled check](FactorChecks.lean) runs two dependent edits and returns [4, 9] under both placements. With zero pivots the result is [0, 0] and only the execution guarantee applies.
 
 ## Freivalds verification
+
+Start with [`MatrixAlgorithms.Freivalds`](Freivalds.lean) for the probability law. [FreivaldsLaw](FreivaldsLaw.lean) connects this law to a supplied-tape execution and [an expected budget](Tests/Randomized.lean). Choose [FreivaldsSupply](FreivaldsSupply.lean) to include bit generation.
 
 The [input](FreivaldsInput.lean) supplies n, trial cap k, three square matrices as lists of rows, and a length-prefixed Boolean tape of at least kn bits. [The verifier](FreivaldsWork.lean) returns true if every attempted check passes. It converts n words to real entries of x, computes Bx and A(Bx), replaces Bx by Cx, and checks the squared distance. It stops at the first mismatch. The matrices and the tape are preserved. Zero trials accept in exactly 20 instructions through halt.
 

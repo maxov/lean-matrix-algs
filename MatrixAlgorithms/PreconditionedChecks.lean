@@ -7,21 +7,6 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib Operator
 open scoped Matrix
 noncomputable section
 
-variable {F G : Shape} (A : Family F) (B : Family G) (z : Input F G)
-
-theorem zero_iterations (h : z.k = 0) : solve A B z = List.ofFn z.x ∧ budget A B z = 23 := by
-  simp [solve,iterate,richardson,budget,fees,h]
-
-theorem zero_dimension (h : z.n = 0) : solve A B z = List.ofFn z.x := by
-  have : IsEmpty (Fin z.n) := h ▸ inferInstanceAs (IsEmpty (Fin 0))
-  exact congrArg List.ofFn (Subsingleton.elim _ _)
-
-theorem one (h : z.k = 1) : solve A B z = List.ofFn (step A B z z.x) := by
-  rw [solve,h]; rfl
-
-theorem two (h : z.k = 2) : solve A B z = List.ofFn (step A B z (step A B z z.x)) := by
-  rw [solve,h]; rfl
-
 example {n : ℕ} (b x : Vec n) : richardson id id b x 1 1 = b := by
   simp [richardson]
 example {n : ℕ} (b x : Vec n) : richardson id id b x 1 2 = b := by

@@ -1,5 +1,7 @@
 # Frontier migration from `49da1e9`
 
+For the current imports and API names, see the [navigation migration guide](docs/MIGRATION.md). This ledger records the earlier implementation work.
+
 The baseline has 449 Lean files and 54,208 lines. Direct imports and their transitive closure were checked for every file. 246 files reach `RealRAM.Machine`, counting roots and tests. The unmodified build passed with Lean 4.37.0 and Frontier `552d1a36`. See [the final comparison](COMPARISON.md) for the resulting 963 files, cost changes, original assumptions, limits of the research theorems and kernel replay results.
 
 ## Work and acceptance criteria
