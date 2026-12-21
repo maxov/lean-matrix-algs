@@ -3,7 +3,7 @@ import NonuniformCut.GramLayout
 /-! Save the pivot column before overwriting any residual entries. -/
 namespace SC.GramRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n m w i p j k t l : ℕ} {s a b : Scores.State} {A : Fin n → Fin n → ℚ}
@@ -16,7 +16,7 @@ def fetch : Block :=
 def save : Block := (slots 2 6).program fetch
 
 theorem save_spec (h : Header s n x.val) (data : TableAt s w A) (room : scratch n < 2^w) :
-    ∃ a, Exec w save s a (1+(n*(4+3+2)+2)) ∧ Low s a ∧ Outside s a (column n) n ∧
+    ∃ a, Exec w save s a (1+(n*(4+3+2)+2)) ∧ Low s a ∧ UnchangedOutside s a (column n) n ∧
       ArrayAt a w (column n) (fun y => A y x) := by
   apply table_spec (by decide) h.one h.dim h.col room (by decide)
   intro u a low idx rest

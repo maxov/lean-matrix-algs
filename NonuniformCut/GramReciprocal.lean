@@ -4,7 +4,7 @@ import NonuniformCut.GramColumn
 division produces that value without executing a division by zero. -/
 namespace SC.GramRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n m w i p j k t l : ℕ} {s a b : Scores.State} {A : Fin n → Fin n → ℚ}
@@ -37,7 +37,7 @@ theorem extract_spec (h : Header s n x.val)
     ∃ a, ExecWithin w extract s a (8+price k) ∧ a.regs 12 = .inr (coeff A x) ∧
       a.regs 13 = .inl (scratch n+(vec (coeff A x)).1) ∧
       ArrayAt a w (scratch n) (vec (coeff A x)).2 ∧
-      Outside s a (scratch n) (vec (coeff A x)).1 := by
+      UnchangedOutside s a (scratch n) (vec (coeff A x)).1 := by
   have fit : scratch n+(vec (coeff A x)).1 < 2^w := by
     unfold floorPtr at room
     have := length_le _ depth

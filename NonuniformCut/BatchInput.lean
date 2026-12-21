@@ -9,7 +9,7 @@ unused suffix. No factor, distances, scales, or trial scores are encoded. -/
 namespace SC.BatchRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 open SC.TrialRAM (X Prog bank view lift high low)
-open SC.Scores (Q ArrayAt)
+open SC.Scores (Q)
 open MatrixAlgorithms.Dense (flat flat_apply)
 
 

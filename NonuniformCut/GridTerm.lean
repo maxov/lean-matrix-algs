@@ -4,7 +4,7 @@ import NonuniformCut.GridScan
 grid size and of the tie count justifies both variable divisions. -/
 namespace SC.Compressed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 variable {n m w p q : ℕ} {s d : Scores.State} {k : Fin n → ℕ} {X : Fin n → ℚ}
 
 def contribute : Block :=

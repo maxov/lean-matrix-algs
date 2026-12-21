@@ -5,7 +5,7 @@ the factor and the input survive the call. -/
 namespace SC.BatchRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 open SC.TrialRAM (X Prog bank view lift high low)
-open SC.Scores (Q ArrayAt)
+open SC.Scores (Q)
 open MatrixAlgorithms.Dense (flat flat_apply)
 
 variable {n w p q i j t : ℕ} {s b c : X} {a : Input}

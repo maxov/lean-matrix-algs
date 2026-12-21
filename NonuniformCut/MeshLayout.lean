@@ -6,7 +6,7 @@ import RAMLib.Algebraic.IntegerSearch
 Two new rows hold event positions and inner means. -/
 namespace SC.MeshRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n w : ℕ} {s a b : Scores.State} {d : Fin n → Fin n → ℚ} {v : Fin n → ℚ}

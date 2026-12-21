@@ -4,7 +4,7 @@ import NonuniformCut.RadiusLoop
 radii paired with the second block of bits by SC.unpack. -/
 namespace SC.Radii
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n i j p w r : ℕ} {s a b : Scores.State} {d : Fin n → Fin n → ℚ} {lo z q : ℚ}

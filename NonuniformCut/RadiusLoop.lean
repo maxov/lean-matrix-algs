@@ -4,7 +4,7 @@ import NonuniformCut.RadiusEmit
 cell per input distance. A zero minimum ends the traversal. -/
 namespace SC.Radii
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n i j p w r : ℕ} {s a b : Scores.State} {d : Fin n → Fin n → ℚ} {lo z q : ℚ}

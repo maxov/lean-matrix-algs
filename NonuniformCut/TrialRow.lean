@@ -4,7 +4,7 @@ import NonuniformCut.TrialEmit
 factor, radii, input bits and completed rows above the two grid rows. -/
 namespace SC.TrialRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt)
+open SC.Scores (Q)
 open MatrixAlgorithms.Dense (flat)
 
 variable {n w p q r i j t : ℕ} {s a b : X} {d : Fin n → Fin n → ℚ}

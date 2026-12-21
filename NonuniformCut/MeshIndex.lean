@@ -4,7 +4,7 @@ import NonuniformCut.MeshSetup
 grid step has exactly the same behavior as Lean's total quotient. -/
 namespace SC.MeshRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n w : ℕ} {s a b : Scores.State} {d : Fin n → Fin n → ℚ} {v : Fin n → ℚ}

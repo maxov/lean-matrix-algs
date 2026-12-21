@@ -4,7 +4,7 @@ import NonuniformCut.GridValue
 stored as a rational, and never enters the memory or work bound. -/
 namespace SC.Compressed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 
 def program : Block := .seq header (.seq evaluate (.op (.store 0 9)))
 def initial (a : Input) : Scores.State :=

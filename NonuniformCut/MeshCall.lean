@@ -4,7 +4,7 @@ import NonuniformCut.MeshHeader
 scale calls. Only the two working rows are overwritten. -/
 namespace SC.MeshRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n w : ℕ} {s : Scores.State} {d : Fin n → Fin n → ℚ} {v : Fin n → ℚ}

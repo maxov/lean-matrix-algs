@@ -8,6 +8,7 @@ public import RAMLib.Algebraic.Arithmetic
 public import RAMLib.Algebraic.IntegerSearch
 public import RAMLib.Algebraic.DenominatorWork
 public import RAMLib.Algebraic.Array
+public import RAMLib.Algebraic.Region
 public import RAMLib.Algebraic.Search
 public import RAMLib.Algebraic.Order
 public import RAMLib.Algebraic.RationalBlock

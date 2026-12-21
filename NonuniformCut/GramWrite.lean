@@ -4,7 +4,7 @@ import NonuniformCut.GramPivot
 rational square vector. Its first column gets the lowest available address. -/
 namespace SC.GramRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n m w i p j k t l : ℕ} {s a b : Scores.State} {A : Fin n → Fin n → ℚ}
@@ -48,14 +48,14 @@ theorem push_spec (h : Header s n x.val) (ptr : s.regs 8 = .inl p)
     (space : scratch n+(vec (coeff A x)).1 ≤ p)
     (room : p+(vec (coeff A x)).1*n < 2^w) :
     ∃ a, Exec w push s a (1+((vec (coeff A x)).1*n*(7+3+2)+2)) ∧
-      Low s a ∧ Outside s a p ((vec (coeff A x)).1*n) ∧ ArrayAt a w p (block A x) := by
+      Low s a ∧ UnchangedOutside s a p ((vec (coeff A x)).1*n) ∧ ArrayAt a w p (block A x) := by
   apply table_spec (by decide) h.one len ptr room (by decide)
   intro u a low idx rest
   have hdr := h.low low
   have hu := u.isLt.trans (show (vec (coeff A x)).1*n < 2^w by omega)
   obtain ⟨b,run,val,_⟩ := product_spec (src := 7) u (by decide) hdr hdr.buf
-    (Outside.array rest col (by unfold scratch at space; omega))
-    (Outside.array rest digits (by omega)) idx hu
+    (UnchangedOutside.array rest col (by unfold scratch at space; omega))
+    (UnchangedOutside.array rest digits (by omega)) idx hu
   exact ⟨b,run,val,Frame.scratch run.within _ (by decide)⟩
 
 end SC.GramRAM

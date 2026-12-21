@@ -4,7 +4,7 @@ import NonuniformCut.GramWrite
 The reciprocal is already available when the matrix update starts. -/
 namespace SC.GramRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n m w i p j k t l : ℕ} {s a b : Scores.State} {A : Fin n → Fin n → ℚ}
@@ -18,7 +18,7 @@ def reduce : Block := (slots 5 4).program reduceCell
 
 theorem reduce_spec (h : Header s n x.val) (data : TableAt s w A)
     (col : ArrayAt s w (column n) (fun y => A y x)) (inv : s.regs 12 = .inr (coeff A x)) :
-    ∃ a, Exec w reduce s a (1+(n*n*(11+3+2)+2)) ∧ Low s a ∧ Outside s a 3 (n*n) ∧
+    ∃ a, Exec w reduce s a (1+(n*n*(11+3+2)+2)) ∧ Low s a ∧ UnchangedOutside s a 3 (n*n) ∧
       TableAt a w (residual A x) := by
   apply table_spec (by decide) h.one h.len h.base data.fit (by decide)
   intro u a low idx rest
@@ -26,7 +26,7 @@ theorem reduce_spec (h : Header s n x.val) (data : TableAt s w A)
   have fit := data.fit
   have cur := u.isLt
   have hu : u.val < 2^w := by omega
-  have c := Outside.array rest col (by unfold column; omega)
+  have c := UnchangedOutside.array rest col (by unfold column; omega)
   obtain ⟨b,run,val,f⟩ := product_spec (src := 6) u (by decide) hdr hdr.col c c idx hu
   have q := (f.reg 12 (by decide)).trans ((low 12 (by decide)).trans inv)
   have read := (congrFun f.mem_eq _).trans ((rest (3+u.val) (by omega)).trans (data.cell u))

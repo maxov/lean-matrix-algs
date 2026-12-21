@@ -1,3 +1,4 @@
+import RAMLib.Algebraic.Region
 import NonuniformCut.ScoreKernel
 
 /-! Fetch the two scores by quotient and remainder. Capacity and demand
@@ -5,13 +6,6 @@ entries have the same flat index, so they need no further conversion. -/
 namespace SC.Scores
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic MatrixAlgorithms.Dense
 variable {n w p q r : ℕ} {C D : Fin n → Fin n → ℚ} {f : Fin n → ℚ} {s d : State} {t : ℚ}
-
-structure ArrayAt {l : ℕ} (s : State) (w p : ℕ) (v : Fin l → ℚ) : Prop where
-  fit : p+l < 2^w
-  cell : ∀ i : Fin l, s.mem (p+i.val) = .inr (v i)
-
-theorem ArrayAt.keep (h : ArrayAt s w p f) (mem : d.mem = s.mem) : ArrayAt d w p f :=
-  ⟨h.fit, fun i => by rw [mem,h.cell]⟩
 
 structure Weights (s : State) (w p q : ℕ) (C D : Fin n → Fin n → ℚ) : Prop where
   one : s.regs 1 = .inl 1

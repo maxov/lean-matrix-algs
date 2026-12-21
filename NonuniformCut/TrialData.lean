@@ -7,7 +7,7 @@ import RAMLib.GenericRAM.Registers
 outer loops use the remaining registers, with the same physical memory. -/
 namespace SC.TrialRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt)
+open SC.Scores (Q)
 open MatrixAlgorithms.Dense (flat)
 
 abbrev X := Data Q 48

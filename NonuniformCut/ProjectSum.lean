@@ -6,7 +6,7 @@ rows of the transposed Gram factor. The row kernel cannot modify the
 output index, accumulator, or memory. -/
 namespace SC.Project
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 open MatrixAlgorithms.Dense
 
 variable {n m w p q r i t : ℕ} {s a b : Scores.State} {v : Fin n → Fin m → ℚ}

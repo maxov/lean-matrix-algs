@@ -3,7 +3,7 @@ import NonuniformCut.GridTerm
 /-! Charge one share of the corresponding ball to each vertex. -/
 namespace SC.Compressed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 variable {n m w p q : ℕ} {s d : Scores.State} {k : Fin n → ℕ} {X : Fin n → ℚ}
 
 def step : Block := .seq event (.op (.alu .wordAdd 3 ![3,1]))

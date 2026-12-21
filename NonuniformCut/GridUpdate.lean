@@ -5,7 +5,7 @@ import NonuniformCut.ScorePair
 must fit into machine words. -/
 namespace SC.Compressed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
-open SC.Scores (Q ArrayAt Block)
+open SC.Scores (Q Block)
 variable {n m w p q : ℕ} {s d : Scores.State} {k : Fin n → ℕ} {X : Fin n → ℚ}
 
 structure Acc (s : Scores.State) (a : Stats) : Prop where
