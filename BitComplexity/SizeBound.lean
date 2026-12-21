@@ -18,7 +18,7 @@ theorem prod_size {X Y : Type} [Format X] [Format Y] (x : X) (y : Y) :
     (encode (x,y)).length = (encode x).length + (encode y).length :=
   List.length_append
 
-theorem table_size (l : Table) (c : ℕ) (h : ∀ a ∈ l, (encode a).length + 1 ≤ c) :
+theorem table_size {X : Type} [Format X] (l : List X) (c : ℕ) (h : ∀ a ∈ l, (encode a).length + 1 ≤ c) :
     (encode l).length ≤ l.length * c + 1 := by
   change (series l).length ≤ _
   induction l with

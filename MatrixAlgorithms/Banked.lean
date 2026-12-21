@@ -1,2 +1,1 @@
 import MatrixAlgorithms.Banked.Regression
-import MatrixAlgorithms.Banked.WireDot

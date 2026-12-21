@@ -1,5 +1,3 @@
-import BitComplexity.SizeBound
-import BitComplexity.Conditional
-import BitComplexity.ScalarChecks
-import BitComplexity.Certificate
 import BitComplexity.Checks
+import BitComplexity.ScalarChecks
+import BitComplexity.WireChecks

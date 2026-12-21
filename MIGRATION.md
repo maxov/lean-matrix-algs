@@ -32,8 +32,8 @@ The baseline has 449 Lean files and 54,208 lines. Direct imports and their trans
 - [x] 11f · Implement the discrepancy trajectory acceptance test, including both outcomes and equality.
 - [x] 11g · Use independent elimination mathematics and native Gram and solve bounds for row selection, projection and interpolation.
 - [x] 11h · Keep analytic signing and rationality proofs. Recover machine bounds for search, branch selection and rounding from counts.
-- [ ] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
-- [ ] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
+- [x] 12a · Use algebraic RAM over rationals. Preserve cast agreement, exceptional division behavior and width constraints.
+- [x] 12b · Evaluate specialized fraction, signed streaming, two-tick tape and wire guarantees against CSLib. Retain only uncovered results with proofs independent of the banked machine.
 - [ ] 12c · Delete interpreter, compiler, flat stack, tape simulation, banked roots and obsolete smoke tests after recovery of client guarantees.
 - [ ] 12d · Update roots, docs, examples and final comparison. Run full build, axiom audit and seven kernel replays, commit and push.
 
@@ -541,7 +541,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 
 ### 12a
 
-- [ ] `RealRAM.RationalRAM` † — `execute`, `agreement`
+- [x] `RealRAM.RationalRAM` † — `execute`, `agreement`
 
 ### 12b
 
@@ -549,7 +549,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `MatrixAlgorithms.Banked.DotAgreement` † — `rational_dot`, `sameDot`
 - [x] `MatrixAlgorithms.Banked.IntegerDot` † — `encode`, `injective`
 - [x] `MatrixAlgorithms.Banked.StreamingDot` † — `scale`, `streaming`
-- [ ] `MatrixAlgorithms.Banked.WireDot` † — `compiledDot`, `twoMachines`
+- [x] `MatrixAlgorithms.Banked.WireDot` † — `compiledDot`, `twoMachines`
 - [x] `RealRAM.BitArithmetic` † — `mac_value`, `mac_width`
 - [x] `RealRAM.BitMachine` † — `addShift`, `multiply`
 - [x] `RealRAM.BitTape` † — `simulate`, `tapeDot`
@@ -557,7 +557,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [x] `RealRAM.Wire` † — `simulate`, `bound`
 - [x] `RealRAM.WireArithmetic` † — `below`, `equal`
 - [x] `RealRAM.WireBound` † — `size`, `priced`
-- [ ] `RealRAM.WireChecks` † — `empty`, `cancel`
+- [x] `RealRAM.WireChecks` † — `empty`, `cancel`
 - [x] `RealRAM.WireCompiler` † — `env_bind`, `correct`
 - [x] `RealRAM.WireExpr` † — `real_eq`, `guard_eq`
 - [x] `RealRAM.WirePrice` † — `unary_size`, `series_size`
@@ -753,3 +753,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 12b, `Wire.RAM` computes word quotient and remainder by a unary counter. It uses a tagged cell with redundant signed fraction components. `scalar_eq` and `compare_eq` cover each successful rational operation and test, including conversion, negation and division. Literal decoding works for all rational constants. Tests exercise carry, the 14/15 unreduced quotient and comparison with one. Full build and audit of 25,277 declarations passed, BitComplexity replayed 64 modules.
 - 12b, `Wire.RAM.decode` reads a pair of finite dictionaries of tagged cells, with word zero on a miss. The `List.lookup` fold permits arbitrary duplicate keys, so each write costs an actual encoded prepend. `update_eq` and `test_eq` link the compiled routines to Frontier’s operations and conditions on successful evaluations. Full build, audit of 25,334 declarations and BitComplexity replay (69) passed.
 - 12b, `Wire.RAM.transfer` and `table_time` simulate any successful rational program including arbitrary jumps, loops and halt, with exact final register file, memory, returned value and a real execution witness. The initial table size bound admits duplicate keys. Preparation, dispatch and extraction are charged, along with standard tape I/O. The source step count bounds the trace but is never a machine input. No fault-handling theorem is claimed for this compiler. Full build and audit of 25,407 declarations passed, BitComplexity replayed 75 modules.
+- 12b, `compiledDot` and `twoMachines` start the generic compiler on raw length-prefixed integer arrays. The tapes build both dictionaries and follow the returned pointer. With N=2(n+1)(n+6+2^b)+1 bits the bound is twice the budget for 9n+11 dispatches plus 4N+4. The signed stream retains its separate 146 bound. The three `WireChecks` include explicit compiled division, comparison and final denominator 15. Removed the banked rational semantics, source translation and remaining dot wrappers. `Rational.agreement` covers exceptional behavior and all widths. Full build and audit of 25,023 declarations passed. BitComplexity replayed 81 modules and the remaining RealRAM stack replayed 22.
