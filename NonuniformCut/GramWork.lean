@@ -27,12 +27,16 @@ theorem factor_eq (A : Fin n → Fin n → ℚ) :
   rw [factor,Fin.sort_univ]
   rfl
 
-theorem realizes : Realizes program entry (slice 8 (tableEnc ℚ)) answer budget
-    (fun _ _ => True) := by
-  rintro w a s ⟨zero,cells,room⟩
-  obtain ⟨b,start,h,data,j,bits⟩ := init_spec a zero cells room
-  obtain ⟨c,alloc,ptr,f⟩ := allocate_spec h bits room
-  have hc := frozen alloc.within (by decide) h
+theorem run_spec (a : Input) (hc : Header s a.n 0) (data : TableAt s w a.A)
+    (ptr : s.regs 8 = .inl (top a.n (width a))) (j : s.regs 9 = .inl 0)
+    (room : top a.n (width a) < 2^w) :
+    let F := factor a.A
+    let p := top a.n (width a)-F.1*a.n
+    ∃ d, ExecWithin w loop s d (a.n*(stageCost a.n (width a)+2)+2) ∧
+      Header d a.n a.n ∧ d.regs 8 = .inl p ∧ d.regs 9 = .inl F.1 ∧ Stack d p F ∧
+      floorPtr a.n (width a) ≤ p ∧ p+F.1*a.n = top a.n (width a) ∧
+      F.1 < 2^w ∧ ∀ i, top a.n (width a) ≤ i → d.mem i = s.mem i := by
+  rw [factor_eq]
   let F := remaining (List.finRange a.n) a.A
   have dim : F.1 ≤ 3*a.n*width a := by
     have e := Eliminate.eliminate_size (List.finRange a.n) (List.finRange a.n) a.A
@@ -47,16 +51,25 @@ theorem realizes : Realizes program entry (slice 8 (tableEnc ℚ)) answer budget
       rw [z] at dim
       omega
     · exact (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero e)).trans_lt (by omega)
-  obtain ⟨d,run,hd,pd,jd,out,_⟩ := loop_spec (List.finRange a.n) hc
-    (data.keep f.mem_eq) ptr ((f.reg 9 (by decide)).trans j) room rfl (by simp)
+  obtain ⟨d,run,hd,pd,jd,out,away⟩ := loop_spec (List.finRange a.n) hc
+    data ptr j room rfl (by simp)
     (by unfold limit; omega) a.bound space (by rw [Nat.zero_add]; exact fm)
   rw [List.length_finRange] at run
   rw [Nat.zero_add] at jd
+  exact ⟨_,run,hd,pd,jd,out,show floorPtr a.n (width a) ≤ top a.n (width a)-F.1*a.n by omega,
+    show top a.n (width a)-F.1*a.n+F.1*a.n = top a.n (width a) by omega,fm,away⟩
+
+theorem realizes : Realizes program entry (slice 8 (tableEnc ℚ)) answer budget
+    (fun _ _ => True) := by
+  rintro w a s ⟨zero,cells,room⟩
+  obtain ⟨b,start,h,data,j,bits⟩ := init_spec a zero cells room
+  obtain ⟨c,alloc,ptr,f⟩ := allocate_spec h bits room
+  have hc := frozen alloc.within (by decide) h
+  obtain ⟨d,run,hd,pd,jd,out,le,eq,fm,_⟩ := run_spec a hc (data.keep f.mem_eq) ptr
+    ((f.reg 9 (by decide)).trans j) room
   have floor : 3 ≤ floorPtr a.n (width a) := by unfold floorPtr; omega
-  obtain ⟨e,write,result⟩ := finish_spec (F := F) hd pd jd out
-    (show top a.n (width a)-F.1*a.n+F.1*a.n < 2^w by omega)
-    (show 3 ≤ top a.n (width a)-F.1*a.n by omega) fn fm
-  rw [answer,factor_eq]
+  have fn : a.n < 2^w := by unfold top floorPtr scratch at room; omega
+  obtain ⟨e,write,result⟩ := finish_spec hd pd jd out (eq.trans_lt room) (floor.trans le) fn fm
   exact ⟨_,start.within.seq (alloc.within.seq (run.seq write.within)),result,trivial⟩
 
 theorem time (a : Input) : budget a+1 =
