@@ -1,3 +1,4 @@
+import Discrepancy.BasisRank
 import Discrepancy.DenseRAM
 import Discrepancy.Unique
 import Discrepancy.Examples
