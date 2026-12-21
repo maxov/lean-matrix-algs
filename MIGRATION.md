@@ -494,7 +494,7 @@ Every baseline Lean module appears once below. The section number specifies the 
 - [ ] `Discrepancy.Costs` — `counts`, `counts_bound`
 - [ ] `Discrepancy.Cubic` — `value_smooth`, `cubic_derivatives`
 - [ ] `Discrepancy.Curves` — `Small`, `Controlled`
-- [ ] `Discrepancy.Determinant` — `detRun`, `detRun_correct`
+- [x] `Discrepancy.Determinant` — `detRun`, `detRun_correct`
 - [ ] `Discrepancy.Direction` — `weighted_direction`, `good_direction`
 - [ ] `Discrepancy.Disk` — `disk_holomorphic_inverse`, `disk_model_of_perturbations`
 - [ ] `Discrepancy.Examples` † — `edgeExample`, `rowsExample`
@@ -728,3 +728,4 @@ Keep the Lean toolchain, manifest pins, Nix shell and ignore rules. Update the L
 - 11g, `RowSelect.RAM.Columns.execute` charges the complete path including the two extra products, writing the normalized vector and halt. `Columns.work` bounds this by 700 times `n(n+1)²(n+d+1)+(n+1)d²+d+d³+1`. `ColumnChecks` covers empty, dependent, zero weight, exact threshold, normalization and failure with all columns tried. The dependent two-row example has a 2,722 instruction budget. Full build and audit of 23,457 declarations passed, Discrepancy replayed 167 modules.
 - 11g, `Gaussian.Exact.RAM.find_spec` checks a complete first column in at most 17m+6 instructions. `missing` and `pivot_identity` justify the all-zero and nonzero cases. The machine can retain the last nonzero row because the signed identity holds for any valid pivot. Division on pairs is guarded by the positive sum of squares. Full build and audit of 23,577 declarations passed, Discrepancy replayed 174 modules.
 - 11g, `Gaussian.Exact.RAM.minor_spec` fills a complete n by n minor in 48n²+13 instructions including pointer exchange. The one-entry proof uses the original `succAbove` convention and nonzero denominator. Separate real and imaginary arrays remain readable throughout. Full build, audit of 23,669 declarations and replay of 181 Discrepancy modules passed.
+- 11g, `Gaussian.Exact.RAM.execute` returns both components of `evaluate` for every dimension (including zero) in at most 16n³+35n+17 through halt. No pivot promise or extra input is required. The callable `det_spec` also protects surrounding memory and caller registers. Tests cover empty, singular, multiple pivots and a row swap. Full build, audit of 23,749 declarations and replay of 186 Discrepancy modules passed.
