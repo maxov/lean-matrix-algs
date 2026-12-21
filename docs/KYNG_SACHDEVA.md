@@ -1,11 +1,50 @@
 # Kyng–Sachdeva solver verification inventory
 
-At `f1d68bf`, Lean verifies randomized sparse elimination, spectral concentration,
-iterative refinement and the instruction count of a Frontier real-RAM program
-for **one fixed, positively shifted Laplacian**. For **unshifted Laplacians**,
-the verified general solver uses exact elimination in cubic time.
+Lean verifies a randomized near-linear solve for **ordinary singular
+Laplacians** and for **positive diagonal shifts**. The main remaining time
+gap with [Kyng and Sachdeva](https://arxiv.org/pdf/1605.02353#page=5)
+is one logarithm in expected factor construction on the Frontier RAM.
 
-## Strongest assembled guarantee
+## Ordinary Laplacians
+
+Start at [`Laplacian.near_linear`](../GraphAlgorithms/Sampled/Laplacian/Solve.lean).
+The namespace is `GraphAlgorithms.Elim.Incidence.Machine.Laplacian`.
+For a nonnegatively weighted graph, take any consistent demand $b$, precision
+$p$ and confidence parameter $k>0$. Write $c(t)=\mathrm{clog}_2(t)$,
+$\ell=1+c(n)+c(k)$ and $h=1+c(m+n)+c(k)$. Use $r=1024\ell^2$ copies,
+the [supplied ticket law](../AlgorithmMath/Graph/Incidence/Laplacian.lean)
+and the theorem's logarithmic word width.
+
+* The [input](../GraphAlgorithms/Sampled/Laplacian/Input.lean) contains the
+  graph, padding, demand, precision, copy count and tickets. The program
+  spends $4n+15$ instructions initializing zero shifts. It constructs the
+  factor, refines from zero and halts with a vector on **every** tape.
+* The expected instruction count through halt is at most
+  $T=16000000(m+n+1)h^3(h+p)$. With probability at least $1-2/k$ the
+  **same run** takes at most $T$ instructions and returns $y$ satisfying
+  $\|y-x\|_L\le 2^{-p}\|x\|_L$ for **every** $x$ solving $Lx=b$.
+  [`Graph.Relative`](../AlgorithmMath/Graph/Core/Approximation.lean) is
+  vacuous for inconsistent demand. The program does not check consistency.
+  `solve_trial` also gives a single event for all demands and precisions.
+* [`factor_trial`](../GraphAlgorithms/Sampled/Laplacian/Factor.lean)
+  handles any $0<\epsilon\le1/2$ with $r\ge 16(4\ell/\epsilon)^2$.
+  For the action $B$ of the stored edits and **half** the stored diagonal
+  $D$, the quadratic form of $B^{-1}D B^{-\top}$ lies between
+  $(1-\epsilon)L$ and $(1+\epsilon)L$ with failure probability at most
+  $1/k$. The expected number of stored edits is at most
+  $2(m+n)r(1+c(n))$, including unsuccessful runs.
+* [Singular concentration](../AlgorithmMath/Graph/Concentration/Singular.lean)
+  uses a positive regularizer only in the proof and sends it to zero.
+  Every original vertex remains eligible to pivot. The auxiliary vertex
+  is isolated. [Refinement](../AlgorithmMath/Graph/Refinement/Singular.lean)
+  proves that a zero pivot has zero transformed residual on a consistent
+  system. No connectivity test, supplied inverse or choice of additive
+  constant is needed.
+* [Regression proofs](../AlgorithmTests/Graph/Laplacian.lean) check a
+  three-vertex path with unequal parallel weights. They bound the energy
+  error by $1/32$ and separately test a factor at tolerance $1/4$.
+
+## Positive shifts
 
 Fix $A=L_w+\operatorname{diag}(d)$ on $n$ vertices and $m$ input edges.
 [SDD.Bounds](../AlgorithmMath/UniformCut/Solver/SDD.lean) requires
@@ -50,37 +89,15 @@ The program performs the splitting.
 
 ## What remains for the paper's result
 
-1. **Cover singular Laplacians in near-linear time.** The paper treats
-   connected Laplacians and measures solve error in the Laplacian seminorm.
-   [Kyng and Sachdeva, Theorems 1.2 and 3.1](https://arxiv.org/pdf/1605.02353#page=3)
-   The repository already defines [Graph.Relative](../AlgorithmMath/Graph/Core/Approximation.lean).
-   [Exact.lap_solve and lap_relative](../SparsestCut/Uniform/Solver/Exact.lean)
-   handle consistent demand even on disconnected graphs in $O(1+m+n^3)$.
-   A sampled counterpart would connect the spectral and work bounds to
-   that same output contract.
-
-   A possible first step is to pin one vertex of a connected input.
-   The reduced diagonal shifts are the weights to that vertex, so they
-   can vanish at non-neighbors. The reduced matrix is positive definite,
-   but [coordinates](../AlgorithmMath/Graph/Concentration/EnergyCoordinates.lean),
-   [Trace.positive](../AlgorithmMath/Graph/Schur/Error.lean) and the
-   [RAM request](../GraphAlgorithms/Sampled/Setup/Input.lean) currently use
-   strict positivity of every shift. Generalize these assumptions and the
-   solve contract, then prove that lifting the reduced answer preserves
-   relative energy error and charge the reduction. This route would give
-   a solver without requiring the paper's exact pivot distribution.
-2. **Match the factor theorem if desired.** The paper gives a permuted
-   triangular factor with tunable $1\pm\epsilon$ accuracy and expected
-   $O(m\log^3 n)$ construction time for fixed accuracy and confidence
-   exponent. [Theorem 3.1 and Algorithms 1–2](https://arxiv.org/pdf/1605.02353#page=5)
-   Lean uses ordered sparse edits, a fixed ground and factor error $1/2$.
-   Arbitrary solution precision already follows by refinement. The
-   [directional bound](../AlgorithmMath/Graph/Concentration/DirectionalTrial.lean)
-   permits variable error for one preselected direction. It does not give
-   a tunable simultaneous factor bound. Expected edit count has cubic
-   logarithmic dependence for polynomial $k$. The [sampling cost](../AlgorithmMath/Graph/Elimination/Work.lean)
-   includes an extra logarithm for binary searches, so the proved RAM
-   setup bound has a fourth logarithm.
+The [current cost](../AlgorithmMath/Graph/Elimination/Work.lean) charges
+binary searches for each sampled pair. At fixed tolerance and polynomial
+$k$, the expected edit count is $O((m+n)\log^3 n)$, while the construction
+budget has an extra $\log(2+(m+n)r)$ factor. Matching the expected
+$O(m\log^3 n)$ construction time of [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5)
+requires a faster verified implementation or a sharper work analysis.
+The current spectral statement uses ordered sparse edits. An explicit
+permuted triangular matrix statement would also make the correspondence
+with the paper easier to check.
 
 ## Separate implementation and application gaps
 
@@ -114,6 +131,7 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
 - [x] Prove simultaneous spectral error for unshifted elimination and
   configurable factor tolerance.
 - [x] Connect the stored factor and its size to the same random tape.
-- [ ] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
+- [x] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
 - [ ] Match cubic-logarithmic expected construction work.
-- [ ] Add regression proofs, update the guide and run the full verification suite.
+- [x] Add regression proofs and update the guide.
+- [ ] Run the full verification suite.

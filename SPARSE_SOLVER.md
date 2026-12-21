@@ -1,4 +1,13 @@
-# A sparse solver for the uniform cut library
+# Sparse Laplacian and shifted solvers
+
+For an ordinary Laplacian and consistent demand, start with
+[`Laplacian.near_linear`](GraphAlgorithms/Sampled/Laplacian/Solve.lean).
+The same run witnesses the expected step bound and the joint accuracy and
+time guarantee. Its error is measured in the Laplacian seminorm against
+every exact solution. [The inventory](docs/KYNG_SACHDEVA.md) gives the
+input layout, the tunable factorization theorem and outstanding work.
+
+## Shifted systems for uniform cut
 
 The two systems in the cut algorithm have the form $A=\operatorname{diag}(d)+L_w$ with $d_i>0$. A stopped walk uses $d_i=1$ and a rate update uses $d_i=1/h_i$. The output should satisfy
 
@@ -231,5 +240,5 @@ To check the implementation from the Nix shell, run
 lake build
 lake env lean Audit.lean
 lake env lean --run Replay.lean GraphAlgorithms
-lake env lean --run Replay.lean SparsestCut.Uniform
+lake env lean --run Replay.lean SparsestCut
 ```

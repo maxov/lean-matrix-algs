@@ -10,7 +10,7 @@ import GraphAlgorithms.Energy.Sum
 import GraphAlgorithms.Incidence.Rows.Plain
 import GraphAlgorithms.Incidence.Rows.Step
 import GraphAlgorithms.Refinement.LocalSolve
-import GraphAlgorithms.Sampled.Laplacian.Factor
+import GraphAlgorithms.Sampled.Laplacian.Solve
 import GraphAlgorithms.Sampled.Solve.Work
 import GraphAlgorithms.Schur.Machine.Work
 import GraphAlgorithms.Smoothing.Work
