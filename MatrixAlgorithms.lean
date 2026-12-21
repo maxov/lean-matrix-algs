@@ -3,7 +3,7 @@ import MatrixAlgorithms.Prepared
 import MatrixAlgorithms.Compact
 import MatrixAlgorithms.GramChecks
 import MatrixAlgorithms.SolvePair
-import MatrixAlgorithms.RationalMatrix
+import MatrixAlgorithms.RationalProduct
 import MatrixAlgorithms.InverseChecks
 import MatrixAlgorithms.MedianTail
 import MatrixAlgorithms.Application
