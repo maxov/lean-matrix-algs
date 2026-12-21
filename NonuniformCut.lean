@@ -7,6 +7,7 @@ import NonuniformCut.ComponentChecks
 import NonuniformCut.ReductionRAM
 import NonuniformCut.GridChecks
 import NonuniformCut.MeshChecks
+import NonuniformCut.WeightChecks
 
 /-! Nonuniform sparsest cut with finite sign sampling.
 

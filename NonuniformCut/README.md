@@ -85,6 +85,8 @@ $$
 
 The factor has at most $3n(2L+1)$ coordinates. There are at most $n^2$ scale signs. A trial uses at most $3n(2L+1)+n^2$ independent fair bits. [Tape](Tape.lean) gives a computable bijection from Boolean arrays to the sign choices.
 
+[WeightRAM.work](WeightWork.lean) computes the exact scale weight from one rational cell. For $r=a/b$ in lowest terms, the program recovers $b$, computes $|a|b$, takes its integer square root and divides by $b$. It uses at most $44(1+\lceil\log_2(|a|b+1)\rceil)^2$ rational RAM instructions through halt.
+
 The grid can have exponentially many positions. [Fast](Fast.lean) and [Frequencies](Frequencies.lean) count the whole interval of indices giving each distinct ball by computing its two endpoints. At most $n$ terms remain per vertex and scale. The executable route uses `fastScore`. [Exact](Exact.lean) provides a separate reference implementation based on precomputed tables.
 
 [Compressed.work](GridWork.lean) computes the contributions for one vertex and scale on the rational RAM given the mesh length, entry indices and inner means. A scan at each entry finds the next event, extrema and number of ties. [GridPrice](GridPrice.lean) proves that sharing an interval's contribution across its ties gives the original weighted sum over distinct balls. Grid indices are field elements. The bound of $16n^2+21n+14$ includes returning the scalar through halt. [GridChecks](GridChecks.lean) includes a $10^{80}$-position grid with three vertices and 16-bit addresses.
