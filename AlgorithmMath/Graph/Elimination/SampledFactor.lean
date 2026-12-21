@@ -57,7 +57,7 @@ def active (n : ℕ) := univ.image (@Fin.succ n)
 theorem active_card (n : ℕ) : (active n).card = n := by
   rw [active,card_image_of_injective _ (Fin.succ_injective n),card_univ,Fintype.card_fin]
 
-private theorem order_of_active (l : List (Fin (n+1))) (mem : ∀ i, i ∈ l ↔ i ∈ active n) :
+theorem order_of_active (l : List (Fin (n+1))) (mem : ∀ i, i ∈ l ↔ i ∈ active n) :
     ∃ o : List (Fin n), l = o.map Fin.succ ∧ Complete o := by
   have yes : ∀ i ∈ l, i ≠ 0 := by
     intro i hi

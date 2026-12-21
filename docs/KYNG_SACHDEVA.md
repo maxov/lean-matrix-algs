@@ -26,6 +26,9 @@ and the theorem's logarithmic word width.
   [`Graph.Relative`](../AlgorithmMath/Graph/Core/Approximation.lean) is
   vacuous for inconsistent demand. The program does not check consistency.
   `solve_trial` also gives a single event for all demands and precisions.
+  For any requested $\eta>0$, `solve_epsilon` uses the
+  [precision word](../AlgorithmMath/Graph/Elimination/Parameters.lean)
+  $p=c(\lceil1/\eta\rceil)$.
 * [`factor_trial`](../GraphAlgorithms/Sampled/Laplacian/Factor.lean)
   handles any $0<\epsilon\le1/2$ with $r\ge 16(4\ell/\epsilon)^2$.
   For the action $B$ of the stored edits and **half** the stored diagonal
@@ -33,6 +36,14 @@ and the theorem's logarithmic word width.
   $(1-\epsilon)L$ and $(1+\epsilon)L$ with failure probability at most
   $1/k$. The expected number of stored edits is at most
   $2(m+n)r(1+c(n))$, including unsuccessful runs.
+* [`cholesky_trial`](../GraphAlgorithms/Sampled/Laplacian/Cholesky.lean)
+  identifies the matrix $C=B^{-1}$ represented by the output. It is
+  [unit lower triangular in pivot order](../AlgorithmMath/Graph/Schur/Triangular.lean).
+  The proof gives the spectral bound for $CDC^\top$ in the original
+  coordinates and bounds expected nonzeros of $C$ by
+  $n+2(m+n)r(1+c(n))$. With $r=256\lceil1/\epsilon\rceil^2\ell^2$
+  and $k\le n^a$, `cubic_size` bounds this by
+  $(1+512\lceil1/\epsilon\rceil^2(1+a)^2)(m+n)(1+c(n))^3$.
 * [Singular concentration](../AlgorithmMath/Graph/Concentration/Singular.lean)
   uses a positive regularizer only in the proof and sends it to zero.
   Every original vertex remains eligible to pivot. The auxiliary vertex
@@ -42,7 +53,8 @@ and the theorem's logarithmic word width.
   constant is needed.
 * [Regression proofs](../AlgorithmTests/Graph/Laplacian.lean) check a
   three-vertex path with unequal parallel weights. They bound the energy
-  error by $1/32$ and separately test a factor at tolerance $1/4$.
+  error by $1/32$, test a factor at tolerance $1/4$ and check that the
+  returned factor has zero energy on constant vectors on the success event.
 
 ## Positive shifts
 
@@ -95,9 +107,8 @@ $k$, the expected edit count is $O((m+n)\log^3 n)$, while the construction
 budget has an extra $\log(2+(m+n)r)$ factor. Matching the expected
 $O(m\log^3 n)$ construction time of [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5)
 requires a faster verified implementation or a sharper work analysis.
-The current spectral statement uses ordered sparse edits. An explicit
-permuted triangular matrix statement would also make the correspondence
-with the paper easier to check.
+The cubic bound on nonzeros controls storage of the mathematical factor.
+The work bound must also pay for finding the sampled endpoints.
 
 ## Separate implementation and application gaps
 
@@ -132,6 +143,7 @@ isolated. The exact coordinates used in the proof never enter the RAM input.
   configurable factor tolerance.
 - [x] Connect the stored factor and its size to the same random tape.
 - [x] Verify the uniform RAM solve, expected work and joint work/accuracy tail.
+- [x] Prove the permuted triangular matrix guarantee and cubic-logarithmic expected sparsity.
 - [ ] Match cubic-logarithmic expected construction work.
 - [x] Add regression proofs and update the guide.
 - [ ] Run the full verification suite.

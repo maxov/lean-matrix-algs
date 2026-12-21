@@ -1,3 +1,4 @@
+import AlgorithmMath.Graph.Elimination.Parameters
 import GraphAlgorithms.Sampled.Laplacian.Factor
 import GraphAlgorithms.Sampled.Solve.NearLinear
 
@@ -124,6 +125,29 @@ theorem near_linear (B : Bins) (hk : 0 < k)
   apply lap_joint B G _ (by norm_num : (0:ℝ) < 1/2) le_rfl hk (half_copies n k)
   intro t ok fast
   exact ⟨acc t ok,(le t).trans ((limit_mono fast ..).trans cap)⟩
+
+/-- For a requested tolerance, the precision word suffices for every
+exact solution. The input need only include b, even when x is nonunique. -/
+theorem solve_epsilon (B : Bins) {ε : ℝ} (he : 0 < ε) (hk : 0 < k)
+    (hw : Cslib.WordRAM.logWidth 12 (scale n m (logCopies n k) (precision ε)) ≤ w) :
+    ∃ (answer : LapTape n m (logCopies n k) → Vec n)
+      (steps : LapTape n m (logCopies n k) → ℕ),
+      (∀ t, Returns G b (precision ε) t w (steps t) (answer t)) ∧
+      lapTrial B G (logCopies_pos n k) (fun t => (steps t : ℝ)) ≤
+        16000000 * (nearWork n m k (precision ε) : ℝ) ∧
+      lapTrial B G (logCopies_pos n k) (fun t => failureIndicator
+        (G.Relative b (answer t) ε ∧ steps t ≤ 16000000 * nearWork n m k (precision ε))) ≤
+          2 / (k:ℝ) := by
+  obtain ⟨y,j,run,mean,tail⟩ := near_linear G b (precision ε) B hk hw
+  refine ⟨y,j,run,mean,(average_mono B _ _ ?_).trans tail⟩
+  intro t
+  unfold failureIndicator
+  split_ifs with h ok ok
+  · exact le_rfl
+  · exact zero_le_one
+  · exact (h ⟨fun x hx => (ok.1 x hx).trans
+      (mul_le_mul_of_nonneg_right (precision_le he) (Real.sqrt_nonneg _)),ok.2⟩).elim
+  exact le_rfl
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Laplacian

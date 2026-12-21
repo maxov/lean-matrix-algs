@@ -5,6 +5,7 @@ import AlgorithmMath.Graph.Electrical.Load
 import AlgorithmMath.Graph.Electrical.Power.Basic
 import AlgorithmMath.Graph.Electrical.Walk
 import AlgorithmMath.Graph.Elimination.DrawTail
+import AlgorithmMath.Graph.Elimination.Parameters
 import AlgorithmMath.Graph.Energy.Basic
 import AlgorithmMath.Graph.Examples.Overlap
 import AlgorithmMath.Graph.Examples.PathLoads
@@ -20,6 +21,7 @@ import AlgorithmMath.Graph.Refinement.Basic
 import AlgorithmMath.Graph.Refinement.Singular
 import AlgorithmMath.Graph.Schur.Graph
 import AlgorithmMath.Graph.Schur.Packed
+import AlgorithmMath.Graph.Schur.Triangular
 import AlgorithmMath.Graph.Smoothing.Basic
 import AlgorithmMath.Graph.Sweep.First
 

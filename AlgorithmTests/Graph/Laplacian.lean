@@ -1,3 +1,4 @@
+import GraphAlgorithms.Sampled.Laplacian.Cholesky
 import GraphAlgorithms.Sampled.Laplacian.Solve
 import Mathlib.Tactic.FinCases
 
@@ -56,6 +57,30 @@ theorem quarter_factor (B : Bins) {w : ℕ}
   obtain ⟨f,j,run,tail,_⟩ := factor_trial chain (Nat.mul_pos (by decide) (logCopies_pos 3 8))
     B (by norm_num : (0:ℝ) < 1/4) (by norm_num) (by decide : 0 < 8) copies hw
   exact ⟨f,j,run,by norm_num at tail; exact tail⟩
+
+/-- The factor must have zero energy on constants. A strictly positive
+regularizer left in the output would invalidate this test. -/
+theorem null_direction (B : Bins) {w : ℕ}
+    (hw : Cslib.WordRAM.logWidth 12 (volume 3 3 (logCopies 3 8)) ≤ w) :
+    ∃ (f : LapTape 3 3 (logCopies 3 8) → Raw 3 3)
+      (L : LapTape 3 3 (logCopies 3 8) → Schur.Mat 3)
+      (j : LapTape 3 3 (logCopies 3 8) → ℕ),
+      (∀ t, Built chain t w (j t) (f t) ∧ Encodes (f t) (L t)) ∧
+      lapTrial B chain (logCopies_pos 3 8) (fun t =>
+        failureIndicator (quad (ldlt (f t) (L t)) (fun _ => 1) = 0)) ≤ 1/8 := by
+  obtain ⟨f,L,j,run,tail,_⟩ := cholesky_trial chain (logCopies_pos 3 8) B
+    (by norm_num : (0:ℝ) < 1/2) le_rfl (by decide) (half_copies 3 8) hw
+  refine ⟨f,L,j,run,(average_mono B _ _ ?_).trans (tail.trans (by norm_num))⟩
+  intro t
+  unfold failureIndicator
+  split_ifs with h ok ok
+  · exact le_rfl
+  · exact zero_le_one
+  · have bounds := ok (fun _ => 1)
+    simp only [Graph.energy_eq,sub_self,zero_pow (by decide : 2 ≠ 0),mul_zero,
+      Finset.sum_const_zero] at bounds
+    exact (h (le_antisymm bounds.2 bounds.1)).elim
+  exact le_rfl
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Laplacian.Checks

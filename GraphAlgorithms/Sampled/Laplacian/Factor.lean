@@ -69,16 +69,17 @@ theorem path_budget : budget n m r (lapOutcome G hr u) ≤
 
 /-- A single distribution of actual executions witnesses all three
 bounds, including time and output length on unsuccessful runs. -/
-theorem factor_trial (B : Bins) (he : 0 < ε) (half : ε ≤ 1/2) (hk : 0 < k)
+theorem represented_trial (B : Bins) (he : 0 < ε) (half : ε ≤ 1/2) (hk : 0 < k)
     (copies : 16 * (4 * (levels n k : ℝ) / ε)^2 ≤ r)
     (hw : Cslib.WordRAM.logWidth 12 (volume n m r) ≤ w) :
     ∃ (factor : LapTape n m r → Raw n n) (steps : LapTape n m r → ℕ),
       (∀ t, Built G t w (steps t) (factor t)) ∧
+      (∀ t, Represents (lapOutcome G hr t) (factor t)) ∧
       lapTrial B G hr (fun t => failureIndicator (Approximates G ε (factor t))) ≤ 1 / (k:ℝ) ∧
       lapTrial B G hr (fun t => ((factor t).ops.length : ℝ)) ≤ meanDraws n m r ∧
       lapTrial B G hr (fun t => (steps t : ℝ)) ≤ setupLimit n m r (meanDraws n m r) := by
   choose f j run rep time using fun t => factor_execute G hr t hw
-  refine ⟨f,j,run,lap_factor_failure B G hr he half hk copies _
+  refine ⟨f,j,run,rep,lap_factor_failure B G hr he half hk copies _
     (fun t ok => factor_approx G (rep t) ok),?_,?_⟩
   · refine (lap_mean B G hr (a := 0) (b := 1) zero_le_one ?_).trans_eq ?_
     · intro t
@@ -98,6 +99,17 @@ theorem factor_trial (B : Bins) (he : 0 < ε) (half : ε ≤ 1/2) (hk : 0 < k)
   unfold setupLimit meanDraws
   push_cast
   ring
+
+theorem factor_trial (B : Bins) (he : 0 < ε) (half : ε ≤ 1/2) (hk : 0 < k)
+    (copies : 16 * (4 * (levels n k : ℝ) / ε)^2 ≤ r)
+    (hw : Cslib.WordRAM.logWidth 12 (volume n m r) ≤ w) :
+    ∃ (factor : LapTape n m r → Raw n n) (steps : LapTape n m r → ℕ),
+      (∀ t, Built G t w (steps t) (factor t)) ∧
+      lapTrial B G hr (fun t => failureIndicator (Approximates G ε (factor t))) ≤ 1 / (k:ℝ) ∧
+      lapTrial B G hr (fun t => ((factor t).ops.length : ℝ)) ≤ meanDraws n m r ∧
+      lapTrial B G hr (fun t => (steps t : ℝ)) ≤ setupLimit n m r (meanDraws n m r) := by
+  obtain ⟨f,j,run,_,rest⟩ := represented_trial G hr B he half hk copies hw
+  exact ⟨f,j,run,rest⟩
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Laplacian
