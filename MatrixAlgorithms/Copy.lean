@@ -1,4 +1,5 @@
 import MatrixAlgorithms.Update
+import RAMLib.Algebraic.Transfer
 
 /-! A forward copy of tagged cells. The same code copies indices, field
 entries and whole encoded objects, including their length headers. -/
@@ -33,17 +34,10 @@ theorem copy_spec (head : Bounds s n) (dest : s.regs 4 = .inl p)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w) (safe : q+n ≤ p ∨ p ≤ q)
     (cells : ∀ j : Fin n, s.mem (q+j.val) = z j) (valid : ∀ j, admissible w (z j) = true) :
     ∃ t, Exec w (copy src) s t (1 + (n * 7 + 2)) ∧
-      Writes w (copy src) s p n ∧ (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n := by
-  apply updateCells_spec (b := 2) valid head dest fit hp rfl
-  intro j d h
-  have cell := (h.rest (q+j.val) (by omega)).trans (cells j)
-  have read := exec_loadAt (dst := 8) (tmp := 10) ((h.keep src live).trans source) h.idx
-    (by omega : q+j.val < 2^w) (by rw [cell]; exact valid j)
-  rw [cell] at read
-  refine ⟨_, read, rfl, h.idx, ?_, rfl⟩
-  intro i hi
-  obtain ⟨_, h8, _, h10, _⟩ := protected_ne hi
-  simp [Data.set, h8, h10]
+      Writes w (copy src) s p n ∧ (∀ j : Fin n, t.mem (p+j.val) = z j) ∧ Keep s t ∧ Outside s t p n :=
+  slots.copy_spec Protected
+    (fun _ h => ⟨h.1,(protected_ne h).2.2.2.1,(protected_ne h).2.1⟩)
+    (by decide) live (by decide) head.one head.len dest source fit hp hq safe cells valid
 
 theorem copySlice (head : Bounds s n) (dest : s.regs 4 = .inl p)
     (source : s.regs src = .inl q) (live : Protected src)

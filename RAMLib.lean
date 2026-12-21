@@ -11,7 +11,7 @@ public import RAMLib.Algebraic.Array
 public import RAMLib.Algebraic.Search
 public import RAMLib.Algebraic.Order
 public import RAMLib.Algebraic.Scan
-public import RAMLib.Algebraic.Tabulate
+public import RAMLib.Algebraic.Transfer
 public import RAMLib.Random
 public import RAMLib.Tape
 public import RAMLib.Rejection
