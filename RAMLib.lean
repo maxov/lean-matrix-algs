@@ -4,6 +4,7 @@ public import RAMLib.GenericRAM.Footprint
 public import RAMLib.GenericRAM.Scratch
 public import RAMLib.Algebraic.Allocation
 public import RAMLib.Algebraic.Arithmetic
+public import RAMLib.Algebraic.IntegerSearch
 public import RAMLib.Algebraic.Array
 public import RAMLib.Algebraic.Search
 public import RAMLib.Algebraic.Order
@@ -15,5 +16,6 @@ public import RAMLib.Algebraic.SamplerLaw
 import RAMLib.SamplerChecks
 import RAMLib.Regression
 import RAMLib.RationalChecks
+import RAMLib.IntegerChecks
 
 /-! Verified implementations on CSLib Frontier's Generic RAM. -/

@@ -9,7 +9,9 @@ lake env lean --run Replay.lean RAMLib
 
 [Order](Algebraic/Order.lean) proves that `takeMin` and `takeMax` each cost two instructions over a linearly ordered field with a total comparison. The branch either copies the new value or jumps over the copy. Both paths preserve memory and all other registers. The same operations work for the rational model and Frontier’s exact-real RAM.
 
-[`checkedDiv`](Algebraic/Arithmetic.lean) implements field division in four instructions, including the zero test. It returns zero and sets a word flag to one when the divisor is zero. Otherwise it performs the RAM division and clears the flag. The flag needs its own register. [Pointwise division](../MatrixAlgorithms/Pointwise.lean) uses the quotient on both paths.
+[`checkedDiv`](Algebraic/Arithmetic.lean) implements field division in four instructions, including the zero test. It returns zero and sets a field flag to one when the divisor is zero. Otherwise it performs the RAM division and clears the flag. The flag needs its own register. [Pointwise division](../MatrixAlgorithms/Pointwise.lean) uses the quotient on both paths.
+
+[IntegerSearch](Algebraic/IntegerSearch.lean) computes the natural ceiling of a field element and the integer square root of a natural supplied in a field register. Choose seven distinct registers via an embedding `Fin 7 ↪ Fin r`. Slot 0 holds the input and slot 3 receives the result. Doubling and halving take logarithmic time in the result plus one and require no memory. The size of the result does not constrain the address width. The [checks](IntegerChecks.lean) include a square root of 1,000,000 under a six-bit word setting.
 
 ## Composing two implementations
 
