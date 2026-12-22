@@ -1,4 +1,5 @@
 import Algorithms.Graph.FairFlow.ApproxWidth
+import Algorithms.Graph.FairFlow.LocateDraw
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory
 
