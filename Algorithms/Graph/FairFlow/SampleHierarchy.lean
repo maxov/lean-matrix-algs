@@ -32,6 +32,8 @@ theorem LocalMask.afterSampling (run : LocalMask G order b q (directory q b N) w
       OutputsSlice t.mem (rowsAt q b N m)
         ((id::(G.generate b K tape).1).flatMap (Refinement.row enumV)) ∧
       t.regs 24 = .inl 0 ∧
+      Locations N (directory q b N) (Incidences.limit (directory q b N) N m) t ∧
+      t.mem (directory q b N-2) = .inl (depth b) ∧
       ∀ j, 3 ≤ j → j < q+signCount b N ∨ endAt ≤ j → t.mem j = s.mem j := by
   let _ : FairRoutine V E := computedRoutine b
   have top := limit
@@ -54,9 +56,12 @@ theorem LocalMask.afterSampling (run : LocalMask G order b q (directory q b N) w
     intro j _ hj
     rw [Graph.cells_length] at hj
     exact keep _ (by omega)
-  obtain ⟨t,go,result,last,rest⟩ := run.fromTable measured data input arr count sep
+  obtain ⟨t,go,result,last,loc,rest⟩ := run.fromTable measured data input arr count sep
     (by omega) limit room
-  refine ⟨_,(read.within.seq (write.within.seq go)).mono (by omega),result,last,?_⟩
+  refine ⟨_,(read.within.seq (write.within.seq go)).mono (by omega),result,last,loc,?_,?_⟩
+  · rw [show directory q b N-2 = q+signCount b N+1 by unfold directory; omega,
+      rest _ (by omega) (.inl (by unfold directory; omega))]
+    exact out 1 (by simp [metadata])
   intro j lo hj
   exact (rest j lo (by unfold directory; omega)).trans
     ((fr _ (by omega)).trans (congrFun mem _))

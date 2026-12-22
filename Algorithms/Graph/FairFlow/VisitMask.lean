@@ -74,7 +74,8 @@ theorem LocalMask.fromTable (run : LocalMask G order b q a w H endAt game)
     letI : FairRoutine V E := computedRoutine b
     ∃ t, ExecWithin w (fromGraph game) z t (graphCost N m b H) ∧
       OutputsSlice t.mem (top+N) ((id::(G.generate b K tape).1).flatMap (Refinement.row enumV)) ∧
-      t.regs 24 = .inl 0 ∧ ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = z.mem j := by
+      t.regs 24 = .inl 0 ∧ Locations N a top t ∧
+      ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = z.mem j := by
   let _ : FairRoutine V E := computedRoutine b
   exact fromGraph_spec input edges count (by have := data.space; omega) wide
     (fun _ ready => run.during measured data ready limit room) limit room

@@ -55,6 +55,13 @@ def fromGraph (game : Block) : Code real 25 := .seq startGraph (fromMasks game)
 
 def graphCost (n m b H : ℕ) := n*18+m*27+35+totalCost b n m (H+86)
 
+/-- Persistent portion of the weight header, sufficient for locating
+the partition rows once the traversal has finished. -/
+structure Locations (n a p : ℕ) (s : Data real 25) : Prop where
+  size : s.mem 0 = .inl n
+  dir : s.mem 1 = .inl a
+  table : s.mem 2 = .inl p
+
 theorem fromGraph_spec {tape : Tape V b k}
     (input : Incidences.Input (view (localReg 1) s) N a p)
     (data : OutputsSlice s.mem p (G.indexedBy order).cells)
@@ -64,12 +71,16 @@ theorem fromGraph_spec {tape : Tape V b k}
     (limit : bound (top+N+N) N b ≤ endAt) (room : endAt < 2^w) :
     ∃ t, ExecWithin w (fromGraph game) s t (graphCost N m b H) ∧
       OutputsSlice t.mem (top+N) ((id::(G.generate b k tape).1).flatMap (Refinement.row enumV)) ∧
-      t.regs 24 = .inl 0 ∧ ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = s.mem j := by
+      t.regs 24 = .inl 0 ∧ Locations N a top t ∧
+      ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = s.mem j := by
   obtain ⟨u,setup,h⟩ := startGraph_spec input data count sep wide (limit.trans_lt room)
   obtain ⟨t,run,out,last,fr⟩ := maskedHierarchy (Incidences.adjacency order G) h.weights le_rfl
     h.first (games u h) limit room h.head h.count
   rw [show Fintype.card E = m from (Fintype.card_congr order.symm).trans (Fintype.card_fin m)] at run
-  refine ⟨_,setup.seq run,out,last,?_⟩
+  have low := h.weights.lower
+  refine ⟨_,setup.seq run,out,last,⟨(fr 0 (.inl (by omega))).trans h.weights.ncell,
+    (fr 1 (.inl (by omega))).trans h.weights.dir,
+    (fr 2 (.inl (by omega))).trans h.weights.dest⟩,?_⟩
   intro j lo hj
   have le : a ≤ top := by unfold Incidences.limit; omega
   unfold bound at limit

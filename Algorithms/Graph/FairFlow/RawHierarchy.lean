@@ -29,6 +29,9 @@ theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
         OutputsSlice t.mem G.hierarchyBase
           ((id::G.partitionRows tape).flatMap (Refinement.row enumV)) ∧
         t.regs 24 = .inl 0 ∧
+        Locations N (directory Q B N)
+          (Incidences.limit (directory Q B N) N (Fintype.card ↥(live G.cap))) t ∧
+        t.mem (directory Q B N-2) = .inl (depth B) ∧
         ∀ j, 3 ≤ j → j < Q+signCount B N ∨ endAt ≤ j → t.mem j = s.mem j := by
   obtain ⟨bits,size,_,index,edges⟩ := h.compact
   obtain ⟨_,_,_,ptr,tape,cert,signs⟩ := h
