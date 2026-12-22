@@ -43,14 +43,14 @@ theorem RawOutput.approximator (h : G.RawOutput enumV H y)
     (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
     ∃ t, ExecWithin w (finishApprox game) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
-      ∃ tape, G.StoredApproximator H endAt s t tape := by
+      t.regs 6 = .inl G.hierarchyBase ∧ ∃ tape, G.StoredApproximator H endAt s t tape := by
   obtain ⟨bound,space⟩ := max_le_iff.mp limit
   obtain ⟨tape,cert,u,go,rows,_,loc,dep,fr⟩ := h.hierarchy state run bound room
   have depthFit : depth B < 2^w := by unfold Traversal.bound at bound; omega
-  obtain ⟨t,scan,out,keep⟩ := loc.refine enumV (G.partitionRows tape) dep rows
+  obtain ⟨t,scan,base,out,keep⟩ := loc.refine enumV (G.partitionRows tape) dep rows
     (G.partitionRows_length tape) (by unfold directory; omega) (by unfold Incidences.limit; omega)
     G.normalized_input.pos depthFit (space.trans_lt room)
-  refine ⟨t,(go.seq scan).mono (by unfold finishCost; omega),tape,cert,out,?_⟩
+  refine ⟨t,(go.seq scan).mono (by unfold finishCost; omega),base,tape,cert,out,?_⟩
   intro j lo hj
   refine (keep j ?_).trans (fr j lo hj)
   change j < G.hierarchyBase ∨ G.hierarchyBase+B*N+N+N*N ≤ j

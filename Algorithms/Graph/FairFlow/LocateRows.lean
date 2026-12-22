@@ -50,19 +50,19 @@ theorem Locations.refine {V : Type} (e : V ≃ Fin n) (ps : List (V → V))
     (len : ps.length = b) (low : 3 ≤ a) (le : a ≤ p) (pos : 0 < b)
     (fit : depth b < 2^w) (room : p+n+b*n+n+n*n < 2^w) :
     ∃ t, ExecWithin w (rename (localReg 1) finishRows) s t (b*(n*24+12)+16) ∧
-      OutputsSlice t.mem (p+n) ((concreteLevels e id ps).flatMap (Refinement.row e)) ∧
+      t.regs 6 = .inl (p+n) ∧ OutputsSlice t.mem (p+n) ((concreteLevels e id ps).flatMap (Refinement.row e)) ∧
       ∀ j, j < p+n ∨ p+n+b*n+n+n*n ≤ j → t.mem j = s.mem j := by
   subst b
   obtain ⟨d,read,head,zero,num,ptr,mem⟩ := h.locate dep low le pos fit (by omega)
   obtain ⟨u,init,cur,same⟩ := Refinement.position_spec head zero num ptr
     (by unfold depth at fit; omega : ps.length < 2^w) (by omega)
-  obtain ⟨v,scan,_,out,fr⟩ := Refinement.scan_frame e (by omega : n < 2^w) room id ps cur
+  obtain ⟨v,scan,done,out,fr⟩ := Refinement.scan_frame e (by omega : n < 2^w) room id ps cur
     le_rfl (by rw [same,mem]; exact input)
   obtain ⟨t,go,eq,_⟩ := invokeWithin (x := s) (Nat.le_add_right 24 1)
     (read.within.seq (init.within.seq scan))
   change view (localReg 1) t = v at eq
   subst v
-  exact ⟨t,go.mono (by omega),out,fun j hj =>
+  exact ⟨t,go.mono (by omega),done.here,out,fun j hj =>
     (fr j (by omega) (by omega)).trans ((congrFun same j).trans (congrFun mem j))⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal
