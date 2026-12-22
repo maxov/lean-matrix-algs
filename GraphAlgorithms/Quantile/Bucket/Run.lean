@@ -61,38 +61,41 @@ def position : Block :=
 def setup : Block :=
   .seq cumulative (.seq position (.seq tabulate (.op (.copy 4 6))))
 
-private theorem setup_spec (h : Source N M w a p s) (fit : p+4*a.n+3 < 2^w) :
-    ∃ t, ExecWithin w setup s t (35*a.n+17) ∧ t.regs 6 = .inl p ∧ t.regs 4 = .inl p ∧
-      Holds t p (cdf a.w) ∧ Table a.w (base p a.n) t ∧ t.regs 7 = .inr (cum a.w a.n) ∧
-      (∀ j, Live j → j ≠ 6 → t.regs j = s.regs j) ∧ Outside s t p (4*a.n+3) := by
-  obtain ⟨q,wp,le,data⟩ := h.weights
-  obtain ⟨d,scan,cdfData,total,kd,md⟩ := cumulative_spec h.toBounds h.dst wp data le
-    (by omega : p+a.n < 2^w)
-  have cap := h.toCapacity.keep kd
-  have dst := (kd 4 (by decide)).trans h.dst
-  have pos : ∃ e, Exec w position d e 6 ∧ e.regs 4 = .inl (base p a.n) ∧
+theorem setup_spec {n : ℕ} {v : Vec n} (pos : ∀ i, 0 < v i)
+    (h : Bounds s n) (out : s.regs 4 = .inl p)
+    (weights : ∃ q, s.regs 15 = .inl q ∧ q+n ≤ p ∧ Holds s q v)
+    (fit : p+4*n+3 < 2^w) :
+    ∃ t, ExecWithin w setup s t (35*n+17) ∧ t.regs 6 = .inl p ∧ t.regs 4 = .inl p ∧
+      Holds t p (cdf v) ∧ Table v (base p n) t ∧ t.regs 7 = .inr (cum v n) ∧
+      (∀ j, Live j → j ≠ 6 → t.regs j = s.regs j) ∧ Outside s t p (4*n+3) := by
+  obtain ⟨q,wp,le,data⟩ := weights
+  obtain ⟨d,scan,cdfData,total,kd,md⟩ := cumulative_spec h out wp data le
+    (by omega : p+n < 2^w)
+  have cap : Bounds d n := ⟨(kd 1 (by decide)).trans h.one,(kd 2 (by decide)).trans h.len⟩
+  have dst := (kd 4 (by decide)).trans out
+  have moved : ∃ e, Exec w position d e 6 ∧ e.regs 4 = .inl (base p n) ∧
       e.regs 6 = .inl p := by
     exact ⟨_,thenDo 5 (exec_copy dst (by omega)) <|
-      thenDo 4 (exec_wordAdd (u := p) (v := a.n) (by exact dst) (by exact cap.len) (by omega)) <|
-      thenDo 3 (exec_wordAdd (u := p+a.n) (v := 1) rfl (by exact cap.one) (by omega)) <|
-      thenDo 2 (exec_wordAdd (u := p+a.n+1) (v := a.n) rfl (by exact cap.len) (by omega)) <|
-      thenDo 1 (exec_wordAdd (u := p+a.n+1+a.n) (v := 1) rfl (by exact cap.one) (by omega))
-        (exec_wordAdd (u := p+a.n+1+a.n+1) (v := a.n) rfl (by exact cap.len) (by omega)),rfl,rfl⟩
-  obtain ⟨e,run,tab,ptr⟩ := pos
+      thenDo 4 (exec_wordAdd (u := p) (v := n) (by exact dst) (by exact cap.len) (by omega)) <|
+      thenDo 3 (exec_wordAdd (u := p+n) (v := 1) rfl (by exact cap.one) (by omega)) <|
+      thenDo 2 (exec_wordAdd (u := p+n+1) (v := n) rfl (by exact cap.len) (by omega)) <|
+      thenDo 1 (exec_wordAdd (u := p+n+1+n) (v := 1) rfl (by exact cap.one) (by omega))
+        (exec_wordAdd (u := p+n+1+n+1) (v := n) rfl (by exact cap.len) (by omega)),rfl,rfl⟩
+  obtain ⟨e,run,tab,ptr⟩ := moved
   have f := Frame.scratch run.within {4,6} (by decide)
-  have addr : base p a.n = p+3*a.n+2 := by unfold base; omega
-  obtain ⟨g,build,table,sum,kg,mg⟩ := tabulate_spec (w := w) a.pos
+  have addr : base p n = p+3*n+2 := by unfold base; omega
+  obtain ⟨g,build,table,sum,kg,mg⟩ := tabulate_spec (w := w) pos
     ⟨(f.reg 1 (by decide)).trans cap.one,(f.reg 2 (by decide)).trans cap.len⟩
     ptr (fun j => (congrFun f.mem_eq _).trans (cdfData j)) tab
     ((f.reg 7 (by decide)).trans total) (by omega) (by omega)
   have start := (kg 6 (by decide)).trans ptr
   have back := exec_copy (dst := 4) start (by omega : p < 2^w)
-  rw [show 35*a.n+17 = 9*a.n+4+(6+(26*a.n+6+1)) by omega]
+  rw [show 35*n+17 = 9*n+4+(6+(26*n+6+1)) by omega]
   refine ⟨_,scan.seq (run.within.seq (build.seq back.within)),start,rfl,
     fun j => (mg _ (by omega)).trans ((congrFun f.mem_eq _).trans (cdfData j)),table,sum,?_,?_⟩
   · intro j live ne
     by_cases eq : j = 4
-    · subst j; exact h.dst.symm
+    · subst j; exact out.symm
     exact (Function.update_of_ne eq _ _).trans ((kg j live).trans
       ((f.reg j (by simp [eq,ne])).trans (kd j live)))
   intro i hi
@@ -109,7 +112,7 @@ theorem measured (h : Source N M w a p s) (fit : p+4*a.n+3 < 2^w) :
       (∀ i, Preserved i → t.regs i = s.regs i) ∧ Outside s t p (4*a.n+3) := by
   obtain ⟨u,up,su,us⟩ := h.first
   obtain ⟨v,vp,sv,vs⟩ := h.second
-  obtain ⟨d,init,ptr,out,cdfData,tab,total,kd,md⟩ := setup_spec h fit
+  obtain ⟨d,init,ptr,out,cdfData,tab,total,kd,md⟩ := setup_spec a.pos h.toBounds h.dst h.weights fit
   have cd : Capacity N M w a.n d :=
     ⟨⟨(kd 1 (by decide) (by decide)).trans h.one,(kd 2 (by decide) (by decide)).trans h.len⟩,
       (kd 23 (by decide) (by decide)).trans h.dim,(kd 19 (by decide) (by decide)).trans h.size,

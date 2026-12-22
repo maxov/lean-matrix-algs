@@ -88,3 +88,9 @@ two digits in expectation, with expected time at most 2C+7d+27 where
 C is the source time. A budget of C+7d+25 misses with probability at
 most 2d/R. The same API accepts a faster first lookup. The test suite
 checks probability 1/3 with weights [2,0,1] on either source.
+
+[Indexed choice](../GraphAlgorithms/Sampled/Online/Lookup.lean) shares
+the old equal-mass table. Its first lookup costs at most 7 times the
+number of skipped boundaries plus 38 instructions. Under exact sampling
+the mean of that bound is at most 45. The shared retry bound above pays
+for linear scans on ambiguous cells.
