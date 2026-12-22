@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompileSplit
+import Algorithms.Graph.FairFlow.CompileSpokes
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
 
@@ -62,6 +62,19 @@ example : Traversal.gameSide ({0,1,2} : Finset (Fin 4)) ![1,1,1,100] ![-1,0,1,-5
   simp only [splitMeter,Prod.fst_sum,Prod.snd_sum,center]
   ext i
   fin_cases i <;> norm_num [sum_filter,Fin.sum_univ_succ,p,d,W,masked]
+
+-- At tolerance 1/4 and conductance 1/16 the inactive vertex
+-- still receives the source buffer, but contributes no sink capacity.
+open Traversal in
+example :
+    let fs := spokeForms (1/4) (1/16)
+    let value (i : Option Bool) (v : Fin 3) :=
+      (fs.get (spokeIndex i)).eval (if v ∈ ({0,1} : Finset (Fin 3)) then 1 else 0)
+        (if v = 0 then 1 else 0) (star.rootWeight id univ v)
+    value none 0 = 3/64 ∧ value (some true) 0 = 15/32 ∧ value (some false) 1 = 3/4 ∧
+      value (some true) 2 = 5/64 ∧ value (some false) 2 = 0 := by
+  norm_num [spokeForms,spokeIndex,MatrixAlgorithms.Kernel.WeightedAffine.Form.eval,
+    rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0
