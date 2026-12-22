@@ -9,6 +9,7 @@ import Algorithms.Matrix.Indexed.ChargeRows
 import Algorithms.Matrix.Indexed.FillWord
 import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.GroupSum
+import Algorithms.Matrix.Indexed.Inflate
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.MaskedCopy
 import Algorithms.Matrix.Indexed.OwnerTable

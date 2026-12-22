@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.Inflate
 import Algorithms.Matrix.Indexed.PairTable
 import Algorithms.Matrix.Sparse.Compress
 import Algorithms.Matrix.Indexed.MarkCompact
@@ -140,5 +141,36 @@ example (b : ℝ) :
     let xs : List (Fin 1 × Fin 1) := [(0,0)]
     Output.matrix.cells b xs = [.inl 0,.inl 0,.inl 0] ∧
     Output.keys.cells b xs = [] := ⟨rfl,rfl⟩
+
+section
+open Indexed.Select Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
+
+-- A zero in the middle does not advance the compact input.
+example {s : D} (one : s.regs 1 = .inl 1) (zero : s.regs 11 = .inr 0)
+    (cur : s.regs 3 = .inl 0) (stop : s.regs 7 = .inl 3)
+    (src : s.regs 5 = .inl 6) (dst : s.regs 4 = .inl 3)
+    (bits : OutputsSlice s.mem 0 [.inr 3,.inr 0,.inr 4])
+    (data : OutputsSlice s.mem 6 [.inr 4,.inr 5]) :
+    ∃ t, ExecWithin (M := real) 4 inflate s t 32 ∧
+      OutputsSlice t.mem 3 [.inr 4,.inr 0,.inr 5] ∧ Kernel.Outside s t 3 3 := by
+  have run := inflate_spec (xs := [3,0,4]) (mask := id) (f := fun x => x+1) (w := 4)
+    one zero cur stop src dst bits (by norm_num [compact,Indexed.Select.fields] at data ⊢; exact data)
+    (by decide) (by decide) (by norm_num [compact,Indexed.Select.fields])
+  norm_num [Indexed.Select.fields,padded] at run ⊢
+  exact run
+
+-- No compact entries are required when all mask entries are zero.
+example {s : D} (one : s.regs 1 = .inl 1) (zero : s.regs 11 = .inr 0)
+    (cur : s.regs 3 = .inl 0) (stop : s.regs 7 = .inl 3)
+    (src : s.regs 5 = .inl 7) (dst : s.regs 4 = .inl 3)
+    (bits : OutputsSlice s.mem 0 [.inr 0,.inr 0,.inr 0]) :
+    ∃ t, ExecWithin (M := real) 3 inflate s t 32 ∧
+      OutputsSlice t.mem 3 [.inr 0,.inr 0,.inr 0] ∧ Kernel.Outside s t 3 3 := by
+  have run := inflate_spec (xs := [(),(),()]) (mask := fun _ => 0) (f := fun _ => 1) (w := 3)
+    one zero cur stop src dst bits (by simp [compact,Indexed.Select.fields,OutputsSlice])
+    (by decide) (by decide) (by norm_num [compact,Indexed.Select.fields])
+  simpa [Indexed.Select.fields,padded] using run
+
+end
 
 end MatrixAlgorithms
