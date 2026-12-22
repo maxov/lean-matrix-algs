@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Sparse.ReadEntry
 import Algorithms.Machine.Record.Build
 import Algorithms.Matrix.Workspace.Output
 import Algorithms.Matrix.Workspace.Copy
@@ -19,9 +20,7 @@ def records (A : COO m n z) := (List.finRange z).flatMap (entry A)
 theorem records_length (A : COO m n z) : (records A).length = z*3 := by
   rw [records,Record.cells_length (entry A) (n := 3) (fun _ => rfl),List.length_finRange]
 
-def readEntry : Block :=
-  .seq (loadAt 8 11 7 3) <| .seq (loadAt 9 11 5 3) <|
-    .seq (loadAt 10 11 6 3) (.op (.alu .wordAdd 3 ![3,1]))
+abbrev readEntry := COO.readEntry
 
 def interleave (l p q r : Slot) (j : Page) : Program :=
   invokeWith [(1,33),(2,l),(3,32),(4,slot j),(7,p),(5,q),(6,r)]
@@ -77,28 +76,16 @@ theorem interleave_spec (h : Ready w a s) (ne : i ≠ j)
       ExecWithin w readEntry e u 7 ∧ I (k.val+1) u ∧ u.regs 4 = e.regs 4 ∧
         u.mem = e.mem ∧ [8,9,10].map u.regs = entry A k := by
     have ar := (COO.unpack_arrays ok.2.2).2
-    have rr := exec_loadWordAt (dst := 8) (tmp := 11)
-      ((ok.2.1 7 (by decide)).trans row) ok.1 (by omega : base a i+1+k.val < 2^w)
-      ((A.row k).isLt.trans rows) (ar.row k)
-    let d₁ := (e.set 11 (.inl (base a i+1+k.val))).set 8 (.inl (A.row k).val)
-    have cc := exec_loadWordAt (s := d₁) (w := w) (dst := 9) (tmp := 11) (base := 5)
-      (index := 3) (a := base a i+COO.columns z) (i := k.val)
-      ((ok.2.1 5 (by decide)).trans col) ok.1 (by unfold COO.columns; omega)
-      ((A.col k).isLt.trans cols) (ar.col k)
-    let d₂ := (d₁.set 11 (.inl (base a i+COO.columns z+k.val))).set 9 (.inl (A.col k).val)
-    have vv := exec_loadFieldAt (s := d₂) (w := w) (dst := 10) (tmp := 11) (base := 6)
-      (index := 3) (a := base a i+COO.weights z) (i := k.val)
-      ((ok.2.1 6 (by decide)).trans valAt) ok.1 (by unfold COO.weights COO.columns; omega)
-      (ar.weight k)
-    let d₃ := (d₂.set 11 (.inl (base a i+COO.weights z+k.val))).set 10 (.inr (A.value k))
-    have inc := exec_wordAdd (x := d₃) (w := w) (dst := 3) (a := 3) (b := 1)
-      (u := k.val) (v := 1) ok.1 ((ok.2.1 1 (by decide)).trans one) (by omega)
-    refine ⟨d₃.set 3 (.inl (k.val+1)),(rr.seq (cc.seq (vv.seq inc))).within,
-      ⟨rfl,?_,ok.2.2⟩,rfl,rfl,rfl⟩
+    obtain ⟨u,run,inc,rr,cc,vv,mem,reg⟩ := ar.read k ok.1
+      ((ok.2.1 1 (by decide)).trans one) ((ok.2.1 7 (by decide)).trans row)
+      ((ok.2.1 5 (by decide)).trans col) ((ok.2.1 6 (by decide)).trans valAt)
+      rows cols (by omega) (by unfold COO.columns; omega) (by unfold COO.weights COO.columns; omega)
+    refine ⟨u,run.within,⟨inc,?_,by rw [mem]; exact ok.2.2⟩,reg 4 (by decide),mem,
+      by simp [entry,rr,cc,vv]⟩
     intro x hx
-    have eq := ok.2.1 x hx
+    refine (reg x ?_).trans (ok.2.1 x hx)
     simp at hx
-    rcases hx with rfl|rfl|rfl|rfl|rfl <;> exact eq
+    rcases hx with rfl|rfl|rfl|rfl|rfl <;> decide
   obtain ⟨e,run,_,out,fr⟩ := Record.tabulate_spec (body := readEntry)
     (idx := 3) (len := 2) (is := [8,9,10]) (one := 1) (entry A) (fun _ => rfl)
     valid (by decide) (by decide) (by omega) (by simp; omega) I

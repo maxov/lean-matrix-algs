@@ -62,6 +62,7 @@ Use the full import printed in the first column.
 | [Algorithms.Matrix.Sparse.Theory.Stream](../Algorithms/Matrix/Sparse/Theory/Stream.lean) | `COO.ofStream_entry`, `COO.ofStream_mul` | Restrict a list of triples to local coordinates, adding repeated entries. |
 | [Algorithms.Matrix.Sparse.Theory.Support](../Algorithms/Matrix/Sparse/Theory/Support.lean) | `COO.ofSupport_mul` | Encode a rectangular operator from a finite superset of its nonzero entries. |
 | [Algorithms.Matrix.Sparse.MulVec.Theory](../Algorithms/Matrix/Sparse/MulVec/Theory.lean) | `COO.mul_apply`, `COO.matrix_swap` | Sum stored contributions, or transpose by swapping row and column indices. |
+| [Algorithms.Matrix.Sparse.ReadEntry](../Algorithms/Matrix/Sparse/ReadEntry.lean) | `COO.Arrays.read` | Read both indices and a weight from sparse coordinate arrays and advance the loop counter. |
 | [Algorithms.Matrix.Sparse.Theory.Entries](../Algorithms/Matrix/Sparse/Theory/Entries.lean) | `COO.systemIn_mul`, `COO.systemIn_transpose` | Encode weighted set systems with any row numbering and one entry per membership. |
 | [Algorithms.Matrix.Sparse.Theory.Select](../Algorithms/Matrix/Sparse/Theory/Select.lean) | `COO.system_spike` | Select one weighted set with a unit vector. |
 | [Algorithms.Matrix.Sparse.Theory.Layered](../Algorithms/Matrix/Sparse/Theory/Layered.lean) | `COO.Layered.ofDisjoint`, `COO.Layered.charge_sum` | Represent disjoint rows at each level by owner indices. Endpoint charges add up to the separation indicator. |
