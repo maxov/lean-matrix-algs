@@ -19,13 +19,13 @@ variable {ps : List (V → V)} {l : Layout (Fintype.card V)} {x : Region V b (co
 def locateDraw : Block :=
   .seq locateLevel (.seq (Algebraic.Record.read 7 1 [9,10,12]) drawAddress)
 
-structure Positioned (n p a b i j q : ℕ) (s : D) : Prop where
+structure Positioned (n p a b i j q : ℕ) (s : D) (r : ℕ := 0) : Prop where
   size : s.regs 3 = .inl n
   table : s.regs 4 = .inl p
   levels : s.regs 5 = .inl (i+1)
   dir : s.regs 7 = .inl a
-  draw : s.regs 20 = .inl (drawBase q b n i j)
-  rounds : s.regs 21 = .inl (gameRounds b (confidence b b))
+  draw : s.regs 20 = .inl (drawBase q b n i j+r*n)
+  rounds : s.regs 21 = .inl (gameRounds b (confidence b b)-r)
 
 theorem Call.vertices (h : Call G order q a w endAt ps l x s) :
     0 < x.vertices.card ∧ 0 < N := by
@@ -78,6 +78,6 @@ theorem Call.locate (h : Call G order q a w endAt ps l x s)
     ⟨(Frame.saved go.within 3 (by decide)).trans ((k _ (by decide) (by decide)).trans size),
       (Frame.saved go.within 4 (by decide)).trans ((k _ (by decide) (by decide)).trans table),
       (Frame.saved go.within 5 (by decide)).trans ((k _ (by decide) (by decide)).trans level),
-      (Frame.saved go.within 7 (by decide)).trans addr,out,num⟩,last.trans (rest.trans mem)⟩
+      (Frame.saved go.within 7 (by decide)).trans addr,by simpa using out,num⟩,last.trans (rest.trans mem)⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

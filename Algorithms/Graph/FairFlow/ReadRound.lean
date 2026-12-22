@@ -46,7 +46,6 @@ theorem Call.gather (h : Call G order q a w endAt ps l x s)
   change l.tmp+N ≤ endAt at hi
   exact fr i (by omega)
 
-
 def firstRound (b : ℕ) (pos : 0 < b) : Fin (gameRounds b (confidence b b)) :=
   ⟨0,lt_of_lt_of_le (by decide : 0 < 2) (gameRounds_ge pos _)⟩
 
@@ -57,6 +56,11 @@ structure Projected (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
     (projection (Position.start x.vertices).rows
       (x.draws ⟨0,remaining⟩ (firstRound b (Nat.zero_lt_of_lt level)))))
 
+theorem Positioned.afterSigns {i j r : ℕ} (h : Positioned n p a b i j q s r)
+    (go : ExecWithin w roundSigns s t H) : Positioned n p a b i j q t r := by
+  exact ⟨(Frame.saved go 3 (by decide)).trans h.size,(Frame.saved go 4 (by decide)).trans h.table,
+    (Frame.saved go 5 (by decide)).trans h.levels,(Frame.saved go 7 (by decide)).trans h.dir,
+    (Frame.saved go 20 (by decide)).trans h.draw,(Frame.saved go 21 (by decide)).trans h.rounds⟩
 theorem LocalMask.of_projected
     (body : MaskFor G b w H endAt game (Projected G order q a w endAt)) :
     LocalMask G order b q a w (20+(11+H)) endAt (.seq locateDraw (.seq roundSigns game)) := by
@@ -66,9 +70,6 @@ theorem LocalMask.of_projected
   let r := firstRound b (Nat.zero_lt_of_lt h.level)
   obtain ⟨t,go,out,call,active,price,_,keep⟩ :=
     h.toCall.gather act wt r (by simpa [r,firstRound] using h.draw)
-  refine ⟨t,go,⟨⟨call,?_⟩,out⟩,active,price,keep⟩
-  exact ⟨(Frame.saved go 3 (by decide)).trans h.size,(Frame.saved go 4 (by decide)).trans h.table,
-    (Frame.saved go 5 (by decide)).trans h.levels,(Frame.saved go 7 (by decide)).trans h.dir,
-    (Frame.saved go 20 (by decide)).trans h.draw,(Frame.saved go 21 (by decide)).trans h.rounds⟩
+  refine ⟨t,go,⟨⟨call,h.toPositioned.afterSigns go⟩,out⟩,active,price,keep⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

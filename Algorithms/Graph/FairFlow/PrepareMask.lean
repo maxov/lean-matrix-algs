@@ -37,7 +37,7 @@ structure Located (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
     (ps : List (V → V)) (l : Layout (Fintype.card V)) (x : Region V b (confidence b b))
     (s : D) : Prop extends Call G order q a w endAt ps l x s,
       Positioned (Fintype.card V) (Incidences.limit a (Fintype.card V) m) a b ps.length
-        (depth b-x.remaining) q s
+        (depth b-x.remaining) q s 0
 
 theorem LocalMask.of_located
     (body : MaskFor G b w H endAt game (Located G order q a w endAt)) :
