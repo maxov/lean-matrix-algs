@@ -1,4 +1,5 @@
 import Algorithms.Matrix.Sparse.FromRecords
+import Algorithms.Matrix.Sparse.EmitLive
 
 /-! Preserve the order of equal coordinates and keep explicit zeros.
 An empty stream still produces the three array headers. -/
@@ -25,5 +26,21 @@ example {s : D} (h : Bounds s 0) (src : s.regs 3 = .inl 2) (dst : s.regs 4 = .in
     (by simp) (by simp) (by decide) (by decide) (by decide) (by simp [OutputsSlice])
   rw [numbered_cells] at spec
   exact spec
+
+-- A sentinel column or a zero weight must leave the last word untouched.
+example {s : D} {j : ℕ} {x : ℝ} (drop : j = 3 ∨ x = 0) (small : j ≤ 3)
+    (one : s.regs 1 = .inl 1) (zero : s.regs 11 = .inr 0)
+    (len : s.regs 12 = .inl 3) (row : s.regs 2 = .inl 0) (col : s.regs 20 = .inl j)
+    (val : s.regs 8 = .inr x) (ptr : s.regs 4 = .inl 7) :
+    ∃ t, ExecWithin (M := real) 3 emitLive s t 9 ∧ t.regs 4 = .inl 7 ∧ t.mem = s.mem := by
+  have empty : liveEntry 3 0 j x = [] := by
+    rcases drop with rfl|rfl <;> simp [liveEntry]
+  obtain ⟨t,go,last,_,_,fr⟩ := emitLive_spec (w := 3) one zero len row col val ptr
+    (by decide) (by decide) (by omega) (by rw [empty]; decide)
+  rw [empty] at last fr
+  exact ⟨t,go,last,funext fun k => fr k (by simp; omega)⟩
+
+example : liveEntry 3 1 2 (-1) = [.inl 1,.inl 2,.inr (-1)] := by
+  norm_num [liveEntry,entry]
 
 end MatrixAlgorithms.COO.Stream
