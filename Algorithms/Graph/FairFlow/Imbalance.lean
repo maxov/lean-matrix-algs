@@ -57,8 +57,8 @@ theorem acceptTrade_spec (h : Market G C T w a u v S r b s) (idx : get s 60 = .i
     (e.vector flow (by decide)) (get_put ..)
   have z := e.trans (k.band _ _)
   have a₁ := h.keep z (by decide) (by decide)
-  obtain ⟨o,prod,gain,last⟩ := sparse_spec (k := 25) (A := G.balanceTable C)
-    a₁.ready a₁.tests a₁.vertices a₁.testsAt err h.isize (by decide) (by decide)
+  obtain ⟨o,prod,gain,last⟩ := a₁.testsAt.forward (k := 25)
+    a₁.ready a₁.tests a₁.vertices err h.isize (by decide) (by decide)
     (G.balance_readout C (G.imbalance u v S f))
   have prev := z.write last (by decide)
   obtain ⟨t,pass,out,fr⟩ := commit_spec (h.keep prev (by decide) (by decide)).toInputs

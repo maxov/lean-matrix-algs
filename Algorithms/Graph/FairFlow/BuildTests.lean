@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Workspace.Sparse
 import Algorithms.Graph.FairFlow.Theory.Unscaled
 import Algorithms.Matrix.Workspace.Boundary
 import Algorithms.Matrix.Workspace.Gather
@@ -27,11 +28,12 @@ def nz (C : I → Finset V) := Fintype.card ((j : I × Bool) × ↥(C j.1))
 
 structure Tables (G : Network V E) (C : I → Finset V) (o : Layered C J) (u : V)
     (a : ℕ) (s : Machine) : Prop where
-  tests : Packed a s 3 (triples (unscaled C))
+  pattern : ∃ π : Equiv.Perm (Fin (nz C)),
+    Packed a s 3 (triples ((unscaled C).retain π)) ∧
+    Packed a s 8 (keys (costIndex C ∘ π))
   zero : Stored a s 0 (0 : Vec (Fintype.card (Option I)+1))
   edges : EdgeData G a s
   labels : Packed a s 7 (ownerCells C u o)
-  index : Packed a s 8 (keys (costIndex C))
   edgeEnd : get s 47 = .inl (base a 1+(cells G.endpoints).length)
   layerEnd : get s 48 = .inl (base a 7+(ownerCells C u o).length)
   stepSize : get s 50 = .inl (Fintype.card V+1)
@@ -45,7 +47,7 @@ def buildTests : Workspace.Program :=
   divideWeights 55 57 8
 
 structure Built (G : Network V E) (C : I → Finset V) (u : V) (a : ℕ) (s t : Machine) : Prop where
-  tests : Packed a t 3 (triples (G.balanceTable C))
+  tests : SparsePage a t 3 (G.balanceTable C)
   capacities : Stored a t 4 (COO.flatten G.cap)
   costs : Stored a t 0 (G.seedCosts C u)
   regs : get t = get s
@@ -66,19 +68,22 @@ theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
     (keep h.labels (by decide) (by decide)) ((congrFun pre _).trans h.edgeEnd)
     ((congrFun pre _).trans h.layerEnd) ((congrFun pre _).trans h.stepSize)
   rw [Network.boundaries] at costs
+  obtain ⟨π,tests,index⟩ := h.pattern
   have regs := e.regs.trans pre
   obtain ⟨d,gather,divisors,f⟩ := Workspace.gather_spec (ready.keep regs) (by decide)
     ((congrFun regs _).trans h.count) costs
-    (e.packed (keep h.index (by decide) (by decide)) (by decide))
+    (e.packed (keep index (by decide) (by decide)) (by decide))
   have g := f.regs.trans regs
-  obtain ⟨t,right,test,r⟩ := divideWeights_spec (A := unscaled C) (B := G.balanceTable C)
+  obtain ⟨t,right,test,r⟩ := divideWeights_spec (A := (unscaled C).retain π)
+    (B := (G.balanceTable C).retain π)
     (ready.keep g) (by decide) ((congrFun g _).trans h.count) ((congrFun g _).trans h.right)
-    (f.packed (e.packed (keep h.tests (by decide) (by decide)) (by decide)) (by decide))
-    divisors rfl (G.scale_entries C u)
+    (f.packed (e.packed (keep tests (by decide) (by decide)) (by decide)) (by decide))
+    divisors rfl (funext fun i => congrFun (G.scale_entries C u) (π i))
   have region := PageRange.refl (a := a) s 0 9 17
   have stable := ((((region.write x (by decide)).write y (by decide)).write e (by decide)).write
     f (by decide)).write r (by decide)
-  refine ⟨t,(assemble.seq (compute.seq (gather.seq right))).mono ?_,test,
+  refine ⟨t,(assemble.seq (compute.seq (gather.seq right))).mono ?_,
+    SparsePage.reordered π test,
     r.vector (f.vector (e.vector cap (by decide)) (by decide)) (by decide),
     r.vector (f.vector costs (by decide)) (by decide),r.regs.trans g,stable,?_⟩
   · simp only [Network.testTime,boundaryCost,owners,endpoints,List.length_ofFn,List.length_map,

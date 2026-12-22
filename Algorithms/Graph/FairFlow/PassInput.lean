@@ -64,23 +64,46 @@ theorem input_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w) (T : �
 theorem triples_size {m n z : ℕ} (A : COO m n z) : (triples A).length = COO.height z :=
   COO.triples_length _
 
+omit [DecidableEq V] in
+theorem graphFits (dim : G.Dimensions C N) : G.indexed.cells.length < stride N := by
+  have := dim.edges
+  rw [Graph.cells_length,stride]
+  omega
+
+omit [DecidableEq V] in
+theorem testsFit (dim : G.Dimensions C N) :
+    COO.height (Fintype.card ((j : I × Bool) × ↥(C j.1))) < stride N := by
+  have := dim.entries
+  rw [balance_size,COO.height,COO.weights,COO.columns,stride]
+  omega
+
+omit [DecidableEq V] in
+theorem capFits (dim : G.Dimensions C N) : (fields (COO.flatten G.cap)).length < stride N := by
+  have := dim.edges
+  rw [fields,List.length_ofFn,stride]
+  omega
+
+theorem game_of_pages (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
+    (regs : ∀ i : Slot, 34 ≤ i.val → i.val ≤ 40 → get s i = args G C T i.val)
+    (graph : Packed (stride N) s 2 G.indexed.cells)
+    (tests : SparsePage (stride N) s 3 (G.balanceTable C))
+    (capacities : Stored (stride N) s 4 (COO.flatten G.cap)) :
+    Inputs G C T w (stride N) s := by
+  have := dim.vertices
+  have := dim.rows
+  exact ⟨ready,regs _ (by decide) (by decide),regs _ (by decide) (by decide),
+    regs _ (by decide) (by decide),regs _ (by decide) (by decide),regs _ (by decide) (by decide),
+    regs _ (by decide) (by decide),regs _ (by decide) (by decide),graph,tests,capacities,
+    by unfold stride; omega,by simp [rows,stride]; omega⟩
+
 theorem loaded_game (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
     (regs : ∀ i : Slot, 34 ≤ i.val → i.val ≤ 40 → get s i = args G C T i.val)
     (stored : ∀ i : Page, 2 ≤ i.val → i.val < 5 → (data G C d i.val).length < stride N →
       Packed (stride N) s i (data G C d i.val)) :
     Inputs G C T w (stride N) s := by
-  obtain ⟨n,m,k,z,_⟩ := dim
-  have size (i : Page) (lo : 2 ≤ i.val) (lt : i.val < 5) : Packed (stride N) s i (data G C d i.val) := by
-    apply stored i lo lt
-    generalize eq : i.val = j at lo lt ⊢
-    interval_cases j <;> simp only [data,stride]
-    all_goals first | rw [Graph.cells_length] | rw [triples_size] | rw [fields,List.length_ofFn]
-    all_goals first | omega |
-      (simp only [COO.height,COO.weights,COO.columns,balance_size]; omega)
-  exact ⟨ready,regs _ (by decide) (by decide),regs _ (by decide) (by decide),regs _ (by decide) (by decide),regs _ (by decide) (by decide),
-    regs _ (by decide) (by decide),regs _ (by decide) (by decide),regs _ (by decide) (by decide),
-    size 2 (by decide) (by decide),size 3 (by decide) (by decide),
-    stored_fields (size 4 (by decide) (by decide)),by unfold stride; omega,by simp [rows,stride]; omega⟩
+  exact game_of_pages dim ready regs (stored 2 (by decide) (by decide) (graphFits dim))
+    (.ofPacked (stored 3 (by decide) (by decide) ((triples_size _).trans_lt (testsFit dim))))
+    (stored_fields (stored 4 (by decide) (by decide) (capFits dim)))
 
 theorem loaded_from (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
     (regs : ∀ i : Slot, 34 ≤ i.val → i.val ≤ 40 → get s i = args G C T i.val)

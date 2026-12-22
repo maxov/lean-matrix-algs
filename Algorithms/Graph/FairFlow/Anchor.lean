@@ -45,8 +45,8 @@ theorem pricesAndGradient_spec (h : Market G C T w a u v S r b s)
       Stored a t 22 (COO.flatten p) ∧ Stored a t 24 (COO.flatten (G.gradient p)) := by
   intro p
   have price := G.balance_prices C y
-  obtain ⟨z,run,out,first⟩ := adjoint_spec (k := 22) (A := (G.balanceTable C))
-    h.ready h.vertices h.tests h.testsAt wt h.vsize (by decide) (by decide) price
+  obtain ⟨z,run,out,first⟩ := h.testsAt.adjoint (k := 22)
+    h.ready h.vertices h.tests wt h.vsize (by decide) (by decide) price
   obtain ⟨d,pass,fr,anch⟩ := anchor_spec (h.write first (by decide)) out
   have prev := ((first.before le_rfl).band _ _).trans fr
   have g := h.keep prev (by decide) (by decide)

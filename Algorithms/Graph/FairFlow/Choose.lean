@@ -19,14 +19,14 @@ structure Candidates (G : Network V E) (C : I → Finset V) (T w a : ℕ)
     (u v : V) (s : Machine) : Prop extends Inputs G C T w a s where
   options : get s 63 = .inl (Fintype.card (Option I))
   volume : get s 52 = .inr (∑ e, G.cap e)
-  table : Packed a s 5 (triples (seedTable C u))
+  table : SparsePage a s 5 (seedTable C u)
   costs : Stored a s 0 (G.seedCosts C u)
   terminals : Stored a s 16 (COO.flatten (Network.pair u v 1))
 
 theorem Candidates.keep (h : Candidates G C T w a u v s) (e : Band a s t 55 55 17) :
     Candidates G C T w a u v t :=
   ⟨h.toInputs.band e (by decide) (by decide),(e.upper _ (by decide)).trans h.options,
-    (e.regs _ (by decide)).trans h.volume,e.packed h.table (by decide),
+    (e.regs _ (by decide)).trans h.volume,e.sparse h.table (by decide),
     e.vector h.costs (by decide),e.vector h.terminals (by decide)⟩
 
 def choose : Workspace.Program :=
@@ -38,8 +38,8 @@ def chooseTime (C : I → Finset V) := 94+28*Fintype.card I+16*testEntries C
 theorem choose_spec (h : Candidates G C T w a u v s) :
     ∃ t, ExecWithin w choose s t (chooseTime C) ∧ Band a s t 55 55 17 ∧
       Stored a t 17 (signs C u v) ∧ Stored a t 18 (spike (G.firstRow C u v)) := by
-  obtain ⟨m,run,out,e⟩ := sparse_spec (k := 17) (A := seedTable C u)
-    h.ready h.options h.vertices h.table h.terminals h.costs.size (by decide) (by decide)
+  obtain ⟨m,run,out,e⟩ := h.table.forward (k := 17)
+    h.ready h.options h.vertices h.terminals h.costs.size (by decide) (by decide)
     (seed_signs C u v)
   let c := (∑ e, G.cap e)+1
   have add := addTo_spec w 55 ((congrFun e.regs _).trans h.volume)
@@ -72,8 +72,8 @@ theorem seedCut_spec (h : Candidates G C T w a u v s) (ne : u ≠ v) :
   have prev := e.trans (l.relax le_rfl le_rfl (by decide))
   have k := h.keep prev
   have eq := seed_extract C u j
-  obtain ⟨d,prod,cut,o⟩ := adjoint_spec (k := 19) (A := (seedTable C u))
-    k.ready k.vertices k.options k.table (l.vector mask (by decide)) k.vsize
+  obtain ⟨d,prod,cut,o⟩ := k.table.adjoint (k := 19)
+    k.ready k.vertices k.options (l.vector mask (by decide)) k.vsize
     (by decide) (by decide) eq
   have f := prev.write o (by decide)
   have m' := h.keep f

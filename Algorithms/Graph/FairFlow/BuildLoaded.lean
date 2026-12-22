@@ -26,22 +26,18 @@ theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length 
   have := dim.entries
   have := dim.rows
   have := dim.vertices
-  have fit : COO.height (nz C) < stride N := by
-    rw [nz,balance_size,COO.height,COO.weights,COO.columns,stride]
-    omega
-  refine ⟨of_pages (i := 3) stored (by decide) ((triples_size (unscaled C)).trans_lt fit),
+  refine ⟨⟨Equiv.refl _,of_pages (i := 3) stored (by decide)
+    ((triples_size (unscaled C)).trans_lt (testsFit dim)),of_pages (i := 8) stored (by decide) ?_⟩,
     stored_fields (of_pages (i := 0) stored (by decide) ?_),
-    ⟨of_pages (i := 2) stored (by decide) ?_,⟨?_,?_,?_,?_⟩,?_⟩,
-    of_pages (i := 7) stored (by decide) size,of_pages (i := 8) stored (by decide) ?_,
+    ⟨of_pages (i := 2) stored (by decide) (graphFits dim),⟨?_,?_,?_,?_⟩,?_⟩,
+    of_pages (i := 7) stored (by decide) size,
     ?_,?_,?_,?_,?_⟩
   all_goals try rw [regs]; rfl
-  · change (fields (0 : Vec (Fintype.card (Option I)+1))).length < stride N
-    rw [fields,List.length_ofFn,Fintype.card_option,stride]; omega
-  · change G.indexed.cells.length < stride N
-    rw [Graph.cells_length,stride]; omega
-  · unfold stride; omega
   · change (keys (costIndex C)).length < stride N
     rw [keys,List.length_ofFn,balance_size,stride]; omega
+  · change (fields (0 : Vec (Fintype.card (Option I)+1))).length < stride N
+    rw [fields,List.length_ofFn,Fintype.card_option,stride]; omega
+  · unfold stride; omega
 
 theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
     (h : Tables G C o u (stride N) s) (ne : u ≠ v)
@@ -64,6 +60,28 @@ theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
   rw [pages,List.length_ofFn] at hi
   exact e.mem _ hi
 
+theorem Built.from_pages (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
+    (ready : Workspace.Ready w (stride N) s)
+    (raw : ForestScan.Raw G (stride N) s.mem)
+    (term : Stored (stride N) s 16 (COO.flatten (Network.pair u v 1)))
+    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
+    (graph : Packed (stride N) s 2 G.indexed.cells)
+    (seed : SparsePage (stride N) s 5 (seedTable C u)) :
+    Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c := by
+  refine instance_of_pages dim (ready.keep h.regs) ?_ (h.keep 2 (by decide) graph)
+    h.tests h.capacities (seed.keep fun r => h.keep 5 (by decide) r) h.costs
+    (h.stable.vector term (by decide) (by decide)) ?_
+  · intro j ok
+    rw [h.regs,regs,registers,registers]
+    split_ifs <;> try rfl
+    simp at ok
+    unfold layoutArgs
+    split <;> first | rfl | omega
+  exact raw.keep (fun j lo hi => h.stable.mem j lo (by
+    change j < 64+16*stride N at hi
+    change j < 64+17*stride N
+    omega))
+
 theorem Built.instance (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
     (ready : Workspace.Ready w (stride N) s)
     (raw : ForestScan.Raw G (stride N) s.mem)
@@ -71,31 +89,7 @@ theorem Built.instance (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
     (stored : OutputsSlice s.mem 64 (pages (stride N) 9 (layoutData G C o u v))) :
     Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c := by
-  have := dim.vertices
-  have := dim.edges
-  apply loaded_tables dim (ready.keep h.regs)
-  · intro j ok
-    rw [h.regs,regs,registers,registers]
-    split_ifs <;> try rfl
-    simp at ok
-    unfold layoutArgs
-    split <;> first | rfl | omega
-  · intro i used fit
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at used
-    have cases : i = 0 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 16 := by
-      simp only [Fin.ext_iff]; exact used
-    rcases cases with rfl|rfl|rfl|rfl|rfl|rfl
-    · exact h.costs.fields
-    · apply h.keep 2 (by decide)
-      exact of_pages (data := layoutData G C o u v) (i := 2) stored (by decide) fit
-    · exact h.tests
-    · exact h.capacities.fields
-    · apply h.keep 5 (by decide)
-      exact of_pages (data := layoutData G C o u v) (i := 5) stored (by decide) fit
-    exact (h.stable.vector term (by decide) (by decide)).fields
-  exact raw.keep (fun j lo hi => h.stable.mem j lo (by
-    change j < 64+16*stride N at hi
-    change j < 64+17*stride N
-    omega))
+  exact h.from_pages dim ready raw term regs (of_pages (i := 2) stored (by decide) (graphFits dim))
+    (.ofPacked (of_pages (i := 5) stored (by decide) (seedFits dim u)))
 
 end GraphAlgorithms.Congestion.Network.Balance

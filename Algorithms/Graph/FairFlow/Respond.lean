@@ -17,8 +17,8 @@ theorem respond_spec (h : Inputs G C T w a s) (wt : Stored a s 20 (COO.flatten y
     ∃ t, ExecWithin w respond s t (responseTime G C) ∧
       Stored a t 23 (COO.flatten (G.downhill (G.prices C y))) ∧ Before a s t 22 := by
   have price := G.balance_prices C y
-  obtain ⟨u,run,out,first⟩ := adjoint_spec (k := 22) (A := (G.balanceTable C))
-    h.ready h.vertices h.tests h.testsAt wt h.vsize (by decide) (by decide) price
+  obtain ⟨u,run,out,first⟩ := h.testsAt.adjoint (k := 22)
+    h.ready h.vertices h.tests wt h.vsize (by decide) (by decide) price
   have g := h.before (first.before le_rfl) (by decide)
   obtain ⟨v,prod,p,second⟩ := gradient_spec (k := 23)
     g.ready g.edges g.vertices g.net out h.capacities.size (by decide) (by decide)
@@ -46,8 +46,8 @@ theorem score_spec (h : Inputs G C T w a s) (demand : Stored a s 5 (COO.flatten 
     (PairOp.of_binary Kernel.subtract _ _) r.ready r.vertices
     (first.vector demand (by decide)) out r.zero r.zero rfl
   have z := r.before (second.before le_rfl) (by decide)
-  obtain ⟨t,prod,p,third⟩ := sparse_spec (k := 25) (A := G.balanceTable C)
-    z.ready z.tests z.vertices z.testsAt res h.isize (by decide) (by decide)
+  obtain ⟨t,prod,p,third⟩ := z.testsAt.forward (k := 25)
+    z.ready z.tests z.vertices res h.isize (by decide) (by decide)
     (G.balance_readout C (d-G.net f))
   refine ⟨_,(run.seq (pass.seq prod)).mono ?_,p,
     ((first.before le_rfl).thenWrite second le_rfl).thenWrite third (by decide)⟩

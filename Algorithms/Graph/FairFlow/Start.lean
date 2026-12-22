@@ -25,7 +25,7 @@ structure Instance (G : Network V E) (C : I → Finset V) (T L M w a : ℕ) (u v
   limit : get s 61 = .inr (L : ℝ)
   countM : get s 62 = .inr (M : ℝ)
   options : get s 63 = .inl (Fintype.card (Option I))
-  table : Packed a s 5 (triples (seedTable C u))
+  table : SparsePage a s 5 (seedTable C u)
   costs : Stored a s 0 (G.seedCosts C u)
   terminals : Stored a s 16 (COO.flatten (Network.pair u v 1))
   forest : ForestScan.Source G a s
@@ -40,7 +40,7 @@ theorem start_spec (h : Instance G C T L M w a u v δ s) (ne : u ≠ v) :
   have e := ((unchanged (a := a) regs mem 17).band 52 52).set le_rfl le_rfl (∑ e, G.cap e)
   have k : Candidates G C T w a u v (put m 52 (∑ e, G.cap e)) :=
     ⟨h.toInputs.band e (by decide) (by decide),(e.upper _ (by decide)).trans h.options,get_put ..,
-      e.packed h.table (by decide),e.vector h.costs (by decide),
+      e.sparse h.table (by decide),e.vector h.costs (by decide),
       e.vector h.terminals (by decide)⟩
   obtain ⟨t,run,l,mask⟩ := seedCut_spec k ne
   have fr := (e.relax le_rfl (by decide) le_rfl).trans (l.relax (by decide) le_rfl le_rfl)

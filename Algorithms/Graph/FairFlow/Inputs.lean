@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Workspace.Sparse
 import Algorithms.Graph.FairFlow.Theory.PassCost
 import Algorithms.Matrix.Workspace.Band
 import Algorithms.Graph.FairFlow.EdgeTable
@@ -27,7 +28,7 @@ structure Inputs (G : Network V E) (C : I → Finset V) (T w a : ℕ) (s : Machi
   rateAt : get s 39 = .inr (rate T)
   count : get s 40 = .inr (steps I T)
   net : Packed a s 2 G.indexed.cells
-  testsAt : Packed a s 3 (triples (G.balanceTable C))
+  testsAt : SparsePage a s 3 (G.balanceTable C)
   capacities : Stored a s 4 (COO.flatten G.cap)
   vsize : Fintype.card V < a
   isize : rows I < a
@@ -39,7 +40,7 @@ theorem Inputs.band {j : Page} {p q : Slot} (h : Inputs G C T w a s)
     (reg _ (by decide)).trans h.edges,(reg _ (by decide)).trans h.tests,
     (reg _ (by decide)).trans h.zero,(reg _ (by decide)).trans h.one,
     (reg _ (by decide)).trans h.rateAt,(reg _ (by decide)).trans h.count,
-    e.packed h.net (lt_of_lt_of_le (by decide) le),e.packed h.testsAt (lt_of_lt_of_le (by decide) le),
+    e.packed h.net (lt_of_lt_of_le (by decide) le),e.sparse h.testsAt (lt_of_lt_of_le (by decide) le),
     e.vector h.capacities (lt_of_lt_of_le (by decide) le),h.vsize,h.isize⟩
 
 theorem Inputs.before {j : Page} (h : Inputs G C T w a s) (e : Before a s t j) (lo : 5 ≤ j) :
