@@ -96,6 +96,7 @@ theorem prepareGraph_spec (h : Indexed.Select.Selection G.inUnits.weight j)
     (hn : n < 2^w) (room : COO.width m+1+4*(k+1) < 2^w) (fit : bits G < 2^w) :
     ∃ t, ExecWithin w prepareGraph s t (71*m+4*bits G+98) ∧
       slice 14 preparedEnc w (bits G,reduced G j) t ∧
+      t.regs 14 = .inl (COO.height m-1) ∧
       ∀ i, i < COO.weights m-1 ∨ COO.width m+1+4*(k+1) ≤ i → t.mem i = s.mem i := by
   obtain ⟨d,run,⟨a,addr,_,len,arr,valid⟩,out,head,base,ptr,values⟩ :=
     reduceGraph_state h zero stored hn room
@@ -118,7 +119,7 @@ theorem prepareGraph_spec (h : Indexed.Select.Selection G.inUnits.weight j)
     (p := p) [3] (by change e.regs 14 = .inl (p+1); rw [eq,atN]) one
     (by decide) (by decide) (by change p+1 < _; omega) (by simp [ct]) ok xs
   refine ⟨t,(run.seq (countBits.seq save.within)).mono (by change _ + (_ + 2*1) ≤ _; omega),
-    ⟨p,cursor,by omega,?_,data,?_⟩,?_⟩
+    ⟨p,cursor,by omega,?_,data,?_⟩,cursor,?_⟩
   · change p+(Sum.inl (bits G) :: reducedEnc.encode (reduced G j)).length ≤ _
     rw [List.length_cons]; omega
   · intro c hc
@@ -139,7 +140,7 @@ theorem prepareGraph_time : Realizes prepareGraph
       ∀ i, i < COO.weights a.m-1 ∨ COO.width a.m+1+4*(a.m+1) ≤ i → t.mem i = s.mem i) := by
   rintro w a _ ⟨⟨⟨_,_,rfl⟩,room⟩,fit⟩
   have := Indexed.Select.length_le a.G.inUnits.weight
-  obtain ⟨t,run,out,rest⟩ := prepareGraph_spec (G := a.G) (Indexed.Select.selection _)
+  obtain ⟨t,run,out,_,rest⟩ := prepareGraph_spec (G := a.G) (Indexed.Select.selection _)
     rfl (initial_slice _) (by omega : a.n < 2^w) (by omega) fit
   exact ⟨t,run,out,a,initial_slice _,fun i h => rest _ (by omega)⟩
 
