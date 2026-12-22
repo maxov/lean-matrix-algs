@@ -26,6 +26,12 @@ theorem output_eq (es : List (Edge m)) (ls : List (Fin m → Option (Fin n))) (i
     intro d
     rw [List.foldl_cons,ih,update_eq,List.map_cons,List.sum_cons,add_assoc]
 
+theorem output_perm {ks : List (Fin m → Option (Fin n))} (h : ls.Perm ks) (es : List (Edge m)) :
+    output es ls = output es ks := by
+  funext i
+  rw [output_eq,output_eq]
+  exact (h.map _).sum_eq
+
 theorem cells_valid (size : m < 2^w) (es : List (Edge m)) : Record.Valid w (cells es) := by
   intro x h
   obtain ⟨e,_,he⟩ := List.mem_flatMap.mp h

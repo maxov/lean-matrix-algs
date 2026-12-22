@@ -73,13 +73,24 @@ theorem coordinates_nodup (owner : Fin m → Option I) :
 
 variable [Fintype L] (a : Layered C L) (e : Fin m ≃ V)
 
-def scan := ((univ : Finset L).toList.map (fun l => a.owner l ∘ e)).flatMap coordinates
+/-- The level order can be chosen to match the order in memory. -/
+def ownerList (ls : List L) := ls.map (fun l => a.owner l ∘ e)
+
+def scan := (a.ownerList e (univ : Finset L).toList).flatMap coordinates
+
+theorem ownerList_perm {ls : List L} (h : ls.Perm (univ : Finset L).toList) :
+    (a.ownerList e ls).Perm (a.ownerList e (univ : Finset L).toList) :=
+  h.map _
+
+theorem scan_perm {ls : List L} (h : ls.Perm (univ : Finset L).toList) :
+    ((a.ownerList e ls).flatMap coordinates).Perm (a.scan e) :=
+  (a.ownerList_perm e h).flatMap_right _
 
 theorem mem_scan (i : I) (j : Fin m) : (i,j) ∈ scan a e ↔ e j ∈ C i := by
-  simp [scan,List.mem_flatMap,mem_coordinates,a.lookup]
+  simp [scan,ownerList,List.mem_flatMap,mem_coordinates,a.lookup]
 
 theorem scan_nodup : (a.scan e).Nodup := by
-  rw [scan,List.nodup_flatMap,List.pairwise_map]
+  rw [scan,ownerList,List.nodup_flatMap,List.pairwise_map]
   refine ⟨fun _ _ => coordinates_nodup _,(nodup_toList _).imp ?_⟩
   intro l k ne
   apply List.disjoint_left.mpr
