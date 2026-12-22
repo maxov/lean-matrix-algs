@@ -60,7 +60,7 @@ private lemma core_bound {V : Type} [DecidableEq V] {I S O : Finset V}
 
 private lemma av_div_const {Ω : Type} [Fintype Ω] (f : Ω → ℝ) (c : ℝ) :
     av (fun ε => f ε / c) = av f / c := by
-  unfold av
+  unfold av RAMLib.Random.mean
   rw [← sum_div, div_right_comm]
 
 /-- An exponential moment bound on centered observations controls the maximum of
@@ -100,7 +100,7 @@ theorem entropy {V Ω : Type} [Fintype Ω] [Nonempty Ω] [DecidableEq V]
       _ = _ := by simp [card_sdiff_of_subset hio, Nat.cast_sub (card_le_card hio)]
   have hexp : Real.exp (av u / c) ≤ av (fun ε => Real.exp (u ε / c)) := by
     rw [← av_div_const]
-    simpa only [av, mean, card_univ] using
+    simpa only [av, RAMLib.Random.mean, mean, card_univ] using
       jensen_mean univ_nonempty (fun ε => u ε / c) convexOn_exp
   have hbound := av_mono hpoint
   rw [av_sub, av_const, av_div_const, av_sum] at hbound

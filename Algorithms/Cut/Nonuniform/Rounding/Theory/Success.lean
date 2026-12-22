@@ -14,7 +14,7 @@ variable {Ω V : Type} [Fintype Ω] [Fintype V]
 
 private theorem av_cs (X Y : Ω → ℝ) :
     (av (fun w => X w * Y w))^2 ≤ av (fun w => (X w)^2) * av (fun w => (Y w)^2) := by
-  unfold av
+  unfold av RAMLib.Random.mean
   rw [div_pow, div_mul_div_comm, sq (Fintype.card Ω : ℝ)]
   exact div_le_div_of_nonneg_right (sum_mul_sq_le_sq_mul_sq univ X Y) (by positivity)
 
@@ -57,7 +57,7 @@ private theorem weighted_upper (X : Ω → ℝ) (W d : V → V → ℝ) (F : Ω 
 finite uniform sample space. -/
 private theorem zero_of_av_nonpos [Nonempty Ω] (X : Ω → ℝ) (hx : ∀ w, 0 ≤ X w)
     (h : av X ≤ 0) (w : Ω) : X w = 0 := by
-  unfold av at h
+  unfold av RAMLib.Random.mean at h
   rw [div_le_iff₀ (by positivity), zero_mul] at h
   exact le_antisymm ((single_le_sum (s := univ) (fun i _ => hx i) (mem_univ w)).trans h) (hx w)
 

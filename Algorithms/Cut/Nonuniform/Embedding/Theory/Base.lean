@@ -1,3 +1,4 @@
+import Algorithms.Foundations.Probability.Cube
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.MeanInequalities
@@ -18,16 +19,10 @@ import Mathlib.Tactic.IntervalCases
 noncomputable section
 open Finset
 namespace SC
-def av {α : Type} [Fintype α] (f : α → ℝ) : ℝ :=
-  (∑ a, f a) / (Fintype.card α : ℝ)
 def mean {α : Type} (s : Finset α) (f : α → ℝ) : ℝ :=
   (∑ a ∈ s, f a) / (s.card : ℝ)
 def ball {V : Type} [Fintype V] (d : V → V → ℝ) (x : V) (r : ℝ) : Finset V :=
   univ.filter (fun y => d x y ≤ r)
-def sg (b : Bool) : ℝ := if b then 1 else -1
-def proj {I : Type} [Fintype I] (v : I → ℝ) (ε : I → Bool) : ℝ :=
-  ∑ i, sg (ε i) * v i
-def energy {I : Type} [Fintype I] (v : I → ℝ) : ℝ := ∑ i, (v i)^2
 structure Valid {V : Type} (d : V → V → ℝ) : Prop where
   self : ∀ x, d x x = 0
   symm : ∀ x y, d x y = d y x

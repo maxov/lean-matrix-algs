@@ -30,7 +30,7 @@ theorem distribution (le : m*n ≤ k) (E : (Fin m → Fin n → Bool) → Prop) 
     simp only [rows,Function.comp_apply,List.getElem?_take,ite_eq_left (finProdFinEquiv (i,j)).isLt]
   rw [read,← PMF.map_comp,BitString.uniformList_take le,BitString.toOuterMeasure_map_uniformList_toReal,
     ← prob_comp_equiv (reshape m n) E]
-  simp only [Set.mem_ofPred_eq,rows_ofFn,prob,av,← Finset.sum_filter,Finset.sum_const,
+  simp only [Set.mem_ofPred_eq,rows_ofFn,prob,av, RAMLib.Random.mean,← Finset.sum_filter,Finset.sum_const,
     nsmul_eq_mul,mul_one,Fintype.card_fun,Fintype.card_fin,Fintype.card_bool,Nat.cast_pow,
     Nat.cast_ofNat]
 

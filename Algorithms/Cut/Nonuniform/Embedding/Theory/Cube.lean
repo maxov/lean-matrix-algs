@@ -139,7 +139,7 @@ theorem mid_error {I V : Type} [Fintype I] [DecidableEq I] (s : Finset V) (hs : 
       s.inf' hs (fun z => proj (v z) ε)) / 2)^2) ≤ 12*r := by
   have h := jump_sup_le s hs v r hv
   simp only [jump, sup_toggle_all, sub_neg_eq_add] at h
-  unfold av
+  unfold av RAMLib.Random.mean
   apply div_le_of_le_mul₀ (by positivity) (by positivity)
   simp only [div_pow, ← sum_div]
   linarith only [h]
