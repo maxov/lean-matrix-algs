@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompileMatching
+import Algorithms.Graph.FairFlow.CompileForest
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Graph.FairFlow.ForestRecords
 import Algorithms.Graph.FairFlow.PartitionRun

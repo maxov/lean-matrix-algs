@@ -78,7 +78,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.compile_regional](../Algorithms/Graph/FairFlow/CompileRegional.lean) supplies the entire trimming computation. [The trim solver](../Algorithms/Graph/FairFlow/SolveTrim.lean) selects surviving vertices, executes the proposal, and [expands the cut](../Algorithms/Matrix/Indexed/Inflate.lean) with zeros at removed vertices. [The visit certificate](../Algorithms/Graph/FairFlow/TrimProposal.lean) supplies acceptance and the [proposal budget](../Algorithms/Graph/FairFlow/ProposalBudget.lean). The post-pruning solver costs at most (proposalRate b + 103) times (region size + 1).
 
-[Network.compile_matching](../Algorithms/Graph/FairFlow/CompileMatching.lean) also runs the [matching solver](../Algorithms/Graph/FairFlow/SolveMatch.lean) on the full parent region using the same level tables. The [round proof](../Algorithms/Graph/FairFlow/MatchProposal.lean) bounds its cost by (proposalRate b + 93) times (region size + 1). The cut replaces the projection column. The flow stays on page 19 in regional edge order. The [Extracts](../Algorithms/Graph/FairFlow/ExtractMatch.lean) premise asks for a bounded program that reads those arrays and writes the local shipment list. The standalone forest program starts from a different input layout.
+[Network.compile_matching](../Algorithms/Graph/FairFlow/CompileMatching.lean) also runs the [matching solver](../Algorithms/Graph/FairFlow/SolveMatch.lean) on the full parent region using the same level tables. The [round proof](../Algorithms/Graph/FairFlow/MatchProposal.lean) bounds its cost by (proposalRate b + 93) times (region size + 1). The cut replaces the projection column. The flow stays on page 19 in regional edge order. The [Extracts](../Algorithms/Graph/FairFlow/ExtractMatch.lean) premise asks for a bounded program that reads those arrays and writes the local shipment list.
+
+[Network.compile_forest](../Algorithms/Graph/FairFlow/CompileForest.lean) initializes the empty forest once above the pruning tables. The [initialization proof](../Algorithms/Graph/Congestion/EngineInitialize.lean) covers all regional numberings with the same dimensions. [Extractor.borrow](../Algorithms/Graph/Congestion/EngineCall.lean) runs the sparse extractor on eleven registers. The [address translation](../Algorithms/Machine/Algebraic/Exchange/Invoke.lean) keeps the protected prefix separate from the output. The [journal](../Algorithms/Machine/Algebraic/Journal/Invoke.lean) restores that prefix in reverse write order, including repeated writes to the same address. The remaining extraction premise connects the regional arrays to the sparse records consumed and produced by this call.
 
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
@@ -118,7 +120,7 @@ import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.CompileMatching
+import Algorithms.Graph.FairFlow.CompileForest
 import Algorithms.Graph.FairFlow.RegionalLabels
 import Algorithms.Graph.FairFlow.RegionalStream
 import Algorithms.Graph.FairFlow.RegionalOutput
@@ -217,6 +219,7 @@ open GraphAlgorithms.Congestion
 #check Network.compile_shipments
 #check Network.compile_regional
 #check Network.compile_matching
+#check Network.compile_forest
 #check Network.Traversal.RoundFrame.prune
 #check Network.Traversal.WeightInput.buildTables
 #check Network.Traversal.TableMask.fromTable
@@ -335,7 +338,7 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 
 ## Work and external results
 
-* [Input.scheduled](../Algorithms/Graph/FairFlow/Construction.lean) uses an explicit polynomial F = [scheduledRate b](../Algorithms/Graph/FairFlow/Theory/Fee.lean). [The degree bound](../Algorithms/Graph/FairFlow/Theory/Growth.lean) gives F ≤ 2⁵¹² b⁴⁶ when b ≥ 1. The bound is 2⁵⁷(F+H+1)b⁶(n+2m). The [meter](../Algorithms/Graph/FairFlow/Theory/Bill.lean) counts comparisons and scans alongside sparse kernel instructions and the [measured forest runs](../Algorithms/Graph/Congestion/MatchingRun.lean). The [probe budget](../Algorithms/Graph/FairFlow/Theory/ProbeCost.lean) covers all rounds even on an early exit. [BalanceRuns](../Algorithms/Graph/FairFlow/Kernels.lean) checks exact real-RAM instruction counts from encoded inputs for the incidence and test matrices in both directions, including halt. Width 2b+10 suffices for addressing these calls and the projection kernels. This width gives no bound on real-number precision. The construction still charges H for local preparation and representation. The [online controller](../Algorithms/Graph/FairFlow/CompileMatching.lean) requires a bounded extraction routine on the solver’s output arrays.
+* [Input.scheduled](../Algorithms/Graph/FairFlow/Construction.lean) uses an explicit polynomial F = [scheduledRate b](../Algorithms/Graph/FairFlow/Theory/Fee.lean). [The degree bound](../Algorithms/Graph/FairFlow/Theory/Growth.lean) gives F ≤ 2⁵¹² b⁴⁶ when b ≥ 1. The bound is 2⁵⁷(F+H+1)b⁶(n+2m). The [meter](../Algorithms/Graph/FairFlow/Theory/Bill.lean) counts comparisons and scans alongside sparse kernel instructions and the [measured forest runs](../Algorithms/Graph/Congestion/MatchingRun.lean). The [probe budget](../Algorithms/Graph/FairFlow/Theory/ProbeCost.lean) covers all rounds even on an early exit. [BalanceRuns](../Algorithms/Graph/FairFlow/Kernels.lean) checks exact real-RAM instruction counts from encoded inputs for the incidence and test matrices in both directions, including halt. Width 2b+10 suffices for addressing these calls and the projection kernels. This width gives no bound on real-number precision. The construction still charges H for local preparation and representation. The [online controller](../Algorithms/Graph/FairFlow/CompileForest.lean) requires a bounded extraction routine on the solver’s output arrays.
 
 * [MeasuredVisit](../Algorithms/Graph/FairFlow/Construction.lean) includes a scheduled execution on the actual regional graph and rows. For a prefix of length ℓ and original instance bound N, [the regional bound](../Algorithms/Graph/FairFlow/Theory/LocalLevels.lean) is N + 3(ℓ+1). The [pricing proof](../Algorithms/Graph/Congestion/Theory/Pricing.lean) uses positive regional weight and ℓ ≤ b to show ℓ+1 ≤ N. A factor of four in F therefore covers the additional hub rows, including a trimming call with no surviving leaves.
 
