@@ -45,6 +45,46 @@ theorem RoundFrame.validAll (h : live i s) (lt : i ≤ T) :
 
 def useWorkspace (body : Block) := Algebraic.Record.withSaved 22 1 roundRegs body
 
+theorem RoundFrame.protectFrom {low : ℕ} (h : live i s) (lt : i ≤ T)
+    (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ low) (hi : low ≤ r) (room : r+roundRegs.length ≤ endAt)
+    (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
+    (run : ∀ d, live i d → d.regs 22 = .inl (r+roundRegs.length) →
+      Frame (M := real) {22} (Set.Ico r (r+roundRegs.length)) s d →
+      ∃ u, ExecWithin w game d u H ∧
+        (∀ j ∈ ([0,1,22] : List Reg), u.regs j = d.regs j) ∧
+        (∀ j, j < low ∨ (r ≤ j ∧ j < r+roundRegs.length) ∨ endAt ≤ j → u.mem j = d.mem j) ∧ Q u.mem) :
+    ∃ t, ExecWithin w (useWorkspace game) s t (H+4*roundRegs.length) ∧ live i t ∧
+      t.regs 22 = .inl r ∧ Q t.mem ∧
+      ∀ j, j < low ∨ endAt ≤ j → t.mem j = s.mem j := by
+  obtain ⟨t,go,addr,regs,u,⟨out,zero,one,safe⟩,rest⟩ :=
+    Algebraic.Record.withSavedAt_spec (w := w) (body := game) (b := H)
+      roundRegs ptr h.active.data.one (by decide) (by decide) (by decide) (by decide)
+      (room.trans_lt h.room) (h.validAll lt)
+      (fun u => Q u.mem ∧ u.regs 0 = s.regs 0 ∧ u.regs 1 = s.regs 1 ∧
+        ∀ j, j < low ∨ endAt ≤ j → u.mem j = s.mem j) (by
+        intro d next push
+        have fr : live i d := by
+          refine h.retain ?_ ?_ (fun j hj => push.mem j (by simp; omega))
+          · exact fun j hj => push.reg j (by simp [savedRound] at hj; grind)
+          exact fun j hj => push.reg j (by simp at hj; grind)
+        obtain ⟨u,exec,keep,mem,result⟩ := run d fr next push
+        exact ⟨u,exec,keep 22 (by decide),keep 1 (by decide),
+          fun j hj lt => mem j (.inr (.inl ⟨hj,lt⟩)),result,
+          (keep 0 (by decide)).trans (push.reg 0 (by decide)),
+          (keep 1 (by decide)).trans (push.reg 1 (by decide)),
+          fun j hj => (mem j (by omega)).trans (push.mem j (by simp; omega))⟩)
+  have same (j) (hj : j < low ∨ endAt ≤ j) : t.mem j = s.mem j :=
+    (congrFun rest.mem_eq j).trans (safe j hj)
+  have k := List.map_eq_map_iff.mp regs
+  refine ⟨t,go,h.retain (fun j hj => k j (List.mem_append_left _ hj)) ?_
+    (fun j hj => same j (by omega)),addr.trans ptr,by rwa [rest.mem_eq],same⟩
+  intro j hj
+  simp at hj
+  rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact (rest.reg 0 (by decide)).trans zero
+  · exact (rest.reg 1 (by decide)).trans one
+  all_goals exact k _ (by decide)
+
 theorem RoundFrame.protect (h : live i s) (lt : i ≤ T)
     (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ r) (room : r+roundRegs.length ≤ endAt)
     (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
@@ -56,33 +96,9 @@ theorem RoundFrame.protect (h : live i s) (lt : i ≤ T)
     ∃ t, ExecWithin w (useWorkspace game) s t (H+4*roundRegs.length) ∧ live i t ∧
       t.regs 22 = .inl r ∧ Q t.mem ∧
       ∀ j, j < r ∨ endAt ≤ j → t.mem j = s.mem j := by
-  obtain ⟨t,go,addr,regs,u,⟨out,zero,one,safe⟩,rest⟩ :=
-    Algebraic.Record.withSavedAt_spec (w := w) (body := game) (b := H)
-      roundRegs ptr h.active.data.one (by decide) (by decide) (by decide) (by decide)
-      (room.trans_lt h.room) (h.validAll lt)
-      (fun u => Q u.mem ∧ u.regs 0 = s.regs 0 ∧ u.regs 1 = s.regs 1 ∧
-        ∀ j, j < r ∨ endAt ≤ j → u.mem j = s.mem j) (by
-        intro d next push
-        have fr : live i d := by
-          refine h.retain ?_ ?_ (fun j hj => push.mem j (by simp; omega))
-          · exact fun j hj => push.reg j (by simp [savedRound] at hj; grind)
-          exact fun j hj => push.reg j (by simp at hj; grind)
-        obtain ⟨u,exec,keep,mem,result⟩ := run d fr next push
-        exact ⟨u,exec,keep 22 (by decide),keep 1 (by decide),
-          fun j _ hj => mem j (.inl hj),result,
-          (keep 0 (by decide)).trans (push.reg 0 (by decide)),
-          (keep 1 (by decide)).trans (push.reg 1 (by decide)),
-          fun j hj => (mem j (by omega)).trans (push.mem j (by simp; omega))⟩)
-  have same (j) (hj : j < r ∨ endAt ≤ j) : t.mem j = s.mem j :=
-    (congrFun rest.mem_eq j).trans (safe j hj)
-  have k := List.map_eq_map_iff.mp regs
-  refine ⟨t,go,h.retain (fun j hj => k j (List.mem_append_left _ hj)) ?_
-    (fun j hj => same j (by omega)),addr.trans ptr,by rwa [rest.mem_eq],same⟩
-  intro j hj
-  simp at hj
-  rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact (rest.reg 0 (by decide)).trans zero
-  · exact (rest.reg 1 (by decide)).trans one
-  all_goals exact k _ (by decide)
+  apply h.protectFrom lt ptr lo le_rfl room Q
+  intro d ready addr push
+  obtain ⟨u,go,keep,mem,out⟩ := run d ready addr push
+  exact ⟨u,go,keep,fun j hj => mem j (by omega),out⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

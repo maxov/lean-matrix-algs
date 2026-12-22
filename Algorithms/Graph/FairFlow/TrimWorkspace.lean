@@ -25,6 +25,27 @@ def Layout.supply (l : Layout n) := l.limit+roundRegs.length
 def trimWorkspace (body : Block) : Block :=
   .seq (.op (.alu .wordAdd 22 ![18,3])) (useWorkspace body)
 
+theorem RoundFrame.withTrimFrom {low : ℕ} (lo : l.mask ≤ low) (hi : low ≤ l.limit)
+    (h : live T s) (space : l.supply ≤ endAt)
+    (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
+    (run : ∀ d, live T d → d.regs 22 = .inl l.supply →
+      (∀ j, j < l.limit ∨ l.supply ≤ j → d.mem j = s.mem j) →
+      ∃ u, ExecWithin w game d u H ∧
+        (∀ j ∈ ([0,1,22] : List Reg), u.regs j = d.regs j) ∧
+        (∀ j, j < low ∨ (l.limit ≤ j ∧ j < l.supply) ∨ endAt ≤ j → u.mem j = d.mem j) ∧ Q u.mem) :
+    ∃ t, ExecWithin w (trimWorkspace game) s t (H+61) ∧ live T t ∧ Q t.mem ∧
+      ∀ j, j < low ∨ endAt ≤ j → t.mem j = s.mem j := by
+  have le := h.toCall.bounds.2.2.2.bounds
+  have add := exec_wordAdd (dst := 22) h.active.data.tmp h.size (h.toCall.bounds.2.2.2 : l.limit < 2^w)
+  let v := s.set 22 (.inl l.limit)
+  have frame : live T v := h.recover add.within rfl (by rfl) (fun _ _ => rfl)
+  obtain ⟨t,go,ready,_,out,keep⟩ := frame.protectFrom (game := game)
+    (H := H) le_rfl (r := l.limit) rfl lo hi space Q (by
+      intro d f ptr push
+      exact run d f ptr (fun j hj => push.mem j (by unfold Layout.supply at hj; simp; omega)))
+  exact ⟨t,(add.within.seq go).mono (by rw [show roundRegs.length = 15 by rfl]; omega),
+    ready,out,keep⟩
+
 theorem RoundFrame.withTrim (h : live T s) (space : l.supply ≤ endAt)
     (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
     (run : ∀ d, live T d → d.regs 22 = .inl l.supply →
@@ -35,14 +56,9 @@ theorem RoundFrame.withTrim (h : live T s) (space : l.supply ≤ endAt)
     ∃ t, ExecWithin w (trimWorkspace game) s t (H+61) ∧ live T t ∧ Q t.mem ∧
       ∀ j, j < l.limit ∨ endAt ≤ j → t.mem j = s.mem j := by
   have le := h.toCall.bounds.2.2.2.bounds
-  have add := exec_wordAdd (dst := 22) h.active.data.tmp h.size (h.toCall.bounds.2.2.2 : l.limit < 2^w)
-  let v := s.set 22 (.inl l.limit)
-  have frame : live T v := h.recover add.within rfl (by rfl) (fun _ _ => rfl)
-  obtain ⟨t,go,ready,_,out,keep⟩ := frame.protect (game := game)
-    (H := H) le_rfl (r := l.limit) rfl (by omega) space Q (by
-      intro d f ptr push
-      exact run d f ptr (fun j hj => push.mem j (by unfold Layout.supply at hj; simp; omega)))
-  exact ⟨t,(add.within.seq go).mono (by rw [show roundRegs.length = 15 by rfl]; omega),
-    ready,out,keep⟩
+  apply h.withTrimFrom (by omega) le_rfl space Q
+  intro d fr ptr same
+  obtain ⟨u,go,regs,keep,out⟩ := run d fr ptr same
+  exact ⟨u,go,regs,fun j hj => keep j (by unfold Layout.supply at *; omega),out⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

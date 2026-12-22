@@ -30,7 +30,7 @@ def Fills (e : V ≃ Fin n) (P : V → V) (A R : Finset V) (p j r w : ℕ)
       d.regs 6 = .inl r →
       ∃ u, ExecWithin w write d u setup ∧
         (∀ v ∈ A, u.mem (p+(e v).val) = .inl (Boundary.key (restricted e P R v))) ∧
-        Frame (M := real) {3,4,6,21,22,23} (SparseCopy.targets e p (vertexOrder A)) d u
+        Frame (M := real) {3,4,6,12,21,22,23} (SparseCopy.targets e p (vertexOrder A)) d u
 
 omit [Fintype E] in
 theorem WeightInput.scan {write body : Block} {R : Finset V} {setup cost dest count : ℕ}
@@ -71,7 +71,7 @@ theorem WeightInput.scan {write body : Block} {R : Finset V} {setup cost dest co
     simpa [restricted,no,Boundary.key] using (keep _ off).trans (h.blank v)
   have srcU : OutputsSlice u.mem j (vertices e A) :=
     Algebraic.Record.keepSlice src (fun i lo _ => keep i (fun m => by have := within i m; omega))
-  have stable (i : Reg) (hi : i ∉ ({3,4,6,21,22,23} : Set Reg))
+  have stable (i : Reg) (hi : i ∉ ({3,4,6,12,21,22,23} : Set Reg))
       (ok : loadWeight.ops.all (fun op => decide (Frame.destination op ≠ some i))) :=
     (fr.reg i hi).trans (Frame.saved load.within i ok)
   obtain ⟨lo,hi,slot,next,lim,space,table⟩ := h.edges

@@ -24,21 +24,24 @@ variable {A : Finset V} {y : Position V} {r : ℕ}
 
 def startTrim := trimWorkspace computeSupply
 
-def Supplied (G : Network V E) : GameMemory V :=
-  fun _ l A _ y mem =>
-    OutputsSlice mem l.mask (flags A y.active) ∧
-    OutputsSlice mem l.supply (column A (G.trimSupply A (A \ y.active)))
+def SupplyFor (G : Network V E) (l : Layout (Fintype.card V)) (A W : Finset V)
+    (mem : ℕ → ℕ ⊕ ℝ) :=
+  OutputsSlice mem l.mask (flags A W) ∧
+  OutputsSlice mem l.supply (column A (G.trimSupply A (A \ W)))
 
-theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
-    (act : OutputsSlice s.mem l.mask (flags x.vertices y.active))
+def Supplied (G : Network V E) : GameMemory V :=
+  fun _ l A _ y => SupplyFor G l A y.active
+
+theorem RoundFrame.supplyFor {W : Finset V} (h : live T s) (sub : W ⊆ x.vertices)
+    (act : OutputsSlice s.mem l.mask (flags x.vertices W))
     (space : l.supply+x.vertices.card ≤ endAt) :
     ∃ t, ExecWithin w startTrim s t (91*G.regionCharge b K x) ∧ live T t ∧
-      Supplied G ps l x.vertices T y t.mem ∧ Preserved l endAt s t := by
+      SupplyFor G l x.vertices W t.mem ∧ Preserved l endAt s t := by
   have le := h.toCall.bounds.2.2.2.bounds
   obtain ⟨t,run,ready,out,keep⟩ := h.withTrim (game := computeSupply)
     (H := 42*G.regionSize x.vertices+30) (by omega)
     (fun m => OutputsSlice m l.supply
-      (column x.vertices (G.trimSupply x.vertices (x.vertices \ y.active)))) (by
+      (column x.vertices (G.trimSupply x.vertices (x.vertices \ W)))) (by
       intro d f ptr push
       have mask := flags_keep (t := d) act
         (fun j hj => push j (by omega))
@@ -48,6 +51,13 @@ theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
     ⟨flags_keep act (fun j hj => keep j (by omega)),out⟩,fun j hj => keep j (by omega)⟩
   rw [regionCharge]
   omega
+
+theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
+    (act : OutputsSlice s.mem l.mask (flags x.vertices y.active))
+    (space : l.supply+x.vertices.card ≤ endAt) :
+    ∃ t, ExecWithin w startTrim s t (91*G.regionCharge b K x) ∧ live T t ∧
+      Supplied G ps l x.vertices T y t.mem ∧ Preserved l endAt s t :=
+  h.supplyFor sub act space
 
 theorem prepareSupply (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :
     TrimPrep G order b q a w 91 endAt (represented G endAt) (Supplied G) startTrim := by
