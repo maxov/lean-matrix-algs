@@ -1,6 +1,7 @@
 import Algorithms.Matrix.Vector.AffineRows
 import Algorithms.Matrix.Vector.Argmin
 import Algorithms.Matrix.Vector.Axpy
+import Algorithms.Matrix.Vector.Broadcast
 import Algorithms.Matrix.Vector.Composition
 import Algorithms.Matrix.Vector.Extrema
 import Algorithms.Matrix.Vector.LowerBound
