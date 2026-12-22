@@ -13,8 +13,8 @@ consumer. A failed or exhausted run counts against the failure budget.
 - [x] Verify word and bit sources and their common RAM interface.
 - [x] Demonstrate reuse in an independent randomized algorithm.
 - [x] Transfer the joint elimination guarantee to discrete randomness.
-- [ ] Verify construction and refinement from graph, demand and discrete source.
-- [ ] Derive expected and high-probability time, space and randomness bounds.
+- [x] Verify construction and refinement from graph, demand and discrete source.
+- [x] Derive expected and high-probability time, space and randomness bounds.
 - [ ] Add regression proofs, export public APIs and update guides.
 - [ ] Run the full build, declaration audit and kernel replay.
 
@@ -99,3 +99,34 @@ charges the full instruction budget if Frontier reports a fault or
 timeout. At every prefix it bounds changed cells relative to the input,
 including temporary writes. This counts sparse working storage, so
 gaps between arrays do not contribute to the count.
+
+## Laplacian solver API
+
+Import [Public](../GraphAlgorithms/Sampled/Discrete/Public.lean) and open
+`GraphAlgorithms.Elim.Incidence.Machine.Stream`. Use `cholesky` for a
+standalone half-error spectral factor, `solve_words` or `solve_bits` for
+arbitrary relative energy accuracy, or `connected` for a centered reference
+solution and zero-sum demand. [factor_joint](../GraphAlgorithms/Sampled/Discrete/Factor.lean)
+also accepts a tunable factor tolerance in (0, 1/2].
+
+For k ≤ nᵃ, m > 0 and n ≤ 2m, let U = 20000000 (1+a)³ m (1+⌈log₂ n⌉)³.
+Use p = ⌈log₂ ⌈1/ε⌉⌉ truncated below at zero. Choose k ≥ 4/δ to
+target failure probability δ. Every generated word is counted even if
+the solver does not read it. In the bit model take m ≤ nᶜ.
+
+| Model | Query bound Q | Construction | Solve including construction |
+|---|---|---|---|
+| Uniform words | U | 40Q | 40Q + Up |
+| Fair bits | (40(1+a)+2c)(1+⌈log₂ n⌉)U | 40Q | 40Q + Up |
+
+The same bounds hold in expectation and for every clocked run.
+With probability at least 1 − 4/k the computation halts within budget
+with a correct output. The solver does not certify success at runtime.
+A timeout, a fault or an incorrect answer belongs to the failure event.
+The factor bound includes sparsity of the triangular matrix.
+The [cost proof](../GraphAlgorithms/Sampled/Discrete/Cost.lean)
+bounds the buffer by U packed cells and additional changed memory by
+21U cells during construction or 21U + Up for the whole solve. The
+latter is conservative because it charges the refinement loop by time.
+The [width condition](../GraphAlgorithms/Sampled/Discrete/Build.lean)
+accounts for addresses including unused gaps and intermediate word products.

@@ -15,6 +15,7 @@ import AlgorithmMath.Graph.Core.Simple
 import AlgorithmMath.Graph.Incidence.Column
 import AlgorithmMath.Graph.Incidence.Digit
 import AlgorithmMath.Graph.Incidence.Discrete.Trial
+import AlgorithmMath.Graph.Incidence.Discrete.Valid
 import AlgorithmMath.Graph.Incidence.History
 import AlgorithmMath.Graph.Incidence.Law
 import AlgorithmMath.Graph.Incidence.Laplacian

@@ -1,12 +1,23 @@
 # Kyng–Sachdeva solver verification inventory
 
 Lean verifies randomized near-linear solves for ordinary singular
-Laplacians and for positive diagonal shifts. The strongest unshifted
-program represents each edge ticket losslessly with a word and a
-field element. Both unshifted programs use the same Frontier algebraic real RAM and
-[supplied ticket law](../AlgorithmMath/Graph/Incidence/Laplacian.lean).
+Laplacians and for positive diagonal shifts.
 
-## Public results for unshifted systems
+## Unshifted solver with discrete randomness
+
+[Stream.connected, solve_words and solve_bits](../GraphAlgorithms/Sampled/Discrete/Public.lean)
+use a verified Frontier source of uniform words or fair bits and an
+exact-real arithmetic program. The solver needs no supplied random real
+numbers. At polynomial confidence the word model costs O(m log³ n (1+p)).
+With polynomially many edges the bit model costs O(m log⁴ n + mp log³ n).
+The [framework guide](DISCRETE_RANDOMNESS.md) specifies the clock, width,
+failure and working storage bounds. The same guide explains why the
+finite-grid solver spends an extra 1/k of failure probability.
+
+## Unshifted solvers with supplied tickets
+
+Both original programs use the Frontier algebraic real RAM and the
+[supplied ticket law](../AlgorithmMath/Graph/Incidence/Laplacian.lean).
 
 Import `GraphAlgorithms.Sampled.Radix.Connected` and open
 `GraphAlgorithms.Elim.Incidence.Machine.Radix`. The theorems include
