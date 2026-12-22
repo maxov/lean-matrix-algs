@@ -130,3 +130,20 @@ bounds the buffer by U packed cells and additional changed memory by
 latter is conservative because it charges the refinement loop by time.
 The [width condition](../GraphAlgorithms/Sampled/Discrete/Build.lean)
 accounts for addresses including unused gaps and intermediate word products.
+
+## Executable weighted sampling
+
+[Weighted.runs](../RAMLib/Sampling/Weighted/Law.lean) takes the weights
+themselves and a packed word from either source. The first pass sums
+the weights. The second pass locates the first cumulative sum reaching
+the cell's right endpoint and checks the left endpoint against the
+previous sum. This works with zero weights and positive total weight.
+The algebraic program takes at most 16d + 29 instructions through halt,
+including an explicit optional result. Generation is charged separately.
+
+At finite width, none means a larger prefix is needed.
+`Weighted.exhaustion` bounds this event and `Weighted.exact_law` proves
+convergence of each outcome probability to its normalized weight.
+Conditioning on acceptance at a fixed width can change the distribution.
+The [uniform rejection sampler](../RAMLib/Sampling/Law.lean) additionally
+provides conditional uniformity at a finite cap.
