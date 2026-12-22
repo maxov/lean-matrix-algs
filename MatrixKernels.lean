@@ -7,6 +7,7 @@ import MatrixKernels.Core.Bisection
 import MatrixKernels.Dense.Bilinear
 import MatrixKernels.Dense.MulVec
 import MatrixKernels.Elimination.BatchSolve
+import MatrixKernels.Freivalds.Discrete
 import MatrixKernels.Freivalds.Supply
 import MatrixKernels.Indexed.WeightedScatter
 import MatrixKernels.Operator.Application

@@ -10,8 +10,8 @@ consumer. A failed or exhausted run counts against the failure budget.
 - [x] Prove finite sampling bounds for arbitrary bounded continuation tests.
 - [ ] Prove the adaptive RAM composition rules.
 - [x] Prove the exact uniform and weighted laws, stopping and finite bit budgets.
-- [ ] Verify word and bit sources and their common RAM interface.
-- [ ] Demonstrate reuse in an independent randomized algorithm.
+- [x] Verify word and bit sources and their common RAM interface.
+- [x] Demonstrate reuse in an independent randomized algorithm.
 - [x] Transfer the joint elimination guarantee to discrete randomness.
 - [ ] Verify construction and refinement from graph, demand and discrete source.
 - [ ] Derive expected and high-probability time, space and randomness bounds.
@@ -50,3 +50,20 @@ split off fresh blocks and discard unused suffixes. The proof examines
 a full worst-case stream. Only the first n+1 pivot slots and two words
 per budgeted draw are needed for the guarantee. The draw cursor, scans
 and error refer to the same elimination trajectory.
+
+## Packed Frontier sources
+
+[Words.supply](../RAMLib/Sampling/Words/Supply.lean) proves a uniform law
+on the complete function space of n words of b bits. Both flat WordRAM
+programs use 11 registers and write n words in a shared buffer. They
+include the final halt in their time budgets.
+
+| Source | Query bound | Allowed query | Instruction budget |
+|---|---|---|---|
+| `.word` | n | Uniform from 0 through 2ᵇ−1 | 6n+3 |
+| `.bit` | bn | Uniform from 0 through 1 | (6b+9)n+3 |
+
+[Words.payoff](../RAMLib/Sampling/Words/Shared.lean) transfers an arbitrary
+real payoff to the actual program. [Freivalds.discrete](../MatrixKernels/Freivalds/Discrete.lean)
+uses the shared buffer for matrix-product verification, including early
+termination, both halts and the 2⁻ᵏ false-positive bound.
