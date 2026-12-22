@@ -125,6 +125,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Indexed.GroupStream](../Algorithms/Matrix/Indexed/GroupStream.lean) | `Indexed.GroupStream.emitAll_spec` | Produce index and representative pairs for length-prefixed groups. |
 | [Algorithms.Matrix.Indexed.PackGroup](../Algorithms/Matrix/Indexed/PackGroup.lean) | `Indexed.GroupStream.appendGroup_spec` | Append a nonempty group with its length prefix and skip empty groups. |
 | [Algorithms.Matrix.Indexed.Stable](../Algorithms/Matrix/Indexed/Stable.lean) | `Indexed.Stable.split_spec` | Split indices by a sparse field mask without changing the order within either child. |
+| [Algorithms.Matrix.Indexed.BitGather](../Algorithms/Matrix/Indexed/BitGather.lean) | `Indexed.BitGather.gather_spec` | Read a bit at each listed key and write the corresponding field constant in list order. |
 | [Algorithms.Matrix.Indexed.ScaledScatter](../Algorithms/Matrix/Indexed/ScaledScatter.lean) | `Indexed.scaledScatter_work` | Rescale a stream of increments, then scatter into a fresh vector. |
 | [Algorithms.Matrix.Indexed.WeightedScatter](../Algorithms/Matrix/Indexed/WeightedScatter.lean) | `Indexed.weighted_work` | Initialize n zeros before adding m contributions, 4n+11m+18. [Repeated keys](../Tests/Matrix/Vector/Indexed.lean). |
 | [Algorithms.Matrix.Indexed.ScatterBuffer](../Algorithms/Matrix/Indexed/ScatterBuffer.lean) | `Kernel.scaleScatter_spec` | Rescale a resident vector in place and scatter it to a separate buffer with a read-only index array. |
