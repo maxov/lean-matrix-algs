@@ -50,7 +50,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.compile_trim](../Algorithms/Graph/FairFlow/CompileTrim.lean) computes the initial trimming supply and expands the final compact flags into the global mask. [The supply scan](../Algorithms/Graph/FairFlow/StartTrim.lean) counts capacity from each active vertex to removed vertices in the same region, ignoring edges to other regions. It reuses the space for the retired matrix history. The remaining `CompactTrims` program receives this supply and the active flags and must compute the trimmed set in regional order. [Mask expansion](../Algorithms/Graph/FairFlow/ExpandFlags.lean) costs at most 8n + 6 instructions for n regional vertices.
 
-[RoundFrame.prune](../Algorithms/Graph/FairFlow/PruneCall.lean) executes all the pruning tests given shared label and capacity tables. [The initializer](../Algorithms/Graph/FairFlow/PreparePrune.lean) complements the active flags. Each test adds the vertices of any block whose regional supply exceeds its scaled global boundary capacity. [Grouping by the last selected row](../Algorithms/Matrix/Indexed/GroupLabels.lean) leaves untouched labels alone. [The scan](../Algorithms/Matrix/Indexed/SelectedScan.lean) takes at most k(60n + 38) + 2 instructions for k levels and n regional vertices. [The equivalence proof](../Algorithms/Graph/FairFlow/PruneOrder.lean) accounts for the computed labels and the traversal's vertex order. [WeightInput.buildTables](../Algorithms/Graph/FairFlow/BuildTables.lean) builds the shared tables from the hierarchy prefix and the adjacency directory for a nonempty vertex set. It refines a copy of the prefix. For each row it sums boundary degrees by block and returns the global capacity at every vertex. [TableMask.fromTable](../Algorithms/Graph/FairFlow/TableMask.lean) schedules this once per level and preserves the tables across all regional calls. The pruned set still needs to be passed to the fair-cut solver.
+[RoundFrame.prune](../Algorithms/Graph/FairFlow/PruneCall.lean) executes all the pruning tests given shared label and capacity tables. [The initializer](../Algorithms/Graph/FairFlow/PreparePrune.lean) complements the active flags. Each test adds the vertices of any block whose regional supply exceeds its scaled global boundary capacity. [Grouping by the last selected row](../Algorithms/Matrix/Indexed/GroupLabels.lean) leaves untouched labels alone. [The scan](../Algorithms/Matrix/Indexed/SelectedScan.lean) takes at most k(60n + 38) + 2 instructions for k levels and n regional vertices. [The equivalence proof](../Algorithms/Graph/FairFlow/PruneOrder.lean) accounts for the computed labels and the traversal's vertex order. [WeightInput.buildTables](../Algorithms/Graph/FairFlow/BuildTables.lean) builds the shared tables from the hierarchy prefix and the adjacency directory for a nonempty vertex set. It refines a copy of the prefix. For each row it sums boundary degrees by block and returns the global capacity at every vertex. [TableMask.fromTable](../Algorithms/Graph/FairFlow/TableMask.lean) schedules this once per level and preserves the tables across all regional calls.
+
+[Network.compile_prune](../Algorithms/Graph/FairFlow/CompilePrune.lean) includes this setup, the game and the scan in the online run from the raw graph. The [row builder contract](../Algorithms/Graph/FairFlow/BuildRows.lean) lets both traversal versions share the sampler, suffix refinement, width selection and deadline proof. The [setup cost](../Algorithms/Graph/FairFlow/TablePrice.lean) adds 160(b + 1) to the regional price in the deadline, including on empty graphs. The two program hypotheses are `MatchingReplies` for the matching response and `CompactTrims` for the fair cut on the vertices left after pruning. The latter receives regional flags for the pruned set and read-only access to the same tables.
 
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
@@ -90,8 +92,7 @@ import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.PruneCall
-import Algorithms.Graph.FairFlow.TableMask
+import Algorithms.Graph.FairFlow.CompilePrune
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -169,6 +170,7 @@ open GraphAlgorithms.Congestion
 #check Network.compile_split
 #check Network.compile_spokes
 #check Network.compile_trim
+#check Network.compile_prune
 #check Network.Traversal.RoundFrame.prune
 #check Network.Traversal.WeightInput.buildTables
 #check Network.Traversal.TableMask.fromTable

@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.PruneCall
+import Algorithms.Graph.FairFlow.CompilePrune
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
@@ -25,6 +25,16 @@ example : onlyLoop.Compiled .skip 0 0 := by
 -- Zero vertices also means zero sampled words, so the draw stride is zero.
 example (G : Network (Fin 0) (Fin 0)) : G.Compiled .skip 0 0 :=
   G.loops_approximator (fun i => Fin.elim0 i)
+
+-- Even the version with per-level tables skips all games and all
+-- table divisions on the empty graph.
+example (G : Network (Fin 0) (Fin 0)) :
+    G.CompiledUsing (G.pruneCode .skip .skip 0) (pruneRate G.autoBits 0 0) (G.pruneLimit 0) := by
+  apply compile_prune
+  · intro ps l x xs ys r y j ε d fr
+    simpa using fr.toCall.vertices.2
+  intro ps l x xs ys y d rounds fr
+  simpa using fr.toCall.vertices.2
 
 -- The star has total mass 12. Removing the unit leaf leaves exactly
 -- 11, so equality takes the stopped branch of the game.

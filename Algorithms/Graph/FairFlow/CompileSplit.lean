@@ -17,6 +17,16 @@ def splitSpace (G : Network V E) (extra : ℕ) :=
 
 def splitGame (game finish : Block) := regionalGame (.seq chooseSide game) finish
 
+omit [DecidableEq E] in
+theorem split_room : SideRoom G.normalized B (G.hierarchyBase+N)
+    (G.approxSpace (G.splitSpace extra)) := by
+  intro l A ls fit len
+  have room := history_room (G := G) (extra := sideSpace N+extra) (ls := ls) fit len
+  apply le_trans _ room
+  have := card_le_univ A
+  unfold sideSpace
+  omega
+
 theorem compile_split
     (reply : SplitReplies G.normalized G.liveOrder B G.tableStart dir
       (G.approxWidth (splitGame game finish) (G.splitSpace extra)) H
@@ -27,12 +37,6 @@ theorem compile_split
       (represented G.normalized (G.approxSpace (G.splitSpace extra))) finish) :
     G.Compiled (splitGame game finish) (layerPrice B (splitPrice B+H+76) F)
       (G.splitSpace extra) := by
-  refine compile_game (reply.live G.normalized_input ?_) trim
-  intro l A ls fit len
-  have room := history_room (G := G) (extra := sideSpace N+extra) (ls := ls) fit len
-  apply le_trans _ room
-  have := card_le_univ A
-  unfold sideSpace
-  omega
+  exact compile_game (reply.live G.normalized_input (split_room (G := G))) trim
 
 end GraphAlgorithms.Congestion.Network
