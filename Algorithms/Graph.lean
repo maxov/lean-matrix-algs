@@ -1,4 +1,3 @@
-import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.EngineExtent
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.Congestion.Prepare
@@ -8,6 +7,7 @@ import Algorithms.Graph.DynamicForest.PathRoot
 import Algorithms.Graph.Electrical.Power.Work
 import Algorithms.Graph.Electrical.Probe.Work
 import Algorithms.Graph.Energy
+import Algorithms.Graph.FairFlow.FairProgram
 import Algorithms.Graph.Incidence.Degree
 import Algorithms.Graph.Sweep.FirstWork
 import Algorithms.Graph.Sweep.Work
