@@ -8,7 +8,7 @@ consumer. A failed or exhausted run counts against the failure budget.
 ## Checklist
 
 - [x] Prove finite sampling bounds for arbitrary bounded continuation tests.
-- [ ] Prove the adaptive RAM composition rules.
+- [x] Prove the adaptive RAM composition rules.
 - [x] Prove the exact uniform and weighted laws, stopping and finite bit budgets.
 - [x] Verify word and bit sources and their common RAM interface.
 - [x] Demonstrate reuse in an independent randomized algorithm.
@@ -83,3 +83,19 @@ generator memory to that decoder. [Loop](../GraphAlgorithms/Sampled/Discrete/Loo
 uses the live degree to advance a single cursor. If the total draw
 count fits the buffer, every round can read its row. The accounting adds
 four instructions per pivot and retains the charge for each bucket scan.
+
+## End-to-end contracts
+
+For a new algorithm, describe its deterministic input, program, fuel,
+buffer address, count and bit width in a [Client](../RAMLib/Sampling/Words/Client.lean).
+Prove an event on uniform buffers, then show that each buffer satisfying
+the event makes the client halt within fuel with a valid output.
+`Client.verify` transfers the event to the random program. It charges
+generation of the entire buffer even if the client terminates early.
+
+[Meter](../RAMLib/Sampling/Meter.lean) records actual queries. Erasing
+the counter recovers the original program. [Clock](../RAMLib/GenericRAM/Clock.lean)
+charges the full instruction budget if Frontier reports a fault or
+timeout. At every prefix it bounds changed cells relative to the input,
+including temporary writes. This counts sparse working storage, so
+gaps between arrays do not contribute to the count.

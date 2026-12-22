@@ -16,7 +16,7 @@ public import RAMLib.IntegerSearch.Floor
 public import RAMLib.Rational.Block
 public import RAMLib.Sampling.Law
 public import RAMLib.Sampling.SharedTape
-public import RAMLib.Sampling.Words.Shared
+public import RAMLib.Sampling.Words.Client
 
 /-!
 # Verified programs on CSLib Frontier
