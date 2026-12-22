@@ -17,7 +17,8 @@ def groupLabels : Block := groupBy lookupLabel
 
 theorem groupLabels_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (sel : s.regs 5 = .inl q) (keys : s.regs 6 = .inl r) (table : s.regs 7 = .inl a)
-    (room : a+k < 2^w) (dst : p+m ≤ a) (l : q+m ≤ p) (h : r+n ≤ p)
+    (room : a+k < 2^w) (dst : p+m ≤ a) (l : q+m ≤ p ∨ a+k ≤ q)
+    (h : r+n ≤ p ∨ a+k ≤ r) (selFit : q+m < 2^w) (keyFit : r+n < 2^w)
     (xs : Indices s q rows) (ys : Indices s r labels) :
     ∃ t, ExecWithin w groupLabels s t (m*20+6) ∧
       WritesIn w groupLabels s (Set.range (labelAddress a rows labels) ∪ Set.Ico p (p+m)) ∧
@@ -39,7 +40,7 @@ theorem groupLabels_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
     (addr := labelAddress a rows labels) head dest (by omega : m < 2^w) (by omega)
     (fun i => (lim i).2.trans room) (fun i => .inr (dst.trans (lim i).1)) rfl (by
       intro j d kept fr idx
-      have same (z) (hz : z < p) := fr z (off z (.inl hz)) (.inl hz)
+      have same (z) (hz : z < p ∨ a+k ≤ z) := fr z (off z hz) (by omega)
       have first := exec_loadWordAt (dst := 8) (tmp := 10) ((kept 5 (by decide)).trans sel) idx
         (by omega : q+j.val < 2^w) (by omega : (rows j).val < 2^w)
         ((same _ (by omega)).trans (xs j))
