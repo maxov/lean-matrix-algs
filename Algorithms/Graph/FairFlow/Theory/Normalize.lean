@@ -50,22 +50,35 @@ theorem normalized_cut (S : Finset V) : G.normalized.cut S = G.cut S / G.unitCap
   intro e _
   exact (mul_div_assoc _ _ _).symm
 
-theorem normalized_approximates {ps : List (V → V)} {K : ℝ} (hk : 0 ≤ K)
-    (h : G.normalized.Approximates ps K) : G.Approximates ps K := by
+/-- A uniform change of cut units leaves the approximation factor
+unchanged, even when zero edges are inserted or removed. -/
+theorem Approximates.rescale {D : Type} [Fintype D] {H : Network V D} {G : Network V E}
+    {ps : List (V → V)} {K c : ℝ} (h : G.Approximates ps K) (hk : 0 ≤ K) (hc : 0 ≤ c)
+    (equal : ∀ S, H.cut S = c * G.cut S) : H.Approximates ps K := by
   constructor
   · rintro d r ⟨f,rfl,bd⟩ P _ x
     exact bd.cut_le _
   intro d r hr pass
-  have below : G.normalized.Below ps d (r*G.unitCap) := by
+  have below : G.Below ps d (r*c) := by
     intro P mem x
-    rw [G.normalized_cut,mul_assoc,mul_div_cancel₀ _ G.unitCap_pos.ne']
+    rw [mul_assoc,← equal]
     exact pass P mem x
-  obtain ⟨f,eq,bd⟩ := h.upper d _ (mul_nonneg hr G.unitCap_pos.le) below
-  apply (G.routes_iff _ (mul_nonneg hr hk)).mpr
+  have charge := h.upper d _ (mul_nonneg hr hc) below
+  apply (H.routes_iff _ (mul_nonneg hr hk)).mpr
   intro S
-  have le := bd.cut_le S
-  rw [eq,G.normalized_cut,mul_right_comm r,mul_assoc,mul_div_cancel₀ _ G.unitCap_pos.ne'] at le
-  exact le
+  rw [equal,← mul_assoc,mul_right_comm r K c]
+  exact (G.routes_iff _ (mul_nonneg (mul_nonneg hr hc) hk)).mp charge S
+
+theorem normalized_approximates {ps : List (V → V)} {K : ℝ} (hk : 0 ≤ K)
+    (h : G.normalized.Approximates ps K) : G.Approximates ps K :=
+  h.rescale hk G.unitCap_pos.le fun S => by
+    rw [G.normalized_cut,mul_div_cancel₀ _ G.unitCap_pos.ne']
+
+theorem normalized_approximates_iff {ps : List (V → V)} {K : ℝ} (hk : 0 ≤ K) :
+    G.normalized.Approximates ps K ↔ G.Approximates ps K := by
+  refine ⟨G.normalized_approximates hk,fun h => h.rescale hk (inv_nonneg.mpr G.unitCap_pos.le) ?_⟩
+  intro S
+  rw [G.normalized_cut,div_eq_inv_mul]
 
 def autoBits :=
   (4*Fintype.card V^3 + ⌈2 * ∑ i, G.normalized.cap i⌉₊).log2+1

@@ -192,32 +192,45 @@ def RestoredFlowRun (G : Network V E) (ps : List (V → V)) (u v : V) (Y : ℕ) 
   Balance.RestoredRun G (testsAt ps) (finalLayers ps) N b w
     (iterations b (2^56*b^7) Y) b (stages b Y) u v (1/(precision b Y : ℝ)) (1+ε)
 
-theorem restored_flow_run (G : Network V E) (tape : G.Sample) (ne : u ≠ v) {Y : ℕ} (positive : 0 < Y) (ε : ℝ) :
-    G.RestoredFlowRun (G.sampled tape) u v Y ε := by
+theorem restored_flow_run_of_length (G : Network V E) {ps : List (V → V)}
+    (len : ps.length = G.autoBits+1) (ne : u ≠ v) {Y : ℕ} (positive : 0 < Y) (ε : ℝ) :
+    G.RestoredFlowRun ps u v Y ε := by
   let b := G.autoBits
   have g := G.normalized_input.reindex (orderPerm G.liveOrder)
   have pos : 0 < b := g.pos
-  have len : (G.sampled tape).length = b+1 := by
-    simp only [b,sampled,partitions,levels_length,generate_length]
-  have dim := final_dimensions G.solverGraph (G.sampled_size tape)
+  have dim := final_dimensions G.solverGraph (ps := ps) (b := b)
+    (by rw [memberships_eq,Finset.card_univ,len])
   apply Balance.restored_program dim (le_max_right ..) _
     (owner_final _ len _) (by rw [Fintype.card_fin,len]; omega) ne
   · unfold precision; positivity
   exact lt_of_lt_of_le (g.room _) (Nat.pow_le_pow_right (by decide) (le_max_left ..))
 
+theorem restored_flow_run (G : Network V E) (tape : G.Sample) (ne : u ≠ v) {Y : ℕ} (positive : 0 < Y) (ε : ℝ) :
+    G.RestoredFlowRun (G.sampled tape) u v Y ε :=
+  G.restored_flow_run_of_length (by simp only [sampled,partitions,levels_length,generate_length]) ne positive ε
+
+def RestoredAnswer (G : Network V E) (ps : List (V → V)) (u v : V) (Y : ℕ) (ε : ℝ) :=
+  let b := G.autoBits
+  let z := G.solverGraph.fairAlgorithm (testsAt ps) u v b (2^56*b^7) Y
+  let f := G.restore (z.2 ∘ (orderPerm G.liveOrder).symm)
+  let q := G.sent z.1 f
+  G.RestoredFlowRun ps u v Y ε ∧
+  Balance.restoredResult G u v (1+ε) z =
+    (1,List.ofFn (COO.flatten (Balance.indicator z.1)),List.ofFn (COO.flatten f)) ∧
+  G.Fair u v (1+ε) z.1 f ∧ G.ApproxMax u v ε q f ∧ G.cut z.1 ≤ (1+ε)*q
+
+theorem AllFlowsAlong.restored {ps : List (V → V)}
+    (h : G.AllFlowsAlong ps (orderPerm G.liveOrder)) (len : ps.length = G.autoBits+1)
+    (ne : u ≠ v) {Y : ℕ} (pos : 0 < Y) {ε : ℝ} (he : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
+    G.RestoredAnswer ps u v Y ε := by
+  obtain ⟨_,ok,answer⟩ := h u v ne Y pos ε he hi inv
+  unfold RestoredAnswer
+  refine ⟨G.restored_flow_run_of_length len ne pos ε,?_,answer⟩
+  simp only [Balance.restoredResult,Balance.result,solverGraph,ok,ite_true]
+
 theorem Certificate.restored {H : ℕ} {tape : G.Sample} (h : G.Certificate H tape)
     (ne : u ≠ v) {Y : ℕ} (pos : 0 < Y) {ε : ℝ} (he : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
-    let ps := G.sampled tape
-    let b := G.autoBits
-    let z := G.solverGraph.fairAlgorithm (testsAt ps) u v b (2^56*b^7) Y
-    let f := G.restore (z.2 ∘ (orderPerm G.liveOrder).symm)
-    let q := G.sent z.1 f
-    G.RestoredFlowRun ps u v Y ε ∧
-    Balance.restoredResult G u v (1+ε) z =
-      (1,List.ofFn (COO.flatten (Balance.indicator z.1)),List.ofFn (COO.flatten f)) ∧
-    G.Fair u v (1+ε) z.1 f ∧ G.ApproxMax u v ε q f ∧ G.cut z.1 ≤ (1+ε)*q := by
-  obtain ⟨_,ok,answer⟩ := h.compacted u v ne Y pos ε he hi inv
-  refine ⟨G.restored_flow_run tape ne pos ε,?_,answer⟩
-  simp only [Balance.restoredResult,Balance.result,solverGraph,ok,ite_true]
+    G.RestoredAnswer (G.sampled tape) u v Y ε :=
+  h.compacted.restored (by simp only [sampled,partitions,levels_length,generate_length]) ne pos he hi inv
 
 end GraphAlgorithms.Congestion.Network
