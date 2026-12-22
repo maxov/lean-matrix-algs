@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.LocalIndex
 import Algorithms.Graph.FairFlow.PruneOrder
 import Algorithms.Matrix.Indexed.SelectedScan
 import Algorithms.Matrix.Indexed.PackGroup
@@ -13,14 +14,12 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
 local notation "N" => Fintype.card V
 local notation "enumV" => Fintype.equivFin V
 
-def selection (A : Finset V) (i : Fin (Fintype.card ↥A)) := enumV (regionOrder A i)
-
 theorem selection_keys (data : OutputsSlice s.mem q (vertices enumV A)) :
     Kernel.Indices s q (selection A) := by
   have eq : vertices enumV A =
       List.ofFn (fun i => Sum.inl (β := ℝ) (selection A i).val) := by
     rw [vertices,Stable.keys_eq]
-    exact (RAMLib.Sequence.suborder_map (enumV).symm A (fun v => Sum.inl (enumV v).val)).symm
+    exact (regionOrder_map A (fun v => Sum.inl (enumV v).val)).symm
   rw [eq] at data
   exact fun j => by simpa using data j.val (by rw [List.length_ofFn]; exact j.isLt)
 

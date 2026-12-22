@@ -1,4 +1,5 @@
 import Algorithms.Graph.Congestion.Apply
+import Algorithms.Graph.Congestion.CoreStream
 import Algorithms.Graph.Congestion.EngineExtent
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.Congestion.Positive

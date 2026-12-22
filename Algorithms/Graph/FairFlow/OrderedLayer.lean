@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.LocalIndex
 import Algorithms.Graph.FairFlow.AppendLayer
 import Algorithms.Matrix.Sparse.NumberedStream
 
@@ -8,9 +9,6 @@ namespace GraphAlgorithms.Congestion.Network.Traversal
 open MatrixAlgorithms Finset
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] {G : Network V E}
     {A W : Finset V} {d : V → ℝ} {xs : List (Shipment V)} {y y' : Position V}
-
-def localIndex (A : Finset V) (v : V) :=
-  if hv : v ∈ A then ((regionOrder A).symm ⟨v,hv⟩).val else A.card
 
 theorem localIndex_eq (v : A) :
     localIndex A v = ((physical A).symm (A.equivFin v)).val := by
