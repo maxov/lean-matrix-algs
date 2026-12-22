@@ -26,6 +26,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
+[The outer loop](../Algorithms/Graph/Congestion/RunHierarchy.lean) uses one extra register to count down the b levels. [Algebraic.play_spec](../Algorithms/Machine/Algebraic/Play.lean) applies the local proof only along the given tape. The result is exactly the b raw rows of `generate`. The loop uses bn + 2(D + 1) + 5n cells plus any extra local scratch. Its bound is b times (the level bound + 3), plus two. This is conditional on a single routine satisfying the local decision contract throughout the run.
+
 [**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels.
 
 [**Building the owner table**](../Algorithms/Graph/FairFlow/BuildLevels.lean) runs refinement and then reuses its scratch space to write a blank row followed by all levels in order. The combined bound through halt is b(32n + 24) + 14n + 37 instructions at the same width. [LevelOrder.query_rows](../Algorithms/Graph/FairFlow/LevelOrder.lean) identifies the output cell for cell with the solver input. Since the row order may affect ties, [Certificate.owner_answer](../Algorithms/Graph/FairFlow/OwnerRun.lean) proves fairness directly for this ordering.
@@ -49,7 +51,7 @@ import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
-import Algorithms.Graph.Congestion.RunLevel
+import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -109,6 +111,7 @@ open GraphAlgorithms.Congestion
 #check Network.Traversal.Layout.space
 #check Network.Traversal.controller_spec
 #check Network.Traversal.level_spec
+#check Network.Traversal.hierarchy_spec
 #check Network.partition_run
 #check Network.Certificate.partition_answer
 #check Network.Balance.restored_program
