@@ -13,9 +13,11 @@ import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.MaskedCopy
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
+import Algorithms.Matrix.Indexed.Restore
 import Algorithms.Matrix.Indexed.RestrictScan
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.ScatterFlags
+import Algorithms.Matrix.Indexed.ScatterRanks
 import Algorithms.Matrix.Indexed.SelectedScan
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator

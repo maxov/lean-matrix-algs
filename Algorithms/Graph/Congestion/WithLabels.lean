@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.Restore
 import Algorithms.Graph.Congestion.WeightInput
 
 /-! Activate only the current region's labels, scan the incidence
@@ -50,10 +51,7 @@ theorem WeightInput.scan {write body : Block} {R : Finset V} {setup cost dest co
     ∃ t, ExecWithin w (scanLabels write body) s t (cost+setup+8*A.card+12) ∧ Kernel.Outside s t dest count ∧
       ∃ v, Q v ∧ t.regs 8 = v.regs 8 ∧ t.regs 11 = v.regs 11 ∧ ∀ i, dest ≤ i → t.mem i = v.mem i := by
   have length := (vertexOrder_perm A).length_eq.trans (length_toList _)
-  have within (i) (mem : i ∈ SparseCopy.targets e p (vertexOrder A)) : p ≤ i ∧ i < p+n := by
-    obtain ⟨v,_,rfl⟩ := mem
-    dsimp only
-    omega
+  have within (i) (mem : i ∈ SparseCopy.targets e p (vertexOrder A)) := SparseCopy.targets_bounds mem
   obtain ⟨d,load,same,start,stop,dst,prev,dir⟩ := h.load zero one base cur len sep gap fit
   obtain ⟨u,copy,written,fr⟩ := fill d load same start stop dst prev
   have keep (i) (out : i ∉ SparseCopy.targets e p (vertexOrder A)) : u.mem i = s.mem i :=
@@ -113,9 +111,8 @@ theorem WeightInput.scan {write body : Block} {R : Finset V} {setup cost dest co
     (rewind.within.seq clear))))).mono (by omega),?_,v,post,
     rest.reg 8 (by decide),rest.reg 11 (by decide),lowMem⟩
   intro i hi
-  by_cases touched : i ∈ SparseCopy.targets e p (vertexOrder A)
-  · obtain ⟨x,hx,rfl⟩ := touched
-    exact (reset x hx).trans (h.blank x).symm
+  apply SparseCopy.restored h.blank reset
+  intro touched
   exact (rest.mem i touched).trans ((mem i hi).trans (keep i touched))
 
 omit [Fintype E] in
