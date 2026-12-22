@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Sparse.Compress
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Order.WeightedSplit
 import Algorithms.Matrix.Sparse.Theory.Stream
@@ -95,5 +96,18 @@ example :
     (by simp [limit,ls]) ![1,2,1,1] ![0,0,0,1] 1
   rw [mask] at run
   exact run
+
+-- Explicit zeros disappear. Equal coordinates that cancel still have
+-- distinct source positions in the compact array.
+private def cancel : COO 1 1 4 := ⟨fun _ => 0,fun _ => 0,![0,2,0,-2]⟩
+
+example : Indexed.Select.Selection cancel.value ![1,3] ∧
+    (cancel.retain ![1,3]).matrix = cancel.matrix := by
+  suffices h : Indexed.Select.Selection cancel.value ![1,3] from ⟨h,cancel.compress_matrix h⟩
+  norm_num [Indexed.Select.Selection, Indexed.Select.selected, Indexed.Select.keep,
+    cancel,List.ofFn_succ,List.finRange_succ]
+
+example : Indexed.Select.selected (0 : Vec 3) = [] := by
+  simp [Indexed.Select.selected,Indexed.Select.keep]
 
 end MatrixAlgorithms

@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.Theory.Select
 import Algorithms.Matrix.Vector.Update
 import Algorithms.Machine.Algebraic.Equality
 import Algorithms.Machine.Record.Select
@@ -9,13 +10,6 @@ noncomputable section
 namespace MatrixAlgorithms.Indexed.Select
 open Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 variable {n w p q : ℕ} {s t : D} {x : Vec n} {y : Fin n → ℕ ⊕ ℝ} {src : Option Reg}
-
-def keep (x : Vec n) (i : Fin n) := decide (x i ≠ 0)
-
-def selected (x : Vec n) := (List.finRange n).filter (keep x)
-
-theorem length_le (x : Vec n) : (selected x).length ≤ n := by
-  simpa [selected] using List.length_filter_le (keep x) (List.finRange n)
 
 def fetch : Option Reg → Block
   | none => .op (.copy 8 3)

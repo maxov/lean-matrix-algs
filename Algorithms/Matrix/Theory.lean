@@ -11,6 +11,7 @@ import Algorithms.Matrix.Order.Theory.Median
 import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Order.Theory.Packed
 import Algorithms.Matrix.Order.Theory.Tournament
+import Algorithms.Matrix.Sparse.Theory.Compress
 import Algorithms.Matrix.Sparse.Theory.Layered
 import Algorithms.Matrix.Sparse.Theory.Select
 import Algorithms.Matrix.Sparse.Theory.Stream

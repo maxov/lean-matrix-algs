@@ -4,7 +4,6 @@ import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.MarkCompact
-import Algorithms.Matrix.Indexed.Select
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MedianTail
