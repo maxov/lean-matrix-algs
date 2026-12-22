@@ -147,3 +147,15 @@ convergence of each outcome probability to its normalized weight.
 Conditioning on acceptance at a fixed width can change the distribution.
 The [uniform rejection sampler](../RAMLib/Sampling/Law.lean) additionally
 provides conditional uniformity at a finite cap.
+
+## Stopping early
+
+[Adaptive.law](../RAMLib/Sampling/Adaptive.lean) takes a prefix test and
+a proof that extending an accepted prefix cannot change the result. It
+transfers any payoff of the output and the actual query count to a
+uniform full tape. After the test succeeds no further queries occur.
+[Prefix](../RAMLib/Sampling/Prefix.lean) applies the rule to interval
+partitions. In this adaptive probabilistic program the expected fair-bit
+count is at most ⌈log₂ d⌉ + 4, and the chance of using more than j bits
+is at most 2d/2ʲ. The fixed-width RAM routine charges for all generated
+bits. Its one-call runtime bound does not assume adaptive stopping.

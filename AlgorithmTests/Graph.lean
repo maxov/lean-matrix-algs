@@ -1,6 +1,7 @@
 import AlgorithmTests.Graph.Builder
 import AlgorithmTests.Graph.Choose
 import AlgorithmTests.Graph.Coalesce
+import AlgorithmTests.Graph.Discrete
 import AlgorithmTests.Graph.Edges
 import AlgorithmTests.Graph.Electrical
 import AlgorithmTests.Graph.Energy

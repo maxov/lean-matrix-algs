@@ -15,6 +15,7 @@ public import RAMLib.GenericRAM.Registers
 public import RAMLib.IntegerSearch.Floor
 public import RAMLib.Rational.Block
 public import RAMLib.Sampling.Law
+public import RAMLib.Sampling.Prefix
 public import RAMLib.Sampling.SharedTape
 public import RAMLib.Sampling.Words.Client
 public import RAMLib.Sampling.Weighted.Law
