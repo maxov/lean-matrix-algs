@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompileSpokes
+import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
 
@@ -75,6 +75,17 @@ example :
       value (some true) 2 = 5/64 ∧ value (some false) 2 = 0 := by
   norm_num [spokeForms,spokeIndex,MatrixAlgorithms.Kernel.WeightedAffine.Form.eval,
     rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
+
+-- The edge of weight five leaves the region. Only the internal
+-- edge of weight one creates supply, and only at the surviving center.
+example :
+    let A : Finset (Fin 3) := {0,1}
+    let W : Finset (Fin 3) := {0}
+    star.trimSupply A (A \ W) = ![1,0,0] := by
+  dsimp only
+  rw [star.supply_eq (by decide)]
+  funext i
+  fin_cases i <;> norm_num [incident,degree,Network.column,star,label_eq,Fintype.sum_bool]
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0

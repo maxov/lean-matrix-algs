@@ -1,6 +1,5 @@
 import Algorithms.Matrix.Indexed.BitGather
-import Algorithms.Foundations.Sequence.Suborder
-import Algorithms.Graph.Congestion.SplitRegion
+import Algorithms.Graph.FairFlow.RegionColumn
 
 /-! Decode just the signs in the region. The compact vector is in the
 order induced by stable splitting, including for non-contiguous regions. -/
@@ -12,18 +11,6 @@ variable {V : Type} [Fintype V] [DecidableEq V] {A : Finset V}
     {w p q a : ℕ} {s : D}
 local notation "N" => Fintype.card V
 local notation "enumV" => Fintype.equivFin V
-
-def regionOrder (A : Finset V) := suborder (Fintype.equivFin V).symm A
-
-def column (A : Finset V) (f : V → ℝ) : Cells :=
-  List.ofFn (fun i => .inr (f (regionOrder A i)))
-
-theorem column_eq (A : Finset V) (f : V → ℝ) :
-    column A f = (vertexOrder A).map (fun x => .inr (f x)) :=
-  suborder_map (Fintype.equivFin V).symm A (fun x => Sum.inr (f x))
-
-theorem column_length (A : Finset V) (f : V → ℝ) : (column A f).length = A.card := by
-  simp [column]
 
 def signValue (bit : Bool) : ℚ := if bit then 1 else -1
 

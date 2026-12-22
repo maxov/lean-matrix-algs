@@ -22,8 +22,6 @@ variable {xs : List (Region V b (confidence b b))} {ys : List (V × List V)} {i 
 local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 variable {A : Finset V} {y : Position V} {r : ℕ}
 
-def flags (A W : Finset V) := column A (fun v => if v ∈ W then 1 else 0)
-
 def represented (G : Network V E) (endAt : ℕ) : GameMemory V :=
   fun _ l A i y mem =>
     StoredLayers G l A y i endAt mem ∧ OutputsSlice mem l.mask (flags A y.active)
