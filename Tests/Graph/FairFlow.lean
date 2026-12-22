@@ -70,6 +70,20 @@ private def empty : Network (Fin 3) (Fin 0) where
   cap := Fin.elim0
   nonneg i := i.elim0
 
+private def nullGraph : Network (Fin 0) (Fin 0) where
+  src := Fin.elim0
+  dst := Fin.elim0
+  cap := Fin.elim0
+  nonneg i := i.elim0
+
+example : nullGraph.SetupRun ∧ nullGraph.autoBits = 1 := by
+  refine ⟨nullGraph.setup_run,?_⟩
+  simp [autoBits,normalized,live]
+
+example : empty.SetupRun ∧ empty.autoBits = 7 := by
+  refine ⟨empty.setup_run,?_⟩
+  norm_num [autoBits,normalized,live]
+
 example : empty.UnitRun ∧ empty.indexed.unitWeight = 1 := by
   refine ⟨empty.unit_run, ?_⟩
   rw [indexed_unit]

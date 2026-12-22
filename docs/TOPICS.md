@@ -237,6 +237,7 @@ and sampled elimination see the [graph guide](../Algorithms/Graph/README.md).
 | [Algorithms.Graph.Electrical.Power.Work](../Algorithms/Graph/Electrical/Power/Work.lean) | `Electrical.Power.execute`, `Electrical.Power.work` | Repeated electrical response with cap r, O(n³+m+r(n²+1)+1). [Example](../Tests/Graph/Power.lean). |
 | [Algorithms.Laplacian.Factor.Storage.Certified](../Algorithms/Laplacian/Factor/Storage/Certified.lean) | `Elim.Incidence.Machine.measured`, `Elim.Incidence.Machine.log_builder` | Positive shifts and supplied finite-law samples. Expected cost from `measured`, failure ≤ 1/k with enough copies and k positive. [Builder example](../Tests/Laplacian/Builder.lean). |
 | [Algorithms.Graph.Incidence.Compress](../Algorithms/Graph/Incidence/Compress.lean) | `Edges.reduceGraph_work` | Return the vertex count, capacity unit, retained indices and three edge arrays. |
+| [Algorithms.Graph.Incidence.Budget](../Algorithms/Graph/Incidence/Budget.lean) | `Edges.prepareGraph_work` | Compute the sampling parameter and compact input using the shared field logarithm. |
 | [Algorithms.Graph.Incidence.Unit](../Algorithms/Graph/Incidence/Unit.lean) | `Edges.normalize_work` | Normalize weights while preserving edge numbers and the vertex count. |
 
 ### Congestion approximators and fair flows
@@ -247,6 +248,7 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 |---|---|---|
 | [Algorithms.Graph.FairFlow.Compress](../Algorithms/Graph/FairFlow/Compress.lean) | `Congestion.Network.compact_run` | Identify the stable output with the normalized graph in the induced order. |
 | [Algorithms.Graph.FairFlow.Restore](../Algorithms/Graph/FairFlow/Restore.lean) | `Congestion.Network.restore_run` | Reinsert zeros in the original edge order and restore units in ≤ 4m + 19k + 31 instructions including halt. |
+| [Algorithms.Graph.FairFlow.Budget](../Algorithms/Graph/FairFlow/Budget.lean) | `Congestion.Network.setup_run` | Recover the exact parameter of the sampled theorem from the original edge arrays. |
 | [Algorithms.Graph.FairFlow.Units](../Algorithms/Graph/FairFlow/Units.lean) | `Congestion.Network.unit_run` | Relate the in-place scan to the normalized network, including zero capacities. |
 | [Algorithms.Graph.Congestion.Theory.Graph](../Algorithms/Graph/Congestion/Theory/Graph.lean) | `Graph.congestion_approximator`, `Graph.network_cut`, `Graph.network_net` | Indexed graphs using the library cut capacity and transposed incidence matrix. |
 | [Algorithms.Graph.Congestion.Theory.Estimate](../Algorithms/Graph/Congestion/Theory/Estimate.lean) | `Congestion.Network.Input.approximator` | Randomized hierarchy, all-demand congestion, oracle prerequisites and conditional work. [Proof map](CONGESTION.md). |

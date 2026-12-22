@@ -11,6 +11,7 @@ See the [topic index](../../docs/TOPICS.md#graph-algorithms) for focused imports
 | Transposed incidence Bᵀy | [`Edges.transpose_work`](Incidence/Transpose.lean) | ≤ 4n + 23m + 29 |
 | Normalize capacities and return the unit | [`Edges.normalize_work`](Incidence/Unit.lean) | ≤ 21m + 28 |
 | Normalize and compact edges with original indices | [`Edges.reduceGraph_work`](Incidence/Compress.lean) | ≤ 65m + 75 |
+| Normalize, compact and compute the sampling parameter b | [`Edges.prepareGraph_work`](Incidence/Budget.lean) | ≤ 71m + 4b + 99 |
 | Weighted degree | [`Edges.degree_work`](Incidence/Degree.lean) | ≤ 4n + 22m + 26 |
 | Laplacian Lx | [`Edges.lap_work`](Incidence/Laplacian.lean) | ≤ 4n + 38m + 29 |
 | (x + y)ᵀL(x + y) | [`EnergySum.work`](Energy/Sum.lean) | ≤ 23n + 38m + 49 |

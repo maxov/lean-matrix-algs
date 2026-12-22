@@ -33,11 +33,13 @@ theorem reduced_valid (G : Graph n m) (j : Fin k → Fin m) (hn : n < 2^w)
   · exact decide_eq_true ((j i).isLt.trans hm)
   exact Workspace.triples_valid _ hn hn hk a h
 
-theorem reduceGraph_spec (h : Selection G.inUnits.weight j)
+theorem reduceGraph_state (h : Selection G.inUnits.weight j)
     (zero : s.regs 0 = .inl 0) (stored : OutputsSlice s.mem 0 (graphEnc.encode ⟨n,m,G⟩))
     (hn : n < 2^w) (room : COO.width m+1+4*(k+1) < 2^w) :
     ∃ t, ExecWithin w reduceGraph s t (65*m+74) ∧ slice 14 reducedEnc w (reduced G j) t ∧
-      Outside s t (COO.weights m) (m+2+4*(k+1)) := by
+      Outside s t (COO.weights m) (m+2+4*(k+1)) ∧
+      Bounds t m ∧ t.regs 6 = .inl (COO.weights m) ∧ t.regs 14 = .inl (COO.height m) ∧
+      Holds t (COO.weights m) G.inUnits.weight := by
   have bound := room
   unfold COO.width COO.height COO.weights COO.columns at bound
   obtain ⟨u,scale,⟨p,addr,_,_,arr,_⟩,fr⟩ := normalizeWeights_spec G zero stored hn (by omega)
@@ -67,7 +69,10 @@ theorem reduceGraph_spec (h : Selection G.inUnits.weight j)
       t.mem i = u.mem i := (rest i hi).trans (congrFun mem _)
   refine ⟨t,(scale.seq (loc.within.seq (advance.within.seq run))).mono (by omega),
     ⟨COO.height m,(regs 14 (by decide)).trans pointers.h,by unfold COO.width at room; omega,
-      ?_,?_,reduced_valid G j hn (by omega) (by omega)⟩,?_⟩
+      ?_,?_,reduced_valid G j hn (by omega) (by omega)⟩,?_,
+    ⟨(regs 1 (by decide)).trans pointers.one,(regs 2 (by decide)).trans pointers.len⟩,
+    (regs 6 (by decide)).trans pointers.val,(regs 14 (by decide)).trans pointers.h,
+    fun i => (keep _ (.inl (by unfold COO.width COO.height; omega))).trans (mat.weight i)⟩
   · rw [reduced_cells,List.length_cons,List.length_cons,COO.compressed_length]
     unfold COO.width at room; omega
   · rw [reduced_cells,outputsSlice_cons,outputsSlice_cons]
@@ -76,6 +81,13 @@ theorem reduceGraph_spec (h : Selection G.inUnits.weight j)
   intro i hi
   exact (keep i (by unfold COO.width COO.height; omega)).trans (fr i (by omega))
 
+theorem reduceGraph_spec (h : Selection G.inUnits.weight j)
+    (zero : s.regs 0 = .inl 0) (stored : OutputsSlice s.mem 0 (graphEnc.encode ⟨n,m,G⟩))
+    (hn : n < 2^w) (room : COO.width m+1+4*(k+1) < 2^w) :
+    ∃ t, ExecWithin w reduceGraph s t (65*m+74) ∧ slice 14 reducedEnc w (reduced G j) t ∧
+      Outside s t (COO.weights m) (m+2+4*(k+1)) := by
+  obtain ⟨t,run,out,rest,_⟩ := reduceGraph_state h zero stored hn room
+  exact ⟨t,run,out,rest⟩
 
 def reduceInput (a : Input) :=
   reduced a.G (selected a.G.inUnits.weight).get
