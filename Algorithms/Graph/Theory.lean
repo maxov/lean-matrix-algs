@@ -2,7 +2,13 @@ import Algorithms.Graph.Basic.Theory.Approximation
 import Algorithms.Graph.Congestion.Theory.AppendixB
 import Algorithms.Graph.Congestion.Theory.CompactOracle
 import Algorithms.Graph.Congestion.Theory.Graph
+import Algorithms.Graph.Congestion.Theory.Indexed
+import Algorithms.Graph.Congestion.Theory.Operator
+import Algorithms.Graph.Congestion.Theory.PathCosts
 import Algorithms.Graph.Congestion.Theory.PathIndex
+import Algorithms.Graph.Congestion.Theory.Preparation
+import Algorithms.Graph.Congestion.Theory.Pricing
+import Algorithms.Graph.Congestion.Theory.Reduction
 import Algorithms.Graph.Electrical.Theory.Power.Basic
 import Algorithms.Graph.Electrical.Theory.Walk
 import Algorithms.Graph.Energy.Theory
