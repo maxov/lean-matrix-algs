@@ -17,43 +17,50 @@ variable {J : Type} [Fintype J] {o : Layered C J}
 
 variable {c : ℝ}
 
+/-- Only the occupied prefixes of the three pages matter. The remaining
+cells may contain scratch data from an earlier invocation. -/
+structure Resident (G : Network V E) (C : I → Finset V) (o : Layered C J)
+    (u v : V) (a : ℕ) (s : Machine) : Prop where
+  endpoints : Packed a s 0 (keys (terminals u v))
+  owners : Packed a s 1 (ownerCells C u o)
+  graph : Packed a s 2 G.indexed.cells
+
 omit [DecidableEq V] in
 theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length < stride N)
-    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
     (stored : OutputsSlice s.mem 64 (pages (stride N) 3 (layoutData G C o u v))) :
+    Resident G C o u v (stride N) s := by
+  have := dim.pos
+  refine ⟨of_pages (i := 0) stored (by decide) ?_,of_pages (i := 1) stored (by decide) size,
+    of_pages (i := 2) stored (by decide) (graphFits dim)⟩
+  change (keys (terminals u v)).length < stride N
+  rw [keys,List.length_ofFn,stride]; omega
+
+omit [DecidableEq V] in
+theorem Resident.tables (h : Resident G C o u v (stride N) s) (dim : G.Dimensions C N)
+    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c)) :
     Tables G C o u (stride N) s := by
-  have := dim.edges
-  have := dim.entries
   have := dim.rows
   have := dim.vertices
-  refine ⟨?_,?_,?_,
-    ⟨of_pages (i := 2) stored (by decide) (graphFits dim),⟨?_,?_,?_,?_⟩,?_⟩,
-    of_pages (i := 1) stored (by decide) size,
-    ?_,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,?_,⟨h.graph,⟨?_,?_,?_,?_⟩,?_⟩,h.owners,?_,?_,?_,?_,?_⟩
   all_goals try rw [regs]; rfl
   · rw [Fintype.card_option,stride]; omega
   · unfold stride; omega
 
 theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
-    (h : Tables G C o u (stride N) s) (ne : u ≠ v)
-    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
-    (stored : OutputsSlice s.mem 64 (pages (stride N) 3 (layoutData G C o u v))) :
+    (h : Resident G C o u v (stride N) s) (ne : u ≠ v)
+    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c)) :
     ∃ t, ExecWithin w buildForest s t G.forestTime ∧ ForestScan.Raw G (stride N) t.mem ∧
       Stored (stride N) t 16 (COO.flatten (Network.pair u v 1)) ∧ get t = get s ∧
-      OutputsSlice t.mem 64 (pages (stride N) 3 (layoutData G C o u v)) := by
+      Tables G C o u (stride N) t := by
   have := dim.vertices
   have := dim.edges
   have constants : Constants V s := by constructor <;> rw [regs] <;> rfl
-  have idx : Packed (stride N) s 0 (keys (terminals u v)) :=
-    of_pages (i := 0) stored (by decide) (by
-      change (keys (terminals u v)).length < stride N
-      rw [keys,List.length_ofFn,stride]; omega)
   obtain ⟨t,run,raw,term,e⟩ := buildForest_spec ready constants
-    ⟨by unfold stride; omega,by unfold stride; omega,ready.fit⟩ h.edges idx ne
-  refine ⟨t,run,raw,term,e.regs,RAMLib.Algebraic.Record.keepSlice stored ?_⟩
-  intro j _ hi
-  rw [pages,List.length_ofFn] at hi
-  exact e.mem _ (hi.trans_le (base_mono _ (by decide : (3 : Page) ≤ 9)))
+    ⟨by unfold stride; omega,by unfold stride; omega,ready.fit⟩
+    (h.tables dim regs).edges h.endpoints ne
+  have data : Resident G C o u v (stride N) t :=
+    ⟨e.packed h.endpoints (by decide),e.packed h.owners (by decide),e.packed h.graph (by decide)⟩
+  exact ⟨t,run,raw,term,e.regs,data.tables dim (e.regs.trans regs)⟩
 
 omit [DecidableEq V] in
 theorem keepForest (raw : ForestScan.Raw G a s.mem) (fr : PageRange a s t 0 9 17) :

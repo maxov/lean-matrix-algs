@@ -78,6 +78,7 @@ open GraphAlgorithms.Congestion
 #check Network.Input.scheduled
 #check Network.Balance.makeSeed_spec
 #check Network.Balance.makeSigned_spec
+#check Network.Balance.assemble_spec
 #check Network.Balance.layout_program
 #check Network.Balance.route_program
 #check Network.Balance.exact_program
@@ -178,6 +179,8 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 * [Input.scheduled](../Algorithms/Graph/FairFlow/Construction.lean) uses an explicit polynomial F = [scheduledRate b](../Algorithms/Graph/FairFlow/Theory/Fee.lean). [The degree bound](../Algorithms/Graph/FairFlow/Theory/Growth.lean) gives F ≤ 2⁵¹² b⁴⁶ when b ≥ 1. The bound is 2⁵⁷(F+H+1)b⁶(n+2m). The [meter](../Algorithms/Graph/FairFlow/Theory/Bill.lean) counts comparisons and scans alongside sparse kernel instructions and the [measured forest runs](../Algorithms/Graph/Congestion/MatchingRun.lean). The [probe budget](../Algorithms/Graph/FairFlow/Theory/ProbeCost.lean) covers all rounds even on an early exit. [BalanceRuns](../Algorithms/Graph/FairFlow/Kernels.lean) checks exact real-RAM instruction counts from encoded inputs for the incidence and test matrices in both directions, including halt. Width 2b+10 suffices for addressing these calls and the projection kernels. This width gives no bound on real-number precision. The construction still charges H for local preparation and representation. The controller does not yet run as a single RAM program.
 
 * [Balance.layout_program](../Algorithms/Graph/FairFlow/BuildProgram.lean) runs the scheduled solver from [three pages](../Algorithms/Graph/FairFlow/BuildInput.lean). The 64-cell header gives dimensions, addresses and solver parameters, including the signed entry count. Pages 0, 1 and 2 hold the two terminal indices, owner arrays and compact graph respectively. The solver [builds the seed matrix](../Algorithms/Graph/FairFlow/BuildSeed.lean) on page 5 by scanning the owner labels. For ℓ levels and n vertices this takes at most 26 + 3ℓ(10n + 7) instructions. The extra singleton appears only in the seed matrix, so its entry count is half the signed count plus one.
+
+  [Balance.assemble_spec](../Algorithms/Graph/FairFlow/BuildProgram.lean) also accepts the three [resident page prefixes](../Algorithms/Graph/FairFlow/BuildLoaded.lean) and initialized registers. This entry point skips the loader. It places no requirements on the padding or on the initial contents of scratch pages.
 
   [BuildSigned](../Algorithms/Graph/FairFlow/BuildSigned.lean) reads the seed page to produce the signed matrix on page 3 and the cost indices on workspace page 8. The [two writers](../Algorithms/Matrix/Indexed/PairTable.lean) and their workspace calls take at most 72k + 40 instructions for k seed entries. For seed row r > 0, [rows](../Algorithms/Graph/FairFlow/Theory/RowOrder.lean) 2(r − 1) and 2(r − 1) + 1 hold the negative and positive signs. [Both use the cost of row r](../Algorithms/Graph/FairFlow/PairPattern.lean). All scans are included in the solver bound.
 

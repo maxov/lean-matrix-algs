@@ -36,6 +36,37 @@ def LayoutRun (G : Network V E) (C : I → Finset V) (o : Layered C J)
     cost ≤ (buildRate B+solverRate w T L M)*N ∧
     ∀ fuel, Clock.Space (w+6) (layoutProgram.program 4) fuel s ((buildRate B+(6400+76*w))*N)
 
+/-- Run directly on resident data, with no assumptions on page padding
+or the initial contents of the scratch pages. -/
+theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J ≤ B+2)
+    (ne : u ≠ v) (hd : 0 < δ) (ready : Workspace.Ready w (stride N) s)
+    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
+    (data : Resident G C o u v (stride N) s) :
+    ∃ t, Clock.Checked w assemble s t
+      (G.buildCost C B + (coreTime G C T L M+outputTime G))
+      (G.buildCost C B + (coreSpace G C (stride N)+outputTime G)) ∧
+      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t := by
+  have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
+  obtain ⟨d,forest,raw,term,keep,input⟩ := prepareForest dim ready data ne regs
+  have loaded := keep.trans regs
+  obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (ready.keep keep) input
+    (by rw [loaded]; rfl) (by rw [loaded]; rfl)
+  have fresh := change.ready (ready.keep keep)
+  have initial := input.keep change (by decide)
+  obtain ⟨z,pairs,pattern,_,left,right⟩ := makeSigned_spec dim fresh initial
+    (by rw [change.regs,loaded]; rfl) seed
+  have tables := (initial.keep left (by decide)).keep right (by decide)
+  have ok := right.ready (left.ready fresh)
+  obtain ⟨m,prep,built⟩ := buildTests_spec ok tables pattern
+  have region := PageRange.refl (a := stride N) d 0 9 17
+  have stable := ((region.write change (by decide)).write left (by decide)).write right (by decide)
+  have matrix := seed_page o u (right.packed (left.packed seed (by decide)) (by decide))
+  have args := right.regs.trans (left.regs.trans (change.regs.trans loaded))
+  obtain ⟨h,factor⟩ := built.from_pages dim ok (keepForest raw stable)
+    (stable.vector term (by decide) (by decide)) args tables.edges.graph matrix
+  obtain ⟨t,exec,out⟩ := fairBody_spec h ne hd factor
+  exact ⟨t,exec.prepend ((forest.seq (scan.seq (pairs.seq prep))).mono fee),out⟩
+
 theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2^w)
     (size : (ownerCells C u o).length < stride N) (depth : Fintype.card J ≤ B+2)
     (ne : u ≠ v) (hd : 0 < δ) (T L M : ℕ) (c : ℝ) :
@@ -48,7 +79,6 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
   have len : (layoutInput G C o N T L M u v δ c).length ≤ 100*N := by
     rw [layoutInput,Workspace.length,stride]
     omega
-  have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
   obtain ⟨⟨j,run,cost⟩,mem⟩ := loaded_program (body := assemble) (h := 3)
     (data := layoutData G C o u v)
     (b := G.buildCost C B + (coreTime G C T L M+outputTime G))
@@ -56,27 +86,7 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
     (enc := reportEnc) (ret := 4) (result := result G u v c (G.fairSolve C u v T L M δ))
     pc room (layoutArgs_valid dim room size T L M δ c) (by
       intro s ready regs stored
-      obtain ⟨d,forest,raw,term,keep,data⟩ := prepareForest dim ready
-        (layoutLoaded dim size regs stored) ne regs stored
-      have loaded := keep.trans regs
-      have input := layoutLoaded dim size loaded data
-      obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (ready.keep keep) input
-        (by rw [loaded]; rfl) (by rw [loaded]; rfl)
-      have fresh := change.ready (ready.keep keep)
-      have initial := input.keep change (by decide)
-      obtain ⟨z,pairs,pattern,_,left,right⟩ := makeSigned_spec dim fresh initial
-        (by rw [change.regs,loaded]; rfl) seed
-      have tables := (initial.keep left (by decide)).keep right (by decide)
-      have ok := right.ready (left.ready fresh)
-      obtain ⟨m,prep,built⟩ := buildTests_spec ok tables pattern
-      have region := PageRange.refl (a := stride N) d 0 9 17
-      have stable := ((region.write change (by decide)).write left (by decide)).write right (by decide)
-      have matrix := seed_page o u (right.packed (left.packed seed (by decide)) (by decide))
-      have args := right.regs.trans (left.regs.trans (change.regs.trans loaded))
-      obtain ⟨h,factor⟩ := built.from_pages dim ok (keepForest raw stable)
-        (stable.vector term (by decide) (by decide)) args tables.edges.graph matrix
-      obtain ⟨t,exec,out⟩ := fairBody_spec h ne hd factor
-      exact ⟨t,exec.prepend ((forest.seq (scan.seq (pairs.seq prep))).mono fee),out⟩)
+      exact assemble_spec dim depth ne hd ready regs (layoutLoaded dim size stored))
   refine ⟨layoutInput_fits dim room size T L M v δ c,len,⟨j,run,by unfold fairCost; omega⟩,?_,?_⟩
   · rw [Nat.add_mul]
     exact Nat.add_le_add (dim.buildCost B) (dim.fairCost T fit L M)
