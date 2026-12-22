@@ -54,6 +54,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.compile_prune](../Algorithms/Graph/FairFlow/CompilePrune.lean) includes this setup, the game and the scan in the online run from the raw graph. The [row builder contract](../Algorithms/Graph/FairFlow/BuildRows.lean) lets both traversal versions share the sampler, suffix refinement, width selection and deadline proof. The [setup cost](../Algorithms/Graph/FairFlow/TablePrice.lean) adds 160(b + 1) to the regional price in the deadline, including on empty graphs. The two program hypotheses are `MatchingReplies` for the matching response and `CompactTrims` for the fair cut on the vertices left after pruning. The latter receives regional flags for the pruned set and read-only access to the same tables.
 
+[Network.compile_arcs](../Algorithms/Graph/FairFlow/CompileArcs.lean) recomputes the supply after pruning and constructs the three capacities for the trimming call. Let U consist of the vertices of A that survive pruning. The source and sink terms use root weights on A. The extra hub uses root weights on U. [The restricted scan](../Algorithms/Graph/FairFlow/ActiveWeight.lean) computes these in the original order on A, so [the conversion](../Algorithms/Graph/FairFlow/TrimSpokes.lean) can update all three columns in place. Only entries for U are required by the solver. This costs at most 410 times the regional charge, within the existing workspace. Both the matching response and the final fair-cut response remain program hypotheses.
+
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
 [RawOutput.approximator](../Algorithms/Graph/FairFlow/StoredApproximator.lean) continues through in-place refinement. It recovers the row addresses from the weight header and the level count from the depth, adding at most b(24n + 12) + 16 instructions. The temporary table uses the addresses immediately above the rows. The final rows encode (b + 1)n labels. Given the local mask routine, the same success certificate gives approximation quality at most 2⁵⁶b⁷ for every demand on the original graph.
@@ -92,7 +94,7 @@ import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.CompilePrune
+import Algorithms.Graph.FairFlow.CompileArcs
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -171,6 +173,7 @@ open GraphAlgorithms.Congestion
 #check Network.compile_spokes
 #check Network.compile_trim
 #check Network.compile_prune
+#check Network.compile_arcs
 #check Network.Traversal.RoundFrame.prune
 #check Network.Traversal.WeightInput.buildTables
 #check Network.Traversal.TableMask.fromTable

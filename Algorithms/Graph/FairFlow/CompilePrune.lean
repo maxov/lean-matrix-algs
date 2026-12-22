@@ -28,6 +28,12 @@ def pruneWidth (G : Network V E) (game finish : Block) (extra : ℕ) :=
 def pruneRate (b H F : ℕ) :=
   tablePrice b (layerPrice b (splitPrice b+(91+H)+76) (finishPrice b F))
 
+omit [DecidableEq E] [DecidableEq V] in
+theorem prune_space (extra : ℕ) :
+    bound (G.hierarchyBase+N) N B+roundRegs.length+5*N ≤ G.pruneBase extra := by
+  unfold pruneBase approxSpace splitSpace historySpace sideSpace finishLimit
+  omega
+
 theorem compile_prune
     (reply : MatchingReplies G.normalized G.liveOrder B G.tableStart dir
       (G.pruneWidth game finish extra) H (G.pruneBase extra) (HasCaps G.normalized B) game)
@@ -36,9 +42,7 @@ theorem compile_prune
       (WithTests G.normalized (G.pruneBase extra) (G.pruneWidth game finish extra)
         (Pruned G.normalized B)) finish) :
     G.CompiledUsing (G.pruneCode game finish extra) (pruneRate B H F) (G.pruneLimit extra) := by
-  have space : bound (G.hierarchyBase+N) N B+roundRegs.length+5*N ≤ G.pruneBase extra := by
-    unfold pruneBase approxSpace splitSpace historySpace sideSpace finishLimit
-    omega
+  have space := prune_space (G := G) extra
   have fit : finishLimit G.hierarchyBase N B ≤ G.pruneLimit extra := by
     unfold pruneLimit testLimit pruneBase approxSpace
     omega
