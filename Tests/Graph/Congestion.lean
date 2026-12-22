@@ -1,6 +1,6 @@
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.DecideRegion
+import Algorithms.Graph.Congestion.MeasureRegion
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -53,6 +53,12 @@ example (P : Fin 2 → Fin 2) (A B : Finset (Fin 2))
   unfold reduced
   rw [h]
   norm_num
+
+example (q : RAMLib.Sequence.Buckets (Fin 2) (Unit ⊕ Unit)) (h : edge.Adjacency q)
+    (v : Fin 2) : (q v).length = 1 := by
+  have len := h.count v
+  rw [Nat.add_comm] at len
+  fin_cases v <;> simpa [edge,records] using len
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)

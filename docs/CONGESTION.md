@@ -26,6 +26,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [The decision routine](../Algorithms/Graph/Congestion/DecideRegion.lean) separates two local tasks. The first computes the parent weight. Only a positive result calls the second routine, which produces the trim mask and the right child's weight. [The shrink test](../Algorithms/Graph/Congestion/Shrink.lean) computes both depths in at most seven instructions. It recurses on the right if the child weight is at most 71/72 of the parent weight, including equality. The combined decision bound adds eight to the sum of the two per-record prices. Both local tasks remain hypotheses for general graphs.
 
+[Measuring a region](../Algorithms/Graph/Congestion/MeasureRegion.lean) takes at most 13 times its region size plus six instructions. It needs a linked adjacency directory and a table containing the previous label for each active vertex and a sentinel for every other vertex. The [row scan](../Algorithms/Matrix/Indexed/SumRows.lean) leaves memory unchanged. The charge includes the two incidences of a loop, whose contribution is zero. Preparing the directory and restricted labels is outside this bound.
+
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
 [The outer loop](../Algorithms/Graph/Congestion/RunHierarchy.lean) uses one extra register to count down the b levels. [Algebraic.play_spec](../Algorithms/Machine/Algebraic/Play.lean) applies the local proof only along the given tape. The result is exactly the b raw rows of `generate`. The loop uses bn + 2(D + 1) + 5n cells plus any extra local scratch. Its bound is b times (the level bound + 3), plus two. This is conditional on a single routine satisfying the local decision contract throughout the run.
@@ -54,7 +56,7 @@ import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.DecideRegion
+import Algorithms.Graph.Congestion.MeasureRegion
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -113,6 +115,7 @@ open GraphAlgorithms.Congestion
 #check Network.walk_stack
 #check Network.Traversal.Layout.space
 #check Network.Traversal.controller_spec
+#check Network.Traversal.measure_spec
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec
