@@ -1,7 +1,7 @@
 import Algorithms.Graph.FairFlow.SelectTrim
 import Algorithms.Matrix.Workspace.LocatePage
 
-/-! Recover the trim destination, parent length and survivor mask
+/-! Recover two regional pointers and the parent length
 from the three words immediately before the solver workspace. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Regional
@@ -10,14 +10,14 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 variable {a n k p q j z r w h d b : ℕ} {s : D}
 open Workspace
 
-def readTrim : Block :=
+def readResume : Block :=
   .seq (.op (.const 10 (.word 3))) <| .seq (.op (.alu .wordSub 10 ![19,10]))
     (Algebraic.Record.read 10 1 [22,2,3])
 
-theorem readTrim_spec (one : s.regs 1 = .inl 1) (ptr : s.regs 19 = .inl (p+3))
+theorem readResume_spec (one : s.regs 1 = .inl 1) (ptr : s.regs 19 = .inl (p+3))
     (data : OutputsSlice s.mem p (resumeCells z n d))
     (low : d+n ≤ z) (hi : z ≤ p) (room : p+3 < 2^w) :
-    ∃ t, Exec w readTrim s t 8 ∧ t.mem = s.mem ∧
+    ∃ t, Exec w readResume s t 8 ∧ t.mem = s.mem ∧
       t.regs 22 = .inl z ∧ t.regs 2 = .inl n ∧ t.regs 3 = .inl d := by
   have lit := exec_word (s := s) (w := w) (dst := 10) (n := 3) (by omega)
   let u := s.set 10 (.inl 3)
@@ -36,7 +36,7 @@ theorem readTrim_spec (one : s.regs 1 = .inl 1) (ptr : s.regs 19 = .inl (p+3))
   exact ⟨t,lit.seq (sub.seq go),fr,vals.1,vals.2.1,vals.2.2.1⟩
 
 def resumeTrim : Block :=
-  .seq readTrim <| .seq (Segment.locate 19 6 5 10 17) <|
+  .seq readResume <| .seq (Segment.locate 19 6 5 10 17) <|
   .seq (.op (.alu .wordAdd 7 ![3,2])) <| .seq (.op (.copy 4 22)) <|
   .seq (.op (.const 0 (.word 0))) (.op (.const 11 (.rational 0)))
 
@@ -48,7 +48,7 @@ theorem resumeTrim_spec (one : s.regs 1 = .inl 1) (ptr : s.regs 19 = .inl (p+3))
       t.regs 11 = .inr 0 ∧ t.regs 3 = .inl d ∧ t.regs 7 = .inl (d+n) ∧
       t.regs 5 = .inl (Segment.page (p+3) a 17) ∧ t.regs 4 = .inl z := by
   have fit : p+3 < 2^w := (Nat.lt_add_of_pos_right (by unfold Segment.space; positivity)).trans_le room
-  obtain ⟨u,go,mem,dst,len,mask⟩ := readTrim_spec one ptr data low hi fit
+  obtain ⟨u,go,mem,dst,len,mask⟩ := readResume_spec one ptr data low hi fit
   have reg := Frame.saved go.within
   obtain ⟨v,page,out,fr⟩ := Segment.locate_spec (dst := 5) (tmp := 10) 17
     ((reg 19 rfl).trans ptr) ((reg 6 rfl).trans stride) (by decide) room

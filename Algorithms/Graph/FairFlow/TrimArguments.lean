@@ -9,15 +9,17 @@ open MatrixAlgorithms MatrixAlgorithms.Indexed Kernel RAMLib RAMLib.Algebraic Fi
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 variable {a n k p q j z r w h d b : ℕ} {s : D}
 
-structure TrimStart (s : D) (a q n h j z d b : ℕ) : Prop extends Bounds s n where
+structure ProposalStart (s : D) (a q n h j z d b : ℕ) : Prop extends Bounds s n where
   zero : s.regs 0 = .inl 0
   size : s.regs 3 = .inl h
   table : s.regs 4 = .inl q
   levels : s.regs 5 = .inl (b+1)
   dir : s.regs 7 = .inl a
   src : s.regs 14 = .inl j
-  tmp : s.regs 18 = .inl (d+h)
+  tmp : s.regs 18 = .inl d
   cap : s.regs 22 = .inl z
+
+abbrev TrimStart (s : D) (a q n h j z d b : ℕ) := ProposalStart s a q n h j z (d+h) b
 
 def trimKeys (z n : ℕ) := z+3*n
 
