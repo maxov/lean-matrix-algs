@@ -26,7 +26,19 @@ theorem UpdateStream.advances (h : UpdateStream G P A y y' xs) :
 
 def transfersIn (G : Network V E) (P : V → V) (A W L : Finset V) (φ : ℝ)
     (S : Finset (V ⊕ Option Bool)) (j : E ⊕ Option Bool × V → ℝ) :=
-  COO.restrictStream A A (G.gameTransfers P A W L φ S j).entries
+  (G.gameTransfers P A W L φ S j).entries
+
+theorem local_of_fair {nn : ∀ i v, v ∈ A → 0 ≤ G.gameSpokes P A W L ε φ i v}
+    (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
+      (.inr source) (.inr sink) (1+ε) S j)
+    (he : 0 ≤ ε) (small : ε ≤ 1) (hp : 0 < φ) (sub : W ⊆ A) :
+    LocalTransfers A (transfersIn G P A W L φ S j) := by
+  let z := G.gameTransfers P A W L φ S j
+  have m := h.game_matching he small hp sub
+  have nd (v) : 0 ≤ G.rootWeight P A v := G.degree_nonneg _ _
+  have inside : W \ leaves S ⊆ A := sdiff_subset.trans sub
+  obtain ⟨cover,hb,hr,_⟩ := h.game_supply he small hp sub
+  exact Matching.local_entries (xs := z.entries) m.1 inside nd (fast_positive cover hb hr)
 
 theorem update_of_fair {nn : ∀ i v, v ∈ A → 0 ≤ G.gameSpokes P A W L ε φ i v}
     (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
@@ -36,19 +48,15 @@ theorem update_of_fair {nn : ∀ i v, v ∈ A → 0 ≤ G.gameSpokes P A W L ε 
     (rows : let d := masked (W \ leaves S) (G.rootWeight P A)
             y'.rows = diffuse d (completeMatching d (G.gameExtraction P A W L φ S j).1) y.rows) :
     UpdateStream G P A y y' (transfersIn G P A W L φ S j) := by
-  let z := G.gameTransfers P A W L φ S j
   have m := h.game_matching he small hp sub
   have nd (v) : 0 ≤ G.rootWeight P A v := G.degree_nonneg _ _
   have inside : W \ leaves S ⊆ A := sdiff_subset.trans sub
-  have eq : shipments (transfersIn G P A W L φ S j) = (G.gameExtraction P A W L φ S j).1 :=
-    Matching.local_shipments (xs := z.entries) m.1 inside nd
-  refine ⟨fun _ hx => of_decide_eq_true (List.mem_filter.mp hx).2,
-    (COO.stream_length ..).trans m.2.2.2.2.2,act.symm ▸ inside,?_,?_⟩
+  refine ⟨local_of_fair h he small hp sub,m.2.2.2.2.2,act.symm ▸ inside,?_,?_⟩
   · dsimp only
-    rw [eq,act]
+    rw [act]
     exact (m.1.coupling nd).1
   dsimp only
-  rw [eq,act]
+  rw [act]
   exact rows
 
 end GraphAlgorithms.Congestion.Network.Traversal
