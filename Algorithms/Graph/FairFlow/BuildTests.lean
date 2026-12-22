@@ -1,0 +1,92 @@
+import Algorithms.Graph.FairFlow.Theory.Unscaled
+import Algorithms.Matrix.Workspace.Boundary
+import Algorithms.Matrix.Workspace.Gather
+import Algorithms.Matrix.Workspace.Payload
+import Algorithms.Graph.FairFlow.BuildEdges
+import Algorithms.Matrix.Workspace.Window
+
+/-! Fill the seed costs from owners and weighted endpoints. One gather supplies the denominators for a single shared signed test matrix. -/
+noncomputable section
+namespace GraphAlgorithms.Congestion.Network.Balance
+open MatrixAlgorithms MatrixAlgorithms.Workspace MatrixAlgorithms.Order RAMLib RAMLib.Weights
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+variable {V E I : Type} [DecidableEq V] [Fintype V] [Fintype E] [Fintype I]
+  {G : Network V E} {C : I → Finset V} {T w a i N : ℕ} {s t : Machine}
+  {d : V → ℝ} {f g : E → ℝ} {y : I × Bool → ℝ}
+variable {u v : V} {S : Finset V} {r b : ℝ} {p : V → ℝ}
+
+variable {δ : ℝ} {M L : ℕ}
+
+open COO Indexed.Boundary
+variable {J : Type} [Fintype J] {o : Layered C J}
+
+def ownerCells (C : I → Finset V) (u : V) (o : Layered C J) :=
+  (owners (costLayers C u o)).flatMap labels
+
+def nz (C : I → Finset V) := Fintype.card ((j : I × Bool) × ↥(C j.1))
+
+structure Tables (G : Network V E) (C : I → Finset V) (o : Layered C J) (u : V)
+    (a : ℕ) (s : Machine) : Prop where
+  tests : Packed a s 3 (triples (unscaled C))
+  zero : Stored a s 0 (0 : Vec (Fintype.card (Option I)+1))
+  edges : EdgeData G a s
+  labels : Packed a s 7 (ownerCells C u o)
+  index : Packed a s 8 (keys (costIndex C))
+  edgeEnd : get s 47 = .inl (base a 1+(cells G.endpoints).length)
+  layerEnd : get s 48 = .inl (base a 7+(ownerCells C u o).length)
+  stepSize : get s 50 = .inl (Fintype.card V+1)
+  count : get s 55 = .inl (nz C)
+  right : get s 57 = .inl (base a 3+COO.weights (nz C))
+
+def buildTests : Workspace.Program :=
+  .seq buildEdges <|
+  .seq (Workspace.boundaries 0 1 7 47 48 50) <|
+  .seq (Workspace.gather 55 0 8) <|
+  divideWeights 55 57 8
+
+structure Built (G : Network V E) (C : I → Finset V) (u : V) (a : ℕ) (s t : Machine) : Prop where
+  tests : Packed a t 3 (triples (G.balanceTable C))
+  capacities : Stored a t 4 (COO.flatten G.cap)
+  costs : Stored a t 0 (G.seedCosts C u)
+  regs : get t = get s
+  stable : PageRange a s t 0 9 17
+  keep : ∀ (j : Page) {l}, j ∉ [3,0,8,1,4] →
+    Packed a s j l → Packed a t j l
+
+theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s) :
+    ∃ t, ExecWithin w buildTests s t
+      (G.testTime C (Fintype.card J+1)) ∧ Built G C u a s t := by
+  obtain ⟨m,assemble,edges,cap,_,x,y⟩ := buildEdges_spec ready h.edges
+  have pre := y.regs.trans x.regs
+  have keep {i : Page} {l} (v : Packed a s i l) (left : i ≠ 1) (right : i ≠ 4) :
+      Packed a m i l := y.packed (x.packed v left) right
+  obtain ⟨v,compute,costs,e⟩ := Workspace.boundaries_spec (es := G.endpoints)
+    (ls := owners (costLayers C u o)) (ready.keep pre) (by decide) (by decide)
+    (y.vector (x.vector h.zero (by decide)) (by decide)) edges
+    (keep h.labels (by decide) (by decide)) ((congrFun pre _).trans h.edgeEnd)
+    ((congrFun pre _).trans h.layerEnd) ((congrFun pre _).trans h.stepSize)
+  rw [Network.boundaries] at costs
+  have regs := e.regs.trans pre
+  obtain ⟨d,gather,divisors,f⟩ := Workspace.gather_spec (ready.keep regs) (by decide)
+    ((congrFun regs _).trans h.count) costs
+    (e.packed (keep h.index (by decide) (by decide)) (by decide))
+  have g := f.regs.trans regs
+  obtain ⟨t,right,test,r⟩ := divideWeights_spec (A := unscaled C) (B := G.balanceTable C)
+    (ready.keep g) (by decide) ((congrFun g _).trans h.count) ((congrFun g _).trans h.right)
+    (f.packed (e.packed (keep h.tests (by decide) (by decide)) (by decide)) (by decide))
+    divisors rfl (G.scale_entries C u)
+  have region := PageRange.refl (a := a) s 0 9 17
+  have stable := ((((region.write x (by decide)).write y (by decide)).write e (by decide)).write
+    f (by decide)).write r (by decide)
+  refine ⟨t,(assemble.seq (compute.seq (gather.seq right))).mono ?_,test,
+    r.vector (f.vector (e.vector cap (by decide)) (by decide)) (by decide),
+    r.vector (f.vector costs (by decide)) (by decide),r.regs.trans g,stable,?_⟩
+  · simp only [Network.testTime,boundaryCost,owners,endpoints,List.length_ofFn,List.length_map,
+      Finset.length_toList,Finset.card_univ,Fintype.card_option,nz,balance_size]
+    omega
+  intro j l off z
+  simp at off
+  obtain ⟨b,c,d,l,q⟩ := off
+  exact r.packed (f.packed (e.packed (keep z l q) c) d) b
+
+end GraphAlgorithms.Congestion.Network.Balance

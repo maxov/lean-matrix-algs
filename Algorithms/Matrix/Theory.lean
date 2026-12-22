@@ -8,6 +8,7 @@ import Algorithms.Matrix.Operator.Theory.Normal
 import Algorithms.Matrix.Order.Theory.Cost
 import Algorithms.Matrix.Order.Theory.Cutoff
 import Algorithms.Matrix.Order.Theory.Median
+import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Order.Theory.Packed
 import Algorithms.Matrix.Order.Theory.Tournament
 import Algorithms.Matrix.Sparse.Theory.Layered

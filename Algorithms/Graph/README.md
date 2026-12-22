@@ -9,6 +9,7 @@ See the [topic index](../../docs/TOPICS.md#graph-algorithms) for focused imports
 | ∑ Rᵢ fᵢ² | [`flowEnergy_work`](Energy/Flow.lean) | ≤ 10m + 11 |
 | Oriented incidence Bx | [`Edges.incidence_work`](Incidence/Incidence.lean) | ≤ 14m + 22 |
 | Transposed incidence Bᵀy | [`Edges.transpose_work`](Incidence/Transpose.lean) | ≤ 4n + 23m + 29 |
+| Normalize capacities and return the unit | [`Edges.normalize_work`](Incidence/Unit.lean) | ≤ 21m + 28 |
 | Weighted degree | [`Edges.degree_work`](Incidence/Degree.lean) | ≤ 4n + 22m + 26 |
 | Laplacian Lx | [`Edges.lap_work`](Incidence/Laplacian.lean) | ≤ 4n + 38m + 29 |
 | (x + y)ᵀL(x + y) | [`EnergySum.work`](Energy/Sum.lean) | ≤ 23n + 38m + 49 |
