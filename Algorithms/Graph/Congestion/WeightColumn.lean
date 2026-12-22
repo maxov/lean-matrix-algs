@@ -22,12 +22,14 @@ def emitWeights : Block :=
   .seq (.op (.copy 3 14)) <| .seq (.op (.alu .wordAdd 7 ![14,2])) <|
     .seq (.op (.copy 6 15)) Boundary.chargeRows
 
-theorem emitWeights_spec (adj : G.Adjacency q) (below : ReadsBelow e P a p q G A w s)
+theorem emitCharges_spec {R : Finset V} {f : V → ℝ} (adj : G.Adjacency q)
+    (value : ∀ v ∈ A, Boundary.rowCharge q G.neighbor G.capacityAt (restricted e P R) v = f v)
+    (below : ReadsBelow e P a p q G R w s)
     (ptr : s.regs 14 = .inl j) (len : s.regs 2 = .inl A.card) (dest : s.regs 15 = .inl out)
     (low : p+n ≤ j) (high : j+A.card ≤ out) (room : out+A.card < 2^w)
     (data : OutputsSlice s.mem j (vertices e A)) :
     ∃ t, ExecWithin w emitWeights s t (G.regionSize A*13+5) ∧ t.regs 7 = .inl (j+A.card) ∧
-      Kernel.Outside s t out A.card ∧ OutputsSlice t.mem out (charges G P A) := by
+      Kernel.Outside s t out A.card ∧ OutputsSlice t.mem out ((vertexOrder A).map (fun v => .inr (f v))) := by
   have init := exec_copy (dst := 3) ptr (by omega : j < 2^w)
   have stop := exec_wordAdd (x := s.set 3 (.inl j)) (dst := 7) (a := 14) (b := 2)
     (u := j) (v := A.card) ptr len (by omega : j+A.card < 2^w)
@@ -37,7 +39,7 @@ theorem emitWeights_spec (adj : G.Adjacency q) (below : ReadsBelow e P a p q G A
   have length := (vertexOrder_perm A).length_eq.trans (length_toList _)
   obtain ⟨t,go,result,rest⟩ := Boundary.chargeRows_spec (s := u) (r := out) (j := j)
     (e := e) (q := q) (p := p) (a := a) (other := G.neighbor) (wt := G.capacityAt)
-    (owner := restricted e P A) (by omega : p+n ≤ 2^w) (by omega) (vertexOrder A)
+    (owner := restricted e P R) (by omega : p+n ≤ 2^w) (by omega) (vertexOrder A)
     data rfl (by rw [length]; rfl) rfl (by omega) (by omega) (by
       intro v regs mem
       apply below v _ (fun i hi => mem i (by omega))
@@ -50,11 +52,20 @@ theorem emitWeights_spec (adj : G.Adjacency q) (below : ReadsBelow e P a p q G A
   refine ⟨t,(init.within.seq (stop.within.seq (write.within.seq go))).mono (by omega),
     (Frame.saved go 7 (by decide)).trans rfl,rest,?_⟩
   have eq := List.map_congr_left (l := vertexOrder A) (f := fun v => Sum.inr (α := ℕ)
-    (Boundary.rowCharge q G.neighbor G.capacityAt (restricted e P A) v))
-    (g := fun v => .inr (G.rootWeight P A v)) (fun v hv =>
-      congrArg Sum.inr (row_weight adj (mem_toList.mp ((vertexOrder_perm A).mem_iff.mp hv))))
+    (Boundary.rowCharge q G.neighbor G.capacityAt (restricted e P R) v))
+    (g := fun v => .inr (f v)) (fun v hv =>
+      congrArg Sum.inr (value v (mem_toList.mp ((vertexOrder_perm A).mem_iff.mp hv))))
   rw [eq] at result
   exact result
+
+theorem emitWeights_spec (adj : G.Adjacency q) (below : ReadsBelow e P a p q G A w s)
+    (ptr : s.regs 14 = .inl j) (len : s.regs 2 = .inl A.card) (dest : s.regs 15 = .inl out)
+    (low : p+n ≤ j) (high : j+A.card ≤ out) (room : out+A.card < 2^w)
+    (data : OutputsSlice s.mem j (vertices e A)) :
+    ∃ t, ExecWithin w emitWeights s t (G.regionSize A*13+5) ∧ t.regs 7 = .inl (j+A.card) ∧
+      Kernel.Outside s t out A.card ∧ OutputsSlice t.mem out (charges G P A) :=
+  emitCharges_spec (f := G.rootWeight P A) adj (fun _ hv => row_weight adj hv)
+    below ptr len dest low high room data
 
 def weightColumn : Block := withLabels emitWeights
 
