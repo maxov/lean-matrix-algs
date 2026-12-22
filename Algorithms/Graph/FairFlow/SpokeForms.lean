@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.NodeOrder
 import Algorithms.Graph.FairFlow.SplitColumn
 import Algorithms.Matrix.Vector.AffineRows
 
@@ -13,10 +14,7 @@ theorem gameSide_subset (W : Finset V) (d p : V → ℝ) : gameSide W d p ⊆ W 
   dsimp only
   split <;> exact filter_subset _ _
 
-def spokeIndex : Option Bool → Fin 3
-  | none => 0
-  | some true => 1
-  | some false => 2
+abbrev spokeIndex := Regional.hubIndex
 
 def spokeForms (ε φ : ℚ) : List Form :=
   [⟨0,0,ε*φ/2⟩,⟨0,φ,ε*φ⟩,⟨12*φ,-(12*φ),0⟩]
@@ -28,10 +26,10 @@ theorem spoke_eval (ε φ : ℚ) (sub : L ⊆ W) (i : Option Bool) (v : V) :
       (if v ∈ L then 1 else 0) (G.rootWeight P A v) = G.gameSpokes P A W L ε φ i v := by
   by_cases h : v ∈ L
   · have hw := sub h
-    rcases i with _|(_|_) <;> simp [spokeForms,spokeIndex,Form.eval,h,hw,gameSpokes,spokes,masked]
+    rcases i with _|(_|_) <;> simp [spokeForms,spokeIndex,Regional.hubIndex,Form.eval,h,hw,gameSpokes,spokes,masked]
     ring
   rcases i with _|(_|_) <;> by_cases hw : v ∈ W <;>
-    simp [spokeForms,spokeIndex,Form.eval,h,hw,gameSpokes,spokes,masked]
+    simp [spokeForms,spokeIndex,Regional.hubIndex,Form.eval,h,hw,gameSpokes,spokes,masked]
 
 def roundTolerance (b : ℕ) : ℚ := 1/(18*(gameRounds b (confidence b b) : ℚ)^2)
 def roundConductance (b : ℕ) : ℚ := 1/(192*(depth b : ℚ))

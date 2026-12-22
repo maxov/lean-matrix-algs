@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Card
+public import Algorithms.Foundations.Sequence.ScanOrder
 public import Mathlib.Data.List.FinRange
-public import Mathlib.Data.List.OfFn
 
 /-! Number the members of a finite set in the order in which a scan encounters
 them. The order of the subtype's own Fintype instance is immaterial. -/
@@ -15,28 +13,27 @@ namespace Suborder
 
 def kept := (List.ofFn e).filter fun x => decide (x ∈ S)
 
-def positions : Fin (kept e S).length ≃ ↥S :=
-  (List.Nodup.getEquiv _ (List.Nodup.filter _ (List.nodup_ofFn.mpr e.injective))).trans
-    (Equiv.subtypeEquivRight fun x => by
-      simp only [List.mem_filter,List.mem_ofFn,decide_eq_true_eq]
-      exact and_iff_right (e.surjective x))
+theorem enumerates : Enumerates S (kept e S) := by
+  refine ⟨List.Nodup.filter _ (List.nodup_ofFn.mpr e.injective),?_⟩
+  intro x
+  simp only [kept,List.mem_filter,List.mem_ofFn,decide_eq_true_eq]
+  exact and_iff_right (e.surjective x)
 
-theorem size : (kept e S).length = Fintype.card ↥S := by
-  simpa using Fintype.card_congr (positions e S)
+def positions : Fin (kept e S).length ≃ ↥S := (enumerates e S).positions
+
+theorem size : (kept e S).length = Fintype.card ↥S := (enumerates e S).size
 
 end Suborder
 
 open Suborder
 
 def suborder : Fin (Fintype.card ↥S) ≃ ↥S :=
-  (finCongr (size e S).symm).trans (positions e S)
+  (enumerates e S).order
 
 theorem suborder_map (f : α → β) :
     List.ofFn (fun i => f (suborder e S i)) =
-      ((List.ofFn e).filter fun x => decide (x ∈ S)).map f := by
-  rw [List.ofFn_comp' (fun i => (suborder e S i).val) f]
-  apply congrArg (List.map f)
-  exact ((List.ofFn_congr (size e S) (kept e S).get).symm.trans (List.ofFn_get _))
+      ((List.ofFn e).filter fun x => decide (x ∈ S)).map f :=
+  (enumerates e S).read f
 
 theorem suborder_scan (f : α → β) :
     List.ofFn (fun i => f (suborder e S i)) =

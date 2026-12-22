@@ -18,11 +18,11 @@ flowchart LR
 
 | Subject guide | Modules | Direct prerequisites |
 |---|---:|---|
-| [Foundations](../Algorithms/Foundations/README.md) | 61 | None |
+| [Foundations](../Algorithms/Foundations/README.md) | 63 | None |
 | [Machine](../Algorithms/Machine/README.md) | 259 | Foundations |
 | [Matrix](../Algorithms/Matrix/README.md) | 286 | Foundations, Machine |
 | [Solvers](../Algorithms/Solvers/README.md) | 32 | Machine, Matrix |
-| [Graph](../Algorithms/Graph/README.md) | 536 | Foundations, Machine, Matrix |
+| [Graph](../Algorithms/Graph/README.md) | 539 | Foundations, Machine, Matrix |
 | [Laplacian](../Algorithms/Laplacian/README.md) | 268 | Foundations, Machine, Matrix, Solvers, Graph |
 | [Discrepancy](../Algorithms/Discrepancy/README.md) | 206 | Machine, Matrix |
 | [Cut](../Algorithms/Cut/README.md) | 308 | Foundations, Machine, Matrix, Graph, Laplacian |

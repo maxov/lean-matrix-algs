@@ -14,9 +14,6 @@ open scoped Classical
 
 def scanEdges : Block := .loop (belowLength 3 2) addEdge
 
-def lists (G : Network V E) (order : Fin m ≃ E) :=
-  Buckets.group G.endpoint (history order m)
-
 def Stored (G : Network V E) (order : Fin m ≃ E) (a : ℕ) (s : D) :=
   BucketTable.Holds s (row enumV a) (slot order a N) (fun i => (enumV (G.neighbor i)).val)
     G.capacityAt (lists G order) (Buckets.pointers G.endpoint (history order m))

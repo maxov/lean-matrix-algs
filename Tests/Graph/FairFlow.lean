@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.EdgeOrder
 import Algorithms.Graph.FairFlow.CompileCuts
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Matrix.Workspace.Sweep
@@ -16,6 +17,21 @@ private def onlyLoop : Network (Fin 2) Bool where
   dst b := if b then 0 else 1
   cap b := if b then 3 else 0
   nonneg _ := by split <;> norm_num
+
+-- In the regional solver the two incidences yield one live arc.
+example :
+    let o := Traversal.regionOrder (univ : Finset (Fin 2))
+    let e := (Fintype.equivFin Bool).symm
+    Regional.edges onlyLoop e o (fun _ _ => 0) (by simp) = [.inl true] := by
+  intro o e
+  have spec := Regional.edges_spec onlyLoop e o (fun _ _ => 0) (by simp)
+  apply List.perm_singleton.mp
+  · apply (List.perm_ext_iff_of_nodup spec.nodup (by simp)).mpr
+    intro x
+    rw [spec.mem]
+    rcases x with (i|⟨i,v⟩)
+    · cases i <;> simp [Network.attach,induced,onlyLoop]
+    simp [Network.attach]
 
 example : onlyLoop.Compiled .skip 0 0 := by
   apply loops_approximator
@@ -91,7 +107,7 @@ example :
         (if v = 0 then 1 else 0) (star.rootWeight id univ v)
     value none 0 = 3/64 ∧ value (some true) 0 = 15/32 ∧ value (some false) 1 = 3/4 ∧
       value (some true) 2 = 5/64 ∧ value (some false) 2 = 0 := by
-  norm_num [spokeForms,spokeIndex,MatrixAlgorithms.Kernel.WeightedAffine.Form.eval,
+  norm_num [spokeForms,spokeIndex,Regional.hubIndex,MatrixAlgorithms.Kernel.WeightedAffine.Form.eval,
     rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
 
 -- The edge of weight five leaves the region. Only the internal
