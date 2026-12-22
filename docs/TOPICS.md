@@ -449,6 +449,7 @@ sampler and register conventions.
 |---|---|---|
 | [Algorithms.Machine.Algebraic.Negation](../Algorithms/Machine/Algebraic/Negation.lean) | `Algebraic.Negation.program_spec`, `Algebraic.Negation.opposite_work` | Load, negate, store and halt. Four instructions. |
 | [Algorithms.Machine.Traversal.BucketInsert](../Algorithms/Machine/Traversal/BucketInsert.lean) | `Algebraic.BucketTable.Holds.insert` | Insert a fresh three-cell record at the head of one linked stack. |
+| [Algorithms.Machine.Traversal.BuildBuckets](../Algorithms/Machine/Traversal/BuildBuckets.lean) | `Algebraic.BucketTable.Building.insert`, `Algebraic.BucketTable.Building.finish` | Build linked stacks in uninitialized storage with a single advancing cursor. |
 | [Algorithms.Machine.Algebraic.ColumnScatter](../Algorithms/Machine/Algebraic/ColumnScatter.lean) | `Algebraic.Column.scatter_spec` | Scatter a sparse vector and keep its keys as a stack. |
 | [Algorithms.Machine.Algebraic.WordScatter](../Algorithms/Machine/Algebraic/WordScatter.lean) | `Algebraic.WordScatter.scatter_spec` | Install an indexed word column from records while preserving other cells. |
 | [Algorithms.Machine.Algebraic.Credit](../Algorithms/Machine/Algebraic/Credit.lean) | `Algebraic.Column.credit_spec` | Add a field value to an indexed entry while preserving the other keys. |

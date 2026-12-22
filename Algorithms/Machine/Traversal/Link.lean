@@ -14,12 +14,12 @@ def link (ptr one value tmp : Fin r) (is : List (Fin r)) : Code (model K less) r
   .seq (.op (.load tmp ptr)) <| .seq (.op (.store ptr value))
     (emit value one (tmp::is))
 
-theorem link_spec (is : List (Fin r)) (hp : s.regs ptr = .inl p)
+theorem link_advance (is : List (Fin r)) (hp : s.regs ptr = .inl p)
     (inc : s.regs one = .inl 1) (val : s.regs value = .inl q)
     (src : s.mem p = .inl old) (bound : old < 2^w) (lt : p < q) (fit : q+(is.length+1) < 2^w)
     (regs : is.map s.regs = vs) (valid : Valid w vs) (free : (tmp::ptr::one::value::is).Nodup) :
     ∃ t, Exec w (link ptr one value tmp is) s t (1+(1+2*(is.length+1))) ∧
-      t.mem p = .inl q ∧ Packed t q (.inl old::vs) ∧
+      t.regs value = .inl (q+(is.length+1)) ∧ t.mem p = .inl q ∧ Packed t q (.inl old::vs) ∧
       Frame (M := model K less) {tmp,value} (insert p (Set.Ico q (q+(is.length+1)))) s t := by
   have load := exec_read (dst := tmp) hp src (by omega : p < 2^w) (decide_eq_true bound)
   let m := s.set tmp (.inl old)
@@ -36,7 +36,7 @@ theorem link_spec (is : List (Fin r)) (hp : s.regs ptr = .inl p)
     congr 1
     · simp [z,Data.write,m,Data.set]
     exact List.map_congr_left (fun j hj => same j (by rintro rfl; exact free.1.2.2.2 hj))
-  obtain ⟨t,e,_,data,keep,mem⟩ := emit_spec (w := w) (tmp::is)
+  obtain ⟨t,e,last,data,keep,mem⟩ := emit_spec (w := w) (tmp::is)
     (show z.regs value = .inl q from slot)
     ((same one (Ne.symm free.1.2.1)).trans inc) free.2.2.1.1
     (by simp [Ne.symm free.1.2.2.1,free.2.2.2.1]) fit values (by
@@ -44,7 +44,7 @@ theorem link_spec (is : List (Fin r)) (hp : s.regs ptr = .inl p)
       rcases List.mem_cons.mp hx with rfl|hx
       · exact decide_eq_true bound
       exact valid x hx)
-  refine ⟨t,load.seq (store.seq e),?_,data,?_,?_⟩
+  refine ⟨t,load.seq (store.seq e),last,?_,data,?_,?_⟩
   · rw [mem _ (.inl lt)]
     simp [z,Data.write,slot]
   · intro i hi
@@ -53,5 +53,15 @@ theorem link_spec (is : List (Fin r)) (hp : s.regs ptr = .inl p)
   intro i hi
   simp at hi
   exact (mem i (by rw [List.length_cons]; omega)).trans (Function.update_of_ne hi.1 _ _)
+
+theorem link_spec (is : List (Fin r)) (hp : s.regs ptr = .inl p)
+    (inc : s.regs one = .inl 1) (val : s.regs value = .inl q)
+    (src : s.mem p = .inl old) (bound : old < 2^w) (lt : p < q) (fit : q+(is.length+1) < 2^w)
+    (regs : is.map s.regs = vs) (valid : Valid w vs) (free : (tmp::ptr::one::value::is).Nodup) :
+    ∃ t, Exec w (link ptr one value tmp is) s t (1+(1+2*(is.length+1))) ∧
+      t.mem p = .inl q ∧ Packed t q (.inl old::vs) ∧
+      Frame (M := model K less) {tmp,value} (insert p (Set.Ico q (q+(is.length+1)))) s t := by
+  obtain ⟨t,go,_,out⟩ := link_advance is hp inc val src bound lt fit regs valid free
+  exact ⟨t,go,out⟩
 
 end RAMLib.Algebraic.Record
