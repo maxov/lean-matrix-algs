@@ -30,11 +30,15 @@ theorem rows_weight (adj : G.Adjacency q) :
   rw [((vertexOrder_perm A).map _).sum_eq,← List.sum_toFinset _ (nodup_toList _),toList_toFinset]
   exact sum_congr rfl (fun v hv => row_weight adj hv)
 
-theorem rows_cost (adj : G.Adjacency q) (A : Finset V) :
-    ((vertexOrder A).map (fun x => (q x).length*13+10)).sum ≤ G.regionSize A*13 := by
+theorem rows_cost_le (adj : G.Adjacency q) (A : Finset V) {k : ℕ} (le : k ≤ 13) :
+    ((vertexOrder A).map (fun x => (q x).length*13+k)).sum ≤ G.regionSize A*13 := by
   rw [((vertexOrder_perm A).map _).sum_eq,← List.sum_toFinset _ (nodup_toList _),toList_toFinset,
     regionSize,Finset.sum_mul]
   exact sum_le_sum (fun i _ => by have := adj.count i; omega)
+
+theorem rows_cost (adj : G.Adjacency q) (A : Finset V) :
+    ((vertexOrder A).map (fun x => (q x).length*13+10)).sum ≤ G.regionSize A*13 :=
+  rows_cost_le adj A (by decide)
 
 def measure : Block :=
   .seq (.op (.copy 3 14)) <| .seq (.op (.alu .wordAdd 7 ![14,2])) <|
