@@ -17,6 +17,7 @@ structure Sampled (x : Arena (n+1) M) (s : D) (q : ℕ) (dead : Finset (Fin (n+1
   rem : z.regs 18 = .inl q
   len : z.regs 2 = .inl (degree L k)
   flags : Marked (insert k dead) x.flags z
+  labels : z.regs 16 = .inl x.ends
   result : ∃ y, Clique.Result (Quantile.sampled L k t) x.scratch y z
   mem : ∀ i, i < x.scratch → i ≠ x.flags+k.val → z.mem i = s.mem i
 
@@ -54,7 +55,7 @@ theorem sample_spec (h : Ready x k s) (size : s.regs 19 = .inl M) (rem : s.regs 
   have post := done t z ⟨hd.keep (fun j hj => out.keep j
       (by unfold Quantile.Machine.Preserved; unfold HighReg at hj; omega)),
     (out.keep 18 (by decide)).trans qleft,(out.keep 2 (by decide)).trans yl,
-    fun j => (out.rest _ (by omega)).trans ((congrFun my _).trans (fl j)),⟨y,out⟩,
+    fun j => (out.rest _ (by omega)).trans ((congrFun my _).trans (fl j)),(out.keep 16 (by decide)).trans ye,⟨y,out⟩,
     fun i hi ne => (out.rest i (.inl hi)).trans (mem i ne)⟩
   rw [show pc+sample.size = pc+(Flat.Block.cpu (.seq mark feed)).size+clique.size by
     simp [sample,Flat.Block.size,add_assoc]] at post

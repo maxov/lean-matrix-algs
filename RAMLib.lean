@@ -15,6 +15,7 @@ public import RAMLib.GenericRAM.Peak
 public import RAMLib.GenericRAM.Recursion
 public import RAMLib.GenericRAM.Registers
 public import RAMLib.Randomized.Tally
+public import RAMLib.Randomized.Rejection
 public import RAMLib.Randomized.Space
 public import RAMLib.Randomized.Expectation
 public import RAMLib.IntegerSearch.Floor
