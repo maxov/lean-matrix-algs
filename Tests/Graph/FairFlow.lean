@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.Refined
+import Algorithms.Graph.FairFlow.OwnerRun
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -12,6 +12,15 @@ private def net : Network (Fin 3) (Fin 3) where
   dst i := if i = 2 then 0 else 1
   cap i := if i = 1 then 2 else 1
   nonneg _ := by split <;> norm_num
+
+example : LevelOrder.Run (id : Fin 0 → Fin 0) [] 8 :=
+  LevelOrder.run _ _ (by decide) (by decide)
+
+example {H : ℕ} {t : net.Sample} (h : net.Certificate H t) :
+    net.RestoredAnswerFor (LevelOrder.tests (net.refined t)) (LevelOrder.layers (net.refined t))
+      0 1 2 (1/2) :=
+  (h.owner_answer (u := 0) (v := 1) (Y := 2) (ε := 1/2)
+    (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num)).2
 
 private theorem input : net.Input 8 := by
   constructor

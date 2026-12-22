@@ -18,7 +18,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
 
-[**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels. Producing the input partitions and converting the refined arrays to the solver's owner format remain separate steps.
+[**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels.
+
+[**Building the owner table**](../Algorithms/Graph/FairFlow/BuildLevels.lean) runs refinement and then reuses its scratch space to write a blank row followed by all levels in order. The combined bound through halt is b(32n + 24) + 14n + 37 instructions at the same width. [LevelOrder.query_rows](../Algorithms/Graph/FairFlow/LevelOrder.lean) identifies the output cell for cell with the solver input. Since the row order may affect ties, [Certificate.owner_answer](../Algorithms/Graph/FairFlow/OwnerRun.lean) proves fairness directly for this ordering. This gives two verified executions. Generating the input partitions and placing the table on the solver page still require separate steps.
 
 [**Joint guarantee**](../Algorithms/Graph/FairFlow/Execution.lean) uses the same event for the hierarchy trace, sparse applications and [all subsequent flow requests](../Algorithms/Graph/FairFlow/Final.lean). Choose distinct terminals, 0 < ε ≤ 1 and a positive integer Y ≥ 1/ε after sampling. The solver on the normalized graph returns a cut and a flow with acceptance bit one. [Restoring units](../Algorithms/Graph/FairFlow/Theory/Restore.lean) multiplies the flow by μ and inserts zero on deleted edges. This mathematical conversion gives a feasible flow of value q on the input graph and a cut of capacity at most (1+ε)q. The [restoration program](../Algorithms/Graph/FairFlow/Restore.lean) accepts the compact flow, its original indices, the full edge count m and μ. With k retained edges it takes at most 4m + 19k + 31 instructions through halt. It works for any shared ordering of the flow and indices. The [array identities](../Algorithms/Graph/FairFlow/Pages.lean) match the graph page of the solver to the compacted triples, and the reported flow to the restoration input in that same order.
 
@@ -35,7 +37,7 @@ import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
-import Algorithms.Graph.FairFlow.Refined
+import Algorithms.Graph.FairFlow.OwnerRun
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -79,6 +81,8 @@ open GraphAlgorithms.Congestion
 #check Refinement.run
 #check Network.Certificate.refined
 #check Network.Certificate.refined_answer
+#check Network.LevelOrder.run
+#check Network.Certificate.owner_answer
 #check Network.Balance.restored_program
 #check Network.Balance.retarget
 #check Network.scheduled_le

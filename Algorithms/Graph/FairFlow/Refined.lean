@@ -1,4 +1,4 @@
-import Algorithms.Graph.Congestion.Refinement
+import Algorithms.Graph.FairFlow.BuildLevels
 import Algorithms.Graph.FairFlow.RestoredProgram
 
 /-! The concrete suffix scan uses the same success event as the mathematical
@@ -24,20 +24,28 @@ theorem refined_length (t : G.Sample) : (G.refined t).length = G.autoBits+1 := b
   rw [← (G.refined_same t).length_eq]
   simp only [sampled,partitions,levels_length,generate_length]
 
-theorem refinement_run (t : G.Sample) :
-    Refinement.Run (Fintype.equivFin V) id (G.partitionRows t) (fairWidth G.autoBits) := by
-  have len : (G.partitionRows t).length = G.autoBits := by
-    simp only [partitionRows,generate_length]
+theorem partitionRows_length (t : G.Sample) : (G.partitionRows t).length = G.autoBits := by
+  simp only [partitionRows,generate_length]
+
+theorem owner_limit (t : G.Sample) :
+    LevelOrder.limit (Fintype.card V) (G.partitionRows t).length < 2^fairWidth G.autoBits := by
   have n := G.normalized_input.card_bound.1
   have b := Nat.lt_two_pow_self (n := G.autoBits)
   have prod := Nat.mul_le_mul b.le n
   have square := Nat.mul_le_mul n n
   have pos := Nat.two_pow_pos G.autoBits
   have le := Nat.le_mul_of_pos_right (2^G.autoBits) pos
+  rw [LevelOrder.limit,Refinement.scratch,G.partitionRows_length,fairWidth,pow_add,two_mul,pow_add,
+    Nat.add_mul,Nat.mul_add,Nat.mul_add]
+  omega
+
+theorem refinement_run (t : G.Sample) :
+    Refinement.Run (Fintype.equivFin V) id (G.partitionRows t) (fairWidth G.autoBits) := by
+  have room := G.owner_limit t
+  unfold LevelOrder.limit at room
   apply Refinement.run _ _ _ (by unfold fairWidth; omega)
-  · rw [len]
-    exact b.trans_le (Nat.pow_le_pow_right (by decide) (by unfold fairWidth; omega))
-  rw [Refinement.scratch,len,fairWidth,pow_add,two_mul,pow_add]
+  · rw [G.partitionRows_length]
+    exact Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_right (by decide) (by unfold fairWidth; omega))
   omega
 
 variable {G} {H : ℕ} {t : G.Sample}
