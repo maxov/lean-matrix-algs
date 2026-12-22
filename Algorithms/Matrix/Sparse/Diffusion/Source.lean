@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Sparse.Encoding
-import Algorithms.Machine.Record.Emits
+import Algorithms.Machine.Record.Writer
 import Algorithms.Machine.Memory.Protected
 
 /-! Stream a symmetrized, normalized COO operator into the gap
@@ -29,7 +29,7 @@ structure Source (w q a : ℕ) (A : COO n n z) (d : Vec n) (s : D) : Prop where
   vec : Holds s q d
 
 local notation "src" => Source w q a A d
-local notation "emit" => Record.Emits w (q+n) a (4 : Reg) src
+local notation "emit" => Record.Writer w (4 : Reg) (q+n) a src
 
 theorem Source.bounds (h : src s) :
     q+n ≤ a ∧ a+1+z < 2^w ∧ a+columns z+z < 2^w ∧ a+weights z+z < 2^w := by
@@ -59,7 +59,7 @@ theorem advance_spec {body : Block} {cells : Cells} {k : ℕ} (len : cells.lengt
       ∃ t, ExecWithin w body s t b ∧ t.regs 4 = .inl p ∧ t.regs 2 = .inl k ∧
         OutputsSlice t.mem p cells ∧ Outside s t p k) :
     emit (advance body) cells (b+1) := by
-  intro p s h dst lo hi
+  intro p s lo hi h dst
   rw [len] at hi ⊢
   obtain ⟨t,go,out,size,data,rest⟩ := write p s h dst lo hi
   have := h.fit

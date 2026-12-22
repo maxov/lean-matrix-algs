@@ -9,12 +9,12 @@ namespace MatrixAlgorithms.COO.Diffusion
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 variable {w n z q a p b : ℕ} {s t : D} {A : COO n n z} {d : Vec n}
 local notation "Inv" => Source w q a A d
-local notation "emit" => Record.Emits w (q+n) a (4 : Reg) Inv
+local notation "emit" => Record.Writer w (4 : Reg) (q+n) a Inv
 
 def lengthWord : Block := .seq (.op (.store 4 19)) (.op (.alu .wordAdd 4 ![4,1]))
 
 theorem lengthWord_spec : emit lengthWord [.inl (z+z+n)] 2 := by
-  intro p s h ptr lo hi
+  intro p s lo hi h ptr
   have := h.fit
   simp only [List.length_singleton] at hi ⊢
   have write := Exec.store (M := real) (x := s) (k := w) (src := 19) (addr := 4) (a := p)

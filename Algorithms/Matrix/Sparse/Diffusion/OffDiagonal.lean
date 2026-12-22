@@ -8,7 +8,7 @@ namespace MatrixAlgorithms.COO.Diffusion
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 variable {w n z q a p b : ℕ} {s t : D} {A : COO n n z} {d : Vec n}
 local notation "Inv" => Source w q a A d
-local notation "emit" => Record.Emits w (q+n) a (4 : Reg) Inv
+local notation "emit" => Record.Writer w (4 : Reg) (q+n) a Inv
 
 def fieldCells (x : Vec n) : Cells := List.ofFn fun i => .inr (x i)
 

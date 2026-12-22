@@ -20,7 +20,7 @@ theorem run_spec (head : Bounds s n) (zero : s.regs 0 = .inl 0)
       ∀ k, (k < q ∨ q+n ≤ k) → (k < p ∨ p+(cells A (d+d)).length ≤ k) → t.mem k = s.mem k := by
   obtain ⟨u,openTable,start,ptr,fr⟩ := prepare_spec head zero mass out base lo
     (by rwa [length] at hi) room mat vec
-  obtain ⟨v,go,ready,addr,data,rest⟩ := write_spec _ u start ptr lo hi
+  obtain ⟨v,go,ready,addr,data,rest⟩ := write_spec _ u lo hi start ptr
   have back := exec_copy (dst := 6) addr (hi.trans_lt (by omega : a < 2^w))
   refine ⟨_,(openTable.within.seq (go.seq back.within)).mono (by omega),data,rfl,?_,
     fun k hk gk => (rest k gk).trans (fr k hk)⟩

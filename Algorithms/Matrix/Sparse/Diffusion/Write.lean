@@ -8,7 +8,7 @@ namespace MatrixAlgorithms.COO.Diffusion
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Kernel
 variable {w n z q a p b : ℕ} {s t : D} {A : COO n n z} {d : Vec n}
 local notation "Inv" => Source w q a A d
-local notation "emit" => Record.Emits w (q+n) a (4 : Reg) Inv
+local notation "emit" => Record.Writer w (4 : Reg) (q+n) a Inv
 
 def indexRow (f g : Fin z → Fin n) : Cells :=
   [.inl (z+z+n)] ++ keyCells f ++ keyCells g ++ keyCells (n := n) id
@@ -36,8 +36,8 @@ theorem write_spec : emit write (cells A d) (30*n+94*z+81) := by
     ((lengthWord_spec.seq cols_spec).seq rows_spec).seq diagonalKeys_spec
   have vals : emit values (valueRow A d) (2+(z*22+11+1)+(z*22+11+1)+(18*n+22*z+20+1)) :=
     ((lengthWord_spec.seq forward_spec).seq reverse_spec).seq diagonalValues_spec
-  intro p s inv ptr lo hi
-  obtain ⟨t,go,ready,cur,out,rest⟩ := ((rows.seq cols).seq vals) p s inv ptr lo hi
+  intro p s lo hi inv ptr
+  obtain ⟨t,go,ready,cur,out,rest⟩ := ((rows.seq cols).seq vals) p s lo hi inv ptr
   exact ⟨t,go.mono (by omega),ready,cur,out,rest⟩
 
 end MatrixAlgorithms.COO.Diffusion
