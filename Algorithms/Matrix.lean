@@ -4,6 +4,7 @@ import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.BitGather
+import Algorithms.Matrix.Indexed.ChargeRows
 import Algorithms.Matrix.Indexed.FillWord
 import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.Identity
@@ -14,7 +15,6 @@ import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.SparseCopy
 import Algorithms.Matrix.Indexed.Stream
-import Algorithms.Matrix.Indexed.SumRows
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MedianTail
 import Algorithms.Matrix.Order.WeightedSplit
