@@ -1,4 +1,6 @@
 import Algorithms.Foundations.Arithmetic.Fraction
+import Algorithms.Foundations.Arithmetic.PowerBound
+import Algorithms.Foundations.Optimization.WeightCost
 import Algorithms.Foundations.Probability
 import Algorithms.Foundations.Recursion.TailRec
 

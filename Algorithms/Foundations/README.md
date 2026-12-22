@@ -8,6 +8,7 @@ subjects. The [theory audit](../../Audit.lean) checks the entire import closure.
 
 | Question | Read | Next application |
 |---|---|---|
+| How are stopping certificates handled? | [Optimization](Optimization/) | [Multiplicative weights](Optimization/Weights.lean) |
 | Will the loop stop, and what does it charge? | [Recursion](Recursion/) and the [decreasing rank](Recursion/TailRec.lean) | [Lift the fold to a program](../Machine/Program/Recursion.lean) |
 | What happens if a trial is repeated? | [Probability](Probability/), [conditioning](Probability/Conditional.lean) and [rejection](Probability/Rejection.lean) | [Online expectation](../Machine/Randomness/Online/Expectation.lean) |
 | How many bits can a fraction need? | [Arithmetic](Arithmetic/) and [fraction growth](Arithmetic/Fraction.lean) | [Division examples](../../Tests/Bits/Fractions.lean) |
