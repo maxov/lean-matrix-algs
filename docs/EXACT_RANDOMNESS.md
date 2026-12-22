@@ -2,7 +2,8 @@
 
 The [public theorems](../GraphAlgorithms/Sampled/Online/Paper.lean)
 verify factorization and solving from fresh random words or fair bits.
-Import `GraphAlgorithms.Sampled.Online.Complexity` and open
+Import `GraphAlgorithms.Sampled.Online.Complexity` for the uniform solver
+or `GraphAlgorithms.Sampled.Online.Low.Paper` for Appendix B. Open
 `GraphAlgorithms.Elim.Incidence.Machine.Exact`. The [regression examples](../AlgorithmTests/Graph/Online.lean)
 use the same singular path with parallel edges for both sources.
 The [finite grid implementation](DISCRETE_RANDOMNESS.md) is still available.
@@ -12,6 +13,7 @@ The [finite grid implementation](DISCRETE_RANDOMNESS.md) is still available.
 | Paper statement | Verified result | Details |
 |---|---|---|
 | [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5) | `theorem31` | For δ > 1 and 0 < η ≤ 1/2, the spectral sandwich holds simultaneously for every vector. Expected word time and triangular nonzeros are O((δ/η)² m log³ n). The paper allows 2/n^δ failure. The verified schedule gives at most 1/n^δ even when expiry counts as failure. |
+| [Theorem B.1](https://arxiv.org/pdf/1605.02353#page=20) | [theoremB1](../GraphAlgorithms/Sampled/Online/Low/Paper.lean) | Every returned triangular factor has O((δ/η)² m log³ n) nonzeros. With probability at least 1−1/n^δ the factor is accurate in all directions and construction finishes in O((δ/η)² m log³ n) word time. |
 | [Theorem 1.1](https://arxiv.org/pdf/1605.02353#page=2) | `theorem11` and [sparse11](../GraphAlgorithms/Sampled/Online/Sparse.lean) | Set δ = 2 and η = 1/2. The joint event includes a cubic-logarithmic sparsity threshold and completion by the deadline. For a symmetric COO input, the bound uses the nonzeros of the full Laplacian. |
 | [Theorem 1.2](https://arxiv.org/pdf/1605.02353#page=3) | `theorem12`, `iteration12` and [solver_cost](../GraphAlgorithms/Sampled/Online/Complexity.lean) | For a zero-sum demand b and ε > 0, the result y satisfies ‖y − L⁺b‖_L ≤ ε‖L⁺b‖_L. With p = ⌈log₂⌈1/ε⌉⌉, the word deadline is O(m log³ n (1+p)) at fixed confidence. At inverse-square failure on matrix input the bit deadline is O(m log³ n (1+log n+p)). |
 
@@ -36,9 +38,11 @@ twice the diagonal of the approximant. No dense permutation or inverse
 is materialized.
 
 The uniform-pivot deadline has an additional δ factor over the mean.
-[Remark 3.2](https://arxiv.org/pdf/1605.02353#page=6) discusses a
-different pivot rule for a sharper tail. The uniform law is retained
-here. Arithmetic uses exact real registers. Time counts Frontier steps
+The low-degree builder implements the alternative pivot rule of
+[Appendix B](https://arxiv.org/pdf/1605.02353#page=20) and removes
+this factor. The solver continues to use uniform pivots.
+
+Arithmetic uses exact real registers. Time counts Frontier steps
 and the register transfer per source invocation. The word width,
 source digit size and driver deadline are input-size parameters of the
 machine model. The program also computes the digit size and radix from
@@ -62,7 +66,8 @@ dominant extensions.
 - [x] Provide a bounded, always-returning implementation with explicit error accounting.
 - [x] Verify parameter preparation, encoded input conventions and initialization.
 - [x] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
-- [x] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
+- [x] Verify low-degree rejection, deterministic sparsity and a quadratic confidence dependence for the word deadline.
+- [x] Compare public execution theorems for 1.1, 1.2, 3.1 and B.1 with the paper.
 - [x] Export the APIs, add regression proofs and pass the full build, axiom audit, guides and kernel replay.
 
 ## Sampling design
@@ -136,10 +141,12 @@ most 2d/R. The same API accepts a faster first lookup. The test suite
 checks probability 1/3 with weights [2,0,1] on either source.
 
 [Indexed choice](../GraphAlgorithms/Sampled/Online/Lookup.lean) shares
-the old equal-mass table. Its first lookup costs at most 7 times the
-number of skipped boundaries plus 38 instructions. Under exact sampling
-the mean of that bound is at most 45. The shared retry bound above pays
-for linear scans on ambiguous cells.
+the equal-mass table. [Stride.seek](../RAMLib/Algebraic/Stride.lean)
+probes at increasing distances and finishes with a linear search inside
+the last bracket. For a row of length d, the first lookup takes at most
+7 min(skips, 6(⌊√d⌋+1)) + 50 instructions. Under the ideal distribution
+the mean of this bound is at most 57. The retry bound above pays for
+linear scans on ambiguous cells.
 
 [Budget](../RAMLib/Randomized/Budget.lean) shares one deadline across
 calls. [Tally](../RAMLib/Randomized/Tally.lean) carries the work and
@@ -151,7 +158,7 @@ The step can update the price according to the value just selected.
 consumes the live weights and endpoint labels. It builds the cumulative
 array and bucket table, draws independent weighted and uniform pairs,
 then reuses the table for the emitted weights. Its ideal price for d
-edges is (107+2U)d+7S+35 with U = 2C+13 and S the scan charge.
+edges is (119+2U)d+7S+35 with U = 2C+13 and S the scan charge.
 The existing batch mean bound gives E[S] ≤ d. [Representatives](../AlgorithmMath/Graph/Quantile/Realize.lean)
 identify the resulting edge list with the original star interface in
 the proof only. The program reads no real random tickets.
@@ -203,13 +210,56 @@ the four identities and uniqueness for real rectangular matrices.
 constructs the inverse on the centered subspace, proves both projection
 identities and identifies the reference solution for zero-sum demands.
 
+## Appendix B and the low-degree builder
+
+[LowPivot.Result](../GraphAlgorithms/Sampled/Online/Low/Paper.lean)
+is the conclusion of `theoremB1 G kind conn hn hd he half`. Its
+`sparse` field bounds every completed output, including runs where the
+spectral test would fail. Its `joint` field charges expiry and spectral
+error together. The `cost` field bounds the deadline including source
+and fallback overhead, and `word_time` specializes to word randomness.
+The unbounded program terminates almost surely. The bounded driver's
+`always` and `boundedFailure` fields cover the zero fallback too.
+
+With q live vertices, [eligible](../AlgorithmMath/Graph/Elimination/LowDegree.lean)
+keeps exactly those with q times their multi-edge degree at most twice
+the sum of current degrees. At least half qualify. The
+[RAM test](../GraphAlgorithms/Sampled/Online/Low/Test.lean) subtracts
+stale incidences from the stored row length. The
+[update](../GraphAlgorithms/Sampled/Online/Low/Update.lean) visits each
+removed endpoint once. Each self-loop in the new batch decreases the
+live degree sum by two. A rejected proposal leaves the pool and all
+rows intact. The [rejection rule](../RAMLib/Randomized/Rejection.lean)
+charges at most 2⁻ˡ additional deadline risk per pivot with an allowance
+of l proposals. The exact program keeps drawing until it accepts.
+
+The [shared barrier argument](../AlgorithmMath/Graph/Concentration/StoppedElimination.lean)
+applies to uniform sampling from a state-dependent subset. Restricting
+to half the pool changes the growth exponent from 3 to 6 times the
+harmonic sum. The [spectral bound](../AlgorithmMath/Graph/Concentration/LowDegree.lean)
+uses a conservative split count. With l = 1+⌈log₂ n⌉+K the
+[prelude](../GraphAlgorithms/Sampled/Online/Low/Prefix.lean) doubles
+the reciprocal of the user tolerance before rounding. This gives
+r = 256⌈2/η⌉²l². The paper doubles its own split count. The Lean
+schedule preserves the asymptotic dependence with different constants.
+
+Write M = (m+n)r and H = 1+⌈log₂ n⌉. Every accepted row has degree
+at most 4M/q, so the total number of draws is at most 4MH on every
+path. The [joint law](../AlgorithmMath/Graph/Incidence/LowDegree.lean)
+tracks the capped search charge on those same paths. The
+[scan tail](../AlgorithmMath/Graph/Incidence/LowWork.lean) adds a term
+proportional to (⌊√M⌋+1)l, bounded by a constant times M since l² ≤ M.
+The [rates](../GraphAlgorithms/Sampled/Online/Low/Rates.lean) combine
+this with the rejection and digit costs. The fair-bit source has the
+same success guarantee and pays the source overhead per digit.
+
 ## Computed parameters
 
 [Setup.Execution](../GraphAlgorithms/Sampled/Online/Setup/Execution.lean)
 composes the complete programs. Input is the graph COO arrays, n and n
 reserved words, the demand vector, δ, η, ε and one zero word. For
 construction use a zero demand and ε=1. For solving use η=1/2.
-The programs compute K=3+⌈δ⌉⌈log₂ n⌉, k=2ᴷ implicitly,
+The uniform programs compute K=3+⌈δ⌉⌈log₂ n⌉, k=2ᴷ implicitly,
 r=256⌈1/η⌉²(1+⌈log₂ n⌉+K)² and p=⌈log₂⌈1/ε⌉⌉. They overwrite the
 three field parameters with p, r and the radix. Register 22 contains
 the proved source bit count at the handoff. The source and RAM width
@@ -269,8 +319,8 @@ along with the relative error for the returned vector.
 
 ## Verification record
 
-At code revision `07dfcc0`, `bash scripts/verify.sh` passed 9,725 build
-jobs, the dependency and axiom audit of 28,274 declarations, 10 guide
-examples, 129 focused imports, 11 public roots and the Frontier checks.
-All nine libraries passed kernel replay, including the 1,127 modules
+At code revision `081015e`, `bash scripts/verify.sh` passed 9,771 build
+jobs, the dependency and axiom audit of 28,878 declarations, 10 guide
+examples, 130 focused imports, 11 public roots and the Frontier checks.
+All nine libraries passed kernel replay, including the 1,150 modules
 in the regression suite and its dependencies.
