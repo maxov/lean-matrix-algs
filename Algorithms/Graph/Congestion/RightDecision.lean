@@ -14,14 +14,7 @@ variable {V E : Type} [DecidableEq V] [Fintype V] [Fintype E] [FairRoutine V E]
 theorem Reached.fits (reach : Reached G ps x xs ys) (le : x.remaining ≤ l.depth) :
     Worklist.Fits Region.remaining l.depth xs := by
   obtain ⟨i,eq⟩ := reach
-  have ok : Worklist.Fits Region.remaining l.depth
-      (((G.walk ps b k).loop.next^[i] (Worklist.start x)).1) := by
-    clear eq
-    induction i with
-    | zero => exact ⟨le,trivial⟩
-    | succ i ih =>
-      rw [Function.iterate_succ_apply']
-      exact G.walk_step ps b k ih
+  have ok := G.walk_fits ps b k x le i
   rw [eq] at ok
   exact ok
 

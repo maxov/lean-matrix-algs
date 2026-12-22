@@ -63,6 +63,7 @@ import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
+import Algorithms.Graph.Congestion.RegionDraw
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -127,6 +128,9 @@ open GraphAlgorithms.Congestion
 #check Network.Traversal.maskedHierarchy
 #check Network.Incidences.build_spec
 #check Network.Traversal.fromGraph_spec
+#check SC.During.indexed
+#check Network.Traversal.Reached.draw
+#check Network.Traversal.Reached.visit
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec

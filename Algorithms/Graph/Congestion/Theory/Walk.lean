@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Recursion.Worklist
+import Algorithms.Foundations.Recursion.Pending
 import Algorithms.Graph.Congestion.Theory.Schedule
 
 /-! Traverse a level using a stack of regions. Each child receives the
@@ -101,14 +101,13 @@ theorem walk_step {D : ℕ} {s : Worklist.State (Region V b k) (V × List V)}
   dsimp only
   split <;> exact h.pair (Nat.lt_succ_self _) (by simp [terminal])
 
+theorem walk_fits {D : ℕ} (x : Region V b k) (le : x.remaining ≤ D) (i : ℕ) :
+    Worklist.Fits Region.remaining D ((G.walk ps b k).loop.next^[i] (Worklist.start x)).1 :=
+  (G.walk ps b k).stackInvariant (Worklist.Fits Region.remaining D)
+    ⟨le,trivial⟩ (fun _ => G.walk_step ps b k) i
+
 theorem walk_stack (x : Region V b k) (i : ℕ) :
-    (((G.walk ps b k).loop.next^[i] (Worklist.start x)).1.length ≤ x.remaining+1) := by
-  suffices Worklist.Fits Region.remaining x.remaining
-      (((G.walk ps b k).loop.next^[i] (Worklist.start x)).1) from this.length
-  induction i with
-  | zero => exact ⟨le_rfl,trivial⟩
-  | succ i ih =>
-    rw [Function.iterate_succ_apply']
-    exact G.walk_step ps b k ih
+    (((G.walk ps b k).loop.next^[i] (Worklist.start x)).1.length ≤ x.remaining+1) :=
+  (G.walk_fits ps b k x le_rfl i).length
 
 end GraphAlgorithms.Congestion.Network
