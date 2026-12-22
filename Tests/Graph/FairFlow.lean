@@ -291,6 +291,14 @@ example : (seedPositions layout 0).length = 3 ∧ (signedPositions layout 0).len
   simp only [Balance.costCells,List.length_map,seed,signed,List.length_ofFn,seed_size,balance_size]
   norm_num [testEntries,rows,Fintype.sum_bool]
 
+-- The same blank level supports both a new source and a new sink.
+example (T L M : ℕ) (δ c : ℝ) :
+    let f := Fintype.equivFin (Fin 3)
+    let xs := Balance.restoredInput net rows layout 3 T L M 0 1 δ c
+    (xs.set 64 (.inl (f 2).val)).set 65 (.inl (f 0).val) =
+      Balance.restoredInput net rows layout 3 T L M 2 0 δ c :=
+  Balance.retarget net layout 3 T L M 0 1 2 0 δ c
+
 -- Only one copy of the three coordinate arrays is needed for both
 -- incidence actions and the boundary scan.
 example : net.indexed.cells.length = 12 := by

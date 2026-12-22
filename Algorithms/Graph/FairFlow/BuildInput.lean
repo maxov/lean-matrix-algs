@@ -32,12 +32,14 @@ def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M
   | 59 => .inl (base (stride N) 2+COO.weights (Fintype.card E))
   | j => fairArgs G C N T L M δ c j
 
-def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J)
-    (u v : V) : ℕ → Cells
+def solverData (G : Network V E) (u v : V) (ls : Cells) : ℕ → Cells
   | 0 => keys (terminals u v)
-  | 1 => ownerCells C u o
+  | 1 => ls
   | 2 => G.indexed.cells
   | _ => []
+
+def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J) (u v : V) :=
+  solverData G u v (ownerCells C u o)
 
 def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (N T L M : ℕ) (u v : V) (δ c : ℝ) :=
@@ -69,20 +71,25 @@ theorem layoutArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
     (try simp only [endpoint_length,nz,balance_size,COO.weights,COO.columns,base,stride])
   all_goals exact decide_eq_true (by omega)
 
-theorem layoutData_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
-    (o : Layered C J) (u v : V) (i : ℕ) : Record.Valid w (layoutData G C o u v i) := by
+theorem solverData_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
+    (ls : List (Fin (Fintype.card V) → Option (Fin (Fintype.card (Option I)))))
+    (u v : V) (i : ℕ) : Record.Valid w (solverData G u v (ls.flatMap labels) i) := by
   have := dim.vertices
   have := dim.edges
   have := dim.rows
   have := dim.entries
   have other := fairData_valid dim room u v
   unfold stride at room
-  unfold layoutData
+  unfold solverData
   split
   · exact keys_valid _ (by omega)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
   · exact other 2 (by decide)
   simp [Record.Valid]
+
+theorem layoutData_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
+    (o : Layered C J) (u v : V) (i : ℕ) : Record.Valid w (layoutData G C o u v i) :=
+  solverData_valid dim room (seedOwners o u) u v i
 
 theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
     (size : (ownerCells C u o).length < stride N) (T L M : ℕ) (v : V) (δ c : ℝ) :

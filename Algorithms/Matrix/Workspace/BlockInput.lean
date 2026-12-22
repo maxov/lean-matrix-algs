@@ -12,6 +12,34 @@ def chunk (a : ℕ) (xs : Cells) (i : ℕ) := (xs.drop (i*a)).take a
 theorem chunk_valid (ok : Record.Valid w l) (a i : ℕ) : Record.Valid w (chunk a l i) :=
   fun v hv => ok v (List.mem_of_mem_drop (List.mem_of_mem_take hv))
 
+/-- Updating one occupied input cell commutes with padding the pages and
+attaching the register header. The header and all other pages stay fixed. -/
+theorem encode_set {args : ℕ → Cell} {data : ℕ → Cells} {h page k : ℕ}
+    (x : Cell) (inPage : k < a) (inData : k < (data page).length) :
+    (encode a h args data).set (64+page*a+k) x =
+      encode a h args (Function.update data page ((data page).set k x)) := by
+  have pos : 0 < a := by omega
+  rw [encode,encode,List.set_append_right _ _ (by rw [List.length_ofFn]; omega),
+    List.length_ofFn,show 64+page*a+k-64 = page*a+k by omega]
+  apply congrArg (List.ofFn (registers a args) ++ ·)
+  apply List.ext_getElem
+  · simp [pages]
+  intro r hr hs
+  rw [List.getElem_set]
+  simp only [pages,List.getElem_ofFn]
+  have exactPos : page*a+k = r ↔ r/a = page ∧ r%a = k := by
+    constructor
+    · rintro rfl
+      rw [Nat.add_comm,Nat.add_mul_div_right _ _ pos,Nat.div_eq_of_lt inPage,
+        Nat.add_mul_mod_self_right,Nat.mod_eq_of_lt inPage,zero_add]
+      exact ⟨rfl,rfl⟩
+    rintro ⟨eq,rem⟩
+    rw [← eq,← rem,Nat.mul_comm,Nat.div_add_mod]
+  by_cases eq : r/a = page
+  · simp [exactPos,eq,List.getElem?_set,inData,eq_comm]
+    split <;> rfl
+  simp [exactPos,eq]
+
 theorem pages_prefix {h h' : ℕ} {data : ℕ → Cells}
     (stored : OutputsSlice s.mem 64 (pages a h data)) (le : h' ≤ h) :
     OutputsSlice s.mem 64 (pages a h' data) := by
