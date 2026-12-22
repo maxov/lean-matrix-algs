@@ -63,5 +63,30 @@ theorem scatterAdd_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
   obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
   simp [Data.set, h8, h9, h10]
 
+/-- Scatter an indexed stream into an uninitialized buffer. Only the
+destination buffer is written. The two inputs may lie on either side. -/
+def scatterFresh : Block :=
+  zeroScatter (.seq (loadAt 9 10 7 3) (loadAt 8 10 6 3))
+
+theorem scatterFresh_spec (head : Bounds s m) (dest : s.regs 4 = .inl p)
+    (cur : s.regs 13 = .inl p) (rows : s.regs 14 = .inl n)
+    (values : s.regs 6 = .inl q) (keys : s.regs 7 = .inl r)
+    (room : p+n < 2^w) (hq : q+m < 2^w) (hr : r+m < 2^w)
+    (safe : q+m ≤ p ∨ p+n ≤ q) (sep : r+m ≤ p ∨ p+n ≤ r)
+    (hv : Holds s q v) (hi : Indices s r index) :
+    ∃ t, Exec w scatterFresh s t (4*n+m*11+7) ∧ Holds t p (scattered index v 0) ∧
+      RAMLib.Frame (M := real) {3,8,9,10,11,13} (Set.Ico p (p+n)) s t := by
+  have pass := zeroScatter_spec (element := .seq (loadAt 9 10 7 3) (loadAt 8 10 6 3))
+    (result := scattered index v 0) (b := m*11) cur rows head.one room
+  obtain ⟨t,run,_,out,_,frame⟩ := pass (by
+    intro f regs rest zeros
+    exact scatterAdd_spec (index := index) (v := v)
+      ⟨(regs 1 (by decide)).trans head.one,(regs 2 (by decide)).trans head.len⟩
+      ((regs 4 (by decide)).trans dest) ((regs 6 (by decide)).trans values)
+      ((regs 7 (by decide)).trans keys) (by omega) room.le hq.le hr.le safe sep zeros
+      (fun i => (rest _ (by omega)).trans (hv i))
+      (fun i => (rest _ (by omega)).trans (hi i)))
+  exact ⟨t,run,out,frame⟩
+
 end
 end MatrixAlgorithms.Kernel

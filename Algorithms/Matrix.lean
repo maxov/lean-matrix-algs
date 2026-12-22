@@ -6,6 +6,7 @@ import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.ScaledScatter
+import Algorithms.Matrix.Indexed.ScatterBuffer
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MedianTail

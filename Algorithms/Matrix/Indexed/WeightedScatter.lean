@@ -32,7 +32,7 @@ def dest := a.m+1+(a.m+1)+1
 
 def weighted : Block :=
   .seq scatterSetup <| .seq (.op (.load 14 5)) <| .seq (.op (.copy 13 4))
-    (zeroScatter (.seq (loadAt 9 10 7 3) (loadAt 8 10 6 3)))
+    scatterFresh
 
 theorem weighted_spec (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 (updatesEnc.encode a)) (room : dest a+a.n < 2^w) :
@@ -54,17 +54,10 @@ theorem weighted_spec (zero : s.regs 0 = .inl 0)
   have move := exec_copy (s := d.set 14 (.inl a.n)) (dst := 13) (a := 4)
     (n := dest a) base (by unfold dest; omega : dest a < 2^w)
   let e := (d.set 14 (.inl a.n)).set 13 (.inl (dest a))
-  have pass := zeroScatter_spec (s := e) (element := .seq (loadAt 9 10 7 3) (loadAt 8 10 6 3))
-    (result := scattered a.index a.values 0) (b := a.m*11) rfl rfl h.one room
-  obtain ⟨t,run,_,out,_,frame⟩ := pass (by
-    intro f regs rest zeros
-    exact scatterAdd_spec (index := a.index) (v := a.values) (p := dest a) (q := 1) (r := a.m+2)
-      ⟨(regs 1 (by decide)).trans h.one,(regs 2 (by decide)).trans h.len⟩
-      ((regs 4 (by decide)).trans base) ((regs 6 (by decide)).trans v) ((regs 7 (by decide)).trans k)
-      (by omega) room.le (by omega) (by omega) (.inl (by unfold dest; omega))
-      (.inl (by unfold dest; omega)) zeros
-      (fun i => (rest _ (by omega)).trans ((congrFun mem _).trans (values i)))
-      (fun i => (rest _ (by omega)).trans ((congrFun mem _).trans (ids i))))
+  obtain ⟨t,run,out,frame⟩ := scatterFresh_spec (s := e) (index := a.index) (v := a.values)
+    (p := dest a) (q := 1) (r := a.m+2) ⟨h.one,h.len⟩ base rfl rfl v k room
+    (by omega) (by omega) (.inl (by unfold dest; omega)) (.inl (by unfold dest; omega))
+    (fun i => (congrFun mem _).trans (values i)) (fun i => (congrFun mem _).trans (ids i))
   have rest : Outside s t (dest a) a.n := fun j hj =>
     (frame.mem j (by unfold dest at hj; simp; omega)).trans (congrFun mem _)
   refine ⟨_,?_,vector_result ((frame.reg 5 (by decide)).trans ret) (by omega)
