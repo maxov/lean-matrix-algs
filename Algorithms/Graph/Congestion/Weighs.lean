@@ -31,15 +31,9 @@ theorem WeightInput.weighs (h : WeightInput G e q a p w s) (adj : G.Adjacency q)
     (active.data.base.trans (by rw [base])) active.data.src active.len sep
     (by omega) fit row active.data.head.1
   refine ⟨t,go.mono (by unfold regionCharge; omega),
-    ⟨active.data.keep ?_ (fun i _ _ => congrFun mem i),Stack.Records.keep active.tail
-      (Frame.saved go 17 (by decide)) (fun i _ _ => congrFun mem i),
-      (Frame.saved go 2 (by decide)).trans active.len⟩,
+    active.retain (Frame.savedList go _ (by decide)) (fun i _ _ => congrFun mem i),
     ⟨(Frame.saved go 15 (by decide)).trans dep,zero,total⟩,trivial,
     fun i hi => (congrFun mem i).trans (safe i hi)⟩
-  intro i hi
-  apply Frame.saved go
-  simp at hi
-  rcases hi with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
 omit [DecidableEq V] [Fintype V] in
 theorem previous_row (first : OutputsSlice s.mem r (Refinement.row e id))

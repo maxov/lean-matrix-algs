@@ -11,13 +11,6 @@ variable {V E : Type} [DecidableEq V] [Fintype V] [Fintype E] [FairRoutine V E]
     {q : Buckets V (E ⊕ E)} {ps : List (V → V)} {l : Layout n} {A : Finset V}
     {xs : List (Region V b k)} {ys : List (V × List V)} {x : Region V b k}
 
-theorem Reached.fits (reach : Reached G ps x xs ys) (le : x.remaining ≤ l.depth) :
-    Worklist.Fits Region.remaining l.depth xs := by
-  obtain ⟨i,eq⟩ := reach
-  have ok := G.walk_fits ps b k x le i
-  rw [eq] at ok
-  exact ok
-
 def rightWeight : Block := Algebraic.Record.withSaved 17 1 [14,2,8,6] readRight
 
 theorem Active.right {tape : Fin (d+1) → Draw V b k}
@@ -25,8 +18,7 @@ theorem Active.right {tape : Fin (d+1) → Draw V b k}
     (wt : Weighed G ps (Region.mk (d+1) A tape) s) (marked : Marked G ps l e A (tape 0) s)
     (h : WeightInput G e q a p w s) (adj : G.Adjacency q)
     (room : l.Fits w) (addr : l.base = r+n+n) (sep : p+n ≤ r)
-    (row : OutputsSlice s.mem r (Refinement.row e (last id ps)))
-    (fits : Worklist.Fits Region.remaining l.depth (Region.mk (d+1) A tape::xs)) :
+    (row : OutputsSlice s.mem r (Refinement.row e (last id ps))) :
     let z := Region.mk (d+1) A tape
     ∃ t, ExecWithin w rightWeight s t (49*G.regionSize A+49) ∧
       Active l e z xs ys t ∧ Weighed G ps z t ∧ Divided G ps l e A (tape 0) t ∧
@@ -34,7 +26,7 @@ theorem Active.right {tape : Fin (d+1) → Draw V b k}
   let start := l.base+(Stack.imageOf descriptor xs).length
   have lo : l.base ≤ start := Nat.le_add_right ..
   have gap : start+4 ≤ l.out := by
-    have eq : d+1+xs.length ≤ l.depth := fits.1
+    have eq : d+1+xs.length ≤ l.depth := active.fits.1
     unfold start
     rw [extent,Layout.out]
     omega
@@ -80,7 +72,7 @@ theorem Active.right {tape : Fin (d+1) → Draw V b k}
       t.mem i = s.mem i := (congrFun restore.mem_eq _).trans (safe i g f)
   refine ⟨t,run,⟨active.data.keep ?_ (fun i low hi => same i (.inr low) (.inl (by omega))),
     Stack.Records.keep active.tail ptr (fun i _ hi => same i (.inl hi) (.inl (by change i < start at hi; omega))),
-    regs.2.1.trans active.len⟩,⟨(Frame.saved run 15 (by decide)).trans wt.depth,
+    regs.2.1.trans active.len,active.fits⟩,⟨(Frame.saved run 15 (by decide)).trans wt.depth,
     (restore.reg 11 (by decide)).trans zero,regs.2.2.1.trans wt.parent⟩,
     ⟨⟨regs.2.2.2.1.trans marked.base,?_⟩,(restore.reg 9 (by decide)).trans weight⟩,?_⟩
   · intro i hi

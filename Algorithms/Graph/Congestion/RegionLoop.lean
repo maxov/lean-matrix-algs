@@ -1,3 +1,4 @@
+import Algorithms.Machine.Memory.Protected
 import Algorithms.Graph.Congestion.RegionAction
 
 /-! A measured stack controller. Its only callback is the local
@@ -24,6 +25,24 @@ structure Active (l : Layout n) (e : V ≃ Fin n) (a : Region V b k)
   data : Buffers l e (a::xs) ys s
   tail : Pending l xs s
   len : s.regs 2 = .inl a.vertices.card
+  fits : Worklist.Fits Region.remaining l.depth (a::xs)
+
+/-- Cursors, constants and the active length survive a local computation.
+The mask and the temporary array are free to change. -/
+theorem Active.retain (h : Active l e a xs ys s)
+    (regs : ∀ i ∈ ([0,1,14,16,18,19,17,2] : List Reg), t.regs i = s.regs i)
+    (mem : ∀ j, l.base ≤ j → j < l.mask → t.mem j = s.mem j) :
+    Active l e a xs ys t := by
+  have lo : l.base ≤ l.out := Nat.le_add_right ..
+  have hi : l.out ≤ l.mask := (show l.out ≤ l.pending from Nat.le_add_right ..).trans
+    (Nat.le_add_right ..)
+  have bound := stack_end (l := l) h.fits.2
+  refine ⟨h.data.keep ?_ (fun j hj => mem j (lo.trans hj)),
+    Stack.Records.keep h.tail (regs 17 (by decide))
+      (fun j hj hj' => mem j hj (hj'.trans_le (bound.trans hi))),
+    (regs 2 (by decide)).trans h.len,h.fits⟩
+  intro i hi
+  exact regs i (by simp at hi ⊢; tauto)
 
 def Answer (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
     (a : Region V b k) (s : D) :=
@@ -53,11 +72,7 @@ theorem Prepares.step (h : Prepares G ps l e x w H endAt s body)
   have copy := exec_copy (dst := 23) act.data.zero (Nat.two_pow_pos w)
   let u := t.set 23 (.inl 0)
   refine ⟨u,⟨3,by omega,.branch_neg (test.trans (by simp [pos])) copy⟩,
-    ⟨act.data.keep ?_ (fun _ _ _ => rfl),Stack.Records.keep act.tail rfl (fun _ _ _ => rfl),
-      act.len⟩,?_,fr⟩
-  · intro i hi
-    simp at hi
-    rcases hi with rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
+    act.retain (Frame.savedList copy.within _ (by decide)) (fun _ _ _ => rfl),?_,fr⟩
   rcases a with ⟨_|d,A,tape⟩
   · exact Decision.leaf rfl
   exact False.elim (pos (Nat.succ_pos _))
@@ -97,7 +112,7 @@ theorem controller_spec (h : Prepares G ps l e x w H endAt s body)
     rintro a xs ys d v ⟨live,⟨i,reached⟩,before⟩ tail vals fr
     simp only [List.map_cons,List.map_nil,descriptor,List.cons.injEq] at vals
     have act : Active l e a xs ys v := by
-      refine ⟨live.data.keep ?_ (fun j _ _ => congrFun fr.mem_eq j),tail,vals.2.1⟩
+      refine ⟨live.data.keep ?_ (fun j _ _ => congrFun fr.mem_eq j),tail,vals.2.1,live.fits⟩
       intro j hj
       apply fr.reg
       simp at hj

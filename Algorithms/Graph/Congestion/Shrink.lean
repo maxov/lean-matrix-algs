@@ -51,13 +51,11 @@ theorem shrink_spec {x y : ℝ} (zero : s.regs 0 = .inl 0) (one : s.regs 1 = .in
 theorem Active.keep {t : D} (h : Active l e a xs ys s)
     (fr : Frame (M := real) ({10,15,20,23} : Set Reg) ∅ s t) :
     Active l e a xs ys t := by
-  refine ⟨h.data.keep ?_ (fun j _ _ => congrFun fr.mem_eq j),
-    Stack.Records.keep h.tail (fr.reg 17 (by decide)) (fun j _ _ => congrFun fr.mem_eq j),
-    (fr.reg 2 (by decide)).trans h.len⟩
+  apply h.retain _ (fun i _ _ => congrFun fr.mem_eq i)
   intro i hi
   apply fr.reg
   simp at hi
-  rcases hi with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+  rcases hi with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
 
 def selected (G : Network V E) (ps : List (V → V)) (A : Finset V) (draw : Draw V b k) :=
   G.trim ps b A (G.sample ps b k A draw)

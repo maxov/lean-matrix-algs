@@ -16,7 +16,7 @@ theorem Produces.divide {d : D} {e : V ≃ Fin n} {x : Region V b k} {l : Layout
     (make : Produces G ps l e x w H endAt d extra game (Marked G ps l e))
     (input : WeightInput G e q a p w d) (adj : G.Adjacency q)
     (row : OutputsSlice d.mem r (Refinement.row e (last id ps)))
-    (sep : p+n ≤ r) (addr : l.base = r+n+n) (dep : x.remaining ≤ l.depth)
+    (sep : p+n ≤ r) (addr : l.base = r+n+n)
     (limit : l.limit ≤ endAt) (room : endAt < 2^w) :
     Divides G ps l e x w (H+49) endAt d extra (.seq game rightWeight) := by
   intro i A tape xs ys u z reach fit pos active wt aux safe
@@ -28,7 +28,7 @@ theorem Produces.divide {d : D} {e : V ≃ Fin n} {x : Region V b k} {l : Layout
     rw [Refinement.row_length] at hi
     exact keep j (.inl (by omega))
   obtain ⟨t,run,out,measured,divided,fr⟩ := ready.right h marked data adj
-    (limit.trans_lt room) addr sep prev (reach.fits dep)
+    (limit.trans_lt room) addr sep prev
   refine ⟨t,(first.seq run).mono ?_,out,measured,divided,
     fun j hj => (fr j (hj.imp_right (limit.trans ·))).trans (keep j hj)⟩
   rw [Nat.add_mul]
@@ -63,6 +63,6 @@ theorem maskedHierarchy {tape : Tape V b k}
   intro state t make hi d rows
   obtain ⟨stored,prev⟩ := rows.previous input sep first
   exact (make hi d rows).divide stored adj prev (sep.trans (Nat.le_add_right ..))
-    (by simp [layout]; omega) le_rfl ((fits_level _ hi).trans limit) room
+    (by simp [layout]; omega) ((fits_level _ hi).trans limit) room
 
 end GraphAlgorithms.Congestion.Network.Traversal
