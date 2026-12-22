@@ -59,7 +59,7 @@ theorem Running.extend (ok : G.Running a f F D) (size : Fintype.card V < 2^w)
     obtain ⟨amount,count,_,P,next,cost⟩ :=
       index.subtract ok.forest size (G.headAt f e) (abs_pos.mpr ne) (j := j) pay same
     rw [amount,count]
-    refine ⟨f-j,F ∩ live (f-j),P,
+    refine ⟨by simp,f-j,F ∩ live (f-j),P,
       ⟨ok.forest.retain pay,next,ok.queues.cancel hd tree pay,ok.list,rest,ok.hb,ok.hr⟩,
       ?_,splice_fee fee cost,sat.le,?_⟩
     · change credit a.supply a.sink (f-j) (F ∩ live (f-j)) < credit a.supply a.sink f F
@@ -71,7 +71,7 @@ theorem Running.extend (ok : G.Running a f F D) (size : Fintype.card V < 2^w)
     have step := ok.forest.link ne rt dis
     obtain ⟨P,next,cost⟩ := index.link step off size
     have drop := credit_link (b := a.supply) (r := a.sink) ok.forest.sub ne off
-    refine ⟨f,insert e F,P,⟨step,next,ok.queues.link hd,ok.list,ok.le,ok.hb,ok.hr⟩,
+    refine ⟨by simp,f,insert e F,P,⟨step,next,ok.queues.link hd,ok.list,ok.le,ok.hb,ok.hr⟩,
       drop,?_,le_rfl,fun _ _ run => .link hs reach rt ht ne rfl dis run⟩
     simp only [debt,Nat.add_zero,Nat.one_mul] at fee ⊢
     omega

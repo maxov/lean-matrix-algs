@@ -71,6 +71,23 @@ theorem Running.drain {a : Engine V E} (ok : G.Running a f F D)
       · simp only [EngineStep.collect,Nat.add_mul] at work ⊢
         omega
 
+theorem Running.drain_positive {a : Engine V E} (ok : G.Running a f F D)
+    (size : Fintype.card V < 2^w) (k : ℕ) :
+    ∀ z ∈ (G.drain w (Fintype.card V) k a).entries, 0 < z.2.2 := by
+  induction k generalizing a f F D with
+  | zero => simp [Network.drain]
+  | succ k ih =>
+    have step := ok.phase size
+    rw [Network.drain]
+    cases eq : G.phase a w (Fintype.card V) with
+    | none => simp
+    | some x =>
+      rw [eq] at step
+      change G.Advances a f F D w x at step
+      obtain ⟨_,_,_,next,_⟩ := step.step
+      intro z hz
+      exact (List.mem_append.mp hz).elim (step.positive z) (ih next z)
+
 def pathWidth (V : Type) [Fintype V] :=
   if Fintype.card V = 0 then 0 else Nat.log2 (Fintype.card V)+1
 
@@ -98,6 +115,11 @@ theorem fastExtract_spec (le : ∀ v, b v - r v ≤ G.net f v) (hb : ∀ u, 0 �
   rw [eq,zero_add] at cost
   exact ⟨proof.1,proof.1.cost (G.empty_forest f),proof.2.1,cost⟩
 
+
+theorem fast_positive (le : ∀ v, b v - r v ≤ G.net f v) (hb : ∀ u, 0 ≤ b u)
+    (hr : ∀ v, 0 ≤ r v) :
+    ∀ z ∈ (G.fastExtract b r f).entries, 0 < z.2.2 :=
+  (startEngine_spec le hb hr).drain_positive (pathWidth_size V) _
 
 theorem fast_entries (le : ∀ v, b v - r v ≤ G.net f v) (hb : ∀ u, 0 ≤ b u)
     (hr : ∀ v, 0 ≤ r v) :

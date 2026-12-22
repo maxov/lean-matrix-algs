@@ -98,6 +98,7 @@ def debt (G : Network V E) (f : E → ℝ) (F : Finset E) (D : V → V → Prop)
 
 structure Advances (G : Network V E) (a : Engine V E) (f : E → ℝ) (F : Finset E)
     (D : V → V → Prop) (w : ℕ) (z : EngineStep V E) : Prop where
+  positive : ∀ x ∈ z.transfer.toList, 0 < x.2.2
   step : ∃ j T L, G.Running z.next j T L ∧ fuel z.next j T < fuel a f F ∧
     z.splices + G.debt j T L ≤ G.debt f F D + (1+z.cuts)*(4*(1+3*w)) ∧
     pending z.next.supply z.next.sink j + z.transfer.toList.length ≤ pending a.supply a.sink f ∧

@@ -57,9 +57,10 @@ theorem Running.send (ok : G.Running a f F D) (size : Fintype.card V < 2^w)
   have drop := credit_drop (j := j) (b := a.supply) (r := a.sink)
     (b' := debit a.supply s q) (r' := debit a.sink t q) ok.forest.sub pay lt
   simp only [sendStep,eq,count]
-  refine ⟨f-j,F ∩ live (f-j),P,
+  refine ⟨?_,f-j,F ∩ live (f-j),P,
     ⟨ok.forest.retain pay,next,queues,sources.pop q,rest,debit_nn ok.hb bl,debit_nn ok.hr rl⟩,
     ?_,splice_fee fee cost,lt,?_⟩
+  · simp; exact pos
   · change credit (debit a.supply s q) (debit a.sink t q) (f-j) (F ∩ live (f-j)) <
       credit a.supply a.sink f F
     omega
