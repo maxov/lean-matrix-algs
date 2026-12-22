@@ -111,18 +111,20 @@ theorem extract_edits {w : ℕ} (size : Fintype.card V < 2^w)
   rw [z,Nat.add_zero] at bound
   exact bound.trans (Nat.mul_le_mul_right _ run.2.2)
 
+omit [DecidableEq V] [Fintype V] in
+theorem Bounded.live_subset {k : ℝ} (bd : G.Bounded f k) : live f ⊆ live G.cap := by
+  intro e he
+  rw [mem_live] at he ⊢
+  intro z
+  exact he (abs_nonpos_iff.mp (by simpa [z] using bd e))
+
 theorem Extraction.bounded {w : V → ℝ} {k : ℝ} {F : Finset E} {M : V → V → ℝ} {a : ℕ}
     (run : G.Extraction b w f F M a) (bd : G.Bounded f k) (hw : ∀ v, 0 ≤ w v) :
     G.Matching M b w k ∧
       (entries M).card ≤ (live b).card + (live w).card + (live G.cap).card := by
   obtain ⟨pos,row,col,cost,num⟩ := run.spec hw
-  have sf : live f ⊆ live G.cap := by
-    intro e he
-    rw [mem_live] at he ⊢
-    intro z
-    exact he (abs_nonpos_iff.mp (by simpa [z] using bd e))
   refine ⟨⟨pos,row,col,fun S => (cost S).trans ?_⟩,
-    num.trans (Nat.add_le_add_left (card_le_card sf) _)⟩
+    num.trans (Nat.add_le_add_left (card_le_card bd.live_subset) _)⟩
   rw [cut,mul_sum]
   exact sum_le_sum fun i _ => by
     rw [mul_left_comm k]

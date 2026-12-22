@@ -140,12 +140,7 @@ theorem game_support {U : Finset V} (L : Finset V) (d : V → ℝ)
     have := card_le_card lw
     have := card_sdiff_add_card_inter U L
     omega
-  have sub : live f ⊆ live (G.induced A).cap := by
-    intro e m
-    rw [mem_live] at m ⊢
-    intro eq
-    exact m (abs_nonpos_iff.mp (by simpa [eq] using load e))
-  exact ⟨le,card_le_card sub⟩
+  exact ⟨le,card_le_card load.live_subset⟩
 
 theorem Fair.game_matching
     (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
