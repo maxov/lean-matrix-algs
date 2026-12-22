@@ -2,6 +2,7 @@ module
 
 public import AlgorithmMath.Foundations.Probability.Conditional
 public import AlgorithmMath.Foundations.Probability.Rejection
+public import AlgorithmMath.Foundations.Probability.Weighted
 public import AlgorithmMath.Foundations.Program.TailRec
 
 /-!

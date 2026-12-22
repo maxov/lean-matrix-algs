@@ -1,0 +1,37 @@
+# Discrete randomness verification
+
+The target is a common interface for independent words and fair bits,
+with an explicit bound on work and randomness for adaptive algorithms.
+Keep exact-real arithmetic. Charge for the random source as well as its
+consumer. A failed or exhausted run counts against the failure budget.
+
+## Checklist
+
+- [x] Prove finite sampling bounds for arbitrary bounded continuation tests.
+- [ ] Prove the adaptive RAM composition rules.
+- [x] Prove the exact uniform and weighted laws, stopping and finite bit budgets.
+- [ ] Verify word and bit sources and their common RAM interface.
+- [ ] Demonstrate reuse in an independent randomized algorithm.
+- [ ] Transfer the joint elimination guarantee to discrete randomness.
+- [ ] Verify construction and refinement from graph, demand and discrete source.
+- [ ] Derive expected and high-probability time, space and randomness bounds.
+- [ ] Add regression proofs, export public APIs and update guides.
+- [ ] Run the full build, declaration audit and kernel replay.
+
+## Sampling mathematics
+
+Use [Weighted](../AlgorithmMath/Foundations/Probability/Weighted.lean)
+for uniform and nonnegative weighted choices with positive total mass.
+For a partition of the unit interval into d bins, each b-bit prefix
+represents a cell of width 2⁻ᵇ. A sample is certified once the entire
+cell lies in a bin. Every longer prefix returns the same answer.
+
+- [Dyadic](../AlgorithmMath/Foundations/Probability/Dyadic.lean) proves
+  convergence to the exact law and exhaustion probability at most 2d/2ᵇ.
+- [Consumption](../AlgorithmMath/Foundations/Probability/Consumption.lean)
+  proves the sampler needs at most ⌈log₂ d⌉ + 4 bits in expectation at any cap.
+- [Transfer](../AlgorithmMath/Foundations/Probability/Transfer.lean)
+  bounds the effect of finite resolution on a bounded continuation,
+  including batches of independent choices.
+- [Tests](../AlgorithmTests/Foundations/Discrete.lean) check probability
+  1/3, an impossible zero-weight outcome and an ambiguous two-bit cell.

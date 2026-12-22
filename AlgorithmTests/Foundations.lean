@@ -1,3 +1,4 @@
+import AlgorithmTests.Foundations.Discrete
 import AlgorithmTests.Foundations.IntegerSearch
 import AlgorithmTests.Foundations.Rational
 import AlgorithmTests.Foundations.Regression
