@@ -103,7 +103,8 @@ theorem StoredLayers.replay (hist : StoredLayers G l x.vertices y i endAt s.mem)
     (congrFun fr.mem_eq _).trans (rest j (by omega) (by omega) (by omega))
   have high (j) (hj : l.header ≤ j) (gj : j < r ∨ endAt ≤ j) : t.mem j = s.mem j :=
     (congrFun fr.mem_eq _).trans (rest j (by omega) (by omega) (by omega))
-  refine ⟨t,go,h.recover go (regs.trans kept) (by decide) low,by rw [fr.mem_eq]; exact out,
+  refine ⟨t,go,h.recover go (regs.trans kept) (by decide) (fun j hj => low j (by omega)),
+    by rw [fr.mem_eq]; exact out,
     ⟨ls,r,hist,len,(high _ le_rfl (by omega)).trans addr,eq,
       Algebraic.Record.keepSlice data (fun j hj gj => high j (by omega) (by omega)),room⟩,low,?_⟩
   intro j g

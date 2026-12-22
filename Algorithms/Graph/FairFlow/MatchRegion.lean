@@ -23,9 +23,8 @@ abbrev GameMemory (V : Type) [Fintype V] :=
 
 variable {I : GameMemory V} {finish : Block} {F : ℕ}
 
-structure Updates (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ)
+structure RoundStep (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ)
     (I : GameMemory V) (game : Block) : Prop where
-  start : ∀ ps l (A : Finset V) mem, I ps l A 0 (.start A) mem
   scratch : ∀ ps l A i y (d u : D), I ps l A i y d.mem →
     Kernel.Outside d u l.tmp A.card → I ps l A i y u.mem
   step : letI : FairRoutine V E := computedRoutine b
@@ -37,6 +36,10 @@ structure Updates (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ
         RoundFrame G order q a w endAt ps l x xs ys r.val u ∧
         I ps l x.vertices (r.val+1) (G.policy ps b (confidence b b) x.vertices y ε) u.mem ∧
         Preserved l endAt d u
+
+structure Updates (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ)
+    (I : GameMemory V) (game : Block) : Prop extends RoundStep G order b q a w H endAt I game where
+  start : ∀ ps l (A : Finset V) mem, I ps l A 0 (.start A) mem
 
 def Trims (G : Network V E) (order : Fin m ≃ E) (b q a w F endAt : ℕ)
     (I : GameMemory V) (finish : Block) :=
@@ -56,16 +59,17 @@ def matchRegion (game finish : Block) := locateDraw.seq ((playGame game).seq fin
 
 def matchCost (b H F : ℕ) := 20+(gameRounds b (confidence b b)*(H+15)+2+F)
 
-theorem LocalMask.of_rounds (updates : Updates G order b q a w H endAt I game)
+theorem RoundStep.run (updates : RoundStep G order b q a w H endAt I game)
     (trim : Trims G order b q a w F endAt I finish) :
-    LocalMask G order b q a w (matchCost b H F) endAt (matchRegion game finish) := by
+    MaskFor G b w (T*(H+15)+2+F) endAt ((playGame game).seq finish)
+      (fun ps l x s => Located G order q a w endAt ps l x s ∧
+        I ps l x.vertices 0 (.start x.vertices) s.mem) := by
   let _ : FairRoutine V E := computedRoutine b
-  apply LocalMask.of_located
-  intro ps l d A u xs ys s x h act wt
+  rintro ps l d A u xs ys s x ⟨h,init⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩
   obtain ⟨t,run,out,inv,legal,safe⟩ := fr.play (I := I ps l A) (game := game) (H := H)
-    (updates.start ps l A s.mem) (updates.scratch ps l A)
+    init (updates.scratch ps l A)
     (fun r y v f st ok => updates.step ps l x xs ys r y v f st ok _)
   obtain ⟨z,last,ready,price,base,mask,keep⟩ := trim ps l x xs ys _ t out inv legal
   refine ⟨z,(run.seq last).mono ?_,ready,price,⟨base,mask⟩,fun j hj => (keep j hj).trans (safe j hj)⟩
@@ -76,5 +80,12 @@ theorem LocalMask.of_rounds (updates : Updates G order b q a w H endAt I game)
   apply Nat.mul_le_mul_left
   rw [Nat.add_mul,Nat.add_mul]
   omega
+
+theorem LocalMask.of_rounds (updates : Updates G order b q a w H endAt I game)
+    (trim : Trims G order b q a w F endAt I finish) :
+    LocalMask G order b q a w (matchCost b H F) endAt (matchRegion game finish) := by
+  apply LocalMask.of_located
+  intro ps l d A u xs ys s x h act wt
+  exact updates.toRoundStep.run trim ps l d A u xs ys s ⟨h,updates.start ps l A s.mem⟩ act wt
 
 end GraphAlgorithms.Congestion.Network.Traversal

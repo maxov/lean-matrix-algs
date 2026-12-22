@@ -42,7 +42,7 @@ theorem RoundFrame.recover {prog : Block} (h : live i s) (go : ExecWithin w prog
     (saved : savedRound.map t.regs = savedRound.map s.regs)
     (untouched : ([0,1,17,18,19,20,21] : List Reg).all fun j =>
       prog.ops.all fun o => decide (Frame.destination o ≠ some j))
-    (mem : ∀ j, j < l.tmp → t.mem j = s.mem j) :
+    (mem : ∀ j, j < l.mask → t.mem j = s.mem j) :
     live i t := by
   have k := List.map_eq_map_iff.mp saved
   have fr := Frame.savedList go _ untouched
