@@ -18,6 +18,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
 
+[**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels. Producing the input partitions and converting the refined arrays to the solver's owner format remain separate steps.
+
 [**Joint guarantee**](../Algorithms/Graph/FairFlow/Execution.lean) uses the same event for the hierarchy trace, sparse applications and [all subsequent flow requests](../Algorithms/Graph/FairFlow/Final.lean). Choose distinct terminals, 0 < ε ≤ 1 and a positive integer Y ≥ 1/ε after sampling. The solver on the normalized graph returns a cut and a flow with acceptance bit one. [Restoring units](../Algorithms/Graph/FairFlow/Theory/Restore.lean) multiplies the flow by μ and inserts zero on deleted edges. This mathematical conversion gives a feasible flow of value q on the input graph and a cut of capacity at most (1+ε)q. The [restoration program](../Algorithms/Graph/FairFlow/Restore.lean) accepts the compact flow, its original indices, the full edge count m and μ. With k retained edges it takes at most 4m + 19k + 31 instructions through halt. It works for any shared ordering of the flow and indices. The [array identities](../Algorithms/Graph/FairFlow/Pages.lean) match the graph page of the solver to the compacted triples, and the reported flow to the restoration input in that same order.
 
 [**One solver execution**](../Algorithms/Graph/FairFlow/RestoredProgram.lean) starts with the solver header, terminals, owner labels and compact graph. After the 32 workspace pages it takes the original edge count, μ and the retained indices. The [report writer](../Algorithms/Matrix/Workspace/Expanded.lean) places the result beyond those inputs, so the full flow can exceed one page. The [owner table](../Algorithms/Graph/FairFlow/Query.lean) starts with a blank level. The program reads the source from the terminal pair and writes its singleton label in eight instructions. The extra time over the compact solver is bounded by 40 + 19k + 4m instructions. For fixed solver settings and hierarchy, changing the two terminals only changes cells 64 and 65 of the initial input. This identity does not require the machine to preserve its scratch pages after a run. On the same success event, `Certificate.restored` gives a validation bit of one, a cut mask and a feasible flow in the original edge order through halt. Producing the hierarchy and placing these inputs in memory remain separate steps.
@@ -33,7 +35,7 @@ import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
-import Algorithms.Graph.FairFlow.RestoredProgram
+import Algorithms.Graph.FairFlow.Refined
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -74,6 +76,9 @@ open GraphAlgorithms.Congestion
 #check Network.RawOutput.pages
 #check Network.Certificate.solve
 #check Network.Certificate.restored
+#check Refinement.run
+#check Network.Certificate.refined
+#check Network.Certificate.refined_answer
 #check Network.Balance.restored_program
 #check Network.Balance.retarget
 #check Network.scheduled_le

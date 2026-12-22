@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.RestoredProgram
+import Algorithms.Graph.FairFlow.Refined
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -140,6 +140,17 @@ example (a : ℝ) (ha : 0 ≤ a) :
     SC.risk (fun t : G.Sample =>
       G.Evaluates (G.sampled t) (qualityBound b (confidence b b)) (fairWidth b)) ≤ 1/2^b :=
   (SC.risk_mono (fun _ ok => ok.2.2.2.2)).trans (fractional a ha).sampled_evaluates
+
+-- Refinement handles a header with no vertices and an empty suffix.
+example : Refinement.Run (Equiv.refl (Fin 0)) id [] 8 :=
+  Refinement.run _ _ _ le_rfl (by decide) (by decide)
+
+-- The computed labels retain both the all-demand guarantee and later
+-- certified flow answers, even when the sink is isolated.
+example {H : ℕ} {t : net.Sample} (h : net.Certificate H t) :
+    net.Approximates (net.refined t) (qualityBound net.autoBits (confidence net.autoBits net.autoBits)) ∧
+    net.RestoredAnswer (net.refined t) 0 2 1 1 :=
+  ⟨h.refined.2.2.1,h.refined_answer (by decide) (by decide) zero_lt_one le_rfl (by norm_num)⟩
 
 -- The generator law on this graph includes the isolated vertex.
 example :

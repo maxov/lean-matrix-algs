@@ -1,0 +1,162 @@
+import Algorithms.Machine.Algebraic.Checked
+import Algorithms.Machine.RAM.Counted
+import Algorithms.Graph.Congestion.Theory.Representatives
+import Algorithms.Machine.Record.ScanRight
+import Algorithms.Matrix.Indexed.GroupPairs
+
+/-! Compute every suffix refinement in place. Adjacent label arrays
+are grouped from right to left, using one shared table above the arrays. -/
+noncomputable section
+namespace GraphAlgorithms.Congestion.Refinement
+open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+open RAMLib RAMLib.Algebraic
+variable {V : Type} {n w p a m : ℕ} {s : D} (e : V ≃ Fin n)
+
+def row (P : V → V) : Cells := List.ofFn fun i => .inl (labels e P i).val
+
+theorem row_length (P : V → V) : (row e P).length = n := List.length_ofFn
+
+theorem row_at {P : V → V} :
+    OutputsSlice s.mem p (row e P) ↔ Indices s p (labels e P) := by
+  constructor
+  · intro h i
+    simpa [row] using h i.val (by simp [row])
+  intro h i hi
+  simpa [row] using h ⟨i,by simpa [row] using hi⟩
+
+structure Head (n a w m p : ℕ) (s : D) : Prop extends Bounds s n where
+  zero : s.regs 0 = .inl 0
+  here : s.regs 6 = .inl p
+  table : s.regs 7 = .inl a
+  left : s.regs 12 = .inl m
+  fit : m < 2^w
+
+def step : Block :=
+  .seq (.op (.alu .wordSub 4 ![6,2])) <| .seq (.op (.copy 5 4)) <|
+  .seq groupPairs <| .seq (.op (.copy 6 4)) (.op (.alu .wordSub 12 ![12,1]))
+
+theorem step_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P Q : V → V)
+    (h : Head n a w (m+1) (p+n) s) (space : p+n+n ≤ a)
+    (x : OutputsSlice s.mem p (row e P)) (y : OutputsSlice s.mem (p+n) (row e Q)) :
+    ∃ t, ExecWithin w step s t (n*24+10) ∧ Head n a w m p t ∧
+      OutputsSlice t.mem p (row e (refineLabels e P Q)) ∧
+      ∀ j < a, j < p ∨ p+n ≤ j → t.mem j = s.mem j := by
+  have prev := exec_wordSub (dst := 4) h.here h.len (by omega : p+n < 2^w) (by omega)
+  rw [Nat.add_sub_cancel] at prev
+  let d := s.set 4 (.inl p)
+  have copy := exec_copy (s := d) (a := 4) (dst := 5) (n := p) rfl (by omega : p < 2^w)
+  let f := d.set 5 (.inl p)
+  obtain ⟨z,run,_,out,k,rest⟩ := groupPairs_spec (s := f) (p := p) (q := p)
+    ⟨h.one,h.len⟩ rfl rfl h.here h.table fit room.le (by omega) (by omega) space
+    (.inr le_rfl) (.inr (by omega)) ((row_at e).mp x) ((row_at e).mp y)
+  have slide := exec_copy (s := z) (a := 4) (dst := 6) (n := p)
+    (k 4 (by decide)) (by omega : p < 2^w)
+  have dec := exec_wordSub (s := z.set 6 (.inl p)) (a := 12) (b := 1) (dst := 12)
+    ((k 12 (by decide)).trans h.left) ((k 1 (by decide)).trans h.one) h.fit (by omega)
+  rw [Nat.add_sub_cancel] at dec
+  refine ⟨_,(prev.within.seq (copy.within.seq (run.seq (slide.seq dec).within))).mono (by omega),
+    ⟨⟨(k 1 (by decide)).trans h.one,(k 2 (by decide)).trans h.len⟩,
+      (k 0 (by decide)).trans h.zero,rfl,(k 7 (by decide)).trans h.table,rfl,
+      (Nat.lt_succ_self m).trans h.fit⟩,?_,?_⟩
+  · rw [row_at,labels_refine]
+    exact out
+  intro j lt sep
+  refine rest j ?_ sep
+  rintro ⟨i,rfl⟩
+  unfold pairAddress at lt
+  omega
+
+def scan : Block := .loop (belowLength 0 12) step
+
+theorem scan_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P : V → V) (ps : List (V → V))
+    (h : Head n a w ps.length (p+ps.length*n) s) (space : p+ps.length*n+n ≤ a)
+    (input : OutputsSlice s.mem p ((P :: ps).flatMap (row e))) :
+    ∃ t, ExecWithin w scan s t (ps.length*(n*24+12)+2) ∧ Head n a w 0 p t ∧
+      OutputsSlice t.mem p ((concreteLevels e P ps).flatMap (row e)) ∧
+      ∀ j < a, j < p ∨ p+ps.length*n ≤ j → t.mem j = s.mem j := by
+  have len : (P :: ps).dropLast.length = ps.length := by simp
+  have src : OutputsSlice s.mem p ((P :: ps).dropLast.flatMap (row e) ++ row e (last P ps)) := by
+    have eq := congrArg (List.flatMap (row e)) (List.dropLast_append_getLast (l := P :: ps) (by simp))
+    rw [List.flatMap_append,List.flatMap_singleton] at eq
+    unfold last
+    rwa [eq]
+  have go := Record.scanr_spec (test := belowLength 0 12) (body := step) (w := w)
+    (b := n*24+10) (a := a) (p := p) (row e) (row_length e) (refineLabels e) (Head n a w)
+    (fun _ _ _ h => wordLt_eval (Nat.two_pow_pos _) h.fit h.zero h.left)
+    (fun _ _ _ x y => step_spec e fit room x y) (P :: ps).dropLast (last P ps)
+    (by rw [len]; exact h) (by rw [len]; exact space) src
+  rw [len] at go
+  exact go
+
+def setup : Block :=
+  .seq (.op (.const 1 (.word 1))) <| .seq (.op (.load 2 0)) <| .seq (.op (.load 12 1)) <|
+  .seq (.op (.const 6 (.word 2))) <| .seq (.op (.alu .wordMul 7 ![12,2])) <|
+  .seq (.op (.alu .wordAdd 6 ![6,7])) (.op (.alu .wordAdd 7 ![6,2]))
+
+def scratch (n m : ℕ) := 2+m*n+n
+
+theorem setup_spec (zero : s.regs 0 = .inl 0)
+    (len : s.mem 0 = .inl n) (count : s.mem 1 = .inl m)
+    (small : m < 2^w) (room : scratch n m < 2^w) :
+    ∃ t, Exec w setup s t 7 ∧ Head n (scratch n m) w m (2+m*n) t ∧ t.mem = s.mem := by
+  unfold scratch at *
+  unfold setup
+  refine ⟨_,thenDo 6 (exec_word (by omega : 1 < 2^w)) <|
+    thenDo 5 (exec_read (a := 0) (v := .inl n) ?_ ?_ (Nat.two_pow_pos _)
+      (decide_eq_true (by omega : n < 2^w))) <|
+    thenDo 4 (exec_read (a := 1) (v := .inl m) ?_ ?_ (by omega) (decide_eq_true small)) <|
+    thenDo 3 (exec_word (by omega : 2 < 2^w)) <|
+    thenDo 2 (exec_wordMul (i := m) (j := n) ?_ ?_ small (by omega) (by omega)) <|
+    thenDo 1 (exec_wordAdd (u := 2) (v := m*n) ?_ ?_ (by omega))
+      (exec_wordAdd (u := 2+m*n) (v := n) ?_ ?_ room),
+    ⟨⟨rfl,rfl⟩,zero,rfl,rfl,rfl,small⟩,rfl⟩
+  all_goals first | rfl | exact zero | exact len | exact count
+
+def program : Block := .seq setup scan
+
+def cells (m : ℕ) (xs : List (V → V)) : Cells :=
+  .inl n :: .inl m :: xs.flatMap (row e)
+
+theorem fits (xs : List (V → V)) (len : xs.length = m+1)
+    (small : m < 2^w) (room : scratch n m < 2^w) : InputFits w (cells e m xs) := by
+  unfold scratch at room
+  constructor
+  · rw [cells,List.length_cons,List.length_cons,Record.cells_length _ (row_length e),len,Nat.succ_mul]
+    omega
+  intro x hx
+  simp only [cells,List.mem_cons,List.mem_flatMap,row,List.mem_ofFn] at hx
+  rcases hx with rfl|rfl|⟨P,_,j,rfl⟩
+  · exact decide_eq_true (by omega : n < 2^w)
+  · exact decide_eq_true small
+  exact decide_eq_true ((labels e P j).isLt.trans (by omega : n < 2^w))
+
+def Run (P : V → V) (ps : List (V → V)) (w : ℕ) :=
+  let src := cells e ps.length (P :: ps)
+  let dst := cells e ps.length (concreteLevels e P ps)
+  InputFits w src ∧ (∃ j, ExecutesSlice w (program.program 0) (.initList (.inl 0) src) dst j ∧
+    j ≤ ps.length*(n*24+12)+10) ∧
+    ∀ fuel, Clock.Space w (program.program 0) fuel (.initList (.inl 0) src) (ps.length*(n*24+12)+9)
+
+theorem run (P : V → V) (ps : List (V → V)) (wide : 8 ≤ w) (small : ps.length < 2^w)
+    (room : scratch n ps.length+n*n < 2^w) : Run e P ps w := by
+  have space : scratch n ps.length < 2^w := by omega
+  have pc : program.size < 2^w :=
+    lt_of_lt_of_le (by decide : program.size < 2^8) (Nat.pow_le_pow_right (by decide) wide)
+  have src := initial_slice (cells e ps.length (P :: ps))
+  rw [cells,outputsSlice_cons,outputsSlice_cons] at src
+  obtain ⟨d,start,h,mem⟩ := setup_spec rfl src.1 src.2.1 small space
+  obtain ⟨t,⟨j,le,go⟩,done,out,fr⟩ := scan_spec e (by unfold scratch at space; omega) room P ps h
+    le_rfl (by rw [mem]; exact src.2.2)
+  have dst : OutputsSlice t.mem 0 (cells e ps.length (concreteLevels e P ps)) := by
+    rw [cells,outputsSlice_cons,outputsSlice_cons]
+    have keep (i : ℕ) (lt : i < 2) : t.mem i = d.mem i := fr i (by unfold scratch; omega) (.inl lt)
+    rw [keep 0 (by decide),keep 1 (by decide),mem]
+    exact ⟨src.1,src.2.1,out⟩
+  have ok := fits e (concreteLevels e P ps) ((concreteLevels_same e P ps).length_eq.symm.trans
+    (levels_length P ps)) small space
+  have full : Clock.Checked w program _ t (ps.length*(n*24+12)+9) (ps.length*(n*24+12)+9) :=
+    Clock.Checked.of_within ((start.seq go).within.mono (by omega))
+  exact ⟨fits e _ rfl small space,checkedCells full pc done.zero (Nat.two_pow_pos _)
+    (by rw [zero_add]; exact ok.1) dst ok.2⟩
+
+end GraphAlgorithms.Congestion.Refinement
