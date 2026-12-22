@@ -1,0 +1,9 @@
+import Tests.Laplacian.Builder
+import Tests.Laplacian.Coalesce
+import Tests.Laplacian.Discrete
+import Tests.Laplacian.Laplacian
+import Tests.Laplacian.Online
+import Tests.Laplacian.Row
+import Tests.Laplacian.Sampling
+import Tests.Laplacian.Smoothing
+import Tests.Laplacian.Solver

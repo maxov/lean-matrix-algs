@@ -1,0 +1,109 @@
+# Laplacian factorization and solving
+
+For a graph with positive-weight connectivity and more than one vertex,
+solve **Lx = b** with zero-sum demand. Adding a constant to x leaves the
+energy unchanged. The solver compares its answer to L⁺b in the energy
+seminorm. The iteration theorem also identifies the centered answer.
+The program builds one random sparse factor and reuses it for each correction.
+
+Start with the [worked example](../../Examples/Laplacian.lean). Then try the
+[three-vertex path](../../Tests/Laplacian/Online.lean) with parallel edges.
+
+```lean
+import Algorithms.Laplacian.Results.KyngSachdeva
+
+#check Laplacian.factor_approx
+#check Laplacian.factor_sparse
+#check Laplacian.solve
+#check Laplacian.solve_iteration
+#check Laplacian.solve_cost
+#check Laplacian.LowDegree.factor_approx
+#check Laplacian.LowDegree.factor_sparse
+```
+
+## Choose a guarantee
+
+| Public name under `Laplacian` | Original result | What the client gets |
+|---|---|---|
+| `factor_approx` | [3.1](Results/Factorization.lean) | Uniform pivots. Approximation, expected size and a joint size, time and accuracy guarantee for 0 < η ≤ ½ and δ > 1. |
+| `factor_sparse` | [1.1](Results/Factorization.lean) | The uniform result with η = ½ and δ = 2. |
+| `solve` | [1.2](Results/Solver.lean) | A Moore–Penrose reference and a [ResultBound](Execution/Result.lean) with relative error ε > 0 and failure budget 1/n^δ. |
+| `solve_iteration` | [iteration12](Results/Iteration.lean) | After centering, the output matches the paper iteration with the factor pseudoinverse. |
+| `solve_cost` | [solver_cost](Results/Complexity.lean) | At δ = 2, starting from an enumeration of upper-triangle nonzeros, bounds on the deadline including fallback and the expected query budget. |
+| `LowDegree.factor_approx` | [B.1](Results/LowDegree.lean) | The low-degree policy gives deterministic sparsity and probabilistic accuracy. |
+| `LowDegree.factor_sparse` | [Result.always](Results/KyngSachdeva.lean) | Every supported output of the bounded low-degree driver has the required triangular form and size, including its fallback. |
+
+The verified end-to-end solve uses **uniform pivots**. Appendix B covers
+factorization. Import `Algorithms.Laplacian.Results.LowDegree` alone for
+the independent numbered result. For matrix inputs see the
+[COO factor](Results/SparseFactor.lean) and [COO solve](Results/SparseSolve.lean).
+
+## Source map
+
+Read the [Results](Results/) statements first. To work backwards from a
+theorem, follow the first line of its proof to the relevant setup or
+execution contract. For a forward reading order use these five steps.
+
+1. [Schur](Schur/) explains elimination of one vertex. [Elimination](Elimination/)
+   replaces the fill clique with samples. [Concentration](Concentration/)
+   bounds how the spectral error accumulates. The
+   [theory import](Theory.lean) stays independent of machine semantics.
+2. [Sampling](Sampling/) implements the necessary choices. [Factor](Factor/)
+   stores rows and packs the factor. The [shared state](Factor/Common/State.lean)
+   records the live pool, row representation and source requirements.
+3. Compare one [uniform round](Factor/Uniform/Round.lean) with one
+   [low-degree round](Factor/LowDegree/Round.lean). Both reuse
+   [storage](Factor/Storage/) and [sampling code](Factor/Common/Sample.lean).
+   The latter restricts pivots to control the number of samples on each run.
+4. [Execution](Execution/) computes parameters, budgets the run and handles
+   expiry. [Solve](Solve/) adds [refinement](Solve/Program.lean) and
+   [interprets the answer](Solve/Interpret.lean). The [bounded driver](Execution/Fallback.lean)
+   guarantees valid output even when it expires. Expiry counts toward failure.
+5. [Variants](Variants/) collects the [finite grid](Variants/Grid/Public.lean),
+   [supplied tickets](Variants/Tickets/Radix/Connected.lean) and
+   [positive shifts](Variants/Shifted/). Check which input and randomness
+   each variant assumes before comparing prices.
+
+## Reading the cost
+
+The [sparse conversion](Results/SparseMatrix.lean) uses
+`nnz(L) · (1 + ⌈log₂ n⌉)³` as a common scale. The word source multiplies
+this by `10 + precision ε` for the time bound. The bit source uses
+`13 + 480 · (1 + ⌈log₂ n⌉) + precision ε`. The query bound uses a separate
+multiplier of 1 or `80 · (1 + ⌈log₂ n⌉)`. See [the constants](Results/Complexity.lean).
+Here `Job.peak` counts instructions through fallback. It says nothing about
+peak memory. Exact-real field operations have unit cost.
+
+## Smoothing and shifted systems
+
+[Solver.ShiftedLaplacian](Solve/Solver/ShiftedLaplacian.lean) instantiates the same normal equation code as the coordinate-list example with an implicit incidence matrix and its transpose. It stores the graph once and the diagonal weights separately. It computes (L + μI)x at a query price of 54m + 36n + 241. With a diagonal preconditioner the assembled solver takes at most 23 + k(54m + 67n + 278) instructions. The action and bound follow from the operator laws.
+
+[The smoothing objective](Solve/Smoothing/Theory.lean) has unique minimizer Px. Gradient descent starting at zero converges for every bound B at least 1 + twice the maximum weighted degree, including disconnected graphs. These mathematical theorems do not require a machine representation.
+
+The [smoothing program](Solve/Smoothing/Work.lean) reads the three edge arrays, the input vector and k. It computes degrees in one scratch vector, takes their maximum (zero on empty input), and reuses the vector for Ly. The iterate starts at zero. Each [update](Solve/Smoothing/Step.lean) overwrites y in place, leaving the graph and input unchanged. `program_error` bounds the distance to any minimizer by (1 − 1/B)ᵏ times its Euclidean norm. `linear` charges at most 15n + 22m + 49 + k(19n + 38m + 30) instructions, including the result header and halt. The checked [unit edge](../../Tests/Laplacian/Smoothing.lean) reaches (1/3, −1/3) in one step within 207 instructions.
+
+## Laplacian refinement
+
+The [projection solver](Solve/Solver/Projection.lean) is a minimal instance for idempotent Laplacians. [Refinement.Basic](Solve/Theory/Basic.lean) starts at zero and adds a correction for b − Lx at each step. The [solver interface](Solve/Solver/Basic.lean) asks for a factor of two improvement in the energy seminorm only on the range of L. The [iteration input](Solve/Solver/Iteration.lean) contains the three edge arrays, a length-prefixed b and k. Consistency is a proof obligation. No solution or prepared solver data is encoded.
+
+For preparation time P and query time Q, [Solver.refinement](Solve/Solver/Work.lean) costs at most P + 4n + 31 + k(Q + 24n + 38m + 37) instructions through halt. Its answer satisfies the relative bound 2⁻ᵏ for every solution. The word bound in `Solver.work` allows space for three vectors and the solver's own scratch. A [two-vertex check](../../Tests/Laplacian/Solver.lean) verifies two iterations, including a zero residual, within 325 instructions.
+
+## Sparse refinement
+
+[Supplied factors](Solve/Refinement/SparseCost.lean) and [degree preconditioning](Solve/Refinement/LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](Solve/Shift.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [Algorithms.Cut.Uniform](../Cut/Uniform/Solver/Sparse.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../../docs/history/SPARSE_SOLVER.md) gives the full budgets through halt.
+
+## Sparsification and elimination
+
+[Exact compression](Schur/Coalesce/Work.lean) combines the two orientations of every unordered vertex pair and drops loops and zero totals. With z output edges, the result preserves every quadratic form and satisfies $z\le\min(m,n(n-1)/2)$. It costs at most $52+20n^2+17m+14z$ including halt. The algorithm uses quadratic space. The edge bound can be attained on a complete graph.
+
+[Schur elimination](Schur/Machine/Work.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../Cut/Uniform/Solver/Exact.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
+
+The [discrete solver](Variants/Grid/Public.lean) generates uniform random words or fair bits, verifies factor construction and refinement, and counts queries, time and peak storage. See the [framework guide](../../docs/DISCRETE_RANDOMNESS.md).
+
+For singular systems with supplied tickets, [the connected solver](Variants/Tickets/Radix/Connected.lean) accepts zero-sum demand. [The general solver](Variants/Tickets/Radix/Solve.lean) handles consistent demand even on disconnected graphs. [The factor theorem](Variants/Tickets/Radix/Paper.lean) gives tunable spectral accuracy and cubic-logarithmic expected size and work. The [verification inventory](../../docs/KYNG_SACHDEVA.md) describes the lossless radix ticket encoding and the [single-field alternative](Variants/Tickets/Laplacian/Solve.lean).
+
+[The randomized builder](Factor/Storage/Builder.lean) processes a uniform pivot from a pool, reads the live row, draws a clique batch and appends the new edges. The [path proof](Factor/Storage/Cost.lean) pays for stale entries, sampling and producing the packed factor. [The law](Elimination/Theory/Incidence/Law.lean) and [the execution bound](Factor/Storage/Measured.lean) use supplied exact-real tickets. [The checked solver](Variants/Shifted/Work.lean) constructs the factor, iterates and tests the residual on one store. See [the solver guide](../../docs/history/SPARSE_SOLVER.md) for the ticket law, simultaneous spectral event, logarithmic split schedule, second moments and step bounds.
+
+[Execution and randomness](../../docs/EXACT_RANDOMNESS.md) ·
+[Paper comparison](../../docs/KYNG_SACHDEVA.md) ·
+[Regression tests](../../Tests/Laplacian/) · [All chapters](../../README.md#library-guides)

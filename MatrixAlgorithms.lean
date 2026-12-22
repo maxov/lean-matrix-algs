@@ -1,7 +1,4 @@
-import LinearSolvers
-import MatrixKernels
+import Algorithms.Matrix
+import Algorithms.Solvers
 
-/-!
-Compatibility import for matrix kernels and iterative solvers.
-For new clients choose `MatrixKernels` or `LinearSolvers`.
--/
+/-! Compatibility import. New clients can use the subject imports above. -/

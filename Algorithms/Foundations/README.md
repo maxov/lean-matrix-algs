@@ -1,0 +1,28 @@
+# Foundations
+
+Start with a proof that makes no assumptions about how a computation runs.
+`import Algorithms.Foundations` collects the prerequisites shared by the
+subjects. The [theory audit](../../Audit.lean) checks the entire import closure.
+
+## Source map
+
+| Question | Read | Next application |
+|---|---|---|
+| Will the loop stop, and what does it charge? | [Recursion](Recursion/) and the [decreasing rank](Recursion/TailRec.lean) | [Lift the fold to a program](../Machine/Program/Recursion.lean) |
+| What happens if a trial is repeated? | [Probability](Probability/), [conditioning](Probability/Conditional.lean) and [rejection](Probability/Rejection.lean) | [Online expectation](../Machine/Randomness/Online/Expectation.lean) |
+| How many bits can a fraction need? | [Arithmetic](Arithmetic/) and [fraction growth](Arithmetic/Fraction.lean) | [Division examples](../../Tests/Bits/Fractions.lean) |
+
+A decreasing rank bounds the number of iterations. A potential also accounts
+for different prices at different states. In a randomized loop a bound on
+one draw only composes when its hypotheses still hold after earlier draws.
+Compare `reuse_counterexample` with `conditional_union`.
+
+```lean
+import Algorithms.Foundations
+#check RAMLib.TailRec.amortized
+#check RAMLib.Random.reuse_counterexample
+#check RAMLib.Random.conditional_union
+#check BitComplexity.Fraction.growth_bits
+```
+
+[Next chapter · Machine models](../Machine/README.md) · [All chapters](../../README.md#library-guides)

@@ -1,16 +1,16 @@
 # Frontier contribution candidates
 
-[The comparison](PROGRESS.md#frontier-comparison) records the revisions examined. Two small changes have no application-specific assumptions. They can be reviewed separately. Neither requires the operator layout or the exact-real machine.
+[The comparison](docs/history/PROGRESS.md#frontier-comparison) records the revisions examined. Two small changes have no application-specific assumptions. They can be reviewed separately. Neither requires the operator layout or the exact-real machine.
 
 ## Tail recursion on structured programs
 
-Propose `CslibFrontier.Computability.Program.TailRec`. The [mathematical recursion](AlgorithmMath/Foundations/Program/TailRec.lean) contains a Boolean guard, successor and decreasing natural rank. Its cost fold supports amortization and leaves the terminal credit intact. [The execution rule](RAMLib/Program/Recursion.lean) uses Frontier's `ExecWithin.loop_iter` and `loop_exit`. Separate proofs for accepted and rejected tests cover partial instruction sets. The rule charges the reached states even if the user has no closed form for the number of iterations.
+Propose `CslibFrontier.Computability.Program.TailRec`. The [mathematical recursion](Algorithms/Foundations/Recursion/TailRec.lean) contains a Boolean guard, successor and decreasing natural rank. Its cost fold supports amortization and leaves the terminal credit intact. [The execution rule](Algorithms/Machine/Program/Recursion.lean) uses Frontier's `ExecWithin.loop_iter` and `loop_exit`. Separate proofs for accepted and rejected tests cover partial instruction sets. The rule charges the reached states even if the user has no closed form for the number of iterations.
 
-The [GenericRAM specialization](RAMLib/GenericRAM/Recursion.lean) and [sparsest-cut application](SparsestCut/Uniform/LocalSearch/Work.lean) stay here. The rank in that application may exceed the machine word range.
+The [GenericRAM specialization](Algorithms/Machine/RAM/Recursion.lean) and [sparsest-cut application](Algorithms/Cut/Uniform/LocalSearch/Work.lean) stay here. The rank in that application may exceed the machine word range.
 
 ## GenericRAM frames and scratch registers
 
-Propose `CslibFrontier.Computability.GenericRAM.Frame`. [Frames](RAMLib/GenericRAM/Frame.lean) express agreement at exit. The [syntax checks](RAMLib/GenericRAM/Scratch.lean) use Frontier's enumeration of operations to check which registers survive. A scratch check also excludes stores. The [cut evaluator](SparsestCut/Uniform/LocalSearch/Score.lean) uses this to preserve caller state across two loops. An exit frame alone allows temporary changes. For applications requiring store confinement this project separately uses `WritesIn`.
+Propose `CslibFrontier.Computability.GenericRAM.Frame`. [Frames](Algorithms/Machine/Memory/Frame.lean) express agreement at exit. The [syntax checks](Algorithms/Machine/Memory/Scratch.lean) use Frontier's enumeration of operations to check which registers survive. A scratch check also excludes stores. The [cut evaluator](Algorithms/Cut/Uniform/LocalSearch/Score.lean) uses this to preserve caller state across two loops. An exit frame alone allows temporary changes. For applications requiring store confinement this project separately uses `WritesIn`.
 
 ## Reproduce the patch
 

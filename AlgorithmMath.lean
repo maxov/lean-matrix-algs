@@ -1,14 +1,3 @@
-import AlgorithmMath.Bits
-import AlgorithmMath.Discrepancy
-import AlgorithmMath.Foundations
-import AlgorithmMath.Graph
-import AlgorithmMath.Matrix
-import AlgorithmMath.NonuniformCut
-import AlgorithmMath.UniformCut
+import Algorithms.Theory
 
-/-!
-# Machine-independent mathematics
-
-Choose a subject such as `AlgorithmMath.Matrix` or `AlgorithmMath.Graph` for a
-smaller import. `Audit.lean` checks every module here for machine dependencies.
--/
+/-! Compatibility import. New clients can use the subject imports above. -/

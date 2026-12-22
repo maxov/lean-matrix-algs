@@ -1,10 +1,3 @@
-import SparsestCut.Nonuniform
-import SparsestCut.Uniform
+import Algorithms.Cut
 
-/-!
-# Sparsest cut
-
-Choose `SparsestCut.Uniform` for pricing walks (namespace `UniformCut`)
-or `SparsestCut.Nonuniform` for rounding an SDP point (namespace `SC`).
-The common sweep mathematics is in `AlgorithmMath.UniformCut.Sweep.Basic`.
--/
+/-! Compatibility import. New clients can use the subject imports above. -/

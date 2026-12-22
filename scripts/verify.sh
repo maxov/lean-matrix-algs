@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Run from the checkout root. The default Lake targets include AlgorithmTests.
+# Run from the checkout root. Replay all local declarations together once.
 set -euo pipefail
+python3 scripts/roots.py --check
 lake build
 lake env lean Audit.lean
+lake env lean --run scripts/Catalog.lean --tsv | python3 scripts/import_graph.py --check
+lake env lean --run scripts/Catalog.lean --references --tests --all | python3 scripts/proof_graph.py >/dev/null
 lake env python3 scripts/check-tutorials.py
 lake env python3 scripts/frontier-patch.py >/dev/null
-libraries=$(python3 -c 'import tomllib
-with open("lakefile.toml", "rb") as f:
-    print(*tomllib.load(f)["defaultTargets"])')
-for library in $libraries
-do
-  lake env lean --run Replay.lean "$library"
-done
+lake env lean --run Replay.lean

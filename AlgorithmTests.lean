@@ -1,11 +1,3 @@
-import AlgorithmTests.Bits
-import AlgorithmTests.Discrepancy
-import AlgorithmTests.Foundations
-import AlgorithmTests.Graph
-import AlgorithmTests.Matrix
-import AlgorithmTests.NonuniformCut
-import AlgorithmTests.UniformCut
+import Tests
 
-/-!
-Regression clients for all subjects. Production libraries never import this target.
--/
+/-! Compatibility import. New clients can use the subject imports above. -/

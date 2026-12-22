@@ -4,25 +4,29 @@ import Lean.Replay
 /-!
 Recheck a library and its local dependencies in a fresh environment with
 only external imports. Invoke with a Lake target, e.g.
-`lake env lean --run Replay.lean LinearSolvers`. Use `AlgorithmTests` to replay
-all regression clients. Include compatibility modules with their owning target.
+`lake env lean --run Replay.lean Solvers`. Use `Tests` for regression clients or
+`Compatibility` for all old entry points. With no argument replay the entire project once.
 -/
 open Lean
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let root := (args.headD "Discrepancy").toName
-  let libraries := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers, `GraphAlgorithms,
-    `BitComplexity, `Discrepancy, `SparsestCut, `AlgorithmTests]
-  unless args.length ≤ 1 && libraries.contains root do
-    throw <| IO.userError "Expected one project library name"
-  let aliases := if root == `LinearSolvers then #[`MatrixAlgorithms]
-    else if root == `SparsestCut then #[`UniformCut, `NonuniformCut]
-    else #[]
-  let source ← importModules ((#[root] ++ aliases).map fun n => { module := n }) {}
+  let roots := #[`Algorithms.Foundations, `Algorithms.Machine, `Algorithms.Matrix, `Algorithms.Solvers,
+    `Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Discrepancy, `Algorithms.Cut,
+    `Algorithms.Theory, `Tests, `Examples]
+  let compat := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers,
+    `GraphAlgorithms, `BitComplexity, `Discrepancy, `SparsestCut,
+    `MatrixAlgorithms, `UniformCut, `NonuniformCut, `AlgorithmTests]
+  let target := args.headD "all"
+  let imports := if target == "all" then roots ++ compat
+    else if target == "Compatibility" then compat
+    else roots.filter (fun n => n == target.toName || n == Name.str `Algorithms target)
+  unless args.length ≤ 1 && !imports.isEmpty do
+    throw <| IO.userError "Expected a project library name"
+  let source ← importModules (imports.map fun n => { module := n }) {}
   let mut deps : Array Import := #[]
   let mut count := 0
-  let isProj (n : Name) := libraries.contains n.getRoot || aliases.contains n
+  let isProj (n : Name) := roots.any (·.isPrefixOf n) || compat.contains n
   for n in source.header.moduleNames, md in source.header.moduleData do
     if isProj n then
       count := count + 1
@@ -47,4 +51,4 @@ def main (args : List String) : IO Unit := do
         unless c.isUnsafe || c.isPartial || (result.find? c.name).isSome do
           throw <| IO.userError s!"Missing after replay: {c.name}"
   if count == 0 then throw <| IO.userError "No project modules"
-  IO.println s!"{root} kernel replay succeeded for {count} modules."
+  IO.println s!"{target} kernel replay succeeded for {count} modules."

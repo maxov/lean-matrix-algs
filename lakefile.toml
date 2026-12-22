@@ -1,7 +1,7 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
 allowNonModules = true
-defaultTargets = ["AlgorithmMath", "RAMLib", "MatrixKernels", "LinearSolvers", "GraphAlgorithms", "BitComplexity", "Discrepancy", "SparsestCut", "AlgorithmTests"]
+defaultTargets = ["Foundations", "Machine", "Matrix", "Solvers", "Graph", "Laplacian", "Discrepancy", "Cut", "Theory", "Tests", "Examples", "Compatibility"]
 
 # Preserve elaboration of dependent indices in the original matrix proofs.
 moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
@@ -18,30 +18,49 @@ git = "https://github.com/cslib-community/cslib-frontier.git"
 rev = "552d1a36b4bb772c8cdf26274efcee06ea9d190d"
 
 [[lean_lib]]
-name = "AlgorithmMath"
+name = "Foundations"
+roots = ["Algorithms.Foundations"]
 
 [[lean_lib]]
-name = "RAMLib"
+name = "Machine"
+roots = ["Algorithms.Machine"]
 
 [[lean_lib]]
-name = "MatrixKernels"
+name = "Matrix"
+roots = ["Algorithms.Matrix"]
 
 [[lean_lib]]
-name = "LinearSolvers"
-roots = ["LinearSolvers", "MatrixAlgorithms"]
+name = "Solvers"
+roots = ["Algorithms.Solvers"]
 
 [[lean_lib]]
-name = "GraphAlgorithms"
+name = "Graph"
+roots = ["Algorithms.Graph"]
 
 [[lean_lib]]
-name = "BitComplexity"
+name = "Laplacian"
+roots = ["Algorithms.Laplacian"]
 
 [[lean_lib]]
 name = "Discrepancy"
+roots = ["Algorithms.Discrepancy"]
 
 [[lean_lib]]
-name = "SparsestCut"
-roots = ["SparsestCut", "UniformCut", "NonuniformCut"]
+name = "Cut"
+roots = ["Algorithms.Cut"]
 
 [[lean_lib]]
-name = "AlgorithmTests"
+name = "Theory"
+roots = ["Algorithms.Theory"]
+
+[[lean_lib]]
+name = "Tests"
+roots = ["Tests"]
+
+[[lean_lib]]
+name = "Examples"
+roots = ["Examples"]
+
+[[lean_lib]]
+name = "Compatibility"
+roots = ["AlgorithmMath", "RAMLib", "MatrixKernels", "LinearSolvers", "GraphAlgorithms", "BitComplexity", "Discrepancy", "SparsestCut", "MatrixAlgorithms", "UniformCut", "NonuniformCut", "AlgorithmTests"]

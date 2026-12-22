@@ -1,55 +1,66 @@
 # Verified matrix and graph algorithms
 
-Lean proofs of mathematical correctness, execution and cost on [CSLib Frontier](https://github.com/cslib-community/cslib-frontier/tree/552d1a36b4bb772c8cdf26274efcee06ea9d190d). Start with the [topic index](docs/TOPICS.md) for focused imports, assumptions and runnable examples across the project.
+Lean proofs of what algorithms compute, how they run and what they cost on
+[CSLib Frontier](https://github.com/cslib-community/cslib-frontier/tree/552d1a36b4bb772c8cdf26274efcee06ea9d190d).
 
-* **Find a theorem.** [Richardson convergence](AlgorithmMath/Matrix/Solver/Convergence.lean) and [Hermitian signing](AlgorithmMath/Discrepancy/Signing/Existence.lean) need no machine model. See the [pure imports and namespaces](docs/DEPENDENCIES.md).
-* **Combine algorithms.** Try a [sparse product](AlgorithmTests/Matrix/Product/Sparse.lean), [composite operator](AlgorithmTests/Matrix/Operator/Composite.lean), [iterative solver](AlgorithmTests/Matrix/Solver/Iteration.lean) or [randomized verifier](AlgorithmTests/Matrix/Randomized.lean).
-* **Use adaptive randomness.** [Exact randomized RAM](docs/EXACT_RANDOMNESS.md) covers uniform and weighted draws from independent words or fair bits, through [trace estimation](MatrixKernels/RowMajor/SampleTrace.lean) and the [Kyng–Sachdeva theorems](GraphAlgorithms/Sampled/Online/Paper.lean).
-* **Follow a proof.** Trace a [live call](AlgorithmTests/Matrix/Product/LiveProduct.lean) from [setup and execution](MatrixKernels/COO/MulVec.lean) to the [sparse kernel](MatrixKernels/COO/Kernel.lean). The [contributor guide](CONTRIBUTING.md) walks through adding an algorithm.
+[Reading paths](docs/NAVIGATION.md) · [Theorem index](docs/TOPICS.md) ·
+[Dependency map](docs/IMPORTS.md) · [Migration](docs/MIGRATION.md)
 
-## First reduction
+## Start with one proof
 
-Save this as `Distance.lean` and run `lake env lean Distance.lean` after building.
+[Multiply a sparse matrix](Examples/Sparse.lean) with two entries in the
+same position. Both contribute to the answer and both count toward the
+runtime. Follow the [definition](Algorithms/Matrix/Sparse/MulVec/Theory.lean),
+[correctness](Algorithms/Matrix/Sparse/MulVec/Correctness.lean) and
+[cost](Algorithms/Matrix/Sparse/MulVec/Complexity.lean).
 
 ```lean
-import MatrixKernels.Vector.Reduction
+import Algorithms.Matrix.Sparse.MulVec
 
-open MatrixAlgorithms Cslib.GenericRAM.Algebraic
-
-example : RealComputableInO Vector.squaredDistance (· + 1) Vector.PairInput.n :=
-  Vector.differenceSquared.sum_work
+#check Matrix.Sparse.mulVec_correct
+#check Matrix.Sparse.mulVec_run
+#check Matrix.Sparse.mulVec_work
 ```
 
-The reduction sums (xᵢ − yᵢ)² and takes at most 10n + 11 instructions including halt. [Compile your own summand](AlgorithmTests/Matrix/Vector/Reduction.lean) or [specialize the pure convergence theorem](AlgorithmTests/Matrix/Solver/Convergence.lean).
+For the [Laplacian solver](Algorithms/Laplacian/README.md), start with
+[one call](Examples/Laplacian.lean) and the [paper results](Algorithms/Laplacian/Results/KyngSachdeva.lean).
+The uniform solver builds a factor once and reuses it. The low-degree
+factorization gives a size bound on every output.
 
 ## Library guides
 
-Each row is a Lake target. Use `lake build MatrixKernels` for a whole library or `lake build MatrixKernels.COO.MulVec` for a single operation and its dependencies.
+Use `lake build Matrix` for a chapter and `import Algorithms.Matrix` in Lean.
+For just the mathematics use [Algorithms.Theory](docs/THEORY.md).
+Each chapter keeps its definitions and proofs beside the programs that use them.
 
-| Library | Use it for |
+| Chapter | What you can learn |
 |---|---|
-| [AlgorithmMath](AlgorithmMath/README.md#source-map) | Machine-independent results, including [linear algebra](AlgorithmMath/Matrix.lean) and [graph theory](AlgorithmMath/Graph.lean) |
-| [RAMLib](RAMLib/README.md#source-map) | Programs, effects, loop rules, arithmetic and randomness |
-| [MatrixKernels](MatrixKernels/README.md#source-map) | Vector, dense and sparse kernels, elimination, operators and Freivalds |
-| [LinearSolvers](LinearSolvers/README.md#source-map) | Iteration, preconditioning, supplied factors and projection |
-| [GraphAlgorithms](GraphAlgorithms/README.md#source-map) | Graph operators, cuts, elimination and the [Kyng–Sachdeva Laplacian solver](docs/KYNG_SACHDEVA.md) |
-| [BitComplexity](BitComplexity/README.md#source-map) | Tape programs and bit costs |
-| [Discrepancy](Discrepancy/README.md#source-map) | Certified signing algorithms |
-| [SparsestCut](SparsestCut/README.md#source-map) | [Uniform pricing walks](SparsestCut/Uniform/README.md) and [nonuniform rounding](SparsestCut/Nonuniform/README.md) |
-| [AlgorithmTests](AlgorithmTests/README.md#source-map) | Regression proofs and small clients for all subjects |
+| 1 · [Foundations](Algorithms/Foundations/README.md) | Recursion, finite probability and arithmetic bounds |
+| 2 · [Machine](Algorithms/Machine/README.md) | RAM programs, frames, costs, randomness and tape compilation |
+| 3 · [Matrix](Algorithms/Matrix/README.md) | Vector reductions, representations, operators, elimination, [dot products](Algorithms/Matrix/DotProduct/README.md) and Freivalds |
+| 4 · [Solvers](Algorithms/Solvers/README.md) | Richardson iteration, preconditioning, sparse factors and projection |
+| 5 · [Graph](Algorithms/Graph/README.md) | Incidence, energy, electrical responses, capacities and sweeps |
+| 6 · [Laplacian](Algorithms/Laplacian/README.md) | Schur complements, sampled factorization, refinement and [randomized cost](docs/EXACT_RANDOMNESS.md) |
+| 7 · [Discrepancy](Algorithms/Discrepancy/README.md) | Signing, Gaussian analysis, projection and rounding |
+| 8 · [Cut](Algorithms/Cut/README.md) | [Uniform pricing walks](Algorithms/Cut/Uniform/README.md) and [nonuniform rounding](Algorithms/Cut/Nonuniform/README.md) |
 
-The seven original umbrella imports still work. For focused imports, [look up or migrate existing code](docs/MIGRATION.md#update-an-existing-project).
+[Worked examples](Examples/README.md) use focused public imports.
+[Tests](Tests/README.md) cover edge cases and regression proofs.
+[Existing umbrella imports](docs/MIGRATION.md) remain available.
 
 ## Build and audit
 
-Use the [pinned Lean toolchain](lean-toolchain). An optional [Nix shell](shell.nix) is available. On a fresh checkout, `lake exe cache get` fetches Mathlib's cache.
+Use the [pinned Lean toolchain](lean-toolchain) or the [Nix shell](shell.nix).
+On a fresh checkout, `lake exe cache get` fetches Mathlib's cache.
 
 ```sh
 lake build
-lake env lean AlgorithmTests/Matrix/Product/Sparse.lean
+lake env lean Examples/Sparse.lean
+lake env lean --run scripts/Catalog.lean --math convergence
 lake env lean Audit.lean
 ```
 
-The default build includes `AlgorithmTests`. Run [all checks](CONTRIBUTING.md#verification), including guide snippets and kernel replay, with `bash scripts/verify.sh`.
+Run `bash scripts/verify.sh` for the [full checks](CONTRIBUTING.md#verification),
+including the documentation, dependency boundaries, axioms and kernel replay.
 
-See the [migration guide](docs/MIGRATION.md), [navigation audit](docs/NAVIGATION.md) and [upstream notes](UPSTREAM.md).
+[Contribute an algorithm](CONTRIBUTING.md) · [Frontier contributions](UPSTREAM.md)

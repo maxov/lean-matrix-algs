@@ -12,7 +12,7 @@ lake env lean --run scripts/Catalog.lean --tests Preconditioned two
 ```
 
 The first column gives the defining module. The second command searches only
-`AlgorithmMath`. The last command includes tests and
+`Algorithms.Theory`. The last command includes tests and examples and
 requires both substrings. For an import and namespace inventory,
 `lake env lean --run scripts/Catalog.lean --tsv > /tmp/catalog.tsv` emits
 direct dependencies and named constants. Use the [dependency map](docs/DEPENDENCIES.md)
@@ -21,32 +21,27 @@ to select a public import, then inspect the full type with Lean's `#check`.
 ## Where to put a change
 
 Find the topic in the [source maps](README.md#library-guides). Add a file
-under `Library/Topic/` when it provides a distinct contract. Import the
+under `Algorithms/Subject/Topic/` when it provides a distinct contract. Import the
 specific dependencies you use. A typical new operation follows
-[`COO.Basic`](AlgorithmMath/Matrix/COO/Basic.lean) for the mathematics,
-[`COO.Input`](MatrixKernels/COO/Input.lean) for encoding, and
-[`COO.MulVec`](MatrixKernels/COO/MulVec.lean) for the execution API.
+[`COO.Basic`](Algorithms/Matrix/Sparse/MulVec/Theory.lean) for the mathematics,
+[`COO.Input`](Algorithms/Matrix/Sparse/Encoding.lean) for encoding, and
+[`COO.MulVec`](Algorithms/Matrix/Sparse/MulVec.lean) for the execution API.
 Reuse the existing files when the new theorem concerns the same operation.
 
-Make a machine-independent result reachable from `AlgorithmMath/Subject.lean`.
-For instance, put a new vector identity in `AlgorithmMath/Matrix/Vector/`
-and expose it from [Matrix.lean](AlgorithmMath/Matrix.lean). Keep its
-machine proof under `MatrixKernels/Vector/`. Use `LinearSolvers/` for
-algorithms that iterate these operations. Keep `MatrixAlgorithms` as
-the declaration namespace across all three layers.
-Make the implementation reachable from `Library.lean`. Importing the final
-module in a chain suffices. Reserve the broad imports for clients. The
-[audit](Audit.lean) follows imports in both directions to check coverage
-and keep the mathematical entry points independent of machine semantics.
+Place machine-independent proofs under a `Theory` component of the topic,
+such as `Algorithms/Matrix/Vector/Theory/`. Use `Algorithms/Foundations/` for
+shared mathematical prerequisites. Run `python3 scripts/roots.py` to expose
+new files through their subject and the independent theory import.
+See the [boundaries](docs/DEPENDENCIES.md) for allowed dependencies.
 
 | Task | Starting point | What to prove |
 |---|---|---|
-| Mathematical lemma | Beside [vector definitions](AlgorithmMath/Matrix/Vector/Basic.lean), [elimination](AlgorithmMath/Matrix/Elimination/Basic.lean), [graph laws](AlgorithmMath/Graph/Core/Basic.lean) or the relevant pure model | State the result in terms of vectors, matrices or finite sets. |
-| Binary vector reduction | [Reduction example](AlgorithmTests/Matrix/Vector/Reduction.lean) and [scalar compiler](MatrixKernels/Vector/Scalar.lean) | State the summand and obtain a `Scalar` using `compile_scalar`. For an unsupported primitive, prove `Kernel.Binary` including its register frame. Use `sum_call`, `sum_run`, `sum_work`. |
-| Stored operator | [Families](MatrixKernels/Operator/Family.lean) and [transpose](MatrixKernels/Operator/Adjoint.lean) | Specify the shape, injective cell encoding, action, query price and one block. Prove `Implements` at arbitrary bases. Lift with `.plan`. |
-| Composite or solver | [Operator.Plans](MatrixKernels/Operator/Plans.lean) and [correction example](AlgorithmTests/Matrix/Tutorial.lean) | Compose certified plans. Prove action and price equations. Use `Solver.solve_time` or the sharper trajectory budget. Keep convergence hypotheses in the mathematical proof. |
-| New kernel | [Algebraic.Negation](RAMLib/Algebraic/Negation.lean), [routine API](RAMLib/Algebraic/Routine.lean) and [loop rules](RAMLib/GenericRAM/Loop.lean) | Specify representations and effects before choosing instructions. Charge setup, copies, conversions and final output. |
-| Application | [COO](LinearSolvers/Plans/NormalWork.lean) or [incidence](GraphAlgorithms/Solver/ShiftedLaplacian.lean) instance | Put shared constructions in the lowest applicable library. State data assumptions, preparation and any conditional or probabilistic guarantees separately. |
+| Mathematical lemma | Beside [vector definitions](Algorithms/Matrix/Vector/Theory.lean), [elimination](Algorithms/Matrix/Elimination/Theory.lean), [graph laws](Algorithms/Graph/Basic/Theory.lean) or the relevant pure model | State the result in terms of vectors, matrices or finite sets. |
+| Binary vector reduction | [Reduction example](Tests/Matrix/Vector/Reduction.lean) and [scalar compiler](Algorithms/Matrix/Vector/Scalar.lean) | State the summand and obtain a `Scalar` using `compile_scalar`. For an unsupported primitive, prove `Kernel.Binary` including its register frame. Use `sum_call`, `sum_run`, `sum_work`. |
+| Stored operator | [Families](Algorithms/Matrix/Operator/Family.lean) and [transpose](Algorithms/Matrix/Operator/Adjoint.lean) | Specify the shape, injective cell encoding, action, query price and one block. Prove `Implements` at arbitrary bases. Lift with `.plan`. |
+| Composite or solver | [Operator.Plans](Algorithms/Matrix/Operator/Plans.lean) and [correction example](Tests/Matrix/Tutorial.lean) | Compose certified plans. Prove action and price equations. Use `Solver.solve_time` or the sharper trajectory budget. Keep convergence hypotheses in the mathematical proof. |
+| New kernel | [Algebraic.Negation](Algorithms/Machine/Algebraic/Negation.lean), [routine API](Algorithms/Machine/Algebraic/Routine.lean) and [loop rules](Algorithms/Machine/RAM/Loop.lean) | Specify representations and effects before choosing instructions. Charge setup, copies, conversions and final output. |
+| Application | [COO](Algorithms/Solvers/Richardson/NormalWork.lean) or [incidence](Algorithms/Laplacian/Solve/Solver/ShiftedLaplacian.lean) instance | Put shared constructions in the lowest applicable library. State data assumptions, preparation and any conditional or probabilistic guarantees separately. |
 
 Prefer a file for a coherent concept. Keep a single definition with its
 mathematical laws. Put layouts and proofs of register updates in a separate
@@ -77,49 +72,49 @@ where they are relevant.
 * Before merging proofs, compare field, encoding, start state, allowed
   aliasing, returned registers, writes, width, cost and halt. Preserve
   existing public names with an alias and a dated deprecation when renaming.
-  If a module moves, update the [migration guide](docs/MIGRATION.md) and
+  If a module moves, update the [migration guide](docs/history/previous-MIGRATION.md) and
   [import table](docs/imports.tsv). Point every old path directly to the
   current module so the migration runs in one pass.
 
 ## Trace a sparse runtime result
 
-1. [COO.Basic](AlgorithmMath/Matrix/COO/Basic.lean) proves `mul_apply` by
+1. [COO.Basic](Algorithms/Matrix/Sparse/MulVec/Theory.lean) proves `mul_apply` by
    exchanging finite sums. An additional stored entry at the same coordinate
    contributes another term.
-2. [COO.Input](MatrixKernels/COO/Input.lean) decodes the prefix.
-   [COO.Layout](MatrixKernels/COO/Layout.lean) finds the vector and the first
+2. [COO.Input](Algorithms/Matrix/Sparse/Encoding.lean) decodes the prefix.
+   [COO.Layout](Algorithms/Matrix/Sparse/Layout.lean) finds the vector and the first
    free cell. No data have been overwritten.
-3. [COO.Kernel](MatrixKernels/COO/Kernel.lean) proves
+3. [COO.Kernel](Algorithms/Matrix/Sparse/MulVec/Kernel.lean) proves
    `product_spec`. It initializes the output, then scatters each contribution.
    The kernel takes exactly 4m + 16z + 7 instructions.
-4. [COO.MulVec](MatrixKernels/COO/MulVec.lean) proves `setup_spec`
+4. [Correctness](Algorithms/Matrix/Sparse/MulVec/Correctness.lean) proves `setup_spec`
    in 17 instructions. `mulVec_call` composes both exact runs and preserves
    memory outside the result. With room for labels, `mulVec_exact` adds the
    halt instruction to give exactly 4m + 16z + 25.
    `mulVec_time` specializes the block bound to initialized input.
-   `mulVec_run` applies [Realizes.executesSlice](RAMLib/Algebraic/Function.lean)
+   `mulVec_run` applies [Realizes.executesSlice](Algorithms/Machine/Algebraic/Function.lean)
    and includes halt. `mulVec_work` uses `workAt` to separate the address
    space from the amount of work.
-5. Compare the [live prefix](AlgorithmTests/Matrix/Product/LiveProduct.lean),
-   [client API](AlgorithmTests/Matrix/Product/Sparse.lean) and
-   [duplicate and empty-column cases](AlgorithmTests/Matrix/Product/SparseCases.lean).
+5. Compare the [live prefix](Tests/Matrix/Product/LiveProduct.lean),
+   [client API](Tests/Matrix/Product/Sparse.lean) and
+   [duplicate and empty-column cases](Tests/Matrix/Product/SparseCases.lean).
 
 ## Verification
 
 Import a production file from its topic or library root. Put new regression
-and guide clients in `AlgorithmTests/Subject/Name.lean`, with a focused import and
-an `example` or `#guard`. Import the file from `AlgorithmTests/Subject.lean`.
+and guide clients in `Tests/Subject/Name.lean`, with a focused import and
+an `example` or `#guard`. Import the file from `Tests/Subject.lean`.
 Keep broadly useful named proofs in production. Cover empty dimensions,
 repeated entries, ties, failure branches, dirty scratch and limiting widths
 where they affect the contract. Link the smallest useful example from the
-topic index. The [Lake configuration](lakefile.toml) builds `AlgorithmTests` by default.
+topic index. The [Lake configuration](lakefile.toml) builds `Tests` by default.
 
 During development, build a target and try its client independently.
 
 ```sh
-lake build MatrixKernels.COO.MulVec
-lake env lean AlgorithmTests/Matrix/Product/Sparse.lean
-lake build AlgorithmTests.Matrix
+lake build Algorithms.Matrix.Sparse.MulVec
+lake env lean Tests/Matrix/Product/Sparse.lean
+lake build Tests.Matrix
 ```
 
 With Python 3.11 or later, run `bash scripts/verify.sh` from the checkout root for a full check.
@@ -129,6 +124,6 @@ transitive axioms including private declarations. Only `propext`,
 runs independent snippets, checks the topic and umbrella imports and validates the source
 maps and migration table. The [patch generator](UPSTREAM.md#reproduce-the-patch)
 type-checks the two standalone Frontier candidates. [Replay](Replay.lean)
-imports each library in turn, including the test target, and rechecks local declarations in a
+imports all libraries, including tests and examples, and rechecks local declarations in a
 fresh kernel environment containing external dependencies. To isolate one
-library, run `lake env lean --run Replay.lean MatrixKernels`.
+library, run `lake env lean --run Replay.lean Matrix`.

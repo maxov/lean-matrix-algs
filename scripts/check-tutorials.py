@@ -10,18 +10,19 @@ from migrate_imports import migrate, read_moves
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs/TOPICS.md"
-GUIDES = [*sorted(ROOT.glob("*.md")), *sorted(ROOT.glob("*/README.md")),
-          *sorted(ROOT.glob("SparsestCut/*/README.md")), *sorted(ROOT.glob("docs/*.md"))]
+GUIDES = [*sorted(ROOT.glob("*.md")), *sorted((ROOT / "Algorithms").rglob("README.md")),
+          ROOT / "Tests/README.md", ROOT / "Examples/README.md", *sorted(ROOT.glob("docs/*.md"))]
 with (ROOT / "lakefile.toml").open("rb") as config:
     PACKAGE = tomllib.load(config)
 LIBRARIES = [target["name"] for target in PACKAGE["lean_lib"]]
 NAMESPACES = {
-    "AlgorithmMath.Foundations": "RAMLib", "AlgorithmMath.Matrix": "MatrixAlgorithms",
-    "AlgorithmMath.Graph": "GraphAlgorithms", "AlgorithmMath.Bits": "BitComplexity",
-    "AlgorithmMath.Discrepancy": "MatrixDiscrepancy", "AlgorithmMath.UniformCut": "UniformCut",
-    "AlgorithmMath.NonuniformCut": "SC", "MatrixKernels": "MatrixAlgorithms",
-    "LinearSolvers": "MatrixAlgorithms", "Discrepancy": "MatrixDiscrepancy",
-    "SparsestCut.Uniform": "UniformCut", "SparsestCut.Nonuniform": "SC",
+    "Algorithms.Foundations.Arithmetic": "BitComplexity", "Algorithms.Foundations": "RAMLib",
+    "Algorithms.Machine.Compilation": "BitComplexity", "Algorithms.Machine.Turing": "BitComplexity",
+    "Algorithms.Machine": "RAMLib", "Algorithms.Matrix.DotProduct": "BitComplexity",
+    "Algorithms.Matrix": "MatrixAlgorithms", "Algorithms.Solvers": "MatrixAlgorithms",
+    "Algorithms.Graph": "GraphAlgorithms", "Algorithms.Laplacian": "GraphAlgorithms",
+    "Algorithms.Discrepancy": "MatrixDiscrepancy", "Algorithms.Cut.Nonuniform": "SC",
+    "Algorithms.Cut": "UniformCut",
 }
 
 
@@ -80,8 +81,17 @@ def topic_examples():
 
 def public_examples():
     # Use separate environments so a missing re-export cannot be supplied
-    # by another library. The three compatibility imports have users too.
+    # by another library. The compatibility imports have users too.
     examples = {
+        "Algorithms.Foundations": ["RAMLib.TailRec.amortized", "BitComplexity.Fraction.growth_bits"],
+        "Algorithms.Machine": ["RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
+        "Algorithms.Matrix": ["Matrix.Sparse.mulVec_work", "Matrix.Freivalds.random_bits"],
+        "Algorithms.Solvers": ["MatrixAlgorithms.Solver.solve_work"],
+        "Algorithms.Graph": ["GraphAlgorithms.Cut.capacity_work"],
+        "Algorithms.Laplacian": ["Laplacian.solve", "Laplacian.LowDegree.factor_sparse"],
+        "Algorithms.Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
+        "Algorithms.Cut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
+        "Algorithms.Theory": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
         "AlgorithmMath": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
         "RAMLib": ["RAMLib.Algebraic.Negation.opposite_work"],
         "MatrixKernels": ["MatrixAlgorithms.Operator.Plan.query_work",
@@ -95,8 +105,8 @@ def public_examples():
         "UniformCut": ["UniformCut.RAM.reference"],
         "NonuniformCut": ["SC.Tapes.reduction"],
     }
-    expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] != "AlgorithmTests"
-                for root in lib.get("roots", [lib["name"]])}
+    expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] not in ("Tests", "Examples")
+                for root in lib["roots"] if root != "AlgorithmTests"}
     if examples.keys() != expected:
         raise ValueError(f"Update public examples for {examples.keys() ^ expected}")
     for module, decls in examples.items():
@@ -104,13 +114,10 @@ def public_examples():
 
 
 def check_test_locations():
-    for library in LIBRARIES:
-        if library == "AlgorithmTests":
-            continue
-        for path in [ROOT / f"{library}.lean", *(ROOT / library).rglob("*.lean")]:
-            for number, line in enumerate(path.read_text().splitlines(), 1):
-                if re.match(r"^\s*(example|#guard|#eval|#check|#print|#reduce)\b", line):
-                    yield f"{path.relative_to(ROOT)}:{number} belongs in AlgorithmTests"
+    for path in (ROOT / "Algorithms").rglob("*.lean"):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if re.match(r"^\s*(example|#guard|#eval|#check|#print|#reduce)\b", line):
+                yield f"{path.relative_to(ROOT)}:{number} belongs in Tests or Examples"
 
 
 def check_migration():
@@ -125,15 +132,20 @@ def check_migration():
         if actual != expected or migrate(actual, moves) != actual:
             yield f"Incorrect or non-idempotent import migration for {old}"
     pair = "import MatrixAlgorithms.PairReduction\nimport MatrixAlgorithms.Reductions\n"
-    if migrate(pair, moves) != "import MatrixKernels.Vector.Reduction\n":
+    if migrate(pair, moves) != "import Algorithms.Matrix.Vector.Reduction\n":
         yield "Expected one import for the combined reduction API"
 
 
 def check_source_maps():
     if LIBRARIES != PACKAGE["defaultTargets"]:
         yield "Include every library in the default build and kernel replay"
-    for library in LIBRARIES:
-        folder = ROOT / library
+    roots = [root for lib in PACKAGE["lean_lib"] if lib["name"] != "Compatibility"
+             for root in lib["roots"]]
+    compat = next(lib["roots"] for lib in PACKAGE["lean_lib"] if lib["name"] == "Compatibility")
+    for library in roots:
+        if library == "Algorithms.Theory":
+            continue
+        folder = ROOT.joinpath(*library.split("."))
         guide = folder / "README.md"
         if not guide.is_file():
             yield f"Missing guide for {library}"
@@ -147,8 +159,12 @@ def check_source_maps():
     for tool in ("Audit.lean", "Replay.lean", "scripts/Catalog.lean"):
         source = (ROOT / tool).read_text()
         names = re.search(r"let (?:roots|libraries|libs) := #\[([^]]+)\]", source)
-        if not names or re.findall(r"`(\w+)", names[1]) != LIBRARIES:
+        if not names or re.findall(r"`([\w.]+)", names[1]) != roots:
             yield f"Align the library list in {tool} with lakefile.toml"
+        if tool != "scripts/Catalog.lean":
+            names = re.search(r"let compat := #\[([^]]+)\]", source)
+            if not names or re.findall(r"`([\w.]+)", names[1]) != compat:
+                yield f"Align the compatibility list in {tool} with lakefile.toml"
 
 
 def main():

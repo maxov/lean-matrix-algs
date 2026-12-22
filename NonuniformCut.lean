@@ -1,5 +1,3 @@
-import SparsestCut.Nonuniform
+import Algorithms.Cut.Nonuniform
 
-/-!
-Compatibility import. New clients can import `SparsestCut.Nonuniform`.
--/
+/-! Compatibility import. New clients can use the subject imports above. -/
