@@ -32,6 +32,12 @@ theorem row_words (P : V → V) :
   simp only [f,label_index]
   rfl
 
+def regionalRows (U : Finset V) (ps : List (V → V)) :=
+  (concreteLevels (Fintype.equivFin V) id ps).map (labelsRow U)
+
+theorem rowCount {U : Finset V} {ps : List (V → V)} : (regionalRows U ps).length = ps.length+1 := by
+  rw [regionalRows,List.length_map,← (concreteLevels_same (Fintype.equivFin V) id ps).length_eq,levels_length]
+
 theorem arrays (ps : List (V → V)) :
     LevelOrder.arrays (numberLevels (vertices U) (parts (regionOrder U) ps)) =
       (concreteLevels (Fintype.equivFin V) id ps).map (labelsRow U) := by

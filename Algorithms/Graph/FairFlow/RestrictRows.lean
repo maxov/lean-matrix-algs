@@ -13,12 +13,6 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] {G : Network V E}
 local notation "N" => Fintype.card V
 local notation "enumV" => Fintype.equivFin V
 
-def regionalRows (U : Finset V) (ps : List (V → V)) :=
-  (concreteLevels enumV id ps).map (labelsRow U)
-
-theorem rowCount : (regionalRows U ps).length = ps.length+1 := by
-  rw [regionalRows,List.length_map,← (concreteLevels_same enumV id ps).length_eq,levels_length]
-
 theorem restricted_rows (U : Finset V) (ps : List (V → V)) :
     ((concreteLevels enumV id ps).map (Congestion.labels enumV)).flatMap
       (Levels.restricted (selection U) 3) = (regionalRows U ps).flatMap Levels.words := by

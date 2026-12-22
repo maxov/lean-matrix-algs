@@ -35,9 +35,12 @@ def arguments (b n m k : ℕ) (a : ℝ) :=
     (1/(precision l y : ℝ)) a
 
 def ownerRows (U : Finset V) (ps : List (V → V)) :=
-  let xs := (concreteLevels (Fintype.equivFin V) id ps).map (labelsRow U)
+  let xs := regionalRows U ps
   (Indexed.Levels.blank (U.card+3) (ps.length+1) ++ Indexed.Levels.rows 1 xs).set
     (U.card+1) (.inl 0)
+
+def arcCells (G : Network V E) (U : Finset V) (c : Option Bool → V → ℝ) :=
+  COO.triplesEnc.encode (COO.numbered (address U) (address U) (ordinary G U ++ stars U c))
 
 structure Payload (G : Network V E) (ps : List (V → V)) (U : Finset V)
     (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v)
@@ -45,7 +48,7 @@ structure Payload (G : Network V E) (ps : List (V → V)) (U : Finset V)
   owners : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 1)
     (ownerRows U ps)
   graph : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 2)
-    (COO.triplesEnc.encode (COO.numbered (address U) (address U) (ordinary G U ++ stars U c)))
+    (arcCells G U c)
 
 structure Prepared (G : Network V E) (b : ℕ) (ps : List (V → V)) (U : Finset V)
     (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v) (a : ℝ)
