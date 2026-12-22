@@ -21,16 +21,15 @@ theorem mean_sq_le {α : Type} {s : Finset α} (hs : s.Nonempty) (f : α → ℝ
 
 theorem av_sq_le [Fintype Ω] [Nonempty Ω] (f : Ω → ℝ) :
     av f ^ 2 ≤ av (fun z => (f z)^2) := by
-  simpa only [mean, card_univ, av] using mean_sq_le univ_nonempty f
+  simpa only [mean, card_univ, av, RAMLib.Random.mean] using mean_sq_le univ_nonempty f
 
 theorem av_bound [Fintype Ω] [Nonempty Ω] {f : Ω → ℝ} {c : ℝ}
     (h : ∀ w, f w ≤ c) : av f ≤ c :=
   (av_mono (g := fun _ => c) h).trans_eq (av_const c)
 
 theorem av_comm [Fintype Ω] {B : Type} [Fintype B] (f : Ω → B → ℝ) :
-    av (fun w => av (f w)) = av (fun b => av (fun w => f w b)) := by
-  unfold av
-  rw [← sum_div, ← sum_div, sum_comm, div_right_comm]
+    av (fun w => av (f w)) = av (fun b => av (fun w => f w b)) :=
+  RAMLib.Random.mean_comm f
 
 def bary (s : Finset V) (v : V → I → ℝ) : I → ℝ :=
   fun i => mean s (fun x => v x i)

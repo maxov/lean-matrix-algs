@@ -24,7 +24,7 @@ theorem euclidean_embedding (hd : Valid d) (hv : ∀ x y, energy (v x - v y) = d
   refine ⟨n, f, hsize, fun x y => ?_⟩
   rw [hf, ← hq]
   have he : energy (g x - g y) = av (fun w => (F w x - F w y)^2) := by
-    simp only [energy, av, g, Pi.sub_apply, ← sub_div, div_pow, ← sum_div,
+    simp only [energy, av, RAMLib.Random.mean, g, Pi.sub_apply, ← sub_div, div_pow, ← sum_div,
       Real.sq_sqrt (Nat.cast_nonneg (Fintype.card Ω))]
     rfl
   rw [he]

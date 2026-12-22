@@ -10,6 +10,8 @@ import Tests.Matrix.Operator.Shared
 import Tests.Matrix.Product.Bilinear
 import Tests.Matrix.Product.Dense
 import Tests.Matrix.Product.DenseCases
+import Tests.Matrix.Product.Diffusion
+import Tests.Matrix.Product.FromRecords
 import Tests.Matrix.Product.LiveProduct
 import Tests.Matrix.Product.RowMajor
 import Tests.Matrix.Product.Sparse
@@ -21,5 +23,6 @@ import Tests.Matrix.Vector.Pipeline
 import Tests.Matrix.Vector.Pointwise
 import Tests.Matrix.Vector.Reduction
 import Tests.Matrix.Vector.Reductions
+import Tests.Matrix.Scan
 
 /-! Regression suite for MatrixAlgorithms. Part of the separate `Tests` target. -/

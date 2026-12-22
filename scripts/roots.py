@@ -7,11 +7,14 @@ from migrate_imports import IMPORT, header_code
 ROOT = Path(__file__).resolve().parents[1]
 SUBJECTS = ("Foundations", "Machine", "Matrix", "Solvers", "Graph", "Laplacian", "Discrepancy", "Cut")
 # Focused convenience imports. Each remains within its own subject.
-TOPICS = ("Foundations.Probability", "Matrix.DotProduct", "Matrix.Sparse", "Matrix.Vector",
+PUBLIC_TOPICS = ("Foundations.Probability", "Foundations.Sequence", "Foundations.Optimization",
+                 "Machine.Record", "Machine.Sequence", "Machine.Traversal")
+TOPICS = (*PUBLIC_TOPICS, "Matrix.DotProduct", "Matrix.Sparse", "Matrix.Vector", "Matrix.Workspace",
           "Matrix.Operator", "Matrix.Dense", "Matrix.Elimination", "Matrix.Freivalds",
-          "Solvers.Richardson", "Graph.Energy", "Laplacian.Results", "Cut.Common")
+          "Solvers.Richardson", "Graph.Energy", "Graph.Congestion", "Graph.DynamicForest",
+          "Graph.FairFlow", "Laplacian.Results", "Cut.Common")
 THEORY = ("Matrix.DotProduct", "Cut.Uniform", "Cut.Nonuniform", "Matrix", "Solvers",
-          "Graph", "Laplacian", "Discrepancy", "Cut")
+          "Graph.Congestion", "Graph.DynamicForest", "Graph.FairFlow", "Graph", "Laplacian", "Discrepancy", "Cut")
 
 
 def source(name):
@@ -50,7 +53,7 @@ def generate():
         if not leaves:
             raise ValueError(f"No entry points for {name}")
         deps[name] = leaves
-        public = name == "Algorithms.Foundations.Probability"
+        public = name.removeprefix("Algorithms.") in PUBLIC_TOPICS
         head = "module\n\n" if public else ""
         keyword = "public import" if public else "import"
         yield name, head + "".join(f"{keyword} {m}\n" for m in sorted(leaves))

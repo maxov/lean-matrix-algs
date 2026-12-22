@@ -9,6 +9,9 @@ See the [topic index](../../docs/TOPICS.md#graph-algorithms) for focused imports
 | ∑ Rᵢ fᵢ² | [`flowEnergy_work`](Energy/Flow.lean) | ≤ 10m + 11 |
 | Oriented incidence Bx | [`Edges.incidence_work`](Incidence/Incidence.lean) | ≤ 14m + 22 |
 | Transposed incidence Bᵀy | [`Edges.transpose_work`](Incidence/Transpose.lean) | ≤ 4n + 23m + 29 |
+| Normalize capacities and return the unit | [`Edges.normalize_work`](Incidence/Unit.lean) | ≤ 21m + 28 |
+| Normalize and compact edges with original indices | [`Edges.reduceGraph_work`](Incidence/Compress.lean) | ≤ 65m + 75 |
+| Normalize, compact and compute the sampling parameter b | [`Edges.prepareGraph_work`](Incidence/Budget.lean) | ≤ 71m + 4b + 99 |
 | Weighted degree | [`Edges.degree_work`](Incidence/Degree.lean) | ≤ 4n + 22m + 26 |
 | Laplacian Lx | [`Edges.lap_work`](Incidence/Laplacian.lean) | ≤ 4n + 38m + 29 |
 | (x + y)ᵀL(x + y) | [`EnergySum.work`](Energy/Sum.lean) | ≤ 23n + 38m + 49 |
@@ -28,6 +31,9 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 | Apply the Laplacian | [Incidence](Incidence/) applies sparse operators. [LapMatrix](LapMatrix/) assembles a flat matrix. |
 | Score or select a cut | [Energy](Energy/) contains quadratic forms. [Cut](Cut/) adds capacity and scoring. [Sweep](Sweep/) selects a threshold. |
 | Compute electrical responses | [Electrical](Electrical/) covers the resolvent, power iteration and probe tables. |
+| Construct a congestion approximator | [Congestion](Congestion/) defines the all-demand guarantee. [Network.verified_approximator](FairFlow/VerifiedApproximator.lean) runs from the original graph arrays through halt, including fair flows and shipment extraction. The [proof map](../../docs/CONGESTION.md) covers the randomized hierarchy, corrected trimming and uniform cut application. |
+| Compute fair cuts and flows | [FairFlow](FairFlow/) includes [Input.scheduled](FairFlow/Construction.lean) for the sampled hierarchy with computed answers, sparse RAM calls, [signed extraction](Congestion/EngineRaw.lean) and a separate price for local preparation. |
+| Maintain paths in a changing forest | [DynamicForest](DynamicForest/) implements path queries and updates for signed flow extraction. |
 | Solve a system | Continue to the [Laplacian chapter](../Laplacian/README.md) for elimination, concentration, factorization and refinement. |
 
 [Mathematics](Theory.lean) · [Public root](../Graph.lean) · [Tests](../../Tests/Graph/) · [Project index](../../docs/TOPICS.md)

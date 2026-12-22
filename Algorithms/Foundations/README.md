@@ -10,6 +10,8 @@ subjects. The [theory audit](../../Audit.lean) checks the entire import closure.
 |---|---|---|
 | Will the loop stop, and what does it charge? | [Recursion](Recursion/) and the [decreasing rank](Recursion/TailRec.lean) | [Lift the fold to a program](../Machine/Program/Recursion.lean) |
 | What happens if a trial is repeated? | [Probability](Probability/), [conditioning](Probability/Conditional.lean) and [rejection](Probability/Rejection.lean) | [Online expectation](../Machine/Randomness/Online/Expectation.lean) |
+| How do we handle a stopping certificate? | [Optimization](Optimization/) covers multiplicative weights and early termination. | [Fair flows](../Graph/FairFlow/) |
+| How can we update an ordered path? | [Sequence](Sequence/) covers weighted trees, indices and traversal. | [Machine operations](../Machine/Sequence/) |
 | How many bits can a fraction need? | [Arithmetic](Arithmetic/) and [fraction growth](Arithmetic/Fraction.lean) | [Division examples](../../Tests/Bits/Fractions.lean) |
 
 A decreasing rank bounds the number of iterations. A potential also accounts

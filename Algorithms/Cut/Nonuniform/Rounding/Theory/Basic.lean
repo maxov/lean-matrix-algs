@@ -70,7 +70,7 @@ theorem prob_comp_equiv {A B : Type} [Fintype A] [Fintype B] (e : A ≃ B) (E : 
 theorem prob_witness {Ω : Type} [Fintype Ω] (E : Ω → Prop)
     (h : 0 < prob E) : ∃ w, E w := by
   by_contra! ha
-  simp [prob, ha, av] at h
+  simp [prob, ha, av, RAMLib.Random.mean] at h
 
 theorem coin_count (I : Type) [Fintype I] [DecidableEq I] (P : Plan V) :
     Fintype.card (Coins I P.radii) = 2^(Fintype.card I + P.radii.card) := by

@@ -9,11 +9,6 @@ namespace SC
 open Finset
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
 
-theorem av_prod {A B : Type} [Fintype A] [Fintype B] (f : A × B → ℝ) :
-    av f = av (fun a => av (fun b => f (a,b))) := by
-  simp only [av, Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul,
-    ← sum_div, div_div, mul_comm (Fintype.card B : ℝ)]
-
 abbrev Coins (I : Type) (R : Finset ℝ) := (I → Bool) × (↥R → Bool)
 
 /-- Chosen before sampling, independently of capacities and demands. -/

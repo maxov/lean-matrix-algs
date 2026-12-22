@@ -69,7 +69,7 @@ theorem grid_compress [DecidableEq V] {m : ℕ} (S : Fin m → Finset V) (f : Fi
     av (fun i => f (S i)) =
       ∑ B ∈ univ.image S, ((univ.filter fun i => S i = B).card : ℝ) / m * f B := by
   have h : ∀ i ∈ univ, S i ∈ univ.image S := fun i hi => mem_image_of_mem S hi
-  unfold av
+  unfold av RAMLib.Random.mean
   rw [← sum_fiberwise_of_maps_to' h f, Fintype.card_fin, sum_div]
   refine sum_congr rfl fun B _ => ?_
   rw [sum_const, nsmul_eq_mul, div_mul_eq_mul_div]
@@ -170,7 +170,7 @@ theorem radii_on_grid [DecidableEq V] {d : V → V → ℝ} (hd : Valid d) {r : 
     abs_sub_le_iff.mpr ⟨midpoint_shift hk (S x) (S y) (hs x) (hs y) hst hts X A U hf hg,
       midpoint_shift hk (S y) (S x) (hs y) (hs x) hts hst X A U hg hf⟩
   change |av (fun i : Fin m => f x i.val) - av (fun i : Fin m => f y i.val)| ≤ _
-  unfold av
+  unfold av RAMLib.Random.mean
   rw [Fin.sum_univ_eq_sum_range, Fin.sum_univ_eq_sum_range, Fintype.card_fin,
     ← sub_div, abs_div, abs_of_pos hm']
   refine (div_le_div_of_nonneg_right hsum hm'.le).trans ?_

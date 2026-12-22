@@ -10,6 +10,7 @@ For focused imports, see the [topic index](../../docs/TOPICS.md#vectors-and-orde
 |---|---|
 | Find a formula | [Math](Theory.lean) collects pure imports. [Types](Core/Theory/Types.lean) fixes the vector convention. [Core](Core/) contains common memory layouts. |
 | Process a vector | [Vector](Vector/) covers binary kernels, scalar compilation, reductions and pipelines. [Indexed](Indexed/) handles gathers and scatter-adds. [Order](Order/) handles sorting and medians. |
+| Reuse data across iterations | [Workspace](Workspace/) stores vectors and packed matrices on disjoint pages. It provides [operator calls](Workspace/Operator.lean), [pointwise updates](Workspace/Pointwise.lean), [counted loops](Workspace/Counter.lean) and [vector output](Workspace/Return.lean). |
 | Choose a matrix layout | Use [COO](Sparse/) for coordinate lists, [Dense](Dense/) for length-prefixed rows or [RowMajor](RowMajor/) for one contiguous table. |
 | Compare bit costs | [DotProduct](DotProduct/) compares a streaming tape algorithm with a compiled RAM program. |
 | Estimate a trace | [Dense.SampleTrace](RowMajor/SampleTrace.lean) proves unbiased estimation from a single uniformly chosen diagonal entry, including rejection, random generation and halt. |
@@ -206,7 +207,7 @@ Import [`Algorithms.Matrix.Operator.Plans`](Operator/Plans.lean) for [compositio
 
 [Solver](../Solvers/Richardson/Program.lean) runs x ↦ x + η B(b − Ax) on the two plans. Use `Solver.diagonalProblem` with a diagonal preconditioner, `Solver.solve_eq` for the returned iterate and `Solver.convergence` for the conditional error estimate. The [loop proof](../Solvers/Richardson/Loop.lean) establishes the live call. `Solver.solve_call` preserves the operator data and right-hand side, updates x in place and uses scratch after the input. `Solver.solve_run` charges the actual trajectory. For bounds T and U on each query, `Solver.solve_time` gives 23 + k(T + U + 21n + 33) through halt. `Solver.solve_work` gives the uniform asymptotic result. The minimum word width accounts separately for k, labels, input and workspace.
 
-[Normal.op](../Solvers/Richardson/NormalWork.lean) applies AᵀDA + μI using one rectangular coordinate list with z entries. [The transpose view](Operator/Adjoint.lean) swaps index pointers. [Operator.Sandwich](Operator/Sandwich.lean) shares the two views of A. The representation uses 3z + m + 11 cells. The bound with a diagonal preconditioner is 23 + k(21m + 67n + 32z + 282). `Normal.error` requires a solution and the stated contraction hypothesis. [The rectangular check](../../Tests/Solvers/Normal.lean) includes repeated coordinates.
+[Normal.op](../Solvers/Richardson/NormalWork.lean) applies AᵀDA + μI using one rectangular coordinate list with z entries. [The transpose view](Operator/Adjoint.lean) selects the index pointers during setup. [Workspace.adjoint_spec](Workspace/Operator.lean) reads the same resident page as a forward call. [Operator.Sandwich](Operator/Sandwich.lean) shares the two views of A. The representation uses 3z + m + 11 cells. The bound with a diagonal preconditioner is 23 + k(21m + 67n + 32z + 282). `Normal.error` requires a solution and the stated contraction hypothesis. [The rectangular check](../../Tests/Solvers/Normal.lean) includes repeated coordinates.
 
 ## One product, two results
 

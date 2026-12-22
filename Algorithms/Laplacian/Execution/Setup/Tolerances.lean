@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Execution.Setup.Header
-import Algorithms.Machine.IntegerSearch.Count
+import Algorithms.Machine.IntegerSearch.FieldLog
 
 /-! Round the confidence and reciprocal factor accuracy upwards. Double
 a field value for the solver precision to avoid an exponential word. -/
@@ -30,23 +30,15 @@ theorem round_spec {arg dst : Reg} {x : ℝ} (input : s.regs arg = .inr x)
   rw [show 4*⌈x⌉₊+4 = 1+(4*⌈x⌉₊+3) by omega]
   exact ⟨_,exec_zero.seq run,count,((Frame.set ..).mono (by simp) le_rfl).trans frame⟩
 
-def logarithm : Block :=
-  .seq (.op (.const 14 (.rational 1))) (countUntil 9 1 14 14 13)
+def logarithm : Block := fieldClog 9 1 14 13
 
 theorem log_spec (input : s.regs 9 = .inr ε⁻¹) (one : s.regs 1 = .inl 1)
     (fit : precision ε < 2^w) :
     ∃ t, Exec w logarithm s t (4*precision ε+4) ∧
       t.regs 13 = .inl (precision ε) ∧ Frame {13,14} ∅ s t := by
-  let y := s.set 14 (.inr 1)
-  have cut (i : ℕ) : (2:ℝ)^i < ε⁻¹ ↔ i < precision ε := by
-    rw [precision,Nat.lt_clog_iff_pow_lt Nat.one_lt_two,Nat.lt_ceil]
-    simp
-  obtain ⟨t,run,count,_,frame⟩ := countUntil_spec (s := y) (count := 13) (inc := 14)
-    (one := 1) (value := 14) (arg := 9) (fun i => (2:ℝ)^i) (by exact input) (by exact one)
-    (by rw [pow_zero]; rfl) (fun i d _ h => ⟨_,h,by rw [pow_succ,mul_two]⟩)
-    cut fit (by decide) (by decide) (by decide)
-  rw [show 4*precision ε+4 = 1+(4*precision ε+3) by omega]
-  exact ⟨_,exec_one.seq run,count,((Frame.set ..).mono (by simp) le_rfl).trans frame⟩
+  obtain ⟨t,run,count,_,frame⟩ := fieldClog_spec (count := 13) (value := 14)
+    input one fit (by decide) (by decide) (by decide)
+  exact ⟨t,run,count,frame⟩
 
 structure Counts (δ η ε : ℝ) (s : D) : Prop where
   a : s.regs 11 = .inl ⌈δ⌉₊

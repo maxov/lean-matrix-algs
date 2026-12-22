@@ -16,6 +16,7 @@ with (ROOT / "lakefile.toml").open("rb") as config:
     PACKAGE = tomllib.load(config)
 LIBRARIES = [target["name"] for target in PACKAGE["lean_lib"]]
 NAMESPACES = {
+    "Algorithms.Foundations.Arithmetic.PowerBound": "RAMLib",
     "Algorithms.Foundations.Arithmetic": "BitComplexity", "Algorithms.Foundations": "RAMLib",
     "Algorithms.Machine.Compilation": "BitComplexity", "Algorithms.Machine.Turing": "BitComplexity",
     "Algorithms.Machine": "RAMLib", "Algorithms.Matrix.DotProduct": "BitComplexity",

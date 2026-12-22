@@ -177,7 +177,7 @@ theorem sweep {V Ω : Type} [Fintype V] [DecidableEq V] [Fintype Ω] [Nonempty �
       K * av (fun ω => cost D (fun x y => |F ω x - F ω y|))) :
     ∃ S : Finset V, 0 < cost D (cut S) ∧ cost C (cut S) ≤ K * cost D (cut S) := by
   have hΩ : 0 < (Fintype.card Ω : ℝ) := by positivity
-  unfold av at hp hk
+  unfold av RAMLib.Random.mean at hp hk
   rw [div_pos_iff_of_pos_right hΩ] at hp
   rw [← mul_div_assoc, div_le_div_iff_of_pos_right hΩ] at hk
   obtain ⟨ω, hpos, hle⟩ := select_ratio

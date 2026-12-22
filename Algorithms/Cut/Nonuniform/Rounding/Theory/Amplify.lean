@@ -25,7 +25,7 @@ private theorem prob_complement [Nonempty Ω] (E : Ω → Prop) :
 
 private theorem av_tuple (f : Ω → ℝ) (m : ℕ) :
     av (fun w : Fin m → Ω => ∏ i, f (w i)) = (av f)^m := by
-  unfold av
+  unfold av RAMLib.Random.mean
   rw [← Fintype.prod_sum (κ := fun _ : Fin m => Ω) (fun _ w => f w)]
   simp only [prod_const, card_univ, Fintype.card_fin, Fintype.card_fun, Nat.cast_pow, div_pow]
 

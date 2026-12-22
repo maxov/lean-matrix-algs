@@ -5,6 +5,7 @@
   a part was omitted. A cut label belongs to only one level, so even
   identical cuts at different levels can carry different weights.
 -/
+import Algorithms.Matrix.Sparse.Theory.Scatter
 import Algorithms.Cut.Uniform.Analysis.Theory.Final
 import Algorithms.Cut.Common.Theory.FiniteSum
 
@@ -199,16 +200,16 @@ private theorem row_sum (g : Graph vs es src dst) (lay : Layout vs is test ls ow
 /-- Specify one scatter pass by its stream of writes. Repeated destinations
     and zero increments still contribute one update each. -/
 def scatter [DecidableEq B] (xs : List A) (key : A → B) (amount : A → ℝ) :=
-  let stream := xs.map (fun x => (key x, amount x))
-  ((fun b => total stream (fun p => if b = p.1 then p.2 else 0)), stream.length)
+  MatrixAlgorithms.COO.scatter xs key amount
 
 theorem scatter_spec [DecidableEq B] (xs : List A) (key : A → B) (amount : A → ℝ) (b : B) :
     (scatter xs key amount).1 b =
       total xs (fun x => if b = key x then amount x else 0) :=
-  total_map xs (fun x => (key x, amount x)) (fun p => if b = p.1 then p.2 else 0)
+  (MatrixAlgorithms.COO.scatter_spec xs key amount b).trans (total_map_sum _ _).symm
 
 theorem scatter_cost [DecidableEq B] (xs : List A) (key : A → B) (amount : A → ℝ) :
-    (scatter xs key amount).2 = xs.length := by simp [scatter]
+    (scatter xs key amount).2 = xs.length :=
+  MatrixAlgorithms.COO.scatter_cost xs key amount
 
 private theorem expand (xs : List A) (f : A → List B) (g : B → ℝ) :
     total (xs.flatMap f) g = total xs (fun a => total (f a) g) := by

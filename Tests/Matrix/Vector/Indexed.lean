@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.WeightedScatter
 import Algorithms.Matrix.Vector.Total
 
@@ -5,6 +6,13 @@ import Algorithms.Matrix.Vector.Total
 namespace MatrixAlgorithms.Indexed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 noncomputable section
+
+-- Equal pairs select the last position. Matching only one component
+-- leaves a separate representative.
+example :
+    let x : Fin 4 → Fin 4 := ![0,1,0,0]
+    let y : Fin 4 → Fin 4 := ![1,1,0,1]
+    List.ofFn (RAMLib.Sequence.lastMatch fun i => (x i,y i)) = [3,1,2,3] := by decide +kernel
 
 def repeatKey : Lookup := ⟨2, 1, fun _ => 0, fun _ => 3⟩
 def repeatAdd : Add := ⟨repeatKey, ![4,5]⟩
