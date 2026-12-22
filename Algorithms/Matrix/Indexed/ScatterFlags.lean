@@ -41,7 +41,7 @@ theorem labels_spec (zero : s.regs 11 = .inr 0)
       Frame (M := real) spare (targets e p xs) s t := by
   refine fromValues_spec (b := 3) (f := fun x => .inr (val x))
     (g := fun x => .inl (if 0 < val x then hi else lo)) ?_ ?_ base one start stop fromPtr
-    gap room sep fit src vals
+    (.inl gap) room sep fit src vals
   · intro x _ d keep bit
     exact labelFlag_spec ((keep 11 (by unfold spare; decide)).trans zero)
       ((keep 0 (by unfold spare; decide)).trans off)

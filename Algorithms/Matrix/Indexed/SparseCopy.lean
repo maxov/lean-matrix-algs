@@ -60,7 +60,7 @@ theorem writeFrom_spec {read : Block} {b : ℕ} {R : Set Reg} {f : V → ℕ ⊕
     (valid : ∀ x ∈ xs, admissible w (f x) = true)
     (base : s.regs 5 = .inl p) (one : s.regs 1 = .inl 1)
     (start : s.regs 3 = .inl j) (stop : s.regs 7 = .inl (j+xs.length))
-    (gap : p+n ≤ j) (room : j+xs.length < 2^w)
+    (gap : p+n ≤ j ∨ j+xs.length ≤ p) (cap : p+n ≤ 2^w) (room : j+xs.length < 2^w)
     (src : OutputsSlice s.mem j (Stable.keys e xs)) :
     ∃ t, ExecWithin w (writeFrom read) s t (xs.length*(b+6)+2) ∧
       (∀ x ∈ xs, t.mem (p+(e x).val) = f x) ∧ I xs.reverse t ∧
@@ -70,7 +70,7 @@ theorem writeFrom_spec {read : Block} {b : ℕ} {R : Set Reg} {f : V → ℕ ⊕
     ∀ x ∈ ys, d.mem (p+(e x).val) = f x
   have len : (xs.reverse.reverse.flatMap (Stable.cell e)).length = xs.length := by
     rw [List.reverse_reverse]; exact Stable.keys_length e xs
-  obtain ⟨t,run,out,_,fr⟩ := Record.collect_spec (w := w) (ptr := 3) (one := 1) (stop := 7) (is := [4])
+  obtain ⟨t,run,out,_,fr⟩ := Record.collectDisjoint_spec (w := w) (ptr := 3) (one := 1) (stop := 7) (is := [4])
     (xs := xs.reverse) (enc := Stable.cell e) (R := insert 4 (insert 21 R)) (W := targets e p xs)
     (body := .seq read (storeAt 23 21 5 4)) (b := b+2) P
     (fun _ => rfl) (by decide) (by intro x; simp [Record.Valid,Stable.cell,admissible]; omega)
@@ -129,7 +129,7 @@ theorem write_spec (h : Provided load e p w value s) (fit : ∀ v, value v < 2^w
       obtain ⟨u,get,val,k⟩ := live.get idx (fit x)
       exact ⟨u,get,val,live.keep (k.reg 6 (by decide)) (k.reg 22 (by decide))
         (fun i _ => congrFun k.mem_eq i),k⟩)
-    (fun x _ => decide_eq_true (fit x)) base one start stop gap room src
+    (fun x _ => decide_eq_true (fit x)) base one start stop (.inl gap) (by omega) room src
   exact ⟨t,go,out,fr.mono (by simp) le_rfl⟩
 
 end MatrixAlgorithms.Indexed.SparseCopy

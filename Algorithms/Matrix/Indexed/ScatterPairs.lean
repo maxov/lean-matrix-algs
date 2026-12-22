@@ -21,7 +21,7 @@ theorem fromValues_spec
     (base : s.regs 5 = .inl p) (one : s.regs 1 = .inl 1)
     (start : s.regs 3 = .inl j) (stop : s.regs 7 = .inl (j+xs.length))
     (fromPtr : s.regs 6 = .inl a)
-    (gap : p+n ≤ j) (room : j+xs.length < 2^w)
+    (gap : p+n ≤ j ∨ j+xs.length ≤ p) (room : j+xs.length < 2^w)
     (sep : p+n ≤ a) (fit : a+xs.length < 2^w)
     (src : OutputsSlice s.mem j (Stable.keys e xs)) (vals : OutputsSlice s.mem a (xs.map f)) :
     ∃ t, ExecWithin w (fromValues op) s t (xs.length*(b+8)+2) ∧
@@ -73,14 +73,14 @@ theorem fromValues_spec
         rw [safe.reg i (by simp [hi])]
         simp [m,v,Data.set,hi]
       exact fun i _ => congrFun safe.mem_eq i)
-    (fun x hx => (valid x hx).2) base one start stop gap room src
+    (fun x hx => (valid x hx).2) base one start stop gap (by omega) room src
   rw [show 2+b+6 = b+8 by omega] at go
   exact ⟨u,go,out,fr.mono (by intro i; simp [spare]) le_rfl⟩
 
 theorem fields_spec {val : V → ℝ} (base : s.regs 5 = .inl p) (one : s.regs 1 = .inl 1)
     (start : s.regs 3 = .inl j) (stop : s.regs 7 = .inl (j+xs.length))
     (fromPtr : s.regs 6 = .inl a)
-    (gap : p+n ≤ j) (room : j+xs.length < 2^w)
+    (gap : p+n ≤ j ∨ j+xs.length ≤ p) (room : j+xs.length < 2^w)
     (sep : p+n ≤ a) (fit : a+xs.length < 2^w)
     (src : OutputsSlice s.mem j (Stable.keys e xs))
     (vals : OutputsSlice s.mem a (xs.map (fun x => .inr (val x)))) :
