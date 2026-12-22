@@ -7,14 +7,13 @@ import Algorithms.Matrix.Indexed.BitGather
 import Algorithms.Matrix.Indexed.ChargeRows
 import Algorithms.Matrix.Indexed.FillWord
 import Algorithms.Matrix.Indexed.GroupPairs
-import Algorithms.Matrix.Indexed.Identity
 import Algorithms.Matrix.Indexed.LevelScan
 import Algorithms.Matrix.Indexed.MarkCompact
-import Algorithms.Matrix.Indexed.MarkSelected
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.ScatterFlags
+import Algorithms.Matrix.Indexed.SelectedScan
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MaskedSplit
