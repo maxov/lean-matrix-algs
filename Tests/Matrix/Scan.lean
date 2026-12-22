@@ -77,6 +77,19 @@ example :
   exact ⟨j,run,cost⟩
 
 
+/- Split between two live sentinels, leaving the keys and the gap intact. -/
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic Kernel in
+example {s : D} {x d : Vec 4} (head : Bounds s 4) (zero : s.regs 0 = .inl 0)
+    (left : s.regs 4 = .inl 10) (right : s.regs 5 = .inl 15)
+    (weights : Holds s 10 d) (keys : Holds s 15 x)
+    (nn : ∀ i, 0 ≤ d i) (pos : 0 < ∑ i, d i) :
+    ∃ t, ExecWithin (M := real) 8 splitAt s t (splitTime 4-6) ∧ Holds t 10 (splitMask x d) ∧
+      Holds t 15 x ∧ t.mem 14 = s.mem 14 ∧ t.mem 36 = s.mem 36 := by
+  obtain ⟨t,go,out,_,fr⟩ := splitAt_spec (w := 8) head zero left right weights keys
+    (by decide) (by decide) (by decide) nn pos
+  exact ⟨t,go,out,fun i => (fr _ (by omega) (by omega)).trans (keys i),
+    fr 14 (by decide) (by decide),fr 36 (by decide) (by decide)⟩
+
 open Indexed.Mark
 
 /-- The second level reuses the first level's buffer. Both equalities

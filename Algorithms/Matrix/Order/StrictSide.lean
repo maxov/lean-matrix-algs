@@ -41,22 +41,29 @@ def makeMask (upper : Bool) : Block :=
   .seq (.op (.copy 4 17)) <|
   .seq (.op (.const 21 (.rational 1))) (update (strictMask upper))
 
-theorem makeMask_spec (upper : Bool) (h : Vectors x d s) (center : s.regs 19 = .inr a)
-    (room : n+2+n ≤ 2^w) :
+theorem makeMaskAt_spec (upper : Bool) (h : Vectors x d s z q) (center : s.regs 19 = .inr a)
+    (fit : z < 2^w) (size : n < 2^w) (sep : z+n ≤ q) (room : q+n ≤ 2^w) :
     ∃ t, Exec w (makeMask upper) s t (1+(1+(1+(n*10+2)))) ∧
-      Holds t 1 (fun i => side upper a (x i)) ∧ t.regs 0 = .inl 0 ∧ t.mem 0 = s.mem 0 := by
-  let m := (s.set 4 (.inl 1)).set 21 (.inr 1)
+      Holds t z (fun i => side upper a (x i)) ∧ t.regs 0 = .inl 0 ∧ Outside s t z n := by
+  let m := (s.set 4 (.inl z)).set 21 (.inr 1)
   have head : Bounds m n := ⟨h.one,h.len⟩
-  have left : m.regs 4 = .inl 1 := rfl
+  have left : m.regs 4 = .inl z := rfl
   obtain ⟨t,run,_,out,k,fr⟩ := update_spec (element := strictMask upper) (b := 5)
-    (v := fun i => side upper a (x i)) head left (by omega : n < 2^w) (by omega)
+    (v := fun i => side upper a (x i)) head left size (by omega)
     (by cases upper <;> decide) (by
       intro i u pref
       exact strictMask_spec (i := i.val) upper ((pref.keep 7 (by decide)).trans h.keys)
         pref.idx ((pref.keep 19 (by decide)).trans center) (pref.keep 21 (by decide))
         (by omega) ((pref.rest _ (by omega)).trans (h.data i)))
   exact ⟨t,(exec_copy h.weights (by omega)).seq (exec_one.seq run),out,
-    (k 0 (by decide)).trans h.zero,fr 0 (by omega)⟩
+    (k 0 (by decide)).trans h.zero,fr⟩
+
+theorem makeMask_spec (upper : Bool) (h : Vectors x d s) (center : s.regs 19 = .inr a)
+    (room : n+2+n ≤ 2^w) :
+    ∃ t, Exec w (makeMask upper) s t (1+(1+(1+(n*10+2)))) ∧
+      Holds t 1 (fun i => side upper a (x i)) ∧ t.regs 0 = .inl 0 ∧ t.mem 0 = s.mem 0 := by
+  obtain ⟨t,go,out,ptr,fr⟩ := makeMaskAt_spec upper h center (by omega) (by omega) (by omega) room
+  exact ⟨t,go,out,ptr,fr 0 (by omega)⟩
 
 end
 end MatrixAlgorithms.Tournament

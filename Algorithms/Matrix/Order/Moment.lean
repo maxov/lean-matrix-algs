@@ -52,17 +52,17 @@ theorem moment_one {i : Fin n} (key : s.regs 7 = .inl p) (mass : s.regs 17 = .in
 def score (x d : Vec n) (a : ℝ) := ∑ i, contribution a (x i) (d i)
 def moments : Block := .seq (.op (.const 20 (.rational 0))) (reduce moment)
 
-theorem moments_spec (h : Vectors x d s) (center : s.regs 19 = .inr a)
-    (room : n+2+n ≤ 2^w) :
+theorem momentsAt_spec (h : Vectors x d s z q) (center : s.regs 19 = .inr a)
+    (size : n < 2^w) (sep : z+n ≤ q) (room : q+n ≤ 2^w) :
     ∃ t, ExecWithin w moments s t (1+(1+(1+(n*13+2)))) ∧
       t.regs 11 = .inr (score x d a) ∧ t.regs 20 = .inr 0 ∧
-      t.regs 19 = .inr a ∧ Vectors x d t ∧ t.mem = s.mem := by
+      t.regs 19 = .inr a ∧ Vectors x d t z q ∧ t.mem = s.mem := by
   let m := s.set 20 (.inr 0)
   have head : Bounds m n := ⟨h.one,h.len⟩
   obtain ⟨t,run,res,keep,mem⟩ := reduce_spec (element := moment) (b := 9)
-    (fun i => contribution a (x i) (d i)) head (by omega : n < 2^w) (by
+    (fun i => contribution a (x i) (d i)) head size (by
       intro i u k same idx
-      obtain ⟨v,e,out⟩ := moment_one (w := w) (x := x) (d := d) (p := n+2) (q := 1)
+      obtain ⟨v,e,out⟩ := moment_one (w := w) (x := x) (d := d) (p := q) (q := z)
         ((k 7 (by decide)).trans h.keys) ((k 17 (by decide)).trans h.weights) idx
         ((k 19 (by decide)).trans center) (show u.regs 20 = .inr 0 from k 20 (by decide))
         (fun j => (congrFun same _).trans (h.data j))
@@ -76,6 +76,13 @@ theorem moments_spec (h : Vectors x d s) (center : s.regs 19 = .inr a)
       (keep 0 (by decide)).trans h.zero,(keep 7 (by decide)).trans h.keys,
       (keep 17 (by decide)).trans h.weights,fun j => (congrFun mem _).trans (h.data j),
       fun j => (congrFun mem _).trans (h.mass j)⟩,mem⟩
+
+theorem moments_spec (h : Vectors x d s) (center : s.regs 19 = .inr a)
+    (room : n+2+n ≤ 2^w) :
+    ∃ t, ExecWithin w moments s t (1+(1+(1+(n*13+2)))) ∧
+      t.regs 11 = .inr (score x d a) ∧ t.regs 20 = .inr 0 ∧
+      t.regs 19 = .inr a ∧ Vectors x d t ∧ t.mem = s.mem :=
+  momentsAt_spec h center (by omega) (by omega) room
 
 end
 end MatrixAlgorithms.Tournament
