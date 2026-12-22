@@ -54,18 +54,44 @@ theorem testNumber_succ (i : I) :
   unfold testNumber
   omega
 
+theorem testNumber_lt (i : I) : testNumber i < Fintype.card I := by
+  have h := ((rowOrder I).symm (some i)).isLt
+  rw [← testNumber_succ,Fintype.card_option] at h
+  omega
+
+theorem testNumber_injective : Function.Injective (testNumber (I := I)) := by
+  intro i j eq
+  apply Option.some.inj
+  apply (rowOrder I).symm.injective
+  exact Fin.ext (by rw [← testNumber_succ,← testNumber_succ,eq])
+
+def testOrder (I : Type) [Fintype I] : I ≃ Fin (Fintype.card I) :=
+  Equiv.ofBijective (fun i => ⟨testNumber i,testNumber_lt i⟩)
+    ((Fintype.bijective_iff_injective_and_card _).mpr
+      ⟨fun _ _ eq => testNumber_injective (congrArg Fin.val eq),(Fintype.card_fin _).symm⟩)
+
+theorem testOrder_list :
+    List.ofFn (testOrder I).symm = (univ : Finset I).toList.reverse := by
+  apply List.ext_getElem
+  · simp
+  intro i hi hj
+  rw [List.getElem_ofFn]
+  apply (testOrder I).injective
+  rw [Equiv.apply_symm_apply]
+  apply Fin.ext
+  change i = testNumber _
+  apply Nat.succ.inj
+  simp only [Nat.succ_eq_add_one,testNumber_succ]
+  have p : i+1 < Fintype.card (Option I) := by simp at hj; simp; omega
+  suffices (rowOrder I) ⟨i+1,p⟩ = some ((univ : Finset I).toList.reverse[i]) by
+    exact congrArg Fin.val ((rowOrder I).eq_symm_apply.mpr this)
+  change rowAt _ = _
+  simp [rowAt,options]
+
 /-- The two signs occupy adjacent rows, starting at the first
 ordinary membership after the special row numbered zero. -/
 def signedOrder (I : Type) [Fintype I] : I × Bool ≃ Fin (Fintype.card (I × Bool)) :=
-  RAMLib.Sequence.pairedNumbering testNumber (by
-    intro i
-    have h := ((rowOrder I).symm (some i)).isLt
-    rw [← testNumber_succ,Fintype.card_option] at h
-    omega) (by
-    intro i j eq
-    apply Option.some.inj
-    apply (rowOrder I).symm.injective
-    exact Fin.ext (by rw [← testNumber_succ,← testNumber_succ,eq]))
+  RAMLib.Sequence.pairedNumbering testNumber testNumber_lt testNumber_injective
 
 theorem signedOrder_val (i : I) (b : Bool) :
     (signedOrder I (i,b)).val = testNumber i * 2 + b.toNat := rfl

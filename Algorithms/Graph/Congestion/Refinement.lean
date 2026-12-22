@@ -137,14 +137,15 @@ def Run (P : V → V) (ps : List (V → V)) (w : ℕ) :=
     j ≤ ps.length*(n*24+12)+10) ∧
     ∀ fuel, Clock.Space w (program.program 0) fuel (.initList (.inl 0) src) (ps.length*(n*24+12)+9)
 
-theorem run (P : V → V) (ps : List (V → V)) (wide : 8 ≤ w) (small : ps.length < 2^w)
-    (room : scratch n ps.length+n*n < 2^w) : Run e P ps w := by
+theorem program_spec (P : V → V) (ps : List (V → V)) (zero : s.regs 0 = .inl 0)
+    (src : OutputsSlice s.mem 0 (cells e ps.length (P :: ps)))
+    (small : ps.length < 2^w) (room : scratch n ps.length+n*n < 2^w) :
+    ∃ t, ExecWithin w program s t (ps.length*(n*24+12)+9) ∧
+      Head n (scratch n ps.length) w 0 2 t ∧
+      OutputsSlice t.mem 0 (cells e ps.length (concreteLevels e P ps)) := by
   have space : scratch n ps.length < 2^w := by omega
-  have pc : program.size < 2^w :=
-    lt_of_lt_of_le (by decide : program.size < 2^8) (Nat.pow_le_pow_right (by decide) wide)
-  have src := initial_slice (cells e ps.length (P :: ps))
   rw [cells,outputsSlice_cons,outputsSlice_cons] at src
-  obtain ⟨d,start,h,mem⟩ := setup_spec rfl src.1 src.2.1 small space
+  obtain ⟨d,start,h,mem⟩ := setup_spec zero src.1 src.2.1 small space
   obtain ⟨t,⟨j,le,go⟩,done,out,fr⟩ := scan_spec e (by unfold scratch at space; omega) room P ps h
     le_rfl (by rw [mem]; exact src.2.2)
   have dst : OutputsSlice t.mem 0 (cells e ps.length (concreteLevels e P ps)) := by
@@ -152,10 +153,18 @@ theorem run (P : V → V) (ps : List (V → V)) (wide : 8 ≤ w) (small : ps.len
     have keep (i : ℕ) (lt : i < 2) : t.mem i = d.mem i := fr i (by unfold scratch; omega) (.inl lt)
     rw [keep 0 (by decide),keep 1 (by decide),mem]
     exact ⟨src.1,src.2.1,out⟩
+  exact ⟨t,(start.seq go).within.mono (by omega),done,dst⟩
+
+theorem run (P : V → V) (ps : List (V → V)) (wide : 8 ≤ w) (small : ps.length < 2^w)
+    (room : scratch n ps.length+n*n < 2^w) : Run e P ps w := by
+  have space : scratch n ps.length < 2^w := by omega
+  have pc : program.size < 2^w :=
+    lt_of_lt_of_le (by decide : program.size < 2^8) (Nat.pow_le_pow_right (by decide) wide)
+  have src := initial_slice (cells e ps.length (P :: ps))
+  obtain ⟨t,go,done,dst⟩ := program_spec e P ps rfl src small room
   have ok := fits e (concreteLevels e P ps) ((concreteLevels_same e P ps).length_eq.symm.trans
     (levels_length P ps)) small space
-  have full : Clock.Checked w program _ t (ps.length*(n*24+12)+9) (ps.length*(n*24+12)+9) :=
-    Clock.Checked.of_within ((start.seq go).within.mono (by omega))
+  have full := Clock.Checked.of_within go
   exact ⟨fits e _ rfl small space,checkedCells full pc done.zero (Nat.two_pow_pos _)
     (by rw [zero_add]; exact ok.1) dst ok.2⟩
 

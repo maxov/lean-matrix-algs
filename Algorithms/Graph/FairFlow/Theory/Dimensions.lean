@@ -16,6 +16,11 @@ structure Dimensions (G : Network V E) (C : I → Finset V) (N : ℕ) : Prop whe
   entries : testEntries C ≤ N
   pos : 0 < N
 
+omit [DecidableEq V] in
+theorem Dimensions.reindex {J : Type} [Fintype J] (d : G.Dimensions C N) (π : J ≃ I) : G.Dimensions (C ∘ π) N := by
+  refine ⟨d.vertices,d.edges,(Fintype.card_congr π).trans_le d.rows,?_,d.pos⟩
+  exact (π.sum_comp (fun i => (C i).card)).trans_le d.entries
+
 theorem Ready.dimensions {U : Finset V} {c : Option Bool → V → ℝ}
     {nn : ∀ i v, v ∈ U → 0 ≤ c i v} {ps : List (V → V)} {K : ℝ}
     (h : G.Ready U c nn ps K N) :

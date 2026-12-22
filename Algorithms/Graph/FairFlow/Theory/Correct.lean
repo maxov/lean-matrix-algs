@@ -16,6 +16,13 @@ def Controls := ∀ d : V → ℝ, (∑ v, d v) = 0 →
 variable {G C K} {d : V → ℝ} {r b δ u : ℝ} {hr : 0 ≤ r} {s t : V} {S : Finset V}
   {f j : E → ℝ}
 
+theorem Controls.reindex {J : Type} (h : G.Controls C K) (π : J ≃ I) : G.Controls (C ∘ π) K := by
+  intro d bal test
+  apply h d bal
+  intro i
+  simpa using test (π.symm i)
+
+
 theorem CertifiedFamily.controls {F : Finset (Finset V)} {N : ℕ}
     (h : G.CertifiedFamily F K N) : G.Controls (fun i : ↥F => i.val) K :=
   fun d bal t => h.routes d bal fun U m => t ⟨U,m⟩
