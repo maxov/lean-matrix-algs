@@ -15,6 +15,7 @@ lake env lean --run Replay.lean RAMLib
 | Prove a live subroutine | [GenericRAM](GenericRAM/) connects execution to results, frames, composition, register renaming and loops. Begin with [Realization](GenericRAM/Realization.lean). |
 | Work with field values | [Algebraic](Algebraic/) covers arithmetic, arrays, scratch allocation and assembled programs. [Negation](Algebraic/Negation.lean) is a complete example. |
 | Round or change fields | [IntegerSearch](IntegerSearch/) gives ordered-field rounding. [Rational](Rational/) transports an execution between fields. [Denominator](Denominator/) extracts a reduced denominator. |
+| Draw fresh randomness during execution | [Randomized](Randomized/) provides the execution model. [Online.Contract](Randomized/Contract.lean) covers exact limiting laws, termination, costs and deadlines. [Weighted](Randomized/Weighted/Cost.lean) samples arbitrary nonnegative real weights of positive sum. [Guide](../docs/EXACT_RANDOMNESS.md). |
 | Run a randomized algorithm | [Client.verify](Sampling/Words/Client.lean) combines generated words or fair bits with a clocked program. [Adaptive.law](Sampling/Adaptive.lean) measures early stopping. [Guide](../docs/DISCRETE_RANDOMNESS.md). |
 | Sample weighted outcomes | [Weighted](Sampling/Weighted/Law.lean) accepts nonnegative weights and reports ambiguous prefixes. [Prefix](Sampling/Prefix.lean) gives the exact law and expected queries with adaptive fair bits. |
 | Bound peak memory | [Clock.loop](GenericRAM/Peak.lean) charges retained cells and one iteration of transient storage. |

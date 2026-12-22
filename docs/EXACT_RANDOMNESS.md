@@ -1,8 +1,54 @@
 # Exact randomized RAM and Kyng–Sachdeva
 
-This checklist tracks the work following the [finite word solver](DISCRETE_RANDOMNESS.md).
-The goal is to recover the exact adaptive law of [SparseCholesky](https://arxiv.org/pdf/1605.02353#page=5)
-with a fixed machine word width. The existing grid algorithm remains available.
+The [public theorems](../GraphAlgorithms/Sampled/Online/Paper.lean)
+verify factorization and solving from fresh random words or fair bits.
+Import `GraphAlgorithms.Sampled.Online.Complexity` and open
+`GraphAlgorithms.Elim.Incidence.Machine.Exact`. The [regression examples](../AlgorithmTests/Graph/Online.lean)
+use the same singular path with parallel edges for both sources.
+The [finite grid implementation](DISCRETE_RANDOMNESS.md) is still available.
+
+## Comparison with the paper
+
+| Paper statement | Verified result | Details |
+|---|---|---|
+| [Theorem 3.1](https://arxiv.org/pdf/1605.02353#page=5) | `theorem31` | For δ > 1 and 0 < η ≤ 1/2, the spectral sandwich holds simultaneously for every vector. Expected word time and triangular nonzeros are O((δ/η)² m log³ n). The paper allows 2/n^δ failure. The verified schedule gives at most 1/n^δ even when expiry counts as failure. |
+| [Theorem 1.1](https://arxiv.org/pdf/1605.02353#page=2) | `theorem11` and [sparse11](../GraphAlgorithms/Sampled/Online/Sparse.lean) | Set δ = 2 and η = 1/2. The joint event includes a cubic-logarithmic sparsity threshold and completion by the deadline. For a symmetric COO input, the bound uses the nonzeros of the full Laplacian. |
+| [Theorem 1.2](https://arxiv.org/pdf/1605.02353#page=3) | `theorem12`, `iteration12` and [solver_cost](../GraphAlgorithms/Sampled/Online/Complexity.lean) | For a zero-sum demand b and ε > 0, the result y satisfies ‖y − L⁺b‖_L ≤ ε‖L⁺b‖_L. With p = ⌈log₂⌈1/ε⌉⌉, the word deadline is O(m log³ n (1+p)) at fixed confidence. At inverse-square failure on matrix input the bit deadline is O(m log³ n (1+log n+p)). |
+
+The main statements use n > 1 and connectivity through positive
+conductances, as in the [graph model](https://arxiv.org/pdf/1605.02353#page=4).
+The multigraph statement charges every record. The sparse statement
+allows disconnected graphs with no empty rows for factor construction.
+An explicit n-entry diagonal and a dense demand or answer take Ω(n)
+space when isolated vertices make the matrix nonzero count smaller
+than n. The one-vertex zero matrix has no logarithmic size scale.
+
+[Algorithms 1 and 2](https://arxiv.org/pdf/1605.02353#page=6) choose
+a uniform elimination order and independent weighted and uniform edges
+from each live row. The proof generates the order by removing a uniform
+remaining position each time. The last pivot has no nontrivial edge to
+sample. Each conditional law is exact for the chosen number of copies.
+The copy schedule below uses larger constants and integer upper bounds
+on logarithms. Thus the number of samples can differ from the printed
+pseudocode. Similarly, refinement uses 4p steps. The sparse edits encode
+the permutation and unit triangular action implicitly. Pivots store
+twice the diagonal of the approximant. No dense permutation or inverse
+is materialized.
+
+The uniform-pivot deadline has an additional δ factor over the mean.
+[Remark 3.2](https://arxiv.org/pdf/1605.02353#page=6) discusses a
+different pivot rule for a sharper tail. The uniform law is retained
+here. Arithmetic uses exact real registers. Time counts Frontier steps
+and the register transfer per source invocation. The word width,
+source digit size and driver deadline are input-size parameters of the
+machine model. The program also computes the digit size and radix from
+the encoded data. The driver clocks the flat program, as in the
+[execution semantics](../RAMLib/Randomized/Run.lean). A timeout can
+produce an inaccurate answer and is charged in full. The zero fallback
+has its own five-word initial header. Space counts changed memory cells
+and fixed registers, with random access to uninitialized address gaps.
+These results exclude finite-precision arithmetic and block diagonally
+dominant extensions.
 
 ## Verification checklist
 
@@ -16,8 +62,8 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Provide a bounded, always-returning implementation with explicit error accounting.
 - [x] Verify parameter preparation, encoded input conventions and initialization.
 - [x] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
-- [ ] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
-- [ ] Export the APIs, add regression proofs and pass the full build, axiom audit, guides and kernel replay.
+- [x] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
+- [x] Export the APIs, add regression proofs and pass the full build, axiom audit, guides and kernel replay.
 
 ## Sampling design
 
@@ -220,3 +266,11 @@ encoding Z the [sparse correction](../GraphAlgorithms/Sampled/Online/Correction.
 solves Zx = r/2 for consistent residuals r. [iteration12](../GraphAlgorithms/Sampled/Online/Iteration.lean)
 proves that the centered output equals the paper's iteration with Z⁺,
 along with the relative error for the returned vector.
+
+## Verification record
+
+At code revision `07dfcc0`, `bash scripts/verify.sh` passed 9,725 build
+jobs, the dependency and axiom audit of 28,274 declarations, 10 guide
+examples, 129 focused imports, 11 public roots and the Frontier checks.
+All nine libraries passed kernel replay, including the 1,127 modules
+in the regression suite and its dependencies.

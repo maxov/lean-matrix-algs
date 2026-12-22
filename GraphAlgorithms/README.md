@@ -25,6 +25,7 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 | Task | Where to look |
 |---|---|
 | Define a graph or a cut | [Graph](../AlgorithmMath/Graph/Core/) contains weighted graph laws. See [Energy](Energy/) for quadratic forms, [Cut](Cut/) for capacity and scoring, and [Sweep](Sweep/) for threshold selection. |
+| Solve a Laplacian with generated randomness | [Online.Paper](Sampled/Online/Paper.lean) covers exact and bounded execution. [Complexity](Sampled/Online/Complexity.lean) gives word and bit costs in matrix nonzeros. [Guide](../docs/EXACT_RANDOMNESS.md). |
 | Apply or assemble the Laplacian | [Edges](Edges/) applies sparse operators, [LapMatrix](LapMatrix/) builds a flat matrix and [Coalesce](Coalesce/) combines parallel edges. |
 | Solve and query | [Solver](Solver/) exposes prepared corrections. [Refinement](Refinement/) applies factors and verifies residuals. [Smoothing](Smoothing/) implements gradient descent. |
 | Compute electrical responses | See [walks and loads](../AlgorithmMath/Graph/Electrical/) for the theory. [Electrical](Electrical/) contains [power iteration](Electrical/Power/) and [probe tables](Electrical/Probe/). [Examples](../AlgorithmMath/Graph/Examples/) includes exact path voltages. |

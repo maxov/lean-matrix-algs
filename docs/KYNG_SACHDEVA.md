@@ -3,7 +3,21 @@
 Lean verifies randomized near-linear solves for ordinary singular
 Laplacians and for positive diagonal shifts.
 
-## Unshifted solver with discrete randomness
+## Exact unshifted solver from discrete randomness
+
+Start with the [exact execution guide](EXACT_RANDOMNESS.md) and the
+[paper comparison](EXACT_RANDOMNESS.md#comparison-with-the-paper).
+Import `GraphAlgorithms.Sampled.Online.Complexity` and open
+`GraphAlgorithms.Elim.Incidence.Machine.Exact`.
+[Theorems 1.1, 1.2 and 3.1](../GraphAlgorithms/Sampled/Online/Paper.lean)
+use independent random words or fair bits, arbitrary nonnegative
+conductances and exact-real arithmetic. The algorithm obtains additional
+digits on demand. It terminates almost surely. The bounded driver
+always returns a well-formed result and includes the probability of
+expiry in the same accuracy budget. [Regression clients](../AlgorithmTests/Graph/Online.lean)
+use a singular graph with unequal parallel weights.
+
+## Finite grid solver with discrete randomness
 
 [Stream.connected, solve_words and solve_bits](../GraphAlgorithms/Sampled/Discrete/Public.lean)
 use a verified Frontier source of uniform words or fair bits and an
@@ -196,7 +210,7 @@ They differ in how the ticket supplier writes edge tickets to memory.
   obtains a suitable permutation from the elimination order. The RAM
   returns sparse edits and pivots without a separate permutation array.
 
-## Outside this verification
+## Model boundaries and related work
 
 * **Randomness, storage and precision.** For $M=(m+n)r$ the
   [supplied tape](../AlgorithmMath/Graph/Incidence/Laplacian.lean)
@@ -205,8 +219,9 @@ They differ in how the ticket supplier writes edge tickets to memory.
   reads and for the memory it writes. Generating the tape is outside that
   bound. The [row layout](../GraphAlgorithms/Sampled/Setup/Layout.lean)
   reserves $(n+1)M$ records per row and uses initialized prefixes.
-  The discrete solver replaces this input with a generated packed
-  buffer and proves a peak storage bound for sparse memory.
+  The finite grid solver generates a packed buffer. The exact solver
+  generates fresh digits as needed and pays for each source invocation.
+  Both count sparse memory writes including initialization.
   Finite-precision arithmetic and end-to-end bit complexity remain open.
 * **Adaptive use.** [capped_solver](../AlgorithmMath/UniformCut/Solver/VerifySolve.lean),
   [retry bounds](../AlgorithmMath/UniformCut/Trials/Retries.lean) and
@@ -221,7 +236,7 @@ alternate variance estimates and worked examples.
 
 ## Implementation checklist
 
-See the [discrete source checklist](DISCRETE_RANDOMNESS.md#checklist) for the new solver.
+See the [exact execution checklist](EXACT_RANDOMNESS.md#verification-checklist) and the [finite grid checklist](DISCRETE_RANDOMNESS.md#checklist).
 
 The implementation takes the direct singular route. All original vertices
 remain eligible for elimination. Zero shifts leave the auxiliary vertex

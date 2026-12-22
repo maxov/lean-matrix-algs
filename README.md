@@ -4,6 +4,7 @@ Lean proofs of mathematical correctness, execution and cost on [CSLib Frontier](
 
 * **Find a theorem.** [Richardson convergence](AlgorithmMath/Matrix/Solver/Convergence.lean) and [Hermitian signing](AlgorithmMath/Discrepancy/Signing/Existence.lean) need no machine model. See the [pure imports and namespaces](docs/DEPENDENCIES.md).
 * **Combine algorithms.** Try a [sparse product](AlgorithmTests/Matrix/Product/Sparse.lean), [composite operator](AlgorithmTests/Matrix/Operator/Composite.lean), [iterative solver](AlgorithmTests/Matrix/Solver/Iteration.lean) or [randomized verifier](AlgorithmTests/Matrix/Randomized.lean).
+* **Use adaptive randomness.** [Exact randomized RAM](docs/EXACT_RANDOMNESS.md) covers uniform and weighted draws from independent words or fair bits, through [trace estimation](MatrixKernels/RowMajor/SampleTrace.lean) and the [Kyng–Sachdeva theorems](GraphAlgorithms/Sampled/Online/Paper.lean).
 * **Follow a proof.** Trace a [live call](AlgorithmTests/Matrix/Product/LiveProduct.lean) from [setup and execution](MatrixKernels/COO/MulVec.lean) to the [sparse kernel](MatrixKernels/COO/Kernel.lean). The [contributor guide](CONTRIBUTING.md) walks through adding an algorithm.
 
 ## First reduction

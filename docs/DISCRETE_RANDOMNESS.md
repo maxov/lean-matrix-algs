@@ -1,5 +1,7 @@
 # Discrete randomness verification
 
+This guide covers the finite grid implementation. The [exact adaptive solver](EXACT_RANDOMNESS.md) draws additional digits when a boundary remains unresolved and computes the parameter header on the RAM.
+
 The framework gives adaptive algorithms a common interface for independent
 words and fair bits. It counts the work of both the random source and the
 exact-real arithmetic program that consumes its output. A failed or
