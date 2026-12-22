@@ -1,3 +1,4 @@
+import Algorithms.Foundations.Sequence.SelectedIndices
 import Algorithms.Machine.Record.Writer
 import Algorithms.Machine.Memory.Scratch
 import Algorithms.Matrix.Indexed.Kernel
@@ -155,10 +156,8 @@ theorem gather_spec (c : Part) (space : Space xs p r lo hi w) :
   have width : c.regs.length = 2 := by cases c <;> rfl
   let take := keep ∘ xs.get
   let pairs := c.pair a b ∘ xs.get
-  have eq : ((List.finRange xs.length).filter take).map xs.get = xs.filter keep := by
-    rw [← List.filter_map,List.map_get_finRange]
-  have count := congrArg List.length eq
-  rw [List.length_map] at count
+  have count : ((List.finRange xs.length).filter take).length = (xs.filter keep).length :=
+    Sequence.selected_length xs keep
   have bound := room
   rw [column_length] at bound
   let I (i : ℕ) (d : D) := Input xs p r a b d ∧ d.regs 3 = .inl i
@@ -181,8 +180,8 @@ theorem gather_spec (c : Part) (space : Space xs p r lo hi w) :
       apply Frame.saved go
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hj
       rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide)
-  have vals : column c a b xs = ((List.finRange xs.length).filter take).flatMap pairs := by
-    rw [column,← eq,List.flatMap_map]; rfl
+  have vals : column c a b xs = ((List.finRange xs.length).filter take).flatMap pairs :=
+    Sequence.selected_records xs keep (c.pair a b) pairs (fun _ _ => rfl)
   rw [width] at run cur fr
   rw [count] at cur fr
   rw [← vals] at out

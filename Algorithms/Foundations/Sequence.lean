@@ -7,7 +7,9 @@ public import Algorithms.Foundations.Sequence.LastMatch
 public import Algorithms.Foundations.Sequence.Numbering
 public import Algorithms.Foundations.Sequence.Partition
 public import Algorithms.Foundations.Sequence.Permutation
+public import Algorithms.Foundations.Sequence.PrefixOrder
 public import Algorithms.Foundations.Sequence.ScanBuckets
+public import Algorithms.Foundations.Sequence.SelectedIndices
 public import Algorithms.Foundations.Sequence.Singleton
 public import Algorithms.Foundations.Sequence.Suborder
 
