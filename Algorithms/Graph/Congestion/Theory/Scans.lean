@@ -60,6 +60,15 @@ theorem Input.order_bound (g : G.Input b) (W : Finset V) :
   have := W.card_le_univ.trans (Nat.le_self_pow (by decide : 3 ≠ 0) _)
   omega
 
+omit [DecidableEq V] in
+theorem Input.pathWidth_le (g : G.Input b) : pathWidth V ≤ b := by
+  have t := g.order_bound univ
+  rw [card_univ] at t
+  unfold pathWidth
+  split
+  · exact Nat.zero_le _
+  exact t
+
 theorem Input.split_linear {φ T : ℝ} (g : G.Input b) (game : G.Game P A φ T)
     (i : ℕ) (s : Position V) (ok : G.Legal P A φ T i s) (ε : V → Bool) :
     G.splitCost P A s ε ≤ 34*(b+7)*G.regionSize A := by

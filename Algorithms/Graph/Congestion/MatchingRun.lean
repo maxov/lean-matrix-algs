@@ -38,25 +38,18 @@ theorem Fair.forest_price
       forestRate b*G.regionSize A := by
   obtain ⟨covers,nb,nw,load⟩ := h.game_supply he small hp sub
   obtain ⟨_,_,_,count,_,_⟩ := h.game_matching he small hp sub
-  have size : pathWidth V ≤ b := by
-    have t := g.order_bound univ
-    rw [card_univ] at t
-    unfold pathWidth; split
-    · exact Nat.zero_le _
-    exact t
   have num : (G.gameTransfers P A W L φ S j).charge ≤ 3*G.regionSize A := by
     apply count.trans
     have := G.induced_size A
     omega
   have inputs := game_support L (G.rootWeight P A)
     (show W \ leaves S ⊆ A from sdiff_subset.trans sub) load
-  refine (Extractor.sparse_time g.pos size num (fastExtract_spec covers nb nw).2.2.2 ?_).trans ?_
+  refine (Extractor.sparse_time g.pos g.pathWidth_le num (fastExtract_spec covers nb nw).2.2.2 ?_).trans ?_
   · unfold pending
     have := G.induced_size A
     omega
   rw [forestRate,add_mul,mul_right_comm 61664]
   exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ pos) _
-
 
 theorem Fair.matching_run
     (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
