@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompileArcs
+import Algorithms.Graph.FairFlow.CompileCuts
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory

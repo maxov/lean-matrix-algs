@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompilePrune
+import Algorithms.Graph.FairFlow.CompileCuts
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
@@ -47,6 +47,13 @@ private def star : Network (Fin 3) Bool where
 example : ¬star.stopped id univ univ ∧ star.stopped id univ {0,2} := by
   rw [Traversal.stopped_iff,Traversal.stopped_iff]
   norm_num [weight,rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
+
+-- With one global block the center has zero original boundary weight.
+-- Removing leaf 1 gives it unit supply and unit surviving root weight.
+example : let c := Traversal.trimCaps star (fun _ => 0) univ {1} 2
+    c none 0 = conductance 2/16 ∧ c (some true) 0 = 1 ∧ c (some false) 0 = 0 := by
+  norm_num [Traversal.trimCaps,trimSpokes,spokes,trimSource,trimSink,trimSupply,
+    incident,rootWeight,degree,induced,Network.column,refine_eq,label_eq,star,Fintype.sum_bool]
 
 -- The inactive row has the smallest projection and a large original
 -- weight. The active moments tie, so the lower strict side wins.
