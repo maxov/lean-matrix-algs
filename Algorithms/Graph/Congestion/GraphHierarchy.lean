@@ -62,6 +62,30 @@ structure Locations (n a p : ℕ) (s : Data real 25) : Prop where
   dir : s.mem 1 = .inl a
   table : s.mem 2 = .inl p
 
+theorem fromGraphUsing_spec {body : Code real 25} {cost : ℕ} {tape : Tape V b k}
+    (input : Incidences.Input (view (localReg 1) s) N a p)
+    (data : OutputsSlice s.mem p (G.indexedBy order).cells)
+    (count : s.regs 24 = .inl b) (sep : p+3*m+3 ≤ a) (wide : 72 < 2^w)
+    (run : ∀ u, Ready G order a b w s u →
+      ∃ t, ExecWithin w body u t cost ∧
+        OutputsSlice t.mem (top+N) ((id::(G.generate b k tape).1).flatMap (Refinement.row enumV)) ∧
+        t.regs 24 = .inl 0 ∧ ∀ j, j < top+N+N ∨ endAt ≤ j → t.mem j = u.mem j)
+    (limit : bound (top+N+N) N b ≤ endAt) (room : endAt < 2^w) :
+    ∃ t, ExecWithin w (.seq startGraph body) s t (N*18+m*27+35+cost) ∧
+      OutputsSlice t.mem (top+N) ((id::(G.generate b k tape).1).flatMap (Refinement.row enumV)) ∧
+      t.regs 24 = .inl 0 ∧ Locations N a top t ∧
+      ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = s.mem j := by
+  obtain ⟨u,setup,h⟩ := startGraph_spec input data count sep wide (limit.trans_lt room)
+  obtain ⟨t,run,out,last,fr⟩ := run u h
+  have low := h.weights.lower
+  refine ⟨_,setup.seq run,out,last,⟨(fr 0 (.inl (by omega))).trans h.weights.ncell,
+    (fr 1 (.inl (by omega))).trans h.weights.dir,
+    (fr 2 (.inl (by omega))).trans h.weights.dest⟩,?_⟩
+  intro j lo hj
+  have le : a ≤ top := by unfold Incidences.limit; omega
+  unfold bound at limit
+  exact (fr j (by omega)).trans (h.keep j lo (by omega))
+
 theorem fromGraph_spec {tape : Tape V b k}
     (input : Incidences.Input (view (localReg 1) s) N a p)
     (data : OutputsSlice s.mem p (G.indexedBy order).cells)
@@ -73,17 +97,12 @@ theorem fromGraph_spec {tape : Tape V b k}
       OutputsSlice t.mem (top+N) ((id::(G.generate b k tape).1).flatMap (Refinement.row enumV)) ∧
       t.regs 24 = .inl 0 ∧ Locations N a top t ∧
       ∀ j, 3 ≤ j → j < a ∨ endAt ≤ j → t.mem j = s.mem j := by
-  obtain ⟨u,setup,h⟩ := startGraph_spec input data count sep wide (limit.trans_lt room)
+  unfold fromGraph graphCost
+  refine fromGraphUsing_spec input data count sep wide ?_ limit room
+  intro u h
   obtain ⟨t,run,out,last,fr⟩ := maskedHierarchy (Incidences.adjacency order G) h.weights le_rfl
     h.first (games u h) limit room h.head h.count
   rw [show Fintype.card E = m from (Fintype.card_congr order.symm).trans (Fintype.card_fin m)] at run
-  have low := h.weights.lower
-  refine ⟨_,setup.seq run,out,last,⟨(fr 0 (.inl (by omega))).trans h.weights.ncell,
-    (fr 1 (.inl (by omega))).trans h.weights.dir,
-    (fr 2 (.inl (by omega))).trans h.weights.dest⟩,?_⟩
-  intro j lo hj
-  have le : a ≤ top := by unfold Incidences.limit; omega
-  unfold bound at limit
-  exact (fr j (by omega)).trans (h.keep j lo (by omega))
+  exact ⟨t,run,out,last,fr⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal
