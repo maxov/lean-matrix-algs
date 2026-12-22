@@ -21,6 +21,15 @@ structure EmptyForest (G : Network V E) (l : LayoutData V E) (q w : ℕ)
   stored : ∀ j, 0 < j → j < l.scratch → mem (q+j) = image G l 0 0 0 j
   valid : ∀ i, i < l.scratch → admissible w (mem (q+i)) = true
 
+theorem EmptyForest.keep {other : ℕ → ℕ ⊕ ℝ} (h : EmptyForest G l q w mem)
+    (same : ∀ i, q ≤ i → i < q+l.scratch → other i = mem i) (pos : 0 < l.scratch) :
+    EmptyForest G l q w other := by
+  refine ⟨(same q le_rfl (by omega)).trans h.ptr,
+    fun i lo hi => (same _ (by omega) (by omega)).trans (h.stored i lo hi),?_⟩
+  intro i hi
+  rw [same _ (by omega) (by omega)]
+  exact h.valid _ hi
+
 def payload (G : Network V E) (l : LayoutData V E) (b : ℕ)
     (bals targets : V → ℝ) (f : E → ℝ) :=
   image G l 0 0 0 0 :: (args l b (live (0 : V → ℝ)).card ++
