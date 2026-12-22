@@ -21,6 +21,18 @@ def header (n m k T L M : ℕ) (δ c : ℝ) :=
 local notation "n" => Fintype.card V
 local notation "m" => Fintype.card E
 
+theorem header_valid (G : Network V E) (ps : List (V → V)) (u : V)
+    (len : 0 < ps.length) (room : 64+32*pitch n m ps.length < 2^w)
+    (T L M : ℕ) (δ c : ℝ) :
+    Record.Valid w (header n m ps.length T L M δ c) := by
+  have dim := dimensions G ps (Fintype.card_pos_iff.mpr ⟨u⟩) len
+  have ok := layoutArgs_valid dim room (dim.owner_space u (layers ps) (Fintype.card_prod ..))
+    T L M δ c
+  rw [layout_header,entries,Fintype.card_prod,Fintype.card_fin] at ok
+  intro x hx
+  obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hx
+  exact register_valid room ok j
+
 structure PackedLevels (G : Network V E) (ps : List (V → V)) (u v : V)
     (T L M : ℕ) (δ c : ℝ) (p : ℕ) (mem : ℕ → Cell) : Prop where
   args : OutputsSlice mem (p+24) (header n m ps.length T L M δ c)
