@@ -12,8 +12,8 @@ variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
 
 theorem transformCost_spec (cost : α → ℕ) (read write : α → List (ℕ ⊕ K)) (pos : ∀ x, 0 < (read x).length)
     (I : Data (model K less) r → Prop)
-    (step : ∀ x i j d, I d → d.regs src = .inl i → d.regs last = .inl stop →
-      d.regs dst = .inl j → i+(read x).length ≤ stop → j+(write x).length < 2^w →
+    (step : ∀ x ∈ xs, ∀ i j d, I d → d.regs src = .inl i → d.regs last = .inl stop →
+      d.regs dst = .inl j → q ≤ j → i+(read x).length ≤ stop → j+(write x).length < 2^w →
       (i+(read x).length ≤ j ∨ j+(write x).length ≤ i) →
       OutputsSlice d.mem i (read x) →
       ∃ e, ExecWithin w body d e (cost x) ∧ I e ∧ e.regs src = .inl (i+(read x).length) ∧
@@ -39,10 +39,11 @@ theorem transformCost_spec (cost : α → ℕ) (read write : α → List (ℕ �
   | cons x xs ih =>
     simp only [List.flatMap_cons,List.length_append,← Nat.add_assoc] at room endAt apart data ⊢
     obtain ⟨head,tail⟩ := splitCells data
-    obtain ⟨d,run,inv,cur',fin',dest',chunk,fr⟩ := step x p q s start cur fin dest
+    obtain ⟨d,run,inv,cur',fin',dest',chunk,fr⟩ := step x List.mem_cons_self p q s start cur fin dest le_rfl
       (by omega) (by omega) (by omega) head
     obtain ⟨t,rest,ok,done,limit,out,suffix,keep⟩ :=
-      ih room endAt (by omega) inv cur' fin' dest' (keepSlice tail (fun j lo hi => fr j (by omega)))
+      ih (fun y m i j d h f g u le => step y (List.mem_cons_of_mem x m) i j d h f g u (by omega))
+        room endAt (by omega) inv cur' fin' dest' (keepSlice tail (fun j lo hi => fr j (by omega)))
     have lt : p < stop := by have := pos x; omega
     have go := Cslib.Program.ExecWithin.loop_iter
       ((wordLt_eval (lt.trans fit) fit cur fin).trans (congrArg some (decide_eq_true lt))) run rest
@@ -70,7 +71,7 @@ theorem transform_spec (read write : α → List (ℕ ⊕ K)) (pos : ∀ x, 0 < 
       t.regs dst = .inl (q+(xs.flatMap write).length) ∧
       OutputsSlice t.mem q (xs.flatMap write) ∧
       ∀ u, u < q ∨ q+(xs.flatMap write).length ≤ u → t.mem u = s.mem u := by
-  have h := transformCost_spec (body := body) (fun _ => b) read write pos I step fit room endAt
+  have h := transformCost_spec (body := body) (fun _ => b) read write pos I (fun x _ i j d h f g u _ => step x i j d h f g u) fit room endAt
     apart start cur fin dest data
   rwa [sum_fixed] at h
 

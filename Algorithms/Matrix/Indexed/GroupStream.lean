@@ -100,7 +100,7 @@ theorem emitAll_spec (fit : n < 2^w) (gs : List (V × List V)) (one : s.regs 1 =
   obtain ⟨t,run,_,_,_,ptr,data,rest⟩ := Record.transformCost_spec (src := 3) (last := 7)
     (dst := 5) (body := emitGroup) (xs := gs) (p := p) (q := q)
     (fun g => (g.2.length+1)*8+7) (input e) (output e) (fun _ => Nat.zero_lt_succ _)
-    (fun d => d.regs 1 = .inl 1) (fun g _ _ _ h c f d => emitGroup_spec e fit g h c f d hi)
+    (fun d => d.regs 1 = .inl 1) (fun g _ _ _ _ h c f d _ => emitGroup_spec e fit g h c f d hi)
     hi (by rw [len]; exact room) rfl (by rw [len]; exact sep) one cur stop out src
   rw [len] at ptr rest
   exact ⟨t,run.mono (Nat.add_le_add_right cost _),ptr,data,rest⟩

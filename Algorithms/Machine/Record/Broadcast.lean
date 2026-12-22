@@ -27,30 +27,21 @@ theorem repeatTag_spec (valid : Valid w xs) (val : admissible w x = true)
       t.regs src = .inl (p+xs.length) ∧ t.regs dst = .inl (q+xs.length*2) ∧
       OutputsSlice t.mem q (tagged x xs) ∧
       ∀ j, j < q ∨ q+xs.length*2 ≤ j → t.mem j = s.mem j := by
-  let ys := xs.attach
-  let readOne := fun a : {a // a ∈ xs} => [a.val]
-  let writePair := fun a : {a // a ∈ xs} => [a.val,x]
+  let readOne := fun a : ℕ ⊕ K => [a]
+  let writePair := fun a : ℕ ⊕ K => [a,x]
   let I := fun d : Data (model K less) r => d.regs one = .inl 1 ∧ d.regs tag = x
-  have same : ys.flatMap readOne = xs := by
-    have eq := List.flatMap_map (l := xs.attach) (f := Subtype.val)
-      (g := fun y => [y])
-    rw [List.attach_map_subtype_val] at eq
-    simpa [ys,readOne] using eq.symm
-  have data : ys.flatMap writePair = tagged x xs := by
-    unfold tagged ys
-    conv => rhs; rw [← List.attach_map_subtype_val xs]
-    rw [List.flatMap_map]
-  have len : (ys.flatMap writePair).length = xs.length*2 := by
-    rw [cells_length (n := 2) writePair (fun _ => rfl),List.length_attach]
+  have same : xs.flatMap readOne = xs := by simp [readOne]
+  have len : (xs.flatMap writePair).length = xs.length*2 :=
+    cells_length writePair (fun _ => rfl) xs
   simp only [List.nodup_cons,List.mem_cons,not_or] at free
-  obtain ⟨t,go,_,last,_,endAt,arr,frame⟩ := transform_spec (w := w) (src := src) (last := stop)
-    (dst := dst) (body := (read src one [item]).seq (emit dst one [item,tag])) (b := 6)
-    (xs := ys) readOne writePair (fun _ => Nat.zero_lt_succ _) I (by
-      rintro a i j d ⟨inc,label⟩ here fin dest bound space _ srcData
-      have ok := valid a.val a.property
+  obtain ⟨t,go,_,last,_,endAt,arr,frame⟩ := transformCost_spec (w := w) (src := src) (last := stop)
+    (dst := dst) (body := (read src one [item]).seq (emit dst one [item,tag]))
+    (xs := xs) (fun _ => 6) readOne writePair (fun _ => Nat.zero_lt_succ _) I (by
+      rintro a m i j d ⟨inc,label⟩ here fin dest _ bound space _ srcData
+      have ok := valid a m
       obtain ⟨u,load,next,regs,keep,mem⟩ := read_spec (ptr := src) (one := one)
         [item] here inc (by grind) (by simp; grind) (by simp; grind) (by simp)
-        (bound.trans_lt fit) (vs := [a.val]) rfl
+        (bound.trans_lt fit) (vs := [a]) rfl
         ⟨(outputsSlice_cons.mp srcData).1,trivial⟩ (by simpa [Valid])
       have label' := (keep tag (by grind) (by simp; grind)).trans label
       have inc' := (keep one (by grind) (by simp; grind)).trans inc
@@ -58,15 +49,14 @@ theorem repeatTag_spec (valid : Valid w xs) (val : admissible w x = true)
       have stop' := (keep stop (by grind) (by simp; grind)).trans fin
       simp only [List.map_cons,List.map_nil,List.cons.injEq] at regs
       obtain ⟨v,write,ptr,cells,k,fr⟩ := emit_spec [item,tag] dst' inc' (by grind)
-        (by simp; grind) space (vs := [a.val,x]) (by simp [regs.1,label']) (by simp [Valid,ok,val])
+        (by simp; grind) space (vs := [a,x]) (by simp [regs.1,label']) (by simp [Valid,ok,val])
       exact ⟨v,(load.seq write).within,⟨(k _ (by grind)).trans inc',(k _ (by grind)).trans label'⟩,
         (k _ (by grind)).trans next,(k _ (by grind)).trans stop',ptr,cells.slice,
         fun z hz => (fr z hz).trans (congrFun mem _)⟩)
     fit (by rw [len]; exact room) (by rw [same]) (by rw [len]; exact sep)
     ⟨unit,taggedValue⟩ cur limit out (by rw [same]; exact input)
   rw [len] at frame endAt
-  rw [data] at arr
-  rw [List.length_attach] at go
+  rw [sum_fixed] at go
   exact ⟨t,go,last,endAt,arr,frame⟩
 
 def broadcast (src one stop dst item tag : Fin r) : Code (model K less) r :=
