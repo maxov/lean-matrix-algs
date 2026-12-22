@@ -27,10 +27,10 @@ import Algorithms.Machine.Randomness.Sampling.Prefix
 import Algorithms.Machine.Randomness.Sampling.SharedTape
 import Algorithms.Machine.Randomness.Sampling.Weighted.Law
 import Algorithms.Machine.Rational.Block
-import Algorithms.Machine.Record.Build
 import Algorithms.Machine.Record.FixedFold
 import Algorithms.Machine.Record.Header
 import Algorithms.Machine.Record.Index
+import Algorithms.Machine.Record.Select
 import Algorithms.Machine.Sequence.PathEdit
 import Algorithms.Machine.Sequence.PathInput
 import Algorithms.Machine.Sequence.PathQuery
