@@ -161,6 +161,9 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Return](../Algorithms/Matrix/Workspace/Return.lean) | `Workspace.loaded_program`, `Workspace.loaded_with_tail`, `Workspace.wrap_spec` | Load a register header and stored pages, then return an encoded slice with time and memory bounds. |
 | [Algorithms.Matrix.Indexed.MarkCompact](../Algorithms/Matrix/Indexed/MarkCompact.lean) | `Indexed.Mark.fold_at` | Reuse a scratch vector for successive weighted group tests and return all marked indices in one mask. |
 | [Algorithms.Matrix.Order.WeightedSplit](../Algorithms/Matrix/Order/WeightedSplit.lean) | `Tournament.split_program`, `Tournament.splitAt_spec` | Select a strict side of a weighted median on the RAM. The in-place form preserves the keys and the gap between the two arrays. |
+| [Algorithms.Matrix.Order.MaskedSplit](../Algorithms/Matrix/Order/MaskedSplit.lean) | `Tournament.maskedSplit_spec` | Select only active rows using a scratch copy of the masked weights and original keys. All three inputs survive the call. |
+| [Algorithms.Matrix.Order.SplitOrder](../Algorithms/Matrix/Order/SplitOrder.lean) | `Tournament.splitMask_reindex` | Transport the weighted split along a permutation without assumptions on ties. |
+| [Algorithms.Matrix.Order.Theory.Padding](../Algorithms/Matrix/Order/Theory/Padding.lean) | `Order.quantile_padding` | Pad a weighted quantile with arbitrary zero-weight keys. |
 | [Algorithms.Matrix.Order.Quantile](../Algorithms/Matrix/Order/Quantile.lean) | `Tournament.weighted_spec` | Weighted order statistics on two vectors with a positive target. |
 | [Algorithms.Matrix.Order.MedianWork](../Algorithms/Matrix/Order/MedianWork.lean) | `Tournament.medians`, `Tournament.median_work` | Upper median per row, zero for empty rows. 16+m(sortTime(n)+12). |
 

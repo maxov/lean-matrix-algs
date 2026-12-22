@@ -10,6 +10,7 @@ import Algorithms.Matrix.Order.Theory.Cutoff
 import Algorithms.Matrix.Order.Theory.Median
 import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Order.Theory.Packed
+import Algorithms.Matrix.Order.Theory.Padding
 import Algorithms.Matrix.Order.Theory.Tournament
 import Algorithms.Matrix.Sparse.Theory.Compress
 import Algorithms.Matrix.Sparse.Theory.OwnerScan

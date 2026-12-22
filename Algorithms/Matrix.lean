@@ -16,8 +16,9 @@ import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.SparseCopy
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
+import Algorithms.Matrix.Order.MaskedSplit
 import Algorithms.Matrix.Order.MedianTail
-import Algorithms.Matrix.Order.WeightedSplit
+import Algorithms.Matrix.Order.SplitOrder
 import Algorithms.Matrix.Rational.Pair
 import Algorithms.Matrix.Rational.Product
 import Algorithms.Matrix.RowMajor.Arithmetic
