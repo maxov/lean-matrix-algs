@@ -45,12 +45,8 @@ theorem game_candidate (ok : G.ComputedVisit b ps A)
       0 < ∑ v ∈ y.active, G.rootWeight P A v := ⟨g,sub,pos⟩
   have eq := (ok.1 y.active L nn).2 (by linarith) (by linarith)
   have fair : (G.attach A (G.gameSpokes P A y.active L (tolerance T) (conductance b)) nn).Fair
-      (.inr source) (.inr sink) (1+tolerance T) z.1 z.2 := by
-    have accepted := ((computedRoutine b).solve G ps A (gameCaps G b P A y.active L)
-      nn (1+tolerance T) (by linarith) (by linarith)).property
-    unfold gameCaps P at accepted
-    rw [eq] at accepted
-    exact accepted
+      (.inr source) (.inr sink) (1+tolerance T) z.1 z.2 :=
+    (ok.1 y.active L nn).fair
   have step : next = ⟨y.active \ leaves z.1,
       diffuse (masked (y.active \ leaves z.1) (G.rootWeight P A))
         (completeMatching (masked (y.active \ leaves z.1) (G.rootWeight P A))

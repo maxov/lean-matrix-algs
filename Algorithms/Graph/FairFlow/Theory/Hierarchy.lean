@@ -55,6 +55,11 @@ def ComputedCall : Prop :=
 
 variable {G a b ps U c nn} {ε : ℝ} {N : ℕ}
 
+theorem ComputedCall.fair (h : G.ComputedCall a b ps U c nn) :
+    let z := G.candidate b ps U c nn
+    (G.attach U c nn).Fair (.inr source) (.inr sink) a z.1 z.2 :=
+  Fair.pad (h := G.attach_supported U c nn) ((accepts_iff ..).mp h.1)
+
 open Regional Traversal in
 theorem Ready.candidate (h : G.Ready U c nn ps (oracleQuality b (confidence b b)) N)
     (pos : 0 < b) (ratio : (G.compact U c nn).Ratio (capacityBits b))
