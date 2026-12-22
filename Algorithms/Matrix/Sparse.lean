@@ -2,11 +2,12 @@ import Algorithms.Matrix.Sparse.Bilinear
 import Algorithms.Matrix.Sparse.Chain
 import Algorithms.Matrix.Sparse.Compact
 import Algorithms.Matrix.Sparse.Compress
+import Algorithms.Matrix.Sparse.DecodeRecords
 import Algorithms.Matrix.Sparse.Diffusion.Run
 import Algorithms.Matrix.Sparse.EmitLive
-import Algorithms.Matrix.Sparse.FromRecords
 import Algorithms.Matrix.Sparse.MulVec
 import Algorithms.Matrix.Sparse.ReadEntry
+import Algorithms.Matrix.Sparse.Theory.NonnegativeStream
 import Algorithms.Matrix.Sparse.Theory.OwnerScan
 import Algorithms.Matrix.Sparse.Theory.Select
 import Algorithms.Matrix.Sparse.Transpose

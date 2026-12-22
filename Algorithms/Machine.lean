@@ -12,6 +12,7 @@ import Algorithms.Machine.Algebraic.Search
 import Algorithms.Machine.Algebraic.SetSlice
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
+import Algorithms.Machine.Algebraic.WordIndex
 import Algorithms.Machine.Algebraic.WordProduct
 import Algorithms.Machine.Algebraic.WordScatter
 import Algorithms.Machine.Compilation.RAM.FirstCell
