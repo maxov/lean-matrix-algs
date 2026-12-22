@@ -1,4 +1,5 @@
 module
+public import Algorithms.Machine.Algebraic.Literal
 public import Algorithms.Machine.Rational.Step
 public import Algorithms.Machine.Algebraic.Vector
 public import CslibFrontier.Computability.GenericRAM.Function
@@ -14,9 +15,7 @@ variable {r w : ℕ}
 
 theorem exec_literal {s : Data (ordered ℚ) r} {dst : Fin r} (w : ℕ) (q : ℚ) :
     Exec (M := ordered ℚ) w (.op (.const dst (.rational q))) s (s.set dst (.inr q)) 1 := by
-  apply Cslib.Program.Exec.op
-  change (Op.const (M := ordered ℚ) dst (.rational q)).eval w s = _
-  simp [Op.eval,constant,Data.put,admissible,q.den_ne_zero,Rat.num_div_den]
+  simpa using (exec_rational (s := s) (dst := dst) w q)
 
 variable {p : Program real r} {input output : List (ℕ ⊕ ℚ)} {n : ℕ}
 
