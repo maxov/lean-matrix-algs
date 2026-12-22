@@ -72,6 +72,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Regional.fromArcs_spec](../Algorithms/Graph/FairFlow/FromArcs.lean) builds the owner rows from the selected vertex list and the global pruning tables. [The restriction scan](../Algorithms/Matrix/Indexed/RestrictScan.lean) reads only the selected labels and appends the three singleton hub labels. [The owner writer](../Algorithms/Graph/FairFlow/RegionalOwners.lean) reuses page zero for temporary labels, writes page one, and preserves the graph on page two. The terminal pair replaces the temporary labels before solving. The caller still supplies the local arc arrays, register counts and workspace pointers.
 
+[Regional.fromStream_spec](../Algorithms/Graph/FairFlow/FromStream.lean) accepts interleaved records at the solver base. [Measuring the stream](../Algorithms/Graph/FairFlow/MeasureStream.lean) recovers the arc count from the end pointer. [The sparse converter](../Algorithms/Matrix/Sparse/FromRecords.lean) then writes the three arrays on page two before the solver reuses the record storage. For z arcs the additional work is 21z + 45 instructions. Constructing the stream from adjacency buckets and spoke columns remains a separate step.
+
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
 [RawOutput.approximator](../Algorithms/Graph/FairFlow/StoredApproximator.lean) continues through in-place refinement. It recovers the row addresses from the weight header and the level count from the depth, adding at most b(24n + 12) + 16 instructions. The temporary table uses the addresses immediately above the rows. The final rows encode (b + 1)n labels. Given the local mask routine, the same success certificate gives approximation quality at most 2⁵⁶b⁷ for every demand on the original graph.
@@ -114,7 +116,7 @@ import Algorithms.Graph.FairFlow.CompileShipments
 import Algorithms.Graph.FairFlow.RegionalLabels
 import Algorithms.Graph.FairFlow.RegionalStream
 import Algorithms.Graph.FairFlow.RegionalOutput
-import Algorithms.Graph.FairFlow.FromArcs
+import Algorithms.Graph.FairFlow.FromStream
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -138,6 +140,7 @@ open GraphAlgorithms.Congestion
 #check Network.Regional.run
 #check Network.Regional.fromPayload_spec
 #check Network.Regional.fromArcs_spec
+#check Network.Regional.fromStream_spec
 #check Network.Fair.core
 #check Network.Fair.pad
 #check Network.Input.positive_run

@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.CompileShipments
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.FromArcs
+import Algorithms.Graph.FairFlow.FromStream
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory
 
