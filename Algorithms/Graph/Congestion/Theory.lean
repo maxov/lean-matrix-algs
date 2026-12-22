@@ -1,3 +1,4 @@
+import Algorithms.Graph.Congestion.Theory.Adjacency
 import Algorithms.Graph.Congestion.Theory.AppendixB
 import Algorithms.Graph.Congestion.Theory.CompactOracle
 import Algorithms.Graph.Congestion.Theory.Graph
