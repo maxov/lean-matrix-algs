@@ -87,14 +87,15 @@ theorem begin_spec (zero : s.regs 0 = .inl 0)
 def initializeRows : Block := .seq beginRows <| .seq clear (.seq populate seed)
 
 
-theorem initialize_nonneg_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
+theorem initialize_with {source : D → Prop} (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
     (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (Refinement.enc.encode a))
-    (count : s.mem (cache a) = .inl r) (tape : Loaded (layout a r) supply s)
+    (count : s.mem (cache a) = .inl r)
+    (keepTape : ∀ t : D, (∀ j, j < (layout a r).pool → t.mem j = s.mem j) → source t)
     (wide : r < 2^w) (old : (arena a r).high < 2^w) (fit : (layout a r).high < 2^w) :
     let x := layout a r
     let z := Elim.setupNonneg a.G a.x nn r hr
     ∃ t, ExecWithin w initializeRows s t (initTime a.n a.m r+11) ∧
-      State x supply (Elim.active a.n) Fin.succ z ∅ z.edges t ∧
+      StateWith x source (Elim.active a.n) Fin.succ z ∅ z.edges t ∧
       (∀ i, i < x.pool → t.mem i = s.mem i) := by
   let x := layout a r
   have eq := x.layout
@@ -117,11 +118,23 @@ theorem initialize_nonneg_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
   have marked : Marked (N := a.n+1) ∅ x.flags y :=
     fun i => (my _ (.inl (by omega))).trans (flags i)
   have size := split_size (Schur.grounded a.G a.x nn) r hr
-  obtain ⟨t,more,out,mt⟩ := seed_spec hy (tape.keep low) rows marked size fit
+  obtain ⟨t,more,out,mt⟩ := seed_with (source := source) hy
+    (fun t mem => keepTape t (fun i hi => (mem i hi).trans (low i hi))) rows marked size fit
   refine ⟨_,(run.within.seq (init.within.seq (scan.seq more.within))).mono ?_,
     out,fun i hi => (mt i hi).trans (low i hi)⟩
   unfold initTime
   omega
+
+theorem initialize_nonneg_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
+    (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (Refinement.enc.encode a))
+    (count : s.mem (cache a) = .inl r) (tape : Loaded (layout a r) supply s)
+    (wide : r < 2^w) (old : (arena a r).high < 2^w) (fit : (layout a r).high < 2^w) :
+    let x := layout a r
+    let z := Elim.setupNonneg a.G a.x nn r hr
+    ∃ t, ExecWithin w initializeRows s t (initTime a.n a.m r+11) ∧
+      State x supply (Elim.active a.n) Fin.succ z ∅ z.edges t ∧
+      (∀ i, i < x.pool → t.mem i = s.mem i) :=
+  initialize_with (source := Loaded (layout a r) supply) nn hr zero data count (fun _ mem => tape.keep mem) wide old fit
 
 /-- The edit-value and pivot pointers differ by one full array length.
 Use that difference twice to recover the original cache address. -/
@@ -147,7 +160,7 @@ private theorem relocate_spec {p f B z : ℕ} (h : Send n f B (p+B+B) z s)
 
 def pack : Block := .seq Machine.prepare (.seq relocate send)
 
-private theorem pack_spec {z : Store (a.n+1)} (h : Header (layout a r) s)
+theorem pack_spec {z : Store (a.n+1)} (h : Header (layout a r) s)
     (stored : Packed ∅ z (layout a r).factor ((a.n+1)*((a.m+a.n)*r)) s)
     (cap : z.draws ≤ (a.n+1)*((a.m+a.n)*r)) (fit : (layout a r).high < 2^w) :
     ∃ t, ∃ F : Raw a.n a.n, ExecWithin w pack s t (21*z.draws+7*a.n+57) ∧

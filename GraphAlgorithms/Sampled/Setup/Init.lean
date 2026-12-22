@@ -11,11 +11,12 @@ variable {w n m M r N p : ℕ} {s t : D} {x : Arena (n+1) M} {H : Bag (n+1)}
 
 def seed : Block := .seq reset label
 
-theorem seed_spec (h : Header x s) (tape : Loaded x supply s)
+theorem seed_with {source : D → Prop} (h : Header x s)
+    (keepTape : ∀ t : D, (∀ j, j < x.pool → t.mem j = s.mem j) → source t)
     (rows : Rows ((n+1)*M) x.rows H s) (flags : Marked (N := n+1) ∅ x.flags s)
     (cap : H.length ≤ M) (fit : x.high < 2^w) :
     ∃ t, Exec w seed s t (8+(1+(n*6+2))) ∧
-      State x supply (Elim.active n) Fin.succ (initial H) ∅ H t ∧
+      StateWith x source (Elim.active n) Fin.succ (initial H) ∅ H t ∧
       (∀ i, i < x.pool → t.mem i = s.mem i) := by
   have eq := x.layout
   obtain ⟨u,run,len,base,count,hu,mu⟩ := reset_spec h fit
@@ -29,7 +30,7 @@ theorem seed_spec (h : Header x s) (tape : Loaded x supply s)
       ⟨(mt _ (by omega)).trans count,⟨fun i => Fin.elim0 i,fun i => Fin.elim0 i,
         fun i => Fin.elim0 i⟩⟩,le_rfl,rfl⟩
     exact (hi (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)).elim
-  refine ⟨_,run.seq more,⟨ht,pool,rows.keep (cap.trans space) ?_,?_,f,tape.keep pre,
+  refine ⟨_,run.seq more,⟨ht,pool,rows.keep (cap.trans space) ?_,?_,f,keepTape _ pre,
     ?_,by simp,by simp [Elim.active],?_,?_⟩,pre⟩
   · intro i lo hi
     exact (mt i (by omega)).trans (mu i (by omega))
@@ -38,6 +39,14 @@ theorem seed_spec (h : Header x s) (tape : Loaded x supply s)
   · exact List.filter_eq_self.mpr (fun e _ => by simp [keep])
   · rw [Nat.succ_mul]; omega
   simp [initial,Nat.succ_mul]
+
+theorem seed_spec (h : Header x s) (tape : Loaded x supply s)
+    (rows : Rows ((n+1)*M) x.rows H s) (flags : Marked (N := n+1) ∅ x.flags s)
+    (cap : H.length ≤ M) (fit : x.high < 2^w) :
+    ∃ t, Exec w seed s t (8+(1+(n*6+2))) ∧
+      State x supply (Elim.active n) Fin.succ (initial H) ∅ H t ∧
+      (∀ i, i < x.pool → t.mem i = s.mem i) :=
+  seed_with (source := Loaded x supply) h (fun _ mem => tape.keep mem) rows flags cap fit
 
 def clear : Block :=
   .seq (.op (.copy 13 2)) <| .seq (.op (.alu .wordAdd 2 ![23,23])) <|

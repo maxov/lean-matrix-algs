@@ -22,11 +22,12 @@ def prepare : Block :=
 
 def prepTime (n : ℕ) := 4*n + 15
 
-theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
+theorem prepare_frame {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
     (data : OutputsSlice s.mem 0 (G.cells ++ (.inl n :: List.replicate n (.inl 0)) ++ tail))
     (room : COO.width m + n < 2^w) :
     ∃ t, Exec w prepare s t (prepTime n) ∧ t.regs 0 = .inl 0 ∧
-      OutputsSlice t.mem 0 (G.cells ++ vectorEnc.encode (List.ofFn (0 : Vec n)) ++ tail) := by
+      OutputsSlice t.mem 0 (G.cells ++ vectorEnc.encode (List.ofFn (0 : Vec n)) ++ tail) ∧
+      (∀ i, COO.width m+n ≤ i → t.mem i = s.mem i) := by
   obtain ⟨left,last⟩ := MatrixAlgorithms.split data
   obtain ⟨edges,pad⟩ := MatrixAlgorithms.split left
   have len : G.cells.length = COO.height m := COO.triples_length G.coords
@@ -43,7 +44,7 @@ theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
   have outside (i : ℕ) (hi : i < COO.width m ∨ COO.width m+n ≤ i) : t.mem i = s.mem i :=
     (fr.mem i (by simp; omega)).trans (congrFun mem i)
   rw [prepTime,show 4*n+15 = 10+(1+(1+(4*n+3))) by omega]
-  refine ⟨_,loc.seq (read.seq (exec_zero.seq fill)),(fr.reg 0 (by decide)).trans h.zero,?_⟩
+  refine ⟨_,loc.seq (read.seq (exec_zero.seq fill)),(fr.reg 0 (by decide)).trans h.zero,?_,fun i hi => outside i (.inr hi)⟩
   apply joinSlices
   · apply joinSlices
     · exact keepSlice edges (fun i hi => outside _ (.inl (by unfold COO.width; omega)))
@@ -52,6 +53,14 @@ theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
   rw [List.length_append,vector_length,len,zero_add]
   rw [List.length_append,List.length_cons,List.length_replicate,len,zero_add] at last
   exact keepSlice last (fun i _ => outside _ (.inr (by unfold COO.width; omega)))
+
+theorem prepare_cells {s : D} {tail : Cells} (zero : s.regs 0 = .inl 0)
+    (data : OutputsSlice s.mem 0 (G.cells ++ (.inl n :: List.replicate n (.inl 0)) ++ tail))
+    (room : COO.width m + n < 2^w) :
+    ∃ t, Exec w prepare s t (prepTime n) ∧ t.regs 0 = .inl 0 ∧
+      OutputsSlice t.mem 0 (G.cells ++ vectorEnc.encode (List.ofFn (0 : Vec n)) ++ tail) := by
+  obtain ⟨t,run,z,out,_⟩ := prepare_frame G zero data room
+  exact ⟨t,run,z,out⟩
 
 theorem prepare_spec (wide : r < 2^w) (fit : (arena (problem G b p) r).high < 2^w) :
     ∃ t, Exec w prepare (MatrixAlgorithms.initial (input G b p u)) t (prepTime n) ∧

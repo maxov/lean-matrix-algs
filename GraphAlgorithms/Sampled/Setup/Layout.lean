@@ -69,7 +69,7 @@ theorem Header.keep (h : Header x s) (same : ∀ i, HighReg i → t.regs i = s.r
   · constructor <;> rwa [same _ (by decide)]
   all_goals rwa [same _ (by decide)]
 
-structure State (x : Arena (n+1) M) (supply : Supply (n+1) M) (V : Finset (Fin (n+1)))
+structure StateWith (x : Arena (n+1) M) (source : D → Prop) (V : Finset (Fin (n+1)))
     (v : Fin q → Fin (n+1)) (a : Store (n+1)) (dead : Finset (Fin (n+1)))
     (H : Bag (n+1)) (s : D) : Prop where
   header : Header x s
@@ -77,12 +77,15 @@ structure State (x : Arena (n+1) M) (supply : Supply (n+1) M) (V : Finset (Fin (
   rows : Rows ((n+1)*M) x.rows H s
   marked : Marked dead x.flags s
   packed : Packed V a x.factor ((n+1)*M) s
-  tape : Loaded x supply s
+  tape : source s
   edges : live dead H = a.edges
   fresh : ∀ k ∈ V, k ∉ dead
   ground : 0 ∉ V
   history : H.length+q*M ≤ (n+1)*M
   draws : a.draws+q*M ≤ (n+1)*M
+
+abbrev State (x : Arena (n+1) M) (supply : Supply (n+1) M) :=
+  StateWith (q := q) x (Loaded x supply)
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine

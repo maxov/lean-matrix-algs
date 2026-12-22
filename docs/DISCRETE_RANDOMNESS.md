@@ -67,3 +67,13 @@ include the final halt in their time budgets.
 real payoff to the actual program. [Freivalds.discrete](../MatrixKernels/Freivalds/Discrete.lean)
 uses the shared buffer for matrix-product verification, including early
 termination, both halts and the 2⁻ᵏ false-positive bound.
+
+## Conversion to bucket inputs
+
+[Decode](../GraphAlgorithms/Sampled/Discrete/Decode.lean) reuses the
+uninitialized vertex pool for the source buffer. Five strided passes
+compute pivot values, two leading digits and two fractional columns.
+Integer division and remainder on the product of the word and the
+bucket count suffice. A final store resets the draw cursor in the
+unused pivot slot. With N vertices and d pairs the decoder takes
+43 + 13N + 46d instructions, excluding pointer setup.
