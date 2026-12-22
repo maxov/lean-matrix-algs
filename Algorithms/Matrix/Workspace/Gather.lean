@@ -1,3 +1,4 @@
+import Algorithms.Machine.Algebraic.SetSlice
 import Algorithms.Matrix.Indexed.Kernel
 import Algorithms.Matrix.Workspace.Output
 
@@ -94,13 +95,8 @@ theorem setAt_packed {f : Fin m → Fin n} {k : Fin m}
       Packed a t j (l.set (f k).val (get s q)) ∧ Changed a s t j := by
   obtain ⟨t,run,frame,mem⟩ := setAt_mem h idx (len.trans_lt v.size) offset j q
   refine ⟨t,run,⟨by simpa using v.size,?_⟩,frame⟩
-  intro b hb
-  rw [mem,List.getElem_set]
-  split
-  next eq => subst b; exact Function.update_self ..
-  next ne =>
-    rw [Function.update_of_ne (by omega : base a j+b ≠ base a j+(f k).val)]
-    exact v.data b (by simpa using hb)
+  rw [mem]
+  exact setSlice v.data _ _
 
 theorem setAt_spec {f : Fin m → Fin n} {k : Fin m} {c : ℝ}
     (h : Ready w a s) (idx : Packed a s i (keys f)) (v : Stored a s j x)

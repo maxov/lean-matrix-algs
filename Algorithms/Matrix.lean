@@ -3,12 +3,12 @@ import Algorithms.Matrix.Dense
 import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
+import Algorithms.Matrix.Indexed.AnchorLevel
 import Algorithms.Matrix.Indexed.BitGather
 import Algorithms.Matrix.Indexed.ChargeRows
 import Algorithms.Matrix.Indexed.FillWord
 import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.GroupSum
-import Algorithms.Matrix.Indexed.LevelScan
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.MaskedCopy
 import Algorithms.Matrix.Indexed.OwnerTable

@@ -8,6 +8,7 @@ import Algorithms.Machine.Algebraic.Play
 import Algorithms.Machine.Algebraic.Region
 import Algorithms.Machine.Algebraic.Routine
 import Algorithms.Machine.Algebraic.Search
+import Algorithms.Machine.Algebraic.SetSlice
 import Algorithms.Machine.Algebraic.Spill.Invoke
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
