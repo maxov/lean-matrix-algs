@@ -17,6 +17,18 @@ def Splits (G : Network V E) (b k w j H endAt : ℕ) (s : Data real 25) (game : 
     Divides G state.1 (layout (Fintype.card V) b j state.1.length) (Fintype.equivFin V)
       (root t) w H endAt d (fun _ _ => True) game
 
+omit [DecidableEq V] [Fintype E] [FairRoutine V E] in
+theorem Rows.previous {d : D} {state : Record V}
+    (rows : Rows b (r+Fintype.card V) endAt s state d)
+    (input : WeightInput G (Fintype.equivFin V) q a p w (view (localReg 1) s))
+    (sep : p+Fintype.card V ≤ r) (first : OutputsSlice s.mem r (Refinement.row (Fintype.equivFin V) id)) :
+    WeightInput G (Fintype.equivFin V) q a p w d ∧
+      OutputsSlice d.mem (r+state.1.length*Fintype.card V)
+        (Refinement.row (Fintype.equivFin V) (last id state.1)) := by
+  refine ⟨input.keep (fun i low => rows.keep i (.inl (by omega))),previous_row ?_ rows.rows⟩
+  exact Algebraic.Record.keepSlice first (fun i _ lt => rows.keep i (.inl (by
+    rw [Refinement.row_length] at lt; exact lt)))
+
 theorem weightedHierarchy {tape : Tape V b k}
     (adj : G.Adjacency q) (input : WeightInput G (Fintype.equivFin V) q a p w (view (localReg 1) s))
     (sep : p+Fintype.card V ≤ r) (first : OutputsSlice s.mem r (Refinement.row (Fintype.equivFin V) id))
@@ -35,16 +47,12 @@ theorem weightedHierarchy {tape : Tape V b k}
       (Local G b k w (r+n) (H+37) endAt s (decideRegion weigh game)) b ([],[]) tape := by
     apply games.mono
     intro state t call hi d rows
-    have h : WeightInput G (Fintype.equivFin V) q a p w d :=
-      input.keep (fun i low => rows.keep i (.inl (by omega)))
-    have identity : OutputsSlice d.mem r (Refinement.row (Fintype.equivFin V) id) :=
-      Algebraic.Record.keepSlice first (fun i _ lt => rows.keep i (.inl (by
-        rw [Refinement.row_length] at lt; exact lt)))
+    obtain ⟨h,prev⟩ := rows.previous input sep first
     have fit : (layout n b (r+n) state.1.length).Fits w :=
       ((fits_level _ hi).trans limit).trans_lt room
     rw [show H+37 = 29+H+8 by omega]
     exact decideRegion_spec (h.weighs adj fit (by simp [layout,n]; omega)
-      (sep.trans (Nat.le_add_right ..)) (previous_row identity rows.rows)) (call hi d rows)
+      (sep.trans (Nat.le_add_right ..)) prev) (call hi d rows)
   obtain ⟨t,go,out,last,fr⟩ := hierarchy_spec localRuns limit room head count
   refine ⟨t,go,?_,last,fr⟩
   exact joinSlices (Algebraic.Record.keepSlice first (fun i _ hi => fr i (.inl (by

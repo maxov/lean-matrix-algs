@@ -19,14 +19,19 @@ def Weighs (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin
     ∃ v, ExecWithin w weigh u v (F*G.regionCharge b k a) ∧ Active l e a xs ys v ∧
       Weighed G ps a v ∧ extra a.vertices v ∧ Preserved l endAt s v
 
-def Divides (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
-    (x : Region V b k) (w H endAt : ℕ) (s : D) (extra : Finset V → D → Prop) (game : Block) :=
+def Produces (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
+    (x : Region V b k) (w H endAt : ℕ) (s : D) (extra : Finset V → D → Prop) (game : Block)
+    (post : Finset V → Draw V b k → D → Prop) :=
   ∀ d A (tape : Fin (d+1) → Draw V b k) xs ys u,
     let a := Region.mk (d+1) A tape
     Reached G ps x (a::xs) ys → d+1 < 2^w → 0 < G.weight (last id ps) A →
     Active l e a xs ys u → Weighed G ps a u → extra A u → Preserved l endAt s u →
     ∃ v, ExecWithin w game u v (H*G.regionCharge b k a) ∧ Active l e a xs ys v ∧
-      Weighed G ps a v ∧ Divided G ps l e A (tape 0) v ∧ Preserved l endAt s v
+      Weighed G ps a v ∧ post A (tape 0) v ∧ Preserved l endAt s v
+
+abbrev Divides (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
+    (x : Region V b k) (w H endAt : ℕ) (s : D) (extra : Finset V → D → Prop) (game : Block) :=
+  Produces G ps l e x w H endAt s extra game (Divided G ps l e)
 
 def decideRegion (weigh game : Block) : Block :=
   .seq weigh (.branch (.test .lt ![11,8]) (.seq game shrink) (.op (.copy 23 0)))

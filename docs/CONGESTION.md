@@ -28,7 +28,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Measuring a region](../Algorithms/Graph/Congestion/MeasureRegion.lean) takes at most 13 times its region size plus six instructions. It needs a linked adjacency directory and a table containing the previous label for each active vertex and a sentinel for every other vertex. The [row scan](../Algorithms/Matrix/Indexed/SumRows.lean) leaves memory unchanged. The charge includes the two incidences of a loop, whose contribution is zero. Preparing the directory and restricted labels is outside this bound.
 
-[The combined weight pass](../Algorithms/Graph/Congestion/Weigh.lean) reads the previous row and uses a [sparse copy and reset](../Algorithms/Matrix/Indexed/SparseCopy.lean) to install and remove just the active labels. It restores all memory and takes at most 29 times the region size plus 20 instructions. [weightedHierarchy](../Algorithms/Graph/Congestion/WeightedHierarchy.lean) includes this pass at all levels. Given the adjacency directory, an initially blank label table, and an identity row, it returns the identity followed by the generated rows in the order required by suffix refinement. If the remaining callback costs H per unit of traversal work, the local price in the controller is H + 37. The callback still has to compute the cut-matching and trimming result, materialize its mask, and supply the right child's weight.
+[The combined weight pass](../Algorithms/Graph/Congestion/Weigh.lean) reads the previous row and uses a [sparse copy and reset](../Algorithms/Matrix/Indexed/SparseCopy.lean) to install and remove just the active labels. It restores all memory and takes at most 29 times the region size plus 20 instructions. [weightedHierarchy](../Algorithms/Graph/Congestion/WeightedHierarchy.lean) includes this pass at all levels. Given the adjacency directory, an initially blank label table, and an identity row, it returns the identity followed by the generated rows in the order required by suffix refinement. If the remaining callback costs H per unit of traversal work, the local price in the controller is H + 37. This version expects a mask and the right child’s weight.
+
+[The mask-only interface](../Algorithms/Graph/Congestion/MaskedHierarchy.lean) computes the right child’s weight using the same pass. [Four saved registers](../Algorithms/Machine/Record/WithSaved.lean) fit in the two available descriptor slots after a positive-depth pop. The temporary split is used to weigh the right child before the controller commits the split. This costs at most 49 times (region size + 1), including both saves and restores. The local price is now H + 86 where H covers only generating the trim mask. The machine still requires prepared graph tables and a mask routine implementing the cut-matching and trimming computation on the supplied draws.
 
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
@@ -58,7 +60,7 @@ import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.WeightedHierarchy
+import Algorithms.Graph.Congestion.MaskedHierarchy
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -120,6 +122,7 @@ open GraphAlgorithms.Congestion
 #check Network.Traversal.measure_spec
 #check Network.Traversal.WeightInput.weighs
 #check Network.Traversal.weightedHierarchy
+#check Network.Traversal.maskedHierarchy
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec

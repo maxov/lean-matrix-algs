@@ -67,10 +67,13 @@ structure Weighed (G : Network V E) (ps : List (V → V)) (a : Region V b k) (s 
   zero : s.regs 11 = .inr 0
   parent : s.regs 8 = .inr (G.weight (last id ps) a.vertices)
 
-structure Divided (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
+structure Marked (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
     (A : Finset V) (draw : Draw V b k) (s : D) : Prop where
   base : s.regs 6 = .inl l.mask
   mask : ∀ v ∈ A, s.mem (l.mask+(e v).val) = .inr (if v ∈ selected G ps A draw then 1 else 0)
+
+structure Divided (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
+    (A : Finset V) (draw : Draw V b k) (s : D) : Prop extends Marked G ps l e A draw s where
   right : s.regs 9 = .inr (G.weight (last id ps) (A \ selected G ps A draw))
 
 theorem decide_split {A : Finset V} {tape : Fin (d+1) → Draw V b k}

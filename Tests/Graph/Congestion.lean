@@ -1,6 +1,6 @@
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.WeightedHierarchy
+import Algorithms.Graph.Congestion.MaskedHierarchy
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
