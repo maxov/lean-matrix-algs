@@ -12,7 +12,7 @@ consumer. A failed or exhausted run counts against the failure budget.
 - [x] Prove the exact uniform and weighted laws, stopping and finite bit budgets.
 - [ ] Verify word and bit sources and their common RAM interface.
 - [ ] Demonstrate reuse in an independent randomized algorithm.
-- [ ] Transfer the joint elimination guarantee to discrete randomness.
+- [x] Transfer the joint elimination guarantee to discrete randomness.
 - [ ] Verify construction and refinement from graph, demand and discrete source.
 - [ ] Derive expected and high-probability time, space and randomness bounds.
 - [ ] Add regression proofs, export public APIs and update guides.
@@ -35,3 +35,18 @@ cell lies in a bin. Every longer prefix returns the same answer.
   including batches of independent choices.
 - [Tests](../AlgorithmTests/Foundations/Discrete.lean) check probability
   1/3, an impossible zero-weight outcome and an ambiguous two-bit cell.
+
+## Elimination with a finite source
+
+[Discrete.trial](../AlgorithmMath/Graph/Incidence/Discrete/Trial.lean)
+bounds the joint probability of excessive draws, excessive scans or
+spectral failure by 4/k. The discrete program uses left endpoints of
+uniform grid cells. The proof charges at most 1/k for the change of
+law across all adaptive decisions, in addition to 3/k for elimination.
+In particular this argument does not require a bound on weight ratios.
+
+The [stream rules](../AlgorithmMath/Foundations/Probability/Stream.lean)
+split off fresh blocks and discard unused suffixes. The proof examines
+a full worst-case stream. Only the first n+1 pivot slots and two words
+per budgeted draw are needed for the guarantee. The draw cursor, scans
+and error refer to the same elimination trajectory.
