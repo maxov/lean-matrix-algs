@@ -2,7 +2,7 @@ import Algorithms.Matrix.Sparse.Bilinear
 import Algorithms.Matrix.Sparse.Chain
 import Algorithms.Matrix.Sparse.Compact
 import Algorithms.Matrix.Sparse.Compress
-import Algorithms.Matrix.Sparse.Diffusion.Keys
+import Algorithms.Matrix.Sparse.Diffusion.Write
 import Algorithms.Matrix.Sparse.MulVec
 import Algorithms.Matrix.Sparse.NumberedStream
 import Algorithms.Matrix.Sparse.ReadEntry
