@@ -21,8 +21,15 @@ variable {xs : List (Region V b (confidence b b))} {ys : List (V × List V)} {i 
 local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 variable {A : Finset V} {y : Position V} {r : ℕ}
 
+def tables (G : Network V E) (r w : ℕ) : Background V :=
+  fun ps => TestTables G ps r w
+
+omit [DecidableEq E] in
+theorem tables_stable : StableAbove (tables G endAt w) endAt :=
+  fun _ _ _ h keep => TestTables.keep h keep
+
 def WithTests (G : Network V E) (r w : ℕ) (I : GameMemory V) : GameMemory V :=
-  fun ps l A i y mem => I ps l A i y mem ∧ TestTables G ps r w mem
+  WithBackground (tables G r w) I
 
 def Pruned (G : Network V E) (b : ℕ) : GameMemory V :=
   fun ps l A _ y mem => OutputsSlice mem (l.supply+A.card)

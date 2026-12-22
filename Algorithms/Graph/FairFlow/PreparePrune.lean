@@ -51,14 +51,17 @@ theorem RoundFrame.preparePrune (h : live T s) (data : Supplied G ps l x.vertice
     ⟨⟨flags_keep data.1 (fun j hj => keep j (by omega)),col⟩,bits⟩,
     fun j hj => keep j (by omega)⟩
 
-theorem CompactTrims.preparePrune (h : CompactTrims G order b q a w H endAt (PruneInput G) game)
-    (space : bound (top+N+N) N b+roundRegs.length+N+N ≤ endAt) :
-    CompactTrims G order b q a w (67+H) endAt (Supplied G)
-      (.seq (trimWorkspace removedColumn) game) := by
-  apply h.prepend
-  intro ps l x xs ys y d frame data
+theorem prepareRemoved (space : bound (top+N+N) N b+roundRegs.length+N+N ≤ endAt) :
+    TrimPrep G order b q a w 67 endAt (Supplied G) (PruneInput G) (trimWorkspace removedColumn) := by
+  intro ps l x xs ys y d rounds frame data _
   have le : l.limit ≤ bound (top+N+N) N b := by rw [frame.layoutEq]; exact fits_level _ frame.level
   have := card_le_univ x.vertices
   exact frame.preparePrune data (by unfold Layout.supply; omega)
+
+theorem CompactTrims.preparePrune (h : CompactTrims G order b q a w H endAt (PruneInput G) game)
+    (space : bound (top+N+N) N b+roundRegs.length+N+N ≤ endAt) :
+    CompactTrims G order b q a w (67+H) endAt (Supplied G)
+      (.seq (trimWorkspace removedColumn) game) :=
+  h.prependStep (prepareRemoved space)
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -59,19 +59,29 @@ def matchRegion (game finish : Block) := locateDraw.seq ((playGame game).seq fin
 
 def matchCost (b H F : ℕ) := 20+(gameRounds b (confidence b b)*(H+15)+2+F)
 
-theorem RoundStep.run (updates : RoundStep G order b q a w H endAt I game)
-    (trim : Trims G order b q a w F endAt I finish) :
+def WithBackground (P : Background V) (I : GameMemory V) : GameMemory V :=
+  fun ps l A i y mem => I ps l A i y mem ∧ P ps mem
+
+theorem Trims.withBackground (P : Background V) (h : Trims G order b q a w F endAt I finish) :
+    Trims G order b q a w F endAt (WithBackground P I) finish := by
+  intro ps l x xs ys y d rounds fr state
+  exact h ps l x xs ys y d fr state.1
+
+theorem RoundStep.runWith {P : Background V} (stable : StableAbove P endAt)
+    (updates : RoundStep G order b q a w H endAt I game)
+    (trim : Trims G order b q a w F endAt (WithBackground P I) finish) :
     MaskFor G b w (T*(H+15)+2+F) endAt ((playGame game).seq finish)
       (fun ps l x s => Located G order q a w endAt ps l x s ∧
-        I ps l x.vertices 0 (.start x.vertices) s.mem) := by
+        WithBackground P I ps l x.vertices 0 (.start x.vertices) s.mem) := by
   let _ : FairRoutine V E := computedRoutine b
-  rintro ps l d A u xs ys s x ⟨h,init⟩ act wt
+  rintro ps l d A u xs ys s x ⟨h,init,extra⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩
   obtain ⟨t,run,out,inv,legal,safe⟩ := fr.play (I := I ps l A) (game := game) (H := H)
     init (updates.scratch ps l A)
     (fun r y v f st ok => updates.step ps l x xs ys r y v f st ok _)
-  obtain ⟨z,last,ready,price,base,mask,keep⟩ := trim ps l x xs ys _ t out inv legal
+  obtain ⟨z,last,ready,price,base,mask,keep⟩ := trim ps l x xs ys _ t out
+    ⟨inv,stable ps _ _ extra (fun j hj => safe j (.inr hj))⟩ legal
   refine ⟨z,(run.seq last).mono ?_,ready,price,⟨base,mask⟩,fun j hj => (keep j hj).trans (safe j hj)⟩
   have pos : 1 ≤ G.regionCharge b K x := Nat.succ_pos _
   rw [Nat.add_mul _ F,Nat.add_mul (T*(H+15)),Nat.mul_assoc T]
@@ -80,6 +90,15 @@ theorem RoundStep.run (updates : RoundStep G order b q a w H endAt I game)
   apply Nat.mul_le_mul_left
   rw [Nat.add_mul,Nat.add_mul]
   omega
+
+theorem RoundStep.run (updates : RoundStep G order b q a w H endAt I game)
+    (trim : Trims G order b q a w F endAt I finish) :
+    MaskFor G b w (T*(H+15)+2+F) endAt ((playGame game).seq finish)
+      (fun ps l x s => Located G order q a w endAt ps l x s ∧
+        I ps l x.vertices 0 (.start x.vertices) s.mem) := by
+  intro ps l d A u xs ys s x h
+  exact updates.runWith (P := fun _ _ => True) (fun _ _ _ _ _ => trivial)
+    (trim.withBackground _) ps l d A u xs ys s ⟨h.1,h.2,trivial⟩
 
 theorem LocalMask.of_rounds (updates : Updates G order b q a w H endAt I game)
     (trim : Trims G order b q a w F endAt I finish) :

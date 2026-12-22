@@ -39,16 +39,31 @@ structure Located (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
       Positioned (Fintype.card V) (Incidences.limit a (Fintype.card V) m) a b ps.length
         (depth b-x.remaining) q s 0
 
-theorem LocalMask.of_located
-    (body : MaskFor G b w H endAt game (Located G order q a w endAt)) :
-    LocalMask G order b q a w (20+H) endAt (.seq locateDraw game) := by
+abbrev Background (V : Type) := List (V → V) → (ℕ → ℕ ⊕ ℝ) → Prop
+
+def StableAbove (P : Background V) (r : ℕ) :=
+  ∀ ps mem other, P ps mem → (∀ i, r ≤ i → other i = mem i) → P ps other
+
+theorem MaskFor.of_located {P : Background V}
+    (body : MaskFor G b w H endAt game (fun ps l x d =>
+      Located G order q a w endAt ps l x d ∧ P ps d.mem)) :
+    MaskFor G b w (20+H) endAt (.seq locateDraw game) (fun ps l x d =>
+      Call G order q a w endAt ps l x d ∧ P ps d.mem) := by
   apply body.prepend
-  intro ps l x xs ys s h act wt
+  rintro ps l x xs ys s ⟨h,extra⟩ act wt
   obtain ⟨t,run,pos,mem⟩ := h.locate act.data.toFixed wt
   have go := run.within
-  exact ⟨t,go.mono (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)),⟨h.keep mem,pos⟩,
+  exact ⟨t,go.mono (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)),⟨⟨h.keep mem,pos⟩,mem.symm ▸ extra⟩,
     act.retain (Frame.savedList go _ (by decide)) (fun j _ _ => congrFun mem j),
     ⟨(Frame.saved go 15 (by decide)).trans wt.depth,(Frame.saved go 11 (by decide)).trans wt.zero,
       (Frame.saved go 8 (by decide)).trans wt.parent⟩,fun j _ => congrFun mem j⟩
+
+theorem LocalMask.of_located
+    (body : MaskFor G b w H endAt game (Located G order q a w endAt)) :
+    LocalMask G order b q a w (20+H) endAt (.seq locateDraw game) := by
+  intro ps l d A u xs ys s x h
+  refine MaskFor.of_located (P := fun _ _ => True) ?_ ps l d A u xs ys s ⟨h,trivial⟩
+  intro ps l d A u xs ys s x data
+  exact body ps l d A u xs ys s data.1
 
 end GraphAlgorithms.Congestion.Network.Traversal

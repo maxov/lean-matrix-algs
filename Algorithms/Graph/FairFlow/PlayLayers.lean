@@ -76,13 +76,15 @@ def withLayers (game finish : Block) :=
 def layerPrice (b H F : ℕ) :=
   20+(11+(gameRounds b (confidence b b)*(replyPrice b H+15)+2+F))
 
-theorem LocalMask.of_replies (reply : Replies G order b q a w H endAt game)
-    (trim : Trims G order b q a w F endAt (represented G endAt) finish)
+theorem MaskFor.of_replies {P : Background V} (stable : StableAbove P endAt)
+    (reply : Replies G order b q a w H endAt game)
+    (trim : Trims G order b q a w F endAt (WithBackground P (represented G endAt)) finish)
     (room : bound (top+N+N) N b+11+N ≤ endAt) :
-    LocalMask G order b q a w (layerPrice b H F) endAt (withLayers game finish) := by
-  apply LocalMask.of_located
-  apply (reply.updates.run trim).prepend
-  intro ps l x xs ys s h act wt
+    MaskFor G b w (layerPrice b H F) endAt (withLayers game finish)
+      (fun ps l x d => Call G order q a w endAt ps l x d ∧ P ps d.mem) := by
+  apply MaskFor.of_located
+  apply (reply.updates.runWith stable trim).prepend
+  rintro ps l x xs ys s ⟨h,extra⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩
   have fit : l.layers+x.vertices.card ≤ endAt := by
@@ -91,6 +93,14 @@ theorem LocalMask.of_replies (reply : Replies G order b q a w H endAt game)
     have := card_le_univ x.vertices
     omega
   obtain ⟨t,go,out,stored,safe⟩ := fr.beginGame_spec fit
-  exact ⟨t,go,⟨⟨out.toCall,out.toPositioned⟩,stored⟩,out.active,out.weighed,safe⟩
+  exact ⟨t,go,⟨⟨out.toCall,out.toPositioned⟩,stored,stable ps _ _ extra (fun j hj => safe j (.inr hj))⟩,out.active,out.weighed,safe⟩
+
+theorem LocalMask.of_replies (reply : Replies G order b q a w H endAt game)
+    (trim : Trims G order b q a w F endAt (represented G endAt) finish)
+    (room : bound (top+N+N) N b+11+N ≤ endAt) :
+    LocalMask G order b q a w (layerPrice b H F) endAt (withLayers game finish) := by
+  intro ps l d A u xs ys s x h
+  exact MaskFor.of_replies (P := fun _ _ => True) (fun _ _ _ _ _ => trivial)
+    reply (trim.withBackground _) room ps l d A u xs ys s ⟨h,trivial⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

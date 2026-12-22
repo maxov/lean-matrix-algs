@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.TrimWorkspace
 import Algorithms.Graph.FairFlow.ComputeSupply
-import Algorithms.Graph.FairFlow.MatchRegion
+import Algorithms.Graph.FairFlow.TrimPrep
 
 /-! Transition from the last game position to pruning. The saved
 registers and the supply vector replace the projection history. -/
@@ -49,16 +49,16 @@ theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
   rw [regionCharge]
   omega
 
-theorem Trims.supplied (h : Trims G order b q a w H endAt (Supplied G) game)
-    (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :
-    Trims G order b q a w (91+H) endAt (represented G endAt) (.seq startTrim game) := by
+theorem prepareSupply (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :
+    TrimPrep G order b q a w 91 endAt (represented G endAt) (Supplied G) startTrim := by
   intro ps l x xs ys y d rounds fr state legal
   have le : l.limit ≤ bound (top+N+N) N b := by rw [fr.layoutEq]; exact fits_level _ fr.level
   have size := card_le_univ x.vertices
-  obtain ⟨t,run,ready,data,safe⟩ := fr.supply legal.subset state.2
-    (by unfold Layout.supply; omega)
-  obtain ⟨u,go,active,wt,ptr,mask,keep⟩ := h ps l x xs ys y t ready data legal
-  exact ⟨u,(run.seq go).mono (by rw [Nat.add_mul]),active,wt,ptr,mask,
-    fun i hi => (keep i hi).trans (safe i hi)⟩
+  exact fr.supply legal.subset state.2 (by unfold Layout.supply; omega)
+
+theorem Trims.supplied (h : Trims G order b q a w H endAt (Supplied G) game)
+    (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :
+    Trims G order b q a w (91+H) endAt (represented G endAt) (.seq startTrim game) :=
+  h.prepend (prepareSupply space)
 
 end GraphAlgorithms.Congestion.Network.Traversal
