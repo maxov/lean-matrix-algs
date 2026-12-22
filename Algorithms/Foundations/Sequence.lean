@@ -1,6 +1,7 @@
 module
 
 public import Algorithms.Foundations.Sequence.Adjust
+public import Algorithms.Foundations.Sequence.BlockLabels
 public import Algorithms.Foundations.Sequence.LastMatch
 public import Algorithms.Foundations.Sequence.Numbering
 public import Algorithms.Foundations.Sequence.Partition

@@ -10,6 +10,7 @@ import Algorithms.Machine.Algebraic.Search
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
 import Algorithms.Machine.Algebraic.WordProduct
+import Algorithms.Machine.Algebraic.WordScatter
 import Algorithms.Machine.Compilation.RAM.FirstCell
 import Algorithms.Machine.Denominator.Work
 import Algorithms.Machine.IntegerSearch.FieldBits
