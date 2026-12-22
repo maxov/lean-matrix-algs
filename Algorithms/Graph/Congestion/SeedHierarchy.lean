@@ -45,7 +45,7 @@ theorem setupHierarchy_spec (input : Incidences.Input s N a p)
     (dep : s.regs 15 = .inl (depth b)) (sep : p+3*m+3 ≤ a)
     (room : top+N+N+N < 2^w) :
     ∃ t, ExecWithin w setupHierarchy s t (N*18+m*27+33) ∧
-      WeightInput G enumV (Incidences.lists G order) a top w t ∧
+      IndexedWeights G order a w t ∧
       Header (layout N b (top+N+N) 0) t ∧ OutputsSlice t.mem (top+N) (Refinement.row enumV id) ∧
       ∀ j, 3 ≤ j → j < a ∨ top+N+N ≤ j → t.mem j = s.mem j := by
   have le : a ≤ top := by unfold Incidences.limit; omega

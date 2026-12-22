@@ -22,7 +22,7 @@ def startGraph : Code real 25 :=
 
 structure Ready (G : Network V E) (order : Fin m ≃ E) (a b w : ℕ)
     (s t : Data real 25) : Prop where
-  weights : WeightInput G enumV (Incidences.lists G order) a (Incidences.limit a N m) w (view (localReg 1) t)
+  weights : IndexedWeights G order a w (view (localReg 1) t)
   head : Header (layout N b ((Incidences.limit a N m)+N+N) 0) (view (localReg 1) t)
   first : OutputsSlice t.mem ((Incidences.limit a N m)+N) (Refinement.row enumV id)
   keep : ∀ j, 3 ≤ j → j < a ∨ (Incidences.limit a N m)+N+N ≤ j → t.mem j = s.mem j
@@ -100,7 +100,7 @@ theorem fromGraph_spec {tape : Tape V b k}
   unfold fromGraph graphCost
   refine fromGraphUsing_spec input data count sep wide ?_ limit room
   intro u h
-  obtain ⟨t,run,out,last,fr⟩ := maskedHierarchy (Incidences.adjacency order G) h.weights le_rfl
+  obtain ⟨t,run,out,last,fr⟩ := maskedHierarchy (Incidences.adjacency order G) h.weights.toWeightInput le_rfl
     h.first (games u h) limit room h.head h.count
   rw [show Fintype.card E = m from (Fintype.card_congr order.symm).trans (Fintype.card_fin m)] at run
   exact ⟨t,run,out,last,fr⟩

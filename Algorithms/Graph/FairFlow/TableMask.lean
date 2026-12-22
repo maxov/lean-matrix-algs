@@ -49,7 +49,7 @@ theorem TableMask.fromTable (run : TableMask G order b q a w H endAt game)
   have calls := MaskFor.during (outer := tableEnd) (shared G endAt w) run
     (fun _ _ _ haveTables keep pos => (haveTables pos).keep keep)
     measured data h (by omega) (high.trans_lt room)
-  have go := preparedHierarchy setup calls adj h.weights le_rfl h.first (by omega)
+  have go := preparedHierarchy setup calls adj h.weights.toWeightInput le_rfl h.first (by omega)
     high room h.head h.count
   rw [size] at go
   exact go

@@ -38,7 +38,7 @@ structure Call (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
   space : q+signCount b N+3 = a
   limit : bound (Incidences.limit a N m+N+N) N b ≤ endAt
   room : endAt < 2^w
-  weights : WeightInput G enumV (Incidences.lists G order) a (Incidences.limit a N m) w s
+  weights : IndexedWeights G order a w s
   rows : OutputsSlice s.mem (Incidences.limit a N m+N)
     ((id::ps).flatMap (Refinement.row enumV))
   info : OutputsSlice s.mem (a-3) (metadata q b N)

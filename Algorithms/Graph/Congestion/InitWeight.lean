@@ -13,6 +13,18 @@ local notation "N" => Fintype.card V
 local notation "enumV" => Fintype.equivFin V
 local notation "top" => Incidences.limit a N m
 
+/-- The physical positions distinguish the two incidences of every edge,
+including loops. Weight-only clients can forget these positions. -/
+structure IndexedWeights (G : Network V E) (order : Fin m ≃ E) (a w : ℕ) (s : D) : Prop
+    extends WeightInput G enumV (Incidences.lists G order) a (Incidences.limit a N m) w s where
+  stored : Incidences.Stored G order a s
+  fit : Incidences.limit a N m < 2^w
+
+theorem IndexedWeights.keep (h : IndexedWeights G order a w s)
+    (fr : ∀ i, i < top+N → t.mem i = s.mem i) : IndexedWeights G order a w t :=
+  ⟨h.toWeightInput.keep fr,BucketTable.Holds.keep h.stored (Incidences.space enumV order h.fit)
+    (fun i _ hi => fr i (by omega)),h.fit⟩
+
 def resetBounds : Block :=
   .seq (.op (.const 0 (.word 0))) (.seq (.op (.copy 2 16)) (.op (.copy 4 13)))
 
@@ -22,7 +34,7 @@ def initWeight : Block :=
 theorem initWeight_spec (ready : Incidences.Done s N a m) (edges : Incidences.Stored G order a s)
     (low : 3 ≤ a) (room : top+N < 2^w) :
     ∃ t, Exec w initWeight s t (N*6+12) ∧
-      WeightInput G enumV (Incidences.lists G order) a top w t ∧
+      IndexedWeights G order a w t ∧
       t.regs 0 = .inl 0 ∧ Kernel.Bounds t N ∧ t.regs 4 = .inl top ∧ t.regs 15 = s.regs 15 ∧
       ∀ j, 3 ≤ j → j < top ∨ top+N ≤ j → t.mem j = s.mem j := by
   have le : a ≤ top := by unfold Incidences.limit; omega
@@ -42,10 +54,11 @@ theorem initWeight_spec (ready : Incidences.Done s N a m) (edges : Incidences.St
   have keep (j : ℕ) (lo : 3 ≤ j) (hj : j < top ∨ top+N ≤ j) : t.mem j = s.mem j :=
     (rest j hj).trans (fr j (.inr lo))
   have sp := Incidences.space enumV order (a := a) (by omega : top < 2^w)
-  refine ⟨t,?_,⟨(rest 0 (.inl (by omega))).trans data.1,(rest 1 (.inl (by omega))).trans data.2.1,
+  have stored : Incidences.Stored G order a t :=
+    BucketTable.Holds.keep edges sp (fun j lo hi => keep j (by omega) (.inl hi))
+  refine ⟨t,?_,⟨⟨(rest 0 (.inl (by omega))).trans data.1,(rest 1 (.inl (by omega))).trans data.2.1,
     (rest 2 (.inl (by omega))).trans data.2.2.1,by omega,le,fun i => out (enumV i),
-    a,top,_,_,le_rfl,sp,BucketTable.Holds.keep edges sp
-      (fun j lo hi => keep j (by omega) (.inl hi))⟩,k 0 (by decide),
+    a,top,_,_,le_rfl,sp,stored⟩,stored,by omega⟩,k 0 (by decide),
     ⟨(k _ (by decide)).trans head.one,k _ (by decide)⟩,k _ (by decide),
     (k 15 (by decide)).trans (reg 15 (by decide)),keep⟩
   rw [show N*6+12 = 6+(3+(N*6+3)) by omega]
