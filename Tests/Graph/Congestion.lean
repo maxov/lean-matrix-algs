@@ -1,6 +1,5 @@
 import Algorithms.Graph.Congestion.InstallLevel
-import Algorithms.Graph.Congestion.RepackRegion
-import Algorithms.Graph.Congestion.Theory.Walk
+import Algorithms.Graph.Congestion.RegionLoop
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -38,6 +37,9 @@ example : MatrixAlgorithms.Indexed.GroupStream.pack (Equiv.refl (Fin 3)) [] = []
 
 example : MatrixAlgorithms.Indexed.GroupStream.pack (Equiv.refl (Fin 3)) [2,0] =
     [.inl 2,.inl 2,.inl 0] := rfl
+
+example (n p d : ℕ) : (Traversal.Layout.limit (n := n) ⟨p,d⟩) = p+(d+1)*2+n*5 :=
+  Traversal.Layout.space _
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)
