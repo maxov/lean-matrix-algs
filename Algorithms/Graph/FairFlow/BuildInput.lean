@@ -69,11 +69,8 @@ theorem layoutArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
     (try simp only [endpoint_length,nz,balance_size,COO.weights,COO.columns,base,stride])
   all_goals exact decide_eq_true (by omega)
 
-theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
-    (size : (ownerCells C u o).length < stride N) (T L M : ℕ) (v : V) (δ c : ℝ) :
-    InputFits w (layoutInput G C o N T L M u v δ c) := by
-  apply Workspace.fits room (by decide) (layoutArgs_valid dim room size _ _ _ _ _)
-  intro i hi
+theorem layoutData_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
+    (o : Layered C J) (u v : V) (i : ℕ) : Record.Valid w (layoutData G C o u v i) := by
   have := dim.vertices
   have := dim.edges
   have := dim.rows
@@ -86,5 +83,11 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
   · exact other 2 (by decide)
   simp [Record.Valid]
+
+theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
+    (size : (ownerCells C u o).length < stride N) (T L M : ℕ) (v : V) (δ c : ℝ) :
+    InputFits w (layoutInput G C o N T L M u v δ c) := by
+  apply Workspace.fits room (by decide) (layoutArgs_valid dim room size _ _ _ _ _)
+  exact fun i _ => layoutData_valid dim room o u v i
 
 end GraphAlgorithms.Congestion.Network.Balance

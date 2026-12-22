@@ -18,7 +18,9 @@ variable {J : Type} [Fintype J] {o : Layered C J}
 
 variable [DecidableEq E] {B : ℕ}
 
-def assemble : Workspace.Program := .seq (.seq buildForest (.seq makeSeed (.seq makeSigned buildTests))) fairBody
+def buildSolver : Workspace.Program := .seq buildForest (.seq makeSeed (.seq makeSigned buildTests))
+
+def assemble : Workspace.Program := .seq buildSolver fairBody
 
 def layoutProgram : Workspace.Program := .seq Workspace.load assemble
 
@@ -36,16 +38,13 @@ def LayoutRun (G : Network V E) (C : I → Finset V) (o : Layered C J)
     cost ≤ (buildRate B+solverRate w T L M)*N ∧
     ∀ fuel, Clock.Space (w+6) (layoutProgram.program 4) fuel s ((buildRate B+(6400+76*w))*N)
 
-/-- Run directly on resident data, with no assumptions on page padding
-or the initial contents of the scratch pages. -/
-theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J ≤ B+2)
-    (ne : u ≠ v) (hd : 0 < δ) (ready : Workspace.Ready w (stride N) s)
+omit [DecidableEq E] in
+theorem buildSolver_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J ≤ B+2)
+    (ne : u ≠ v) (ready : Workspace.Ready w (stride N) s)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
     (data : Resident G C o u v (stride N) s) :
-    ∃ t, Clock.Checked w assemble s t
-      (G.buildCost C B + (coreTime G C T L M+outputTime G))
-      (G.buildCost C B + (coreSpace G C (stride N)+outputTime G)) ∧
-      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t ∧
+    ∃ t, ExecWithin w buildSolver s t (G.buildCost C B) ∧
+      Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c ∧
       ∀ j, 64+32*stride N ≤ j → t.mem j = s.mem j := by
   have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
   obtain ⟨d,forest,raw,term,keep,input⟩ := prepareForest dim ready data ne regs
@@ -65,10 +64,23 @@ theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J
   have args := right.regs.trans (left.regs.trans (change.regs.trans loaded))
   obtain ⟨h,factor⟩ := built.from_pages dim ok (keepForest raw stable)
     (stable.vector term (by decide) (by decide)) args tables.edges.graph matrix
+  exact ⟨m,(forest.seq (scan.seq (pairs.seq prep))).mono fee,h,factor,
+    fun j le => (built.stable.high j le).trans ((stable.high j le).trans (keep.high j le))⟩
+
+/-- Run directly on resident data, with no assumptions on page padding
+or the initial contents of the scratch pages. -/
+theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J ≤ B+2)
+    (ne : u ≠ v) (hd : 0 < δ) (ready : Workspace.Ready w (stride N) s)
+    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
+    (data : Resident G C o u v (stride N) s) :
+    ∃ t, Clock.Checked w assemble s t
+      (G.buildCost C B + (coreTime G C T L M+outputTime G))
+      (G.buildCost C B + (coreSpace G C (stride N)+outputTime G)) ∧
+      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t ∧
+      ∀ j, 64+32*stride N ≤ j → t.mem j = s.mem j := by
+  obtain ⟨m,prep,h,factor,keep⟩ := buildSolver_spec dim depth ne ready regs data
   obtain ⟨t,exec,out,high⟩ := fairBody_spec h ne hd factor
-  exact ⟨t,exec.prepend ((forest.seq (scan.seq (pairs.seq prep))).mono fee),out,
-    fun j le => (high j le).trans ((built.stable.high j le).trans
-      ((stable.high j le).trans (keep.high j le)))⟩
+  exact ⟨t,exec.prepend prep,out,fun j le => (high j le).trans (keep j le)⟩
 
 theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2^w)
     (size : (ownerCells C u o).length < stride N) (depth : Fintype.card J ≤ B+2)
@@ -89,7 +101,7 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
     (enc := reportEnc) (ret := 4) (result := result G u v c (G.fairSolve C u v T L M δ))
     pc room (layoutArgs_valid dim room size T L M δ c) (by
       intro s ready regs stored
-      obtain ⟨t,go,out,_⟩ := assemble_spec dim depth ne hd ready regs (layoutLoaded dim size stored)
+      obtain ⟨t,go,out,_⟩ := assemble_spec dim depth ne hd ready regs (layoutLoaded dim size stored (by decide))
       exact ⟨t,go,out⟩)
   refine ⟨layoutInput_fits dim room size T L M v δ c,len,⟨j,run,by unfold fairCost; omega⟩,?_,?_⟩
   · rw [Nat.add_mul]

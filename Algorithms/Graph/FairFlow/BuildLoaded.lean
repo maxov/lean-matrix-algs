@@ -26,12 +26,13 @@ structure Resident (G : Network V E) (C : I → Finset V) (o : Layered C J)
   graph : Packed a s 2 G.indexed.cells
 
 omit [DecidableEq V] in
-theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length < stride N)
-    (stored : OutputsSlice s.mem 64 (pages (stride N) 3 (layoutData G C o u v))) :
+theorem layoutLoaded {h : ℕ} (dim : G.Dimensions C N) (size : (ownerCells C u o).length < stride N)
+    (stored : OutputsSlice s.mem 64 (pages (stride N) h (layoutData G C o u v)))
+    (count : 3 ≤ h) :
     Resident G C o u v (stride N) s := by
   have := dim.pos
-  refine ⟨of_pages (i := 0) stored (by decide) ?_,of_pages (i := 1) stored (by decide) size,
-    of_pages (i := 2) stored (by decide) (graphFits dim)⟩
+  refine ⟨of_pages (i := 0) stored (by simp; omega) ?_,of_pages (i := 1) stored (by simp; omega) size,
+    of_pages (i := 2) stored (by simp; omega) (graphFits dim)⟩
   change (keys (terminals u v)).length < stride N
   rw [keys,List.length_ofFn,stride]; omega
 
