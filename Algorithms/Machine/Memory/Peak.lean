@@ -14,13 +14,9 @@ variable {M : Model} {r n j m B : ℕ} {k : M.Config} {p : Program M r}
 def Local (k : M.Config) (c : Code M r) (x : Data M r) (n B : ℕ) :=
   ∀ pre post : Program M r, Space k (pre ++ c.assemble pre.length ++ post) n ⟨pre.length,x⟩ B
 
-theorem Local.seq (h : Exec k c x y n) (tail : Local k d y m B) :
-    Local k (.seq c d) x (n+m) (n+B) := by
+theorem Local.combine {A : ℕ} (first : Local k c x n A) (h : Exec k c x y n) (tail : Local k d y m B) :
+    Local k (.seq c d) x (n+m) (A+B) := by
   intro pre post i hi t run
-  by_cases small : i ≤ n
-  · obtain ⟨W,card,fr⟩ := prefix_space run
-    exact ⟨W,by omega,fr⟩
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (le_of_not_ge small)
   let l := pre ++ c.assemble pre.length
   let rest := d.assemble l.length ++ post
   have eq : pre ++ Code.assemble (.seq c d) pre.length ++ post =
@@ -29,6 +25,10 @@ theorem Local.seq (h : Exec k c x y n) (tail : Local k d y m B) :
     rw [show l.length = pre.length+c.size by simp [l]]
     simp [Code.assemble,Cslib.Program.Code.assemble]
   rw [eq] at run
+  by_cases small : i ≤ n
+  · obtain ⟨W,card,fr⟩ := first pre rest _ small _ run
+    exact ⟨W,by omega,fr⟩
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (le_of_not_ge small)
   obtain ⟨u,left,right⟩ := split_prefix run
   have atEnd := checkpoint h pre rest (j := 0) left
   rw [← Relation.RelatesInSteps.zero_iff.mp atEnd] at left right
@@ -36,9 +36,19 @@ theorem Local.seq (h : Exec k c x y n) (tail : Local k d y m B) :
   rw [← len] at right
   unfold rest at right
   rw [← List.append_assoc] at right
-  obtain ⟨U,hu,f⟩ := prefix_space left
+  obtain ⟨U,hu,f⟩ := first pre rest _ le_rfl _ left
   obtain ⟨V,hv,g⟩ := tail l post j (by omega) _ right
   exact ⟨U ∪ V,(Finset.card_union_le ..).trans (by omega),by simpa using f.union g⟩
+
+theorem Local.of_time (k : M.Config) (c : Code M r) (x : Data M r) (n : ℕ) :
+    Local k c x n n := by
+  intro pre post j le t run
+  obtain ⟨W,card,fr⟩ := prefix_space run
+  exact ⟨W,card.trans le,fr⟩
+
+theorem Local.seq (h : Exec k c x y n) (tail : Local k d y m B) :
+    Local k (.seq c d) x (n+m) (n+B) :=
+  Local.combine (Local.of_time k c x n) h tail
 
 theorem Local.extra (h : Local k c x n B) (m : ℕ) :
     Local k c x (n+m) (B+m) := by
