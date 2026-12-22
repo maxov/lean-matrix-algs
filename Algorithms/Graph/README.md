@@ -24,6 +24,7 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 
 | Task | Where to look |
 |---|---|
+| Prove the fair solver guarantee | [FairFlow](FairFlow/) covers the residual game and normalization. |
 | Route demands and decompose flows | [Congestion](Congestion/) contains the routing and hierarchy proofs. |
 | Define a graph | [Basic](Basic/) fixes the orientation and edge weights. [Examples](Examples/) includes exact voltages on paths. |
 | Apply the Laplacian | [Incidence](Incidence/) applies sparse operators. [LapMatrix](LapMatrix/) assembles a flat matrix. |
