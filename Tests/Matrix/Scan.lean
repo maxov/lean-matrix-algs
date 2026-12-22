@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.PairTable
 import Algorithms.Matrix.Sparse.Compress
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Order.WeightedSplit
@@ -109,5 +110,22 @@ example : Indexed.Select.Selection cancel.value ![1,3] ∧
 
 example : Indexed.Select.selected (0 : Vec 3) = [] := by
   simp [Indexed.Select.selected,Indexed.Select.keep]
+
+-- The reserved row can occur in the middle of the stream. The two
+-- signs retain the input order and share a source key.
+open Indexed.PairRows in
+example (b : ℝ) :
+    let xs : List (Fin 3 × Fin 2) := [(2,0),(0,1),(1,1)]
+    Output.matrix.cells b xs =
+      [.inl 4,.inl 2,.inl 3,.inl 0,.inl 1,
+       .inl 4,.inl 0,.inl 0,.inl 1,.inl 1,
+       .inl 4,.inr (-b),.inr b,.inr (-b),.inr b] ∧
+    Output.keys.cells b xs = [.inl 2,.inl 2,.inl 1,.inl 1] := ⟨rfl,rfl⟩
+
+open Indexed.PairRows in
+example (b : ℝ) :
+    let xs : List (Fin 1 × Fin 1) := [(0,0)]
+    Output.matrix.cells b xs = [.inl 0,.inl 0,.inl 0] ∧
+    Output.keys.cells b xs = [] := ⟨rfl,rfl⟩
 
 end MatrixAlgorithms

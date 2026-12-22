@@ -134,6 +134,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Indexed.BoundaryProgram](../Algorithms/Matrix/Indexed/BoundaryProgram.lean) | `Indexed.Boundary.run` | Share a single edge list across all levels and return the boundary totals through halt. |
 | [Algorithms.Matrix.Indexed.OwnerStream](../Algorithms/Matrix/Indexed/OwnerStream.lean) | `Indexed.Owner.stream_spec` | Emit row indices, column indices or unit weights across all levels of an owner table. |
 | [Algorithms.Matrix.Indexed.OwnerTable](../Algorithms/Matrix/Indexed/OwnerTable.lean) | `Indexed.Owner.table_spec` | Write all three length-prefixed membership arrays from owner labels and the total entry count. |
+| [Algorithms.Matrix.Indexed.PairTable](../Algorithms/Matrix/Indexed/PairTable.lean) | `Indexed.PairRows.Output.spec` | Expand a sparse pattern into adjacent signed rows or their matching cost keys, skipping row zero. |
 | [Algorithms.Matrix.Workspace.Sweep](../Algorithms/Matrix/Workspace/Sweep.lean) | `Workspace.sweep_spec` | Sort, scan signed masses by level and reuse scratch for the output mask. |
 | [Algorithms.Matrix.Workspace.Allocate](../Algorithms/Matrix/Workspace/Allocate.lean) | `Workspace.allocate_spec` | Fractional allocation with a common fraction for all ties. |
 | [Algorithms.Matrix.Workspace.BlockInput](../Algorithms/Matrix/Workspace/BlockInput.lean) | `Workspace.block_input` | Use one contiguous slice across several pages. |
