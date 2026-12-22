@@ -11,7 +11,9 @@ variable {V E I : Type} [Fintype V] [Fintype E] [Fintype I]
 namespace Balance
 
 abbrev rows (I : Type) [Fintype I] := Fintype.card (I × Bool)
-def steps (I : Type) [Fintype I] (T : ℕ) := rounds (orderDepth (rows I)) T
+def roundCount (r T : ℕ) := rounds (orderDepth r) T
+
+def steps (I : Type) [Fintype I] (T : ℕ) := roundCount (rows I) T
 
 def responseTime (_G : Network V E) (C : I → Finset V) :=
   50 + 4*Fintype.card V + 26*Fintype.card E + 32*testEntries C

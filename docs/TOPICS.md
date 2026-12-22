@@ -297,6 +297,7 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 | [Algorithms.Graph.FairFlow.BuildLevels](../Algorithms/Graph/FairFlow/BuildLevels.lean) | `Congestion.Network.LevelOrder.run` | Refine the input partitions and emit the owner table in one RAM execution. |
 | [Algorithms.Graph.FairFlow.OwnerRun](../Algorithms/Graph/FairFlow/OwnerRun.lean) | `Congestion.Network.Certificate.owner_answer` | Certify the solver in the row order produced by the machine. |
 | [Algorithms.Graph.FairFlow.StreamLevels](../Algorithms/Graph/FairFlow/StreamLevels.lean) | `Congestion.Network.LevelOrder.stream_spec` | Separate the partition scan, output page and scratch addresses. |
+| [Algorithms.Graph.FairFlow.Header](../Algorithms/Graph/FairFlow/Header.lean) | `Congestion.Network.Balance.layout_header` | Compute the solver register header from sizes and settings alone. |
 | [Algorithms.Graph.FairFlow.PrepareLevels](../Algorithms/Graph/FairFlow/PrepareLevels.lean) | `Congestion.Network.LevelOrder.run_from_rows` | Prepare the owner page in memory and execute the restored solver through halt. |
 | [Algorithms.Graph.FairFlow.PartitionRun](../Algorithms/Graph/FairFlow/PartitionRun.lean) | `Congestion.Network.Certificate.partition_answer` | Validate cuts and flows from the generated partition arrays in one execution. |
 | [Algorithms.Graph.FairFlow.EdgeTable](../Algorithms/Graph/FairFlow/EdgeTable.lean) | `Congestion.Network.gradient_spec`, `Congestion.Network.net_spec` | Compute edge differences and vertex divergence directly from the graph. |

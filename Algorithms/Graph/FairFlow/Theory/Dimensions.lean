@@ -60,6 +60,13 @@ theorem Input.room (g : G.Input b) (A : Finset V) :
   omega
 
 
+theorem testsAt_entries (ps : List (V → V)) :
+    testEntries (testsAt ps) = ps.length*Fintype.card V := by
+  rw [testEntries,Fintype.sum_prod_type]
+  have h (i : Fin ps.length) : ∑ v : V, (testsAt ps (i,v)).card = Fintype.card V := by
+    simpa [testsAt,block] using sum_fiberwise univ (ps.get i) (fun _ => (1:ℕ))
+  simp only [h,sum_const,card_univ,Fintype.card_fin,smul_eq_mul]
+
 theorem final_dimensions (G : Network V E) {b : ℕ} {ps : List (V → V)}
     (len : memberships univ ps = (b+1)*Fintype.card V) :
     G.Dimensions (testsAt ps) ((b+4)*G.regionSize univ+3) := by
@@ -71,10 +78,7 @@ theorem final_dimensions (G : Network V E) {b : ℕ} {ps : List (V → V)}
   refine ⟨by omega,by omega,?_,?_,by omega⟩
   · rw [Fintype.card_prod,Fintype.card_fin,len,Nat.add_mul]
     omega
-  · rw [testEntries,Fintype.sum_prod_type]
-    have h (i : Fin ps.length) : ∑ v : V, (testsAt ps (i,v)).card = Fintype.card V := by
-      simpa [testsAt,block] using sum_fiberwise univ (ps.get i) (fun _ => (1:ℕ))
-    simp only [h,sum_const,card_univ,Fintype.card_fin,smul_eq_mul,len,Nat.add_mul]
+  · rw [testsAt_entries,len,Nat.add_mul]
     omega
 
 end GraphAlgorithms.Congestion.Network

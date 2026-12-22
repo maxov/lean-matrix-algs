@@ -20,17 +20,21 @@ variable {J : Type} [Fintype J] {o : Layered C J}
 open RAMLib.Algebraic
 variable {c : ℝ}
 
-def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M : ℕ)
-    (u : V) (δ c : ℝ) : ℕ → Cell
-  | 47 => .inl (base (stride N) 6+(cells G.endpoints).length)
-  | 48 => .inl (base (stride N) 1+(ownerCells C u o).length)
-  | 50 => .inl (Fintype.card V+1)
-  | 55 => .inl (nz C)
+def tableHeader (prev : ℕ → Cell) (n m edges owners z N : ℕ) : ℕ → Cell
+  | 47 => .inl (base (stride N) 6+edges)
+  | 48 => .inl (base (stride N) 1+owners)
+  | 50 => .inl (n+1)
+  | 55 => .inl z
   | 56 => .inl (base (stride N) 2+1)
-  | 57 => .inl (base (stride N) 3+COO.weights (nz C))
-  | 58 => .inl (base (stride N) 2+COO.columns (Fintype.card E))
-  | 59 => .inl (base (stride N) 2+COO.weights (Fintype.card E))
-  | j => fairArgs G C N T L M δ c j
+  | 57 => .inl (base (stride N) 3+COO.weights z)
+  | 58 => .inl (base (stride N) 2+COO.columns m)
+  | 59 => .inl (base (stride N) 2+COO.weights m)
+  | j => prev j
+
+def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M : ℕ)
+    (u : V) (δ c : ℝ) : ℕ → Cell :=
+  tableHeader (fairArgs G C N T L M δ c) (Fintype.card V) (Fintype.card E)
+    (cells G.endpoints).length (ownerCells C u o).length (nz C) N
 
 def solverData (G : Network V E) (u v : V) (ls : Cells) : ℕ → Cells
   | 0 => keys (terminals u v)
@@ -66,7 +70,7 @@ theorem layoutArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   have := dim.edges
   have := dim.entries
   unfold stride at room size
-  unfold layoutArgs
+  unfold layoutArgs tableHeader
   split <;> first | exact other |
     (try simp only [endpoint_length,nz,balance_size,COO.weights,COO.columns,base,stride])
   all_goals exact decide_eq_true (by omega)

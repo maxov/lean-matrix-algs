@@ -16,7 +16,7 @@ variable {δ : ℝ} {M L : ℕ}
 open RAMLib.Algebraic
 variable {c : ℝ}
 
-def fairArgs (G : Network V E) (C : I → Finset V) (N T L M : ℕ) (δ c : ℝ) : ℕ → Cell
+def fairHeader (prev : ℕ → Cell) (seeds M : ℕ) (δ c : ℝ) : ℕ → Cell
   | 43 => .inr (-1)
   | 44 => .inr c
   | 49 => .inr (-2)
@@ -24,8 +24,11 @@ def fairArgs (G : Network V E) (C : I → Finset V) (N T L M : ℕ) (δ c : ℝ)
   | 53 => .inr (1/4)
   | 54 => .inr (3/4)
   | 62 => .inr M
-  | 63 => .inl (Fintype.card (Option I))
-  | j => repairArgs G C N T L 1 j
+  | 63 => .inl seeds
+  | j => prev j
+
+def fairArgs (G : Network V E) (C : I → Finset V) (N T L M : ℕ) (δ c : ℝ) : ℕ → Cell :=
+  fairHeader (repairArgs G C N T L 1) (Fintype.card (Option I)) M δ c
 
 def fairData (G : Network V E) (C : I → Finset V) (N : ℕ) (u v : V) : ℕ → Cells
   | 5 => triples (seedTable C u)
@@ -41,7 +44,7 @@ theorem fairArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
     (T L M : ℕ) (δ c : ℝ) :
     ∀ j, 34 ≤ j → j < 64 → admissible w (fairArgs G C N T L M δ c j) = true := by
   intro j lo hi
-  unfold fairArgs
+  unfold fairArgs fairHeader
   split <;> try rfl
   · have := dim.rows
     change decide (Fintype.card (Option I) < 2^w) = true
@@ -92,9 +95,9 @@ theorem instance_of_pages (dim : G.Dimensions C N) (ready : Workspace.Ready w (s
     intro j lo hi
     rw [regs _ (by simp; omega),registers]
     split_ifs <;> try omega
-    unfold fairArgs
+    unfold fairArgs fairHeader
     split <;> try omega
-    unfold repairArgs
+    unfold repairArgs repairHeader
     split <;> first | rfl | omega
   refine ⟨⟨game,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,seed,costs,term,raw,?_,?_⟩,?_⟩
   all_goals rw [regs _ (by decide)]; rfl

@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Header
 import Algorithms.Graph.FairFlow.RestoredProgram
 import Algorithms.Graph.FairFlow.StreamLevels
 
@@ -144,10 +145,33 @@ theorem data_valid (dim : G.solverGraph.Dimensions (tests (hierarchy ps)) N)
 set_option maxRecDepth 8192 in
 theorem program_size : (withPreparation prepare).size < 2^14 := by decide +kernel
 
+/-- The dimensions and tuning parameters suffice for all header cells.
+Only the raw input page depends on partition labels. -/
+def rowInput (G : Network V E) (ps : List (V → V)) (N T L M : ℕ)
+    (u v : V) (δ c : ℝ) :=
+  let n := Fintype.card V
+  let m := Fintype.card ↥(live G.cap)
+  let r := (ps.length+1)*n
+  encode (stride N) 32 (solverHeader n m r (ps.length+1) r N T L M δ c)
+    (data G N u v ps) ++ Expanded.params G.liveIndex G.unitCap
+
+theorem rowInput_eq (G : Network V E) (ps : List (V → V)) (N T L M : ℕ)
+    (u v : V) (δ c : ℝ) :
+    rowInput G ps N T L M u v δ c =
+      restoredInputFrom (data G N u v ps) G (tests (hierarchy ps)) (layers (hierarchy ps))
+        N T L M u δ c := by
+  have num : testEntries (tests (hierarchy ps)) = (ps.length+1)*Fintype.card V := by
+    rw [tests,testEntries]
+    refine (Equiv.sum_comp (decode V (hierarchy ps).length)
+      (fun i => (testsAt (hierarchy ps) i).card)).trans ?_
+    rw [← testEntries,testsAt_entries,hierarchy_length]
+  rw [restoredInputFrom,layout_header,num,Fintype.card_prod,Fintype.card_fin,hierarchy_length]
+  rfl
+
 def RunFromRows (G : Network V E) (ps : List (V → V)) (N B w T L M : ℕ)
     (u v : V) (δ c : ℝ) :=
-  RestoredRunFrom prepare (fee (Fintype.card V) ps.length) (data G N u v ps)
-    G (tests (hierarchy ps)) (layers (hierarchy ps)) N B w T L M u v δ c
+  RestoredRunOn prepare (fee (Fintype.card V) ps.length) (rowInput G ps N T L M u v δ c)
+    G (tests (hierarchy ps)) N B w T L M u v δ c
 
 theorem run_from_rows {B : ℕ} (dim : G.solverGraph.Dimensions (tests (hierarchy ps)) N)
     (wide : Cslib.WordRAM.logWidth 8 (Fintype.card E) ≤ w) (fit : 16*N < 2^w)
@@ -161,6 +185,7 @@ theorem run_from_rows {B : ℕ} (dim : G.solverGraph.Dimensions (tests (hierarch
     unfold tableBase Expanded.offset Expanded.start stride
     rw [pow_add]
     omega
+  rw [RunFromRows,rowInput_eq]
   exact restored_from dim wide fit size (by rw [Fintype.card_fin,hierarchy_length]; omega)
     ne hd T L M c program_size (fun _ => data_valid dim size room v) (prepares dim size room)
 

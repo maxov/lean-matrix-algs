@@ -91,7 +91,7 @@ theorem Built.from_pages (h : Built G C u (stride N) s t) (dim : G.Dimensions C 
     rw [h.regs,regs,registers,registers]
     split_ifs <;> try rfl
     simp at ok
-    unfold layoutArgs
+    unfold layoutArgs tableHeader
     split <;> first | rfl | omega
   exact keepForest raw h.stable
 

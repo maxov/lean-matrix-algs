@@ -78,7 +78,7 @@ theorem retarget (G : Network V E) (o : COO.Layered C J) (N T L M : ℕ)
   let A := G.solverGraph
   have same : layoutArgs A C o N T L M u δ c = layoutArgs A C o N T L M x δ c := by
     funext j
-    unfold layoutArgs
+    unfold layoutArgs tableHeader
     split <;> first | rfl | rw [owner_length,owner_length]
   let arg := layoutArgs A C o N T L M x δ c
   let d := solverData A u v (queryCells o)
@@ -111,11 +111,10 @@ theorem retarget (G : Network V E) (o : COO.Layered C J) (N T L M : ℕ)
   change ((encode (stride N) 32 arg d).set 64 (.inl (f x).val) ++ _).set _ _ = _
   rw [first,List.set_append_left _ _ (by rw [Workspace.length,stride]; omega),second]
 
-def RestoredRunFrom (prep : Workspace.Program) (fee : ℕ) (data : ℕ → Cells)
-    (G : Network V E) (C : I → Finset V) (o : COO.Layered C J)
+def RestoredRunOn (prep : Workspace.Program) (fee : ℕ) (xs : Cells)
+    (G : Network V E) (C : I → Finset V)
     (N B w T L M : ℕ) (u v : V) (δ c : ℝ) :=
   let A := G.solverGraph
-  let xs := restoredInputFrom data G C o N T L M u δ c
   let s := State.initList (M := real) (r := 24+64) (.inl 0) xs
   let out := reportEnc.encode (restoredResult G u v c (A.fairSolve C u v T L M δ))
   let cost := A.buildCost C B + A.fairCost C T L M + (fee+restoreFee G)
@@ -124,6 +123,11 @@ def RestoredRunFrom (prep : Workspace.Program) (fee : ℕ) (data : ℕ → Cells
     cost ≤ (buildRate B+solverRate w T L M)*N + (fee+restoreFee G) ∧
     ∀ fuel, Clock.Space (w+6) ((withPreparation prep).program 4) fuel s
       ((buildRate B+(6400+76*w))*N + (fee+restoreFee G))
+
+def RestoredRunFrom (prep : Workspace.Program) (fee : ℕ) (data : ℕ → Cells)
+    (G : Network V E) (C : I → Finset V) (o : COO.Layered C J)
+    (N B w T L M : ℕ) (u v : V) (δ c : ℝ) :=
+  RestoredRunOn prep fee (restoredInputFrom data G C o N T L M u δ c) G C N B w T L M u v δ c
 
 def RestoredRun (G : Network V E) (C : I → Finset V) (o : COO.Layered C J)
     (N B w T L M : ℕ) (u v : V) (δ c : ℝ) :=

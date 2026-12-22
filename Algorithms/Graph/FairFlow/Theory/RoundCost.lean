@@ -94,7 +94,7 @@ theorem Dimensions.passCost (h : G.Dimensions C N) (room : 16*N < 2^w) (T : ℕ)
     G.passCost C T ≤ gameRate w T * N := by
   have length := (h.depth room).2.2
   have iters : Balance.steps I T ≤ rounds w T := by
-    unfold Balance.steps Balance.rows rounds
+    unfold Balance.steps Balance.roundCount Balance.rows rounds
     gcongr
   have turn := (Balance.turn_le h).trans
     (Nat.mul_le_mul_right N (by omega : 338 ≤ 840+38*w))
@@ -110,7 +110,7 @@ theorem Dimensions.probeCost (h : G.Dimensions C N) (room : 16*N < 2^w) (T : ℕ
     G.probeCost C T ≤ gameRate w T * N := by
   have length := (h.depth room).2.2
   have iters : Balance.steps I T ≤ rounds w T := by
-    unfold Balance.steps Balance.rows rounds
+    unfold Balance.steps Balance.roundCount Balance.rows rounds
     gcongr
   have total := Nat.mul_le_mul iters (h.exchangeTime room)
   obtain ⟨_,m,k,_,p⟩ := h

@@ -13,15 +13,18 @@ variable {L : ℕ} {c κ : ℝ}
 
 open RAMLib.Algebraic
 
-def repairArgs (G : Network V E) (C : I → Finset V) (N T L : ℕ) (κ : ℝ) : ℕ → Cell
+def repairHeader (prev : ℕ → Cell) (n arcs N L : ℕ) (κ : ℝ) : ℕ → Cell
   | 41 => .inr (1/2)
   | 42 => .inr 2
   | 56 => .inr κ⁻¹
-  | 45 => .inl (base (stride N) 14+(ForestScan.arcs G (stride N)).length)
-  | 46 => .inl (base (stride N) 10+Fintype.card V)
+  | 45 => .inl (base (stride N) 14+arcs)
+  | 46 => .inl (base (stride N) 10+n)
   | 60 => .inr κ
   | 61 => .inr L
-  | j => args G C T j
+  | j => prev j
+
+def repairArgs (G : Network V E) (C : I → Finset V) (N T L : ℕ) (κ : ℝ) : ℕ → Cell :=
+  repairHeader (args G C T) (Fintype.card V) (ForestScan.arcs G (stride N)).length N L κ
 
 def repairData (G : Network V E) (C : I → Finset V) (N : ℕ) (d : V → ℝ) (i : ℕ) :=
   if i < 6 then data G C d i else ForestScan.page G (stride N) i
@@ -33,7 +36,7 @@ omit [DecidableEq V] in
 theorem repairArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w) (T L : ℕ) (κ : ℝ) :
     ∀ j, 34 ≤ j → j < 64 → admissible w (repairArgs G C N T L κ j) = true := by
   intro j lo hi
-  unfold repairArgs
+  unfold repairArgs repairHeader
   split
   · rfl
   · rfl
@@ -72,7 +75,7 @@ theorem repairLoaded (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride
     · intro i lo hi
       rw [regs,registers]
       split_ifs <;> try omega
-      unfold repairArgs
+      unfold repairArgs repairHeader
       split <;> first | rfl | omega
     intro i lt size
     have eq : data G C d i.val = repairData G C N d i.val := by simp [repairData,lt]

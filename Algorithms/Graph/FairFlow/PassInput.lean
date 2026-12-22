@@ -14,15 +14,18 @@ open RAMLib.Algebraic
 
 def stride (N : ℕ) := 8*N+4
 
-def args (_G : Network V E) (_C : I → Finset V) (T : ℕ) : ℕ → Cell
-  | 34 => .inl (Fintype.card V)
-  | 35 => .inl (Fintype.card E)
-  | 36 => .inl (rows I)
+def passHeader (n m r T : ℕ) : ℕ → Cell
+  | 34 => .inl n
+  | 35 => .inl m
+  | 36 => .inl r
   | 37 => .inr 0
   | 38 => .inr 1
   | 39 => .inr (rate T)
-  | 40 => .inr (steps I T)
+  | 40 => .inr (roundCount r T)
   | _ => .inl 0
+
+def args (_G : Network V E) (_C : I → Finset V) (T : ℕ) : ℕ → Cell :=
+  passHeader (Fintype.card V) (Fintype.card E) (rows I) T
 
 def data (G : Network V E) (C : I → Finset V) (d : V → ℝ) : ℕ → Cells
   | 2 => G.indexed.cells
@@ -40,7 +43,7 @@ theorem args_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w) (T : �
   obtain ⟨n,m,k,_,_⟩ := dim
   intro j _ _
   unfold stride at room
-  unfold args
+  unfold args passHeader
   split <;> simp [admissible,rows] <;> omega
 
 theorem data_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w) (d : V → ℝ) :
