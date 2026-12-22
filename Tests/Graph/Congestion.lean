@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.InstallLevel
-import Algorithms.Graph.Congestion.SplitRegion
+import Algorithms.Graph.Congestion.RepackRegion
 import Algorithms.Graph.Congestion.Theory.Walk
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
@@ -33,6 +33,11 @@ example [FairRoutine (Fin 2) Unit] (x : Region (Fin 2) 8 8) (i : ℕ) :
 
 example : MatrixAlgorithms.Indexed.Stable.side (fun x : Fin 4 => decide (x ≠ 2)) [3,2,0,1] true =
     [3,0,1] := by decide
+
+example : MatrixAlgorithms.Indexed.GroupStream.pack (Equiv.refl (Fin 3)) [] = [] := rfl
+
+example : MatrixAlgorithms.Indexed.GroupStream.pack (Equiv.refl (Fin 3)) [2,0] =
+    [.inl 2,.inl 2,.inl 0] := rfl
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)

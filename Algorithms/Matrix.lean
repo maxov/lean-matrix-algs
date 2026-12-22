@@ -4,12 +4,11 @@ import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.GroupPairs
-import Algorithms.Matrix.Indexed.GroupStream
 import Algorithms.Matrix.Indexed.LevelScan
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.OwnerTable
+import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
-import Algorithms.Matrix.Indexed.Stable
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MedianTail
