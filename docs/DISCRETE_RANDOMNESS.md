@@ -1,9 +1,9 @@
 # Discrete randomness verification
 
-The target is a common interface for independent words and fair bits,
-with an explicit bound on work and randomness for adaptive algorithms.
-Keep exact-real arithmetic. Charge for the random source as well as its
-consumer. A failed or exhausted run counts against the failure budget.
+The framework gives adaptive algorithms a common interface for independent
+words and fair bits. It counts the work of both the random source and the
+exact-real arithmetic program that consumes its output. A failed or
+exhausted run counts against the failure budget.
 
 ## Checklist
 
@@ -15,8 +15,13 @@ consumer. A failed or exhausted run counts against the failure budget.
 - [x] Transfer the joint elimination guarantee to discrete randomness.
 - [x] Verify construction and refinement from graph, demand and discrete source.
 - [x] Derive expected and high-probability time, space and randomness bounds.
-- [ ] Add regression proofs, export public APIs and update guides.
-- [ ] Run the full build, declaration audit and kernel replay.
+- [x] Add regression proofs, export public APIs and update guides.
+- [x] Run the full build, declaration audit and kernel replay.
+
+At code commit `3a6f2b7`, `bash scripts/verify.sh` passed all 9,583 build
+jobs, the audit of 26,328 declarations, both Frontier checks and kernel
+replay of all nine libraries. The updated guides passed checks for
+10 snippets, 125 focused imports and 11 public roots.
 
 ## Sampling mathematics
 
@@ -126,8 +131,18 @@ A timeout, a fault or an incorrect answer belongs to the failure event.
 The factor bound includes sparsity of the triangular matrix.
 The [cost proof](../GraphAlgorithms/Sampled/Discrete/Cost.lean)
 bounds the buffer by U packed cells and additional changed memory by
-21U cells during construction or 21U + Up for the whole solve. The
-latter is conservative because it charges the refinement loop by time.
+21U cells during construction or 21U + Up for the whole solve.
+This unconditional bound includes faults and timeouts.
+[solve_space](../GraphAlgorithms/Sampled/Discrete/Public.lean) strengthens
+the joint guarantee. With probability at least 1 − 4/k the answer meets
+the tolerance and the whole solve uses at most 22U additional cells
+at every step, independent of p. [Checkpoints](../RAMLib/GenericRAM/Checkpoint.lean)
+locate iteration boundaries in assembled programs.
+[Peak](../RAMLib/GenericRAM/Peak.lean) bounds transient storage by
+one iteration's time plus the cells retained between iterations.
+[Preconditioned.loop_peak](../LinearSolvers/Preconditioned/Space.lean)
+shows that three vectors suffice at those boundaries.
+
 The [width condition](../GraphAlgorithms/Sampled/Discrete/Build.lean)
 accounts for addresses including unused gaps and intermediate word products.
 
@@ -159,3 +174,22 @@ partitions. In this adaptive probabilistic program the expected fair-bit
 count is at most ⌈log₂ d⌉ + 4, and the chance of using more than j bits
 is at most 2d/2ʲ. The fixed-width RAM routine charges for all generated
 bits. Its one-call runtime bound does not assume adaptive stopping.
+
+## Examples and assumptions
+
+- [Parallel-edge graph](../AlgorithmTests/Graph/Discrete.lean) uses both
+  sources on one singular system. With k = 16 the failure bound is
+  1/4 for relative tolerance 1/10.
+- [Sampling checks](../AlgorithmTests/Foundations/Discrete.lean) prove a
+  singleton sampler needs zero queries and a zero weight is never returned.
+- [Freivalds](../MatrixKernels/Freivalds/Discrete.lean) uses the same
+  generated buffer for matrix-product verification.
+
+The execution model composes two flat programs through shared memory.
+The WordRAM begins with parameters in registers and the input occupies
+a disjoint prefix of the algebraic RAM. The theorems take the split
+count, grid width, buffer dimensions, clock and target precision from
+the problem size, confidence and tolerance. They charge both programs,
+including halts, under that input convention. No copying of a dense
+address range or evaluation of logarithms of real tolerances is assumed
+inside the solver. The remaining arithmetic uses exact reals.

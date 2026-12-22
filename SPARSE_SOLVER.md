@@ -1,6 +1,19 @@
 # Sparse Laplacian and shifted solvers
 
-## Ordinary Laplacians
+## Ordinary Laplacians with generated randomness
+
+Use [Stream.connected](GraphAlgorithms/Sampled/Discrete/Public.lean)
+for zero-sum demand on a connected graph, or `solve_words` and
+`solve_bits` for error relative to every exact solution.
+The [discrete randomness guide](docs/DISCRETE_RANDOMNESS.md)
+gives the assumptions and proofs of expected and high-probability costs.
+Generation, sampling, construction, refinement and halt are charged.
+For relative energy tolerance ε > 0, let p = ⌈log₂ ⌈1/ε⌉⌉.
+The joint failure bound is 4/k. For k polynomial in n the word model
+costs O(m log³ n (1+p)). For polynomially many edges the fair-bit model
+costs O(m log⁴ n + pm log³ n).
+
+## Ordinary Laplacians with supplied tickets
 
 For a connected graph and zero-sum demand, start with
 [`Radix.paper_solve`](GraphAlgorithms/Sampled/Radix/Connected.lean).

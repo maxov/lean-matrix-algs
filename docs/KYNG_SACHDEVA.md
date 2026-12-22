@@ -8,7 +8,8 @@ Laplacians and for positive diagonal shifts.
 [Stream.connected, solve_words and solve_bits](../GraphAlgorithms/Sampled/Discrete/Public.lean)
 use a verified Frontier source of uniform words or fair bits and an
 exact-real arithmetic program. The solver needs no supplied random real
-numbers. At polynomial confidence the word model costs O(m log³ n (1+p)).
+numbers. For p bits of relative energy accuracy and polynomial confidence
+the word model costs O(m log³ n (1+p)).
 With polynomially many edges the bit model costs O(m log⁴ n + mp log³ n).
 The [framework guide](DISCRETE_RANDOMNESS.md) specifies the clock, width,
 failure and working storage bounds. The same guide explains why the
@@ -204,9 +205,9 @@ They differ in how the ticket supplier writes edge tickets to memory.
   reads and for the memory it writes. Generating the tape is outside that
   bound. The [row layout](../GraphAlgorithms/Sampled/Setup/Layout.lean)
   reserves $(n+1)M$ records per row and uses initialized prefixes.
-  A practical implementation needs a randomness
-  source, a storage strategy and analysis of finite-precision sampling and
-  arithmetic. The real-RAM bound gives no end-to-end bit complexity.
+  The discrete solver replaces this input with a generated packed
+  buffer and proves a peak storage bound for sparse memory.
+  Finite-precision arithmetic and end-to-end bit complexity remain open.
 * **Adaptive use.** [capped_solver](../AlgorithmMath/UniformCut/Solver/VerifySolve.lean),
   [retry bounds](../AlgorithmMath/UniformCut/Trials/Retries.lean) and
   [Work.capped](../AlgorithmMath/UniformCut/Complexity/Capped.lean) already
@@ -219,6 +220,8 @@ See the [sparse solver guide](../SPARSE_SOLVER.md) for instruction formulas,
 alternate variance estimates and worked examples.
 
 ## Implementation checklist
+
+See the [discrete source checklist](DISCRETE_RANDOMNESS.md#checklist) for the new solver.
 
 The implementation takes the direct singular route. All original vertices
 remain eligible for elimination. Zero shifts leave the auxiliary vertex
