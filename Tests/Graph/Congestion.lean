@@ -1,4 +1,4 @@
-import Algorithms.Graph.Congestion.WriteLabels
+import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -15,6 +15,8 @@ private def edge : Network (Fin 2) Unit where
   nonneg _ := zero_le_one
 
 example : (RAMLib.Sequence.BlockLabels.leaf ([] : List (Fin 2))).writes = [] := rfl
+
+example : (RAMLib.Sequence.BlockLabels.leaf ([1,0] : List (Fin 2))).writes = [(1,1),(0,1)] := rfl
 
 example [FairRoutine (Fin 2) Unit] (ps : List (Fin 2 → Fin 2))
     (a : Fin (depth 8) → Draw (Fin 2) 8 8) :
