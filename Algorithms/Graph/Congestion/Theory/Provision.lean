@@ -25,7 +25,7 @@ theorem Input.provision {n : ℕ} (g : G.Input b) {s : Record V}
     have run : G.Cluster (last id s.1) (conductance b) (gameRounds b k) (depth b) univ
         (G.trial s.1 b k (depth b) univ (t 0)).1 (G.trial s.1 b k (depth b) univ (t 0)).2 :=
       ok.1
-    refine ⟨?_,ih (s := G.advance b k s (t 0)) (prev.extend run)
+    refine ⟨?_,ih (s := G.advance b k s (t 0)) (prev.advance ok.1)
       (by simp [advance]; omega) (Fin.tail t) ok.2⟩
     intro C mem
     have init : G.Reach (last id s.1) univ 0 (conductance b) := by
@@ -45,7 +45,7 @@ theorem Input.provisioned (g : G.Input b) (c : ℕ) :
   have h := risk_during (I := fun s : Record V => G.Build b k s.1 s.2)
     (step := G.advance b k) (check := fun s => G.passes s.1 b k (depth b) univ)
     (by positivity : 0 ≤ depth b * (Fintype.card V : ℝ) * (1/2^k))
-    (fun s old => (risk_mono fun a ok => ⟨ok,old.extend ok⟩).trans (g.level_passes k s))
+    (fun s old => (risk_mono fun a ok => ⟨ok,old.advance ok⟩).trans (g.level_passes k s))
     b (s := ([],[])) Build.start
   apply le_trans _ (h.trans (confidence_bound g.size c))
   exact risk_mono fun t ok => ⟨g.provision (s := ([],[])) Build.start (zero_add _) t ok.1,ok.2⟩

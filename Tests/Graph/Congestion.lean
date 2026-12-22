@@ -1,3 +1,4 @@
+import Algorithms.Graph.Congestion.WriteLabels
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -12,6 +13,15 @@ private def edge : Network (Fin 2) Unit where
   dst _ := 1
   cap _ := 1
   nonneg _ := zero_le_one
+
+example : (RAMLib.Sequence.BlockLabels.leaf ([] : List (Fin 2))).writes = [] := rfl
+
+example [FairRoutine (Fin 2) Unit] (ps : List (Fin 2 → Fin 2))
+    (a : Fin (depth 8) → Draw (Fin 2) 8 8) :
+    let l := edge.levelLabels 8 8 ps a
+    l.writes.length = 2 ∧ SamePartition (edge.trial ps 8 8 (depth 8) Finset.univ a).1 l.name := by
+  simpa only [levelLabels,Fintype.card_fin] using
+    (edge.leafLabels_root ps 8 8 vertexOrder vertexOrder_perm a).2
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)

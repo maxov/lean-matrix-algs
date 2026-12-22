@@ -8,15 +8,6 @@ open Finset SC
 variable {V E : Type} [DecidableEq V] [Fintype V] [Fintype E] [FairRoutine V E]
   (G : Network V E) (ps : List (V → V)) (b k : ℕ)
 
-theorem trim_subset {A R : Finset V} (sub : R ⊆ A) : G.trim ps b A R ⊆ A := by
-  unfold trim
-  split
-  · unfold trimAt
-    apply union_subset _ (inter_subset_right.trans sdiff_subset)
-    rw [pruned_eq]
-    exact union_subset sub inter_subset_right
-  exact sub
-
 theorem visits (n : ℕ) (A : Finset V) (t : Fin n → Draw V b k) :
     (∀ C ∈ (G.trial ps b k n A t).2, 1 ≤ G.regionSize C) ∧
     (((G.trial ps b k n A t).2.map G.regionSize).sum ≤ n * G.regionSize A) := by

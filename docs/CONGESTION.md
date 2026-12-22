@@ -18,6 +18,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
 
+[**Naming the generated blocks**](../Algorithms/Graph/Congestion/Theory/LeafLabels.lean) uses the first vertex of each nonempty terminal region in input order. Filtering the parent order preserves that order in the children. [Disjoint children](../Algorithms/Foundations/Sequence/BlockLabels.lean) concatenate their lists of writes, giving exactly one record per vertex, even on failed tapes. The next level uses these concrete names. [Step.relabel](../Algorithms/Graph/Congestion/Theory/Relabel.lean) carries the mixing and transfer guarantees across the change of names. Given the records, [write_level](../Algorithms/Graph/Congestion/WriteLabels.lean) appends the row after earlier rows using [word scatter](../Algorithms/Machine/Algebraic/WordScatter.lean) in at most 8n + 2 instructions. The recursive controller that produces these records still needs a machine implementation.
+
 [**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels.
 
 [**Building the owner table**](../Algorithms/Graph/FairFlow/BuildLevels.lean) runs refinement and then reuses its scratch space to write a blank row followed by all levels in order. The combined bound through halt is b(32n + 24) + 14n + 37 instructions at the same width. [LevelOrder.query_rows](../Algorithms/Graph/FairFlow/LevelOrder.lean) identifies the output cell for cell with the solver input. Since the row order may affect ties, [Certificate.owner_answer](../Algorithms/Graph/FairFlow/OwnerRun.lean) proves fairness directly for this ordering.
@@ -40,6 +42,7 @@ import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
+import Algorithms.Graph.Congestion.WriteLabels
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -87,6 +90,8 @@ open GraphAlgorithms.Congestion
 #check Network.Certificate.owner_answer
 #check Network.Balance.layout_header
 #check Network.LevelOrder.rowInput_eq
+#check Network.leafLabels_root
+#check Network.write_level
 #check Network.partition_run
 #check Network.Certificate.partition_answer
 #check Network.Balance.restored_program

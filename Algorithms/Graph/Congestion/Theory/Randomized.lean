@@ -1,3 +1,4 @@
+import Algorithms.Graph.Congestion.Theory.LeafLabels
 import Algorithms.Graph.Congestion.Theory.TrialRisk
 
 /-! The complete randomized partition construction on a finite tape.
@@ -11,15 +12,22 @@ variable {V E : Type} [DecidableEq V] [Fintype V] [Fintype E] [FairRoutine V E]
 abbrev Record (V : Type) := List (V → V) × List (Finset V)
 abbrev Tape (V : Type) (b c : ℕ) := Fin b → Fin (depth b) → Draw V b c
 
+def levelLabels (ps : List (V → V)) (a : Fin (depth b) → Draw V b c) :=
+  G.leafLabels ps b c vertexOrder (depth b) univ a
+
 def advance (s : Record V) (a : Fin (depth b) → Draw V b c) : Record V :=
-  let result := G.trial s.1 b c (depth b) univ a
-  (s.1 ++ [result.1],s.2 ++ result.2)
+  (s.1 ++ [(G.levelLabels b c s.1 a).name],s.2 ++ (G.trial s.1 b c (depth b) univ a).2)
 
 def generate (t : Tape V b c) := play (G.advance b c) b ([],[]) t
 
 def confidence (b k : ℕ) := 7 + 3*b + k
 
 variable {G b c}
+
+theorem Build.advance {s : Record V} {a : Fin (depth b) → Draw V b c}
+    (prev : G.Build b c s.1 s.2) (ok : G.passes s.1 b c (depth b) univ a) :
+    G.Build b c (G.advance b c s a).1 (G.advance b c s a).2 :=
+  prev.extendNamed ok (G.leafLabels_root s.1 b c vertexOrder vertexOrder_perm a).2.2
 
 theorem generate_length (t : Tape V b c) : (G.generate b c t).1.length = b := by
   have len : ∀ i s, (s : Record V).1.length = i → ∀ a, (G.advance b c s a).1.length = i+1 :=
@@ -44,7 +52,7 @@ theorem Input.level (g : G.Input b) (c : ℕ) (s : Record V)
     risk (fun a => G.Build b c (G.advance b c s a).1 (G.advance b c s a).2) ≤
       depth b * (Fintype.card V : ℝ) * (1/2^c) := by
   have ub := g.level_passes c s
-  exact (risk_mono (fun _ h => prev.extend h)).trans ub
+  exact (risk_mono (fun _ h => prev.advance h)).trans ub
 
 omit [DecidableEq V] in
 theorem confidence_bound (size : 4*(Fintype.card V : ℝ)^3 ≤ 2^b) (k : ℕ) :

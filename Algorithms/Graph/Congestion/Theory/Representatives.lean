@@ -8,16 +8,6 @@ namespace GraphAlgorithms.Congestion
 open RAMLib.Sequence Finset
 variable {V E : Type} {P Q : V → V} {ps qs : List (V → V)}
 
-def SamePartition (P Q : V → V) := ∀ x y, P x = P y ↔ Q x = Q y
-
-theorem SamePartition.symm (h : SamePartition P Q) : SamePartition Q P :=
-  fun x y => (h x y).symm
-
-theorem SamePartition.block_eq [Fintype V] [DecidableEq V] (h : SamePartition P Q) (x : V) :
-    block P (P x) = block Q (Q x) := by
-  ext v
-  simp only [mem_block,h v x]
-
 namespace Network
 variable [Fintype V] [DecidableEq V] [Fintype E] {G : Network V E} {K : ℝ}
 

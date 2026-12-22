@@ -1,3 +1,4 @@
+import Algorithms.Graph.Congestion.Theory.Relabel
 import Algorithms.Graph.Congestion.Theory.Success
 import Algorithms.Graph.Congestion.Theory.Depth
 
@@ -53,15 +54,21 @@ of the prefix, and all submitted regions are retained in the log. -/
 inductive Build (G : Network V E) (b c : ℕ) :
     List (V → V) → List (Finset V) → Prop
   | start : Build G b c [] []
-  | extend {ps xs Q ys} (prev : Build G b c ps xs)
-      (calls : G.Cluster (last id ps) (conductance b) (gameRounds b c) (depth b) univ Q ys) :
-      Build G b c (ps ++ [Q]) (xs ++ ys)
+  | extendNamed {ps xs Q ys R} (prev : Build G b c ps xs)
+      (calls : G.Cluster (last id ps) (conductance b) (gameRounds b c) (depth b) univ Q ys)
+      (same : SamePartition Q R) :
+      Build G b c (ps ++ [R]) (xs ++ ys)
+
+theorem Build.extend {Q : V → V} {ys : List (Finset V)} (prev : G.Build b c ps xs)
+    (calls : G.Cluster (last id ps) (conductance b) (gameRounds b c) (depth b) univ Q ys) :
+    G.Build b c (ps ++ [Q]) (xs ++ ys) :=
+  prev.extendNamed calls (fun _ _ => Iff.rfl)
 
 theorem Build.work (h : G.Build b c ps xs) (w : V → ℕ) :
     (xs.map (fun C => ∑ v ∈ C, w v)).sum ≤ ps.length * depth b * ∑ v, w v := by
   induction h with
   | start => simp
-  | extend prev calls ih =>
+  | extendNamed prev calls _ ih =>
     rw [List.map_append,List.sum_append,List.length_append,List.length_singleton,Nat.succ_mul,add_mul]
     exact Nat.add_le_add ih (calls.work w)
 
@@ -71,7 +78,7 @@ theorem Build.chain (h : G.Build b c ps xs) (hb : 0 < b) :
   have t : (2:ℝ) ≤ gameRounds b c := by exact_mod_cast gameRounds_ge hb c
   induction h with
   | start => simp
-  | @extend ps xs Q ys prev calls ih =>
+  | @extendNamed ps xs Q ys R prev calls same ih =>
     rw [← List.cons_append]
     apply ih.append (by simp)
     intro x hx y hy
@@ -79,6 +86,7 @@ theorem Build.chain (h : G.Build b c ps xs) (hb : 0 < b) :
     rw [e] at hx
     simp at hx hy
     subst x y
+    apply Network.Step.relabel _ same
     exact ⟨calls.mixes hp (by linarith),(calls.output hp.le).transfer hp.le room⟩
 
 theorem Input.build (g : G.Input b) (hc : 0 < c) (i : ℕ) :

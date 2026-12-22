@@ -45,7 +45,7 @@ theorem Build.visit (h : G.Build b k ps xs) (hb : 0 < b) (mem : C ∈ xs) :
       G.weight (last id qs) C ≠ 0 ∧ G.BoundaryFlow (last id qs) C (8*depth b) := by
   induction h with
   | start => simp at mem
-  | @extend ps xs Q ys prev calls ih =>
+  | @extendNamed ps xs Q ys R prev calls _ ih =>
     rcases List.mem_append.mp mem with m|m
     · obtain ⟨qs,hq,len,z⟩ := ih m
       exact ⟨qs,hq.trans (List.prefix_append _ _),by simp; omega,z⟩
