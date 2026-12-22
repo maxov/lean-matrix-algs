@@ -134,11 +134,11 @@ theorem data_valid (dim : G.solverGraph.Dimensions (tests (hierarchy ps)) N)
   · intro x hx
     rcases List.mem_append.mp hx with h|h
     · exact keys_valid _ fit x h
-    simp only [streamInput,List.mem_cons,List.mem_flatMap,Refinement.row,List.mem_ofFn] at h
-    rcases h with rfl|rfl|⟨P,_,j,rfl⟩
+    simp only [streamInput,List.mem_cons,List.mem_flatMap] at h
+    rcases h with rfl|rfl|⟨P,_,mem⟩
     · exact decide_eq_true (by omega : ps.length < 2^w)
     · exact decide_eq_true (by omega : tableBase G N < 2^w)
-    exact decide_eq_true ((labels (Fintype.equivFin V) P j).isLt.trans fit)
+    exact Refinement.row_valid (Fintype.equivFin V) P fit x mem
   · exact solverData_valid dim base (queryOwners (layers (hierarchy ps))) u v 2
   simp [Record.Valid]
 

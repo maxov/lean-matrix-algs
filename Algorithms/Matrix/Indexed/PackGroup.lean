@@ -18,15 +18,16 @@ theorem Stable.keys_valid (xs : List V) (fit : n < 2^w) :
   simp [admissible]
   omega
 
+theorem Stable.keys_eq (ys : List V) : Stable.keys e ys = ys.map (fun v => .inl (e v).val) := by
+  induction ys <;> simp_all [Stable.keys,Stable.cell]
+
 namespace GroupStream
 
 def pack (xs : List V) := (BlockLabels.leaf xs).groups.flatMap (input e)
 
 theorem pack_cons (x : V) (xs : List V) :
     pack e (x::xs) = .inl (x::xs).length :: Stable.keys e (x::xs) := by
-  have h (ys : List V) : Stable.keys e ys = ys.map (fun v => .inl (e v).val) := by
-    induction ys <;> simp_all [Stable.keys,Stable.cell]
-  simp [pack,BlockLabels.leaf,input,keys,h]
+  simp [pack,BlockLabels.leaf,input,keys,Stable.keys_eq]
 
 def appendGroup : Block :=
   .branch (belowLength 0 2)

@@ -118,6 +118,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Indexed.Group](../Algorithms/Matrix/Indexed/Group.lean) | `Kernel.markLast_spec`, `Kernel.groupBy_spec` | Group positions by a computed address with two scans and no table initialization. |
 | [Algorithms.Matrix.Indexed.GroupPairs](../Algorithms/Matrix/Indexed/GroupPairs.lean) | `Kernel.groupPairs_spec` | Refine two label arrays in 24n + 6 steps. Either input can hold the result. |
 | [Algorithms.Matrix.Indexed.LevelScan](../Algorithms/Matrix/Indexed/LevelScan.lean) | `Indexed.Levels.table_spec`, `Indexed.Levels.scan_spec` | Convert local label arrays to global owner indices with one blank level for a later query. |
+| [Algorithms.Matrix.Indexed.Identity](../Algorithms/Matrix/Indexed/Identity.lean) | `Indexed.Levels.identity_spec`, `Indexed.Levels.words_at` | Write an identity permutation and relate packed partition rows to indexed reads. |
 | [Algorithms.Matrix.Indexed.GroupStream](../Algorithms/Matrix/Indexed/GroupStream.lean) | `Indexed.GroupStream.emitAll_spec` | Produce index and representative pairs for length-prefixed groups. |
 | [Algorithms.Matrix.Indexed.PackGroup](../Algorithms/Matrix/Indexed/PackGroup.lean) | `Indexed.GroupStream.appendGroup_spec` | Append a nonempty group with its length prefix and skip empty groups. |
 | [Algorithms.Matrix.Indexed.Stable](../Algorithms/Matrix/Indexed/Stable.lean) | `Indexed.Stable.split_spec` | Split indices by a sparse field mask without changing the order within either child. |

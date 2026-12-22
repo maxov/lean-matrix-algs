@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Indexed.Identity
 import Algorithms.Machine.Algebraic.Checked
 import Algorithms.Machine.RAM.Counted
 import Algorithms.Graph.Congestion.Theory.Representatives
@@ -12,17 +13,15 @@ open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.
 open RAMLib RAMLib.Algebraic
 variable {V : Type} {n w p a m : ℕ} {s : D} (e : V ≃ Fin n)
 
-def row (P : V → V) : Cells := List.ofFn fun i => .inl (labels e P i).val
+def row (P : V → V) : Cells := Indexed.Levels.words (labels e P)
 
 theorem row_length (P : V → V) : (row e P).length = n := List.length_ofFn
 
 theorem row_at {P : V → V} :
-    OutputsSlice s.mem p (row e P) ↔ Indices s p (labels e P) := by
-  constructor
-  · intro h i
-    simpa [row] using h i.val (by simp [row])
-  intro h i hi
-  simpa [row] using h ⟨i,by simpa [row] using hi⟩
+    OutputsSlice s.mem p (row e P) ↔ Indices s p (labels e P) := Indexed.Levels.words_at
+
+theorem row_valid (P : V → V) (fit : n < 2^w) : Record.Valid w (row e P) :=
+  Indexed.Levels.words_valid (labels e P) fit
 
 structure Head (n a w m p : ℕ) (s : D) : Prop extends Bounds s n where
   zero : s.regs 0 = .inl 0
@@ -124,11 +123,11 @@ theorem fits (xs : List (V → V)) (len : xs.length = m+1)
   · rw [cells,List.length_cons,List.length_cons,Record.cells_length _ (row_length e),len,Nat.succ_mul]
     omega
   intro x hx
-  simp only [cells,List.mem_cons,List.mem_flatMap,row,List.mem_ofFn] at hx
-  rcases hx with rfl|rfl|⟨P,_,j,rfl⟩
+  simp only [cells,List.mem_cons,List.mem_flatMap] at hx
+  rcases hx with rfl|rfl|⟨P,_,mem⟩
   · exact decide_eq_true (by omega : n < 2^w)
   · exact decide_eq_true small
-  exact decide_eq_true ((labels e P j).isLt.trans (by omega : n < 2^w))
+  exact row_valid e P (by omega : n < 2^w) x mem
 
 def Run (P : V → V) (ps : List (V → V)) (w : ℕ) :=
   let src := cells e ps.length (P :: ps)
