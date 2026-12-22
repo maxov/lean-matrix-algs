@@ -23,7 +23,7 @@ variable {A : Finset V} {y : Position V} {r : ℕ}
 
 def roundRegs : List Reg := savedRound ++ [17,18,19,20,21]
 
-theorem RoundFrame.validAll (h : live i s) (lt : i < T) :
+theorem RoundFrame.validAll (h : live i s) (lt : i ≤ T) :
     Algebraic.Record.Valid w (roundRegs.map s.regs) := by
   have low := h.toCall.bounds.2.2.2.bounds
   have high : l.limit < 2^w := h.toCall.bounds.2.2.2
@@ -45,7 +45,7 @@ theorem RoundFrame.validAll (h : live i s) (lt : i < T) :
 
 def useWorkspace (body : Block) := Algebraic.Record.withSaved 22 1 roundRegs body
 
-theorem RoundFrame.protect (h : live i s) (lt : i < T)
+theorem RoundFrame.protect (h : live i s) (lt : i ≤ T)
     (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ r) (room : r+roundRegs.length ≤ endAt)
     (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
     (run : ∀ d, live i d → d.regs 22 = .inl (r+roundRegs.length) →

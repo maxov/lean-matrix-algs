@@ -24,10 +24,15 @@ variable {A : Finset V} {y : Position V} {r : ℕ}
 def massStep : Block :=
   .seq (.op (.alu .wordAdd 22 ![18,3])) (Algebraic.Record.withSaved 22 1 massRegs computeMass)
 
-theorem RoundFrame.validMass (h : live i s) (lt : i < T) :
+theorem RoundFrame.validMass (h : live i s) (lt : i ≤ T) :
     Algebraic.Record.Valid w (massRegs.map s.regs) := by
   have fit := h.toCall.countFit
-  have row := h.toCall.row_end ⟨i,lt⟩
+  have row := drawBase_le q N ⟨ps.length,h.level⟩ ⟨depth b-x.remaining,by
+    have := h.remaining
+    have := h.depthBound
+    omega⟩
+  have step := Nat.mul_le_mul_right N lt
+  have whole := h.space
   have le := h.toCall.bounds
   have size := le.2.2.2.bounds
   have high : l.limit < 2^w := le.2.2.2
@@ -73,7 +78,7 @@ theorem RoundFrame.measureMass (h : live i s) (lt : i < T) (sub : y.active ⊆ x
   obtain ⟨t,run,_,regs,v,⟨mass,out,keep⟩,rest⟩ := Algebraic.Record.withSavedAt_spec
     (s := u) (ptr := 22) (one := 1) (p := l.limit) (w := w) (body := computeMass)
     (b := 38*G.regionSize x.vertices+31) massRegs rfl h.active.data.one
-    (by decide) (by decide) (by decide) (by decide) (by omega) (by rw [saved]; exact h.validMass lt)
+    (by decide) (by decide) (by decide) (by decide) (by omega) (by rw [saved]; exact h.validMass lt.le)
     Q (by
       intro d ptr push
       have same (j) (hj : j < l.limit ∨ l.header ≤ j) : d.mem j = s.mem j :=

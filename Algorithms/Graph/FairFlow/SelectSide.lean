@@ -50,7 +50,7 @@ theorem RoundFrame.split (h : live i s) (lt : i < T) (W : Finset V) (p : V → �
   obtain ⟨v,setup,ready,src,ptr,mask,mem⟩ := h.cursor atPtr lo (by omega)
   let result := flags x.vertices (gameSide W (G.rootWeight (last id ps) x.vertices) p)
   obtain ⟨t,go,frame,base,out,keep⟩ := ready.protect (H := 1+Tournament.maskedTime x.vertices.card)
-    (game := .seq (.op (.copy 5 6)) Tournament.maskedSplit) lt ptr (by omega) (by omega)
+    (game := .seq (.op (.copy 5 6)) Tournament.maskedSplit) lt.le ptr (by omega) (by omega)
     (fun m => OutputsSlice m (sideStart r x.vertices.card) result) (by
       intro d fr dest push
       have read := exec_copy (dst := 5) ((push.reg 6 (by decide)).trans src) (by omega : r < 2^w)

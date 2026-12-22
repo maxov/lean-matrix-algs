@@ -49,7 +49,7 @@ theorem RoundFrame.spokes (h : live i s) (lt : i < T) {W L : Finset V} (sub : L 
   obtain ⟨v,setup,ready,src,ptr,mask,mem⟩ := h.cursor atPtr lo (by omega)
   let c := gameCaps G b (last id ps) x.vertices W L
   obtain ⟨t,go,frame,base,⟨caps,side⟩,keep⟩ := ready.protect (H := 48*n+25)
-    (game := spokeBlock b) lt ptr (by omega) (by omega)
+    (game := spokeBlock b) lt.le ptr (by omega) (by omega)
     (fun m => SpokeRows x.vertices c (z+n) m ∧ OutputsSlice m z (flags x.vertices L)) (by
       intro d fr dest push
       have same (j) (hj : j < r+n ∨ z ≤ j) : d.mem j = s.mem j :=
