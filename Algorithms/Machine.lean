@@ -20,6 +20,7 @@ import Algorithms.Machine.Memory.Protected
 import Algorithms.Machine.RAM.AccessSet
 import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
+import Algorithms.Machine.RAM.PlayIndexed
 import Algorithms.Machine.RAM.Recursion
 import Algorithms.Machine.Randomness.Online.Expectation
 import Algorithms.Machine.Randomness.Online.Pipeline

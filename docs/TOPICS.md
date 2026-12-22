@@ -520,6 +520,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Algebraic.Literal](../Algorithms/Machine/Algebraic/Literal.lean) | `Algebraic.exec_rational` | Load any rational literal in a characteristic-zero field. |
 | [Algorithms.Machine.Algebraic.Routine](../Algorithms/Machine/Algebraic/Routine.lean) | `Routine.andThen`, `Routine.via`, `Routine.run`, `Routine.work` | For compatible representations, add costs on successive values. Charge adapters separately. One final halt. |
 | [Algorithms.Machine.RAM.Loop](../Algorithms/Machine/RAM/Loop.lean) | `Realizes.loop`, `Realizes.foldRange` | Supply invariant and step contract. Charge actual step prices, tests and back jumps. |
+| [Algorithms.Machine.RAM.PlayIndexed](../Algorithms/Machine/RAM/PlayIndexed.lean) | `playIndexed` | Iterate an adaptive process over a fixed tape with a program-specific guard and counter. |
 | [Algorithms.Machine.RAM.Recursion](../Algorithms/Machine/RAM/Recursion.lean) | `Realizes.tailRec` | Strict rank decrease, block budget sums step+2 then adds 2 for exit. |
 | [Algorithms.Machine.IntegerSearch.FieldBits](../Algorithms/Machine/IntegerSearch/FieldBits.lean) | `Algebraic.fieldBits_spec`, `bitWidth_eq_clog` | Return the positive bit width of a nonnegative field element rounded upward. |
 | [Algorithms.Machine.IntegerSearch.FieldLog](../Algorithms/Machine/IntegerSearch/FieldLog.lean) | `Algebraic.fieldClog_spec` | Count doublings to a field threshold. Only the exponent must fit a word. |
