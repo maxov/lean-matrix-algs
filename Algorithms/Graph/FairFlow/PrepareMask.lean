@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.LocateDraw
+import Algorithms.Graph.FairFlow.CallMemory
 
 /-! Compose local preparation steps without reopening the hierarchy
 proof. The first step supplies a draw pointer from the sampled table. -/
@@ -31,9 +31,7 @@ theorem MaskFor.prepend {F : ℕ} {prep : Block}
 
 theorem Call.keep (h : Call G order q a w endAt ps l x s)
     (mem : t.mem = s.mem) : Call G order q a w endAt ps l x t := by
-  exact ⟨h.ok,h.positive,h.remaining,h.depthBound,h.level,h.layoutEq,h.space,h.limit,h.room,
-    h.weights.keep (fun i _ => congrFun mem i),by rw [mem]; exact h.rows,
-    by rw [mem]; exact h.info,fun r i v => (congrFun mem _).trans (h.signs r i v)⟩
+  exact h.keepBelow (fun i _ => congrFun mem i)
 
 structure Located (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
     (ps : List (V → V)) (l : Layout (Fintype.card V)) (x : Region V b (confidence b b))
