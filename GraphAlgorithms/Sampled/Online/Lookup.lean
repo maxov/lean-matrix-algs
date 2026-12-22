@@ -1,3 +1,5 @@
+import RAMLib.Algebraic.Stride
+import AlgorithmMath.Graph.Incidence.ScanTail
 import GraphAlgorithms.Quantile.Bucket.Run
 import RAMLib.Randomized.Weighted.Cost
 import Mathlib.Algebra.Order.Floor.Semifield
@@ -16,9 +18,9 @@ def prepare : Block :=
   .seq (.op (.alu .toField 13 ![17])) <| .seq (.op (.alu .toField 12 ![5]))
     (.op (.alu .div 13 ![13,12]))
 
-def fast : Block := .seq prepare (.seq Bucket.weighted Weighted.endpoints)
+def fast : Block := .seq prepare (.seq (weightedWith Stride.seek) Weighted.endpoints)
 
-def work (v : Vec n) (i : Fin n) := 7*skips v i+38
+def work (v : Vec n) (i : Fin n) := 7*min (skips v i) (Stride.cap n)+50
 
 theorem cap (v : Vec n) (i : Fin n) : work v i+3 ≤ Weighted.retryCost n := by
   classical
@@ -63,7 +65,13 @@ theorem lookup (h : Index s p v x) : Weighted.Fast h.toInput fast (work v) := by
     rw [InBin,last]
     exact h.toInput.mass j
   have sum : y.regs 7 = .inr (cum v n) := by rw [last]; exact hy.total
-  obtain ⟨z,run,out⟩ := weighted_spec (u := ⟨_,unit j⟩) (i := i) ⟨hy.one,hy.size⟩
+  have search : Search s.width p Stride.seek v ⟨_,unit j⟩ i
+      (7*min (skips v i) (Stride.cap n)+12) := by
+    intro a l bounds base mem key left lo cost
+    obtain ⟨t,run,out⟩ := Stride.seek_spec (v := cdf v) bounds.one bounds.len base mem
+      key left h.room lo i.isLt (fun b => cut v h.positive bin b.val)
+    exact ⟨_,run.mono (by omega),out⟩
+  obtain ⟨z,run,out⟩ := weighted_with (u := ⟨_,unit j⟩) (i := i) search ⟨hy.one,hy.size⟩
     ((keep.reg 0 (by decide)).trans h.zero) hy.ptr hy.cdf
     (fun k hk => (congrFun keep.mem_eq _).trans (h.table k hk))
     sum idx ticket h.positive bin h.room
@@ -77,14 +85,18 @@ theorem lookup (h : Index s p v x) : Weighted.Fast h.toInput fast (work v) := by
     (Frame.saved endpt.within 8 (by decide)).trans out⟩
 
 theorem mean_search (h : Index s p v x) (hn : 0 < n) :
-    h.toInput.law.payoff (fun i => ↑(work v i)) ≤ 45 := by
-  have eq : h.toInput.law.payoff (fun i => (work v i:ℝ)) =
-      7 * h.toInput.law.payoff (fun i => (skips v i:ℝ)) + 38 := by
-    simp only [Partition.payoff,work,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,mul_add,
+    h.toInput.law.payoff (fun i => ↑(work v i)) ≤ 57 := by
+  have eq : h.toInput.law.payoff (fun i => (work v i:ℝ)) ≤
+      7 * h.toInput.law.payoff (fun i => (skips v i:ℝ)) + 50 := by
+    refine le_trans (b := h.toInput.law.payoff (fun i => (↑(7*skips v i+50:ℕ):ℝ))) ?_ ?_
+    · refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_
+        (sub_nonneg.mpr (h.toInput.law.bin i).valid)
+      exact Nat.cast_le.mpr (by unfold work; omega)
+    apply le_of_eq
+    simp only [Partition.payoff,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,mul_add,
       Finset.sum_add_distrib,← Finset.sum_mul,h.toInput.law.total,one_mul]
     rw [Finset.mul_sum]
     simp_rw [mul_left_comm _ (7:ℝ)]
-  rw [eq]
   have le : h.toInput.law.payoff (fun i => (skips v i:ℝ)) ≤ 1 := by
     simp only [Partition.payoff,Weighted.Input.law,weighted_width]
     exact expected_skips v h.positive hn

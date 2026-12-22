@@ -6,6 +6,7 @@ public import RAMLib.Algebraic.Negation
 public import RAMLib.Algebraic.Region
 public import RAMLib.Algebraic.Routine
 public import RAMLib.Algebraic.Search
+public import RAMLib.Algebraic.Stride
 public import RAMLib.Algebraic.Transfer
 public import RAMLib.Denominator.Work
 public import RAMLib.GenericRAM.Bounds

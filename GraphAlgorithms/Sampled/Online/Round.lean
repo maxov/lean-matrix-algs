@@ -19,7 +19,7 @@ structure Space (s : Source) (N M : ℕ) (δ : ℝ) : Prop where
 def round : Flat.Block 24 := .seq pivot (.seq (.cpu projectRow) (.seq sample (.cpu commit)))
 
 def price (s : Source) (h d e : ℕ) :=
-  Tally.unitTime s+92+19*h+(157+2*Tally.unitTime s)*d+7*e
+  Tally.unitTime s+92+19*h+(169+2*Tally.unitTime s)*d+7*e
 
 theorem round_spec {v : Fin (q+1) → Fin (n+1)}
     (h : State src x V v a dead L s) (space : Space src (n+1) M δ)
@@ -98,7 +98,10 @@ theorem round_spec {v : Fin (q+1) → Fin (n+1)}
     unfold price Quantile.Machine.Bucket.Online.cost
     rw [same]
     unfold k
-    exact le_of_eq (by ring)) le_rfl
+    have le : shortCost (weights a.edges (v i)) t ≤ Quantile.scanCost (weights a.edges (v i)) t :=
+      capped_le ..
+    simp only [Nat.add_mul]
+    omega) le_rfl
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact

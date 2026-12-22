@@ -12,7 +12,7 @@ variable {M n q pc H B u c : ℕ} {x : Arena (n+1) M} {s : D} {src : Source}
     {δ : ℝ} {program : Flat.Program 24} {score : Score (Flat.Exit 24)}
     {v : Fin q → Fin (n+1)}
 
-def credit (s : Source) {N : ℕ} (a : Store N) := (195+2*Tally.unitTime s)*a.draws
+def credit (s : Source) {N : ℕ} (a : Store N) := (207+2*Tally.unitTime s)*a.draws
 def loopTime (s : Source) {N : ℕ} (q : ℕ) (z : Store N) (entries : ℕ) :=
   q*(Tally.unitTime s+94)+2+credit s z+7*entries
 

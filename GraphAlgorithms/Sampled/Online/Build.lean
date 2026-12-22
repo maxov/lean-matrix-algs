@@ -20,7 +20,7 @@ def fixed (s : Online.Source) (n m r : ℕ) :=
   initTime n m r + 11 + 38*((m+n)*r) + n*(Tally.unitTime s+94) + 2 + 7*n + 57
 
 def work (s : Online.Source) (n m r : ℕ) (z : Discrete.Result (n+1)) :=
-  fixed s n m r + (216+2*Tally.unitTime s)*z.1.draws + 7*z.2
+  fixed s n m r + (228+2*Tally.unitTime s)*z.1.draws + 7*z.2
 
 def law (a : Problem) (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r) :=
   Discrete.ideal leftEndpoints Fin.succ (Nat.le_succ a.n)

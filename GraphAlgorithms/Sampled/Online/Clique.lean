@@ -14,7 +14,7 @@ variable {n p pc H B u q : ℕ} {s : RAMLib.Online.Source} {x : D} {L : Bag n} {
 def clique : Flat.Block 24 := .seq generate (.cpu (.seq Clique.prepare Clique.emit))
 
 def cost (s : RAMLib.Online.Source) {d : ℕ} (v : Vec d) (t : Tape d) :=
-  (107+2*Tally.unitTime s)*d+7*scanCost v t+35
+  (119+2*Tally.unitTime s)*d+7*Elim.Incidence.shortCost v t+35
 
 theorem clique_spec (h : Start s p (weights L k) x)
     (labels : ∃ y, x.regs 16 = .inl y ∧ y+degree L k ≤ p ∧ Indices x y (endpoint L k))

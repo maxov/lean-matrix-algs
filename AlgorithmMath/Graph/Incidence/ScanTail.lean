@@ -16,21 +16,32 @@ private theorem linear_exp {x : ℝ} (nn : 0 ≤ x) (half : x ≤ 1/2) :
   apply le_of_mul_le_mul_right _ (show 0 < 1-x by linarith)
   nlinarith only [h,mul_nonneg nn (sub_nonneg.mpr half)]
 
-private theorem batch_exp (u : Vec n) (hu : ∀ i, 0 < u i) {C : ℝ}
-    (pos : 0 < C) (le : (n:ℝ) ≤ C) :
-    ∑ t, prob u t * Real.exp ((Quantile.scanCost u t : ℝ)/(2*C)) ≤ Real.exp (n/C) := by
+def cappedCost (limit : ℕ) (u : Vec n) (t : Tape n) :=
+  ∑ i, min (Quantile.skips u (t i).1) limit
+
+theorem capped_le (limit : ℕ) (u : Vec n) (t : Tape n) :
+    cappedCost limit u t ≤ Quantile.scanCost u t :=
+  sum_le_sum fun _ _ => min_le_left _ _
+
+def shortCost (u : Vec n) (t : Tape n) := cappedCost (6*(n.sqrt+1)) u t
+
+theorem capped_exp (u : Vec n) (hu : ∀ i, 0 < u i) {C : ℝ}
+    (limit : ℕ) (pos : 0 < C) (le : ∀ i, (↑(min (Quantile.skips u i) limit):ℝ) ≤ C) :
+    ∑ t, prob u t * Real.exp ((cappedCost limit u t : ℝ)/(2*C)) ≤ Real.exp (n/C) := by
   classical
   let f (p : Pair n) := CliqueSample.mass u p.1 p.2 *
-    Real.exp ((Quantile.skips u p.1:ℝ)/(2*C))
+    Real.exp ((min (Quantile.skips u p.1) limit:ℕ)/(2*C))
   have single (i : Fin n) : ∑ p, f p ≤ Real.exp (1/C) := by
     have hn := Nat.zero_lt_of_lt i.isLt
     rw [Fintype.sum_prod_type]
-    have bound (j : Fin n) : Real.exp ((Quantile.skips u j:ℝ)/(2*C)) ≤
+    have bound (j : Fin n) : Real.exp ((min (Quantile.skips u j) limit:ℕ)/(2*C)) ≤
         1 + Quantile.skips u j / C := by
-      have small : Quantile.skips u j ≤ n := (card_filter_le ..).trans (by simp)
-      have lim := (Nat.cast_le.mpr small).trans le
-      refine (linear_exp (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))).trans_eq ?_
+      have lim := le j
+      refine (linear_exp (by positivity) ((div_le_iff₀ (by positivity)).mpr (by linarith))).trans ?_
+      have le' : (↑(min (Quantile.skips u j) limit):ℝ) ≤ Quantile.skips u j :=
+        Nat.cast_le.mpr (min_le_left _ _)
       field_simp
+      linarith
     have step (j : Fin n) :
         ∑ k, f (j,k) ≤ ∑ k, (CliqueSample.mass u j k +
           CliqueSample.mass u j k * (Quantile.skips u j:ℝ)/C) := by
@@ -47,8 +58,8 @@ private theorem batch_exp (u : Vec n) (hu : ∀ i, 0 < u i) {C : ℝ}
     exact (add_le_add_left (div_le_div_of_nonneg_right (Quantile.expected_skips u hu hn)
       pos.le) 1).trans (Real.add_one_le_exp _)
   have eq (t : Tape n) :
-      prob u t * Real.exp ((Quantile.scanCost u t:ℝ)/(2*C)) = ∏ i, f (t i) := by
-    simp only [f,prod_mul_distrib,prob,Quantile.scanCost,Nat.cast_sum,sum_div,Real.exp_sum]
+      prob u t * Real.exp ((cappedCost limit u t:ℝ)/(2*C)) = ∏ i, f (t i) := by
+    simp only [f,prod_mul_distrib,prob,cappedCost,Nat.cast_sum,sum_div,Real.exp_sum]
   simp_rw [eq]
   rw [← Fintype.prod_sum (fun (_ : Fin n) p => f p)]
   rw [prod_const,card_univ,Fintype.card_fin]
@@ -60,6 +71,14 @@ private theorem batch_exp (u : Vec n) (hu : ∀ i, 0 < u i) {C : ℝ}
   rw [← Real.exp_natCast_mul]
   congr 1
   ring
+
+private theorem batch_exp (u : Vec n) (hu : ∀ i, 0 < u i) {C : ℝ}
+    (pos : 0 < C) (le : (n:ℝ) ≤ C) :
+    ∑ t, prob u t * Real.exp ((Quantile.scanCost u t : ℝ)/(2*C)) ≤ Real.exp (n/C) := by
+  classical
+  have small (i : Fin n) : Quantile.skips u i ≤ n := (card_filter_le ..).trans (by simp)
+  simpa only [cappedCost,Quantile.scanCost,fun i => min_eq_left (small i)] using
+    capped_exp u hu n pos (fun _ => (Nat.cast_le.mpr (min_le_right _ _)).trans le)
 
 variable (B : Bins)
 

@@ -14,7 +14,7 @@ variable {n m r k p pc H B u c : ℕ} {G : Graph n m} {b : Vec n}
 def factor : Flat.Block 24 := .seq (.cpu prepare) builder
 
 def factorPlan (s : Online.Source) (n m r : ℕ) : Plan :=
-  ⟨prepTime n+62+fixed s n m r+1,216+2*Tally.unitTime s⟩
+  ⟨prepTime n+62+fixed s n m r+1,228+2*Tally.unitTime s⟩
 
 theorem construct (hr : 0 < r) (zero : s.regs 0 = .inl 0)
     (data : OutputsSlice s.mem 0 (input G b p r (2^src.bits)))

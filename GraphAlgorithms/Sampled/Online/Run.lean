@@ -75,7 +75,7 @@ theorem restore_spec (h : Start s p v x) {t : Tape n} (hy : Buffers s p v x n t 
 
 def generate : Flat.Block 24 := .seq (.cpu init) (.seq loop (.cpu restore))
 def time (s : RAMLib.Online.Source) (v : Vec n) (t : Tape n) :=
-  (83+2*Tally.unitTime s)*n+7*scanCost v t+27
+  (95+2*Tally.unitTime s)*n+7*Elim.Incidence.shortCost v t+27
 
 theorem generate_spec (h : Start s p v x) (range : Range s n δ)
     (place : Flat.Placed s program pc generate)
