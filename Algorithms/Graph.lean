@@ -7,8 +7,7 @@ import Algorithms.Graph.DynamicForest.PathRoot
 import Algorithms.Graph.Electrical.Power.Work
 import Algorithms.Graph.Electrical.Probe.Work
 import Algorithms.Graph.Energy
-import Algorithms.Graph.FairFlow.BuildProgram
-import Algorithms.Graph.FairFlow.Units
+import Algorithms.Graph.FairFlow.Online
 import Algorithms.Graph.Sweep.FirstWork
 import Algorithms.Graph.Sweep.Work
 import Algorithms.Graph.Theory

@@ -6,6 +6,7 @@ import Tests.Graph.FlowEnergy
 import Tests.Graph.Power
 import Tests.Graph.Sweep
 import Tests.Graph.Congestion
+import Tests.Graph.FairFlow
 import Tests.Graph.Forest
 import Tests.Graph.Sequence
 import Tests.Graph.Trimming

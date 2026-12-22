@@ -1,0 +1,204 @@
+import Algorithms.Matrix.Workspace.Sweep
+import Algorithms.Graph.FairFlow.Online
+
+/-! Regression clients of the scheduled solver. Two parallel edges
+of capacities 1 and 2, one self-loop and an isolated vertex. -/
+noncomputable section
+namespace GraphAlgorithms.Congestion.FairClient
+open Network Finset
+
+private def net : Network (Fin 3) (Fin 3) where
+  src _ := 0
+  dst i := if i = 2 then 0 else 1
+  cap i := if i = 1 then 2 else 1
+  nonneg _ := by split <;> norm_num
+
+private theorem input : net.Input 8 := by
+  constructor
+  · decide
+  · intro i; simp [net]; split <;> norm_num
+  · norm_num
+  norm_num [net,Fin.sum_univ_succ]
+
+example : net.accepts 0 1 (3/2) {0} (fun _ => 0) = false := by
+  rw [Bool.eq_false_iff,ne_eq,accepts_iff]
+  intro h
+  have := h.across 0
+  norm_num [net,cross] at this
+
+example : net.accepts 0 1 1 {0} (fun i => if i = 2 then 0 else net.cap i) = true := by
+  rw [accepts_iff]
+  constructor
+  · simp [Separates]
+  · intro i; fin_cases i <;> norm_num [net]
+  · refine ⟨3,?_⟩
+    funext v
+    fin_cases v <;> norm_num [Network.net,net,column,pair,Fin.sum_univ_succ]
+  intro i
+  fin_cases i <;> norm_num [net,cross]
+
+example (H : ℕ) :
+    SC.risk (fun t : Tape (Fin 3) 8 (confidence 8 8) =>
+      net.measuredCalls 8 t ∧ net.Approximates (net.partitions 8 t)
+        (qualityBound 8 (confidence 8 8))) ≤ 1/2^8 :=
+  (SC.risk_mono (fun _ h => ⟨h.2.2.1,h.1⟩)).trans (input.scheduled H)
+
+example :
+    SC.risk (fun u : Tape (Fin 3) 8 (confidence 8 8) =>
+      let z := net.solveWith (net.partitions 8 u) 0 2 8 (2^56*8^7) 2
+      net.computedCalls 8 u ∧ z.2.1 = 0) ≤ 1/2^8 := by
+  apply le_trans _ (input.computed_flow (s := 0) (t := 2) (by decide)
+    (by decide : 0 < 2) (by norm_num : (0:ℝ) < 1/2) (by norm_num) (by norm_num))
+  apply SC.risk_mono
+  intro u ok
+  obtain ⟨calls,_,_,⟨pos,bd,eq,_⟩,_⟩ := ok
+  have z : net.cut {0,1} = 0 := by norm_num [cut,cross,net,Fin.sum_univ_succ]
+  have sep : Separates (0 : Fin 3) 2 {0,1} := by simp [Separates]
+  exact ⟨calls,le_antisymm ((value_le_cut sep ⟨_,eq,bd⟩).trans_eq z) pos⟩
+
+
+private def fractional (a : ℝ) (ha : 0 ≤ a) : Network (Fin 2) Bool where
+  src _ := 0
+  dst _ := 1
+  cap i := if i then a else 0
+  nonneg _ := by split; exact ha; exact le_rfl
+
+-- Empty arrays and nonempty arrays of zeros both use the default unit.
+private def empty : Network (Fin 3) (Fin 0) where
+  src := Fin.elim0
+  dst := Fin.elim0
+  cap := Fin.elim0
+  nonneg i := i.elim0
+
+example : empty.UnitRun ∧ empty.indexed.unitWeight = 1 := by
+  refine ⟨empty.unit_run, ?_⟩
+  rw [indexed_unit]
+  simp [unitCap,live]
+
+example : (fractional 0 le_rfl).UnitRun ∧ (fractional 0 le_rfl).indexed.unitWeight = 1 := by
+  refine ⟨unit_run _, ?_⟩
+  rw [indexed_unit]
+  simp [unitCap,live,fractional]
+
+private theorem thirdUnit : (fractional (1/3) (by norm_num)).unitCap = 1/3 := by
+  let G := fractional (1/3) (by norm_num)
+  have eq : live G.cap = {true} := by ext i; cases i <;> norm_num [G,fractional]
+  change G.unitCap = _
+  simp [unitCap,eq]
+  simp [G,fractional]
+
+example : (fractional (1/3) (by norm_num)).indexed.unitWeight = 1/3 := by
+  rw [indexed_unit,thirdUnit]
+
+example : (fractional (1/3) (by norm_num)).normalized.cut {0} = 1 := by
+  let G := fractional (1/3) (by norm_num)
+  change G.normalized.cut {0} = _
+  rw [normalized_cut,thirdUnit]
+  norm_num [cut,cross,G,fractional]
+
+example (a : ℝ) (ha : 0 ≤ a) :
+    let G := fractional a ha
+    let b := G.autoBits
+    SC.risk (fun t : G.Sample =>
+      G.Evaluates (G.sampled t) (qualityBound b (confidence b b)) (fairWidth b)) ≤ 1/2^b :=
+  (SC.risk_mono (fun _ ok => ok.2.2.2.2)).trans (fractional a ha).sampled_evaluates
+
+-- The generator law on this graph includes the isolated vertex.
+example :
+    let b := net.autoBits
+    let n := signCount b (Fintype.card (Fin 3))
+    let e := Fintype.equivFin (Fin 3)
+    (RAMLib.Words.run .word (signWidth b) 0 n 1).expectReal (fun cfg =>
+      RAMLib.Words.miss (net.SampleOK (signLayout b e (RAMLib.Words.observe 0 n 1 cfg)))) ≤
+        1/2^b :=
+  (net.sampled_bits (Fintype.equivFin _)).2.2.2.2.2
+
+-- One event includes the trace and every later flow request.
+example (H : ℕ) : net.Generated (Fintype.equivFin _) (net.Certificate H) :=
+  net.sampled_execution H _
+
+-- Restoring the empty active graph cannot create flow on either deleted edge.
+example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :
+    (fractional 0 le_rfl).restore f = 0 := by
+  funext i
+  simp [restore,pad,live,fractional]
+
+-- The online program preserves the caller's memory after the last bit.
+example (H : ℕ) (mem : ℕ → ℕ ⊕ ℝ) :
+    let b := net.autoBits
+    let n := signCount b (Fintype.card (Fin 3))
+    let e := Fintype.equivFin (Fin 3)
+    (RAMLib.Online.run (RAMLib.Online.Flat.step (coinSource b) coinProgram)
+      (15*n+3) (0,coinStart n mem)).expectReal
+        (fun a => a.result.elim 1 (fun y => RAMLib.Random.miss (net.Installed e H mem y))) ≤
+          1/2^b :=
+  (net.sampled_online _ H mem).2.2.2
+
+-- Two rows, three columns, with zero-based indexing.
+example (x : RAMLib.Words.Buffer 6 1) :
+    RAMLib.Words.Layout.rows 2 (RAMLib.Words.Layout.bits (Equiv.refl (Fin 3))) x 1 0 =
+      finTwoEquiv (x 3) := rfl
+
+-- One nonzero test row and one isolated vertex with zero boundary.
+-- The same code runs even if the requested round count vanishes.
+example (T : ℕ) (d : Fin 3 → ℝ) :
+    Balance.Run net (fun i : Bool => if i then {0} else {2}) 3 14 T d := by
+  apply Balance.pass_program (w := 8) _ le_rfl (by decide)
+  constructor <;> norm_num [testEntries,Fintype.sum_bool]
+
+-- Parallel edges and a disconnected vertex. The empty correction schedule
+-- goes straight to the reverse traversal.
+example (T L : ℕ) (κ : ℝ) (d : Fin 3 → ℝ) :
+    Balance.RepairRun net (fun i : Bool => if i then {0} else {2}) 3 14 T L κ d := by
+  apply Balance.repair_program (w := 8) _ le_rfl (by decide)
+  constructor <;> norm_num [testEntries,Fintype.sum_bool]
+
+-- The full program also exports whether its answer satisfies the supplied
+-- fairness threshold, for every refinement and correction schedule.
+example (T L M : ℕ) (δ c : ℝ) (hd : 0 < δ) :
+    Balance.FairRun net (fun i : Bool => if i then {0} else {2}) 3 8 T L M 0 1 δ c := by
+  apply Balance.fair_program _ le_rfl (by decide) (by decide) hd
+  constructor <;> norm_num [testEntries,Fintype.sum_bool]
+
+-- The isolated row has cost zero. The machine gathers the cost and
+-- divides both signed entries safely, even with no refinement steps.
+private def rows : Bool → Finset (Fin 3) := fun i => if i then {0} else {2}
+
+private def layout : MatrixAlgorithms.COO.Layered rows Bool :=
+  MatrixAlgorithms.COO.Layered.ofDisjoint id (fun _ _ eq _ _ _ => eq)
+
+-- Only one copy of the three coordinate arrays is needed for both
+-- incidence actions and the boundary scan.
+example : net.indexed.cells.length = 12 := by
+  rw [Graph.cells_length]
+  decide
+
+example : Balance.layoutData net rows layout 0 1 1 = [] ∧
+    Balance.layoutData net rows layout 0 1 4 = [] := ⟨rfl,rfl⟩
+
+example : (Balance.layoutData net rows layout 0 1 6).length = 2 := by
+  change (MatrixAlgorithms.Workspace.keys (Balance.terminals (0 : Fin 3) 1)).length = _
+  rw [MatrixAlgorithms.Workspace.keys,List.length_ofFn]
+
+example (T L M : ℕ) (δ c : ℝ) :
+    (Balance.layoutInput net rows layout 3 T L M 0 1 δ c).length = 316 := by
+  rw [Balance.layoutInput,MatrixAlgorithms.Workspace.length,Balance.stride]
+
+example (T L M : ℕ) (δ c : ℝ) (hd : 0 < δ) :
+    Balance.LayoutRun net rows layout 3 1 8 T L M 0 1 δ c := by
+  apply Balance.layout_program _ le_rfl (by decide) _ (by decide) (by decide) hd
+  · constructor <;> norm_num [testEntries,rows,Fintype.sum_bool]
+  · rw [Balance.owner_length,Balance.stride]
+    decide
+
+example :
+    MatrixAlgorithms.Indexed.Boundary.output net.endpoints
+      (owners (costLayers rows 0 layout)) = net.seedCosts rows 0 :=
+  net.boundaries _
+
+-- A tied level is indivisible even when the first item alone has negative mass.
+example : MatrixAlgorithms.Order.cutoff (fun i : ℕ => if i = 2 then 0 else 1)
+    (fun i => if i = 0 then -1 else 1) [0,1,2] 0 0 = 0 := by
+  norm_num [MatrixAlgorithms.Order.cutoff]
+
+end GraphAlgorithms.Congestion.FairClient
