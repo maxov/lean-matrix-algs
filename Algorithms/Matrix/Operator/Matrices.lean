@@ -41,23 +41,30 @@ theorem dense_spec (A : Matrix (Fin m) (Fin n) ℝ) :
     preserves exec (show saves dense from by decide),
     fun i hi => (frame i hi).trans (congrFun mem i)⟩
 
-def sparseSetup : Block :=
+/-- Choose the index registers while setting up the product. The source
+vector pointer is saved before either index register is overwritten. -/
+def setupView (rev : Bool) : Block :=
+  let r : Reg := if rev then 5 else 7
+  let c : Reg := if rev then 7 else 5
   .seq (.op (.copy 12 5)) <| .seq (.op (.copy 13 4)) <| .seq (.op (.load 2 7)) <|
-  .seq (.op (.alu .wordAdd 7 ![7,1])) <| .seq (.op (.alu .wordAdd 5 ![7,2])) <|
-  .seq (.op (.alu .wordAdd 5 ![5,1])) <| .seq (.op (.alu .wordAdd 6 ![5,2]))
+  .seq (.op (.alu .wordAdd r ![7,1])) <| .seq (.op (.alu .wordAdd c ![r,2])) <|
+  .seq (.op (.alu .wordAdd c ![c,1])) <| .seq (.op (.alu .wordAdd 6 ![c,2]))
     (.op (.alu .wordAdd 6 ![6,1]))
 
-theorem sparseSetup_spec {p q u w : ℕ} {s : D} (h : Args s m n p q u)
+def sparseSetup := setupView false
+
+theorem setupView_spec (rev : Bool) {p q u w : ℕ} {s : D} (h : Args s m n p q u)
     (len : s.mem p = .inl z) (ha : p+COO.height z < u)
     (hx : q < 2^w) (room : u+m < 2^w) :
-    ∃ d, Exec w sparseSetup s d 8 ∧
-      COO.Pointers d z (p+1) (p+COO.columns z) (p+COO.weights z) q u ∧
+    ∃ d, Exec w (setupView rev) s d 8 ∧
+      COO.Pointers d z (if rev then p+COO.columns z else p+1)
+        (if rev then p+1 else p+COO.columns z) (p+COO.weights z) q u ∧
       d.regs 13 = .inl u ∧ d.regs 14 = .inl m ∧ d.mem = s.mem := by
   unfold COO.height COO.weights COO.columns at ha
-  unfold sparseSetup
   rw [show p+COO.columns z = p+1+z+1 by unfold COO.columns; omega,
       show p+COO.weights z = p+1+z+1+z+1 by unfold COO.weights COO.columns; omega]
-  refine ⟨_,thenDo 7 (exec_copy h.source (by omega)) <|
+  cases rev <;> simp only [setupView,ite_true,Bool.false_eq_true,ite_false] <;>
+    refine ⟨_,thenDo 7 (exec_copy h.source (by omega)) <|
     thenDo 6 (exec_copy (n := u) (by exact h.dest) (by omega)) <|
     thenDo 5 (exec_read (a := p) (v := .inl z) (by exact h.matrix) len (by omega)
       (decide_eq_true (show z < 2^w by omega))) <|
@@ -68,28 +75,52 @@ theorem sparseSetup_spec {p q u w : ℕ} {s : D} (h : Args s m n p q u)
       (exec_wordAdd (u := p+1+z+1+z) (v := 1) rfl (by exact h.one) (by omega)),
     ⟨⟨h.one,rfl⟩,rfl,rfl,rfl,rfl,h.dest⟩,rfl,h.rows,rfl⟩
 
+theorem sparseSetup_spec {p q u w : ℕ} {s : D} (h : Args s m n p q u)
+    (len : s.mem p = .inl z) (ha : p+COO.height z < u)
+    (hx : q < 2^w) (room : u+m < 2^w) :
+    ∃ d, Exec w sparseSetup s d 8 ∧
+      COO.Pointers d z (p+1) (p+COO.columns z) (p+COO.weights z) q u ∧
+      d.regs 13 = .inl u ∧ d.regs 14 = .inl m ∧ d.mem = s.mem := by
+  exact setupView_spec false h len ha hx room
+
 def sparse : Block := .seq sparseSetup COO.product
 
-theorem sparse_spec (A : COO m n z) :
-    Implements sparse (COO.triplesEnc.encode A.triples) A.matrix.mulVecLin
+def packedView (rev : Bool) (A : COO m n z) :=
+  if rev then COO.triplesEnc.encode A.swap.triples else COO.triplesEnc.encode A.triples
+
+theorem view_spec (rev : Bool) (A : COO m n z) :
+    Implements (.seq (setupView rev) COO.product) (packedView rev A) A.matrix.mulVecLin
       (fun _ => 4*m+16*z+15) := by
   intro w p q u s x h sp data vec
   obtain ⟨ha,hx,room⟩ := sp
-  rw [COO.triples_length] at ha
-  obtain ⟨len,mat⟩ := COO.unpack_arrays data
-  unfold COO.height COO.weights COO.columns at ha
-  obtain ⟨d,beginRun,ptr,cur,nr,mem⟩ := sparseSetup_spec h len ha (by omega) room
-  have arr : COO.Arrays d (p+1) (p+COO.columns z) (p+COO.weights z) A :=
+  have info : p+COO.height z < u ∧ s.mem p = .inl z ∧
+      COO.Arrays s (if rev then p+COO.columns z else p+1)
+        (if rev then p+1 else p+COO.columns z) (p+COO.weights z) A := by
+    cases rev
+    · exact ⟨by rw [← COO.triples_length A]; exact ha,COO.unpack_arrays (A := A) data⟩
+    obtain ⟨len,arr⟩ := COO.unpack_arrays (A := A.swap) data
+    exact ⟨by rw [← COO.triples_length A.swap]; exact ha,len,arr.swap⟩
+  obtain ⟨size,len,mat⟩ := info
+  unfold COO.height COO.weights COO.columns at size
+  obtain ⟨d,beginRun,ptr,cur,nr,mem⟩ := setupView_spec rev h len size (by omega) room
+  have arr : COO.Arrays d (if rev then p+COO.columns z else p+1)
+      (if rev then p+1 else p+COO.columns z) (p+COO.weights z) A :=
     ⟨fun i => (congrFun mem _).trans (mat.row i),fun i => (congrFun mem _).trans (mat.col i),
       fun i => (congrFun mem _).trans (mat.weight i)⟩
   obtain ⟨t,run,confined,out,_,frame⟩ := COO.product_spec (x := x) ptr cur nr arr
-    (fun i => (congrFun mem _).trans (vec i)) (by omega) (by unfold COO.columns; omega)
-    (by unfold COO.weights COO.columns; omega) hx room
+    (fun i => (congrFun mem _).trans (vec i)) (by unfold COO.columns; split <;> omega)
+    (by unfold COO.columns; split <;> omega) (by unfold COO.weights COO.columns; omega) hx room
   have exec := beginRun.within.seq run.within
-  exact ⟨_,exec.mono (by dsimp; omega),
-    AtOps.seq beginRun.within (WritesIn.read rfl) confined,out,
-    preserves exec (show saves sparse from by decide),
+  have read : WritesIn w (setupView rev) s (Set.Ico u (u+m)) := by
+    cases rev <;> exact WritesIn.read rfl
+  exact ⟨_,exec.mono (by dsimp; omega),AtOps.seq beginRun.within read confined,out,
+    preserves exec (show saves (.seq (setupView rev) COO.product) from by cases rev <;> decide),
     fun i hi => (frame.mem i (by simp; omega)).trans (congrFun mem i)⟩
+
+theorem sparse_spec (A : COO m n z) :
+    Implements sparse (COO.triplesEnc.encode A.triples) A.matrix.mulVecLin
+      (fun _ => 4*m+16*z+15) :=
+  view_spec false A
 
 end
 end MatrixAlgorithms.Operator

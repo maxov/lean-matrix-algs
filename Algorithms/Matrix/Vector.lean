@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Vector.Argmin
 import Algorithms.Matrix.Vector.Axpy
 import Algorithms.Matrix.Vector.Composition
 import Algorithms.Matrix.Vector.Extrema
