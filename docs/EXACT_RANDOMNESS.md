@@ -8,8 +8,9 @@ with a fixed machine word width. The existing grid algorithm remains available.
 
 - [x] Prove a reusable exact sampling rule with fixed-width digits, adaptive continuation costs and a finite truncation bound.
 - [x] Implement exact uniform sampling on an interleaved flat program and verify its public execution contract.
+- [x] Verify an independent algorithm using the new execution contract.
 - [ ] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
-- [ ] Implement exact nonnegative weighted sampling and verify an independent application.
+- [ ] Implement exact nonnegative weighted sampling.
 - [ ] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
 - [ ] Verify exact factor construction, convergence and resource bounds.
 - [ ] Provide a bounded, always-returning implementation with explicit error accounting.
@@ -67,3 +68,9 @@ segment of the digit range whose cardinality is divisible by the live
 range d. With R ≥ 2d it uses at most two digits in expectation and misses
 a one-attempt deadline with probability at most d/R. Its [regression](../AlgorithmTests/Foundations/Online.lean)
 checks probability 1/3 with three-bit digits from either source.
+
+[SampleTrace](../MatrixKernels/RowMajor/SampleTrace.lean) estimates the
+trace of a nonempty dense matrix by drawing one diagonal index i and
+returning n times A[i,i]. Its contract includes preservation of memory
+and at most two digits in expectation. The limiting expectation of the
+actual machine value is the trace, including for signed entries.

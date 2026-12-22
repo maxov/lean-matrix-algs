@@ -20,6 +20,7 @@ import MatrixKernels.Rational.Pair
 import MatrixKernels.Rational.Product
 import MatrixKernels.RowMajor.Arithmetic
 import MatrixKernels.RowMajor.Backfill
+import MatrixKernels.RowMajor.SampleTrace
 import MatrixKernels.RowMajor.Trace
 import MatrixKernels.Vector.Axpy
 import MatrixKernels.Vector.Extrema
