@@ -36,22 +36,27 @@ theorem record_count (G : Network V E) (l : LayoutData V E) (bals targets : V �
   rw [recordsIn,List.length_append,List.length_append,edge_length,balance_length,balance_length]
   omega
 
-theorem loadSparse_spec (G : Network V E) (bals targets : V → ℝ) (f : E → ℝ)
+def SparseInput (G : Network V E) (l : LayoutData V E) (b : ℕ)
+    (bals targets : V → ℝ) (f : E → ℝ) (x : Full) :=
+  Header.Resident 0 (image G l 0 0 0) l.scratch (args l b (live (0 : V → ℝ)).card)
+    (limits G l bals targets f ++ recordsIn G l bals targets f) x
+
+theorem loadSparse_resident {x : Full} (G : Network V E) (bals targets : V → ℝ) (f : E → ℝ)
     (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
     (wide : 2*b+10 ≤ w) (space : Space w b (layout b vertices edges))
     (room : (layout b vertices edges).scratch+17+
-      (recordsIn G (layout b vertices edges) bals targets f).length < 2^w) :
+      (recordsIn G (layout b vertices edges) bals targets f).length < 2^w)
+    (resident : SparseInput G (layout b vertices edges) b bals targets f x) :
     let l := layout b vertices edges
-    ∃ t, ExecWithin w loadSparse (sparseEntry G l b bals targets f).data t
+    ∃ t, ExecWithin w loadSparse x t
       (33+(6+fillCost bals targets f)) ∧
       Ready G w b l (G.startEngine bals targets f) (Index.init (fun _ => 0)) (part t) l.output ∧
       t.regs 64 = .inl (l.output-1) := by
   let l := layout b vertices edges
   change Space w b l at space
   change l.scratch+17+(recordsIn G l bals targets f).length < 2^w at room
-  let dataIn := limits G l bals targets f ++ recordsIn G l bals targets f
-  obtain ⟨z,boot,ready,ret,input,cursor,buf⟩ := loadWithData dataIn G 0 0 0 vertices edges
-    space.size wide space (by change l.scratch+14 < _; omega)
+  obtain ⟨z,boot,ready,ret,input,cursor,buf⟩ := loadResident G 0 0 0 vertices edges
+    space.size wide space (by change l.scratch+14 < _; omega) resident
   have valid : RAMLib.Algebraic.Record.Valid w (limits G l bals targets f) := by
     simp only [recordsIn,List.length_append] at room
     simp [RAMLib.Algebraic.Record.Valid,admissible,limits,recordsIn]; omega
@@ -74,5 +79,18 @@ theorem loadSparse_spec (G : Network V E) (bals targets : V → ℝ) (f : E → 
     ((keep 64 (by decide) (by decide)).trans ret) advance vals.1 vals.2.1 vals.2.2.1
     (Nat.le_add_right ..) room tail
   exact ⟨t,boot.within.seq (read.within.seq e),h,ptr⟩
+
+theorem loadSparse_spec (G : Network V E) (bals targets : V → ℝ) (f : E → ℝ)
+    (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
+    (wide : 2*b+10 ≤ w) (space : Space w b (layout b vertices edges))
+    (room : (layout b vertices edges).scratch+17+
+      (recordsIn G (layout b vertices edges) bals targets f).length < 2^w) :
+    let l := layout b vertices edges
+    ∃ t, ExecWithin w loadSparse (sparseEntry G l b bals targets f).data t
+      (33+(6+fillCost bals targets f)) ∧
+      Ready G w b l (G.startEngine bals targets f) (Index.init (fun _ => 0)) (part t) l.output ∧
+      t.regs 64 = .inl (l.output-1) := by
+  exact loadSparse_resident G bals targets f vertices edges wide space room
+    (Header.resident (space.start.2.1.trans_le space.start.1))
 
 end GraphAlgorithms.Congestion.Network.Extractor

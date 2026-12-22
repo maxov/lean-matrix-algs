@@ -34,11 +34,10 @@ theorem result_valid (space : Space w b l) {zs : List (Shipment V)}
   · exact decide_eq_true (space.bound _)
   rfl
 
-theorem from_input (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
+theorem run_input (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
     (le : ∀ v, bals v - targets v ≤ G.net f v)
     (hb : ∀ v, 0 ≤ bals v) (hr : ∀ v, 0 ≤ targets v)
     {loader : Code real 65} {x s : Full} {m : ℕ}
-    (pc : (withLoader loader).size < 2^width V E)
     (start : ExecWithin (width V E) loader x s m)
     (ready : Ready G (width V E) (pathWidth V) (layout (pathWidth V) vertices edges)
       (G.startEngine bals targets f) (Index.init (fun _ => 0)) (part s)
@@ -46,8 +45,9 @@ theorem from_input (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (F
     (ptr : s.regs 64 = .inl ((layout (pathWidth V) vertices edges).output-1)) :
     let l := layout (pathWidth V) vertices edges
     let z := G.fastExtract bals targets f
-    ∃ j, ExecutesSlice (width V E) ((withLoader loader).program 64)
-      ⟨0,x⟩ (result l z.entries) j ∧ j ≤ time (pathWidth V) z.charge z.splices + m + 5 := by
+    ∃ u, ExecWithin (width V E) (withLoader loader) x u
+      (time (pathWidth V) z.charge z.splices + m + 4) ∧ u.regs 64 = .inl (l.output-1) ∧
+      OutputsSlice u.mem (l.output-1) (result l z.entries) := by
   let l := layout (pathWidth V) vertices edges
   let z := G.fastExtract bals targets f
   have h := ready.space
@@ -71,9 +71,57 @@ theorem from_input (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (F
     ((keep 64 (by decide)).trans ptr) out.endAt out.result (by omega) upper (by omega)
   have all : Exec (width V E) (withLoader loader) x u (r+(n+4)) :=
     boot.seq (ex.seq done)
-  have halt := executesSlice_program all 64 pc ret (by omega)
-    (by simp only [result,List.length_cons,shipments_length]; omega) answer (result_valid h upper)
-  exact ⟨_,halt,by change r+(n+4)+1 ≤ time (pathWidth V) z.charge z.splices+m+5; omega⟩
+  exact ⟨u,⟨_,by change _ ≤ time (pathWidth V) z.charge z.splices + m + 4; omega,all⟩,ret,answer⟩
+
+theorem halt_result (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
+    (le : ∀ v, bals v - targets v ≤ G.net f v)
+    (hb : ∀ v, 0 ≤ bals v) (hr : ∀ v, 0 ≤ targets v)
+    {loader : Code real 65} {x u : Full} {m : ℕ}
+    (pc : (withLoader loader).size < 2^width V E)
+    (run : ExecWithin (width V E) (withLoader loader) x u m)
+    (ret : u.regs 64 = .inl ((layout (pathWidth V) vertices edges).output-1))
+    (answer : OutputsSlice u.mem ((layout (pathWidth V) vertices edges).output-1)
+      (result (layout (pathWidth V) vertices edges) (G.fastExtract bals targets f).entries)) :
+    let l := layout (pathWidth V) vertices edges
+    let z := G.fastExtract bals targets f
+    ∃ j, ExecutesSlice (width V E) ((withLoader loader).program 64)
+      ⟨0,x⟩ (result l z.entries) j ∧ j ≤ m+1 := by
+  let l := layout (pathWidth V) vertices edges
+  let z := G.fastExtract bals targets f
+  obtain ⟨j,cost,all⟩ := run
+  have h : Space (width V E) (pathWidth V) l := space vertices edges
+  have fit := room vertices edges
+  change l.output + _ + _ < 2^width V E at fit
+  have work := h.work
+  have cut := h.cuts
+  obtain ⟨_,charged,len,_⟩ := fastExtract_spec le hb hr
+  have num : z.entries.length ≤ 3*(Fintype.card V+Fintype.card E) :=
+    len.trans (charged.trans (credit_size ..))
+  have upper : l.output + 3*z.entries.length < 2^width V E := by omega
+  have halt := executesSlice_program all 64 pc ret (by change l.output-1 < _; omega)
+    (by simp only [result,List.length_cons,shipments_length]
+        change l.output-1+(3*z.entries.length+1) ≤ _; omega)
+    answer (result_valid h upper)
+  exact ⟨_,halt,by omega⟩
+
+theorem from_input (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
+    (le : ∀ v, bals v - targets v ≤ G.net f v)
+    (hb : ∀ v, 0 ≤ bals v) (hr : ∀ v, 0 ≤ targets v)
+    {loader : Code real 65} {x s : Full} {m : ℕ}
+    (pc : (withLoader loader).size < 2^width V E)
+    (start : ExecWithin (width V E) loader x s m)
+    (ready : Ready G (width V E) (pathWidth V) (layout (pathWidth V) vertices edges)
+      (G.startEngine bals targets f) (Index.init (fun _ => 0)) (part s)
+      (layout (pathWidth V) vertices edges).output)
+    (ptr : s.regs 64 = .inl ((layout (pathWidth V) vertices edges).output-1)) :
+    let l := layout (pathWidth V) vertices edges
+    let z := G.fastExtract bals targets f
+    ∃ j, ExecutesSlice (width V E) ((withLoader loader).program 64)
+      ⟨0,x⟩ (result l z.entries) j ∧ j ≤ time (pathWidth V) z.charge z.splices + m + 5 := by
+  let l := layout (pathWidth V) vertices edges
+  let z := G.fastExtract bals targets f
+  obtain ⟨u,e,ret,answer⟩ := run_input vertices edges le hb hr start ready ptr
+  exact halt_result vertices edges le hb hr pc e ret answer
 
 theorem program_spec (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
     (le : ∀ v, bals v - targets v ≤ G.net f v)

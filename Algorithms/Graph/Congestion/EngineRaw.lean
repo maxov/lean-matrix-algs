@@ -16,6 +16,35 @@ variable [DecidableEq V]
 
 def sparseProgram := withLoader loadSparse
 
+def sparseCost (G : Network V E) (bals targets : V → ℝ) (f : E → ℝ) :=
+  let z := G.fastExtract bals targets f
+  time (pathWidth V) z.charge z.splices + 44 + fillCost bals targets f
+
+theorem sparse_resident {x : Full} (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
+    (le : ∀ v, bals v - targets v ≤ G.net f v)
+    (hb : ∀ v, 0 ≤ bals v) (hr : ∀ v, 0 ≤ targets v)
+    (resident : SparseInput G (layout (pathWidth V) vertices edges) (pathWidth V)
+      bals targets f x) :
+    let l := layout (pathWidth V) vertices edges
+    let z := G.fastExtract bals targets f
+    ∃ u, ExecWithin (width V E) sparseProgram x u (sparseCost G bals targets f - 1) ∧
+      u.regs 64 = .inl (l.output-1) ∧ OutputsSlice u.mem (l.output-1) (result l z.entries) := by
+  let l := layout (pathWidth V) vertices edges
+  let z := G.fastExtract bals targets f
+  have h : Space (width V E) (pathWidth V) l := space vertices edges
+  have wide : 2*pathWidth V+10 ≤ width V E := by
+    have := width_bound V E
+    unfold width; omega
+  have fit := room vertices edges
+  change l.output + _ + _ < 2^width V E at fit
+  have work := h.work
+  have cut := h.cuts
+  have len := record_count G l bals targets f
+  obtain ⟨s,boot,ready,ptr⟩ := loadSparse_resident G bals targets f vertices edges wide h
+    (by change l.scratch+17+(recordsIn G l bals targets f).length < _; omega) resident
+  obtain ⟨u,e,ret,out⟩ := run_input vertices edges le hb hr boot ready ptr
+  exact ⟨u,e.mono (by unfold sparseCost; dsimp only; omega),ret,out⟩
+
 theorem sparse_spec (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (Fintype.card E))
     (le : ∀ v, bals v - targets v ≤ G.net f v)
     (hb : ∀ v, 0 ≤ bals v) (hr : ∀ v, 0 ≤ targets v) :
@@ -27,20 +56,15 @@ theorem sparse_spec (vertices : V ↪ Fin (Fintype.card V)) (edges : E ↪ Fin (
   let l := layout (pathWidth V) vertices edges
   let z := G.fastExtract bals targets f
   have h : Space (width V E) (pathWidth V) l := space vertices edges
-  have wide : 2*pathWidth V+10 ≤ width V E := by
-    have := width_bound V E
-    unfold width; omega
-  have fit := room vertices edges
-  change l.output + _ + _ < 2^width V E at fit
-  have work := h.work
-  have cut := h.cuts
   have pc : sparseProgram.size < 2^width V E :=
     lt_of_lt_of_le (by decide : sparseProgram.size < 2^18)
       (Nat.pow_le_pow_right (by decide) (by unfold width; omega))
-  have len := record_count G l bals targets f
-  obtain ⟨s,boot,ready,ptr⟩ := loadSparse_spec G bals targets f vertices edges wide h
-    (by change l.scratch+17+(recordsIn G l bals targets f).length < _; omega)
-  obtain ⟨j,ex,bd⟩ := from_input vertices edges le hb hr pc boot ready ptr
+  obtain ⟨u,run,ret,out⟩ := sparse_resident
+    (x := (sparseEntry G l (pathWidth V) bals targets f).data) vertices edges le hb hr
+    (Header.resident (h.start.2.1.trans_le h.start.1))
+  obtain ⟨j,ex,bd⟩ := halt_result vertices edges le hb hr pc run ret out
+  unfold sparseCost at bd
+  dsimp only at bd
   exact ⟨j,ex,by omega⟩
 
 omit [DecidableEq V] in

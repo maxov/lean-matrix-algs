@@ -26,16 +26,17 @@ def MatchingRun (xs : List (Shipment V)) (cost : ℕ) :=
 variable {G P A W L φ S j} {b k : ℕ} {ε : ℝ}
   {nn : ∀ i v, v ∈ A → 0 ≤ G.gameSpokes P A W L ε φ i v}
 
-theorem Fair.matching_run
+theorem Fair.forest_price
     (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
       (.inr source) (.inr sink) (1+ε) S j)
     (g : G.Input b) (he : 0 ≤ ε) (small : ε ≤ 1) (hp : 0 < φ) (sub : W ⊆ A)
     (pos : 1 ≤ G.regionSize A) :
-    ∃ cost, G.MatchingRun P A W L φ S j (G.gameTransfers P A W L φ S j).entries cost ∧
-      cost ≤ forestRate b*G.regionSize A := by
+    let U := W \ leaves S
+    let d := G.rootWeight P A
+    let f := fun i => 1/(12*φ) * G.starFlow A S j i
+    Extractor.sparseCost (G.induced A) (leftMass U L d) (masked (U \ L) d) f ≤
+      forestRate b*G.regionSize A := by
   obtain ⟨covers,nb,nw,load⟩ := h.game_supply he small hp sub
-  obtain ⟨cost,run,bound⟩ := Extractor.sparse_spec (Fintype.equivFin _).toEmbedding
-    (Fintype.equivFin _).toEmbedding covers nb nw
   obtain ⟨_,_,_,count,_,_⟩ := h.game_matching he small hp sub
   have size : pathWidth V ≤ b := by
     have t := g.order_bound univ
@@ -49,7 +50,6 @@ theorem Fair.matching_run
     omega
   have inputs := game_support L (G.rootWeight P A)
     (show W \ leaves S ⊆ A from sdiff_subset.trans sub) load
-  refine ⟨cost,run,bound.trans ?_⟩
   refine (Extractor.sparse_time g.pos size num (fastExtract_spec covers nb nw).2.2.2 ?_).trans ?_
   · unfold pending
     have := G.induced_size A
@@ -57,6 +57,18 @@ theorem Fair.matching_run
   rw [forestRate,add_mul,mul_right_comm 61664]
   exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ pos) _
 
+
+theorem Fair.matching_run
+    (h : (G.attach A (G.gameSpokes P A W L ε φ) nn).Fair
+      (.inr source) (.inr sink) (1+ε) S j)
+    (g : G.Input b) (he : 0 ≤ ε) (small : ε ≤ 1) (hp : 0 < φ) (sub : W ⊆ A)
+    (pos : 1 ≤ G.regionSize A) :
+    ∃ cost, G.MatchingRun P A W L φ S j (G.gameTransfers P A W L φ S j).entries cost ∧
+      cost ≤ forestRate b*G.regionSize A := by
+  obtain ⟨covers,nb,nw,_⟩ := h.game_supply he small hp sub
+  obtain ⟨cost,run,bound⟩ := Extractor.sparse_spec (Fintype.equivFin _).toEmbedding
+    (Fintype.equivFin _).toEmbedding covers nb nw
+  exact ⟨cost,run,bound.trans (h.forest_price g he small hp sub pos)⟩
 
 variable [FairRoutine V E] (G) (ps : List (V → V)) (b k A)
 
