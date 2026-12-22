@@ -34,16 +34,29 @@ theorem restoreCells_report (c : ℝ) (z : Finset V × (↥(live G.cap) → ℝ)
 
 variable {G} {e : V ≃ Fin (Fintype.card V)} {H : ℕ} {y : RAMLib.Online.Flat.Exit 24}
 
+theorem RawOutput.compact (h : G.RawOutput e H y) :
+    let p := COO.height (Fintype.card E)-1
+    let k := Fintype.card ↥(live G.cap)
+    y.2.mem p = .inl G.autoBits ∧ y.2.mem (p+1) = .inl (Fintype.card V) ∧
+    y.2.mem (p+2) = .inr G.unitCap ∧
+    OutputsSlice y.2.mem (p+3) (indexEnc.encode (indices G.liveIndex)) ∧
+    OutputsSlice y.2.mem (p+3+(k+1)) (G.normalized.indexedBy G.liveOrder).cells := by
+  have cells := h.2.1
+  change OutputsSlice _ _ (.inl G.autoBits :: .inl (Fintype.card V) :: .inr G.unitCap ::
+    (indexEnc.encode (indices G.liveIndex) ++ (G.normalized.indexedBy G.liveOrder).cells)) at cells
+  rw [outputsSlice_cons,outputsSlice_cons,outputsSlice_cons] at cells
+  have split := MatrixAlgorithms.split (s := y.2) cells.2.2.2
+  rw [index_length] at split
+  exact ⟨cells.1,cells.2.1,cells.2.2.1,split⟩
+
 theorem RawOutput.pages (h : G.RawOutput e H y) :
     let p := COO.height (Fintype.card E)-1+3
     let k := Fintype.card ↥(live G.cap)
     OutputsSlice y.2.mem p (indexEnc.encode (indices G.liveIndex)) ∧
     OutputsSlice y.2.mem (p+(k+1)) (Balance.layoutData G.solverGraph C o s t 2) := by
-  have cells := h.2.1
-  rw [G.preparedCells_page o s t,outputsSlice_cons,outputsSlice_cons,outputsSlice_cons] at cells
-  have split := MatrixAlgorithms.split (s := y.2) cells.2.2.2
-  rw [index_length] at split
-  exact split
+  obtain ⟨_,_,_,idx,edges⟩ := h.compact
+  rw [← G.solverGraph_indexed] at edges
+  exact ⟨idx,edges⟩
 
 theorem Certificate.solve {tape : G.Sample} (h : G.Certificate H tape)
     (ne : s ≠ t) {Y : ℕ} (pos : 0 < Y) {ε : ℝ} (he : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :

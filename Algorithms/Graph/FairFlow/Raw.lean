@@ -55,6 +55,12 @@ theorem preparedCells_end :
   omega
 
 
+structure SignPointers (p q len : ℕ) (s : D) : Prop where
+  graph : s.regs 14 = .inl p
+  signs : s.regs 2 = .inl q
+  size : s.regs 1 = .inl len
+  one : s.regs 3 = .inl 1
+
 variable [DecidableEq V]
 
 theorem input_contract (e : V ≃ Fin (Fintype.card V)) :
@@ -65,7 +71,8 @@ theorem input_contract (e : V ≃ Fin (Fintype.card V)) :
     let x := MatrixAlgorithms.initial G.rawCells
     let T := inputTime b n m
     GenericRAM.Algebraic.InputFits src.width G.rawCells ∧
-    ∃ d, GenericRAM.OutputsSlice d.mem (COO.height m-1) G.preparedCells ∧
+    ∃ d, SignPointers (COO.height m-1) G.tableStart (signCount b n) d ∧
+      GenericRAM.OutputsSlice d.mem (COO.height m-1) G.preparedCells ∧
       (∀ i, G.tableStart ≤ i → d.mem i = x.mem i) ∧
       Contract (step src inputProgram) (0,x) Random.mean
         (Buffer.Output src signSlots G.tableStart d (signLayout b e)) T (signCount b n) T 0 := by
@@ -78,10 +85,10 @@ theorem input_contract (e : V ≃ Fin (Fintype.card V)) :
   have fit := G.normalized_input.sign_fit
   rw [WordRAM.Fits,zero_add] at fit
   obtain ⟨hn,hb,wide,room,size⟩ := input_space hk fit
-  obtain ⟨d,run,ready,arr,rest⟩ := prepareSigns_spec (src := src) (s := x) G.live_selection
+  obtain ⟨d,run,addr,ready,arr,rest⟩ := prepareSigns_spec (src := src) (s := x) G.live_selection
     rfl (initial_slice _) hn hb wide G.indexed_bits room
   have start := Edges.graph_fits G.indexed hn (by change COO.width m ≤ _; unfold signBase at room; omega)
-  refine ⟨start,d,by rw [G.preparedCells_eq]; exact arr,rest,?_⟩
+  refine ⟨start,d,⟨addr,ready.base,ready.len,ready.one⟩,by rw [G.preparedCells_eq]; exact arr,rest,?_⟩
   have c := Buffer.after_contract (signLayout b e) run ready size
   have time : Buffer.time src (signCount b n) = 15*signCount b n+3 := by
     change 15*signCount b n+2+1 = _
@@ -95,6 +102,7 @@ def RawOutput (e : V ≃ Fin (Fintype.card V)) (H : ℕ) (y : Exit 24) :=
   y.1 = .inl n ∧
   GenericRAM.OutputsSlice y.2.mem (COO.height (Fintype.card E)-1) G.preparedCells ∧
   (∀ u, G.tableStart+n ≤ u → y.2.mem u = (MatrixAlgorithms.initial G.rawCells).mem u) ∧
+  SignPointers (COO.height (Fintype.card E)-1) G.tableStart n y.2 ∧
   ∃ t : G.Sample, G.Certificate H t ∧ ∀ i j r v,
     y.2.mem (G.tableStart+(signAddr e i j r v).val) = .inl (t i j r v).toNat
 
@@ -112,11 +120,13 @@ theorem sampled_input (e : V ≃ Fin (Fintype.card V)) (H : ℕ) :
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount b n ∧
     z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (G.RawOutput e H y))) ≤
       1/2^b := by
-  obtain ⟨fits,d,arr,keep,c⟩ := G.input_contract e
+  obtain ⟨fits,d,ptr,arr,keep,c⟩ := G.input_contract e
   refine ⟨fits,c.coins (G.Certificate H) _ (G.sampled_certificate H) ?_⟩
   rintro t y ⟨out,h⟩ ok
   refine ⟨out,?_,fun u hu => (h.frame u (.inr hu)).trans (keep u (by omega)),
-    t,ok,sign_cell e t h⟩
+    ⟨(h.reg 14 (by decide) (by decide) (by decide)).trans ptr.graph,
+      (h.keep 2 (by simp)).trans ptr.signs,(h.keep 1 (by simp)).trans ptr.size,
+      (h.keep 3 (by simp)).trans ptr.one⟩,t,ok,sign_cell e t h⟩
   apply MatrixAlgorithms.keepSlice arr
   intro i hi
   apply h.frame _ (.inl _)

@@ -97,6 +97,7 @@ theorem prepareSigns_spec {m : ℕ} {src : Online.Source} {G : Graph n m} {j : F
     (hn : n < 2^src.width) (hb : b+1 < 2^src.width) (wide : signFactor < 2^src.width)
     (bits : Edges.bits G = b) (space : signBase m k+signCount b n < 2^src.width) :
     ∃ t, ExecWithin src.width prepareSigns s t (71*m+4*b+117) ∧
+      t.regs 14 = .inl (COO.height m-1) ∧
       Online.Buffer.Input src signSlots (signBase m k) (signCount b n) t ∧
       OutputsSlice t.mem (COO.height m-1) (Edges.preparedEnc.encode (b,Edges.reduced G j)) ∧
       ∀ i, signBase m k ≤ i → t.mem i = s.mem i := by
@@ -116,7 +117,8 @@ theorem prepareSigns_spec {m : ℕ} {src : Online.Source} {G : Graph n m} {j : F
     (by omega : COO.height m-1+1 < 2^src.width) hn hb wide (by omega)
   obtain ⟨t,go,ready,rest⟩ := positionSigns_spec (src := src) addr
     ((congrFun mem _).trans cells.2.2.2.1) one len space
-  refine ⟨t,(setup.seq (count.seq go).within).mono (by omega),ready,by rw [rest,mem]; exact data,?_⟩
+  refine ⟨t,(setup.seq (count.seq go).within).mono (by omega),
+    (Frame.saved go.within 14 (by decide)).trans addr,ready,by rw [rest,mem]; exact data,?_⟩
   intro i hi
   rw [rest,mem]
   exact keep i (.inr (by change signBase m k ≤ i; rw [signBase_eq]; exact hi))
