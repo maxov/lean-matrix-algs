@@ -12,6 +12,7 @@ import AlgorithmMath.Graph.Examples.PathLoads
 import AlgorithmMath.Graph.Core.Approximation
 import AlgorithmMath.Graph.Core.Basic
 import AlgorithmMath.Graph.Core.Simple
+import AlgorithmMath.Graph.Concentration.LowDegree
 import AlgorithmMath.Graph.Incidence.Column
 import AlgorithmMath.Graph.Incidence.Digit
 import AlgorithmMath.Graph.Incidence.Discrete.Trial

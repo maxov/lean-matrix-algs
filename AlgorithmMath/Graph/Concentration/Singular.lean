@@ -23,18 +23,23 @@ private def relaxed (ε δ : ℝ) (z : Store (n+1)) : Prop :=
        |diagEnergy (fun i => z.diag i.succ) x - G.energy y| ≤
          ε * (δ * (∑ i, y i ^ 2) + G.energy y)
 
-private theorem expect_eventually {N : ℕ} (f : ℝ → Store N → ℝ) (g : Store N → ℝ)
+private theorem law_eventually {N : ℕ} (R : Rule N)
+    (f : ℝ → Store N → ℝ) (g : Store N → ℝ)
     (h : ∀ z, ∀ᶠ t in 𝓝[>] (0:ℝ), f t z = g z)
-    (j : ℕ) (V : Finset (Fin N)) (a : Store N) :
-    ∀ᶠ t in 𝓝[>] (0:ℝ), expect (f t) j V a = expect g j V a := by
-  induction j generalizing V a with
-  | zero => exact h a
-  | succ j ih =>
-    have H : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ i, ∀ u : Tape (degree a.edges i),
-        expect (f t) j (V.erase i) (a.step i u) = expect g j (V.erase i) (a.step i u) :=
-      eventually_all.mpr fun i => eventually_all.mpr fun u => ih _ _
+    (V : Finset (Fin N)) (a : Store N) :
+    ∀ᶠ t in 𝓝[>] (0:ℝ), R.law V a (f t) = R.law V a g := by
+  induction V using Finset.strongInductionOn generalizing a with
+  | _ V ih =>
+    rcases V.eq_empty_or_nonempty with rfl|ne
+    · simpa only [R.empty] using h a
+    have H : ∀ᶠ t in 𝓝[>] (0:ℝ), ∀ i ∈ R.pivots V a, ∀ u : Tape (degree a.edges i),
+        R.law (V.erase i) (a.step i u) (f t) = R.law (V.erase i) (a.step i u) g :=
+      eventually_all.mpr fun i => eventually_all.mpr fun hi => eventually_all.mpr fun u =>
+        ih _ (erase_ssubset (R.subset V a hi)) _
     filter_upwards [H] with t eq
-    simp only [expect,eq]
+    rw [R.step ne,R.step ne]
+    congr 1
+    exact sum_congr rfl fun i hi => sum_congr rfl fun u _ => by rw [eq i hi u]
 
 private theorem relaxed_eventually (he : 0 < ε) (z : Store (n+1)) :
     ∀ᶠ δ in 𝓝[>] (0:ℝ), failureIndicator (relaxed G ε δ z) = failureIndicator (Spectral G ε z) := by
@@ -82,11 +87,11 @@ private theorem charge_error {A : Mat n} (sym : A.IsHermitian) (hs : 1 ≤ s)
   rw [quad_smul,mul_assoc,neg_mul,← mul_neg]
   exact mul_lt_mul_of_pos_left h pos
 
-private theorem relaxed_tail (hd : 0 < δ) (he : ε ≤ 1/2) (hr : 0 < r)
+private theorem relaxed_tail (R : Rule (n+1)) (hd : 0 < δ) (he : ε ≤ 1/2) (hr : 0 < r)
     (hs : 1 ≤ s) (large : 16*s^2 ≤ r) :
-    Elim.run (active n) (lapStart G r hr)
+    R.law (active n) (lapStart G r hr)
       (fun z => failureIndicator (relaxed G ε δ z)) ≤
-        (2*n : ℝ) * Real.exp (3 * harmonic n - s * ε) := by
+        (2*n : ℝ) * Real.exp (R.rate * harmonic n - s * ε) := by
   let A := grounded G 0 (fun _ => le_rfl)
   let H := grounded G (fun _ => δ) (fun _ => hd.le)
   obtain ⟨U,norm,span⟩ := coordinates G (fun _ => δ) (fun _ => hd)
@@ -104,9 +109,9 @@ private theorem relaxed_tail (hd : 0 < δ) (he : ε ≤ 1/2) (hr : 0 < r)
     refine (dominates G hd _).trans ?_
     rw [norm,comp_zero]
     simp [quad,dotProduct,sq]
-  have bound : Elim.run (active n) (lapStart G r hr)
-      (fun z => Real.exp (s*ε) * f z) ≤ growth (active n).card * barrier s (comp U 0) := by
-    apply stopped_bound norm light hr hs large valid (fun _ _ => rfl) env sym
+  have bound : R.law (active n) (lapStart G r hr)
+      (fun z => Real.exp (s*ε) * f z) ≤ R.budget (active n).card * barrier s (comp U 0) := by
+    apply R.stopped_bound norm light hr hs large valid (fun _ _ => rfl) env sym
     · intro z
       refine (mul_le_of_le_one_right (Real.exp_pos _).le
         (show f z ≤ 1 by unfold f failureIndicator; split <;> norm_num)).trans ?_
@@ -135,23 +140,28 @@ private theorem relaxed_tail (hd : 0 < δ) (he : ε ≤ 1/2) (hr : 0 < r)
       simp [quad,system,add_mulVec,dotProduct_add,Graph.energy]
     rw [comp_quad,eq,← restrict_energy,diff,normeq]
     exact bad
-  rw [run_scale,active_card,comp_zero,barrier,smul_zero,smul_zero,phi_zero] at bound
+  rw [R.scale,active_card,comp_zero,barrier,smul_zero,smul_zero,phi_zero] at bound
   rw [Real.exp_sub,← mul_div_assoc,le_div_iff₀ (Real.exp_pos _)]
-  unfold growth f at bound
+  unfold Rule.budget f at bound
   linarith only [bound]
+
+theorem rule_spectral_tail (R : Rule (n+1)) (he : 0 < ε) (half : ε ≤ 1/2) (hr : 0 < r)
+    (hs : 1 ≤ s) (large : 16*s^2 ≤ r) :
+    R.law (active n) (lapStart G r hr) (fun z => failureIndicator (Spectral G ε z)) ≤
+      (2*n : ℝ) * Real.exp (R.rate * harmonic n - s * ε) := by
+  have eq := law_eventually R (fun δ z => failureIndicator (relaxed G ε δ z))
+    (fun z => failureIndicator (Spectral G ε z)) (relaxed_eventually G he)
+    (active n) (lapStart G r hr)
+  obtain ⟨δ,hd,e⟩ := (eventually_and.mpr
+    ⟨show ∀ᶠ δ in 𝓝[>] (0:ℝ), 0 < δ from self_mem_nhdsWithin,eq⟩).exists
+  rw [← e]
+  exact relaxed_tail G R hd half hr hs large
 
 theorem lap_spectral_tail (he : 0 < ε) (half : ε ≤ 1/2) (hr : 0 < r)
     (hs : 1 ≤ s) (large : 16*s^2 ≤ r) :
     Elim.run (active n) (lapStart G r hr) (fun z => failureIndicator (Spectral G ε z)) ≤
       (2*n : ℝ) * Real.exp (3 * harmonic n - s * ε) := by
-  have eq := expect_eventually (fun δ z => failureIndicator (relaxed G ε δ z))
-    (fun z => failureIndicator (Spectral G ε z)) (relaxed_eventually G he)
-    (active n).card (active n) (lapStart G r hr)
-  obtain ⟨δ,hd,e⟩ := (eventually_and.mpr
-    ⟨show ∀ᶠ δ in 𝓝[>] (0:ℝ), 0 < δ from self_mem_nhdsWithin,eq⟩).exists
-  unfold Elim.run
-  rw [← e]
-  exact relaxed_tail G hd half hr hs large
+  exact rule_spectral_tail G (uniform _) he half hr hs large
 
 /-- An inverse-square dependence on the requested factor tolerance. -/
 theorem lap_spectral (he : 0 < ε) (half : ε ≤ 1/2)

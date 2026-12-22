@@ -22,29 +22,77 @@ theorem growth_step {q : ℕ} (pos : 0 < q) :
   rw [add_comm]
   exact Real.add_one_le_exp _
 
+/-- Uniform choice in a state-dependent subset. The rate accounts for the
+reduced number of possible pivots in the conditional barrier estimate. -/
+structure Rule (n : ℕ) where
+  pivots : Finset (Fin n) → Store n → Finset (Fin n)
+  rate : ℝ
+  nn : 0 ≤ rate
+  subset : ∀ V a, pivots V a ⊆ V
+  many : ∀ V a, 3 * (V.card : ℝ) ≤ rate * (pivots V a).card
+  law : Finset (Fin n) → Store n → (Store n → ℝ) → ℝ
+  empty : ∀ a f, law ∅ a f = f a
+  step : ∀ {V}, V.Nonempty → ∀ a f, law V a f =
+    (∑ k ∈ pivots V a, ∑ t, prob (weights a.edges k) t *
+      law (V.erase k) (a.step k t) f) / (pivots V a).card
+  cap : ∀ V a f c, (∀ z, f z ≤ c) → law V a f ≤ c
+  scale : ∀ V a c f, law V a (fun z => c * f z) = c * law V a f
+
+def uniform (n : ℕ) : Rule n where
+  pivots V _ := V
+  rate := 3
+  nn := by norm_num
+  subset _ _ := Subset.rfl
+  many _ _ := le_rfl
+  law := Elim.run
+  empty := run_empty
+  step := unfold_run
+  cap V a f c h := (run_mono (g := fun _ => c) (fun z _ => h z)).trans_eq (run_const V a c)
+  scale := run_scale
+
+def Rule.budget (R : Rule n) (q : ℕ) := Real.exp (R.rate * harmonic q)
+
+theorem Rule.next (R : Rule n) (ne : V.Nonempty) (a : Store n) :
+    R.budget (V.card-1) * (1 + 3 / (R.pivots V a).card) ≤ R.budget V.card := by
+  have pos := card_pos.mpr ne
+  have pos' : 0 < (V.card:ℝ) := by exact_mod_cast pos
+  have le := R.many V a
+  have hp : 0 < ((R.pivots V a).card:ℝ) := by
+    by_contra! bad
+    linarith [mul_nonpos_of_nonneg_of_nonpos R.nn bad]
+  have recH : harmonic V.card = harmonic (V.card - 1) + 1 / V.card := by
+    conv_lhs => rw [← Nat.sub_add_cancel pos,harmonic]
+    rw [← Nat.cast_succ,show (V.card-1).succ = V.card by omega]
+  unfold budget
+  rw [recH,mul_add R.rate,mul_one_div,Real.exp_add]
+  apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+  rw [add_comm]
+  exact (add_le_add_left ((div_le_div_iff₀ hp pos').mpr le) 1).trans (Real.add_one_le_exp _)
+
 /-- The comparison graph used for normalization can differ from the input
 matrix. At termination, charge any remaining payoff to the barrier. -/
-theorem stopped_bound {A : Mat n} (norm : Normalized G U) (light : Bounded G r a.edges)
+theorem Rule.stopped_bound (R : Rule n) {A : Mat n} (norm : Normalized G U) (light : Bounded G r a.edges)
     (hr : 0 < r) (hs : 1 ≤ s) (large : 16*s^2 ≤ r)
     (valid : Valid A l a E) (zero : ∀ k ∈ V, a.diag k = 0)
     (env : Envelope U a E) (sym : (comp U E).IsHermitian)
     (f : Store n → ℝ) (cap : ∀ z, f z ≤ Real.exp (s/2))
     (terminal : ∀ z o D, Valid A (o ++ l) z D → (∀ i, i ∈ o ↔ i ∈ V) →
       (comp U D).IsHermitian → Safe (comp U D) → f z ≤ barrier s (comp U D)) :
-    Elim.run V a f ≤ growth V.card * barrier s (comp U E) := by
+    R.law V a f ≤ R.budget V.card * barrier s (comp U E) := by
   induction V using Finset.strongInductionOn generalizing a l E with
   | _ V ih =>
     by_cases safe : Safe (comp U E)
     · rcases V.eq_empty_or_nonempty with rfl|ne
-      · rw [run_empty,card_empty,growth,harmonic,mul_zero,Real.exp_zero,one_mul]
+      · rw [R.empty,card_empty,Rule.budget,harmonic,mul_zero,Real.exp_zero,one_mul]
         exact terminal a [] E valid (by simp) sym safe
-      rw [unfold_run ne]
+      rw [R.step ne]
       let b := fun k => avg (weights a.edges k)
         (fun t => barrier s (comp U (E + a.delta k t)))
-      let c := growth (V.card-1)
+      let c := R.budget (V.card-1)
       have nn : 0 ≤ c := (Real.exp_pos _).le
-      refine le_trans (b := (∑ k ∈ V, c * b k) / V.card) ?_ ?_
+      refine le_trans (b := (∑ k ∈ R.pivots V a, c * b k) / (R.pivots V a).card) ?_ ?_
       · refine div_le_div_of_nonneg_right (sum_le_sum fun k hk => ?_) (Nat.cast_nonneg _)
+        have hk := R.subset V a hk
         unfold b
         rw [← Moment.scale]
         refine Moment.mono (weights_pos a.edges k) fun t => ?_
@@ -61,15 +109,32 @@ theorem stopped_bound {A : Mat n} (norm : Normalized G U) (light : Bounded G r a
           obtain ⟨h,mem⟩ := mem_erase.mp hi
           simpa [Store.step,h] using zero i mem
       rw [← mul_sum,mul_div_assoc]
+      have hp : (R.pivots V a).Nonempty := by
+        by_contra h
+        have le := R.many V a
+        rw [not_nonempty_iff_eq_empty.mp h,card_empty,Nat.cast_zero,mul_zero] at le
+        linarith [show 0 < (V.card:ℝ) by exact_mod_cast card_pos.mpr ne]
       refine (mul_le_mul_of_nonneg_left
-        (barrier_step norm light hr hs large (env.live safe) ne zero sym) nn).trans ?_
+        (barrier_step norm light hr hs large (env.live safe) hp (fun i hi => zero i (R.subset V a hi)) sym) nn).trans ?_
       rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (growth_step (card_pos.mpr ne)) (barrier_nn _ _)
-    · refine le_trans (run_mono (g := fun _ => Real.exp (s/2)) (fun z _ => cap z)) ?_
-      rw [run_const]
+      exact mul_le_mul_of_nonneg_right (R.next ne a) (barrier_nn _ _)
+    · refine le_trans (R.cap V a f _ cap) ?_
+      have := R.nn
       refine (barrier_bad sym hs safe).trans (le_mul_of_one_le_left (barrier_nn _ _) ?_)
       have h : 0 ≤ harmonic V.card := harmonic_mono (Nat.zero_le _)
       exact Real.one_le_exp (by positivity)
+
+/-- The comparison graph used for normalization can differ from the input
+matrix. At termination, charge any remaining payoff to the barrier. -/
+theorem stopped_bound {A : Mat n} (norm : Normalized G U) (light : Bounded G r a.edges)
+    (hr : 0 < r) (hs : 1 ≤ s) (large : 16*s^2 ≤ r)
+    (valid : Valid A l a E) (zero : ∀ k ∈ V, a.diag k = 0)
+    (env : Envelope U a E) (sym : (comp U E).IsHermitian)
+    (f : Store n → ℝ) (cap : ∀ z, f z ≤ Real.exp (s/2))
+    (terminal : ∀ z o D, Valid A (o ++ l) z D → (∀ i, i ∈ o ↔ i ∈ V) →
+      (comp U D).IsHermitian → Safe (comp U D) → f z ≤ barrier s (comp U D)) :
+    Elim.run V a f ≤ growth V.card * barrier s (comp U E) := by
+  exact (uniform n).stopped_bound norm light hr hs large valid zero env sym f cap terminal
 
 theorem stopped (norm : Normalized G U) (light : Bounded G r a.edges)
     (hr : 0 < r) (hs : 1 ≤ s) (large : 16*s^2 ≤ r)
