@@ -15,9 +15,9 @@ structure BalanceRuns : Prop where
     (4*Fintype.card V + 32*Fintype.card E + 25)
   gradient : ∀ p, Multiply G.incidenceTable.swap w (COO.flatten p) (COO.flatten (G.gradient p))
     (36*Fintype.card E + 25)
-  readout : ∀ d, Multiply (G.balanceTable C) w (COO.flatten d) (COO.flatten (G.readout C d))
+  readout : ∀ d, Multiply (G.balanceTable C) w (COO.flatten d) (signedVector (G.readout C d))
     (8*Fintype.card I + 32*testEntries C + 25)
-  prices : ∀ y, Multiply (G.balanceTable C).swap w (COO.flatten y) (COO.flatten (G.prices C y))
+  prices : ∀ y, Multiply (G.balanceTable C).swap w (signedVector y) (COO.flatten (G.prices C y))
     (4*Fintype.card V + 32*testEntries C + 25)
 
 variable {G C w} {b N : ℕ}
@@ -45,7 +45,7 @@ theorem Dimensions.kernels (h : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N <
     convert r using 1
     omega
   intro y
-  have r := multiply (G.balanceTable C).swap (COO.flatten y) wide (by omega)
+  have r := multiply (G.balanceTable C).swap (signedVector y) wide (by omega)
   rw [COO.matrix_swap,G.balance_prices] at r
   convert r using 1
   omega

@@ -13,7 +13,7 @@ def respond : Workspace.Program :=
   .seq (applyOp 34 36 3 20 22 Operator.adjointCode) <| .seq (applyOp 35 34 2 22 23 Edges.incidence.code)
     (zip 35 37 37 4 23 23 flipBelow)
 
-theorem respond_spec (h : Inputs G C T w a s) (wt : Stored a s 20 (COO.flatten y)) :
+theorem respond_spec (h : Inputs G C T w a s) (wt : Stored a s 20 (signedVector y)) :
     ∃ t, ExecWithin w respond s t (responseTime G C) ∧
       Stored a t 23 (COO.flatten (G.downhill (G.prices C y))) ∧ Before a s t 22 := by
   have price := G.balance_prices C y
@@ -38,7 +38,7 @@ def score : Workspace.Program :=
 theorem score_spec (h : Inputs G C T w a s) (demand : Stored a s 5 (COO.flatten d))
     (flow : Stored a s 23 (COO.flatten f)) :
     ∃ t, ExecWithin w score s t (scoreTime G C) ∧
-      Stored a t 25 (COO.flatten (G.readout C (d-G.net f))) ∧ Before a s t 24 := by
+      Stored a t 25 (signedVector (G.readout C (d-G.net f))) ∧ Before a s t 24 := by
   obtain ⟨u,run,out,first⟩ := net_spec (k := 24)
     h.ready h.vertices h.edges h.net flow h.vsize (by decide) (by decide)
   have r := h.before (first.before le_rfl) (by decide)

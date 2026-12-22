@@ -52,21 +52,6 @@ theorem zero_seed (G : Network V E) (C : I → Finset V) (u v : V)
 
 variable [Fintype I]
 
-def options (I : Type) [Fintype I] : List (Option I) :=
-  none :: (univ : Finset I).toList.reverse.map some
-
-theorem options_length : (options I).length = Fintype.card (Option I) := by simp [options]
-
-def rowAt (i : Fin (Fintype.card (Option I))) := (options I).get (i.cast options_length.symm)
-
-theorem rowAt_list : List.ofFn (rowAt (I := I)) = options I := by
-  apply List.ext_getElem
-  · simp [options_length]
-  intro i hi h
-  rw [List.getElem_ofFn]; rfl
-
-theorem options_pos : 0 < Fintype.card (Option I) := by simp
-
 def firstRow := firstMin (G.grade C s t ∘ rowAt) options_pos
 
 theorem firstRow_seed (ne : s ≠ t) :

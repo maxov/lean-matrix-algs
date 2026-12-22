@@ -1,0 +1,70 @@
+import Algorithms.Foundations.Sequence.Numbering
+import Mathlib.Data.Fintype.Option
+
+/-! Number the singleton first, then ordinary rows in the tie-breaking
+order of seed selection. Each ordinary row has two consecutive signs. -/
+noncomputable section
+namespace GraphAlgorithms.Congestion.Network
+open Finset
+variable {I : Type} [Fintype I]
+
+def options (I : Type) [Fintype I] : List (Option I) :=
+  none :: (univ : Finset I).toList.reverse.map some
+
+theorem options_length : (options I).length = Fintype.card (Option I) := by simp [options]
+
+def rowAt (i : Fin (Fintype.card (Option I))) := (options I).get (i.cast options_length.symm)
+
+theorem rowAt_list : List.ofFn (rowAt (I := I)) = options I := by
+  apply List.ext_getElem
+  · simp [options_length]
+  intro i hi h
+  rw [List.getElem_ofFn]; rfl
+
+theorem options_pos : 0 < Fintype.card (Option I) := by simp
+
+theorem rowAt_inj : Function.Injective (rowAt (I := I)) := by
+  have nd : (options I).Nodup := by
+    rw [options,List.nodup_cons]
+    exact ⟨by simp,List.Nodup.map (Option.some_injective _) (by simp [nodup_toList])⟩
+  intro i j eq
+  exact Fin.ext (congrArg (@Fin.val (options I).length) (nd.get_inj_iff.mp eq))
+
+def rowOrder (I : Type) [Fintype I] : Fin (Fintype.card (Option I)) ≃ Option I :=
+  Equiv.ofBijective rowAt ((Fintype.bijective_iff_injective_and_card _).mpr
+    ⟨rowAt_inj,Fintype.card_fin _⟩)
+
+theorem rowOrder_zero (i : Fin (Fintype.card (Option I))) :
+    rowOrder I i = none ↔ i.val = 0 := by
+  have zero : rowOrder I ⟨0,options_pos⟩ = none := rfl
+  rw [← zero,Equiv.apply_eq_iff_eq,Fin.ext_iff]
+
+def testNumber (i : I) := ((rowOrder I).symm (some i)).val - 1
+
+theorem testNumber_succ (i : I) :
+    testNumber i + 1 = ((rowOrder I).symm (some i)).val := by
+  have h : ((rowOrder I).symm (some i)).val ≠ 0 := by
+    rw [ne_eq,← rowOrder_zero,(rowOrder I).apply_symm_apply]
+    simp
+  unfold testNumber
+  omega
+
+/-- The two signs occupy adjacent rows, starting at the first
+ordinary membership after the special row numbered zero. -/
+def signedOrder (I : Type) [Fintype I] : I × Bool ≃ Fin (Fintype.card (I × Bool)) :=
+  RAMLib.Sequence.pairedNumbering testNumber (by
+    intro i
+    have h := ((rowOrder I).symm (some i)).isLt
+    rw [← testNumber_succ,Fintype.card_option] at h
+    omega) (by
+    intro i j eq
+    apply Option.some.inj
+    apply (rowOrder I).symm.injective
+    exact Fin.ext (by rw [← testNumber_succ,← testNumber_succ,eq]))
+
+theorem signedOrder_val (i : I) (b : Bool) :
+    (signedOrder I (i,b)).val = testNumber i * 2 + b.toNat := rfl
+
+def signedVector {α : Type} (x : I × Bool → α) := x ∘ (signedOrder I).symm
+
+end GraphAlgorithms.Congestion.Network

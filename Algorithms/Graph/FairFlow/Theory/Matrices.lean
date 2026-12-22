@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.RowOrder
 import Algorithms.Graph.FairFlow.Theory.Readout
 import Algorithms.Matrix.Sparse.Theory.Entries
 
@@ -34,8 +35,8 @@ theorem incidence_gradient (p : V → ℝ) :
   rw [incidenceTable,COO.entries_transpose,COO.flatten_at,Fintype.sum_prod_type]
   simp [signOf,gradient,sub_eq_add_neg]
 
-def balanceTable := COO.system (fun j : I × Bool => C j.1)
-  (fun j => signOf j.2 / (2 * G.cut (C j.1)))
+def balanceTable := COO.systemIn (fun j : I × Bool => C j.1)
+  (fun j => signOf j.2 / (2 * G.cut (C j.1))) (signedOrder I)
 
 def testEntries (C : I → Finset V) := ∑ i, (C i).card
 
@@ -45,15 +46,15 @@ theorem balance_size : Fintype.card ((j : I × Bool) × ↥(C j.1)) = 2*testEntr
   simp [two_mul]
 
 theorem balance_readout (d : V → ℝ) :
-    (G.balanceTable C).matrix *ᵥ COO.flatten d = COO.flatten (G.readout C d) := by
-  rw [balanceTable,COO.system_mul]
+    (G.balanceTable C).matrix *ᵥ COO.flatten d = signedVector (G.readout C d) := by
+  rw [balanceTable,COO.systemIn_mul,signedVector]
   congr 1
   funext j
   rw [readout,div_mul_eq_mul_div]
 
 theorem balance_prices (w : I × Bool → ℝ) :
-    (G.balanceTable C).matrixᵀ *ᵥ COO.flatten w = COO.flatten (G.prices C w) := by
-  rw [balanceTable,COO.system_transpose]
+    (G.balanceTable C).matrixᵀ *ᵥ signedVector w = COO.flatten (G.prices C w) := by
+  rw [balanceTable,signedVector,COO.systemIn_transpose]
   congr 1
   funext v
   apply sum_congr rfl

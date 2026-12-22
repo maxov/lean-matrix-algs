@@ -13,10 +13,10 @@ variable {I V J : Type} [Fintype I] [Fintype V] [Fintype J]
 def seedCells := coordinateCells (seedPositions o u) (fun _ => 1)
 
 def signedCells := coordinateCells (signedPositions o u)
-  (flatten (fun i : I × Bool => signOf i.2 / 2))
+  (signedVector (fun i : I × Bool => signOf i.2 / 2))
 
 def seedIndex (i : Fin (Fintype.card (I × Bool))) :=
-  (rowOrder I).symm (some ((Fintype.equivFin (I × Bool)).symm i).1)
+  (rowOrder I).symm (some ((signedOrder I).symm i).1)
 
 def costCells : Cells :=
   (signedPositions o u).map fun p => .inl (seedIndex (I := I) p.1).val
@@ -35,13 +35,13 @@ theorem signedCells_eq :
   obtain ⟨π,eq⟩ := signedPositions_order o u
   refine ⟨π,?_,?_⟩
   · rw [signedCells,eq]
-    exact coordinateCells_system (S := fun j : I × Bool => C j.1)
-      (w := fun j => signOf j.2 / 2) π
+    exact coordinateCells_systemIn (S := fun j : I × Bool => C j.1)
+      (w := fun j => signOf j.2 / 2) (signedOrder I) π
   rw [costCells,eq,List.map_ofFn]
   unfold keys
   apply congrArg List.ofFn
   funext i
-  simp only [Function.comp_apply,seedIndex,positions,unscaled,system,COO.entries,Equiv.symm_apply_apply,costIndex]
+  simp only [Function.comp_apply,seedIndex,positions,unscaled,systemIn,system,COO.entries,Equiv.symm_apply_apply,costIndex]
   rfl
 
 theorem seed_page {a : ℕ} {s : Machine} (h : Packed a s 5 (seedCells o u)) :

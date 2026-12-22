@@ -18,7 +18,7 @@ theorem seedPositions_order :
   (costLayers C u o).system_order (I := Option I) (fun _ => 1)
 
 def signedEntry (x : (Fin (Fintype.card (Option I)) × Fin (Fintype.card V)) × Bool) :=
-  (rowOrder I x.1.1).map (fun i => (Fintype.equivFin (I × Bool) (i,x.2),x.1.2))
+  (rowOrder I x.1.1).map (fun i => (signedOrder I (i,x.2),x.1.2))
 
 def signedPositions := ((seedPositions o u) ×ˢ [false,true]).filterMap (signedEntry (I := I) (V := V))
 
@@ -33,7 +33,7 @@ theorem signedPositions_nodup : (signedPositions o u).Nodup := by
   rw [(rowOrder I).injective (p.trans q.symm)]
 
 theorem signedPositions_mem (i : I × Bool) (v : V) :
-    (Fintype.equivFin _ i,Fintype.equivFin _ v) ∈ signedPositions o u ↔ v ∈ C i.1 := by
+    (signedOrder I i,Fintype.equivFin _ v) ∈ signedPositions o u ↔ v ∈ C i.1 := by
   rw [signedPositions,List.mem_filterMap]
   constructor
   · rintro ⟨⟨⟨j,l⟩,b⟩,m,h⟩
@@ -57,6 +57,6 @@ theorem signedPositions_mem (i : I × Bool) (v : V) :
 theorem signedPositions_order :
     ∃ π : Equiv.Perm (Fin (Fintype.card ((j : I × Bool) × ↥(C j.1)))),
       signedPositions o u = List.ofFn ((unscaled C).positions ∘ π) :=
-  COO.system_order _ _ (signedPositions_nodup o u) (signedPositions_mem o u)
+  COO.systemIn_order _ _ (signedOrder I) (signedPositions_nodup o u) (signedPositions_mem o u)
 
 end GraphAlgorithms.Congestion.Network

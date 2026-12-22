@@ -39,7 +39,7 @@ def pricesTime (_G : Network V E) (C : I → Finset V) :=
   63+24*Fintype.card V+36*Fintype.card E+32*testEntries C
 
 theorem pricesAndGradient_spec (h : Market G C T w a u v S r b s)
-    (wt : Stored a s 20 (COO.flatten y)) :
+    (wt : Stored a s 20 (signedVector y)) :
     let p := anchored u v S (G.prices C y)
     ∃ t, ExecWithin w pricesAndGradient s t (pricesTime G C) ∧ Band a s t 55 55 22 ∧
       Stored a t 22 (COO.flatten p) ∧ Stored a t 24 (COO.flatten (G.gradient p)) := by

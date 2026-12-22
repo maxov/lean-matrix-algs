@@ -31,13 +31,6 @@ def seedLayers (a : Layered C L) : Layered (seedCandidate C u) (Option L) :=
 
 variable [Fintype I]
 
-theorem rowAt_inj : Function.Injective (rowAt (I := I)) := by
-  have nd : (options I).Nodup := by
-    rw [options,List.nodup_cons]
-    exact ⟨by simp,List.Nodup.map (Option.some_injective _) (by simp [nodup_toList])⟩
-  intro i j eq
-  exact Fin.ext (congrArg (@Fin.val (options I).length) (nd.get_inj_iff.mp eq))
-
 def costLayers (a : Layered C L) : Layered (seedPart C u) (Option L) :=
   (seedLayers C u a).reindex rowAt rowAt_inj
 

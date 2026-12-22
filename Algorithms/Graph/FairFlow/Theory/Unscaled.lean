@@ -8,11 +8,7 @@ open Finset MatrixAlgorithms
 variable {V E I : Type} [DecidableEq V] [Fintype V] [Fintype E] [Fintype I]
   (G : Network V E) (C : I → Finset V) (s : V)
 
-def rowOrder (I : Type) [Fintype I] : Fin (Fintype.card (Option I)) ≃ Option I :=
-  Equiv.ofBijective rowAt ((Fintype.bijective_iff_injective_and_card _).mpr
-    ⟨rowAt_inj,Fintype.card_fin _⟩)
-
-def unscaled := COO.system (fun j : I × Bool => C j.1) (fun j => signOf j.2 / 2)
+def unscaled := COO.systemIn (fun j : I × Bool => C j.1) (fun j => signOf j.2 / 2) (signedOrder I)
 
 def costIndex (k : Fin (Fintype.card ((j : I × Bool) × ↥(C j.1)))) :=
   let entry := (Fintype.equivFin ((j : I × Bool) × ↥(C j.1))).symm k

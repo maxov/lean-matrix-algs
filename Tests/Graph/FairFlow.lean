@@ -258,6 +258,15 @@ private def rows : Bool → Finset (Fin 3) := fun i => if i then {0} else {2}
 private def layout : MatrixAlgorithms.COO.Layered rows Bool :=
   MatrixAlgorithms.COO.Layered.ofDisjoint id (fun _ _ eq _ _ _ => eq)
 
+-- Both orientations use the same seed cost even when a row has zero cost.
+example (i : Bool) :
+    let neg := signedOrder Bool (i,false)
+    let pos := signedOrder Bool (i,true)
+    pos.val = neg.val + 1 ∧
+    Balance.seedIndex (I := Bool) neg = Balance.seedIndex (I := Bool) pos ∧
+    (Balance.seedIndex (I := Bool) pos).val = neg.val / 2 + 1 := by
+  simp [Balance.seedIndex,signedOrder_val,← testNumber_succ]
+
 -- The extra singleton duplicates an existing set but has its own seed
 -- row. It contributes no extra signed entry or denominator lookup.
 example : (seedPositions layout 0).length = 3 ∧ (signedPositions layout 0).length = 4 ∧

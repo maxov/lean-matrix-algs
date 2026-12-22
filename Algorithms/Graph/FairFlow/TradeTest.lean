@@ -15,7 +15,7 @@ def testTrade : Workspace.Program :=
   .seq pricesAndGradient <| .seq propose <| .seq tradeFlow (inner 35 24 23 58)
 
 theorem testTrade_spec (h : Market G C T w a u v S r b s) (hr : 0 ≤ r) (hb : 0 < b)
-    (wt : Stored a s 20 (COO.flatten y)) :
+    (wt : Stored a s 20 (signedVector y)) :
     let p := anchored u v S (G.prices C y)
     let z := G.offer S r p b
     let f := G.trade S r p z.take
