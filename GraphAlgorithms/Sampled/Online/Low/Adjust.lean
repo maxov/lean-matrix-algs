@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Ledger
 
+/-! One scan counts rejected loops and increments the stale count of
+each endpoint in the projected star. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -79,7 +81,6 @@ theorem bump_spec {p l i j a : ℕ}
       (by decide) rfl fit) (exec_wordAdd (by exact index) (by exact one) next),rfl,rfl⟩
 
 def adjust := sweep 2 (loadAt 12 12 14 23) (.seq measure bump)
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

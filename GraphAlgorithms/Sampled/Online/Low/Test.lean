@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Ledger
 
+/-! Test twice the live degree sum against degree times pool size. The
+comparison uses word arithmetic even when the total is zero. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -66,9 +68,9 @@ theorem inspect_spec (h : Header x s) (pool : Pool.Machine.Stored V v x.pool s)
     ((g.reg 8 (by decide)).trans idx) (by omega : x.pool+i.val < 2^w)
     (by omega : k.val < 2^w) ((congrFun g.mem_eq _).trans (pool.labels i))
   let z := (y.set 9 (.inl (x.pool+i.val))).set 9 (.inl k.val)
-  let t := (((((z.set 10 (.inl (x.rows+k.val))).set 10 (.inl (degree L k))).set 11
-    (.inl (base x+k.val))).set 11 (.inl b)).set 11 (.inl (degree L k-b))).set 11
-    (.inl (degree a.edges k*(q+1)))
+  let live := ((((z.set 10 (.inl (x.rows+k.val))).set 10 (.inl (degree L k))).set 11
+    (.inl (base x+k.val))).set 11 (.inl b)).set 11 (.inl (degree L k-b))
+  let t := live.set 11 (.inl (degree a.edges k*(q+1)))
   have core : Exec w coreCode z t 6 :=
     thenDo 4 (exec_loadWordAt (dst := 10) (tmp := 10) (base := 20) (index := 9)
       (a := x.rows) (i := k.val) ((g.reg 20 (by decide)).trans h.lengths) rfl
@@ -79,7 +81,8 @@ theorem inspect_spec (h : Header x s) (pool : Pool.Machine.Stored V v x.pool s)
       (by exact (congrFun g.mem_eq _).trans stale)) <|
     thenDo 1 (exec_wordSub (dst := 11) (a := 10) (b := 11) (i := degree L k) (j := b)
       rfl rfl (by omega) (by omega))
-      (exec_wordMul (w := w) (s := ((((z.set 10 (.inl (x.rows+k.val))).set 10 (.inl (degree L k))).set 11 (.inl (base x+k.val))).set 11 (.inl b)).set 11 (.inl (degree L k-b))) (dst := 11) (a := 11) (b := 2) (i := degree a.edges k) (j := q+1)
+      (exec_wordMul (w := w) (s := live) (dst := 11) (a := 11) (b := 2)
+        (i := degree a.edges k) (j := q+1)
         (by exact congrArg Sum.inl (show degree L k-b = degree a.edges k by omega))
         (by exact (g.reg 2 (by decide)).trans pool.size) (by omega) (by omega) (by omega))
   have get := exec_loadWordAt (s := t) (dst := 10) (tmp := 10) (base := 14) (index := 23)
@@ -94,7 +97,6 @@ theorem inspect_spec (h : Header x s) (pool : Pool.Machine.Stored V v x.pool s)
     (by omega : degree a.edges k*(q+1) < 2^w) rfl rfl
   refine ⟨_,run.seq (read.seq (core.seq (get.seq dbl))),cmp.trans ?_⟩
   simp [choices_mem,Low.eligible,hk,pool_size pool,ledger.closed.sum,two_mul,k]
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

@@ -1,6 +1,8 @@
 import GraphAlgorithms.Sampled.Online.Low.Test
 import RAMLib.Randomized.Rejection
 
+/-! Run the uniform sampler inside the rejection loop. A rejected
+proposal preserves the entire memory and the pool header. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -110,7 +112,6 @@ theorem reject_spec (h : Header x s) (pool : Pool.Machine.Stored V v x.pool s)
   rw [Budget.conditional,le_div_iff₀ (by exact_mod_cast pos : 0 < (S.card:ℝ)),one_mul]
   exact le_trans (by simp : ((choices V a v).card:ℝ) ≤ ∑ _ ∈ choices V a v, (1:ℝ))
     (Finset.sum_le_sum fun i hi => late i hi hard exp)
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

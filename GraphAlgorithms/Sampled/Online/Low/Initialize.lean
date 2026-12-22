@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Ledger
 
+/-! Compute the initial degree sum from row lengths and clear each
+stale counter in the same pass. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -75,7 +77,6 @@ theorem initCounts_spec {V : Finset (Fin N)} {a : Store N}
   by_cases e : k.val = i
   · rw [e]; exact Function.update_self ..
   exact (Function.update_of_ne (by omega : base x+k.val ≠ base x+i) _ _).trans (ok k (by omega))
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Adjust
 
+/-! The scan invariant records the number of deleted incidences per
+vertex and the change in total degree due to loops. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -80,7 +82,8 @@ theorem update_spec (h : Header x s) (off : base x+N+2 = x.pool) (fit : x.high <
     ((v j).isLt.trans fitN) ((cur.mem _ (by omega)).trans (right j))
   let y'' := (y'.set 9 (.inl (q+i))).set 9 (.inl (v j).val)
   obtain ⟨z',sub,res⟩ := deduct_spec (s := y'') (i := u j) (j := v j)
-    ((cur.keep 1 (by decide)).trans h.one) cur.acc rfl rfl fitN (bound i) (Nat.le_sub_of_add_le ((Nat.add_comm _ _).le.trans (step.ge.trans (lim.trans ((Nat.le_add_left _ _).trans dec.le)))))
+    ((cur.keep 1 (by decide)).trans h.one) cur.acc rfl rfl fitN (bound i)
+    (Nat.le_sub_of_add_le ((Nat.add_comm _ _).le.trans (step.ge.trans (lim.trans ((Nat.le_add_left _ _).trans dec.le)))))
   have test : ExecWithin w measure y z' 8 := first.within.seq (second.within.seq sub)
   have g := Frame.scratch test {8,9,12} (by decide)
   have hv : f j ∈ V := by
@@ -104,7 +107,8 @@ theorem update_spec (h : Header x s) (off : base x+N+2 = x.pool) (fit : x.high <
   · rw [Frame.saved move.within 12 (by decide),res]
     unfold acc; rw [step,Nat.sub_sub]
   · intro r hr
-    exact (saved move.within (by decide) r hr).trans ((g.reg r ((show ∀ j : Reg, Safe j → j ∉ ({8,9,12} : Set Reg) by decide) r hr)).trans (cur.keep r hr))
+    exact (saved move.within (by decide) r hr).trans
+      ((g.reg r ((show ∀ j : Reg, Safe j → j ∉ ({8,9,12} : Set Reg) by decide) r hr)).trans (cur.keep r hr))
   · intro a ha
     rw [mem,Function.update_of_ne (by omega : a ≠ base x+(f j).val)]
     exact cur.mem _ ha
@@ -116,7 +120,6 @@ theorem update_spec (h : Header x s) (off : base x+N+2 = x.pool) (fit : x.high <
   by_cases e : f j = b
   · subst b; simp [f]
   rw [Function.update_of_ne (by omega : base x+b.val ≠ base x+(f j).val),ok b hb,ite_eq_right e,add_zero]
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

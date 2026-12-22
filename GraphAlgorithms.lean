@@ -16,6 +16,7 @@ import GraphAlgorithms.Sampled.Laplacian.Solve
 import GraphAlgorithms.Sampled.Radix.Connected
 import GraphAlgorithms.Sampled.Discrete.Public
 import GraphAlgorithms.Sampled.Online.Complexity
+import GraphAlgorithms.Sampled.Online.Low.Paper
 import GraphAlgorithms.Sampled.Solve.Work
 import GraphAlgorithms.Schur.Machine.Work
 import GraphAlgorithms.Smoothing.Work

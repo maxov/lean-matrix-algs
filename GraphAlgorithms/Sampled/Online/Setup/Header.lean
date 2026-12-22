@@ -74,8 +74,8 @@ theorem read_spec (h : Header n m s) (he : 0 < η) (ep : 0 < ε)
 
 def parse : Block := .seq COO.locate (.seq addresses read)
 
-theorem parse_spec (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (raw G b δ η ε))
-    (he : 0 < η) (ep : 0 < ε) (room : Room n m w δ η ε) :
+theorem parse_fits (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (raw G b δ η ε))
+    (he : 0 < η) (ep : 0 < ε) (fit : offset n m+3 < 2^w) :
     ∃ t, Exec w parse s t 22 ∧ Header n m t ∧ Values δ η ε t ∧
       OutputsSlice t.mem 0 (payload G b) ∧ t.mem (offset n m+1+1+1) = .inl 0 := by
   obtain ⟨front,last⟩ := MatrixAlgorithms.split data
@@ -85,14 +85,19 @@ theorem parse_spec (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (raw 
   rw [zero_add,len,outputsSlice_cons] at pad
   rw [zero_add, length] at last
   obtain ⟨num,_⟩ := COO.unpack_arrays (A := G.coords) edges
-  have fit := room.base
-  obtain ⟨d,loc,h,mem⟩ := COO.locate_spec zero num (by omega : COO.width m < 2^w)
+  obtain ⟨d,loc,h,mem⟩ := COO.locate_spec zero num (by unfold offset at fit; omega : COO.width m < 2^w)
   obtain ⟨u,set,hu,mu⟩ := addresses_spec h ((congrFun mem _).trans pad.1) fit
   obtain ⟨v,run,hv,val,mv⟩ := read_spec hu he ep (δ := δ) (by rw [mu,mem]; exact last) fit
   refine ⟨v,loc.seq (set.seq run),hv,val,by rw [mv,mu,mem]; exact front,?_⟩
   rw [mv,mu,mem]
   simp only [outputsSlice_cons] at last
   exact last.2.2.2.1
+
+theorem parse_spec (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (raw G b δ η ε))
+    (he : 0 < η) (ep : 0 < ε) (room : Room n m w δ η ε) :
+    ∃ t, Exec w parse s t 22 ∧ Header n m t ∧ Values δ η ε t ∧
+      OutputsSlice t.mem 0 (payload G b) ∧ t.mem (offset n m+1+1+1) = .inl 0 := by
+  exact parse_fits zero data he ep room.base
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.Setup

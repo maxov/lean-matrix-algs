@@ -2,6 +2,8 @@ import GraphAlgorithms.Sampled.Online.Low.After
 import GraphAlgorithms.Sampled.Online.Low.Pivot
 import GraphAlgorithms.Sampled.Online.Round
 
+/-! Only accepted proposals reach the costly row projection. Update the
+counters before the fill arrays are reused. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online

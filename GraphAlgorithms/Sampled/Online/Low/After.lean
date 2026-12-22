@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Update
 
+/-! Recover the live counters from the two sampled index arrays while
+preserving the data needed to commit the fill edges. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -30,7 +32,6 @@ private theorem preserveResult {b : Star (n+1)} {d t : D} (out : Clique.Result b
       fun i => (rest _ (by unfold Clique.third Clique.second Clique.first; omega)).trans
         (out.data.weight i)⟩,fun _ _ => rfl⟩
 
-
 private theorem endFit (p d w : ℕ) (h : p+4*d+3 < 2^w) :
     Clique.first p d + d < 2^w ∧ Clique.second p d + d < 2^w := by
   unfold Clique.second Clique.first; omega
@@ -46,9 +47,10 @@ theorem after (sampled : Sampled x y q dead a.edges k z s)
   have eq := x.layout
   obtain ⟨d,out⟩ := sampled.result
   let b := Quantile.sampled a.edges k z
-  have same : b.input.n = degree a.edges k := rfl
-  have low : x.pool ≤ Clique.first x.scratch b.input.n := le_trans (by omega : x.pool ≤ x.scratch) ((Nat.le_add_right _ _).trans (Nat.le_succ _))
-  have low' : x.pool ≤ Clique.second x.scratch b.input.n := low.trans ((Nat.le_add_right _ _).trans (Nat.le_succ _))
+  have low : x.pool ≤ Clique.first x.scratch b.input.n :=
+    le_trans (by omega : x.pool ≤ x.scratch) ((Nat.le_add_right _ _).trans (Nat.le_succ _))
+  have low' : x.pool ≤ Clique.second x.scratch b.input.n :=
+    low.trans ((Nat.le_add_right _ _).trans (Nat.le_succ _))
   have small := fits k size
   have pair : b.input.pairs = z := Quantile.pairs _ _ _
   have row : Indices s (Clique.first x.scratch b.input.n)
@@ -74,7 +76,6 @@ theorem after (sampled : Sampled x y q dead a.edges k z s)
     ((show ∀ j : Reg, HighReg j → Safe j by decide) j hj)),
     (keep 18 (by decide)).trans sampled.rem,(keep 2 (by decide)).trans sampled.len,
     preserveResult out keep rest⟩
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot

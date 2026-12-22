@@ -1,5 +1,6 @@
 import AlgorithmTests.Graph.Laplacian
 import GraphAlgorithms.Sampled.Online.Complexity
+import GraphAlgorithms.Sampled.Online.Low.Paper
 
 /-! End-to-end regression clients. The two parallel conductances on
 the first edge add to one. The solution is already centered. -/
@@ -9,6 +10,28 @@ noncomputable section
 
 theorem quarter (kind : Words.Source) : Factorization chain kind (3/2) (1/4) :=
   theorem31 chain kind connected (by decide) (by norm_num) (by norm_num) (by norm_num)
+
+theorem low_degree (kind : Words.Source) : LowPivot.Result chain kind (3/2) (1/4) :=
+  theoremB1 chain kind connected (by decide) (by norm_num) (by norm_num) (by norm_num)
+
+theorem low_joint :
+    (LowPivot.run chain .word 2 (1/2) (LowPivot.time .word 3 3 2 (1/2))).expectReal
+      (fun z => z.result.elim 1
+        (LowPivot.bad chain (1/2) (LowPivot.sourceFor .word 3 3 2 (1/2)).width)) ≤ 1/9 := by
+  have h := theoremB1 chain .word connected (by decide) (by norm_num : (1:ℝ) < 2)
+    (by norm_num : (0:ℝ) < 1/2) le_rfl
+  exact h.joint.trans (by norm_num)
+
+private def hub (i : Fin 5) : Edge 5 := ⟨0,i,1,one_pos⟩
+
+/-- With five active vertices the hub is rejected. With four it is
+exactly at twice the mean and must pass. Loops never inflate a degree. -/
+theorem pivot_threshold :
+    0 ∉ Low.eligible Finset.univ (Elim.initial [hub 1,hub 2,hub 3,hub 4]) ∧
+    1 ∈ Low.eligible Finset.univ (Elim.initial [hub 1,hub 2,hub 3,hub 4]) ∧
+    0 ∈ Low.eligible {0,1,2,3} (Elim.initial [hub 1,hub 2,hub 3,hub 0]) ∧
+    0 ∈ Low.eligible {0} (Elim.initial [hub 0]) := by
+  decide
 
 theorem chain_query (kind : Words.Source) :
     ResultBound chain 2 (1/2) (iterationJob chain ![1,0,-1] kind 2 (1/10) ![1,0,-1]) := by

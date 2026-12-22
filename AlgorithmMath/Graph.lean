@@ -15,7 +15,7 @@ import AlgorithmMath.Graph.Core.Simple
 import AlgorithmMath.Graph.Concentration.LowDegree
 import AlgorithmMath.Graph.Incidence.Column
 import AlgorithmMath.Graph.Incidence.Degrees
-import AlgorithmMath.Graph.Incidence.LowDegree
+import AlgorithmMath.Graph.Incidence.LowWork
 import AlgorithmMath.Graph.Incidence.Digit
 import AlgorithmMath.Graph.Incidence.Discrete.Trial
 import AlgorithmMath.Graph.Incidence.Discrete.Valid

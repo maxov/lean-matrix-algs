@@ -1,5 +1,7 @@
 import GraphAlgorithms.Sampled.Online.Low.Propose
 
+/-! Charge the analytical retry allowance at entry. The machine erases
+exactly one index, after its proposal passes the live degree test. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 open RAMLib RAMLib.Algebraic RAMLib.Online
@@ -88,7 +90,6 @@ theorem pivot_spec (h : Header x s) (pool : Pool.Machine.Stored V v x.pool s)
   unfold Score.pay at more
   push_cast at more ⊢
   linarith
-
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Exact.LowPivot
