@@ -1,5 +1,6 @@
 import LinearSolvers.Factor.Work
 import LinearSolvers.Preconditioned.Prepared
+import LinearSolvers.Preconditioned.Space
 import LinearSolvers.Projected.Work
 import LinearSolvers.Dense.Work
 import LinearSolvers.Plans.NormalWork

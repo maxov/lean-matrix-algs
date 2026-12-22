@@ -51,6 +51,36 @@ theorem solve_bits (he : 0 < ε) (hk : 0 < k) (poly : k ≤ n^a) (size : m ≤ n
       (Accurate G b ε) :=
   relative G b .bit he hk poly (fun _ => size) edges vertices hw
 
+/-- A precision-independent peak workspace guarantee on the same runs
+as the accuracy guarantee. Space counts changed RAM cells throughout
+the execution, in addition to the deterministic input and word buffer. -/
+theorem solve_space (src : Words.Source) (he : 0 < ε) (hk : 0 < k) (poly : k ≤ n^a)
+    (edges : 0 < m) (vertices : n ≤ 2*m)
+    (hw : Wide n m (logCopies n k) (precision ε) k w) :
+    let job := solver G b (precision ε) k
+    let u := cubic n m a
+    job.count ≤ u ∧
+      (job.source src w).expectReal (fun cfg => Words.miss
+        (job.Returns w (Accurate G b ε) cfg ∧
+          ∃ t, cfg = .halted 0 t ∧ Clock.Space w job.program job.fuel (job.entry t) (22*u)))
+        ≤ 4/(k:ℝ) := by
+  let p := precision ε
+  let r := logCopies n k
+  have hr := logCopies_pos n k
+  obtain ⟨len,_,_,le⟩ := budget_bounds poly edges vertices 1
+  refine ⟨len,?_⟩
+  let event (x : Discrete.Words n m r k (Discrete.alphabet n m r k)) :=
+    Discrete.Good G r k (1/2) (Discrete.run G hr (Random.stream x))
+  have law := Discrete.trial G hr (by norm_num : (0:ℝ) < 1/2) le_rfl hk
+    (half_copies n k) (Discrete.enough ..) event (fun _ h => h)
+  refine Words.Client.event (solver G b p k) src (buffer_fits G b p hw) (width_limits hw).2.2.1 event law _ ?_
+  intro t written good
+  obtain ⟨⟨out,j,run,bound,ok⟩,space⟩ := solved G b p (u := t) hr (precision_le he) hw written good
+  refine ⟨⟨t,out,j,rfl,run,bound,ok⟩,t,rfl,?_⟩
+  intro i hi y hist
+  obtain ⟨W,small,fr⟩ := space i hi y hist
+  exact ⟨W,small.trans (le.trans (by omega)),fr⟩
+
 open Matrix in
 theorem connected (src : Words.Source) (conn : G.PositiveConnected) (hn : 1 < n)
     (sum : ∑ i, b i = 0) (he : 0 < ε) (hk : 0 < k) (poly : k ≤ n^a)

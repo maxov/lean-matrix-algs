@@ -10,6 +10,7 @@ public import RAMLib.Algebraic.Transfer
 public import RAMLib.Denominator.Work
 public import RAMLib.GenericRAM.Bounds
 public import RAMLib.GenericRAM.Footprint
+public import RAMLib.GenericRAM.Peak
 public import RAMLib.GenericRAM.Recursion
 public import RAMLib.GenericRAM.Registers
 public import RAMLib.IntegerSearch.Floor

@@ -54,6 +54,28 @@ structure Guarantee (w T Q : ℕ) (δ : ℝ) (ok : Output → Prop) : Prop where
     Clock.Space w c.program c.fuel (c.entry t) c.fuel
   failure : (c.source src w).expectReal (fun a => miss (c.Returns w ok a)) ≤ δ
 
+/-- Transfer any event on the final source state. The event can include
+properties of intermediate states of a deterministic client. -/
+theorem event {δ : ℝ}
+    (fit : WordRAM.Fits w (c.base+c.count)) (wide : WordRAM.Fits w (2^c.bits))
+    (good : Buffer c.count c.bits → Prop)
+    (law : Random.mean (fun x => miss (good x)) ≤ δ)
+    (ok : WordRAM.RandCfg 11 → Prop)
+    (success : ∀ t, Written c.base c.count c.bits (start c.base c.count c.bits) t →
+      good (words c.base c.count c.bits t) → ok (.halted 0 t)) :
+    (c.source src w).expectReal (fun a => miss (ok a)) ≤ δ := by
+  have halt := (supply src fit wide).2.2.1
+  rw [← payoff src fit wide] at law
+  refine le_trans (ProbComp.expectReal_mono_on_support ?_) law
+  intro cfg hc
+  obtain ⟨t,rfl,h⟩ := halt cfg hc
+  simp only [observe,miss]
+  split_ifs with done valid valid
+  · exact le_rfl
+  · exact zero_le_one
+  · exact (done (success t h valid)).elim
+  exact le_rfl
+
 theorem verify {δ : ℝ} {ok : Output → Prop}
     (fit : WordRAM.Fits w (c.base+c.count)) (wide : WordRAM.Fits w (2^c.bits))
     (workBound : time src c.count c.bits + c.fuel ≤ T) (calls : queries src c.count c.bits ≤ Q)
@@ -75,17 +97,10 @@ theorem verify {δ : ℝ} {ok : Output → Prop}
   · intro cfg hc
     obtain ⟨t,rfl,h⟩ := halt cfg hc
     exact ⟨t,rfl,h,Clock.space _ _ _ _⟩
-  rw [← payoff src fit wide] at law
-  refine le_trans (ProbComp.expectReal_mono_on_support ?_) law
-  intro cfg hc
-  obtain ⟨t,rfl,h⟩ := halt cfg hc
-  simp only [observe,miss]
-  split_ifs with done valid valid
-  · exact le_rfl
-  · exact zero_le_one
-  · obtain ⟨out,j,e,le,ok⟩ := run t h valid
-    exact (done ⟨t,out,j,rfl,e,le,ok⟩).elim
-  exact le_rfl
+  apply c.event src fit wide good law
+  intro t h valid
+  obtain ⟨out,j,e,le,ok⟩ := run t h valid
+  exact ⟨t,out,j,rfl,e,le,ok⟩
 
 end Client
 end
