@@ -177,3 +177,24 @@ computes integer logarithms and powers with checked word bounds.
 the unique matrix behind each emitted factor, including its triangular
 nonzero count and the permutation identity. It also specializes the
 energy guarantee to the Moore–Penrose solution.
+
+## Execution statements
+
+[Paper](../GraphAlgorithms/Sampled/Online/Paper.lean) proves theorem31,
+theorem11 and theorem12. [ResultBound](../GraphAlgorithms/Sampled/Online/Result.lean)
+packages the exact program, a bound for joint error or expiry, and
+the total bounded driver. [Expected](../RAMLib/Randomized/Expectation.lean)
+includes convergence of the expected terminal cost on completed paths.
+The exact algorithm has no cutoff. The bounded driver runs to the
+proved deadline and substitutes a separately verified result on expiry.
+
+For H = 1+⌈log₂ n⌉ and W = (δ/η)²mH³, [Rates](../GraphAlgorithms/Sampled/Online/Setup/Rates.lean)
+bounds mean construction time and space by a constant times W for
+words. The mean triangular nonzero count and mean number of requested
+digits are also O(W). The deadline uses O(δW) for uniform pivots.
+At η=1/2 the solver adds O(pW) time in expectation for p bits of
+solution precision. At fixed δ its deadline is O((1+p)W).
+A digit takes one random word or B fair bits, where
+B = 10+K+3⌈log₂((m+n)r+1)⌉. The time multiplier including refinement
+is 10+p for words and 13+6B+p for bits. The same failure bound
+1/n^δ covers both sources and the bounded driver.
