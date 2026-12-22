@@ -25,6 +25,7 @@ import AlgorithmMath.Graph.Quantile.Realize
 import AlgorithmMath.Graph.Quantile.TicketLaw
 import AlgorithmMath.Graph.Refinement.Basic
 import AlgorithmMath.Graph.Refinement.Connected
+import AlgorithmMath.Graph.Refinement.Pseudoinverse
 import AlgorithmMath.Graph.Refinement.Singular
 import AlgorithmMath.Graph.Schur.Graph
 import AlgorithmMath.Graph.Schur.Packed

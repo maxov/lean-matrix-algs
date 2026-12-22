@@ -144,3 +144,15 @@ probability counts against bounded accuracy.
 prefix, including a private word generator invoked from fixed scratch.
 With clock T the bound is T+C cells. The same module proves the metered
 query bound pathwise and the expected space envelope.
+
+[Radix](../GraphAlgorithms/Sampled/Online/Radix.lean) chooses
+10+K+3⌈log₂(M+1)⌉ bits per digit for k=2ᴷ and M=(m+n)r. This covers
+the product used by the bucket lookup, the retry cost and a total
+continuation risk of at most 1/k. The [elimination loop](../GraphAlgorithms/Sampled/Online/Eliminate.lean)
+retains the pivot path as a proof witness for the triangular encoding.
+
+[IsMoorePenrose](../AlgorithmMath/Matrix/Core/Pseudoinverse.lean) gives
+the four identities and uniqueness for real rectangular matrices.
+[Graph.pinv](../AlgorithmMath/Graph/Refinement/Pseudoinverse.lean)
+constructs the inverse on the centered subspace, proves both projection
+identities and identifies the reference solution for zero-sum demands.

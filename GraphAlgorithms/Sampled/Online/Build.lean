@@ -28,6 +28,7 @@ def law (a : Problem) (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r) :=
 
 structure Built (a : Problem) (r w : ℕ) (z : Store (a.n+1)) (F : Raw a.n a.n) (t : D) : Prop where
   represents : Represents z F
+  path : ∀ (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r), Path (active a.n) (Elim.setupNonneg a.G a.x nn r hr) z
   output : slice 7 resultEnc w ⟨a.n,F⟩ t
   input : OutputsSlice t.mem 0 (Refinement.enc.encode a)
   packed : OutputsSlice t.mem (cache a) (Refinement.packed a F)
@@ -56,7 +57,7 @@ theorem builder_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
     nn hr zero data count (fun t keep => (keep (x.pool-1) (by omega)).trans radix) wide old fit
   apply Tally.cpu place.left init
   apply loop_spec leftEndpoints h space (le_refl _) cap fit place.right.left f
-  intro z d b endState _ pay
+  intro z d b endState path _ pay
   obtain ⟨t,F,pack,rep,stored,ret,zero',rest⟩ := Radix.pack_spec (a := a) (r := r)
     endState.header endState.packed endState.cap fit
   have off : x.tickets = Radix.place a r+1+1 := rfl
@@ -64,7 +65,7 @@ theorem builder_spec (nn : ∀ i, 0 ≤ a.x i) (hr : 0 < r)
   unfold Radix.place at off
   have len := rep.length.trans endState.cap
   have result : Built a r src.width z.1 F t := by
-    refine ⟨rep,result_slice ret stored (by omega),keepSlice data ?_,stored,zero',len⟩
+    refine ⟨rep,fun _ _ => path,result_slice ret stored (by omega),keepSlice data ?_,stored,zero',len⟩
     intro i hi
     rw [Refinement.size] at hi
     rw [zero_add]

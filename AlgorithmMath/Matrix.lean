@@ -1,3 +1,4 @@
+import AlgorithmMath.Matrix.Core.Pseudoinverse
 import AlgorithmMath.Matrix.COO.Basic
 import AlgorithmMath.Matrix.Dense.Basic
 import AlgorithmMath.Matrix.Elimination.GaussJordan

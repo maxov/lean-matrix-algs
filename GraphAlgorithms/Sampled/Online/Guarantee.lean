@@ -99,8 +99,8 @@ theorem factor_verified (G : Graph n m) (hr : 0 < r) (acc : Accuracy n r k η) (
       (FactorRep src.width) (HasFactor n src.width) (GoodFactor G η src.width) := by
   refine ⟨acc,factor_spec G 0 0 hr acc nn hw space fit,fallback,
     ⟨_,Fallback.factor fallback⟩,?_,?_⟩
-  · rintro z a ⟨F,_,out⟩; exact ⟨F,out⟩
-  rintro z a ⟨F,h,out⟩ good
+  · rintro z a ⟨F,_,_,out⟩; exact ⟨F,out⟩
+  rintro z a ⟨F,h,_,out⟩ good
   exact ⟨F,out,Laplacian.factor_approx G h good⟩
 
 theorem solve_verified (G : Graph n m) (b : Vec n) (hr : 0 < r)
@@ -140,7 +140,7 @@ theorem mean_entries (h : Execution G hr src k δ plan code ret x (FactorRep src
       (observed fun a => (entriesAt a : ℝ)) ≤ meanBound n m r := by
   refine (h.completed (fun z => ↑z.1.draws) _ (by intro; positivity) ?_ t).trans
     (mean_draws G hr)
-  rintro z a ⟨F,hF,out⟩
+  rintro z a ⟨F,hF,_,out⟩
   rw [entries_returned out]
   exact_mod_cast hF.length
 

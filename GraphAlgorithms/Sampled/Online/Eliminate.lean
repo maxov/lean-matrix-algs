@@ -40,7 +40,7 @@ theorem loop_spec (bins : Bins) (h : State src x V v a dead L s) (space : Space 
     (hq : q ≤ n) (le : a.edges.length ≤ M) (fit : x.high < 2^src.width)
     (place : Flat.Placed src program pc loop)
     (f : Discrete.Result (n+1) → ℝ)
-    (done : ∀ z t b, End x s z.1 t → a.draws ≤ z.1.draws →
+    (done : ∀ z t b, End x s z.1 t → Path V a z.1 → a.draws ≤ z.1.draws →
       b+credit src a ≤ 19*potential L V + loopTime src q z.1 z.2 →
       Tally (Flat.step src program) score (pc+loop.size,t) H B δ
         (u+b) (c+q+2*(z.1.draws-a.draws)) (f z)) :
@@ -54,7 +54,7 @@ theorem loop_spec (bins : Bins) (h : State src x V v a dead L s) (space : Space 
       h.header.zero h.pool.size
     apply Tally.chain (place.exit (test.trans (by simp)))
     have post := done (a,0) s 2 ⟨h.header,h.packed,by simpa using h.draws,fun _ _ => rfl⟩
-      le_rfl (by simp [loopTime])
+      (.stop _) le_rfl (by simp [loopTime])
     simpa [Discrete.ideal,average,follow,scans] using! post
   | succ q ih =>
     have eq := x.layout
@@ -73,13 +73,13 @@ theorem loop_spec (bins : Bins) (h : State src x V v a dead L s) (space : Space 
     intro i t y next mem
     apply Tally.next place.back
     apply ih next (by omega) (step_size le (v i) t)
-    intro z r b out ge cost
+    intro z r b out path ge cost
     have hk := (h.pool.mem (v i)).mpr ⟨i,rfl⟩
     have fee := pay_step hk t cost
     change a.draws+degree a.edges (v i) ≤ z.1.draws at ge
     have post := done (Discrete.charge a (v i) t z) r _
       ⟨out.header,out.packed,out.cap,fun j hj => (out.mem j hj).trans (mem j hj)⟩
-      (by exact (Nat.le_add_right _ _).trans ge) fee
+      (.step hk t path) (by exact (Nat.le_add_right _ _).trans ge) fee
     simp only [Discrete.charge,Function.comp_apply,Store.step] at post ⊢
     rw [show c+1+2*degree a.edges (v i)+q+2*(z.1.draws-(a.draws+degree a.edges (v i))) =
       c+(q+1)+2*(z.1.draws-a.draws) by omega]

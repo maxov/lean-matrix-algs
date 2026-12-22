@@ -1,5 +1,5 @@
 import GraphAlgorithms.Sampled.Online.Input
-import GraphAlgorithms.Sampled.Laplacian.Factor
+import GraphAlgorithms.Sampled.Laplacian.Cholesky
 
 /-! Public factor execution, including the final halt. The output
 relation reads the sparse representation from the returned address. -/
@@ -46,7 +46,8 @@ theorem returned {β : Type} {enc : ValueEncoding real β} {val : β} {reg : Reg
   exact ⟨by rw [h]; exact decide_eq_true fit, p,h,fit,room,mem,valid⟩
 
 def FactorRep (w : ℕ) (z : Discrete.Result (n+1)) (out : Flat.Exit 24) :=
-  ∃ F : Raw n n, Represents z.1 F ∧ Returns w out (resultEnc.encode ⟨n,F⟩)
+  ∃ F : Raw n n, Represents z.1 F ∧ (∃ L, Laplacian.Encodes F L ∧ Schur.nnz L ≤ n+z.1.draws) ∧
+    Returns w out (resultEnc.encode ⟨n,F⟩)
 
 def machine (src : Online.Source) (code : Flat.Block 24) (reg : Reg) :=
   Flat.step src (code.program reg)
@@ -74,7 +75,7 @@ theorem factor_spec (G : Graph n m) (b : Vec n) (p : ℕ) (hr : 0 < r)
   rw [zero_add]
   obtain ⟨valid,mem⟩ := returned (src := src) out.output
   apply Plan.finish _ nn _ (by omega) (factor.halt 7 fit valid) (nf z)
-    (ok z _ ⟨F,out.represents,mem⟩)
+    (ok z _ ⟨F,out.represents,Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents,mem⟩)
   unfold factorPlan Plan.time work
   simp only
   omega
