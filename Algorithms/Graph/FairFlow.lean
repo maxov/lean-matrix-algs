@@ -1,5 +1,6 @@
 import Algorithms.Graph.FairFlow.CompileForest
 import Algorithms.Graph.FairFlow.CompileTrim
+import Algorithms.Graph.FairFlow.FinishForest
 import Algorithms.Graph.FairFlow.ForestRecords
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory
