@@ -58,6 +58,19 @@ theorem of_pages (stored : OutputsSlice s.mem 64 (pages a h data))
   simpa [pages,base,div,mod,List.getElem?_eq_getElem hj,Nat.add_assoc] using read
 
 
+theorem Ready.of_registers (eq : get t = registers a args) (room : 64+32*a < 2^w)
+    (valid : ∀ j, 34 ≤ j → j < 64 → admissible w (args j) = true) : Ready w a t := by
+  have ok := register_valid room valid
+  refine ⟨?_,?_,?_,?_,room⟩
+  · intro j
+    change admissible w (get t j) = true
+    rw [eq]; exact ok j
+  · intro i
+    rw [eq,registers,ite_eq_left (show (slot i).val < 32 from i.isLt)]
+    rfl
+  · rw [eq]; rfl
+  · rw [eq]; rfl
+
 theorem load_preserves (zero : s.regs 0 = .inl 0)
     (input : OutputsSlice s.mem 0 (encode a h args data)) (room : 64+32*a < 2^w)
     (valid : ∀ j, 34 ≤ j → j < 64 → admissible w (args j) = true) :
@@ -82,15 +95,7 @@ theorem load_preserves (zero : s.regs 0 = .inl 0)
     unfold is at vals
     rw [List.map_ofFn] at vals
     exact List.ofFn_injective vals
-  refine ⟨t,(exec_word (by omega : 1 < 2^w)).seq run,⟨?_,?_,?_,?_,room⟩,eq,(by rw [mem]; exact rest),mem⟩
-  · intro j
-    change admissible w (get t j) = true
-    rw [eq]; exact ok j
-  · intro i
-    rw [eq,registers,ite_eq_left (show (slot i).val < 32 from i.isLt)]
-    rfl
-  · rw [eq]; rfl
-  · rw [eq]; rfl
+  refine ⟨t,(exec_word (by omega : 1 < 2^w)).seq run,Ready.of_registers eq room valid,eq,(by rw [mem]; exact rest),mem⟩
 
 theorem load_spec (zero : s.regs 0 = .inl 0)
     (input : OutputsSlice s.mem 0 (encode a h args data)) (room : 64+32*a < 2^w)

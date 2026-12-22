@@ -12,6 +12,7 @@ import Algorithms.Matrix.Workspace.Linear
 import Algorithms.Matrix.Workspace.Owners
 import Algorithms.Matrix.Workspace.PairRows
 import Algorithms.Matrix.Workspace.Payload
+import Algorithms.Matrix.Workspace.Segment
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Matrix.Workspace.Template
 import Algorithms.Matrix.Workspace.Transfers
