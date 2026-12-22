@@ -16,13 +16,13 @@ variable {vertices : V ↪ Fin (Fintype.card V)} {edges : E ↪ Fin (Fintype.car
 variable [DecidableEq V]
 
 def balanceData (l : LayoutData V E) (d : V → ℝ) :=
-  (live d).toList.reverse.flatMap (Column.pair l.id d)
+  (balanceStack d).reverse.flatMap (Column.pair l.id d)
 
-omit [Fintype E] [DecidableEq V] in
+omit [Fintype E] in
 theorem balance_length (l : LayoutData V E) (d : V → ℝ) :
     (balanceData l d).length = (live d).card * 2 := by
   rw [balanceData,RAMLib.Algebraic.Record.cells_length (n := 2) _ (fun _ => rfl),
-    List.length_reverse,Finset.length_toList]
+    List.length_reverse,balanceStack_length]
 
 def scatterBalance (base stop : Fin 65) : Code real 65 :=
   .seq (.op (.copy 49 48)) (Column.scatter 44 1 stop base 3 4 5 49)
@@ -42,7 +42,7 @@ theorem scatterBalance_spec (space : Space w b l) (d : V → ℝ) (a z : ℕ) (b
     (room : p+(balanceData l d).length < 2^w) (input : OutputsSlice s.mem p (balanceData l d)) :
     ∃ t, ExecWithin w (scatterBalance base stop) s t ((live d).card*10+3) ∧
       Column t (fun i => a+l.id i) Sum.inr d ∧
-      Stack.Holds (Machine.leaf l.tree) t 49 l.stack (live d).toList ∧
+      Stack.Holds (Machine.leaf l.tree) t 49 l.stack (balanceStack d) ∧
       t.regs 44 = .inl (p+(balanceData l d).length) ∧
       RAMLib.Frame (M := real) balanceRegs (balanceCells l a z) s t := by
   have len := Finset.card_le_univ (live d)
@@ -51,15 +51,15 @@ theorem scatterBalance_spec (space : Space w b l) (d : V → ℝ) (a z : ℕ) (b
   let m := s.set 49 (.inl l.stack)
   have reg (i : Fin 65) (ne : i ≠ 49) : m.regs i = s.regs i := Function.update_of_ne ne _ _
   have top : m.regs 49 = .inl l.stack := by simp [m,Data.set]
-  have size : l.stack+(live d).toList.length ≤ l.scratch := by rw [Finset.length_toList]; omega
+  have size : l.stack+(balanceStack d).length ≤ l.scratch := by rw [balanceStack_length]; omega
   have init : Column m (fun i => a+l.id i) Sum.inr (fun _ => 0) := col
-  obtain ⟨t,run,out,keys,last,fr⟩ := Column.scatter_spec (xs := (live d).toList)
+  obtain ⟨t,run,out,keys,last,fr⟩ := Column.scatter_spec (xs := (balanceStack d))
     (data := d) (index := 3) (src := 4) (tmp := 5)
     init l.inj (fun i => (bound i).trans_le high) (size.trans sep)
     ((reg base (by omega)).trans ba) top (one := 1) one (ptr := 44) ptr
     ((reg stop (by omega)).trans endAt) room input
     (by rcases which with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide)
-  rw [Finset.length_toList] at run
+  rw [balanceStack_length] at run
   rw [Column.overlay_eq (by intro i no; simp at no; exact no.symm)] at out
   refine ⟨t,(copy.within.seq run).mono (by omega),out,keys,last,?_,?_⟩
   · intro i hi

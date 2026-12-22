@@ -66,8 +66,8 @@ theorem loadWithData (tail : List (ℕ ⊕ ℝ)) (G : Network V E) (bals targets
   have len := Finset.card_le_univ (Network.live bals)
   refine ⟨z,load,⟨space,forest,⟨src,sink,pool,start,scratch,ans,rfl⟩,input.supply,input.sink,
     ⟨_,input.queues⟩,⟨?_,input.stack⟩,?_,out,le_rfl⟩,ret,input,cursor,dataIn⟩
-  · simp only [startEngine,Finset.length_toList]; exact top
-  simp only [startEngine,Finset.length_toList]
+  · simp only [startEngine,balanceStack_length]; exact top
+  simp only [startEngine,balanceStack_length]
   exact (Nat.add_le_add_left len _).trans space.active
 
 theorem loadInput_spec (G : Network V E) (bals targets : V → ℝ) (f : E → ℝ)

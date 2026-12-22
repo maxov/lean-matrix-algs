@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Buckets
+import Algorithms.Graph.Congestion.Theory.SupportOrder
 import Algorithms.Graph.Congestion.Theory.Subtract
 
 /-! Unlinked nonzero edges, stored by tail. A link pops the selected
@@ -22,8 +22,8 @@ structure Queued (G : Network V E) (f : E → ℝ) (F : Finset E) (a : Pool V E)
   stored : a.queues.Stores (available f F) (G.tailAt f)
   value : ∀ e, available f F e → a.value e = f e
 
-def pool (G : Network V E) (f : E → ℝ) : Pool V E :=
-  ⟨Buckets.group (G.tailAt f) (live f).toList,f⟩
+def pool [Fintype V] (G : Network V E) (f : E → ℝ) : Pool V E :=
+  ⟨Buckets.group (G.tailAt f) (G.flowStack f),f⟩
 
 def Pool.remove (a : Pool V E) (v : V) : Pool V E := {a with queues := a.queues.pop v}
 
@@ -31,8 +31,8 @@ def Pool.cancel (a : Pool V E) (v : V) (e : E) (q : ℝ) : Pool V E :=
   let r := a.value e - (if 0 < a.value e then q else -q)
   if r = 0 then a.remove v else {a with value := Function.update a.value e r}
 
-theorem pool_spec (G : Network V E) (f : E → ℝ) : G.Queued f ∅ (G.pool f) := by
-  refine ⟨(Buckets.group_spec _ _ (nodup_toList _)).change ?_ (by simp),by simp [pool]⟩
+theorem pool_spec [Fintype V] (G : Network V E) (f : E → ℝ) : G.Queued f ∅ (G.pool f) := by
+  refine ⟨(Buckets.group_spec _ _ (G.flowStack_unique f)).change ?_ (by simp),by simp [pool]⟩
   simp [available]
 
 variable {a : Pool V E} {e : E} {xs : List E} {j : E → ℝ}

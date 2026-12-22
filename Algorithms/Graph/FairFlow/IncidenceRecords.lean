@@ -35,7 +35,7 @@ local notation "ord" => Equiv.symm (Fintype.equivFin E)
 
 theorem ordinary_records :
     (ordinary G U).flatMap (recordCells U) = (vertexOrder U).flatMap (rowRecords G ord U) := by
-  rw [ordinary,outgoing,region_list]
+  rw [ordinary,outgoing,sourceScan,region_list]
   unfold rowRecords
   rw [← List.flatMap_assoc]
   generalize List.flatMap _ (vertexOrder U) = xs

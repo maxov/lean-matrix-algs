@@ -1,5 +1,6 @@
 import Algorithms.Foundations.Sequence.BucketSum
 import Algorithms.Graph.Congestion.Theory.Incidences
+import Algorithms.Graph.Congestion.Theory.IncidenceOrder
 
 /-! Store one incidence at each endpoint, including both copies of a
 loop. Reading one vertex's list computes the degree for any partition.
@@ -8,12 +9,6 @@ noncomputable section
 namespace GraphAlgorithms.Congestion.Network
 open Finset RAMLib.Sequence
 variable {V E : Type} (G : Network V E)
-
-def endpoint : E ⊕ E → V := Sum.elim G.src G.dst
-def neighbor : E ⊕ E → V := Sum.elim G.dst G.src
-def capacityAt : E ⊕ E → ℝ := Sum.elim G.cap G.cap
-
-def Adjacency (q : Buckets V (E ⊕ E)) := q.Stores (fun _ => True) G.endpoint
 
 variable {G} [DecidableEq V] [Fintype E] {q : Buckets V (E ⊕ E)}
 

@@ -23,9 +23,8 @@ def fillCost (bals targets : V → ℝ) (f : E → ℝ) :=
   (live f).card*22+2+((live targets).card*10+3+((live bals).card*10+3))
 
 theorem blank (input : Input G l 0 0 0 (part s)) (f : E → ℝ) : Staged G l f [] s := by
-  have empty : live (0 : E → ℝ) = ∅ := by ext; simp
   have h := input.queues
-  simp only [pool,links,empty,Finset.toList_empty,Buckets.group,Buckets.pointers] at h
+  simp only [pool,links,flowStack_zero,Buckets.group,Buckets.pointers] at h
   exact ⟨fun _ => trivial,h.heads,h.links,h.tags,h.values⟩
 
 theorem populate_spec
@@ -75,7 +74,7 @@ theorem populate_spec
       (he.mem j (by simp; omega))
   · intro j lo hi
     exact hc.mem j (by simp [columnCells,balanceCells]; omega)
-  simp only [startEngine,Finset.length_toList]
+  simp only [startEngine,balanceStack_length]
   exact (Nat.add_le_add_left (Finset.card_le_univ _) _).trans active
 
 end GraphAlgorithms.Congestion.Network.Extractor

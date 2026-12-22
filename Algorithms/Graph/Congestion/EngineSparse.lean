@@ -28,7 +28,6 @@ def sparseEntry (G : Network V E) (l : LayoutData V E) (b : ℕ)
 def loadSparse : Code real 65 :=
   .seq loadInput (.seq (RAMLib.Algebraic.Record.read 44 1 [9,11,10]) populate)
 
-omit [DecidableEq V] in
 theorem record_count (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ) (f : E → ℝ) :
     (recordsIn G l bals targets f).length ≤ 4*(Fintype.card V+Fintype.card E) := by
   have := Finset.card_le_univ (live f)

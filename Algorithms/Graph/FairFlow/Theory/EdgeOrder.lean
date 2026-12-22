@@ -1,5 +1,4 @@
-import Algorithms.Foundations.Sequence.ScanBuckets
-import Algorithms.Graph.Congestion.Theory.IncidenceOrder
+import Algorithms.Graph.Congestion.Theory.SourceOrder
 import Algorithms.Graph.FairFlow.Theory.NodeOrder
 
 /-! Enumerate ordinary edges from the source incidences only, then
@@ -11,24 +10,13 @@ open Finset RAMLib.Sequence
 variable {V E : Type} [DecidableEq V] {U : Finset V} {k m : ℕ}
     (G : Network V E) (order : Fin m ≃ E) (o : Fin k ≃ ↥U)
 
-def outgoing := ((leafList o).flatMap (Incidences.lists G order)).filterMap Sum.getLeft?
+def outgoing := G.sourceScan order (leafList o)
 
-theorem outgoing_unique : (outgoing G order o).Nodup := by
-  apply List.Nodup.filterMap _ (Buckets.Stores.scan_nodup (Incidences.adjacency order G)
-    (leafList_spec o).nodup)
-  rintro (a|a) (b|b) j <;> simp [Sum.getLeft?]
-  grind
+theorem outgoing_unique : (outgoing G order o).Nodup :=
+  G.sourceScan_unique order (leafList_spec o).nodup
 
-theorem mem_outgoing (e : E) : e ∈ outgoing G order o ↔ G.src e ∈ U := by
-  rw [outgoing,List.mem_filterMap]
-  simp only [Incidences.lists,Buckets.Stores.mem_scan (Incidences.adjacency order G),
-    (leafList_spec o).mem, true_and]
-  constructor
-  · rintro ⟨(i|i),h,eq⟩
-    · cases eq
-      exact h
-    contradiction
-  exact fun h => ⟨.inl e,h,rfl⟩
+theorem mem_outgoing (e : E) : e ∈ outgoing G order o ↔ G.src e ∈ U :=
+  (G.mem_sourceScan order _ e).trans ((leafList_spec o).mem _)
 
 variable [Fintype E] [Fintype V] (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v)
 

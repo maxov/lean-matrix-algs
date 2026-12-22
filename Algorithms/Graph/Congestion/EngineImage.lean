@@ -19,7 +19,7 @@ variable {vertices : V ↪ Fin (Fintype.card V)} {edges : E ↪ Fin (Fintype.car
 variable [DecidableEq V]
 
 def links (G : Network V E) (f : E → ℝ) :=
-  Buckets.pointers (G.tailAt f) (live f).toList
+  Buckets.pointers (G.tailAt f) (G.flowStack f)
 
 def image (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ) (f : E → ℝ)
     (j : ℕ) : ℕ ⊕ ℝ :=
@@ -29,7 +29,7 @@ def image (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ) (f :
   else if j < l.stack then
     let pool := G.pool f
     BucketTable.image l.row l.slot (label G l pool) (magnitude pool) pool.queues (links G f) j
-  else Stack.image (Machine.leaf l.tree) l.stack (live bals).toList j
+  else Stack.image (Machine.leaf l.tree) l.stack (balanceStack bals) j
 
 structure Input (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ)
     (f : E → ℝ) (s : State) : Prop where
@@ -37,7 +37,7 @@ structure Input (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ
   sink : Column s l.sink Sum.inr targets
   queues : BucketTable.Holds s l.row l.slot (label G l (G.pool f)) (magnitude (G.pool f))
     (G.pool f).queues (links G f)
-  stack : Stack.Cells (Machine.leaf l.tree) s l.stack (live bals).toList
+  stack : Stack.Cells (Machine.leaf l.tree) s l.stack (balanceStack bals)
 
 theorem of_image (space : Space w b l)
     (mem : ∀ j < l.scratch, s.mem j = image G l bals targets f j) :
@@ -45,7 +45,7 @@ theorem of_image (space : Space w b l)
   have order := space.order
   have bound := space.active
   refine ⟨?_,?_,BucketTable.of_image space.pool (Buckets.linked_group _
-    (Finset.nodup_toList _)) ?_,Stack.of_image ?_⟩
+    (G.flowStack_unique f)) ?_,Stack.of_image ?_⟩
   · intro v
     have := space.first_range v
     rw [mem _ (by omega),image,ite_eq_right (by omega),ite_eq_left this.2]
@@ -59,7 +59,7 @@ theorem of_image (space : Space w b l)
       ite_eq_right (by omega),ite_eq_left hi]
   intro j lo hi
   have := Finset.card_le_univ (live bals)
-  rw [Finset.length_toList] at hi
+  rw [balanceStack_length] at hi
   rw [mem j (by omega),image,ite_eq_right (by omega),ite_eq_right (by omega),
     ite_eq_right (by omega),ite_eq_right (by omega)]
 

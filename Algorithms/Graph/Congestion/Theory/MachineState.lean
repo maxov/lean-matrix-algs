@@ -58,7 +58,7 @@ structure Engine (V E : Type) where
   pool : Pool V E
 
 def startEngine (G : Network V E) (b r : V → ℝ) (f : E → ℝ) : Engine V E :=
-  ⟨b,r,(live b).toList,Index.init (fun _ => 0),G.pool f⟩
+  ⟨b,r,balanceStack b,Index.init (fun _ => 0),G.pool f⟩
 
 structure Running (G : Network V E) (a : Engine V E) (f : E → ℝ) (F : Finset E)
     (D : V → V → Prop) : Prop where
@@ -74,7 +74,7 @@ theorem startEngine_spec {b r : V → ℝ} (le : ∀ v, b v-r v ≤ G.net f v)
     (hb : ∀ v, 0 ≤ b v) (hr : ∀ v, 0 ≤ r v) :
     G.Running (G.startEngine b r f) f ∅ (fun _ _ => False) := by
   refine ⟨G.empty_forest _,⟨⟨fun _ => 0,?_,by simp [Tracks]⟩⟩,pool_spec ..,
-    ⟨nodup_toList _,by simp [startEngine]⟩,le,hb,hr⟩
+    ⟨balanceStack_unique _,by simp [startEngine]⟩,le,hb,hr⟩
   rw [show G.successor f ∅ = fun _ _ => False by ext; simp [successor]]
   exact Index.initial _
 

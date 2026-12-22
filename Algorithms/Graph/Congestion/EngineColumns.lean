@@ -29,7 +29,7 @@ theorem columns_spec (space : Space w b l)
     (input : OutputsSlice s.mem p (balanceData l targets ++ balanceData l bals)) :
     ∃ t, ExecWithin w columns s t ((live targets).card*10+3+((live bals).card*10+3)) ∧
       Column t l.supply Sum.inr bals ∧ Column t l.sink Sum.inr targets ∧
-      Stack.Holds (Machine.leaf l.tree) t 49 l.stack (live bals).toList ∧
+      Stack.Holds (Machine.leaf l.tree) t 49 l.stack (balanceStack bals) ∧
       RAMLib.Frame (M := real) balanceRegs (columnCells l) s t := by
   obtain ⟨dataT,dataB⟩ := splitCells input
   have order := space.order

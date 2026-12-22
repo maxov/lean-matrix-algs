@@ -1,7 +1,6 @@
 import Algorithms.Graph.Congestion.Theory.AppendixB
 import Algorithms.Graph.Congestion.Theory.CompactOracle
 import Algorithms.Graph.Congestion.Theory.Graph
-import Algorithms.Graph.Congestion.Theory.IncidenceOrder
 import Algorithms.Graph.Congestion.Theory.MapVertices
 import Algorithms.Graph.Congestion.Theory.Operator
 import Algorithms.Graph.Congestion.Theory.PaddedSplit

@@ -1,9 +1,20 @@
-import Algorithms.Graph.Congestion.Theory.Adjacency
+import Algorithms.Graph.Congestion.Theory.Flow
+import Algorithms.Foundations.Sequence.Buckets
 
 /-! Scanning an edge appends two incidences to the bucket stacks.
 Their order depends only on the supplied edge numbering. -/
 noncomputable section
-namespace GraphAlgorithms.Congestion.Network.Incidences
+namespace GraphAlgorithms.Congestion.Network
+open Finset RAMLib.Sequence
+variable {V E : Type} (G : Network V E)
+
+def endpoint : E ⊕ E → V := Sum.elim G.src G.dst
+def neighbor : E ⊕ E → V := Sum.elim G.dst G.src
+def capacityAt : E ⊕ E → ℝ := Sum.elim G.cap G.cap
+
+def Adjacency (q : Buckets V (E ⊕ E)) := q.Stores (fun _ => True) G.endpoint
+
+namespace Incidences
 open RAMLib.Sequence
 variable {V E : Type} {m : ℕ} (order : Fin m ≃ E)
 
@@ -58,4 +69,5 @@ theorem adjacency [DecidableEq V] (G : Network V E) :
 def lists [DecidableEq V] (G : Network V E) (order : Fin m ≃ E) :=
   Buckets.group G.endpoint (history order m)
 
-end GraphAlgorithms.Congestion.Network.Incidences
+end Incidences
+end GraphAlgorithms.Congestion.Network

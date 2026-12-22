@@ -22,6 +22,26 @@ private def flow (i : Bool) : ℝ := if i then 1 else -1
 private def b (v : Fin 3) : ℝ := if v = 0 then 1 else 0
 private def r (v : Fin 3) : ℝ := if v = 2 then 1 else 0
 
+-- The middle vertex has no outgoing records. Skipping its row keeps
+-- both signed edges in the same order as the full scan.
+example :
+    let A : Finset (Fin 3) := {0,2}
+    (path.flowStack flow).reverse =
+      path.sourceScan (Fintype.equivFin Bool).symm (vertexOrder A) := by
+  intro A
+  rw [flowStack_local (A := A) _ _ (by intro e _; cases e <;> simp [path,A])]
+  apply List.filter_eq_self.mpr
+  intro e _
+  cases e <;> norm_num [flow]
+
+example : (balanceStack b).reverse =
+    (vertexOrder ({0,2} : Finset (Fin 3))).filter (fun v => decide (b v ≠ 0)) := by
+  apply balanceStack_local
+  intro v hv
+  by_cases h : v = 0
+  · simp [h]
+  simp [b,h] at hv
+
 private theorem le (v : Fin 3) : b v - r v ≤ path.net flow v := by
   fin_cases v <;> norm_num [b,r,flow,path,net,column]
 

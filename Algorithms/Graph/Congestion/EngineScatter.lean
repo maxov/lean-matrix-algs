@@ -15,21 +15,19 @@ variable {vertices : V ↪ Fin (Fintype.card V)} {edges : E ↪ Fin (Fintype.car
 variable [DecidableEq V]
 
 def edgeData (G : Network V E) (l : LayoutData V E) (f : E → ℝ) :=
-  (live f).toList.reverse.flatMap (rawEdge G l f)
+  (G.flowStack f).reverse.flatMap (rawEdge G l f)
 
-omit [Fintype V] [DecidableEq V] in
 theorem edge_length (G : Network V E) (l : LayoutData V E) (f : E → ℝ) :
     (edgeData G l f).length = (live f).card * 4 := by
   rw [edgeData,RAMLib.Algebraic.Record.cells_length (n := 4) _ (fun _ => rfl),
-    List.length_reverse,Finset.length_toList]
+    List.length_reverse,flowStack_length]
 
 def scatterEdges : Code real 65 :=
   RAMLib.Algebraic.Record.collect 44 1 9 [3,4,5,6] orient
 
-omit [Fintype V] in
-theorem Staged.done (st : Staged G l f (live f).toList s) :
+theorem Staged.done (st : Staged G l f (G.flowStack f) s) :
     Queues G l (G.pool f) (part s) := by
-  have off (i : E) (no : i ∉ (live f).toList) : f i = 0 := by simpa using no
+  have off (i : E) (no : i ∉ (G.flowStack f)) : f i = 0 := by simpa using no
   unfold Staged at st
   rw [Column.overlay_eq (fun i hi => by simp [label,pool,headAt,off i hi]),
     Column.overlay_eq (fun i hi => by simp [magnitude,pool,off i hi])] at st
@@ -52,7 +50,7 @@ theorem scatterEdges_spec (space : Space w b l) (st : Staged G l f [] s)
     omega
   obtain ⟨t,ex,done,last,fr⟩ := RAMLib.Algebraic.Record.collect_spec
     (R := edgeRegs) (W := Set.Ico l.buckets l.stack) (body := orient) (b := 12)
-    (is := [3,4,5,6]) (xs := (live f).toList) I (fun _ => rfl) (by decide)
+    (is := [3,4,5,6]) (xs := (G.flowStack f)) I (fun _ => rfl) (by decide)
     valid (by decide) (by simp [edgeRegs]) (by simp [edgeRegs]) (fun _ hj => hj.2.trans_le sep)
     (by
       rintro es u v ⟨st,d,z⟩ h
@@ -60,10 +58,10 @@ theorem scatterEdges_spec (space : Space w b l) (st : Staged G l f [] s)
         (h.reg 47 (by decide)).trans d,(h.reg 62 (by decide)).trans z⟩)
     (by
       rintro i es u suf ⟨st,d,z⟩ o data
-      obtain ⟨v,e,out,h⟩ := st.orient_run space (suf.nodup (Finset.nodup_toList _)) o d z data
+      obtain ⟨v,e,out,h⟩ := st.orient_run space (suf.nodup (G.flowStack_unique f)) o d z data
       exact ⟨v,e,⟨out,(h.reg 47 (by simp [edgeRegs])).trans d,(h.reg 62 (by simp [edgeRegs])).trans z⟩,h⟩)
     ⟨st,dir,zero⟩ ptr one stop room input
-  rw [Finset.length_toList] at ex
+  rw [flowStack_length] at ex
   exact ⟨t,ex,done.1.done,last,fr⟩
 
 end GraphAlgorithms.Congestion.Network.Extractor
