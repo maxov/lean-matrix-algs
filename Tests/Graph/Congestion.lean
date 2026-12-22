@@ -1,4 +1,6 @@
 import Algorithms.Graph.Congestion.InstallLevel
+import Algorithms.Graph.Congestion.SplitRegion
+import Algorithms.Graph.Congestion.Theory.Walk
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -24,6 +26,13 @@ example [FairRoutine (Fin 2) Unit] (ps : List (Fin 2 → Fin 2))
     l.writes.length = 2 ∧ SamePartition (edge.trial ps 8 8 (depth 8) Finset.univ a).1 l.name := by
   simpa only [levelLabels,Fintype.card_fin] using
     (edge.leafLabels_root ps 8 8 vertexOrder vertexOrder_perm a).2
+
+example [FairRoutine (Fin 2) Unit] (x : Region (Fin 2) 8 8) (i : ℕ) :
+    (((edge.walk [] 8 8).loop.next^[i] (RAMLib.Worklist.start x)).1.length ≤ x.remaining+1) :=
+  edge.walk_stack [] 8 8 x i
+
+example : MatrixAlgorithms.Indexed.Stable.side (fun x : Fin 4 => decide (x ≠ 2)) [3,2,0,1] true =
+    [3,0,1] := by decide
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)

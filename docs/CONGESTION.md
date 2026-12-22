@@ -18,7 +18,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
 
-[**Naming the generated blocks**](../Algorithms/Graph/Congestion/Theory/LeafLabels.lean) uses the first vertex of each nonempty terminal region in input order. Filtering the parent order preserves that order in the children. [Disjoint children](../Algorithms/Foundations/Sequence/BlockLabels.lean) concatenate their lists of writes, giving exactly one record per vertex, even on failed tapes. The next level uses these concrete names. [Step.relabel](../Algorithms/Graph/Congestion/Theory/Relabel.lean) carries the mixing and transfer guarantees across the change of names. Given the records, [write_level](../Algorithms/Graph/Congestion/WriteLabels.lean) appends the row after earlier rows using [word scatter](../Algorithms/Machine/Algebraic/WordScatter.lean) in at most 8n + 2 instructions. The [level installer](../Algorithms/Graph/Congestion/InstallLevel.lean) can instead start with length-prefixed vertex lists for the nonempty leaves. It [pairs each vertex with its first group member](../Algorithms/Matrix/Indexed/GroupStream.lean) and scatters the pairs in at most 25n + 7 instructions total, using 2n temporary cells. Producing the terminal regions themselves still requires a recursive controller.
+[**Naming the generated blocks**](../Algorithms/Graph/Congestion/Theory/LeafLabels.lean) uses the first vertex of each nonempty terminal region in input order. Filtering the parent order preserves that order in the children. [Disjoint children](../Algorithms/Foundations/Sequence/BlockLabels.lean) concatenate their lists of writes, giving exactly one record per vertex, even on failed tapes. The next level uses these concrete names. [Step.relabel](../Algorithms/Graph/Congestion/Theory/Relabel.lean) carries the mixing and transfer guarantees across the change of names. Given the records, [write_level](../Algorithms/Graph/Congestion/WriteLabels.lean) appends the row after earlier rows using [word scatter](../Algorithms/Machine/Algebraic/WordScatter.lean) in at most 8n + 2 instructions. The [level installer](../Algorithms/Graph/Congestion/InstallLevel.lean) can instead start with length-prefixed vertex lists for the nonempty leaves. It [pairs each vertex with its first group member](../Algorithms/Matrix/Indexed/GroupStream.lean) and scatters the pairs in at most 25n + 7 instructions total, using 2n temporary cells.
+
+[**Traversing one level**](../Algorithms/Graph/Congestion/Theory/Walk.lean) uses an explicit stack. At depth budget D it holds at most D + 1 pending regions. Starting at A, the sum of one plus the region size over all popped frames is at most (3D + 1) times the region size of A, plus one. This counts records, including terminal frames. Given a split mask, [split_region](../Algorithms/Graph/Congestion/SplitRegion.lean) writes both child lists in at most 20|A| + 7 instructions. It needs only the mask values in A. Computing that mask and running the full stack controller on the RAM remain separate obligations.
 
 [**Computing the suffix refinements**](../Algorithms/Graph/Congestion/Refinement.lean) takes the identity partition followed by the b generated partitions as label arrays. A [right-to-left scan](../Algorithms/Machine/Record/ScanRight.lean) replaces each array with its refinement against the following array. The [pair kernel](../Algorithms/Matrix/Indexed/GroupPairs.lean) names each block by the last vertex with that pair of labels. It reserves n² scratch addresses and writes at most n distinct scratch cells per step. The whole program takes at most b(24n + 12) + 10 instructions through halt. At every prefix it has changed at most b(24n + 12) + 9 cells. Width 2b + 10 suffices. [Renaming blocks](../Algorithms/Graph/Congestion/Theory/Representatives.lean) preserves all demand inequalities, including for empty fibres. [The same certificate](../Algorithms/Graph/FairFlow/Refined.lean) covers sparse evaluation and later restored flow answers with the computed labels.
 
@@ -43,6 +45,8 @@ import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
+import Algorithms.Graph.Congestion.SplitRegion
+import Algorithms.Graph.Congestion.Theory.Walk
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -93,6 +97,10 @@ open GraphAlgorithms.Congestion
 #check Network.leafLabels_root
 #check Network.write_level
 #check Network.installLevel_spec
+#check Network.split_region
+#check Network.walk_result
+#check Network.walk_work
+#check Network.walk_stack
 #check Network.partition_run
 #check Network.Certificate.partition_answer
 #check Network.Balance.restored_program
