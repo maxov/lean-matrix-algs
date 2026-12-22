@@ -42,10 +42,11 @@ theorem represented.scratch (old : represented G endAt ps l A i y s.mem)
     Algebraic.Record.keepSlice data (fun j hj _ => fr j (by omega)),room⟩,
     flags_keep flags (fun j hj => fr j (.inl hj))⟩
 
-def Replies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block) :=
+def Replies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block)
+    (P : Background V := fun _ _ => True) :=
   letI : FairRoutine V E := computedRoutine b
   ∀ ps l (x : Region V b (confidence b b)) xs ys (r : Fin (gameRounds b (confidence b b))) y d,
-    RoundFrame G order q a w endAt ps l x xs ys r.val d →
+    RoundFrame G order q a w endAt ps l x xs ys r.val d → P ps d.mem →
     represented G endAt ps l x.vertices r.val y d.mem →
     G.Legal (last id ps) x.vertices (conductance b) (gameRounds b (confidence b b)) r.val y →
     ∀ ε, OutputsSlice d.mem l.tmp (column x.vertices (projection y.rows ε)) →
@@ -56,14 +57,23 @@ def Replies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (gam
 
 def replyPrice (b H : ℕ) := gameRounds b (confidence b b)*75+47+H
 
-theorem Replies.updates (reply : Replies G order b q a w H endAt game) :
-    RoundStep G order b q a w (replyPrice b H) endAt (represented G endAt) (.seq project game) := by
-  refine ⟨fun _ _ _ _ _ _ _ => represented.scratch,?_⟩
-  intro ps l x xs ys r y d fr st legal ε signs
+theorem Replies.updates {P : Background V} (reply : Replies G order b q a w H endAt game P)
+    (stable : StableAbove P endAt) :
+    RoundStep G order b q a w (replyPrice b H) endAt
+      (WithBackground P (represented G endAt)) (.seq project game) := by
+  constructor
+  · rintro ps l A i y d u ⟨state,extra⟩ keep
+    refine ⟨state.scratch keep,stable ps _ _ extra ?_⟩
+    obtain ⟨ls,j,_,_,_,eq,_,room⟩ := state.1.stored
+    have : l.layers = l.tmp+N+10+1 := rfl
+    exact fun k hk => keep k (.inr (by omega))
+  rintro ps l x xs ys r y d fr ⟨st,extra⟩ legal ε signs
   obtain ⟨t,run,ready,vec,stored,low,safe⟩ := st.1.replay fr ε signs
   have flags' := flags_keep st.2 low
-  obtain ⟨z,last,out,next,keep⟩ := reply ps l x xs ys r y t ready ⟨stored,flags'⟩ legal ε vec
-  refine ⟨z,(run.seq last).mono ?_,out,next,fun j hj => (keep j hj).trans (safe j hj)⟩
+  have bg := stable ps _ t.mem extra (fun j hj => safe j (.inr hj))
+  obtain ⟨z,last,out,next,keep⟩ := reply ps l x xs ys r y t ready bg ⟨stored,flags'⟩ legal ε vec
+  refine ⟨z,(run.seq last).mono ?_,out,
+    ⟨next,stable ps _ _ bg (fun j hj => keep j (.inr hj))⟩,fun j hj => (keep j hj).trans (safe j hj)⟩
   rw [replyPrice,Nat.add_mul _ H,Nat.add_mul (T*75) 47,Nat.mul_assoc T]
   apply Nat.add_le_add_right
   apply Nat.add_le_add
@@ -77,13 +87,13 @@ def layerPrice (b H F : ℕ) :=
   20+(11+(gameRounds b (confidence b b)*(replyPrice b H+15)+2+F))
 
 theorem MaskFor.of_replies {P : Background V} (stable : StableAbove P endAt)
-    (reply : Replies G order b q a w H endAt game)
+    (reply : Replies G order b q a w H endAt game P)
     (trim : Trims G order b q a w F endAt (WithBackground P (represented G endAt)) finish)
     (room : bound (top+N+N) N b+11+N ≤ endAt) :
     MaskFor G b w (layerPrice b H F) endAt (withLayers game finish)
       (fun ps l x d => Call G order q a w endAt ps l x d ∧ P ps d.mem) := by
   apply MaskFor.of_located
-  apply (reply.updates.runWith stable trim).prepend
+  apply ((reply.updates stable).run trim).prepend
   rintro ps l x xs ys s ⟨h,extra⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩

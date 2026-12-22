@@ -32,10 +32,11 @@ theorem split_cost (g : G.Input b) (ne : 0 < x.vertices.card) :
   rw [Tournament.maskedTime,splitPrice,regionCharge,Nat.add_mul,Nat.mul_add]
   omega
 
-def SplitReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block) :=
+def SplitReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block)
+    (P : Background V := fun _ _ => True) :=
   letI : FairRoutine V E := computedRoutine b
   ∀ ps l (x : Region V b (confidence b b)) xs ys (r : Fin (gameRounds b (confidence b b))) y d,
-    RoundFrame G order q a w endAt ps l x xs ys r.val d →
+    RoundFrame G order q a w endAt ps l x xs ys r.val d → P ps d.mem →
     represented G endAt ps l x.vertices r.val y d.mem →
     G.Legal (last id ps) x.vertices (conductance b) (gameRounds b (confidence b b)) r.val y →
     ¬G.stopped (last id ps) x.vertices y.active →
@@ -57,11 +58,12 @@ def SideRoom (G : Network V E) (b start endAt : ℕ) :=
     l.limit ≤ bound start (Fintype.card V) b → ls.length ≤ gameRounds b (confidence b b) →
     l.layers+(COO.Chain.cells (operator A) ls).length+A.card+sideSpace A.card ≤ endAt
 
-theorem SplitReplies.live (h : SplitReplies G order b q a w H endAt game) (g : G.Input b)
+theorem SplitReplies.live {P : Background V} (h : SplitReplies G order b q a w H endAt game P)
+    (stable : StableAbove P endAt) (g : G.Input b)
     (room : SideRoom G b (top+N+N) endAt) :
-    LiveReplies G order b q a w (splitPrice b+H) endAt (.seq chooseSide game) := by
+    LiveReplies G order b q a w (splitPrice b+H) endAt (.seq chooseSide game) P := by
   let _ : FairRoutine V E := computedRoutine b
-  intro ps l x xs ys r y d frame state legal stop _ j ptr lo _ weights ε proj
+  intro ps l x xs ys r y d frame extra state legal stop _ j ptr lo _ weights ε proj
   obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := state.1.stored
   have kj : k = j := Sum.inl.inj (addr.symm.trans ptr)
   rw [kj] at eq
@@ -72,7 +74,8 @@ theorem SplitReplies.live (h : SplitReplies G order b q a w H endAt game) (g : G
   have input : MatchInput G endAt ps l x.vertices r.val y j ε d.mem :=
     ⟨state,ptr,lo,fit,weights,proj⟩
   have nextInput := input.keep (other := v.mem) fun i hi => safe i (.inl hi)
-  obtain ⟨u,run,next,after,mem⟩ := h ps l x xs ys r y v ready nextInput.state legal stop j
+  obtain ⟨u,run,next,after,mem⟩ := h ps l x xs ys r y v ready
+    (stable ps _ _ extra (fun k hk => safe k (by omega))) nextInput.state legal stop j
     nextInput.ptr lo fit base nextInput.weights ε nextInput.keys out
   have layer : l.layers = l.limit+savedRound.length+1 := rfl
   have le := frame.toCall.bounds.2.2.2.bounds

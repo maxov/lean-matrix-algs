@@ -20,10 +20,11 @@ variable {xs : List (Region V b (confidence b b))} {ys : List (V × List V)} {i 
 local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 variable {A : Finset V} {y : Position V} {r : ℕ}
 
-def LiveReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block) :=
+def LiveReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block)
+    (P : Background V := fun _ _ => True) :=
   letI : FairRoutine V E := computedRoutine b
   ∀ ps l (x : Region V b (confidence b b)) xs ys (r : Fin (gameRounds b (confidence b b))) y d,
-    RoundFrame G order q a w endAt ps l x xs ys r.val d →
+    RoundFrame G order q a w endAt ps l x xs ys r.val d → P ps d.mem →
     represented G endAt ps l x.vertices r.val y d.mem →
     G.Legal (last id ps) x.vertices (conductance b) (gameRounds b (confidence b b)) r.val y →
     ¬G.stopped (last id ps) x.vertices y.active →
@@ -38,10 +39,11 @@ def LiveReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) 
 
 def guardReply (game : Block) := testMass.seq (.branch (.test .lt ![9,10]) game .skip)
 
-theorem LiveReplies.guarded (reply : LiveReplies G order b q a w H endAt game) :
-    Replies G order b q a w (H+76) endAt (guardReply game) := by
+theorem LiveReplies.guarded {P : Background V} (reply : LiveReplies G order b q a w H endAt game P)
+    (stable : StableAbove P endAt) :
+    Replies G order b q a w (H+76) endAt (guardReply game) P := by
   let _ : FairRoutine V E := computedRoutine b
-  intro ps l x xs ys r y d ready state legal ε vec
+  intro ps l x xs ys r y d ready extra state legal ε vec
   obtain ⟨t,go,frame,rate,amount,stored,same,j,atPtr,le,fit,weights⟩ :=
     ready.test r.isLt legal.subset state
   have test := lt_eval w rate amount
@@ -65,7 +67,8 @@ theorem LiveReplies.guarded (reply : LiveReplies G order b q a w H endAt game) :
     have := card_le_univ x.vertices
     exact same i (by omega)
   obtain ⟨u,⟨k,cost,run⟩,after,next,rest⟩ :=
-    reply ps l x xs ys r y t frame stored legal stop amount j atPtr le fit weights ε current
+    reply ps l x xs ys r y t frame (stable ps _ _ extra (fun k hk => safe k (.inr hk)))
+      stored legal stop amount j atPtr le fit weights ε current
   exact ⟨u,(go.seq ⟨k+1,by omega,.branch_pos yes run⟩).mono budget,after,next,
     fun i h => (rest i h).trans (safe i h)⟩
 

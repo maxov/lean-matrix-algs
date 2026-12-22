@@ -13,6 +13,9 @@ local notation "N" => Fintype.card V
 local notation "B" => G.autoBits
 local notation "dir" => directory G.tableStart B N
 
+def Traversal.TableCaps (G : Network V E) (b r w : ℕ) : MatchMemory V :=
+  MatchWith (tables G r w) (HasCaps G b)
+
 def pruneBase (G : Network V E) (extra : ℕ) := G.approxSpace (G.splitSpace extra)
 
 def pruneLimit (G : Network V E) (extra : ℕ) :=
@@ -36,7 +39,8 @@ theorem prune_space (extra : ℕ) :
 
 theorem compile_prune
     (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
-      (G.pruneWidth game finish extra) H (G.pruneBase extra) (HasCaps G.solverGraph B) game)
+      (G.pruneWidth game finish extra) H (G.pruneBase extra)
+        (Traversal.TableCaps G.solverGraph B (G.pruneBase extra) (G.pruneWidth game finish extra)) game)
     (trim : CompactTrims G.solverGraph G.solverOrder B G.tableStart dir
       (G.pruneWidth game finish extra) F (G.pruneBase extra)
       (WithTests G.solverGraph (G.pruneBase extra) (G.pruneWidth game finish extra)
@@ -48,7 +52,8 @@ theorem compile_prune
     omega
   apply compile_using fit
   intro room
-  have replies := (reply.spokes.live G.solver_input (split_room (G := G))).guarded
+  have replies := ((reply.spokes tables_stable).live tables_stable G.solver_input
+    (split_room (G := G))).guarded tables_stable
   have sizes : 11 ≤ roundRegs.length := by decide
   have run := TableMask.of_replies replies (trim.pruned (by
     change bound (G.hierarchyBase+N) N B+roundRegs.length+4*N+N ≤ _

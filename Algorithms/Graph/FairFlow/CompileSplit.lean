@@ -36,6 +36,6 @@ theorem compile_split
       (represented G.solverGraph (G.approxSpace (G.splitSpace extra))) finish) :
     G.Compiled (splitGame game finish) (layerPrice B (splitPrice B+H+76) F)
       (G.splitSpace extra) := by
-  exact compile_game (reply.live G.solver_input (split_room (G := G))) trim
+  exact compile_game (reply.live (fun _ _ _ _ _ => trivial) G.solver_input (split_room (G := G))) trim
 
 end GraphAlgorithms.Congestion.Network

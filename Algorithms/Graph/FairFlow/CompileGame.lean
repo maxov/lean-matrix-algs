@@ -51,7 +51,7 @@ theorem compile_game
       (represented G.solverGraph (G.approxSpace (G.historySpace+extra))) finish) :
     G.Compiled (regionalGame game finish) (layerPrice B (H+76) F) (G.historySpace+extra) := by
   apply compile_approximator
-  apply LocalMask.of_replies reply.guarded trim
+  apply LocalMask.of_replies (reply.guarded (fun _ _ _ _ _ => trivial)) trim
   change bound (G.hierarchyBase+N) N B+11+N ≤ _
   unfold approxSpace finishLimit historySpace
   omega

@@ -18,7 +18,7 @@ local notation "width" => G.pruneWidth game (trimWithCut B finish) extra
 
 theorem compile_cuts
     (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
-      width H (G.pruneBase extra) (HasCaps G.solverGraph B) game)
+      width H (G.pruneBase extra) (Traversal.TableCaps G.solverGraph B (G.pruneBase extra) width) game)
     (cut : TrimPrep G.solverGraph G.solverOrder B G.tableStart dir
       width F (G.pruneBase extra)
       (WithTests G.solverGraph (G.pruneBase extra) width (HasTrimArcs G.solverGraph B))

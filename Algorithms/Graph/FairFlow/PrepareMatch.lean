@@ -46,12 +46,22 @@ def MatchingReplies (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : �
         represented G endAt ps l x.vertices (r.val+1)
           (G.policy ps b (confidence b b) x.vertices y ε) u.mem ∧ Preserved l endAt d u
 
-theorem MatchingReplies.split (h : MatchingReplies G order b q a w H endAt HasSide game) :
-    SplitReplies G order b q a w H endAt game := by
-  intro ps l x xs ys r y d fr state legal stop j ptr lo fit base weights ε keys side
-  exact h ps l x xs ys r y j ε d fr legal stop ⟨⟨state,ptr,lo,fit,weights,keys⟩,base,side⟩
+def MatchWith (B : Background V) (P : MatchMemory V) : MatchMemory V :=
+  fun ps A W L j mem => P ps A W L j mem ∧ B ps mem
+
+theorem MatchingReplies.split {B : Background V}
+    (h : MatchingReplies G order b q a w H endAt (MatchWith B HasSide) game) :
+    SplitReplies G order b q a w H endAt game B := by
+  intro ps l x xs ys r y d fr extra state legal stop j ptr lo fit base weights ε keys side
+  exact h ps l x xs ys r y j ε d fr legal stop ⟨⟨state,ptr,lo,fit,weights,keys⟩,base,side,extra⟩
 
 variable {P Q : MatchMemory V} {prep : Block} {F : ℕ}
+
+theorem MatchingReplies.withBackground (B : Background V)
+    (h : MatchingReplies G order b q a w H endAt P game) :
+    MatchingReplies G order b q a w H endAt (MatchWith B P) game := by
+  rintro ps l x xs ys r y j ε d fr legal stop ⟨input,base,data,_⟩
+  exact h ps l x xs ys r y j ε d fr legal stop ⟨input,base,data⟩
 
 theorem MatchingReplies.prepend (h : MatchingReplies G order b q a w H endAt Q game)
     (step : ∀ ps l (x : Region V b (confidence b b)) xs ys

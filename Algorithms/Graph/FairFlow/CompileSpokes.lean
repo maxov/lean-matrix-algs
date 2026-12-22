@@ -26,13 +26,14 @@ def HasCaps (G : Network V E) (b : ℕ) : MatchMemory V :=
   fun ps A W L j mem => HasSide ps A W L j mem ∧
     SpokeRows A (gameCaps G b (last id ps) A W L) (capStart j A.card) mem
 
-theorem MatchingReplies.spokes
-    (h : MatchingReplies G order b q a w H endAt (HasCaps G b) game) :
-    SplitReplies G order b q a w (91+H) endAt (.seq (writeCaps b) game) := by
+theorem MatchingReplies.spokes {B : Background V}
+    (h : MatchingReplies G order b q a w H endAt (MatchWith B (HasCaps G b)) game)
+    (stable : StableAbove B endAt) :
+    SplitReplies G order b q a w (91+H) endAt (.seq (writeCaps b) game) B := by
   apply MatchingReplies.split
   apply h.prepend
   intro ps l x xs ys r y j ε d frame _ _ data
-  obtain ⟨input,_,side⟩ := data
+  obtain ⟨input,_,side,extra⟩ := data
   obtain ⟨v,go,fr,base,caps,pick,safe⟩ := frame.spokes r.isLt (gameSide_subset _ _ _)
     input.ptr input.lo input.fit input.state.2 input.weights side
   have next := input.keep (other := v.mem) (fun i hi => safe i (.inl hi))
@@ -40,7 +41,8 @@ theorem MatchingReplies.spokes
   have lo := input.lo
   have layer : l.layers = l.limit+savedRound.length+1 := rfl
   have le := frame.toCall.bounds.2.2.2.bounds
-  exact ⟨v,go.mono (by unfold regionCharge; omega),fr,⟨next,base,pick,caps⟩,
+  exact ⟨v,go.mono (by unfold regionCharge; omega),fr,
+    ⟨next,base,⟨pick,caps⟩,stable ps _ _ extra (fun i hi => safe i (by omega))⟩,
     fun i hi => safe i (by omega)⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal
@@ -64,6 +66,6 @@ theorem compile_spokes
       (represented G.solverGraph (G.approxSpace (G.splitSpace extra))) finish) :
     G.Compiled (spokeGame B game finish) (layerPrice B (splitPrice B+(91+H)+76) F)
       (G.splitSpace extra) :=
-  compile_split reply.spokes trim
+  compile_split ((reply.withBackground _).spokes (fun _ _ _ _ _ => trivial)) trim
 
 end GraphAlgorithms.Congestion.Network

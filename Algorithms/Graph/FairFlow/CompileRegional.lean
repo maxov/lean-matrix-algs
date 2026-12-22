@@ -34,7 +34,7 @@ theorem regional_space :
 
 theorem compile_regional
     (reply : TransferReplies G.solverGraph G.solverOrder B G.tableStart dir
-      width H dst limit (HasCaps G.solverGraph B) game) :
+      width H dst limit (Traversal.TableCaps G.solverGraph B limit width) game) :
     G.CompiledUsing (G.pruneCode play trim size)
       (pruneRate B (H+274) (479+trimRate B)) (G.pruneLimit size) := by
   exact compile_shipments (extra := proposalSpace N M B+extra) (finish := post)

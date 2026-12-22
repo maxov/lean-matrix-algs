@@ -22,7 +22,8 @@ local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 variable {A : Finset V} {y : Position V} {r : ℕ}
 variable {F : ℕ} {finish : Block}
 
-theorem TableMask.of_replies (reply : Replies G order b q a w H endAt game)
+theorem TableMask.of_replies
+    (reply : Replies G order b q a w H endAt game (tables G endAt w))
     (trim : Trims G order b q a w F endAt (WithTests G endAt w (represented G endAt)) finish)
     (room : bound (top+N+N) N b+11+N ≤ endAt) :
     TableMask G order b q a w (layerPrice b H F) endAt (withLayers game finish) := by

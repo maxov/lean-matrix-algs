@@ -21,7 +21,7 @@ local notation "width" => G.pruneWidth play trim size
 
 theorem compile_shipments
     (reply : TransferReplies G.solverGraph G.solverOrder B G.tableStart dir
-      width H dst limit (HasCaps G.solverGraph B) game)
+      width H dst limit (Traversal.TableCaps G.solverGraph B limit width) game)
     (cut : TrimPrep G.solverGraph G.solverOrder B G.tableStart dir
       width F limit (WithTests G.solverGraph limit width (HasTrimArcs G.solverGraph B))
       (TrimCut G.solverGraph B) finish) :
