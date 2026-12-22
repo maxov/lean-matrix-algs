@@ -20,6 +20,7 @@ import AlgorithmMath.Graph.Incidence.History
 import AlgorithmMath.Graph.Incidence.Law
 import AlgorithmMath.Graph.Incidence.Laplacian
 import AlgorithmMath.Graph.Incidence.ScanTail
+import AlgorithmMath.Graph.Incidence.Joint
 import AlgorithmMath.Graph.Quantile.Realize
 import AlgorithmMath.Graph.Quantile.TicketLaw
 import AlgorithmMath.Graph.Refinement.Basic

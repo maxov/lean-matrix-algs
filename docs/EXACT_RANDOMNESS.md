@@ -11,7 +11,7 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Verify an independent algorithm using the new execution contract.
 - [ ] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
 - [x] Implement exact nonnegative weighted sampling.
-- [ ] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
+- [x] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
 - [ ] Verify exact factor construction, convergence and resource bounds.
 - [ ] Provide a bounded, always-returning implementation with explicit error accounting.
 - [ ] Verify parameter preparation, encoded input conventions and initialization.
@@ -109,3 +109,21 @@ edges is (107+2U)d+7S+35 with U = 2C+13 and S the scan charge.
 The existing batch mean bound gives E[S] ≤ d. [Representatives](../AlgorithmMath/Graph/Quantile/Realize.lean)
 identify the resulting edge list with the original star interface in
 the proof only. The program reads no real random tickets.
+
+## Exact elimination
+
+[Pivot](../GraphAlgorithms/Sampled/Online/Pivot.lean) draws a uniform
+live index and removes that position from the pool. [Round](../GraphAlgorithms/Sampled/Online/Round.lean)
+projects the live row, appends the factor data, samples the clique and
+commits its edges. [Eliminate](../GraphAlgorithms/Sampled/Online/Eliminate.lean)
+follows the exact adaptive law by induction on the remaining pool.
+A potential pays for visiting stale records.
+
+[Build](../GraphAlgorithms/Sampled/Online/Build.lean) includes incidence
+initialization and packing. The only information in the old supply area
+is the digit cardinality immediately before the pool. All unused address
+ranges stay uninitialized. [Joint](../AlgorithmMath/Graph/Incidence/Joint.lean)
+relates the final store and scan count to the original process. The
+[execution cost rule](../GraphAlgorithms/Sampled/Online/Cost.lean)
+uses E[draws] and E[scans] ≤ 2(m+n)r(1+⌈log₂ n⌉). Its deadline uses
+the respective tail bounds and a separate charge per random choice.

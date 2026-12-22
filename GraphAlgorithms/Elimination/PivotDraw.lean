@@ -51,19 +51,16 @@ def program : Block := .seq rank pop
 
 def fee (q : ℕ) := 10*Nat.clog 2 q+13
 
-theorem measured (h : Stored V v p s) (ticket : s.regs 13 = .inr u)
-    (hu : u ∈ Set.Ico 0 1) (fit : 2*(m+1) < 2^w) (room : p+m < 2^w) (wide : n ≤ 2^w) :
-    let i := slot (m := m) u hu
-    ∃ t, ExecWithin w program s t (fee (m+1)) ∧ t.regs 8 = .inl (v i).val ∧
+theorem pop_spec (h : Stored V v p d) (i : Fin (m+1)) (out : d.regs 8 = .inl i.val)
+    (fit : m+1 < 2^w) (room : p+m < 2^w) (wide : n ≤ 2^w) :
+    ∃ t, Exec w pop d t 6 ∧ t.regs 8 = .inl (v i).val ∧
       Stored (V.erase (v i)) (v ∘ remove i) p t ∧
-      Frame (M := real) {j | j = 2 ∨ 8 ≤ j ∧ j ≤ 14} {p+i.val} s t := by
-  let i := slot (m := m) u hu
+      Frame (M := real) {j | j = 2 ∨ 8 ≤ j ∧ j ≤ 14} {p+i.val} d t := by
   let last := Fin.last m
-  obtain ⟨d,run,out,f⟩ := rank_spec h.one h.size ticket hu fit
-  have size := (f.reg 2 (by decide)).trans h.size
-  have one := (f.reg 1 (by decide)).trans h.one
-  have base := (f.reg 4 (by decide)).trans h.base
-  have labels (j) := (congrFun f.mem_eq _).trans (h.labels j)
+  have size := h.size
+  have one := h.one
+  have base := h.base
+  have labels := h.labels
   have safe : p+i.val < 2^w := by omega
   have popRun : ∃ t, Exec w pop d t 6 ∧ t.regs 8 = .inl (v i).val ∧
       t.regs 2 = .inl m ∧ t.mem = Function.update d.mem (p+i.val) (.inl (v last).val) ∧
@@ -81,12 +78,10 @@ theorem measured (h : Stored V v p s) (ticket : s.regs 13 = .inr u)
     simp [Data.set,Data.write,h₂,h₈,h₉,h₁₀]
   obtain ⟨t,exec,label,count,mem,keep⟩ := popRun
   have same (j : Reg) (hj : j ∉ {j : Reg | j = 2 ∨ 8 ≤ j ∧ j ≤ 14}) :
-      t.regs j = s.regs j := by
-    have facts : ∀ j : Reg, j ∉ {j : Reg | j = 2 ∨ 8 ≤ j ∧ j ≤ 14} →
-        j ≠ 2 ∧ j ≠ 8 ∧ j ≠ 9 ∧ j ≠ 10 ∧ j ∉ {j : Reg | 8 ≤ j ∧ j ≤ 14} := by decide
-    obtain ⟨h₂,h₈,h₉,h₁₀,rest⟩ := facts j hj
-    exact (keep j h₂ h₈ h₉ h₁₀).trans (f.reg _ rest)
-  refine ⟨t,run.seq exec.within,label,⟨(same 1 (by decide)).trans h.one,count,
+      t.regs j = d.regs j := by
+    exact keep j (by rintro rfl; exact hj (by decide)) (by rintro rfl; exact hj (by decide))
+      (by rintro rfl; exact hj (by decide)) (by rintro rfl; exact hj (by decide))
+  refine ⟨t,exec,label,⟨(same 1 (by decide)).trans h.one,count,
     (same 4 (by decide)).trans h.base,?_,h.inj.comp (remove_inj i),Pool.erase i h.inj h.mem⟩,
     same,?_⟩
   · intro j
@@ -100,7 +95,25 @@ theorem measured (h : Stored V v p s) (ticket : s.regs 13 = .inr u)
       rw [Function.update_of_ne diff]
       exact labels j.castSucc
   · intro a ha
-    rw [mem,Function.update_of_ne ha,f.mem_eq]
+    rw [mem,Function.update_of_ne ha]
+
+theorem measured (h : Stored V v p s) (ticket : s.regs 13 = .inr u)
+    (hu : u ∈ Set.Ico 0 1) (fit : 2*(m+1) < 2^w) (room : p+m < 2^w) (wide : n ≤ 2^w) :
+    let i := slot (m := m) u hu
+    ∃ t, ExecWithin w program s t (fee (m+1)) ∧ t.regs 8 = .inl (v i).val ∧
+      Stored (V.erase (v i)) (v ∘ remove i) p t ∧
+      Frame (M := real) {j | j = 2 ∨ 8 ≤ j ∧ j ≤ 14} {p+i.val} s t := by
+  let i := slot (m := m) u hu
+  obtain ⟨d,run,out,f⟩ := rank_spec h.one h.size ticket hu fit
+  have size := (f.reg 2 (by decide)).trans h.size
+  have one := (f.reg 1 (by decide)).trans h.one
+  have base := (f.reg 4 (by decide)).trans h.base
+  have labels (j) := (congrFun f.mem_eq _).trans (h.labels j)
+  obtain ⟨t,exec,label,pool,keep⟩ := pop_spec
+    (v := v) (p := p) ⟨one,size,base,labels,h.inj,h.mem⟩ i out (by omega) room wide
+  refine ⟨t,run.seq exec.within,label,pool,fun j hj => (keep.reg j hj).trans (f.reg j ?_),
+    fun a ha => (keep.mem _ ha).trans (congrFun f.mem_eq _)⟩
+  exact fun he => hj (Or.inr he)
 
 def event (w : ℕ) (init : ℝ → D) (k : Fin n) : Set ℝ :=
   {u | u ∈ Set.Ico 0 1 ∧ ∃ t c, Exec w program (init u) t c ∧ t.regs 8 = .inl k.val}
