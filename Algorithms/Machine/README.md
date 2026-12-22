@@ -11,9 +11,11 @@ lake env lean --run Replay.lean Machine
 
 | Task | Where to look |
 |---|---|
+| Work with path records | [Sequence](Sequence/) stores tree nodes and parent links. |
 | Prove termination or a probability estimate | Start with [a decreasing rank](../Foundations/Recursion/TailRec.lean). [Program](Program/) lifts recursion and instruction-set maps to programs. [Probability](../Foundations/Probability/) handles conditional bounds and rejection. Start with [Math](../Foundations.lean) for the machine-independent results. |
 | Prove a live subroutine | [RAM](RAM/) connects execution to results, frames, composition, register renaming and loops. Begin with [Realization](RAM/Realization.lean). |
 | Work with field values | [Algebraic](Algebraic/) covers arithmetic, arrays, scratch allocation and assembled programs. [Negation](Algebraic/Negation.lean) is a complete example. |
+| Build or traverse records | [Record](Record/) handles fixed and variable lengths. [Traversal](Traversal/) provides buckets, links, stacks and discovery marks. |
 | Round or change fields | [IntegerSearch](IntegerSearch/) gives ordered-field rounding. [Rational](Rational/) transports an execution between fields. [Denominator](Denominator/) extracts a reduced denominator. |
 | Draw fresh randomness during execution | [Randomness](Randomness/) includes finite tapes and online draws. [Online](Randomness/Online/) provides the execution model. [Online.Contract](Randomness/Online/Contract.lean) covers exact limiting laws, termination, costs and deadlines. [Weighted](Randomness/Online/Weighted/Cost.lean) samples arbitrary nonnegative real weights of positive sum. [Guide](../../docs/EXACT_RANDOMNESS.md). |
 | Fill a table during a call | [Buffer.fill_spec](Randomness/Online/Buffer.lean) composes a loop of source requests and stores with any continuation. [Contract.event](Randomness/Online/Event.lean) charges timeout as failure. |
