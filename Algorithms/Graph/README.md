@@ -24,10 +24,12 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 
 | Task | Where to look |
 |---|---|
+| Route demands and decompose flows | [Congestion](Congestion/) contains the routing and hierarchy proofs. |
 | Define a graph | [Basic](Basic/) fixes the orientation and edge weights. [Examples](Examples/) includes exact voltages on paths. |
 | Apply the Laplacian | [Incidence](Incidence/) applies sparse operators. [LapMatrix](LapMatrix/) assembles a flat matrix. |
 | Score or select a cut | [Energy](Energy/) contains quadratic forms. [Cut](Cut/) adds capacity and scoring. [Sweep](Sweep/) selects a threshold. |
 | Compute electrical responses | [Electrical](Electrical/) covers the resolvent, power iteration and probe tables. |
+| Maintain paths in a changing forest | [DynamicForest](DynamicForest/) implements path queries and updates for signed flow extraction. |
 | Solve a system | Continue to the [Laplacian chapter](../Laplacian/README.md) for elimination, concentration, factorization and refinement. |
 
 [Mathematics](Theory.lean) · [Public root](../Graph.lean) · [Tests](../../Tests/Graph/) · [Project index](../../docs/TOPICS.md)

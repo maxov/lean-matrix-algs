@@ -1,4 +1,6 @@
 import Algorithms.Graph.Basic.Theory.Approximation
+import Algorithms.Graph.Congestion.Theory.PathIndex
+import Algorithms.Graph.Congestion.Theory.Subtract
 import Algorithms.Graph.Electrical.Theory.Power.Basic
 import Algorithms.Graph.Electrical.Theory.Walk
 import Algorithms.Graph.Energy.Theory
