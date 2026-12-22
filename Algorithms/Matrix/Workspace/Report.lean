@@ -20,7 +20,8 @@ theorem reportBlock_spec {d : D} {l v : ℕ} {c : ℝ} {y : Vec m}
     (len : d.regs 6 = .inl m) (tag : d.regs 7 = .inr c) (left : Holds d l x)
     (right : Holds d (v+2+n+1) y) (gap : l+n ≤ v+2) (fit : v+2+n+1+m < 2^w) :
     ∃ t, ExecWithin w reportBlock d t (10+7*n) ∧
-      slice 4 reportEnc w (c,List.ofFn x,List.ofFn y) t := by
+      slice 4 reportEnc w (c,List.ofFn x,List.ofFn y) t ∧
+      ∀ j, v+2+n+1 ≤ j → t.mem j = d.mem j := by
   let tail := List.ofFn (fun i => Sum.inr (α := ℕ) (y i))
   have data : OutputsSlice d.mem (v+2+n+1) tail := by
     intro i hi
@@ -56,14 +57,17 @@ theorem reportBlock_spec {d : D} {l v : ℕ} {c : ℝ} {y : Vec m}
     · rfl
     exact decide_eq_true (by omega : n < 2^w)
   have headAt : d₃.regs 4 = .inl (v+2) := keep _ (by decide)
-  obtain ⟨t,last,ret,res,_⟩ := Record.prepend_spec (p := v) (ptr := 4) [7,2] headAt
+  obtain ⟨t,last,ret,res,save⟩ := Record.prepend_spec (p := v) (ptr := 4) [7,2] headAt
     ((keep 1 (by decide)).trans (e.reg _ (by decide) |>.trans h.one))
     (by decide) (by decide) (by simp; omega) (by
       exact congrArg₂ List.cons ((keep 7 (by decide)).trans ((e.reg _ (by decide)).trans tag))
         (congrArg (fun a => [a]) ((keep 2 (by decide)).trans ((e.reg _ (by decide)).trans h.len))))
     good data'
+  have high (j : ℕ) (le : v+2+n+1 ≤ j) : t.mem j = d.mem j :=
+    (save.mem j (by simp; omega)).trans
+      ((fr j (.inr (by omega))).trans (e.mem j (by simp; omega)))
   refine ⟨_,(write.seq (sub.seq (copy.seq last))).within.mono (by simp; omega),
-    v,ret,by omega,?_,?_,?_⟩
+    ⟨v,ret,by omega,?_,?_,?_⟩,high⟩
   · simp only [reportEnc,encProd_encode,encReal,encField_encode,List.length_append,
       List.length_cons,List.length_nil]
     rw [MatrixAlgorithms.vector_length x,MatrixAlgorithms.vector_length y]; omega
@@ -86,7 +90,8 @@ theorem report_spec {c : ℝ} {y : Vec m} (h : Ready w a s)
     (nx : get s p = .inl n) (ny : get s q = .inl m) (tag : get s r = .inr c)
     (left : Stored a s i x) (right : Stored a s j y) (gap : i.val+1 < j.val) :
     ∃ t, ExecWithin w (report p q r i j) s t (16+7*n) ∧
-      slice 4 reportEnc w (c,List.ofFn x,List.ofFn y) t := by
+      slice 4 reportEnc w (c,List.ofFn x,List.ofFn y) t ∧
+      ∀ l, base a j ≤ l → t.mem l = s.mem l := by
   let v := base a j-(n+3)
   have nfit := left.size
   have mfit := right.size
@@ -100,16 +105,18 @@ theorem report_spec {c : ℝ} {y : Vec m} (h : Ready w a s)
     have : 64 ≤ base a i := Nat.le_add_right ..
     unfold v; omega
   obtain ⟨t,run,_,out⟩ := invokeWith_spec (r := 24)
-    (P := slice 4 reportEnc w (c,List.ofFn x,List.ofFn y))
+    (P := fun t => slice 4 reportEnc w (c,List.ofFn x,List.ofFn y) t ∧
+      ∀ l, base a j ≤ l → t.mem l = s.mem l)
     (args := [(1,33),(2,p),(4,slot j),(5,slot i),(6,q),(7,r)])
     (body := reportBlock) (cost := 10+7*n) h.valid
     (by simp only [List.map_cons,List.map_nil]; decide) (by
       intro d mem setup
       simp only [List.map_cons,List.map_nil,List.cons.injEq] at setup
       obtain ⟨inc,len,dest,src,num,flag,_⟩ := setup
-      exact reportBlock_spec ⟨inc.trans h.one,len.trans nx⟩ ((dest.trans (h.ptr _)).trans (congrArg Sum.inl eq)) (src.trans (h.ptr _))
+      obtain ⟨t,go,res,save⟩ := reportBlock_spec (w := w) ⟨inc.trans h.one,len.trans nx⟩ ((dest.trans (h.ptr _)).trans (congrArg Sum.inl eq)) (src.trans (h.ptr _))
         (num.trans ny) (flag.trans tag) (fun l => (congrFun mem _).trans (left.data l))
-        (fun l => by rw [← eq]; exact (congrFun mem _).trans (right.data l)) (by omega) (by omega))
+        (fun l => by rw [← eq]; exact (congrFun mem _).trans (right.data l)) (by omega) (by omega)
+      exact ⟨t,go,res,fun l hl => (save l (eq ▸ hl)).trans (congrFun mem _)⟩)
   exact ⟨_,run.mono (by simp; omega),out⟩
 
 end

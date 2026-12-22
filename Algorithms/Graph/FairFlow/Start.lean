@@ -61,7 +61,7 @@ def emptyAnswer : Workspace.Program :=
 
 theorem emptyAnswer_spec (h : Stage G C T w a u v {u} δ 0 s) :
     ∃ t, ExecWithin w emptyAnswer s t (29+40*Fintype.card E) ∧
-      Inputs G C T w a t ∧ Answer G a u v {u} 0 t ∧ get t 44 = get s 44 := by
+      Inputs G C T w a t ∧ Answer G a u v {u} 0 t ∧ Before a s t 18 := by
   obtain ⟨m,prod,sign,e⟩ := gradient_spec (k := 18)
     h.ready h.edges h.vertices h.net h.cutAt h.capacities.size (by decide) (by decide)
   have k := h.toInputs.before (e.before le_rfl) (by decide)
@@ -69,7 +69,7 @@ theorem emptyAnswer_spec (h : Stage G C T w a u v {u} δ 0 s) :
   have fr := (e.before le_rfl).thenWrite l (by decide)
   refine ⟨_,(prod.seq pass).mono ?_,h.toInputs.before fr (by decide),
     ⟨fr.vector h.pairAt (by decide),fr.vector h.cutAt (by decide),
-      l.vector sign (by decide),flow⟩,congrFun fr.regs _⟩
+      l.vector sign (by decide),flow⟩,fr⟩
   omega
 
 end GraphAlgorithms.Congestion.Network.Balance

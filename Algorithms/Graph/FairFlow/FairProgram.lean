@@ -30,13 +30,16 @@ theorem fairBody_spec (h : Instance G C T L M w a u v δ s) (ne : u ≠ v)
     (hd : 0 < δ) (factor : get s 44 = .inr c) :
     ∃ t, Clock.Checked w fairBody s t (coreTime G C T L M+outputTime G)
       (coreSpace G C a+outputTime G) ∧
-      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t := by
-  obtain ⟨m,run,k,ans,e⟩ := fairCore_spec h ne hd
+      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t ∧
+      ∀ j, 64+32*a ≤ j → t.mem j = s.mem j := by
+  obtain ⟨m,run,k,ans,e,high⟩ := fairCore_spec h ne hd
   obtain ⟨z,check,l,bit⟩ := validate_spec k ans (e.trans factor)
   have g := k.band l (by decide) (by decide)
-  obtain ⟨t,ret,out⟩ := report_spec g.ready g.vertices g.edges bit
+  obtain ⟨t,ret,out,keep⟩ := report_spec g.ready g.vertices g.edges bit
     (ans.keep l).cutAt (ans.keep l).flow (by decide)
-  exact ⟨t,run.appendWithin (check.seq ret),out⟩
+  refine ⟨t,run.appendWithin (check.seq ret),out,?_⟩
+  intro j le
+  exact (keep j (by change 64+19*a ≤ j; omega)).trans ((l.high j le).trans (high j le))
 
 omit [DecidableEq E] in
 theorem fairSpace_le (dim : G.Dimensions C N) (fit : 16*N < 2^w) :
@@ -79,7 +82,8 @@ theorem fair_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2^w
     pc room (fairArgs_valid dim room T L M δ c) (by
       intro s ready regs stored
       obtain ⟨h,factor⟩ := fairLoaded dim ready regs stored
-      exact fairBody_spec h ne hd factor)
+      obtain ⟨t,go,out,_⟩ := fairBody_spec h ne hd factor
+      exact ⟨t,go,out⟩)
   refine ⟨fairInput_fits dim room T L M u v δ c,len,run,dim.fairCost T fit L M,?_⟩
   intro fuel j le t e
   obtain ⟨W,size,fr⟩ := mem fuel j le t e

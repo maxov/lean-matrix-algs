@@ -50,7 +50,7 @@ theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     (h : Resident G C o u v (stride N) s) (ne : u ≠ v)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c)) :
     ∃ t, ExecWithin w buildForest s t G.forestTime ∧ ForestScan.Raw G (stride N) t.mem ∧
-      Stored (stride N) t 16 (COO.flatten (Network.pair u v 1)) ∧ get t = get s ∧
+      Stored (stride N) t 16 (COO.flatten (Network.pair u v 1)) ∧ Before (stride N) s t 9 ∧
       Tables G C o u (stride N) t := by
   have := dim.vertices
   have := dim.edges
@@ -60,7 +60,7 @@ theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     (h.tables dim regs).edges h.endpoints ne
   have data : Resident G C o u v (stride N) t :=
     ⟨e.packed h.endpoints (by decide),e.packed h.owners (by decide),e.packed h.graph (by decide)⟩
-  exact ⟨t,run,raw,term,e.regs,data.tables dim (e.regs.trans regs)⟩
+  exact ⟨t,run,raw,term,e,data.tables dim (e.regs.trans regs)⟩
 
 omit [DecidableEq V] in
 theorem keepForest (raw : ForestScan.Raw G a s.mem) (fr : PageRange a s t 0 9 17) :

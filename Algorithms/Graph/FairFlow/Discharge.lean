@@ -34,7 +34,7 @@ theorem discharge_spec {reply : Finset V ⊕ (E → ℝ)}
     let f := reply.elim (fun _ => 0) id
     let g := G.repairFlow C T L (G.imbalance u v S f) (δ/3)
     ∃ t, Clock.Checked w discharge s t (dischargeTime G C T L) (dischargeSpace G C a) ∧
-      Inputs G C T w a t ∧ Answer G a u v S (corrected f g δ) t ∧ get t 44 = get s 44 := by
+      Inputs G C T w a t ∧ Answer G a u v S (corrected f g δ) t ∧ PageRange a s t 51 16 19 := by
   intro f g
   obtain ⟨m,init,hm,flow,err,e,prev⟩ := finalDemand_spec h res
   obtain ⟨o,start,ho,scale,inv,mem,regs⟩ := scales_spec hm
@@ -58,13 +58,15 @@ theorem discharge_spec {reply : Finset V ⊕ (E → ℝ)}
     ((l.regs _ (by decide)).trans k.half) hd (l.vector raw (by decide) (by decide)) corr
   have protect : PageRange a s t 51 16 19 := by
     refine ⟨fun j lt => (fr.regs _ lt).trans
-      ((l.regs _ (lt.trans (by decide))).trans (reg _ (ne_of_lt (lt.trans (by decide))) (lt.trans (by decide)))),?_⟩
-    intro i lo hi
-    exact (fr.mem _ hi).trans ((l.mem _ lo (hi.trans_le (base_mono _ (by decide)))).trans
-      (saved _ ((base_mono _ (by decide)).trans lo) hi))
+      ((l.regs _ (lt.trans (by decide))).trans (reg _ (ne_of_lt (lt.trans (by decide))) (lt.trans (by decide)))),?_,?_⟩
+    · intro i lo hi
+      exact (fr.mem _ hi).trans ((l.mem _ lo (hi.trans_le (base_mono _ (by decide)))).trans
+        (saved _ ((base_mono _ (by decide)).trans lo) hi))
+    intro j le
+    exact (fr.high j le).trans ((l.high j le).trans ((congrFun mem j).trans (e.high j le)))
   exact ⟨t,((fix.appendWithin run).prepend start.within).prepend init,
     hx.band fr (by decide) (by decide),⟨protect.vector h.pairAt le_rfl (by decide),
       protect.vector h.cutAt (by decide) (by decide),protect.vector h.crossAt (by decide) (by decide),out⟩,
-    protect.regs _ (by decide)⟩
+    protect⟩
 
 end GraphAlgorithms.Congestion.Network.Balance

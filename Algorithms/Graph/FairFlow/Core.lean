@@ -25,7 +25,8 @@ variable [DecidableEq E]
 theorem fairCore_spec (h : Instance G C T L M w a u v δ s) (ne : u ≠ v) (hd : 0 < δ) :
     let z := G.fairSolve C u v T L M δ
     ∃ t, Clock.Checked w fairCore s t (coreTime G C T L M) (coreSpace G C a) ∧
-      Inputs G C T w a t ∧ Answer G a u v z.1 z.2 t ∧ get t 44 = get s 44 := by
+      Inputs G C T w a t ∧ Answer G a u v z.1 z.2 t ∧ get t 44 = get s 44 ∧
+      ∀ j, 64+32*a ≤ j → t.mem j = s.mem j := by
   obtain ⟨m,init,e,k,sum⟩ := start_spec h ne
   have test := lt_eval (s := m) (a := saved 24 37) (b := saved 24 52)
     (x := 0) (y := ∑ e, G.cap e) w k.zero sum
@@ -36,7 +37,9 @@ theorem fairCore_spec (h : Instance G C T L M w a u v δ s) (ne : u ≠ v) (hd :
     obtain ⟨t,run,inputs,out,reg⟩ := emptyAnswer_spec k
     have no := test.trans (show some (decide (0 < ∑ e, G.cap e)) = some false by simp [zero.not_gt])
     exact ⟨_,(Clock.Checked.branch_neg no (Clock.Checked.of_within run)).mono
-      (by omega) (by omega) |>.prepend init,inputs,out,reg.trans (e.regs _ (by decide))⟩
+      (by omega) (by omega) |>.prepend init,inputs,out,
+      (congrFun reg.regs _).trans (e.regs _ (by decide)),
+      fun j le => (reg.high j le).trans (e.high j le)⟩
   next pos =>
     obtain ⟨d,games,fr,limit,double,market,res⟩ :=
       series_spec k (lt_of_not_ge pos) ((e.upper _ (by decide)).trans h.countM)
@@ -46,6 +49,7 @@ theorem fairCore_spec (h : Instance G C T L M w a u v δ s) (ne : u ≠ v) (hd :
     have yes := test.trans (show some (decide (0 < ∑ e, G.cap e)) = some true by simp [lt_of_not_ge pos])
     exact ⟨t,(Clock.Checked.branch_pos yes (games.seq fix)).mono
       (le_max_left _ _) (le_max_left _ _) |>.prepend init,inputs,out,
-      reg.trans ((fr.regs _ (by decide)).trans (e.regs _ (by decide)))⟩
+      (reg.regs _ (by decide)).trans ((fr.regs _ (by decide)).trans (e.regs _ (by decide))),
+      fun j le => (reg.high j le).trans ((fr.high j le).trans (e.high j le))⟩
 
 end GraphAlgorithms.Congestion.Network.Balance

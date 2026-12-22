@@ -45,13 +45,14 @@ theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J
     ∃ t, Clock.Checked w assemble s t
       (G.buildCost C B + (coreTime G C T L M+outputTime G))
       (G.buildCost C B + (coreSpace G C (stride N)+outputTime G)) ∧
-      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t := by
+      RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t ∧
+      ∀ j, 64+32*stride N ≤ j → t.mem j = s.mem j := by
   have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
   obtain ⟨d,forest,raw,term,keep,input⟩ := prepareForest dim ready data ne regs
-  have loaded := keep.trans regs
-  obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (ready.keep keep) input
+  have loaded := keep.regs.trans regs
+  obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (keep.ready ready) input
     (by rw [loaded]; rfl) (by rw [loaded]; rfl)
-  have fresh := change.ready (ready.keep keep)
+  have fresh := change.ready (keep.ready ready)
   have initial := input.keep change (by decide)
   obtain ⟨z,pairs,pattern,_,left,right⟩ := makeSigned_spec dim fresh initial
     (by rw [change.regs,loaded]; rfl) seed
@@ -64,8 +65,10 @@ theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J
   have args := right.regs.trans (left.regs.trans (change.regs.trans loaded))
   obtain ⟨h,factor⟩ := built.from_pages dim ok (keepForest raw stable)
     (stable.vector term (by decide) (by decide)) args tables.edges.graph matrix
-  obtain ⟨t,exec,out⟩ := fairBody_spec h ne hd factor
-  exact ⟨t,exec.prepend ((forest.seq (scan.seq (pairs.seq prep))).mono fee),out⟩
+  obtain ⟨t,exec,out,high⟩ := fairBody_spec h ne hd factor
+  exact ⟨t,exec.prepend ((forest.seq (scan.seq (pairs.seq prep))).mono fee),out,
+    fun j le => (high j le).trans ((built.stable.high j le).trans
+      ((stable.high j le).trans (keep.high j le)))⟩
 
 theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2^w)
     (size : (ownerCells C u o).length < stride N) (depth : Fintype.card J ≤ B+2)
@@ -86,7 +89,8 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
     (enc := reportEnc) (ret := 4) (result := result G u v c (G.fairSolve C u v T L M δ))
     pc room (layoutArgs_valid dim room size T L M δ c) (by
       intro s ready regs stored
-      exact assemble_spec dim depth ne hd ready regs (layoutLoaded dim size stored))
+      obtain ⟨t,go,out,_⟩ := assemble_spec dim depth ne hd ready regs (layoutLoaded dim size stored)
+      exact ⟨t,go,out⟩)
   refine ⟨layoutInput_fits dim room size T L M v δ c,len,⟨j,run,by unfold fairCost; omega⟩,?_,?_⟩
   · rw [Nat.add_mul]
     exact Nat.add_le_add (dim.buildCost B) (dim.fairCost T fit L M)

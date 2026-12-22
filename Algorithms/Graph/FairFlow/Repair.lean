@@ -24,11 +24,10 @@ theorem Pending.tick (h : Pending G C T L w a f i s) (v : ℝ) :
 
 theorem Pending.next (h : Pending G C T L w a f i s) (lt : i < L) :
     ∃ t, Clock.Checked w improve s t (time G C T+extra G) (space G C a+extra G) ∧
-      Pending G C T L w a f (i+1) t ∧ get t 62 = get s 62 ∧ PageRange a s t 60 16 20 ∧
-        ∀ l, 64+32*a ≤ l → t.mem l = s.mem l := by
+      Pending G C T L w a f (i+1) t ∧ get t 62 = get s 62 ∧ PageRange a s t 60 16 20 := by
   obtain ⟨h,c,r,g,k,src,acc,eq⟩ := h
-  obtain ⟨t,run,h',k',res,sum,idx,fr,mem⟩ := improve_spec h k src acc
-  refine ⟨t,run,⟨h',_,_,_,k',res,sum,?_⟩,idx,fr,mem⟩
+  obtain ⟨t,run,h',k',res,sum,idx,fr⟩ := improve_spec h k src acc
+  refine ⟨t,run,⟨h',_,_,_,k',res,sum,?_⟩,idx,fr⟩
   rw [← eq,show L-i = L-(i+1)+1 by omega,boost]
   funext j
   simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul]
@@ -68,8 +67,8 @@ theorem repair_spec (h : Inputs G C T w a s) (k : Factors G a L κ s)
         rintro i t ⟨⟨h,_,_,_,k,_⟩,_⟩
         exact ⟨k.limit,h.one⟩) (fun _ _ z v => ⟨z.1.tick v,z.2.set (by decide) v⟩) (by
           intro i d z lt _
-          obtain ⟨v,run,next,idx,fr,safe⟩ := z.1.next lt
-          exact ⟨v,run,⟨next,z.2.trans fr⟩,idx,safe⟩)
+          obtain ⟨v,run,next,idx,fr⟩ := z.1.next lt
+          exact ⟨v,run,⟨next,z.2.trans fr⟩,idx,fr.high⟩)
   obtain ⟨v,last,out,fr,save⟩ := ForestScan.finish_spec h' k'.forest k'.scale d' acc
   rw [Nat.sub_self,boost] at eq
   rw [eq] at out

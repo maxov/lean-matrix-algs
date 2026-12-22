@@ -71,10 +71,10 @@ theorem finish_spec {c : ℝ} (h : Inputs G C T w a s) (forest : Source G a s)
         (bal.trans (h.ready.ptr 5)) (dest.trans (h.ready.ptr 6))
         (stop.trans (h.ready.ptr 9)) (rate.trans scaled) (demand.at_index same) (acc.at_index same)
       exact ⟨v,ex,out,fun j hj => (mem j hj).trans (congrFun same j)⟩)
-  exact ⟨t,run,of_at_index out acc.size rfl,⟨regs,fun j lt => mem j (.inl lt),
-    fun j le => mem j (.inr (by change 64+14*a ≤ j; omega))⟩,
+  have high (j : ℕ) (le : 64+32*a ≤ j) := mem j (.inr (by change 64+14*a ≤ j; omega))
+  exact ⟨t,run,of_at_index out acc.size rfl,⟨regs,fun j lt => mem j (.inl lt),high⟩,
     fun i _ => congrFun regs i,fun j lo _ =>
-      mem j (.inr ((base_mono _ (by decide : (14 : Page) ≤ 16)).trans lo))⟩
+      mem j (.inr ((base_mono _ (by decide : (14 : Page) ≤ 16)).trans lo)),high⟩
 
 end ForestScan
 end GraphAlgorithms.Congestion.Network.Balance

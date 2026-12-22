@@ -60,8 +60,7 @@ theorem improve_spec (h : Inputs G C T w a s) (k : Factors G a L c s)
     ∃ t, Clock.Checked w improve s t (time G C T+extra G) (space G C a+extra G) ∧
       Inputs G C T w a t ∧ Factors G a L (c*(1/2)) t ∧
       Stored a t 5 (COO.flatten (fun v => 2*(d-G.net f) v)) ∧
-      Stored a t 6 (COO.flatten (g+c • f)) ∧ get t 62 = get s 62 ∧ PageRange a s t 60 16 20 ∧
-      ∀ l, 64+32*a ≤ l → t.mem l = s.mem l := by
+      Stored a t 6 (COO.flatten (g+c • f)) ∧ get t 62 = get s 62 ∧ PageRange a s t 60 16 20 := by
   intro f
   obtain ⟨u,run,h₁,d₁,flow,e⟩ := solve_spec h demand
   obtain ⟨v,prod,out,b⟩ := net_spec (k := 22)
@@ -86,7 +85,7 @@ theorem improve_spec (h : Inputs G C T w a s) (k : Factors G a L c s)
     k₄.reset _,(j.vector res (by decide)).put_field _ _,answer.put_field _ _,
     (get_other _ _ (by decide)).trans (frame.regs _ (by decide)),
     (((fr.window 16 (by decide : (60:Slot) ≤ 63)).write l (by decide)).write j (by decide)).set
-      le_rfl _,frame.high⟩
+      le_rfl _⟩
   unfold extra
   omega
 
