@@ -125,6 +125,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Indexed.Group](../Algorithms/Matrix/Indexed/Group.lean) | `Kernel.markLast_spec`, `Kernel.groupBy_spec` | Group positions by a computed address with two scans and no table initialization. |
 | [Algorithms.Matrix.Indexed.GroupPairs](../Algorithms/Matrix/Indexed/GroupPairs.lean) | `Kernel.groupPairs_spec` | Refine two label arrays in 24n + 6 steps. Either input can hold the result. |
 | [Algorithms.Matrix.Indexed.GroupLabels](../Algorithms/Matrix/Indexed/GroupLabels.lean) | `Kernel.groupLabels_spec` | Group selected rows by a global label array in 20m + 6 steps. Scratch writes only touch selected labels. |
+| [Algorithms.Matrix.Indexed.RestrictScan](../Algorithms/Matrix/Indexed/RestrictScan.lean) | `Indexed.Levels.restrictScan_spec` | Restrict a stack of global partitions to selected rows with a fixed number of extra singleton labels. |
 | [Algorithms.Matrix.Indexed.LevelScan](../Algorithms/Matrix/Indexed/LevelScan.lean) | `Indexed.Levels.table_spec`, `Indexed.Levels.scan_spec` | Convert local label arrays to global owner indices with one blank level for a later query. |
 | [Algorithms.Matrix.Indexed.Identity](../Algorithms/Matrix/Indexed/Identity.lean) | `Indexed.Levels.identity_spec`, `Indexed.Levels.words_at` | Write an identity permutation and relate packed partition rows to indexed reads. |
 | [Algorithms.Matrix.Indexed.FillWord](../Algorithms/Matrix/Indexed/FillWord.lean) | `Kernel.fillWord_spec` | Fill a word array from a register with a bound on all store addresses. |
@@ -534,6 +535,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Traversal.DiscoveryLoop](../Algorithms/Machine/Traversal/DiscoveryLoop.lean) | `Algebraic.Discovery.Ready.walk` | Expand each key once, with optional reporting in reverse order and 36 instructions per item. |
 | [Algorithms.Machine.RAM.Invoke](../Algorithms/Machine/RAM/Invoke.lean) | `Registers.invokeWith_spec` | Pass arguments from saved registers to a subroutine on shared memory. |
 | [Algorithms.Machine.RAM.AccessSet](../Algorithms/Machine/RAM/AccessSet.lean) | `AtOps.imp`, `WritesIn.seq` | Compose instruction invariants and combine the sets of possible writes across two blocks. |
+| [Algorithms.Machine.RAM.AccessFrame](../Algorithms/Machine/RAM/AccessFrame.lean) | `AtOps.invariant`, `WritesIn.frame` | Derive exit invariants and memory preservation from the operations reached at runtime. |
 | [Algorithms.Machine.RAM.Counted](../Algorithms/Machine/RAM/Counted.lean) | `Clock.counted` | Bound execution time and peak changed memory from an indexed invariant and a frame for each iteration. |
 | [Algorithms.Machine.Algebraic.Select](../Algorithms/Machine/Algebraic/Select.lean) | `Algebraic.selectField_spec`, `Algebraic.setBitIf_spec` | Select a field value or conditionally set a bit in fixed time. |
 | [Algorithms.Machine.Algebraic.WordProduct](../Algorithms/Machine/Algebraic/WordProduct.lean) | `Algebraic.wordProduct_spec` | Multiply a word by positive register values. A bound on the final product protects every intermediate result. |

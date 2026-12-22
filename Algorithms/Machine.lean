@@ -18,6 +18,7 @@ import Algorithms.Machine.Denominator.Work
 import Algorithms.Machine.IntegerSearch.FieldBits
 import Algorithms.Machine.IntegerSearch.Floor
 import Algorithms.Machine.Memory.Protected
+import Algorithms.Machine.RAM.AccessFrame
 import Algorithms.Machine.RAM.AccessSet
 import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
