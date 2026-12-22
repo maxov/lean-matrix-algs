@@ -1,8 +1,6 @@
 import Algorithms.Foundations.Sequence.SelectedIndices
-import Algorithms.Machine.Record.Writer
-import Algorithms.Machine.Memory.Scratch
+import Algorithms.Machine.Record.Gather
 import Algorithms.Matrix.Indexed.Kernel
-import Algorithms.Machine.Record.Select
 import Algorithms.Machine.Algebraic.Equality
 
 /-! Expand a sparse membership into a pair of adjacent rows. Skip
@@ -149,43 +147,24 @@ def gather (c : Part) : Block := .seq (.op (.const 3 (.word 0))) (select c)
 theorem gather_spec (c : Part) (space : Space xs p r lo hi w) :
     Record.Writer w 4 lo hi (Input xs p r a b) (gather c) (column c a b xs)
       (1+(xs.length*18+2)) := by
-  intro q s low room h dest
   have last := space.endAt
-  have wide := space.wide
-  have fit : xs.length < 2^w := by omega
-  have width : c.regs.length = 2 := by cases c <;> rfl
+  have sep := space.cols
   let take := keep ∘ xs.get
   let pairs := c.pair a b ∘ xs.get
-  have count : ((List.finRange xs.length).filter take).length = (xs.filter keep).length :=
-    Sequence.selected_length xs keep
-  have bound := room
-  rw [column_length] at bound
-  let I (i : ℕ) (d : D) := Input xs p r a b d ∧ d.regs 3 = .inl i
-  have init := exec_word (s := s) (dst := 3) (by omega : 0 < 2^w)
-  let d := s.set 3 (.inl 0)
-  have start : I 0 d := ⟨⟨h.one,h.len,h.rows,h.cols,h.zero,h.first,h.second,h.count,h.rowAt,h.colAt⟩,rfl⟩
-  obtain ⟨t,run,ok,cur,out,fr⟩ := Record.select_spec (body := read) (idx := 3) (len := 2)
-    (ptr := 4) (one := 1) (is := c.regs) (drop := .test .wordEq ![8,11]) (b := 10)
-    take pairs (by intro i; cases c <;> rfl) (fun i _ => c.valid a b (xs.get i) space.small space.fit)
-    (by decide) (by cases c <;> decide) fit (by rw [width,count]; omega)
-    I (fun _ _ h => ⟨h.2,h.1.len,h.1.one⟩) start (show d.regs 4 = .inl q from dest) (by
-      intro i d e h reg mem
-      rw [width,count] at mem
-      exact ⟨h.1.stable space reg (fun j hj => mem j (by omega)),(reg 3 (by decide)).trans h.2⟩) (by
-      intro i d h
-      obtain ⟨e,go,idx,mem,drop,regs⟩ := read_spec c space i h.1 h.2
-      refine ⟨e,go,⟨h.1.preserve ?_ (fun j _ _ => congrFun mem _) space.cols,idx⟩,
-        Frame.saved go 4 (by decide),mem,drop,regs⟩
-      intro j hj
-      apply Frame.saved go
-      simp only [List.mem_cons,List.not_mem_nil,or_false] at hj
-      rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide)
   have vals : column c a b xs = ((List.finRange xs.length).filter take).flatMap pairs :=
     Sequence.selected_records xs keep (c.pair a b) pairs (fun _ _ => rfl)
-  rw [width] at run cur fr
-  rw [count] at cur fr
-  rw [← vals] at out
-  rw [← column_length c a b xs] at cur fr
-  exact ⟨t,init.within.seq run,ok.1,cur,out,fr⟩
+  rw [vals]
+  have select := Record.gather_spec (lo := lo) (body := read) (idx := 3) (len := 2)
+    (ptr := 4) (one := 1) (is := c.regs) (drop := .test .wordEq ![8,11]) (b := 10)
+    take pairs (by intro i; cases c <;> rfl) (fun i _ => c.valid a b (xs.get i) space.small space.fit)
+    (by decide) (by decide) (by cases c <;> decide) (by omega) space.wide
+    (Input xs p r a b) [1,2,6,7,11,14,15,16] (fun _ h => ⟨h.len,h.one⟩)
+    (by decide) (by decide) (by rfl) (by
+      intro s t h regs mem
+      have := space.apart
+      exact h.preserve regs (fun j _ _ => mem j (by omega)) sep)
+    (fun i _ h cur => read_spec c space i h cur)
+  rw [show c.regs.length = 2 by cases c <;> rfl] at select
+  exact select
 
 end MatrixAlgorithms.Indexed.PairRows
