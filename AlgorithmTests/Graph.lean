@@ -7,6 +7,7 @@ import AlgorithmTests.Graph.Electrical
 import AlgorithmTests.Graph.Energy
 import AlgorithmTests.Graph.FlowEnergy
 import AlgorithmTests.Graph.Laplacian
+import AlgorithmTests.Graph.Online
 import AlgorithmTests.Graph.Power
 import AlgorithmTests.Graph.Row
 import AlgorithmTests.Graph.Sampling
