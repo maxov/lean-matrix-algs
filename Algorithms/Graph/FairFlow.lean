@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.BuildTables
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.PruneCall
