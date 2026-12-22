@@ -1,5 +1,6 @@
 module
 
+import Algorithms.Machine.IntegerSearch.FieldBits
 import Algorithms.Machine.Algebraic.Negation
 import Algorithms.Machine.Algebraic.Scan
 import Algorithms.Machine.RAM.Registers
@@ -9,6 +10,17 @@ namespace RAMLib.Regression
 open RAMLib.Algebraic.Negation
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 noncomputable section
+
+-- Zero needs a single bit even though the ceiling logarithm of one is zero.
+example {s : Data real 4} (hx : s.regs 0 = .inr 0) (one : s.regs 1 = .inl 1) :
+    ∃ t, Exec (M := real) 1 (Algebraic.fieldBits (Function.Embedding.refl (Fin 4))) s t 13 ∧
+      t.regs 3 = .inl 1 ∧ t.regs 2 = .inr 2 := by
+  have size : ⌈(0 : ℝ)⌉₊.log2+1 = 1 := by simp
+  obtain ⟨t,exec,count,power,_⟩ := Algebraic.fieldBits_spec (u := Function.Embedding.refl (Fin 4))
+    (w := 1) (x := 0) hx one le_rfl (by rw [size]; decide)
+  rw [size] at exec count power
+  rw [pow_one] at power
+  exact ⟨t,exec,count,power⟩
 
 -- Storing the value already present leaves the whole state unchanged.
 -- A write confinement check must still count the store.

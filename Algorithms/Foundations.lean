@@ -1,3 +1,4 @@
+import Algorithms.Foundations.Arithmetic.BitWidth
 import Algorithms.Foundations.Arithmetic.Fraction
 import Algorithms.Foundations.Arithmetic.PowerBound
 import Algorithms.Foundations.Optimization
