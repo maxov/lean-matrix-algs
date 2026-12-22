@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.PruneCall
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
@@ -78,7 +79,7 @@ example :
 
 -- The edge of weight five leaves the region. Only the internal
 -- edge of weight one creates supply, and only at the surviving center.
-example :
+private theorem star_supply :
     let A : Finset (Fin 3) := {0,1}
     let W : Finset (Fin 3) := {0}
     star.trimSupply A (A \ W) = ![1,0,0] := by
@@ -86,6 +87,22 @@ example :
   rw [star.supply_eq (by decide)]
   funext i
   fin_cases i <;> norm_num [incident,degree,Network.column,star,label_eq,Fintype.sum_bool]
+
+-- The last partition has a single block with no outgoing edge. Its
+-- positive regional supply marks the center and keeps the removed leaf.
+example :
+    let A : Finset (Fin 3) := {0,1}
+    let P : Fin 3 → Fin 3 := fun _ => 0
+    star.pruned [P] 1 A (A \ {0}) = A := by
+  classical
+  dsimp only
+  rw [pruned_eq,removed_local]
+  apply Subset.antisymm (union_subset sdiff_subset (filter_subset _ _))
+  intro v hv
+  refine mem_union_right _ (mem_filter.mpr ⟨hv,fun _ => 0,by simp [levels],?_⟩)
+  unfold overfull
+  rw [star_supply]
+  norm_num [block,cut,cross]
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0
