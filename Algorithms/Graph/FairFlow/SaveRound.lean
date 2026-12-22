@@ -38,14 +38,11 @@ theorem RoundFrame.valid (h : live i s) :
   simp [Algebraic.Record.Valid,admissible]
   omega
 
-theorem RoundFrame.recover {prog : Block} (h : live i s) (go : ExecWithin w prog s t H)
-    (saved : savedRound.map t.regs = savedRound.map s.regs)
-    (untouched : ([0,1,17,18,19,20,21] : List Reg).all fun j =>
-      prog.ops.all fun o => decide (Frame.destination o ≠ some j))
+theorem RoundFrame.retain (h : live i s)
+    (k : ∀ j ∈ savedRound, t.regs j = s.regs j)
+    (fr : ∀ j ∈ ([0,1,17,18,19,20,21] : List Reg), t.regs j = s.regs j)
     (mem : ∀ j, j < l.mask → t.mem j = s.mem j) :
     live i t := by
-  have k := List.map_eq_map_iff.mp saved
-  have fr := Frame.savedList go _ untouched
   have le := h.toCall.bounds.2.2.2.bounds
   refine ⟨h.toCall.keepBelow (fun j hj => mem j (by omega)),⟨(k 3 (by decide)).trans h.size,
     (k 4 (by decide)).trans h.table,(k 5 (by decide)).trans h.levels,(k 7 (by decide)).trans h.dir,
@@ -57,5 +54,15 @@ theorem RoundFrame.recover {prog : Block} (h : live i s) (go : ExecWithin w prog
   simp at hj
   rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   all_goals first | exact k _ (by decide) | exact fr _ (by decide)
+
+theorem RoundFrame.recover {prog : Block} (h : live i s) (go : ExecWithin w prog s t H)
+    (saved : savedRound.map t.regs = savedRound.map s.regs)
+    (untouched : ([0,1,17,18,19,20,21] : List Reg).all fun j =>
+      prog.ops.all fun o => decide (Frame.destination o ≠ some j))
+    (mem : ∀ j, j < l.mask → t.mem j = s.mem j) :
+    live i t := by
+  have k := List.map_eq_map_iff.mp saved
+  have fr := Frame.savedList go _ untouched
+  exact h.retain k fr mem
 
 end GraphAlgorithms.Congestion.Network.Traversal
