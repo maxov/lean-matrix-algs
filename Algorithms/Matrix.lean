@@ -10,6 +10,7 @@ import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.GroupSum
 import Algorithms.Matrix.Indexed.LevelScan
 import Algorithms.Matrix.Indexed.MarkCompact
+import Algorithms.Matrix.Indexed.MaskedCopy
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
