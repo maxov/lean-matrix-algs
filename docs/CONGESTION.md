@@ -42,6 +42,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [LocalMask.of_replies](../Algorithms/Graph/FairFlow/PlayLayers.lean) includes initialization and the projection step of every update. It initializes the active column to ones and the matrix history to empty. [The projection routine](../Algorithms/Graph/FairFlow/ProjectionCall.lean) saves ten live registers, applies the stored matrices in stable regional order, then restores the registers. With i preceding rounds and regional size S, it costs at most i(75S + 23) + 47. [The sparse chain](../Algorithms/Matrix/Sparse/Chain.lean) needs one temporary vector and reuses the same stored matrices for every new sign vector. The outstanding reply must use the projection and active set to implement the matching response and record its update. The trim must convert the final active column into the selected mask.
 
+[Network.compile_game](../Algorithms/Graph/FairFlow/CompileGame.lean) includes the stopping test and reserves space for the full projection history. The [mass scan](../Algorithms/Graph/FairFlow/MassStep.lean) writes the original regional weights after the matrices and takes their dot product with the current active column. The [guard](../Algorithms/Graph/FairFlow/GuardReply.lean) leaves the position unchanged when at most 11/12 of the original mass remains, including equality. On other rounds it supplies the reply with the active mass, root weights and current projection. The two outstanding program hypotheses are `LiveReplies` for these rounds and `Trims` for the final position. With respective prices H and F the local price is 31 + T(75T + H + 138) + 2 + F. This includes replaying all prior projections.
+
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
 [RawOutput.approximator](../Algorithms/Graph/FairFlow/StoredApproximator.lean) continues through in-place refinement. It recovers the row addresses from the weight header and the level count from the depth, adding at most b(24n + 12) + 16 instructions. The temporary table uses the addresses immediately above the rows. The final rows encode (b + 1)n labels. Given the local mask routine, the same success certificate gives approximation quality at most 2⁵⁶b⁷ for every demand on the original graph.
@@ -79,7 +81,7 @@ import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
-import Algorithms.Graph.FairFlow.ApproxWidth
+import Algorithms.Graph.FairFlow.CompileGame
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -153,6 +155,7 @@ open GraphAlgorithms.Congestion
 #check Network.StoredApproximator.quality
 #check Network.online_approximator
 #check Network.compile_approximator
+#check Network.compile_game
 #check Network.loops_approximator
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec

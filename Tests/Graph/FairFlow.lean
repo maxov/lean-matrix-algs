@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.ApproxWidth
+import Algorithms.Graph.FairFlow.CompileGame
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
 
@@ -24,6 +24,18 @@ example : onlyLoop.Compiled .skip 0 0 := by
 -- Zero vertices also means zero sampled words, so the draw stride is zero.
 example (G : Network (Fin 0) (Fin 0)) : G.Compiled .skip 0 0 :=
   G.loops_approximator (fun i => Fin.elim0 i)
+
+-- The star has total mass 12. Removing the unit leaf leaves exactly
+-- 11, so equality takes the stopped branch of the game.
+private def star : Network (Fin 3) Bool where
+  src _ := 0
+  dst i := if i then 2 else 1
+  cap i := if i then 5 else 1
+  nonneg _ := by split <;> norm_num
+
+example : ¬star.stopped id univ univ ∧ star.stopped id univ {0,2} := by
+  rw [Traversal.stopped_iff,Traversal.stopped_iff]
+  norm_num [weight,rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0

@@ -1,5 +1,4 @@
-import Algorithms.Graph.FairFlow.ApproxWidth
-import Algorithms.Graph.FairFlow.MassStep
+import Algorithms.Graph.FairFlow.CompileGame
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory
 
