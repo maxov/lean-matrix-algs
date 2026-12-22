@@ -25,6 +25,6 @@ flowchart LR
 | [Graph](../Algorithms/Graph/README.md) | 351 | Foundations, Machine, Matrix |
 | [Laplacian](../Algorithms/Laplacian/README.md) | 268 | Foundations, Machine, Matrix, Solvers, Graph |
 | [Discrepancy](../Algorithms/Discrepancy/README.md) | 206 | Machine, Matrix |
-| [Cut](../Algorithms/Cut/README.md) | 302 | Foundations, Machine, Matrix, Graph, Laplacian |
+| [Cut](../Algorithms/Cut/README.md) | 308 | Foundations, Machine, Matrix, Graph, Laplacian |
 
 [Independent mathematics](THEORY.md) · [Interfaces](DEPENDENCIES.md) · [Regenerate this page](NAVIGATION.md#regeneration)
