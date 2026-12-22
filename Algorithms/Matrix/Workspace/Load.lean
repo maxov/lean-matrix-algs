@@ -58,11 +58,11 @@ theorem of_pages (stored : OutputsSlice s.mem 64 (pages a h data))
   simpa [pages,base,div,mod,List.getElem?_eq_getElem hj,Nat.add_assoc] using read
 
 
-theorem load_spec (zero : s.regs 0 = .inl 0)
+theorem load_preserves (zero : s.regs 0 = .inl 0)
     (input : OutputsSlice s.mem 0 (encode a h args data)) (room : 64+32*a < 2^w)
     (valid : ∀ j, 34 ≤ j → j < 64 → admissible w (args j) = true) :
     ∃ t, Exec w load s t 129 ∧ Ready w a t ∧ get t = registers a args ∧
-      OutputsSlice t.mem 64 (pages a h data) := by
+      OutputsSlice t.mem 64 (pages a h data) ∧ t.mem = s.mem := by
   let is := List.ofFn (saved 24 (n := 64))
   let d := s.set 1 (.inl 1)
   obtain ⟨src,rest⟩ := Record.unpack (s := d) (p := 0) (args := List.ofFn (registers a args))
@@ -82,7 +82,7 @@ theorem load_spec (zero : s.regs 0 = .inl 0)
     unfold is at vals
     rw [List.map_ofFn] at vals
     exact List.ofFn_injective vals
-  refine ⟨t,(exec_word (by omega : 1 < 2^w)).seq run,⟨?_,?_,?_,?_,room⟩,eq,by rw [mem]; exact rest⟩
+  refine ⟨t,(exec_word (by omega : 1 < 2^w)).seq run,⟨?_,?_,?_,?_,room⟩,eq,(by rw [mem]; exact rest),mem⟩
   · intro j
     change admissible w (get t j) = true
     rw [eq]; exact ok j
@@ -91,6 +91,14 @@ theorem load_spec (zero : s.regs 0 = .inl 0)
     rfl
   · rw [eq]; rfl
   · rw [eq]; rfl
+
+theorem load_spec (zero : s.regs 0 = .inl 0)
+    (input : OutputsSlice s.mem 0 (encode a h args data)) (room : 64+32*a < 2^w)
+    (valid : ∀ j, 34 ≤ j → j < 64 → admissible w (args j) = true) :
+    ∃ t, Exec w load s t 129 ∧ Ready w a t ∧ get t = registers a args ∧
+      OutputsSlice t.mem 64 (pages a h data) := by
+  obtain ⟨t,run,h,regs,stored,_⟩ := load_preserves zero input room valid
+  exact ⟨t,run,h,regs,stored⟩
 
 def fields (x : Vec n) : Cells := List.ofFn (fun i => .inr (x i))
 

@@ -129,6 +129,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Argmin](../Algorithms/Matrix/Workspace/Argmin.lean) | `Workspace.minMask_spec` | Return a mask for the first minimum of a nonempty vector. |
 | [Algorithms.Matrix.Workspace.Excess](../Algorithms/Matrix/Workspace/Excess.lean) | `Workspace.absOver_spec` | Measure the positive part of an absolute bound violation. |
 | [Algorithms.Matrix.Workspace.Report](../Algorithms/Matrix/Workspace/Report.lean) | `Workspace.report_spec` | Export a scalar and two vectors with their lengths. |
+| [Algorithms.Matrix.Workspace.Expanded](../Algorithms/Matrix/Workspace/Expanded.lean) | `Workspace.Expanded.report_spec` | Scale and scatter a resident flow into a report larger than a workspace page. |
 | [Algorithms.Matrix.Workspace.Output](../Algorithms/Matrix/Workspace/Output.lean) | `Workspace.page_spec` | Give one output page to a kernel and preserve all other pages. |
 | [Algorithms.Matrix.Workspace.Gather](../Algorithms/Matrix/Workspace/Gather.lean) | `Workspace.gather_spec`, `Workspace.setAt_spec` | Gather entries or write a scalar at an indexed location. |
 | [Algorithms.Matrix.Workspace.Payload](../Algorithms/Matrix/Workspace/Payload.lean) | `Workspace.zipTail_spec`, `Workspace.divideWeights_spec` | Update a packed record’s final vector, preserving the index arrays. |
@@ -140,7 +141,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Sweep](../Algorithms/Matrix/Workspace/Sweep.lean) | `Workspace.sweep_spec` | Sort, scan signed masses by level and reuse scratch for the output mask. |
 | [Algorithms.Matrix.Workspace.Allocate](../Algorithms/Matrix/Workspace/Allocate.lean) | `Workspace.allocate_spec` | Fractional allocation with a common fraction for all ties. |
 | [Algorithms.Matrix.Workspace.BlockInput](../Algorithms/Matrix/Workspace/BlockInput.lean) | `Workspace.block_input` | Use one contiguous slice across several pages. |
-| [Algorithms.Matrix.Workspace.Return](../Algorithms/Matrix/Workspace/Return.lean) | `Workspace.loaded_program`, `Workspace.wrap_spec` | Load a register header and stored pages, then return an encoded slice with time and memory bounds. |
+| [Algorithms.Matrix.Workspace.Return](../Algorithms/Matrix/Workspace/Return.lean) | `Workspace.loaded_program`, `Workspace.loaded_with_tail`, `Workspace.wrap_spec` | Load a register header and stored pages, then return an encoded slice with time and memory bounds. |
 | [Algorithms.Matrix.Indexed.MarkCompact](../Algorithms/Matrix/Indexed/MarkCompact.lean) | `Indexed.Mark.fold_at` | Reuse a scratch vector for successive weighted group tests and return all marked indices in one mask. |
 | [Algorithms.Matrix.Order.WeightedSplit](../Algorithms/Matrix/Order/WeightedSplit.lean) | `Tournament.split_program` | Select a strict side of a weighted median on the RAM using a sorted permutation and a signed second moment. |
 | [Algorithms.Matrix.Order.Quantile](../Algorithms/Matrix/Order/Quantile.lean) | `Tournament.weighted_spec` | Weighted order statistics on two vectors with a positive target. |

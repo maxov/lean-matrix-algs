@@ -36,6 +36,26 @@ theorem export_spec (h : Ready w a s) (len : get s p = .inl n) (v : Stored a s i
 def wrap (body : Workspace.Program) (p : Slot) (i : Page) : Workspace.Program :=
   .seq load (.seq body (exportVec p i))
 
+/-- The loader leaves the cells following the input pages available to the program. -/
+theorem loaded_with_tail {tail : Cells} {body : Workspace.Program} {h B : ℕ} {args : ℕ → Cell} {data : ℕ → Cells}
+    {α : Type} {enc : ValueEncoding real α} {result : α} {ret : Fin (24+64)}
+    (pc : (.seq load body : Workspace.Program).size < 2^w) (room : 64+32*a < 2^w)
+    (valid : ∀ j, 34 ≤ j → j < 64 → admissible w (args j) = true)
+    (run : ∀ s, Ready w a s → get s = registers a args → OutputsSlice s.mem 64 (pages a h data) →
+      OutputsSlice s.mem (64+h*a) tail → ∃ t, Clock.Checked w body s t b B ∧ slice ret enc w result t) :
+    let input := State.initList (M := real) (r := 24+64) (.inl 0) (encode a h args data ++ tail)
+    let program := Code.program (.seq load body) ret
+    (∃ j, ExecutesSlice w program input (enc.encode result) j ∧ j ≤ b+130) ∧
+    ∀ fuel, Clock.Space w program fuel input (B+129) := by
+  obtain ⟨input,extra⟩ := splitCells
+    (State.outputsSlice_initList (M := real) (r := 24+64) (.inl 0) (encode a h args data ++ tail) rfl)
+  rw [Nat.zero_add,length] at extra
+  obtain ⟨s,boot,ready,regs,stored,mem⟩ := load_preserves rfl input room valid
+  obtain ⟨t,exec,out⟩ := run s ready regs stored (by rw [mem]; exact extra)
+  have full : Clock.Checked w (.seq load body) _ t (b+129) (B+129) :=
+    (exec.prepend boot.within).mono (by omega) (by omega)
+  exact out.checked full pc
+
 /-- Load the common header, run a checked block and return any encoded
 slice. The return register and encoding are chosen by the caller. -/
 theorem loaded_program {body : Workspace.Program} {h B : ℕ} {args : ℕ → Cell} {data : ℕ → Cells}
@@ -48,13 +68,9 @@ theorem loaded_program {body : Workspace.Program} {h B : ℕ} {args : ℕ → Ce
     let program := Code.program (.seq load body) ret
     (∃ j, ExecutesSlice w program input (enc.encode result) j ∧ j ≤ b+130) ∧
     ∀ fuel, Clock.Space w program fuel input (B+129) := by
-  obtain ⟨s,boot,ready,regs,stored⟩ := load_spec rfl
-    (State.outputsSlice_initList (M := real) (r := 24+64) (.inl 0) (encode a h args data) rfl)
-    room valid
-  obtain ⟨t,exec,out⟩ := run s ready regs stored
-  have full : Clock.Checked w (.seq load body) _ t (b+129) (B+129) :=
-    (exec.prepend boot.within).mono (by omega) (by omega)
-  exact out.checked full pc
+  simpa only [List.append_nil] using loaded_with_tail (tail := []) (h := h) (data := data)
+    (b := b) (B := B) (enc := enc) (result := result) (ret := ret) pc room valid
+    (fun s ready regs stored _ => run s ready regs stored)
 
 theorem wrap_spec {body : Workspace.Program} {h B : ℕ} {args : ℕ → Cell} {data : ℕ → Cells}
     (pc : (wrap body p i).size < 2^w) (room : 64+32*a < 2^w)
