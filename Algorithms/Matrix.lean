@@ -10,6 +10,7 @@ import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
+import Algorithms.Matrix.Indexed.SparseCopy
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Indexed.SumRows
 import Algorithms.Matrix.Operator
