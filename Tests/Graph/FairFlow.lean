@@ -80,6 +80,25 @@ example : (fractional 0 le_rfl).UnitRun ∧ (fractional 0 le_rfl).indexed.unitWe
   rw [indexed_unit]
   simp [unitCap,live,fractional]
 
+example : empty.CompactRun ∧ MatrixAlgorithms.indices empty.liveIndex = [] := by
+  refine ⟨empty.compact_run, List.eq_nil_of_length_eq_zero ?_⟩
+  simp [MatrixAlgorithms.indices,live]
+
+example : (fractional 0 le_rfl).CompactRun ∧ MatrixAlgorithms.indices (fractional 0 le_rfl).liveIndex = [] := by
+  refine ⟨compact_run _, List.eq_nil_of_length_eq_zero ?_⟩
+  simp [MatrixAlgorithms.indices,live,fractional]
+
+example : (fractional (1/3) (by norm_num)).CompactRun ∧
+    MatrixAlgorithms.indices (fractional (1/3) (by norm_num)).liveIndex = [(Fintype.equivFin Bool true).val] := by
+  let G := fractional (1/3) (by norm_num)
+  refine ⟨compact_run _, ?_⟩
+  have eq : live G.cap = {true} := by ext i; cases i <;> norm_num [G,fractional]
+  have same (i) : G.liveIndex i = Fintype.equivFin Bool true := by
+    have sub : live G.cap ⊆ {true} := eq.le
+    exact congrArg (Fintype.equivFin Bool) (mem_singleton.mp (sub (G.liveOrder i).property))
+  change List.ofFn (fun i => (G.liveIndex i).val) = _
+  simp [same,eq]
+
 private theorem thirdUnit : (fractional (1/3) (by norm_num)).unitCap = 1/3 := by
   let G := fractional (1/3) (by norm_num)
   have eq : live G.cap = {true} := by ext i; cases i <;> norm_num [G,fractional]
