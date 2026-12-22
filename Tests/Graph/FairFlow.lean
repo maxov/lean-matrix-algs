@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.EmitOrdinary
 import Algorithms.Graph.FairFlow.RegionalPayload
 import Algorithms.Graph.FairFlow.Theory.EdgeOrder
 import Algorithms.Graph.FairFlow.CompileCuts
@@ -51,6 +52,32 @@ example :
     rcases x with (i|⟨i,v⟩)
     · cases i <;> simp [Network.attach,induced,onlyLoop]
     simp [Network.attach]
+
+-- The directory starts at 5 and the six-word node pool at 7.
+-- Even with an odd base the loop is emitted once and the zero edge is dropped.
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Network.Regional in
+example {s : MatrixAlgorithms.D}
+    (h : EdgeInput onlyLoop (Fintype.equivFin Bool).symm univ 5 19 s)
+    (cur : s.regs 3 = .inl 21) (stop : s.regs 7 = .inl 23) (ptr : s.regs 4 = .inl 23)
+    (data : OutputsSlice s.mem 21 (Network.vertices (Fintype.equivFin (Fin 2)) univ)) :
+    ∃ t, ExecWithin (M := real) 5 emitOrdinary s t 134 ∧ t.regs 4 = .inl 26 ∧
+      OutputsSlice t.mem 23 (recordCells univ (internal onlyLoop true)) := by
+  have eq : ordinary onlyLoop univ = [internal onlyLoop true] := by
+    unfold ordinary
+    have kept : (outgoing onlyLoop (Fintype.equivFin Bool).symm (Traversal.regionOrder univ)).filter
+        (fun i => decide (onlyLoop.dst i ∈ (univ : Finset (Fin 2)) ∧ onlyLoop.cap i ≠ 0)) = [true] := by
+      apply List.perm_singleton.mp
+      apply (List.perm_ext_iff_of_nodup (List.Nodup.filter _ (outgoing_unique ..)) (by simp)).mpr
+      intro i
+      cases i <;> simp [mem_outgoing,onlyLoop]
+    rw [kept]
+    rfl
+  have size : onlyLoop.regionSize univ = 6 := by rw [regionSize,records_total]; decide
+  obtain ⟨t,go,_,endAt,out,_⟩ := h.ordinary (w := 5) cur (by simpa using stop) ptr
+    (by decide) (by decide) (by decide) (by decide) (by rw [eq]; decide) data
+  rw [eq,List.flatMap_cons,List.flatMap_nil,List.append_nil] at out endAt
+  rw [size] at go
+  exact ⟨t,go,endAt,out⟩
 
 example : onlyLoop.Compiled .skip 0 0 := by
   apply loops_approximator

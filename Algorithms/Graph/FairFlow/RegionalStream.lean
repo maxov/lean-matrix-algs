@@ -1,4 +1,5 @@
 import Algorithms.Graph.Congestion.CoreStream
+import Algorithms.Matrix.Sparse.RecordColumn
 import Algorithms.Graph.FairFlow.Theory.LocalIndex
 
 /-! Read ordinary arcs from the incidence buckets, followed by the
@@ -27,6 +28,11 @@ local notation "ord" => Equiv.symm (Fintype.equivFin E)
 def ordinary :=
   ((outgoing G ord (regionOrder U)).filter
     (fun e => decide (G.dst e ∈ U ∧ G.cap e ≠ 0))).map (internal G)
+
+def recordCells (U : Finset V) := COO.Stream.entry (address U) (address U)
+
+def arcRecords (G : Network V E) (U : Finset V) (c : Option Bool → V → ℝ) :=
+  (ordinary G U ++ stars U c).flatMap (recordCells U)
 
 theorem stream :
     (edges G ord (regionOrder U) c nn).map (G.attach U c nn).arc =

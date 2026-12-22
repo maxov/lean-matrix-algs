@@ -16,11 +16,6 @@ variable {c : Option Bool → V → ℝ} {nn : ∀ i v, v ∈ U → 0 ≤ c i v}
 local notation "m" => arcCount G U c nn
 local notation "size" => rowPitch U.card m ps.length
 
-def recordCells (U : Finset V) := COO.Stream.entry (address U) (address U)
-
-def arcRecords (G : Network V E) (U : Finset V) (c : Option Bool → V → ℝ) :=
-  (ordinary G U ++ stars U c).flatMap (recordCells U)
-
 theorem arc_length (nn : ∀ i v, v ∈ U → 0 ≤ c i v) :
     (ordinary G U ++ stars U c).length = arcCount G U c nn := by
   have := arcCells_length (G := G) nn
