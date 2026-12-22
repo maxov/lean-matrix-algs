@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.GuardReply
-import Algorithms.Graph.FairFlow.SelectSide
+import Algorithms.Graph.FairFlow.MatchInput
 import Algorithms.Graph.Congestion.SplitRounds
 
 /-! The matching routine receives the computed side and the unchanged
@@ -62,30 +62,19 @@ theorem SplitReplies.live (h : SplitReplies G order b q a w H endAt game) (g : G
     LiveReplies G order b q a w (splitPrice b+H) endAt (.seq chooseSide game) := by
   let _ : FairRoutine V E := computedRoutine b
   intro ps l x xs ys r y d frame state legal stop _ j ptr lo _ weights ε proj
-  obtain ⟨⟨⟨ls,k,hist,len,addr,eq,data,space⟩⟩,act⟩ := state
+  obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := state.1.stored
   have kj : k = j := Sum.inl.inj (addr.symm.trans ptr)
-  rw [kj] at eq space
+  rw [kj] at eq
   have fit := room l x.vertices ls (by rw [frame.layoutEq]; exact fits_level _ frame.level)
     (len.trans r.isLt.le)
   rw [eq] at fit
-  obtain ⟨v,go,ready,base,out,safe⟩ := frame.split r.isLt _ _ legal.subset stop ptr lo fit act weights proj
-  have low : l.tmp+x.vertices.card ≤ l.limit := Nat.add_le_add_left (card_le_univ _) _
-  have hd : l.header = l.limit+savedRound.length := rfl
-  have layer : l.layers = l.header+1 := rfl
-  have atPtr := (safe l.header (by omega)).trans ptr
-  have stored : represented G endAt ps l x.vertices r.val y v.mem :=
-    ⟨⟨ls,j,hist,len,atPtr,eq,Algebraic.Record.keepSlice data (fun i _ hi => safe i (by omega)),space⟩,
-      flags_keep act (fun i hi => safe i (by omega))⟩
-  have col := Algebraic.Record.keepSlice (other := v.mem) weights (by
-    intro i _ hi
-    rw [charges,← column_eq,column_length] at hi
-    exact safe i (.inl hi))
-  have keys := Algebraic.Record.keepSlice (other := v.mem) proj (by
-    intro i _ hi
-    rw [column_length] at hi
-    exact safe i (by omega))
-  obtain ⟨u,run,next,after,mem⟩ := h ps l x xs ys r y v ready stored legal stop j atPtr lo fit
-    base col ε keys out
+  obtain ⟨v,go,ready,base,out,safe⟩ := frame.split r.isLt _ _ legal.subset stop ptr lo fit state.2 weights proj
+  have input : MatchInput G endAt ps l x.vertices r.val y j ε d.mem :=
+    ⟨state,ptr,lo,fit,weights,proj⟩
+  have nextInput := input.keep (other := v.mem) fun i hi => safe i (.inl hi)
+  obtain ⟨u,run,next,after,mem⟩ := h ps l x xs ys r y v ready nextInput.state legal stop j
+    nextInput.ptr lo fit base nextInput.weights ε nextInput.keys out
+  have layer : l.layers = l.limit+savedRound.length+1 := rfl
   have le := frame.toCall.bounds.2.2.2.bounds
   have price := split_cost (x := x) g frame.toCall.vertices.1
   exact ⟨u,(go.seq run).mono (by rw [Nat.add_mul]; omega),next,after,fun i hi =>
