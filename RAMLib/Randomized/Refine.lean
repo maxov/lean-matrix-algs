@@ -17,7 +17,7 @@ variable {σ α β : Type} [Fintype β] {s : Source} {step : σ → Action s σ 
 proof decreases the external horizon, even for an infinite digit stream. -/
 theorem retry (slow : v.deadline = false)
     (ready : {d : ℕ} → Fin d → σ → Prop)
-    (one : ∀ {K d} (j : Fin d) (y : σ), ready j y → P.certify j = none →
+    (one : ∀ {K d}, K < H → ∀ (j : Fin d) (y : σ), ready j y → P.certify j = none →
       ∃ k, step y = .draw k ∧ ∀ a : s.Digit,
         (∀ z, ready (extend j a) z → P.certify (extend j a) = none →
           Bound step v z K 0 (P.debt (2^s.bits) fee f K (extend j a))) →
@@ -29,11 +29,11 @@ theorem retry (slow : v.deadline = false)
   induction H generalizing x D with
   | zero => exact empty slow
   | succ H ih =>
-    obtain ⟨k,drawStep,children⟩ := one (K := H) j x start miss
+    obtain ⟨k,drawStep,children⟩ := one (K := H) (by omega) j x start miss
     let next := fun a : s.Digit =>
       (fee - v.pay (s.cost+1) 1) + P.value f (P.debt (2^s.bits) fee f H) (extend j a)
     have sub (a : s.Digit) : Bound step v (k a) (H+1-1) 0 (next a) :=
-      children a fun _ h e => ih _ h e
+      children a fun _ h e => ih (fun hk => one (by omega)) _ h e
     have move := draw drawStep sub
     refine (move.relax (U := 0) slow).mono le_rfl le_rfl ?_
     unfold next

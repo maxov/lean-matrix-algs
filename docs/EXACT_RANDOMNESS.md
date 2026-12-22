@@ -10,7 +10,7 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Implement exact uniform sampling on an interleaved flat program and verify its public execution contract.
 - [x] Verify an independent algorithm using the new execution contract.
 - [ ] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
-- [ ] Implement exact nonnegative weighted sampling.
+- [x] Implement exact nonnegative weighted sampling.
 - [ ] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
 - [ ] Verify exact factor construction, convergence and resource bounds.
 - [ ] Provide a bounded, always-returning implementation with explicit error accounting.
@@ -74,3 +74,17 @@ trace of a nonempty dense matrix by drawing one diagonal index i and
 returning n times A[i,i]. Its contract includes preservation of memory
 and at most two digits in expectation. The limiting expectation of the
 actual machine value is the trace, including for signed entries.
+
+## Weighted choice
+
+[Interval](../RAMLib/Randomized/Interval.lean) compiles a locator into a
+retry loop. It charges the first lookup according to the actual bin.
+[Weighted](../RAMLib/Randomized/Weighted/Cost.lean) uses a cumulative
+array and its positive total. Zero weights are allowed. The flat program
+keeps the cell endpoints in field registers, reads independent digits
+and accepts exactly when the selected bin contains the whole cell.
+For radix R ≥ 6d(7d+67) and R ≥ 2 the linear search uses at most
+two digits in expectation, with expected time at most 2C+7d+27 where
+C is the source time. A budget of C+7d+25 misses with probability at
+most 2d/R. The same API accepts a faster first lookup. The test suite
+checks probability 1/3 with weights [2,0,1] on either source.
