@@ -133,6 +133,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Boundary](../Algorithms/Matrix/Workspace/Boundary.lean) | `Workspace.boundaries_spec` | Accumulate all cut capacities in a resident page from owner and endpoint arrays. |
 | [Algorithms.Matrix.Indexed.BoundaryProgram](../Algorithms/Matrix/Indexed/BoundaryProgram.lean) | `Indexed.Boundary.run` | Share a single edge list across all levels and return the boundary totals through halt. |
 | [Algorithms.Matrix.Indexed.OwnerStream](../Algorithms/Matrix/Indexed/OwnerStream.lean) | `Indexed.Owner.stream_spec` | Emit row indices, column indices or unit weights across all levels of an owner table. |
+| [Algorithms.Matrix.Indexed.OwnerTable](../Algorithms/Matrix/Indexed/OwnerTable.lean) | `Indexed.Owner.table_spec` | Write all three length-prefixed membership arrays from owner labels and the total entry count. |
 | [Algorithms.Matrix.Workspace.Sweep](../Algorithms/Matrix/Workspace/Sweep.lean) | `Workspace.sweep_spec` | Sort, scan signed masses by level and reuse scratch for the output mask. |
 | [Algorithms.Matrix.Workspace.Allocate](../Algorithms/Matrix/Workspace/Allocate.lean) | `Workspace.allocate_spec` | Fractional allocation with a common fraction for all ties. |
 | [Algorithms.Matrix.Workspace.BlockInput](../Algorithms/Matrix/Workspace/BlockInput.lean) | `Workspace.block_input` | Use one contiguous slice across several pages. |
@@ -420,6 +421,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Algebraic.PairCredit](../Algorithms/Machine/Algebraic/PairCredit.lean) | `Algebraic.Column.pairCredit_spec` | Credit two endpoints when their keys differ. Collisions take the same time. |
 | [Algorithms.Machine.Record.Select](../Algorithms/Machine/Record/Select.lean) | `Algebraic.Record.select_spec` | Emit only records that pass a test, with a frame for the exact output length. |
 | [Algorithms.Machine.Record.Transform](../Algorithms/Machine/Record/Transform.lean) | `Algebraic.Record.transform_spec` | Transform a stream of nonempty records into variable-length outputs in a disjoint region on either side of the input. |
+| [Algorithms.Machine.Record.Writer](../Algorithms/Machine/Record/Writer.lean) | `Algebraic.Record.Writer.seq`, `Algebraic.Record.Writer.emit` | Compose output blocks and their memory frames by concatenating slices and adding costs. |
 | [Algorithms.Machine.Record.Build](../Algorithms/Machine/Record/Build.lean) | `Algebraic.Record.tabulate_spec`, `Algebraic.Record.appendScan_spec` | Write fixed-size records from an indexed loop with a shared cursor, cost bound and memory frame. |
 | [Algorithms.Machine.Record.Fold](../Algorithms/Machine/Record/Fold.lean) | `Algebraic.Record.collect_spec` | Read packed records with a moving cursor, a loop invariant and bounds on changed registers and memory. |
 | [Algorithms.Machine.Traversal.BucketRead](../Algorithms/Machine/Traversal/BucketRead.lean) | `Algebraic.BucketTable.Holds.fetch` | Read the head record from an indexed collection of linked lists. |
