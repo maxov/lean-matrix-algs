@@ -44,8 +44,8 @@ theorem Ready.dimensions {U : Finset V} {c : Option Bool → V → ℝ}
 
 def fairWidth (b : ℕ) := 2*b+10
 
-theorem Input.room (g : G.Input b) (A : Finset V) :
-    16*((b+4)*G.regionSize A+3) < 2^fairWidth b := by
+theorem Input.room_with_hubs (g : G.Input b) (A : Finset V) :
+    16*((b+4)*G.regionSize A+3+3*(b+1)) < 2^fairWidth b := by
   obtain ⟨n,m⟩ := g.card_bound
   have le := G.region_mono (subset_univ A)
   change G.regionSize A ≤ ∑ v, G.records v at le
@@ -57,8 +57,13 @@ theorem Input.room (g : G.Input b) (A : Finset V) :
   rw [fairWidth,pow_add,two_mul,pow_add]
   rw [show 5*2^b*(3*2^b) = 15*(2^b*2^b) by ring] at bound
   have : 1 ≤ 2^b*2^b := Nat.one_le_iff_ne_zero.mpr (by positivity)
+  have : 2^b ≤ 2^b*2^b := Nat.le_mul_of_pos_right _ q
   omega
 
+theorem Input.room (g : G.Input b) (A : Finset V) :
+    16*((b+4)*G.regionSize A+3) < 2^fairWidth b := by
+  have := g.room_with_hubs A
+  omega
 
 theorem testsAt_entries (ps : List (V → V)) :
     testEntries (testsAt ps) = ps.length*Fintype.card V := by

@@ -1,5 +1,7 @@
 import Algorithms.Graph.FairFlow.Theory.CandidateCut
 import Algorithms.Graph.FairFlow.Theory.Growth
+import Algorithms.Graph.FairFlow.Theory.LocalLevels
+import Algorithms.Graph.FairFlow.Theory.NumberLevels
 import Algorithms.Graph.FairFlow.Theory.OwnerPattern
 import Algorithms.Graph.FairFlow.Theory.Restore
 import Algorithms.Graph.FairFlow.Theory.RestrictTransfers
