@@ -20,10 +20,10 @@ import Algorithms.Machine.RAM.AccessSet
 import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
 import Algorithms.Machine.RAM.Recursion
-import Algorithms.Machine.Randomness.Online.Event
 import Algorithms.Machine.Randomness.Online.Expectation
-import Algorithms.Machine.Randomness.Online.Prefill
+import Algorithms.Machine.Randomness.Online.Pipeline
 import Algorithms.Machine.Randomness.Online.Rejection
+import Algorithms.Machine.Randomness.Online.View
 import Algorithms.Machine.Randomness.Sampling.Law
 import Algorithms.Machine.Randomness.Sampling.Prefix
 import Algorithms.Machine.Randomness.Sampling.SharedTape
