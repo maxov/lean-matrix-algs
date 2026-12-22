@@ -39,8 +39,6 @@ omit [DecidableEq V] [DecidableEq E] in
 theorem Input.ratio (g : G.Input b) : G.Ratio b :=
   fun e => g.vol.le.trans (le_mul_of_one_le_right (by positivity) (g.unit e))
 
-def testsAt (ps : List (V → V)) (i : Fin ps.length × V) := block (ps.get i.1) i.2
-
 omit [DecidableEq E] in
 theorem Approximates.controls (h : G.Approximates ps K) : G.Controls (testsAt ps) K := by
   intro d _ tests

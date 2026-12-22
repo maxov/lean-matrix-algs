@@ -42,7 +42,7 @@ theorem Equipped.visit_run (h : G.Equipped b k ps A) (g : G.Input b)
   rw [mul_add (gameRounds b k+1)] at bound
   apply le_trans _ bound
   exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
-    (Nat.add_le_add_right (h.oracleCost_le g price t) _) _) _) _
+    (Nat.add_le_add_right (h.oracleCost_le g len price t) _) _) _) _
 
 theorem Input.trial_run (g : G.Input b) (len : ps.length ≤ b)
     (price : G.Priced b k fee F)

@@ -41,12 +41,12 @@ def queryOwners :=
   (fun _ : Fin (Fintype.card V) => (none : Option (Fin (Fintype.card (Option I))))) ::
     (Finset.univ : Finset J).toList.reverse.map fun j => ordinaryOwner o j ∘ (Fintype.equivFin V).symm
 
-def queryCells := (queryOwners o).flatMap labels
+def queryCells := (queryOwners o).flatMap Indexed.Boundary.labels
 
 omit [DecidableEq V] in
 theorem query_length :
     (queryCells o).length = (Fintype.card J+1)*(Fintype.card V+1) := by
-  rw [queryCells,Record.cells_length labels labels_length]
+  rw [queryCells,Record.cells_length Indexed.Boundary.labels labels_length]
   simp [queryOwners]
 
 theorem install_source :
@@ -55,7 +55,7 @@ theorem install_source :
     Function.comp_def,queryCells,queryOwners,List.flatMap_cons,cost_owner,singleton_owner]
   rw [List.set_append_left _ _ (by rw [labels_length]; omega)]
   apply congrArg (· ++ _)
-  unfold labels
+  unfold Indexed.Boundary.labels
   rw [List.set_append_left _ _ (by rw [List.length_ofFn]; omega)]
   apply congrArg (· ++ _)
   apply List.ext_getElem

@@ -52,7 +52,7 @@ def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
 omit [DecidableEq V] in
 theorem owner_length (C : I → Finset V) (u : V) (o : Layered C J) :
     (ownerCells C u o).length = (Fintype.card J+1)*(Fintype.card V+1) := by
-  rw [ownerCells,Record.cells_length labels labels_length]
+  rw [ownerCells,Record.cells_length Indexed.Boundary.labels labels_length]
   rw [seedOwners_length]
 
 omit [DecidableEq V] in
@@ -77,7 +77,7 @@ theorem layoutArgs_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
 
 theorem solverData_valid (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
     (ls : List (Fin (Fintype.card V) → Option (Fin (Fintype.card (Option I)))))
-    (u v : V) (i : ℕ) : Record.Valid w (solverData G u v (ls.flatMap labels) i) := by
+    (u v : V) (i : ℕ) : Record.Valid w (solverData G u v (ls.flatMap Indexed.Boundary.labels) i) := by
   have := dim.vertices
   have := dim.edges
   have := dim.rows

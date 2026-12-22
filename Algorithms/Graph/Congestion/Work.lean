@@ -23,7 +23,7 @@ variable {G b fee C p} {H D q : ℕ}
 
 theorem PolynomialFee.price (h : G.PolynomialFee b fee C p) (pos : 0 < b) :
     G.Priced b (confidence b b) fee (fairPrice b C p) := by
-  intro qs U c nn N δ ready _ lo hi
+  intro qs U c nn N δ ready _ _ _ lo hi
   have tol : 0 < tolerance (gameRounds b (confidence b b)) := by
     unfold tolerance gameRounds confidence
     positivity

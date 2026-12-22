@@ -1,4 +1,5 @@
-import Algorithms.Graph.FairFlow.Theory.Generate
+import Algorithms.Graph.FairFlow.Theory.LevelTests
+import Algorithms.Graph.FairFlow.Theory.Range
 import Algorithms.Graph.FairFlow.Theory.Matrices
 
 /-! A single record bound and address width for every balance game.

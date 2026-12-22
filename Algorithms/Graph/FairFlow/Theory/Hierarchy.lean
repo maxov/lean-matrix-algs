@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.Theory.Ratios
+import Algorithms.Graph.FairFlow.Theory.Proposal
 import Algorithms.Graph.Congestion.Theory.Estimate
 
 /-! Run the fair solver on the compact instance with the tests
@@ -32,15 +32,6 @@ theorem accepts_iff : G.accepts s t a S f = true ↔ G.Fair s t a S f := by
 variable [DecidableEq E] (b : ℕ) (ps : List (V → V)) (U : Finset V)
   (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v)
 
-def qualityLimit (b : ℕ) := 2^130*b^12
-def inverseLimit (b : ℕ) := 2^38*b^4
-
-def propose :=
-  let H := G.compact U c nn
-  let F := family U (levels id ps)
-  H.fairAlgorithm (fun i : ↥F => i.val) (hub U source) (hub U sink)
-    (capacityBits b) (qualityLimit b) (inverseLimit b)
-
 def candidate :=
   let z := G.propose b ps U c nn
   (z.1.image Subtype.val,(G.attach U c nn).pad z.2)
@@ -64,25 +55,13 @@ def ComputedCall : Prop :=
 
 variable {G a b ps U c nn} {ε : ℝ} {N : ℕ}
 
-theorem Controls.scheduledFair {I : Type} [Fintype I] {C : I → Finset V} {s t : V}
-    (h : G.Controls C (oracleQuality b (confidence b b))) (ne : s ≠ t)
-    (pos : 0 < b) (ratio : G.Ratio (capacityBits b))
-    (he : 0 < ε) (sm : ε ≤ 1) (inv : 1/ε ≤ inverseLimit b) :
-    let z := G.fairAlgorithm C s t (capacityBits b) (qualityLimit b) (inverseLimit b)
-    G.Fair s t (1+ε) z.1 z.2 := by
-  have xp : 0 < qualityLimit b := by unfold qualityLimit; positivity
-  have yp : 0 < inverseLimit b := by unfold inverseLimit; positivity
-  have qual : oracleQuality b (confidence b b) ≤ qualityLimit b := by
-    simpa only [qualityLimit,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] using
-      (oracle_parameters pos).1
-  exact h.fairAlgorithm ne ratio xp qual yp he sm inv
-
+open Regional Traversal in
 theorem Ready.candidate (h : G.Ready U c nn ps (oracleQuality b (confidence b b)) N)
     (pos : 0 < b) (ratio : (G.compact U c nn).Ratio (capacityBits b))
     (he : 0 < ε) (sm : ε ≤ 1) (inv : 1/ε ≤ inverseLimit b) :
     G.ComputedCall (1+ε) b ps U c nn := by
-  have ne : hub U source ≠ hub U sink := by simp [hub,source,sink]
-  have ok := h.compact_family.controls.scheduledFair ne pos ratio he sm inv
+  have ok := (Regional.fair (regionOrder U) (vertices U) (arcs G c nn)
+    h pos ratio he sm inv).decode (vertices U) (arcs G c nn)
   let z := G.propose b ps U c nn
   have good : (G.compact U c nn).accepts (hub U source) (hub U sink) (1+ε) z.1 z.2 :=
     (accepts_iff ..).mpr ok

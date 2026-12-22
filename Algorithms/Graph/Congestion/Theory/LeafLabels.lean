@@ -1,3 +1,4 @@
+import Algorithms.Graph.Congestion.Theory.RegionOrder
 import Algorithms.Foundations.Sequence.BlockLabels
 import Algorithms.Graph.Congestion.Theory.Trial
 
@@ -20,25 +21,6 @@ theorem trim_subset {A R : Finset V} (sub : R ⊆ A) : G.trim ps b A R ⊆ A := 
     exact union_subset sub inter_subset_right
   exact sub
 
-
-/-- The order inherited by a recursive region from the input vertex array. -/
-def vertexOrder (A : Finset V) : List V :=
-  (List.ofFn (Fintype.equivFin V).symm).filter (· ∈ A)
-
-theorem vertexOrder_perm (A : Finset V) : (vertexOrder A).Perm A.toList := by
-  have nd := List.nodup_ofFn.mpr (Fintype.equivFin V).symm.injective
-  apply (List.perm_ext_iff_of_nodup (nd.filter _) (nodup_toList _)).mpr
-  intro x
-  simp [List.mem_ofFn,Equiv.symm_apply_eq]
-
-theorem vertexOrder_filter {A B : Finset V} (sub : B ⊆ A) :
-    (vertexOrder A).filter (· ∈ B) = vertexOrder B := by
-  rw [vertexOrder,vertexOrder,List.filter_filter]
-  congr 1
-  funext x
-  by_cases h : x ∈ B
-  · simp [h,sub h]
-  simp [h]
 
 def leafLabels : (n : ℕ) → Finset V → (Fin n → Draw V b k) → BlockLabels V
   | 0,A,_ => .leaf (order A)

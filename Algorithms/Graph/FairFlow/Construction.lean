@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.Boundaries
 import Algorithms.Graph.FairFlow.Theory.Fee
-import Algorithms.Graph.FairFlow.BuildProgram
+import Algorithms.Graph.FairFlow.RegionalSolver
 import Algorithms.Graph.Congestion.Work
 
 /-! The generated hierarchy with the computed fair algorithm, automatic
@@ -25,26 +25,6 @@ theorem Input.projection_fit (g : G.Input b) :
   omega
 
 variable [DecidableEq E]
-
-open MatrixAlgorithms.COO
-
-/-- Run the compact solver with the exact parameters of `propose`.
-The acceptance threshold is supplied by the caller. -/
-def ScheduledRun {I J : Type} [Fintype I] [Fintype J] (G : Network V E) (C : I → Finset V)
-    (o : Layered C J) (N b : ℕ) (s t : V) :=
-  let L := capacityBits b
-  let Y := inverseLimit b
-  ∀ a, Balance.LayoutRun G C o N b (fairWidth b) (iterations L (qualityLimit b) Y)
-    L (stages L Y) s t (1/(precision L Y : ℝ)) a
-
-theorem Dimensions.scheduledRun {I J : Type} [Fintype I] [Fintype J]
-    {C : I → Finset V} {N : ℕ} {s t : V} {o : Layered C J}
-    (dim : G.Dimensions C N) (pos : 0 < b) (room : 16*N < 2^fairWidth b)
-    (size : (Balance.ownerCells C s o).length < Balance.stride N)
-    (depth : Fintype.card J ≤ b+2) (ne : s ≠ t) : G.ScheduledRun C o N b s t := by
-  have yp : 0 < inverseLimit b := by unfold inverseLimit; positivity
-  exact Balance.layout_program dim (by unfold fairWidth; omega) room size depth ne
-    (by unfold precision; positivity) _ _ _
 
 omit [DecidableEq E] in
 theorem Ready.owner_room {A U : Finset V} {c : Option Bool → V → ℝ}
@@ -73,6 +53,7 @@ def MeasuredVisit (G : Network V E) (b : ℕ) (ps : List (V → V)) (A : Finset 
   let N := (b+4)*G.regionSize A+3
   G.Equipped b (confidence b b) ps A ∧ G.ComputedVisit b ps A ∧
     ∀ U c nn, G.Ready U c nn ps K N →
+      Regional.Runs G b ps N U c nn ∧
       let C := fun i : ↥(family U (levels id ps)) => i.val
       (G.compact U c nn).BalanceRuns C (fairWidth b) ∧
       (G.compact U c nn).BoundaryRun (costLayers C (hub U source)
@@ -99,7 +80,8 @@ theorem Input.measured (g : G.Input b) {t : Tape V b (confidence b b)}
   refine ⟨?_,by simp [advance,len]⟩
   intro U m
   have h := supplied U m
-  exact ⟨h,h.computed g,fun _ _ _ ready => ⟨ready.balanceRuns g,
+  exact ⟨h,h.computed g,fun _ _ _ ready => ⟨Regional.runs g ready (by omega),
+    ready.balanceRuns g,
     ready.dimensions.seed_run (by unfold fairWidth; omega) (g.room U) _
       (by rw [Fintype.card_option,Fintype.card_fin,levels_length]; omega) _,
     ready.dimensions.scheduledRun g.pos (g.room U) (ready.owner_room (by omega) h.1)

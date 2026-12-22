@@ -34,7 +34,7 @@ theorem scheduled_growth {b : ℕ} (pos : 0 < b) :
       (l.mul (g.add (c 64 6 (by decide)) pos)) pos
   have build : PowerBound b (buildRate b) 10 1 :=
     by unfold PowerBound buildRate boundaryRate; rw [pow_one]; omega
-  exact (build.add solve pos).weaken pos (by decide) (by decide)
+  exact ((c 4 2 (by decide)).mul (build.add solve pos)).weaken pos (by decide) (by decide)
 
 theorem scheduled_le {b : ℕ} (pos : 0 < b) : scheduledRate b ≤ 2^512*b^46 :=
   scheduled_growth pos

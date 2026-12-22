@@ -17,7 +17,7 @@ variable (fee : FairFee V)
 def Priced (F : ℕ) : Prop :=
   ∀ (qs : List (V → V)) (U : Finset V) (c : Option Bool → V → ℝ) nn N δ,
     G.Ready U c nn qs (oracleQuality b k) N →
-    N ≤ (b+4)*G.regionSize univ+3 →
+    qs.length ≤ b → qs.length+1 ≤ N → N ≤ (b+4)*G.regionSize univ+3 →
     tolerance (gameRounds b k) ≤ δ → δ ≤ 1 → fee qs U c (1+δ) ≤ F*N
 
 def gameFee (s : Position V) (ε : V → Bool) :=
@@ -42,13 +42,24 @@ def oracleCost (t : Draw V b k) :=
 variable {G ps b k A fee} {F : ℕ}
 
 theorem Equipped.oracleCost_le (h : G.Equipped b k ps A) (g : G.Input b)
-    (price : G.Priced b k fee F) (t : Draw V b k) :
+    (len : ps.length ≤ b) (price : G.Priced b k fee F) (t : Draw V b k) :
     G.oracleCost ps b k A fee t ≤ (gameRounds b k+1)*(F*((b+4)*G.regionSize A+3)) := by
   have game : G.Game (last id ps) A (conductance b) (gameRounds b k) :=
     ⟨h.1,(parameters g.pos k).1,by exact_mod_cast gameRounds_ge g.pos k⟩
   have small := game.params.2.1
   have size : (b+4)*G.regionSize A+3 ≤ (b+4)*G.regionSize univ+3 :=
     Nat.add_le_add_right (Nat.mul_le_mul_left _ (G.region_mono (subset_univ A))) _
+  have ne : A ≠ ∅ := by
+    have pos := h.1
+    intro e
+    simp [e,weight] at pos
+  have reg : 1 ≤ G.regionSize A := by
+    have := card_pos.mpr (ne_empty_iff_nonempty.mp ne)
+    rw [region_size]
+    omega
+  have rows : ps.length+1 ≤ (b+4)*G.regionSize A+3 := by
+    have := Nat.le_mul_of_pos_right (b+4) reg
+    omega
   rw [oracleCost,Nat.succ_mul]
   apply Nat.add_le_add
   · apply playCost_le (I := fun _ _ => True) (i := 0) (fun _ _ _ _ => trivial) _ trivial
@@ -61,9 +72,9 @@ theorem Equipped.oracleCost_le (h : G.Equipped b k ps A) (g : G.Input b)
     let p := masked W (projection s.rows ε)
     let L := (splitMeter W (masked W (G.rootWeight (last id ps) A)) p).1.2
     obtain ⟨nn,ready⟩ := h.2.1 W L
-    exact price _ _ _ nn _ _ ready size le_rfl (small.trans (by norm_num))
+    exact price _ _ _ nn _ _ ready len rows size le_rfl (small.trans (by norm_num))
   obtain ⟨nn,ready⟩ := h.2.2 (G.sample ps b k A t)
   rw [show (3:ℝ)/2 = 1+1/2 by norm_num]
-  exact price _ _ _ nn _ _ ready size (small.trans (by norm_num)) (by norm_num)
+  exact price _ _ _ nn _ _ ready len rows size (small.trans (by norm_num)) (by norm_num)
 
 end GraphAlgorithms.Congestion.Network

@@ -22,7 +22,7 @@ open COO Indexed.Boundary
 variable {J : Type} [Fintype J] {o : Layered C J}
 
 def ownerCells (C : I → Finset V) (u : V) (o : Layered C J) :=
-  (seedOwners o u).flatMap labels
+  (seedOwners o u).flatMap Indexed.Boundary.labels
 
 def nz (C : I → Finset V) := Fintype.card ((j : I × Bool) × ↥(C j.1))
 

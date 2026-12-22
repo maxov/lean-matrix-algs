@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.LevelOrder
-import Algorithms.Graph.FairFlow.Construction
+import Algorithms.Graph.FairFlow.ScheduledRun
 import Algorithms.Graph.FairFlow.Theory.LocalLevels
 import Algorithms.Graph.FairFlow.Theory.NumberLevels
 
@@ -43,14 +43,28 @@ theorem scheduled (g : G.Input b) (h : G.Ready U c nn ps K N) (depth : ps.length
 theorem answer (g : G.Input b) (h : G.Ready U c nn ps K N) (depth : ps.length ≤ b)
     (ratio : (G.compact U c nn).Ratio (capacityBits b))
     {ε : ℝ} (pos : 0 < ε) (sm : ε ≤ 1) (inv : 1/ε ≤ inverseLimit b) :
-    let z := fairAlgorithm H C s t (capacityBits b) (qualityLimit b) (inverseLimit b)
+    let z := solve G b ps c nn o e f
     ScheduledRun H C (LevelOrder.layers parts') (space N ps.length) b s t ∧
       accepts H s t (1+ε) z.1 z.2 = true ∧
       (G.compact U c nn).Fair (hub U source) (hub U sink) (1+ε)
         (z.1.map e.symm.toEmbedding) (z.2 ∘ f.symm) := by
-  have controls := ((controls_parts o h).levels e f).reindex (LevelOrder.decode _ (parts').length)
-  have ne : s ≠ t := by simp [hub,source,sink]
-  have ok := controls.scheduledFair ne g.pos (ratio.coordinates e f) pos sm inv
+  have ok := fair o e f h g.pos ratio pos sm inv
   exact ⟨scheduled o e f g h depth,(accepts_iff ..).mpr ok,ok.decode e f⟩
+
+open Traversal
+
+/-- The actual graph, rows and terminal indices passed to the solver by
+`propose`, including when pruning leaves no ordinary vertices. -/
+def Runs (G : Network V E) (b : ℕ) (ps : List (V → V)) (n : ℕ)
+    (U : Finset V) (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v) :=
+  let e := vertices U
+  let f := arcs G c nn
+  let rows := numberLevels e (parts (regionOrder U) ps)
+  ScheduledRun (((G.compact U c nn).mapVertices e).reindex f) (LevelOrder.tests rows)
+    (LevelOrder.layers rows) (space n ps.length) b (e (hub U source)) (e (hub U sink))
+
+theorem runs (g : G.Input b) (h : G.Ready U c nn ps K N) (depth : ps.length ≤ b) :
+    Runs G b ps N U c nn :=
+  scheduled (regionOrder U) (vertices U) (arcs G c nn) g h depth
 
 end GraphAlgorithms.Congestion.Network.Regional

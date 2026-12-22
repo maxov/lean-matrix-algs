@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.Generate
 import Algorithms.Graph.FairFlow.Theory.Dimensions
 import Algorithms.Graph.Congestion.Apply
 

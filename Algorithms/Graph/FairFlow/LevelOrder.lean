@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.LevelTests
 import Algorithms.Graph.Congestion.Theory.Representatives
 import Algorithms.Matrix.Indexed.LevelRows
 import Algorithms.Graph.FairFlow.Query
@@ -11,30 +12,6 @@ open Finset MatrixAlgorithms MatrixAlgorithms.COO Indexed.Boundary
 
 namespace LevelOrder
 variable {V : Type} [Fintype V] [DecidableEq V]
-
-def order (n : ℕ) := (testOrder (Fin n)).trans (finCongr (Fintype.card_fin n))
-
-theorem order_list (n : ℕ) :
-    List.ofFn (order n).symm = (univ : Finset (Fin n)).toList.reverse := by
-  rw [← testOrder_list,List.ofFn_congr (Fintype.card_fin n) (testOrder (Fin n)).symm]
-  rfl
-
-def physical (V : Type) [Fintype V] (n : ℕ) :
-    Fin n × V ≃ Fin (Fintype.card (Fin n × V)) :=
-  ((Equiv.prodCongr (Equiv.refl (Fin n)) (Fintype.equivFin V)).trans finProdFinEquiv).trans
-    (finCongr (by rw [Fintype.card_prod,Fintype.card_fin]))
-
-def decode (V : Type) [Fintype V] (n : ℕ) : Equiv.Perm (Fin n × V) :=
-  (testOrder _).trans (physical V n).symm
-
-omit [DecidableEq V] in
-theorem number {n : ℕ} (l : Fin n) (v : V) :
-    testNumber ((decode V n).symm (l,v)) = (Fintype.equivFin V v).val + Fintype.card V*l.val := by
-  change (testOrder _ ((decode V n).symm (l,v))).val = _
-  rw [decode,Equiv.symm_trans_apply,Equiv.apply_symm_apply]
-  rfl
-
-def tests (ps : List (V → V)) := testsAt ps ∘ decode V ps.length
 
 def layers (ps : List (V → V)) : Layered (tests ps) (Fin ps.length) where
   level i := (order ps.length).symm (decode V ps.length i).1
