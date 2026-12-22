@@ -1,7 +1,7 @@
 module
 
-public import Algorithms.Machine.Traversal.BucketFold
 public import Algorithms.Machine.Traversal.BucketInput
+public import Algorithms.Machine.Traversal.BucketTransform
 public import Algorithms.Machine.Traversal.BuildBuckets
 public import Algorithms.Machine.Traversal.DiscoveryLoop
 public import Algorithms.Machine.Traversal.LinkScan
