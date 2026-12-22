@@ -22,7 +22,6 @@ import Algorithms.Machine.Randomness.Online.Event
 import Algorithms.Machine.Randomness.Online.Expectation
 import Algorithms.Machine.Randomness.Online.Prefill
 import Algorithms.Machine.Randomness.Online.Rejection
-import Algorithms.Machine.Randomness.Online.Space
 import Algorithms.Machine.Randomness.Sampling.Law
 import Algorithms.Machine.Randomness.Sampling.Prefix
 import Algorithms.Machine.Randomness.Sampling.SharedTape

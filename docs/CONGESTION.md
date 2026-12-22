@@ -16,6 +16,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**Online generation**](../Algorithms/Graph/FairFlow/Online.lean) uses the same [online RAM](EXACT_RANDOMNESS.md) as the low-degree Kyng–Sachdeva algorithm. [Buffer.fill_spec](../Algorithms/Machine/Randomness/Online/Buffer.lean) generates a random table in a running program. The caller supplies six registers and a fitting range. The standalone sign program starts with the length, base, cursor and unit loaded. It has deadline 15N + 3, mean query count at most N, and an allowance of 15N + 12 changed cells across both memories. Failure includes a timeout. On success, every sign is in the requested cell and memory after the table is unchanged.
 
+[**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
+
 [**Joint guarantee**](../Algorithms/Graph/FairFlow/Execution.lean) uses the same event for the hierarchy trace, sparse applications and [all subsequent flow requests](../Algorithms/Graph/FairFlow/Final.lean). Choose distinct terminals, 0 < ε ≤ 1 and a positive integer Y ≥ 1/ε after sampling. The solver on the normalized graph returns a cut and a flow with acceptance bit one. [Restoring units](../Algorithms/Graph/FairFlow/Theory/Restore.lean) multiplies the flow by μ and inserts zero on deleted edges. This mathematical conversion gives a feasible flow of value q on the input graph and a cut of capacity at most (1+ε)q. The [restoration program](../Algorithms/Graph/FairFlow/Restore.lean) accepts the compact flow, its original indices, the full edge count m and μ. With k retained edges it takes at most 4m + 19k + 31 instructions through halt. It works for any shared ordering of the flow and indices. The proof gives separate executions for solving and restoration. Passing the data between them still needs a controller.
 
 The [uniform cut controller](../Algorithms/Cut/Uniform/README.md) needs one fixed family of vertex sets. A balanced demand whose absolute sum on each set is bounded by its boundary capacity must admit a bounded-congestion routing. Each set must also have a level so that a vertex has at most one owner per level. The suffix refinements in §4 provide both properties.
@@ -29,7 +31,7 @@ import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
-import Algorithms.Graph.FairFlow.Online
+import Algorithms.Graph.FairFlow.Raw
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
 
@@ -65,6 +67,7 @@ open GraphAlgorithms.Congestion
 #check Network.sampled_bits
 #check Network.sampled_execution
 #check Network.sampled_online
+#check Network.sampled_input
 #check Network.scheduled_le
 #check Network.sign_read
 #check Network.Input.computed_flow

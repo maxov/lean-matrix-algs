@@ -1,7 +1,6 @@
 import Algorithms.Graph.FairFlow.Execution
 import Algorithms.Machine.Randomness.Online.Buffer
 import Algorithms.Machine.Randomness.Online.Event
-import Algorithms.Machine.Randomness.Online.Space
 
 /-! Install the signs directly in the algebraic machine. Use the same
 online source, deadline and private workspace model as the low-degree
@@ -42,6 +41,17 @@ theorem Input.coin_contract (h : G.Input b) (e : V ≃ Fin (Fintype.card V))
   rw [cost] at c
   exact c
 
+omit [DecidableEq V] in
+theorem sign_cell {r p w : ℕ} {wide : 2^1 < 2^w} {a : Fin 6 ↪ Fin r} {x y : Data r}
+    (e : V ≃ Fin (Fintype.card V)) (t : Tape V b (confidence b b))
+    (h : Buffer.Prefix ⟨.word,w,1,wide⟩ a p x (signCount b (Fintype.card V))
+      ((signLayout b e).symm t) y)
+    (i j l v) : y.mem (p+(signAddr e i j l v).val) = .inl (t i j l v).toNat := by
+  let k := signAddr e i j l v
+  have value := sign_value e ((signLayout b e).symm t) i j l v
+  rw [Equiv.apply_symm_apply] at value
+  exact (h.cells k k.isLt).trans (congrArg Sum.inl value)
+
 variable [DecidableEq E] (G : Network V E)
 
 def Installed (e : V ≃ Fin (Fintype.card V)) (H : ℕ) (mem : ℕ → ℕ ⊕ ℝ) (y : Exit 6) :=
@@ -61,22 +71,11 @@ theorem sampled_online (e : V ≃ Fin (Fintype.card V)) (H : ℕ) (mem : ℕ →
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ n ∧
     z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (G.Installed e H mem y))) ≤
       1/2^b := by
-  let b := G.autoBits
-  let n := signCount b (Fintype.card V)
-  let L := signLayout b e
   have c := G.normalized_input.coin_contract e mem
-  refine ⟨Online.workspace _ _ _ _,Online.allowed (step (coinSource b) coinProgram) _ _,?_,?_⟩
-  · simpa only [show (coinSource G.autoBits).calls = 1 from rfl,mul_one] using c.mean_queries (15*n+3)
-  apply le_trans (c.event (G.Certificate H) _ ?_)
-  · rw [add_zero]; exact G.sampled_certificate H
+  apply c.coins (G.Certificate H) _ (G.sampled_certificate H)
   rintro t y ⟨out,h⟩ ok
   refine ⟨out,fun u hu => h.frame u (.inr (by simpa using hu)),t,ok,?_⟩
   intro i j r v
-  let k := signAddr e i j r v
-  have cell := h.cells k k.isLt
-  have value := sign_value e (L.symm t) i j r v
-  rw [show signLayout b e = L from rfl,L.apply_symm_apply] at value
-  rw [zero_add] at cell
-  exact cell.trans (congrArg Sum.inl value)
+  simpa only [zero_add] using sign_cell e t h i j r v
 
 end GraphAlgorithms.Congestion.Network

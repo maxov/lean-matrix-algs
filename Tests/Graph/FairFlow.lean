@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.Online
+import Algorithms.Graph.FairFlow.Raw
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -184,6 +184,30 @@ example (H : ℕ) (mem : ℕ → ℕ ⊕ ℝ) :
         (fun a => a.result.elim 1 (fun y => RAMLib.Random.miss (net.Installed e H mem y))) ≤
           1/2^b :=
   (net.sampled_online _ H mem).2.2.2
+
+-- Empty input has deadline 124 and uses no fair queries in expectation.
+example :
+    let src := inputSource nullGraph.autoBits (Fintype.card (Fin 0)) (Fintype.card (Fin 0))
+    let z := RAMLib.Online.run (RAMLib.Online.Flat.step src inputProgram)
+      124 (0,MatrixAlgorithms.initial nullGraph.rawCells)
+    (RAMLib.Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ 0 := by
+  have h := (nullGraph.sampled_input (Fintype.equivFin _) 0).2.2.2.1
+  have bits : nullGraph.autoBits = 1 := by simp [autoBits,normalized,live]
+  simpa only [bits,Fintype.card_fin,inputTime,signCount,Nat.mul_zero,Nat.cast_zero] using h
+
+-- The first of two parallel edges is deleted. The same output contains
+-- the index of the retained edge and all of the certified signs.
+example (a : ℝ) (ha : 0 < a) (H : ℕ) :
+    let G := fractional a ha.le
+    let e := Fintype.equivFin (Fin 2)
+    let b := G.autoBits
+    let src := inputSource b (Fintype.card (Fin 2)) (Fintype.card Bool)
+    let z := RAMLib.Online.run (RAMLib.Online.Flat.step src inputProgram)
+      (inputTime b 2 2) (0,MatrixAlgorithms.initial G.rawCells)
+    z.expectReal (fun x => x.result.elim 1 (fun y => RAMLib.Random.miss (G.RawOutput e H y))) ≤
+      1/2^b := by
+  simpa only [Fintype.card_fin,Fintype.card_bool] using
+    ((fractional a ha.le).sampled_input (Fintype.equivFin _) H).2.2.2.2
 
 -- Two rows, three columns, with zero-based indexing.
 example (x : RAMLib.Words.Buffer 6 1) :
