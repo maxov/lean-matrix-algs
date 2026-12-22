@@ -31,7 +31,7 @@ def Answer (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin
 
 def Prepares (G : Network V E) (ps : List (V → V)) (l : Layout n) (e : V ≃ Fin n)
     (x : Region V b k) (w H endAt : ℕ) (s : D) (body : Block) : Prop :=
-  ∀ a xs ys d, Reached G ps x (a::xs) ys → 0 < a.remaining →
+  ∀ a xs ys d, Reached G ps x (a::xs) ys → 0 < a.remaining → a.remaining < 2^w →
     Active l e a xs ys d → d.regs 15 = .inl a.remaining → Preserved l endAt s d →
     ∃ u, ExecWithin w body d u (H*G.regionCharge b k a) ∧ Active l e a xs ys u ∧
       Answer G ps l e a u ∧ Preserved l endAt s u
@@ -48,7 +48,7 @@ theorem Prepares.step (h : Prepares G ps l e x w H endAt s body)
   rw [Worklist.Fits] at fits
   have test := wordLt_eval (Nat.two_pow_pos w) (by omega : a.remaining < 2^w) act.data.zero depth
   by_cases pos : 0 < a.remaining
-  · obtain ⟨u,⟨cost,bd,run⟩,out,ans,keep⟩ := h _ _ _ _ reach pos act depth fr
+  · obtain ⟨u,⟨cost,bd,run⟩,out,ans,keep⟩ := h _ _ _ _ reach pos (by omega) act depth fr
     exact ⟨u,⟨cost+1,by omega,.branch_pos (test.trans (by simp [pos])) run⟩,out,ans,keep⟩
   have copy := exec_copy (dst := 23) act.data.zero (Nat.two_pow_pos w)
   let u := t.set 23 (.inl 0)

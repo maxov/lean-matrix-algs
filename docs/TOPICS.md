@@ -353,6 +353,7 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 | [Algorithms.Graph.Congestion.SplitRegion](../Algorithms/Graph/Congestion/SplitRegion.lean) | `Congestion.Network.split_region` | Produce the two child lists of a recursive region from a membership mask. |
 | [Algorithms.Graph.Congestion.RepackRegion](../Algorithms/Graph/Congestion/RepackRegion.lean) | `Congestion.Network.repack_spec` | Replace a region by its two ordered children in place using one temporary array. |
 | [Algorithms.Graph.Congestion.RegionLoop](../Algorithms/Graph/Congestion/RegionLoop.lean) | `Congestion.Network.Traversal.controller_spec` | Run the stack controller, charging each local decision only at positive remaining depth. |
+| [Algorithms.Graph.Congestion.DecideRegion](../Algorithms/Graph/Congestion/DecideRegion.lean) | `Congestion.Network.Traversal.decideRegion_spec` | Skip zero-weight regions and select both child depths given the cut mask and two weights. |
 | [Algorithms.Graph.Congestion.RunLevel](../Algorithms/Graph/Congestion/RunLevel.lean) | `Congestion.Network.Traversal.level_spec` | Initialize the root, execute the stack controller and append one partition row. |
 | [Algorithms.Graph.Congestion.RunHierarchy](../Algorithms/Graph/Congestion/RunHierarchy.lean) | `Congestion.Network.Traversal.hierarchy_spec` | Execute all levels with one local decision routine and a shared workspace. |
 | [Algorithms.Graph.Congestion.Positive](../Algorithms/Graph/Congestion/Positive.lean) | `Congestion.Network.Input.positive_run` | Charge the external solver for the compact graph and the actual restricted family. |
@@ -492,6 +493,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Program.Unwind](../Algorithms/Machine/Program/Unwind.lean) | `Unwind.Trace.execute` | Compile a recursive descent and return into two loops, with separate checks for the successful and rejecting guards. |
 | [Algorithms.Machine.Program.Worklist](../Algorithms/Machine/Program/Worklist.lean) | `Worklist.execute` | Bound a stack loop from the charges for the items it visits, including guard costs. |
 | [Algorithms.Machine.Algebraic.Play](../Algorithms/Machine/Algebraic/Play.lean) | `Algebraic.play_spec` | Keep the countdown in an extra register while iterating a checked routine along a tape. |
+| [Algorithms.Machine.Algebraic.Literal](../Algorithms/Machine/Algebraic/Literal.lean) | `Algebraic.exec_rational` | Load any rational literal in a characteristic-zero field. |
 | [Algorithms.Machine.Algebraic.Routine](../Algorithms/Machine/Algebraic/Routine.lean) | `Routine.andThen`, `Routine.via`, `Routine.run`, `Routine.work` | For compatible representations, add costs on successive values. Charge adapters separately. One final halt. |
 | [Algorithms.Machine.RAM.Loop](../Algorithms/Machine/RAM/Loop.lean) | `Realizes.loop`, `Realizes.foldRange` | Supply invariant and step contract. Charge actual step prices, tests and back jumps. |
 | [Algorithms.Machine.RAM.Recursion](../Algorithms/Machine/RAM/Recursion.lean) | `Realizes.tailRec` | Strict rank decrease, block budget sums step+2 then adds 2 for exit. |

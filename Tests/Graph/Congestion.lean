@@ -1,5 +1,6 @@
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
+import Algorithms.Graph.Congestion.DecideRegion
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -46,6 +47,12 @@ example (b q i n : ℕ) : (Traversal.layout n b q i).next = Traversal.layout n b
 
 example (n q b : ℕ) (i : Fin b) :
     (Traversal.layout n b q i).limit ≤ Traversal.bound q n b := Traversal.fits_level n i.isLt
+
+example (P : Fin 2 → Fin 2) (A B : Finset (Fin 2))
+    (h : edge.weight P B = (71/72)*edge.weight P A) : edge.reduced P A B 2 := by
+  unfold reduced
+  rw [h]
+  norm_num
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)
