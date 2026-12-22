@@ -1,7 +1,8 @@
 import Algorithms.Graph.FairFlow.BuildForest
-import Algorithms.Graph.FairFlow.BuildTests
+import Algorithms.Graph.FairFlow.OwnerTables
 
-/-! The graph-dependent input includes one edge table and owner arrays. The sparse test pattern carries fixed signs scaled by one half, independent of capacities. -/
+/-! The owner arrays determine the seed, signed memberships and cost keys.
+This layout includes the three expanded pages in scan order. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Balance
 open MatrixAlgorithms MatrixAlgorithms.Workspace MatrixAlgorithms.Order RAMLib RAMLib.Weights
@@ -33,13 +34,13 @@ def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M
 
 def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (u v : V) : ℕ → Cells
-  | 3 => triples (unscaled C)
+  | 3 => signedCells o u
   | 0 => fields (0 : Vec (Fintype.card (Option I)+1))
   | 6 => keys (terminals u v)
   | 7 => ownerCells C u o
-  | 8 => keys (costIndex C)
+  | 8 => costCells o u
   | 2 => G.indexed.cells
-  | 5 => triples (seedTable C u)
+  | 5 => seedCells o u
   | _ => []
 
 def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
@@ -83,15 +84,21 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   have := dim.entries
   have other := fairData_valid dim room u v
   unfold stride at room
+  obtain ⟨π,signed,cost⟩ := signedCells_eq o u
+  obtain ⟨σ,seed⟩ := seedCells_eq o u
   unfold layoutData
   split
-  · exact triples_valid (unscaled C) (by simp; omega) (by omega) (by rw [balance_size]; omega)
+  · rw [signed]
+    exact triples_valid ((unscaled C).retain π) (by simp; omega) (by omega)
+      (by unfold nz; rw [balance_size]; omega)
   · exact fields_valid _
   · exact keys_valid _ (by omega)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
-  · exact keys_valid _ (by rw [Fintype.card_option]; omega)
+  · rw [cost]; exact keys_valid _ (by rw [Fintype.card_option]; omega)
   · exact other 2 (by decide)
-  · exact other 5 (by decide)
+  · rw [seed]
+    exact triples_valid ((seedTable C u).retain σ) (by rw [Fintype.card_option]; omega)
+      (by omega) (by rw [seed_size]; omega)
   simp [Record.Valid]
 
 end GraphAlgorithms.Congestion.Network.Balance

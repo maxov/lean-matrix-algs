@@ -26,15 +26,22 @@ theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length 
   have := dim.entries
   have := dim.rows
   have := dim.vertices
-  refine ⟨⟨Equiv.refl _,of_pages (i := 3) stored (by decide)
-    ((triples_size (unscaled C)).trans_lt (testsFit dim)),of_pages (i := 8) stored (by decide) ?_⟩,
+  obtain ⟨π,signed,cost⟩ := signedCells_eq o u
+  refine ⟨⟨π,?_,?_⟩,
     stored_fields (of_pages (i := 0) stored (by decide) ?_),
     ⟨of_pages (i := 2) stored (by decide) (graphFits dim),⟨?_,?_,?_,?_⟩,?_⟩,
     of_pages (i := 7) stored (by decide) size,
     ?_,?_,?_,?_,?_⟩
   all_goals try rw [regs]; rfl
-  · change (keys (costIndex C)).length < stride N
-    rw [keys,List.length_ofFn,balance_size,stride]; omega
+  · rw [← signed]
+    apply of_pages (i := 3) stored (by decide)
+    change (signedCells o u).length < _
+    rw [signed]
+    exact (triples_size _).trans_lt (testsFit dim)
+  · rw [← cost]
+    apply of_pages (i := 8) stored (by decide)
+    change (costCells o u).length < _
+    rw [cost,keys,List.length_ofFn,nz,balance_size,stride]; omega
   · change (fields (0 : Vec (Fintype.card (Option I)+1))).length < stride N
     rw [fields,List.length_ofFn,Fintype.card_option,stride]; omega
   · unfold stride; omega
@@ -89,7 +96,11 @@ theorem Built.instance (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
     (stored : OutputsSlice s.mem 64 (pages (stride N) 9 (layoutData G C o u v))) :
     Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c := by
-  exact h.from_pages dim ready raw term regs (of_pages (i := 2) stored (by decide) (graphFits dim))
-    (.ofPacked (of_pages (i := 5) stored (by decide) (seedFits dim u)))
+  refine h.from_pages dim ready raw term regs (of_pages (i := 2) stored (by decide) (graphFits dim))
+    (seed_page o u (of_pages (i := 5) stored (by decide) ?_))
+  change (seedCells o u).length < _
+  obtain ⟨π,eq⟩ := seedCells_eq o u
+  rw [eq,triples_size,← triples_size (seedTable C u)]
+  exact seedFits dim u
 
 end GraphAlgorithms.Congestion.Network.Balance

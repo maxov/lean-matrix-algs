@@ -2,7 +2,7 @@ import Algorithms.Matrix.Sparse.Bilinear
 import Algorithms.Matrix.Sparse.Compact
 import Algorithms.Matrix.Sparse.Compress
 import Algorithms.Matrix.Sparse.MulVec
-import Algorithms.Matrix.Sparse.Theory.Layered
+import Algorithms.Matrix.Sparse.Theory.OwnerScan
 import Algorithms.Matrix.Sparse.Theory.Select
 import Algorithms.Matrix.Sparse.Theory.Stream
 import Algorithms.Matrix.Sparse.Transpose

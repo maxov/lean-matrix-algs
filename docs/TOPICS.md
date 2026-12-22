@@ -52,6 +52,7 @@ Use the full import printed in the first column.
 | [Algorithms.Foundations.Sequence.Chains](../Algorithms/Foundations/Sequence/Chains.lean) | `Sequence.Buckets.linked_group` | Build linked lists per key from a sequence of distinct records. |
 | [Algorithms.Foundations.Sequence.Discovery](../Algorithms/Foundations/Sequence/Discovery.lean) | `Sequence.Search.Pending.prepend` | Compress pending depth-first search work by storing only list heads. |
 | [Algorithms.Foundations.Sequence.Suborder](../Algorithms/Foundations/Sequence/Suborder.lean) | `Sequence.suborder_scan` | Enumerate a subset in the order of an input scan. |
+| [Algorithms.Foundations.Sequence.Permutation](../Algorithms/Foundations/Sequence/Permutation.lean) | `Sequence.ofFn_permutation` | Identify a duplicate-free enumeration with a permutation of an indexed array. |
 | [Algorithms.Foundations.Sequence.Table](../Algorithms/Foundations/Sequence/Table.lean) | `Sequence.Rope.Indexed.locate`, `Sequence.Rope.fuse_spec`, `Sequence.Rope.chop_spec` | Indexed balanced paths, lazy weight shifts and parent-table writes for distinct payloads. |
 | [Algorithms.Matrix.Vector.Theory](../Algorithms/Matrix/Vector/Theory.lean) | `Vector.inner`, `Vector.squaredDistance_eq`, `Vector.weightedSquares` | Finite sums on two real vectors of common length, including zero. |
 | [Algorithms.Matrix.Dense.Theory](../Algorithms/Matrix/Dense/Theory.lean) | `Dense.mulVec_eq` | Rectangular product as a list of row dot products. |
@@ -61,6 +62,7 @@ Use the full import printed in the first column.
 | [Algorithms.Matrix.Sparse.Theory.Entries](../Algorithms/Matrix/Sparse/Theory/Entries.lean) | `COO.system_mul`, `COO.system_transpose` | Encode arbitrary weighted set systems with one entry per membership. |
 | [Algorithms.Matrix.Sparse.Theory.Select](../Algorithms/Matrix/Sparse/Theory/Select.lean) | `COO.system_spike` | Select one weighted set with a unit vector. |
 | [Algorithms.Matrix.Sparse.Theory.Layered](../Algorithms/Matrix/Sparse/Theory/Layered.lean) | `COO.Layered.ofDisjoint`, `COO.Layered.charge_sum` | Represent disjoint rows at each level by owner indices. Endpoint charges add up to the separation indicator. |
+| [Algorithms.Matrix.Sparse.Theory.OwnerScan](../Algorithms/Matrix/Sparse/Theory/OwnerScan.lean) | `COO.Layered.system_order`, `COO.Layered.scan_nodup` | Enumerate every membership exactly once from level owners, skipping missing entries. |
 | [Algorithms.Matrix.Order.Theory.Argmin](../Algorithms/Matrix/Order/Theory/Argmin.lean) | `Order.firstMin_le` | Select the first minimum in input order. |
 | [Algorithms.Matrix.RowMajor.Theory](../Algorithms/Matrix/RowMajor/Theory.lean) | `Dense.flat_apply`, `Dense.mul` | Row-major indexing and multiplication of compatible tables. |
 | [Algorithms.Matrix.Order.Theory.Median](../Algorithms/Matrix/Order/Theory/Median.lean) | `Tournament.sorted_middle`, `Tournament.middle_pair_pair` | Read the upper median from a sorted permutation, including ties. |
@@ -117,6 +119,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Interleave](../Algorithms/Matrix/Workspace/Interleave.lean) | `Workspace.interleave_spec`, `Workspace.copyWeights_spec` | Interleave coordinate arrays and extract a weight vector from the same page. |
 | [Algorithms.Matrix.Workspace.Operator](../Algorithms/Matrix/Workspace/Operator.lean) | `Workspace.apply_spec` | Call a certified rectangular operator without moving the matrix or the input vector. |
 | [Algorithms.Matrix.Workspace.Sparse](../Algorithms/Matrix/Workspace/Sparse.lean) | `Workspace.SparsePage.reordered`, `Workspace.SparsePage.forward`, `Workspace.SparsePage.adjoint` | Use either product on any resident coordinate array with the same matrix and entry count. |
+| [Algorithms.Matrix.Workspace.Owners](../Algorithms/Matrix/Workspace/Owners.lean) | `Workspace.SparsePage.ofOwners` | Read a sparse set system in owner order. |
 | [Algorithms.Matrix.Workspace.Pointwise](../Algorithms/Matrix/Workspace/Pointwise.lean) | `Workspace.zip_spec` | Run a parameterized binary operation with optional in-place updates. |
 | [Algorithms.Matrix.Workspace.Counter](../Algorithms/Matrix/Workspace/Counter.lean) | `Workspace.counted_spec` | Repeat a block with an exact real counter and bound storage at every instruction. |
 | [Algorithms.Matrix.Workspace.Transfers](../Algorithms/Matrix/Workspace/Transfers.lean) | `Workspace.transfer_spec` | Move balances between indexed entries and accumulate the weighted transfers in a second vector. |
@@ -285,8 +288,10 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 | [Algorithms.Graph.FairFlow.Theory.Validation](../Algorithms/Graph/FairFlow/Theory/Validation.lean) | `Congestion.Network.validationScore_zero` | Detect separation, capacity, conservation and fairness failures by a nonnegative score. |
 | [Algorithms.Graph.FairFlow.FairProgram](../Algorithms/Graph/FairFlow/FairProgram.lean) | `Congestion.Network.Balance.fair_program` | Run and check a fair cut and flow from prepared sparse tables through halt. |
 | [Algorithms.Graph.FairFlow.Theory.TestLevels](../Algorithms/Graph/FairFlow/Theory/TestLevels.lean) | `Congestion.Network.compactLayers` | Assign a level to each distinct compact test. |
+| [Algorithms.Graph.FairFlow.Theory.OwnerPattern](../Algorithms/Graph/FairFlow/Theory/OwnerPattern.lean) | `Congestion.Network.signedPositions_order` | Expand seed owners into positive and negative test entries, omitting the extra singleton. |
 | [Algorithms.Graph.FairFlow.BuildForest](../Algorithms/Graph/FairFlow/BuildForest.lean) | `Congestion.Network.Balance.buildForest_spec` | Generate both orientations of every edge, initialize the traversal stack, and form the terminal demand from two indices. |
 | [Algorithms.Graph.FairFlow.BuildEdges](../Algorithms/Graph/FairFlow/BuildEdges.lean) | `Congestion.Network.Balance.buildEdges_spec` | Derive boundary records and capacities from one edge array. |
+| [Algorithms.Graph.FairFlow.OwnerTables](../Algorithms/Graph/FairFlow/OwnerTables.lean) | `Congestion.Network.Balance.signedCells_eq` | Use the same permutation for the signed memberships and their cost indices. |
 | [Algorithms.Graph.FairFlow.BuildProgram](../Algorithms/Graph/FairFlow/BuildProgram.lean) | `Congestion.Network.Balance.layout_program` | Build seed costs and the signed test matrix, then compute, check and export a cut and flow in one execution. |
 | [Algorithms.Graph.FairFlow.ForestWalk](../Algorithms/Graph/FairFlow/ForestWalk.lean) | `Congestion.Network.Balance.ForestScan.discover_spec` | Construct the reverse discovery sequence from both orientations of the edges. |
 | [Algorithms.Graph.FairFlow.RepairProgram](../Algorithms/Graph/FairFlow/RepairProgram.lean) | `Congestion.Network.Balance.exact_program` | Repeat residual games, discover a spanning forest and route the remaining imbalance exactly. |

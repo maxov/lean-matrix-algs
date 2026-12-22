@@ -258,6 +258,15 @@ private def rows : Bool → Finset (Fin 3) := fun i => if i then {0} else {2}
 private def layout : MatrixAlgorithms.COO.Layered rows Bool :=
   MatrixAlgorithms.COO.Layered.ofDisjoint id (fun _ _ eq _ _ _ => eq)
 
+-- The extra singleton duplicates an existing set but has its own seed
+-- row. It contributes no extra signed entry or denominator lookup.
+example : (seedPositions layout 0).length = 3 ∧ (signedPositions layout 0).length = 4 ∧
+    (Balance.costCells layout 0).length = 4 := by
+  obtain ⟨_,seed⟩ := seedPositions_order layout 0
+  obtain ⟨_,signed⟩ := signedPositions_order layout 0
+  simp only [Balance.costCells,List.length_map,seed,signed,List.length_ofFn,seed_size,balance_size]
+  norm_num [testEntries,rows,Fintype.sum_bool]
+
 -- Only one copy of the three coordinate arrays is needed for both
 -- incidence actions and the boundary scan.
 example : net.indexed.cells.length = 12 := by

@@ -8,9 +8,9 @@ import Algorithms.Matrix.Workspace.Excess
 import Algorithms.Matrix.Workspace.Gather
 import Algorithms.Matrix.Workspace.Interleave
 import Algorithms.Matrix.Workspace.Linear
+import Algorithms.Matrix.Workspace.Owners
 import Algorithms.Matrix.Workspace.Payload
 import Algorithms.Matrix.Workspace.Report
-import Algorithms.Matrix.Workspace.Sparse
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Matrix.Workspace.Template
 import Algorithms.Matrix.Workspace.Transfers
