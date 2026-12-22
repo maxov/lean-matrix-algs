@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Vector.AffineRows
 import Algorithms.Matrix.Vector.Argmin
 import Algorithms.Matrix.Vector.Axpy
 import Algorithms.Matrix.Vector.Composition
