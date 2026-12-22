@@ -174,6 +174,8 @@ extracts the frame and count from the same execution.
 | Module | Try with `#check` | Representation and cost |
 |---|---|---|
 | [Algorithms.Matrix.Sparse.MulVec](../Algorithms/Matrix/Sparse/MulVec.lean) | `COO.mulVec_eq`, `COO.mulVec_call`, `COO.mulVec_exact`, `COO.mulVec_time`, `COO.mulVec_run`, `COO.mulVec_work` | Three coordinate arrays and x. Exactly 4m+16z+24 in the block and 4m+16z+25 through halt. O(m+z+1) work, width includes n. |
+| [Algorithms.Matrix.Sparse.Theory.Reindex](../Algorithms/Matrix/Sparse/Theory/Reindex.lean) | `COO.reindex_mul`, `COO.reindex_fold` | Transport sparse products and chains across a change of numbering without changing the stored entry count. |
+| [Algorithms.Matrix.Sparse.Chain](../Algorithms/Matrix/Sparse/Chain.lean) | `COO.Chain.run_spec`, `COO.Chain.cells_length_le` | Apply a variable-length sequence of square matrices in place using one scratch vector. |
 | [Algorithms.Matrix.Dense.MulVec](../Algorithms/Matrix/Dense/MulVec.lean) | `Dense.mulVec_eq`, `Dense.mulVec_call`, `Dense.mulVec_time`, `Dense.mulVec_run`, `Dense.mulVec_work` | x followed by length-prefixed rows. m(9n+11)+16. |
 | [Algorithms.Matrix.Sparse.Transpose](../Algorithms/Matrix/Sparse/Transpose.lean) | `COO.transpose_work` | Copy a coordinate table in transposed order, 21z+49. Use `COO.swap` for a mathematical view. |
 | [Algorithms.Matrix.RowMajor.Arithmetic](../Algorithms/Matrix/RowMajor/Arithmetic.lean) | `Dense.add_work`, `Dense.scale_work` | Flat tables, in-place sum 10mn+10 or scale 8mn+10. |

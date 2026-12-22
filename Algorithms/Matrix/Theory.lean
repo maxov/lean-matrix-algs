@@ -13,6 +13,7 @@ import Algorithms.Matrix.Order.Theory.Packed
 import Algorithms.Matrix.Order.Theory.Tournament
 import Algorithms.Matrix.Sparse.Theory.Compress
 import Algorithms.Matrix.Sparse.Theory.OwnerScan
+import Algorithms.Matrix.Sparse.Theory.Reindex
 import Algorithms.Matrix.Sparse.Theory.Select
 import Algorithms.Matrix.Sparse.Theory.Stream
 import Algorithms.Matrix.Vector.Theory
