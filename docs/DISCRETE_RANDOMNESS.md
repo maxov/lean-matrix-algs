@@ -77,3 +77,9 @@ Integer division and remainder on the product of the word and the
 bucket count suffice. A final store resets the draw cursor in the
 unused pivot slot. With N vertices and d pairs the decoder takes
 43 + 13N + 46d instructions, excluding pointer setup.
+
+[Input](../GraphAlgorithms/Sampled/Discrete/Input.lean) connects the
+generator memory to that decoder. [Loop](../GraphAlgorithms/Sampled/Discrete/Loop.lean)
+uses the live degree to advance a single cursor. If the total draw
+count fits the buffer, every round can read its row. The accounting adds
+four instructions per pivot and retains the charge for each bucket scan.
