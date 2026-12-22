@@ -56,4 +56,30 @@ theorem system_transpose [DecidableEq J] (y : I → ℝ) :
   rw [sum_coe_sort (S i) (fun k => if k = j then w i * y i else 0)]
   simp
 
+/-- A set system whose physical row numbers are supplied by the caller.
+The order of memberships and the column numbering are unchanged. -/
+def systemIn (e : I ≃ Fin (Fintype.card I)) :=
+  { system S w with
+    row := fun k => e ((Fintype.equivFin ((i : I) × ↥(S i))).symm k).1 }
+
+variable (e : I ≃ Fin (Fintype.card I))
+
+theorem systemIn_mul (x : J → ℝ) :
+    (systemIn S w e).matrix *ᵥ flatten x = (fun i => w i * ∑ j ∈ S i, x j) ∘ e.symm := by
+  classical
+  funext k
+  obtain ⟨i,rfl⟩ := e.surjective k
+  have eq := congrFun (system_mul S w x) (Fintype.equivFin I i)
+  rw [mul_apply,flatten_at] at eq
+  rw [mul_apply,Function.comp_apply,e.symm_apply_apply,← eq]
+  simp only [systemIn,system,entries,Equiv.apply_eq_iff_eq]
+
+theorem systemIn_transpose [DecidableEq J] (y : I → ℝ) :
+    (systemIn S w e).matrixᵀ *ᵥ (y ∘ e.symm) =
+      flatten (fun j => ∑ i, if j ∈ S i then w i * y i else 0) := by
+  rw [← system_transpose S w y,← matrix_swap,← matrix_swap]
+  funext k
+  rw [mul_apply,mul_apply]
+  simp only [swap,systemIn,system,entries,Function.comp_apply,Equiv.symm_apply_apply,flatten_at]
+
 end MatrixAlgorithms.COO

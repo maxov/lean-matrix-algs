@@ -59,7 +59,7 @@ Use the full import printed in the first column.
 | [Algorithms.Matrix.Sparse.Theory.Stream](../Algorithms/Matrix/Sparse/Theory/Stream.lean) | `COO.ofStream_entry`, `COO.ofStream_mul` | Restrict a list of triples to local coordinates, adding repeated entries. |
 | [Algorithms.Matrix.Sparse.Theory.Support](../Algorithms/Matrix/Sparse/Theory/Support.lean) | `COO.ofSupport_mul` | Encode a rectangular operator from a finite superset of its nonzero entries. |
 | [Algorithms.Matrix.Sparse.MulVec.Theory](../Algorithms/Matrix/Sparse/MulVec/Theory.lean) | `COO.mul_apply`, `COO.matrix_swap` | Sum stored contributions, or transpose by swapping row and column indices. |
-| [Algorithms.Matrix.Sparse.Theory.Entries](../Algorithms/Matrix/Sparse/Theory/Entries.lean) | `COO.system_mul`, `COO.system_transpose` | Encode arbitrary weighted set systems with one entry per membership. |
+| [Algorithms.Matrix.Sparse.Theory.Entries](../Algorithms/Matrix/Sparse/Theory/Entries.lean) | `COO.systemIn_mul`, `COO.systemIn_transpose` | Encode weighted set systems with any row numbering and one entry per membership. |
 | [Algorithms.Matrix.Sparse.Theory.Select](../Algorithms/Matrix/Sparse/Theory/Select.lean) | `COO.system_spike` | Select one weighted set with a unit vector. |
 | [Algorithms.Matrix.Sparse.Theory.Layered](../Algorithms/Matrix/Sparse/Theory/Layered.lean) | `COO.Layered.ofDisjoint`, `COO.Layered.charge_sum` | Represent disjoint rows at each level by owner indices. Endpoint charges add up to the separation indicator. |
 | [Algorithms.Matrix.Sparse.Theory.OwnerScan](../Algorithms/Matrix/Sparse/Theory/OwnerScan.lean) | `COO.Layered.system_order`, `COO.Layered.scan_nodup` | Enumerate every membership exactly once from level owners, skipping missing entries. |
@@ -119,7 +119,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Interleave](../Algorithms/Matrix/Workspace/Interleave.lean) | `Workspace.interleave_spec`, `Workspace.copyWeights_spec` | Interleave coordinate arrays and extract a weight vector from the same page. |
 | [Algorithms.Matrix.Workspace.Operator](../Algorithms/Matrix/Workspace/Operator.lean) | `Workspace.apply_spec` | Call a certified rectangular operator without moving the matrix or the input vector. |
 | [Algorithms.Matrix.Workspace.Sparse](../Algorithms/Matrix/Workspace/Sparse.lean) | `Workspace.SparsePage.reordered`, `Workspace.SparsePage.forward`, `Workspace.SparsePage.adjoint` | Use either product on any resident coordinate array with the same matrix and entry count. |
-| [Algorithms.Matrix.Workspace.Owners](../Algorithms/Matrix/Workspace/Owners.lean) | `Workspace.SparsePage.ofOwners` | Read a sparse set system in owner order. |
+| [Algorithms.Matrix.Workspace.Owners](../Algorithms/Matrix/Workspace/Owners.lean) | `Workspace.SparsePage.ofOwners`, `Workspace.coordinateCells_systemIn` | Read a sparse set system in owner order with a chosen row numbering. |
 | [Algorithms.Matrix.Workspace.Pointwise](../Algorithms/Matrix/Workspace/Pointwise.lean) | `Workspace.zip_spec` | Run a parameterized binary operation with optional in-place updates. |
 | [Algorithms.Matrix.Workspace.Counter](../Algorithms/Matrix/Workspace/Counter.lean) | `Workspace.counted_spec` | Repeat a block with an exact real counter and bound storage at every instruction. |
 | [Algorithms.Matrix.Workspace.Transfers](../Algorithms/Matrix/Workspace/Transfers.lean) | `Workspace.transfer_spec` | Move balances between indexed entries and accumulate the weighted transfers in a second vector. |

@@ -17,19 +17,26 @@ variable {I V L : Type} [Fintype I] [Fintype V] [Fintype L]
   {S : I → Finset V} {w : I → ℝ}
 
 omit [Fintype L] in
-theorem coordinateCells_system (π : Equiv.Perm (Fin (Fintype.card ((i : I) × ↥(S i))))) :
-    coordinateCells (List.ofFn ((system S w).positions ∘ π)) (flatten w) =
-      triplesEnc.encode ((system S w).retain π).triples := by
-  let A := (system S w).retain π
+theorem coordinateCells_systemIn (e : I ≃ Fin (Fintype.card I))
+    (π : Equiv.Perm (Fin (Fintype.card ((i : I) × ↥(S i))))) :
+    coordinateCells (List.ofFn ((systemIn S w e).positions ∘ π)) (w ∘ e.symm) =
+      triplesEnc.encode ((systemIn S w e).retain π).triples := by
+  let A := (systemIn S w e).retain π
   change _ = indexEnc.encode (indices A.row) ++ (indexEnc.encode (indices A.col) ++
     vectorEnc.encode (List.ofFn A.value))
   rw [index_cells,index_cells,vector_cells]
   simp only [coordinateCells,List.length_ofFn,List.map_ofFn]
-  have weights : (fun j => flatten w (A.row j)) = A.value := by
+  have weights : (fun j => w (e.symm (A.row j))) = A.value := by
     funext j
-    simp [A,retain,system,entries,flatten]
+    simp [A,retain,systemIn,system,entries,flatten]
   rw [← weights]
   rfl
+
+omit [Fintype L] in
+theorem coordinateCells_system (π : Equiv.Perm (Fin (Fintype.card ((i : I) × ↥(S i))))) :
+    coordinateCells (List.ofFn ((system S w).positions ∘ π)) (flatten w) =
+      triplesEnc.encode ((system S w).retain π).triples :=
+  coordinateCells_systemIn (S := S) (w := w) (Fintype.equivFin I) π
 
 omit [Fintype L] in
 theorem SparsePage.ofCoordinates

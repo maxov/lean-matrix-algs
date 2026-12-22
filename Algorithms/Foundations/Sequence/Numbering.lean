@@ -47,21 +47,35 @@ theorem pairedOrder_length (α : Type) [Fintype α] :
     (pairedOrder α).length = Fintype.card (α × Bool) := by
   simp [pairedOrder,List.length_product]
 
+/-- Adjacent positions for the two Boolean tags of each item.
+The caller chooses the enumeration of untagged items. -/
+def pairedNumbering (f : α → ℕ) (lt : ∀ a, f a < Fintype.card α)
+    (inj : Function.Injective f) : α × Bool ≃ Fin (Fintype.card (α × Bool)) := by
+  let pos (x : α × Bool) : Fin (Fintype.card (α × Bool)) :=
+    ⟨f x.1*2+x.2.toNat,by
+      have := lt x.1
+      rw [Fintype.card_prod,Fintype.card_bool]
+      cases x.2 <;> simp <;> omega⟩
+  refine Equiv.ofBijective pos ((Fintype.bijective_iff_injective_and_card _).mpr
+    ⟨?_,(Fintype.card_fin _).symm⟩)
+  rintro ⟨x,b⟩ ⟨y,c⟩ h
+  have eq : f x*2+b.toNat = f y*2+c.toNat := congrArg Fin.val h
+  have e : f x = f y := by cases b <;> cases c <;> simp at eq <;> omega
+  rw [inj e]
+  cases b <;> cases c <;> simp_all
+
 def pairedIndex (x : α × Bool) : ℕ :=
   (Fintype.equivFin α x.1).val*2 + x.2.toNat
 
-theorem pairedIndex_lt (x : α × Bool) : pairedIndex x < Fintype.card (α × Bool) := by
-  have := (Fintype.equivFin α x.1).isLt
-  rw [pairedIndex,Fintype.card_prod,Fintype.card_bool]
-  cases x.2 <;> simp; omega
+def pairedEquiv (α : Type) [Fintype α] :=
+  pairedNumbering (fun a => (Fintype.equivFin α a).val) (fun _ => Fin.isLt _)
+    (Fin.val_injective.comp (Fintype.equivFin α).injective)
 
-theorem pairedIndex_injective : Function.Injective (pairedIndex (α := α)) := by
-  rintro ⟨x,b⟩ ⟨y,c⟩ h
-  have eq : (Fintype.equivFin α x).val = (Fintype.equivFin α y).val := by
-    cases b <;> cases c <;> simp [pairedIndex] at h <;> omega
-  have := (Fintype.equivFin α).injective (Fin.ext eq)
-  subst y
-  cases b <;> cases c <;> simp_all [pairedIndex]
+theorem pairedIndex_lt (x : α × Bool) : pairedIndex x < Fintype.card (α × Bool) :=
+  (pairedEquiv α x).isLt
+
+theorem pairedIndex_injective : Function.Injective (pairedIndex (α := α)) :=
+  Fin.val_injective.comp (pairedEquiv α).injective
 
 namespace Buckets
 variable [DecidableEq V]

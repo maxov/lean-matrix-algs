@@ -10,23 +10,25 @@ variable {I V : Type} [Fintype I] [Fintype V] (S : I → Finset V) (w : I → �
 
 def positions {m n z : ℕ} (A : COO m n z) (i : Fin z) := (A.row i,A.col i)
 
-theorem system_positions_injective : Function.Injective (system S w).positions := by
+variable (e : I ≃ Fin (Fintype.card I))
+
+theorem systemIn_positions_injective : Function.Injective (systemIn S w e).positions := by
   intro x y h
   apply (Fintype.equivFin ((i : I) × ↥(S i))).symm.injective
-  simp only [positions,system,entries,Prod.mk.injEq,Equiv.apply_eq_iff_eq] at h
+  simp only [positions,systemIn,system,entries,Prod.mk.injEq,Equiv.apply_eq_iff_eq] at h
   exact Sigma.subtype_ext h.1 h.2
 
-theorem system_order {xs : List (Fin (Fintype.card I) × Fin (Fintype.card V))}
-    (nd : xs.Nodup) (mem : ∀ i v, (Fintype.equivFin I i,Fintype.equivFin V v) ∈ xs ↔ v ∈ S i) :
+theorem systemIn_order {xs : List (Fin (Fintype.card I) × Fin (Fintype.card V))}
+    (nd : xs.Nodup) (mem : ∀ i v, (e i,Fintype.equivFin V v) ∈ xs ↔ v ∈ S i) :
     ∃ π : Equiv.Perm (Fin (Fintype.card ((i : I) × ↥(S i)))),
-      xs = List.ofFn ((system S w).positions ∘ π) := by
-  apply RAMLib.Sequence.ofFn_permutation nd (system_positions_injective S w)
+      xs = List.ofFn ((systemIn S w e).positions ∘ π) := by
+  apply RAMLib.Sequence.ofFn_permutation nd (systemIn_positions_injective S w e)
   rintro ⟨i,v⟩
-  obtain ⟨i,rfl⟩ := (Fintype.equivFin I).surjective i
+  obtain ⟨i,rfl⟩ := e.surjective i
   obtain ⟨v,rfl⟩ := (Fintype.equivFin V).surjective v
   rw [mem]
   let order := Fintype.equivFin ((i : I) × ↥(S i))
-  let point (x : (i : I) × ↥(S i)) := (Fintype.equivFin I x.1,Fintype.equivFin V x.2.val)
+  let point (x : (i : I) × ↥(S i)) := (e x.1,Fintype.equivFin V x.2.val)
   change _ ↔ ∃ k, point (order.symm k) = _
   constructor
   · intro h
@@ -37,6 +39,15 @@ theorem system_order {xs : List (Fin (Fintype.card I) × Fin (Fintype.card V))}
   simp only [point,Prod.mk.injEq,Equiv.apply_eq_iff_eq] at h
   obtain ⟨rfl,rfl⟩ := h
   exact u.property
+
+theorem system_positions_injective : Function.Injective (system S w).positions :=
+  systemIn_positions_injective S w (Fintype.equivFin I)
+
+theorem system_order {xs : List (Fin (Fintype.card I) × Fin (Fintype.card V))}
+    (nd : xs.Nodup) (mem : ∀ i v, (Fintype.equivFin I i,Fintype.equivFin V v) ∈ xs ↔ v ∈ S i) :
+    ∃ π : Equiv.Perm (Fin (Fintype.card ((i : I) × ↥(S i)))),
+      xs = List.ofFn ((system S w).positions ∘ π) :=
+  systemIn_order S w (Fintype.equivFin I) nd mem
 
 end MatrixAlgorithms.COO
 
