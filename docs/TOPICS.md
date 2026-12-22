@@ -543,6 +543,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Traversal.BuildBuckets](../Algorithms/Machine/Traversal/BuildBuckets.lean) | `Algebraic.BucketTable.Building.insert`, `Algebraic.BucketTable.Building.finish` | Build linked stacks in uninitialized storage with a single advancing cursor. |
 | [Algorithms.Machine.Algebraic.ColumnScatter](../Algorithms/Machine/Algebraic/ColumnScatter.lean) | `Algebraic.Column.scatter_spec` | Scatter a sparse vector and keep its keys as a stack. |
 | [Algorithms.Machine.Algebraic.WordScatter](../Algorithms/Machine/Algebraic/WordScatter.lean) | `Algebraic.WordScatter.scatter_spec` | Install an indexed word column from records while preserving other cells. |
+| [Algorithms.Machine.Algebraic.Journal.Invoke](../Algorithms/Machine/Algebraic/Journal/Invoke.lean) | `Algebraic.Journal.invoke`, `Algebraic.Journal.call_size` | Execute a subroutine on ten registers and undo writes to its protected memory prefix. |
 | [Algorithms.Machine.Algebraic.Credit](../Algorithms/Machine/Algebraic/Credit.lean) | `Algebraic.Column.credit_spec` | Add a field value to an indexed entry while preserving the other keys. |
 | [Algorithms.Machine.Record.Index](../Algorithms/Machine/Record/Index.lean) | `Algebraic.Record.atIndex` | Access a record in a contiguous slice with fixed stride. |
 | [Algorithms.Machine.Record.Prepend](../Algorithms/Machine/Record/Prepend.lean) | `Algebraic.Record.prepend_spec` | Extend a slice backwards with a fixed record. |

@@ -2,6 +2,7 @@ import Algorithms.Machine.Algebraic.Allocation
 import Algorithms.Machine.Algebraic.Checked
 import Algorithms.Machine.Algebraic.ColumnScatter
 import Algorithms.Machine.Algebraic.Debit
+import Algorithms.Machine.Algebraic.Journal.Invoke
 import Algorithms.Machine.Algebraic.Negation
 import Algorithms.Machine.Algebraic.PairCredit
 import Algorithms.Machine.Algebraic.Play
@@ -9,7 +10,6 @@ import Algorithms.Machine.Algebraic.Region
 import Algorithms.Machine.Algebraic.Routine
 import Algorithms.Machine.Algebraic.Search
 import Algorithms.Machine.Algebraic.SetSlice
-import Algorithms.Machine.Algebraic.Spill.Invoke
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
 import Algorithms.Machine.Algebraic.WordProduct
