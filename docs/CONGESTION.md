@@ -24,9 +24,11 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [The RAM controller](../Algorithms/Graph/Congestion/RegionLoop.lean) pops two-word records and dispatches both branches. Its output stream, pending vertices, mask, scratch array and stack use 5n + 2(D + 1) cells in total, plus any additional space used by the decision routine. If that routine costs at most H times (region size + 1), the loop costs at most (H + 34) times the traversal bound, plus two. At zero remaining depth the controller skips the routine entirely. [Prepares](../Algorithms/Graph/Congestion/RegionLoop.lean) still requires the positive-depth decisions, including the actual split mask and child depths for each reachable region.
 
-[The decision routine](../Algorithms/Graph/Congestion/DecideRegion.lean) separates two local tasks. The first computes the parent weight. Only a positive result calls the second routine, which produces the trim mask and the right child's weight. [The shrink test](../Algorithms/Graph/Congestion/Shrink.lean) computes both depths in at most seven instructions. It recurses on the right if the child weight is at most 71/72 of the parent weight, including equality. The combined decision bound adds eight to the sum of the two per-record prices. Both local tasks remain hypotheses for general graphs.
+[The decision routine](../Algorithms/Graph/Congestion/DecideRegion.lean) separates two local tasks. The first computes the parent weight. Only a positive result calls the second routine, which produces the trim mask and the right child's weight. [The shrink test](../Algorithms/Graph/Congestion/Shrink.lean) computes both depths in at most seven instructions. It recurses on the right if the child weight is at most 71/72 of the parent weight, including equality. The combined decision bound adds eight to the sum of the two per-record prices. The next two results implement the first task.
 
 [Measuring a region](../Algorithms/Graph/Congestion/MeasureRegion.lean) takes at most 13 times its region size plus six instructions. It needs a linked adjacency directory and a table containing the previous label for each active vertex and a sentinel for every other vertex. The [row scan](../Algorithms/Matrix/Indexed/SumRows.lean) leaves memory unchanged. The charge includes the two incidences of a loop, whose contribution is zero. Preparing the directory and restricted labels is outside this bound.
+
+[The combined weight pass](../Algorithms/Graph/Congestion/Weigh.lean) reads the previous row and uses a [sparse copy and reset](../Algorithms/Matrix/Indexed/SparseCopy.lean) to install and remove just the active labels. It restores all memory and takes at most 29 times the region size plus 20 instructions. [weightedHierarchy](../Algorithms/Graph/Congestion/WeightedHierarchy.lean) includes this pass at all levels. Given the adjacency directory, an initially blank label table, and an identity row, it returns the identity followed by the generated rows in the order required by suffix refinement. If the remaining callback costs H per unit of traversal work, the local price in the controller is H + 37. The callback still has to compute the cut-matching and trimming result, materialize its mask, and supply the right child's weight.
 
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
@@ -56,7 +58,7 @@ import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.MeasureRegion
+import Algorithms.Graph.Congestion.WeightedHierarchy
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -116,6 +118,8 @@ open GraphAlgorithms.Congestion
 #check Network.Traversal.Layout.space
 #check Network.Traversal.controller_spec
 #check Network.Traversal.measure_spec
+#check Network.Traversal.WeightInput.weighs
+#check Network.Traversal.weightedHierarchy
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec

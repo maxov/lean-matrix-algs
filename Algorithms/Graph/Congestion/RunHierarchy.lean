@@ -28,7 +28,7 @@ structure Rows (b q endAt : ℕ) (s : Data real 25) (r : Record V) (d : D) : Pro
 
 def Local (G : Network V E) (b k w q H endAt : ℕ) (s : Data real 25) (body : Block)
     (r : Record V) (t : Fin (depth b) → Draw V b k) :=
-  ∀ d, Rows b q endAt s r d →
+  r.1.length < b → ∀ d, Rows b q endAt s r d →
     Prepares G r.1 (layout (Fintype.card V) b q r.1.length) (Fintype.equivFin V)
       (root t) w H endAt d body
 
@@ -57,7 +57,7 @@ theorem hierarchy_spec {tape : Tape V b k}
     0 1 (level body) (G.advance b k) _ (Rows b q endAt s)
     (fun _ _ h => ⟨h.head.zero,h.head.one⟩) (by
       rintro r a d ⟨hi,prep⟩ h
-      obtain ⟨u,go,next,rows,fr⟩ := level_spec r a (prep d h)
+      obtain ⟨u,go,next,rows,fr⟩ := level_spec r a (prep hi d h)
         ((fits_level _ hi).trans limit) room h.head h.rows
       exact ⟨u,go,next,rows,fun j hj => (fr j (hj.imp_left
         (fun lt => lt.trans_le (Nat.le_add_right ..)))).trans (h.keep j hj)⟩)

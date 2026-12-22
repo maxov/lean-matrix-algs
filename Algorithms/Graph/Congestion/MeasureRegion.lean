@@ -45,7 +45,7 @@ theorem measure_spec (adj : G.Adjacency q)
     (cur : s.regs 14 = .inl j) (length : s.regs 2 = .inl A.card)
     (endAt : j+A.card < 2^w) (src : OutputsSlice s.mem j (vertices e A)) :
     ∃ t, ExecWithin w measure s t (G.regionSize A*13+6) ∧ t.mem = s.mem ∧
-      t.regs 8 = .inr (G.weight P A) ∧ t.regs 11 = .inr 0 := by
+      t.regs 8 = .inr (G.weight P A) ∧ t.regs 11 = .inr 0 ∧ t.regs 7 = .inl (j+A.card) := by
   have move := exec_copy (dst := 3) cur (by omega : j < 2^w)
   have add := exec_wordAdd (x := s.set 3 (.inl j)) (dst := 7) (a := 14) (b := 2) (u := j)
     (v := A.card) cur length endAt
@@ -58,7 +58,8 @@ theorem measure_spec (adj : G.Adjacency q)
     (by rw [len]; rfl) rfl (by rw [len]; exact endAt)
   rw [rows_weight adj] at out
   have cost := rows_cost adj A
-  refine ⟨t,?_,mem,out,(Frame.saved run 11 (by decide)).trans rfl⟩
+  refine ⟨t,?_,mem,out,(Frame.saved run 11 (by decide)).trans rfl,
+    (Frame.saved run 7 (by decide)).trans rfl⟩
   have zero := exec_zero (s := u) (dst := 8) (w := w)
   have flag := exec_zero (s := u.set 8 (.inr 0)) (dst := 11) (w := w)
   exact (move.within.seq (add.within.seq (zero.within.seq (flag.within.seq run)))).mono (by omega)

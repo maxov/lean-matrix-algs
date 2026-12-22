@@ -1,6 +1,6 @@
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.MeasureRegion
+import Algorithms.Graph.Congestion.WeightedHierarchy
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Construction
 import Algorithms.Graph.Congestion.Theory.Reduction
@@ -59,6 +59,10 @@ example (q : RAMLib.Sequence.Buckets (Fin 2) (Unit ⊕ Unit)) (h : edge.Adjacenc
   have len := h.count v
   rw [Nat.add_comm] at len
   fin_cases v <;> simpa [edge,records] using len
+
+example (A : Finset (Fin 2)) (v : Fin 2) (off : v ∉ A) :
+    Traversal.restricted (Equiv.refl (Fin 2)) id A v = none := by
+  simp [Traversal.restricted,off]
 
 private theorem input : edge.Input 8 := by
   have h := input_bounded (G := edge) (W := 1) (fun _ => le_rfl)
