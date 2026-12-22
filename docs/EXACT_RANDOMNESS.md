@@ -9,11 +9,11 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Prove a reusable exact sampling rule with fixed-width digits, adaptive continuation costs and a finite truncation bound.
 - [x] Implement exact uniform sampling on an interleaved flat program and verify its public execution contract.
 - [x] Verify an independent algorithm using the new execution contract.
-- [ ] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
+- [x] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
 - [x] Implement exact nonnegative weighted sampling.
 - [x] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
-- [ ] Verify exact factor construction, convergence and resource bounds.
-- [ ] Provide a bounded, always-returning implementation with explicit error accounting.
+- [x] Verify exact factor construction, convergence and resource bounds.
+- [x] Provide a bounded, always-returning implementation with explicit error accounting.
 - [ ] Verify parameter preparation, encoded input conventions and initialization.
 - [ ] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
 - [ ] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
@@ -127,3 +127,20 @@ relates the final store and scan count to the original process. The
 [execution cost rule](../GraphAlgorithms/Sampled/Online/Cost.lean)
 uses E[draws] and E[scans] ≤ 2(m+n)r(1+⌈log₂ n⌉). Its deadline uses
 the respective tail bounds and a separate charge per random choice.
+
+[Factor](../GraphAlgorithms/Sampled/Online/Factor.lean) and
+[Solve](../GraphAlgorithms/Sampled/Online/Solve.lean) start at a compact
+input containing the graph, the vector and the integer parameters. They
+include preparation, execution and halt. [Verified](../GraphAlgorithms/Sampled/Online/Guarantee.lean)
+gives the exact law for bounded observables of the returned data, a
+spectral or energy error bound of 1/k on completed paths and a timeout
+bound of 3/k plus the sum of per-call risks in expectation. The expected
+number of edits is read from the actual output header. These conclusions
+also cover a [fallback program](../GraphAlgorithms/Sampled/Online/Fallback.lean)
+which writes a zero factor or vector in 4n+11 steps. Its entire activation
+probability counts against bounded accuracy.
+
+[Space](../RAMLib/Randomized/Space.lean) bounds changed memory on every
+prefix, including a private word generator invoked from fixed scratch.
+With clock T the bound is T+C cells. The same module proves the metered
+query bound pathwise and the expected space envelope.
