@@ -50,6 +50,31 @@ def Run (P : V → V) (ps : List (V → V)) (w : ℕ) :=
   InputFits w xs ∧ (∃ j, ExecutesSlice w (program.program 7) (.initList (.inl 0) xs) ys j ∧
     j ≤ T+1) ∧ ∀ fuel, Clock.Space w (program.program 7) fuel (.initList (.inl 0) xs) T
 
+theorem write_spec {q p : ℕ} (P : V → V) (ps : List (V → V))
+    (cur : Levels.Cursor (Fintype.card V) 1 p q p (ps.length+1) s)
+    (val : s.regs 14 = .inl ((ps.length+1)*Fintype.card V+1))
+    (room : p+(ps.length+2)*(Fintype.card V+1) < 2^w)
+    (before : q+(ps.length+1)*Fintype.card V ≤ p)
+    (data : OutputsSlice s.mem q ((concreteLevels (Fintype.equivFin V) P ps).flatMap
+      (Refinement.row (Fintype.equivFin V)))) :
+    ∃ t, ExecWithin w Levels.table s t ((ps.length+1)*(Fintype.card V*8+12)+Fintype.card V*6+9) ∧
+      t.regs 7 = .inl p ∧ OutputsSlice t.mem p
+        (Balance.queryCells (layers (concreteLevels (Fintype.equivFin V) P ps))) ∧
+      Kernel.Outside s t p ((ps.length+2)*(Fintype.card V+1)) := by
+  let qs := concreteLevels (Fintype.equivFin V) P ps
+  have len : qs.length = ps.length+1 :=
+    (concreteLevels_same _ P ps).length_eq.symm.trans (levels_length P ps)
+  have num : (arrays qs).length = ps.length+1 := by simp [arrays,len]
+  rw [← num] at cur val
+  obtain ⟨t,write,start,table,fr⟩ := Levels.table_spec (w := w) (arrays qs) cur val
+    (by rw [num]; exact room) (by rw [num]; exact before) (by
+      rw [arrays,List.flatMap_map]
+      exact data)
+  rw [num] at write fr
+  rw [← len] at num
+  rw [num,← query_rows] at table
+  exact ⟨t,write,start,table,fr⟩
+
 theorem program_spec (P : V → V) (ps : List (V → V)) (zero : s.regs 0 = .inl 0)
     (src : OutputsSlice s.mem 0 (Refinement.cells (Fintype.equivFin V) ps.length (P :: ps)))
     (room : limit (Fintype.card V) ps.length < 2^w) :
@@ -58,10 +83,6 @@ theorem program_spec (P : V → V) (ps : List (V → V)) (zero : s.regs 0 = .inl
       OutputsSlice t.mem (Refinement.scratch (Fintype.card V) ps.length)
         (Balance.queryCells (layers (concreteLevels (Fintype.equivFin V) P ps))) := by
   let e := Fintype.equivFin V
-  let qs := concreteLevels e P ps
-  have len : qs.length = ps.length+1 :=
-    (concreteLevels_same e P ps).length_eq.symm.trans (levels_length P ps)
-  have num : (arrays qs).length = ps.length+1 := by simp [arrays,len]
   have le : ps.length+2 ≤ (ps.length+2)*(Fintype.card V+1) := Nat.le_mul_of_pos_right _ (by omega)
   unfold limit at room
   have small : ps.length+1 < 2^w := by omega
@@ -69,15 +90,8 @@ theorem program_spec (P : V → V) (ps : List (V → V)) (zero : s.regs 0 = .inl
     (by omega : ps.length < 2^w) (by omega)
   rw [Refinement.cells,outputsSlice_cons,outputsSlice_cons] at out
   obtain ⟨z,init,cur,val,mem⟩ := setup_spec h out.2.1 (by omega) small
-  rw [← num] at cur val
-  have data : OutputsSlice z.mem 2 ((arrays qs).flatMap Levels.words) := by
-    rw [mem,arrays,List.flatMap_map]
-    exact out.2.2
-  obtain ⟨t,write,start,table,_⟩ := Levels.table_spec (w := w) (arrays qs) cur val
-    (by rw [num,show ps.length+1+1 = ps.length+2 by rfl]; omega) (by rw [num,Refinement.scratch,Nat.succ_mul]; omega) data
-  rw [num] at write
-  rw [← len] at num
-  rw [num,← query_rows] at table
+  obtain ⟨t,write,start,table,_⟩ := write_spec (w := w) P ps cur val (by omega)
+    (by rw [Refinement.scratch,Nat.succ_mul]; omega) (by rw [mem]; exact out.2.2)
   exact ⟨t,(scan.seq (init.within.seq write)).mono (le_of_eq (by unfold time; ring)),start,table⟩
 
 theorem run (P : V → V) (ps : List (V → V)) (wide : 8 ≤ w)
