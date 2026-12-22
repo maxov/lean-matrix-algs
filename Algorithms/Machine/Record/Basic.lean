@@ -18,6 +18,18 @@ def Packed (s : Data (model K less) r) : ℕ → List (ℕ ⊕ K) → Prop
 
 def Valid (w : ℕ) (vs : List (ℕ ⊕ K)) := ∀ v ∈ vs, admissible w v = true
 
+omit [Field K] [DecidableEq K] in
+theorem Valid.widen {k : ℕ} (h : Valid k vs) (le : 2^k ≤ 2^w) : Valid w vs := by
+  intro v hv
+  cases v with
+  | inr => rfl
+  | inl i => exact decide_eq_true (lt_of_lt_of_le (of_decide_eq_true (h _ hv) : i < 2^k) le)
+
+omit [Field K] [DecidableEq K] in
+theorem Valid.append {xs ys : List (ℕ ⊕ K)} (h : Valid w xs) (g : Valid w ys) :
+    Valid w (xs ++ ys) :=
+  fun v hv => (List.mem_append.mp hv).elim (h v) (g v)
+
 def emit (ptr one : Fin r) : List (Fin r) → Code (model K less) r
   | [] => .skip
   | i::is => .seq (.op (.store ptr i)) <|

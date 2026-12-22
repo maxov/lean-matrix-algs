@@ -1,7 +1,7 @@
 import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.CoreStream
 import Algorithms.Graph.Congestion.EngineCall
-import Algorithms.Graph.Congestion.EngineInitialize
+import Algorithms.Graph.Congestion.EngineSeal
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.Congestion.Prepare
