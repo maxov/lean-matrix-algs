@@ -1,6 +1,7 @@
 module
 
 public import Algorithms.Machine.Randomness.Sampling.Words.Shared
+public import Algorithms.Foundations.Probability.Uniform
 public import Algorithms.Machine.Randomness.Sampling.Meter
 public import Algorithms.Machine.RAM.Clock
 
@@ -12,8 +13,7 @@ namespace RAMLib.Words
 open Cslib GenericRAM GenericRAM.Algebraic
 noncomputable section
 
-open scoped Classical in
-def miss (P : Prop) : ℝ := if P then 0 else 1
+export RAMLib.Random (miss)
 
 abbrev Output := List (ℕ ⊕ ℝ)
 

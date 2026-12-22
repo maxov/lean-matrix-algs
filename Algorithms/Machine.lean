@@ -17,6 +17,8 @@ import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
 import Algorithms.Machine.RAM.Invoke
 import Algorithms.Machine.RAM.Recursion
+import Algorithms.Machine.Randomness.Online.Buffer
+import Algorithms.Machine.Randomness.Online.Event
 import Algorithms.Machine.Randomness.Online.Expectation
 import Algorithms.Machine.Randomness.Online.Rejection
 import Algorithms.Machine.Randomness.Online.Space
