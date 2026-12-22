@@ -2,7 +2,7 @@ import Algorithms.Machine.Algebraic.Allocation
 import Algorithms.Machine.Algebraic.Checked
 import Algorithms.Machine.Algebraic.ColumnScatter
 import Algorithms.Machine.Algebraic.Debit
-import Algorithms.Machine.Algebraic.Journal.Invoke
+import Algorithms.Machine.Algebraic.Exchange.Invoke
 import Algorithms.Machine.Algebraic.Negation
 import Algorithms.Machine.Algebraic.PairCredit
 import Algorithms.Machine.Algebraic.Play

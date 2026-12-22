@@ -9,5 +9,6 @@ import Tests.Foundations.Branches
 import Tests.Foundations.PathQuery
 import Tests.Foundations.Spill
 import Tests.Foundations.Journal
+import Tests.Foundations.Exchange
 
 /-! Regression suite for RAMLib. Part of the separate `Tests` target. -/
