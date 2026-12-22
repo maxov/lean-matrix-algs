@@ -299,7 +299,7 @@ and sampled elimination see the [graph guide](../Algorithms/Graph/README.md).
 
 ### Congestion approximators and fair flows
 
-The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remaining cost assumptions.
+The [proof guide](CONGESTION.md) covers the compiled program, probability bound and corrected trimming argument.
 
 | Module | Try with `#check` | Guarantee |
 |---|---|---|
@@ -377,6 +377,8 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 | [Algorithms.Graph.FairFlow.CompileMatching](../Algorithms/Graph/FairFlow/CompileMatching.lean) | `Congestion.Network.compile_matching` | Execute both regional solvers, leaving the conversion from flow to shipments as a parameter. |
 | [Algorithms.Graph.FairFlow.CompileForest](../Algorithms/Graph/FairFlow/CompileForest.lean) | `Congestion.Network.compile_forest` | Share the initialized forest over all hierarchy levels and charge setup once. |
 | [Algorithms.Graph.FairFlow.FinishForest](../Algorithms/Graph/FairFlow/FinishForest.lean) | `Congestion.Network.Regional.finishForest_spec` | Complete the sparse header, run extraction and convert shipments to local coordinates using the released journal. |
+| [Algorithms.Graph.FairFlow.RunExtraction](../Algorithms/Graph/FairFlow/RunExtraction.lean) | `Congestion.Network.Traversal.runExtraction` | Extract local shipments from the computed flow while preserving the regional tables. |
+| [Algorithms.Graph.FairFlow.VerifiedApproximator](../Algorithms/Graph/FairFlow/VerifiedApproximator.lean) | `Congestion.Network.verified_approximator` | Construct a congestion approximator from the original graph on the online algebraic RAM. |
 | [Algorithms.Graph.FairFlow.UpdateStream](../Algorithms/Graph/FairFlow/UpdateStream.lean) | `Congestion.Network.Traversal.update_of_fair`, `Congestion.Network.Traversal.orderedLayer_advances` | Represent a matching update in traversal order and prove its effect on every future projection. |
 | [Algorithms.Graph.FairFlow.ProduceLayer](../Algorithms/Graph/FairFlow/ProduceLayer.lean) | `Congestion.Network.Traversal.ProducesLayers.replies` | Append a single sparse update to the projection history and preserve all earlier records. |
 | [Algorithms.Graph.FairFlow.GameCandidate](../Algorithms/Graph/FairFlow/GameCandidate.lean) | `Congestion.Network.Traversal.game_candidate` | Identify the surviving vertices and transfer stream from the validated matching candidate. |

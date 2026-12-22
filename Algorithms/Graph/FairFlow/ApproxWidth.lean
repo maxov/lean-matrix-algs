@@ -19,6 +19,11 @@ def widthUsing (G : Network V E) (code : Builder) (limit : ℕ) :=
   max (inputWidth G.autoBits (Fintype.card V) (Fintype.card E))
     (Nat.log2 (max limit (withSigns (finishUsing code)).size)+1)
 
+omit [DecidableEq E] [DecidableEq V] in
+theorem widthUsing_fits (G : Network V E) (code : Builder) (limit : ℕ) :
+    max limit (withSigns (finishUsing code)).size < 2^G.widthUsing code limit :=
+  Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..))
+
 def approxWidth (G : Network V E) (game : Block) (extra : ℕ) :=
   G.widthUsing (fromGraph game) (G.approxSpace extra)
 
@@ -37,8 +42,7 @@ theorem compile_using {code : Builder} {limit : ℕ}
       BuildRows G.solverGraph G.solverOrder B G.tableStart (directory G.tableStart B N)
         (G.widthUsing code limit) R limit code) :
     G.CompiledUsing code R limit := by
-  have fits : max limit (withSigns (finishUsing code)).size < 2^G.widthUsing code limit :=
-    Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..))
+  have fits := G.widthUsing_fits code limit
   have room := (le_max_left ..).trans_lt fits
   exact ⟨online_using (le_max_left ..) ((le_max_right ..).trans_lt fits) (build room)
     space room,G.approxTime_le R⟩
