@@ -1,3 +1,5 @@
+import Algorithms.Graph.FairFlow.ApproximatorCost
+import Algorithms.Graph.FairFlow.ApproximatorShape
 import Algorithms.Graph.FairFlow.EmitOrdinary
 import Algorithms.Graph.FairFlow.RegionalPayload
 import Algorithms.Graph.FairFlow.Theory.EdgeOrder
@@ -270,6 +272,28 @@ private def nullGraph : Network (Fin 0) (Fin 0) where
   dst := Fin.elim0
   cap := Fin.elim0
   nonneg i := i.elim0
+
+-- The complete compiler covers parallel edges, a loop and an isolated vertex.
+example :
+    net.RunUsing net.approximatorCode (approximatorRate net.autoBits)
+      (net.widthUsing net.approximatorCode net.approximatorLimit) (le_max_left ..) :=
+  net.verified_approximator.1
+
+-- Move the positive capacity from a loop to a non-loop. The input
+-- changes but the same compiled instructions run in both cases.
+example : programUsing onlyLoop.approximatorCode =
+    programUsing (fractional 3 (by norm_num)).approximatorCode :=
+  (same_approximator (G := onlyLoop) (H := fractional 3 (by norm_num)) rfl rfl rfl rfl).1
+
+example (a : ℝ) (ha : 0 ≤ a) :
+    let G := fractional a ha
+    G.approxTime (approximatorRate G.autoBits) ≤ 2^560*G.autoBits^51*7 := by
+  have size : Fintype.card (Fin 2)+2*Fintype.card Bool+1 = 7 := by decide
+  exact size ▸ (fractional a ha).approximator_time
+
+example : nullGraph.CompiledUsing nullGraph.approximatorCode
+    (approximatorRate nullGraph.autoBits) nullGraph.approximatorLimit :=
+  nullGraph.verified_approximator
 
 example : nullGraph.SetupRun ∧ nullGraph.autoBits = 1 := by
   refine ⟨nullGraph.setup_run,?_⟩

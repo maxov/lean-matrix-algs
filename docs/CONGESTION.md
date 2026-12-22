@@ -6,7 +6,7 @@ Start with [Network.verified_approximator](../Algorithms/Graph/FairFlow/Verified
 
 **Input and guarantee.** The [general theorem](../Algorithms/Graph/FairFlow/VerifiedApproximator.lean) takes a finite undirected network with nonnegative real capacities. It allows loops, parallel edges, disconnected components and isolated vertices. Drop zero-capacity edges and take μ to be the smallest remaining capacity, or 1 if none remain. Let b be one plus the base-two integer logarithm of 4n³ + ⌈2∑ₑ cₑ/μ⌉, using zero for the integer logarithm of zero. With a uniform sign tape, failure probability is at most 2⁻ᵇ. A single successful family works for all demands on the original graph with approximation factor at most 2⁵⁶ b⁷. [sampled_evaluates](../Algorithms/Graph/FairFlow/Apply.lean) includes both sparse products at address width 2b+10.
 
-**Execution model.** The compiler specializes workspace addresses and word width to the network dimensions, live edge count and b. The [25-register algebraic RAM](../Algorithms/Graph/FairFlow/OnlineApprox.lean) starts from the original arrays, uses exact real operations and requests one uniform bit at a time. It computes the fair flows, extracts the shipments and writes the refined partitions. The failure bound includes faults, missed deadlines and incorrect results. The caller supplies no solver, extraction procedure or cost hypothesis. The [expected number of bit requests](../Algorithms/Graph/FairFlow/Bits.lean) is at most 6,193,152 b⁴n, counting unsuccessful runs too.
+**Execution model.** [Network.same_approximator](../Algorithms/Graph/FairFlow/ApproximatorShape.lean) proves that the vertex count n, original edge count m, live edge count and b determine the entire program, word width and deadline. The [25-register algebraic RAM](../Algorithms/Graph/FairFlow/OnlineApprox.lean) starts from the original arrays, uses exact real operations and requests one uniform bit at a time. It computes the fair flows, extracts the shipments and writes the refined partitions. The failure bound includes faults, missed deadlines and incorrect results. The caller supplies no solver, extraction procedure or cost hypothesis. The [instruction deadline](../Algorithms/Graph/FairFlow/ApproximatorCost.lean) is at most 2⁵⁶⁰ b⁵¹(n + 2m + 1). The [expected number of bit requests](../Algorithms/Graph/FairFlow/Bits.lean) is at most 6,193,152 b⁴n, counting unsuccessful runs too.
 
 [**Computing the unit**](../Algorithms/Graph/FairFlow/Units.lean) takes three length-prefixed arrays of endpoints and weights followed by n. The [RAM scan](../Algorithms/Graph/Incidence/Unit.lean) scales the weights in place and appends μ in at most 21m + 28 instructions through halt. The output keeps the original slots, including all zeros.
 
@@ -128,7 +128,8 @@ import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.VerifiedApproximator
+import Algorithms.Graph.FairFlow.ApproximatorCost
+import Algorithms.Graph.FairFlow.ApproximatorShape
 import Algorithms.Graph.FairFlow.RegionalLabels
 import Algorithms.Graph.FairFlow.RegionalStream
 import Algorithms.Graph.FairFlow.RegionalOutput
@@ -230,6 +231,8 @@ open GraphAlgorithms.Congestion
 #check Network.compile_forest
 #check Network.Traversal.runExtraction
 #check Network.verified_approximator
+#check Network.same_approximator
+#check Network.approximator_time
 #check Network.Traversal.RoundFrame.prune
 #check Network.Traversal.WeightInput.buildTables
 #check Network.Traversal.TableMask.fromTable
@@ -347,6 +350,8 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 [ComputedCall](../Algorithms/Graph/FairFlow/Theory/Hierarchy.lean) records that the compact answer passed a finite check and the routine returned its padded value. The interface allows arbitrary inputs including exact requests, so it retains a classical reference branch. [Input.computed](../Algorithms/Graph/FairFlow/Theory/Generate.lean) proves that no such fallback occurs on the certified event. [Input.computed_flow](../Algorithms/Graph/FairFlow/Theory/Generate.lean) applies the same algorithm on the original graph. For 0 < ε ≤ 1 and Y ≥ 1/ε it produces a feasible flow, its value and a separating cut within a factor 1+ε. This gives a polynomial dependence on Y. The sharper inverse-linear dependence in the §6 solver contract remains separate.
 
 ## Work and external results
+
+* [Network.approximator_time](../Algorithms/Graph/FairFlow/ApproximatorCost.lean) bounds the full online run. The proof reuses the [power bound library](../Algorithms/Foundations/Arithmetic/PowerBound.lean) to combine the fair solver, shipment extraction, repeated rounds and initialization. The regional price R is at most 2⁵⁵¹ b⁴⁹. Substitution into the [controller bound](../Algorithms/Graph/FairFlow/OnlineCost.lean) gives 2⁵⁶⁰ b⁵¹(n + 2m + 1). When positive capacities have polynomially bounded ratio, b is logarithmic in the graph size. This is an exact real operation count. [Regression tests](../Tests/Graph/FairFlow.lean) cover an empty network, parallel edges, a loop, an isolated vertex and zero or fractional capacities.
 
 * [Input.scheduled](../Algorithms/Graph/FairFlow/Construction.lean) uses an explicit polynomial F = [scheduledRate b](../Algorithms/Graph/FairFlow/Theory/Fee.lean). [The degree bound](../Algorithms/Graph/FairFlow/Theory/Growth.lean) gives F ≤ 2⁵¹² b⁴⁶ when b ≥ 1. The bound is 2⁵⁷(F+H+1)b⁶(n+2m). The [meter](../Algorithms/Graph/FairFlow/Theory/Bill.lean) counts comparisons and scans alongside sparse kernel instructions and the [measured forest runs](../Algorithms/Graph/Congestion/MatchingRun.lean). The [probe budget](../Algorithms/Graph/FairFlow/Theory/ProbeCost.lean) covers all rounds even on an early exit. [BalanceRuns](../Algorithms/Graph/FairFlow/Kernels.lean) checks exact real-RAM instruction counts from encoded inputs for the incidence and test matrices in both directions, including halt. Width 2b+10 suffices for addressing these calls and the projection kernels. This width gives no bound on real-number precision. This modular accounting charges H for local preparation and representation. The [compiled program](../Algorithms/Graph/FairFlow/VerifiedApproximator.lean) includes the instructions for both.
 
