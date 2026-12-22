@@ -14,7 +14,7 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
 - [x] Verify exact factor construction, convergence and resource bounds.
 - [x] Provide a bounded, always-returning implementation with explicit error accounting.
-- [ ] Verify parameter preparation, encoded input conventions and initialization.
+- [x] Verify parameter preparation, encoded input conventions and initialization.
 - [ ] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
 - [ ] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
 - [ ] Export the APIs, add regression proofs and pass the full build, axiom audit, guides and kernel replay.
@@ -156,3 +156,24 @@ the four identities and uniqueness for real rectangular matrices.
 [Graph.pinv](../AlgorithmMath/Graph/Refinement/Pseudoinverse.lean)
 constructs the inverse on the centered subspace, proves both projection
 identities and identifies the reference solution for zero-sum demands.
+
+## Computed parameters
+
+[Setup.Execution](../GraphAlgorithms/Sampled/Online/Setup/Execution.lean)
+composes the complete programs. Input is the graph COO arrays, n and n
+reserved words, the demand vector, δ, η, ε and one zero word. For
+construction use a zero demand and ε=1. For solving use η=1/2.
+The programs compute K=3+⌈δ⌉⌈log₂ n⌉, k=2ᴷ implicitly,
+r=256⌈1/η⌉²(1+⌈log₂ n⌉+K)² and p=⌈log₂⌈1/ε⌉⌉. They overwrite the
+three field parameters with p, r and the radix. Register 22 contains
+the proved source bit count at the handoff. The source and RAM width
+are indexed by this input size schedule.
+
+[Count](../RAMLib/IntegerSearch/Count.lean) uses addition for upward
+rounding and doubling for logarithms. The solver needs a word for p
+even when 2ᵖ exceeds the address range. [Clog](../RAMLib/IntegerSearch/Clog.lean)
+computes integer logarithms and powers with checked word bounds.
+[Interpret](../GraphAlgorithms/Sampled/Online/Interpret.lean) identifies
+the unique matrix behind each emitted factor, including its triangular
+nonzero count and the permutation identity. It also specializes the
+energy guarantee to the Moore–Penrose solution.
