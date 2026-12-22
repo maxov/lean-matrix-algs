@@ -18,18 +18,27 @@ def historySpace (G : Network V E) :=
     (12*(Fintype.card V+2*Fintype.card ↥(live G.cap))+3)
 
 omit [DecidableEq E] in
+theorem history_capacity {l : Layout (Fintype.card V)} {A : Finset V} {i : ℕ}
+    (fit : l.limit ≤ bound (G.hierarchyBase+N) N B) (len : i ≤ T) :
+    l.layers+i*(12*G.normalized.regionSize A+3)+A.card+extra ≤
+      G.approxSpace (G.historySpace+extra) := by
+  have le : G.normalized.regionSize A ≤ N+2*Fintype.card ↥(live G.cap) :=
+    (G.normalized.region_mono (subset_univ A)).trans G.normalized.records_total.le
+  have cap := Nat.mul_le_mul len
+    (Nat.add_le_add_right (Nat.mul_le_mul_left 12 le) 3)
+  have size : l.layers = l.limit+10+1 := rfl
+  have := card_le_univ A
+  unfold approxSpace finishLimit historySpace
+  omega
+
+omit [DecidableEq E] in
 theorem history_room {l : Layout (Fintype.card V)} {A : Finset V}
     {ls : G.normalized.Stack A}
     (fit : l.limit ≤ bound (G.hierarchyBase+N) N B) (len : ls.length ≤ T) :
     l.layers+(COO.Chain.cells (Traversal.operator A) ls).length+A.card+extra ≤
       G.approxSpace (G.historySpace+extra) := by
-  have le : G.normalized.regionSize A ≤ N+2*Fintype.card ↥(live G.cap) :=
-    (G.normalized.region_mono (subset_univ A)).trans G.normalized.records_total.le
-  have cap := (layerSpace ls).trans (Nat.mul_le_mul len
-    (Nat.add_le_add_right (Nat.mul_le_mul_left 12 le) _))
-  have size : l.layers = l.limit+10+1 := rfl
-  have := card_le_univ A
-  unfold approxSpace finishLimit historySpace
+  have := history_capacity (G := G) (A := A) (extra := extra) fit len
+  have := layerSpace ls
   omega
 
 def regionalGame (game finish : Block) := withLayers (guardReply game) finish
