@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.RegionalPayload
 import Algorithms.Graph.FairFlow.Theory.EdgeOrder
 import Algorithms.Graph.FairFlow.CompileCuts
 import Algorithms.Graph.FairFlow.CompileTrim
@@ -9,6 +10,24 @@ of capacities 1 and 2, one self-loop and an isolated vertex. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.FairClient
 open Network Finset
+
+-- Even an empty region needs three hub keys and a singleton level.
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic in
+example (G : Network (Fin 2) Bool) {s : Data real 11} (h : Regional.Start s 0 0 0 1) :
+    ∃ t, ExecWithin (M := real) 11 (Regional.setup 1 (3/2)) s t 2215 ∧
+      OutputsSlice t.mem 152 [.inl 1,.inl 2] ∧ t.regs 6 = .inl 28 := by
+  let c : Option Bool → Fin 2 → ℝ := fun _ _ => 0
+  have nn : ∀ i v, v ∈ (∅ : Finset (Fin 2)) → 0 ≤ c i v := by simp
+  have arcs : Regional.arcCount G ∅ c nn = 0 := by
+    rw [Regional.arcCount,card_eq_zero]
+    ext i
+    cases i <;> simp [Network.attach,induced]
+  obtain ⟨t,go,_,pair,_,stride,_⟩ := Regional.setup_spec (G := G) (ps := [])
+    (nn := nn) (b := 1) (p := 0) (w := 11) (s := s) (3/2)
+    (by rw [arcs]; exact h) (by rw [arcs,card_empty]; decide)
+  rw [arcs,card_empty] at stride pair
+  rw [card_empty] at go
+  exact ⟨t,go,pair,stride⟩
 
 -- A zero-capacity non-loop disappears during compaction. The loop
 -- remains as two adjacency records but never triggers a regional game.

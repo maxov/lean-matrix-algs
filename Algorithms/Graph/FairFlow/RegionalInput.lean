@@ -39,16 +39,20 @@ def ownerRows (U : Finset V) (ps : List (V → V)) :=
   (Indexed.Levels.blank (U.card+3) (ps.length+1) ++ Indexed.Levels.rows 1 xs).set
     (U.card+1) (.inl 0)
 
-structure Prepared (G : Network V E) (b : ℕ) (ps : List (V → V)) (U : Finset V)
-    (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v) (a : ℝ)
+structure Payload (G : Network V E) (ps : List (V → V)) (U : Finset V)
+    (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v)
     (p : ℕ) (mem : ℕ → Cell) : Prop where
-  header : OutputsSlice mem (p+24) (arguments b U.card (arcCount G U c nn) ps.length a)
-  pair : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 0)
-    [.inl (U.card+1),.inl (U.card+2)]
   owners : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 1)
     (ownerRows U ps)
   graph : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 2)
     (COO.triplesEnc.encode (COO.numbered (address U) (address U) (ordinary G U ++ stars U c)))
+
+structure Prepared (G : Network V E) (b : ℕ) (ps : List (V → V)) (U : Finset V)
+    (c : Option Bool → V → ℝ) (nn : ∀ i v, v ∈ U → 0 ≤ c i v) (a : ℝ)
+    (p : ℕ) (mem : ℕ → Cell) : Prop extends Payload G ps U c nn p mem where
+  header : OutputsSlice mem (p+24) (arguments b U.card (arcCount G U c nn) ps.length a)
+  pair : OutputsSlice mem (Segment.page p (rowPitch U.card (arcCount G U c nn) ps.length) 0)
+    [.inl (U.card+1),.inl (U.card+2)]
 
 theorem count : (parts').length = ps.length+1 := by
   rw [numberLevels,List.length_map,parts_length]

@@ -68,6 +68,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Regional.run](../Algorithms/Graph/FairFlow/RegionalRun.lean) starts with four [input slices](../Algorithms/Graph/FairFlow/RegionalInput.lean) containing the header, terminal pair, owner rows and graph. [Spill.invoke](../Algorithms/Machine/Algebraic/Spill/Invoke.lean) runs the solver in six caller registers at ten times the scheduled instruction budget. The [workspace](../Algorithms/Matrix/Workspace/Segment.lean) grows linearly with the number of memberships and edges. Under the computed-call guarantee the validator sets the acceptance bit and leaves the leaf mask on page 17 and the edge flow on page 19. The caller retains all memory outside the workspace.
 
+[Regional.fromPayload_spec](../Algorithms/Graph/FairFlow/RegionalPayload.lean) requires just the owner rows and graph arrays in memory. The [setup](../Algorithms/Graph/FairFlow/RegionalSetup.lean) takes the workspace address, a unit word and three counts in registers. It computes the page stride and bit length, fills the 64 slots from a [record template](../Algorithms/Machine/Record/Template.lean), and writes the terminal pair. For k levels and n selected leaves, setup and the final pointer copy add 4·orderDepth(2k(n+3)) + 2204 instructions. The base, stride and leaf and edge counts remain available for decoding.
+
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
 [RawOutput.approximator](../Algorithms/Graph/FairFlow/StoredApproximator.lean) continues through in-place refinement. It recovers the row addresses from the weight header and the level count from the depth, adding at most b(24n + 12) + 16 instructions. The temporary table uses the addresses immediately above the rows. The final rows encode (b + 1)n labels. Given the local mask routine, the same success certificate gives approximation quality at most 2⁵⁶b⁷ for every demand on the original graph.
@@ -110,7 +112,7 @@ import Algorithms.Graph.FairFlow.CompileShipments
 import Algorithms.Graph.FairFlow.RegionalLabels
 import Algorithms.Graph.FairFlow.RegionalStream
 import Algorithms.Graph.FairFlow.RegionalOutput
-import Algorithms.Graph.FairFlow.RegionalRun
+import Algorithms.Graph.FairFlow.RegionalPayload
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -132,6 +134,7 @@ open GraphAlgorithms.Congestion
 #check Network.Regional.row_words
 #check Network.Regional.output
 #check Network.Regional.run
+#check Network.Regional.fromPayload_spec
 #check Network.Fair.core
 #check Network.Fair.pad
 #check Network.Input.positive_run
