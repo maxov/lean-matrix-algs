@@ -63,7 +63,7 @@ example {s : MatrixAlgorithms.D}
     ∃ t, ExecWithin (M := real) 5 emitOrdinary s t 134 ∧ t.regs 4 = .inl 26 ∧
       OutputsSlice t.mem 23 (recordCells univ (internal onlyLoop true)) := by
   have eq : ordinary onlyLoop univ = [internal onlyLoop true] := by
-    unfold ordinary
+    unfold ordinary ordinaryKeys
     have kept : (outgoing onlyLoop (Fintype.equivFin Bool).symm (Traversal.regionOrder univ)).filter
         (fun i => decide (onlyLoop.dst i ∈ (univ : Finset (Fin 2)) ∧ onlyLoop.cap i ≠ 0)) = [true] := by
       apply List.perm_singleton.mp

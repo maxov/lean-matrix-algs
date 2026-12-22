@@ -25,7 +25,7 @@ theorem stars_records : (stars U c).flatMap (recordCells U) =
     induction vs with
     | nil => rfl
     | cons v vs ih => by_cases z : c i v = 0 <;> simpa [z] using ih
-  simp only [stars,hubs,SProd.sprod,List.product,List.flatMap_cons,List.flatMap_nil,
+  simp only [stars,spokeKeys,hubs,SProd.sprod,List.product,List.flatMap_cons,List.flatMap_nil,
     List.append_nil,List.filter_append,List.map_append,List.flatMap_append,one,spokeCells,
     List.append_assoc]
 
