@@ -100,3 +100,12 @@ calls. [Tally](../RAMLib/Randomized/Tally.lean) carries the work and
 sampling calls already paid on an ideal path. [Batch.verify](../AlgorithmMath/Foundations/Probability/Batch.lean)
 reduces a product-law proof to a single step and an exit condition.
 The step can update the price according to the value just selected.
+
+[Online.clique_spec](../GraphAlgorithms/Sampled/Online/Clique.lean)
+consumes the live weights and endpoint labels. It builds the cumulative
+array and bucket table, draws independent weighted and uniform pairs,
+then reuses the table for the emitted weights. Its ideal price for d
+edges is (107+2U)d+7S+35 with U = 2C+13 and S the scan charge.
+The existing batch mean bound gives E[S] ≤ d. [Representatives](../AlgorithmMath/Graph/Quantile/Realize.lean)
+identify the resulting edge list with the original star interface in
+the proof only. The program reads no real random tickets.

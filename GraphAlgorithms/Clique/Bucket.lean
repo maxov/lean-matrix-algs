@@ -18,8 +18,12 @@ def cost (a : Star n) := 40+165*a.input.n+7*Quantile.scanCost a.input.w a.input.
 
 def full : Block := .seq Quantile.Machine.Bucket.program (.seq prepare emit)
 
-theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : n ≤ 2^w) :
-    ∃ t, ExecWithin w full s t (cost a) ∧ Result a p s t := by
+theorem finish_spec {d : D} (h : Bounds s a.input.n) (star : StarData a p s)
+    (fit : p+4*a.input.n+3 < 2^w) (wide : n ≤ 2^w)
+    (pairs : Quantile.Machine.Pairs p a.input.pairs d)
+    (base : d.regs 6 = .inl p) (col : d.regs 4 = .inl (second p a.input.n))
+    (kd : ∀ i, Preserved i → d.regs i = s.regs i) (md : Outside s d p (4*a.input.n+3)) :
+    ∃ t, ExecWithin w (.seq prepare emit) d t (5+(24*a.input.n+3)) ∧ Result a p s t := by
   let m := a.input.n
   let r := first p m
   let c := second p m
@@ -28,7 +32,6 @@ theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : 
   have ec : c = r+m+1 := rfl
   have ev : v = c+m+1 := rfl
   change p+4*m+3 < 2^w at fit
-  obtain ⟨d,run,pairs,base,col,kd,md⟩ := Quantile.Machine.Bucket.measured h.toSource fit
   have one := (kd 1 (by decide)).trans h.one
   have len := (kd 2 (by decide)).trans h.len
   let u := ((d.set 5 (.inl (p+m))).set 6 (.inl r)).set 7 (.inl (c+m))
@@ -44,7 +47,6 @@ theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : 
     have fact : ∀ i : Reg, Preserved i → i ≠ 5 ∧ i ≠ 6 ∧ i ≠ 7 := by decide
     obtain ⟨n5,n6,n7⟩ := fact i hi
     simp [y,u,Data.set,Data.write,n5,n6,n7,kd i hi]
-  have star : StarData a p s := ⟨h.weights,h.labels⟩
   have saved : Outside s y p (4*m+3) :=
     fun i hi => (old i (by omega)).trans (md _ (by omega))
   have ready : Header a r c v y := ⟨⟨one,len⟩,rfl,col,rfl,
@@ -53,12 +55,7 @@ theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : 
     (by omega : v+a.input.n < 2^w) wide
     (fun j => (old _ (by omega)).trans (pairs.fst j))
     (fun j => (old _ (by omega)).trans (pairs.snd j))
-  have eq : cost a =
-      Quantile.Machine.Bucket.cost a.input+(5+(24*a.input.n+3)) := by
-    unfold cost Quantile.Machine.Bucket.cost
-    ring
-  rw [eq]
-  refine ⟨_,run.seq (prep.within.seq loop.within),⟨?_,kt 5 (by decide),kt 6 (by decide),
+  refine ⟨_,prep.within.seq loop.within,⟨?_,kt 5 (by decide),kt 6 (by decide),
     (kt 4 (by decide)).trans col,kt 7 (by decide),?_,?_,?_,data,?_⟩⟩
   · intro i hi
     exact (kt i ((show ∀ i, Preserved i → Live i by decide) i hi)).trans (ky i hi)
@@ -69,6 +66,18 @@ theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : 
   · exact (mt (c+m) (by omega) (by omega) (by omega)).trans (Function.update_self ..)
   intro i hi
   exact (mt i (by omega) (by omega) (by omega)).trans (saved i hi)
+
+theorem measured (h : Source N M w a p s) (fit : p+4*a.input.n+3 < 2^w) (wide : n ≤ 2^w) :
+    ∃ t, ExecWithin w full s t (cost a) ∧ Result a p s t := by
+  obtain ⟨d,run,pairs,base,col,kd,md⟩ := Quantile.Machine.Bucket.measured h.toSource fit
+  obtain ⟨t,finish,out⟩ := finish_spec (a := a) ⟨h.one,h.len⟩ ⟨h.weights,h.labels⟩
+    fit wide pairs base col kd md
+  have eq : cost a =
+      Quantile.Machine.Bucket.cost a.input+(5+(24*a.input.n+3)) := by
+    unfold cost Quantile.Machine.Bucket.cost
+    ring
+  rw [eq]
+  exact ⟨t,run.seq finish,out⟩
 
 end
 end GraphAlgorithms.Elim.Clique.Bucket
