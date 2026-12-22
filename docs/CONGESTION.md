@@ -58,7 +58,9 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.compile_cuts](../Algorithms/Graph/FairFlow/CompileCuts.lean) uses the padded cut returned by the trimming solver. [Every selected leaf survives pruning](../Algorithms/Graph/FairFlow/Theory/CandidateCut.lean), so the final flag is the cut flag minus the survivor flag plus one. [The return step](../Algorithms/Graph/FairFlow/ReturnTrim.lean) writes those flags in place and passes the result to the global scatter. The remaining trim contract asks for the source-side leaf flags of the computed fair cut, with zeros outside the surviving set.
 
-[Network.compile_transfers](../Algorithms/Graph/FairFlow/CompileTransfers.lean) separates the matching solver from the [sparse matrix writer](../Algorithms/Graph/FairFlow/LayerWriter.lean). The matching call supplies the computed cut and local shipments. The [update](../Algorithms/Graph/FairFlow/NewLayer.lean) removes cut vertices from the active set, masks the weights and appends one record. For a region of size n with z shipments the record occupies 3(2z+n)+3 cells. The [candidate proof](../Algorithms/Graph/FairFlow/GameCandidate.lean) shows that replaying this record gives the next projection for every sign vector. This compiler still assumes the two local solver routines and the sparse writer.
+[Network.compile_transfers](../Algorithms/Graph/FairFlow/CompileTransfers.lean) separates the matching solver from the [sparse matrix writer](../Algorithms/Graph/FairFlow/LayerWriter.lean). The matching call supplies the computed cut and local shipments. The [update](../Algorithms/Graph/FairFlow/NewLayer.lean) removes cut vertices from the active set, masks the weights and appends one record. For a region of size n with z shipments the record occupies 3(2z+n)+3 cells. The [candidate proof](../Algorithms/Graph/FairFlow/GameCandidate.lean) shows that replaying this record gives the next projection for every sign vector.
+
+[Network.compile_shipments](../Algorithms/Graph/FairFlow/CompileShipments.lean) instantiates that writer with [COO.Diffusion.run](../Algorithms/Matrix/Sparse/Diffusion/Run.lean). It writes the matrix at the history cursor in at most 40n + 94z + 97 instructions. Each transfer contributes to both endpoints. [The regression](../Tests/Matrix/Product/Diffusion.lean) covers parallel transfers, a self-loop and zero mass. The [encoding proof](../Algorithms/Graph/FairFlow/Shipments.lean) identifies all three arrays in regional order. The remaining local routines must produce the matching cut and shipments and the post-pruning trimming cut within the stated time and memory bounds.
 
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
@@ -98,7 +100,7 @@ import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.CompileTrim
-import Algorithms.Graph.FairFlow.CompileTransfers
+import Algorithms.Graph.FairFlow.CompileShipments
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -180,6 +182,7 @@ open GraphAlgorithms.Congestion
 #check Network.compile_arcs
 #check Network.compile_cuts
 #check Network.compile_transfers
+#check Network.compile_shipments
 #check Network.Traversal.RoundFrame.prune
 #check Network.Traversal.WeightInput.buildTables
 #check Network.Traversal.TableMask.fromTable

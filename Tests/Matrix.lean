@@ -10,6 +10,7 @@ import Tests.Matrix.Operator.Shared
 import Tests.Matrix.Product.Bilinear
 import Tests.Matrix.Product.Dense
 import Tests.Matrix.Product.DenseCases
+import Tests.Matrix.Product.Diffusion
 import Tests.Matrix.Product.LiveProduct
 import Tests.Matrix.Product.RowMajor
 import Tests.Matrix.Product.Sparse
