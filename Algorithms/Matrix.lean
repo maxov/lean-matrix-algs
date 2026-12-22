@@ -11,6 +11,7 @@ import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.Stream
+import Algorithms.Matrix.Indexed.SumRows
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MedianTail
 import Algorithms.Matrix.Order.WeightedSplit
