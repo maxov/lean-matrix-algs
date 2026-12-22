@@ -7,8 +7,9 @@ with a fixed machine word width. The existing grid algorithm remains available.
 ## Verification checklist
 
 - [x] Prove a reusable exact sampling rule with fixed-width digits, adaptive continuation costs and a finite truncation bound.
+- [x] Implement exact uniform sampling on an interleaved flat program and verify its public execution contract.
 - [ ] Link the rule to Frontier random words and fair bits, including rejection, work, memory and termination.
-- [ ] Implement exact uniform and nonnegative weighted samplers and verify an independent application.
+- [ ] Implement exact nonnegative weighted sampling and verify an independent application.
 - [ ] Implement the adaptive pivot and clique distribution on the RAM, with linear expected cost per live row.
 - [ ] Verify exact factor construction, convergence and resource bounds.
 - [ ] Provide a bounded, always-returning implementation with explicit error accounting.
@@ -50,3 +51,19 @@ gives a cutoff estimate and an exact-law rule using complementary tests.
 let a continuation proof cover mean time, digit counts, terminal payoffs
 and missed deadlines. The deadline mode can charge an unresolved first
 word as a failure, while the cost proof follows arbitrarily many retries.
+
+[Flat](../RAMLib/Randomized/Flat.lean) interleaves Frontier instructions
+with calls to the independent digit generator. [Assembly](../RAMLib/Randomized/Assembly.lean)
+embeds structured deterministic proofs at any program offset.
+
+[Contract](../RAMLib/Randomized/Contract.lean) relates a concrete result to
+a mathematical outcome. It yields almost-sure termination, exact limiting
+expectations, uniform bounds on the mean clock and metered queries, and
+a separate deadline theorem. Every completed output has a witness. A
+valid fallback therefore gives a total bounded implementation.
+
+[Uniform](../RAMLib/Randomized/Uniform.lean) accepts the largest initial
+segment of the digit range whose cardinality is divisible by the live
+range d. With R ≥ 2d it uses at most two digits in expectation and misses
+a one-attempt deadline with probability at most d/R. Its [regression](../AlgorithmTests/Foundations/Online.lean)
+checks probability 1/3 with three-bit digits from either source.

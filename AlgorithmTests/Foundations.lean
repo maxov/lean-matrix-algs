@@ -1,3 +1,4 @@
+import AlgorithmTests.Foundations.Online
 import AlgorithmTests.Foundations.Discrete
 import AlgorithmTests.Foundations.IntegerSearch
 import AlgorithmTests.Foundations.Radix
