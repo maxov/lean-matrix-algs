@@ -25,11 +25,11 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 
 | Task | Where to look |
 |---|---|
-| Route demands and decompose flows | [Congestion](Congestion/) contains the routing and hierarchy proofs. |
 | Define a graph | [Basic](Basic/) fixes the orientation and edge weights. [Examples](Examples/) includes exact voltages on paths. |
 | Apply the Laplacian | [Incidence](Incidence/) applies sparse operators. [LapMatrix](LapMatrix/) assembles a flat matrix. |
 | Score or select a cut | [Energy](Energy/) contains quadratic forms. [Cut](Cut/) adds capacity and scoring. [Sweep](Sweep/) selects a threshold. |
 | Compute electrical responses | [Electrical](Electrical/) covers the resolvent, power iteration and probe tables. |
+| Construct a congestion approximator | [Congestion](Congestion/) includes [Input.metered](Congestion/Construction.lean) which composes projection and pruning kernels with measured scans and conditional operation prices. The [proof map](../../docs/CONGESTION.md) covers the randomized hierarchy, corrected trimming and uniform cut application. |
 | Compute fair cuts and flows | [FairFlow](FairFlow/) includes [Input.scheduled](FairFlow/Construction.lean) for the sampled hierarchy with computed answers, sparse RAM calls, [signed extraction](Congestion/EngineRaw.lean) and a separate price for local preparation. |
 | Maintain paths in a changing forest | [DynamicForest](DynamicForest/) implements path queries and updates for signed flow extraction. |
 | Solve a system | Continue to the [Laplacian chapter](../Laplacian/README.md) for elimination, concentration, factorization and refinement. |
