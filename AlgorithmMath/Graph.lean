@@ -26,10 +26,12 @@ import AlgorithmMath.Graph.Quantile.TicketLaw
 import AlgorithmMath.Graph.Refinement.Basic
 import AlgorithmMath.Graph.Refinement.Connected
 import AlgorithmMath.Graph.Refinement.Pseudoinverse
+import AlgorithmMath.Graph.Refinement.Projection
 import AlgorithmMath.Graph.Refinement.Singular
 import AlgorithmMath.Graph.Schur.Graph
 import AlgorithmMath.Graph.Schur.Packed
 import AlgorithmMath.Graph.Schur.Triangular
+import AlgorithmMath.Graph.Schur.Sparse
 import AlgorithmMath.Graph.Smoothing.Basic
 import AlgorithmMath.Graph.Sweep.First
 

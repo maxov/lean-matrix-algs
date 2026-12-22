@@ -111,8 +111,8 @@ theorem solve_verified (G : Graph n m) (b : Vec n) (hr : 0 < r)
     Verified G hr src k (1/2) δ (solvePlan src n m r p) solve 17 4 (entry G b p r src)
       (SolveRep G b p src.width) (HasAnswer n src.width) (GoodAnswer G b ε src.width) := by
   refine ⟨acc,solve_spec G b p hr acc nn hw space fit,fallback,⟨_,Fallback.vector fallback⟩,?_,?_⟩
-  · rintro z a ⟨F,_,out⟩; exact ⟨_,out⟩
-  rintro z a ⟨F,h,out⟩ good
+  · rintro z a ⟨F,_,_,out⟩; exact ⟨_,out⟩
+  rintro z a ⟨F,h,_,out⟩ good
   refine ⟨_,out,fun y hy => ?_⟩
   exact (Laplacian.answer_relative G b p (Laplacian.factor_approx G h good) y hy).trans
     (mul_le_mul_of_nonneg_right bits (Real.sqrt_nonneg _))

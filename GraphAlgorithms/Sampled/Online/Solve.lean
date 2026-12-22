@@ -25,7 +25,7 @@ theorem solve_work (s : Online.Source) (p : ℕ) (z : Discrete.Result (n+1)) :
 
 def SolveRep (G : Graph n m) (b : Vec n) (p w : ℕ)
     (z : Discrete.Result (n+1)) (out : Flat.Exit 24) :=
-  ∃ F : Raw n n, Represents z.1 F ∧ Returns w out
+  ∃ F : Raw n n, Represents z.1 F ∧ (∃ C, Laplacian.Encodes F C) ∧ Returns w out
     (vectorEnc.encode (List.ofFn (Refinement.answer (problem G b p) F)))
 
 theorem solve_spec (G : Graph n m) (b : Vec n) (p : ℕ) (hr : 0 < r)
@@ -53,7 +53,9 @@ theorem solve_spec (G : Graph n m) (b : Vec n) (p : ℕ) (hr : 0 < r)
   apply Tally.cpu place.right steps
   rw [show 0+factor.size+Refinement.query.size = solve.size by simp [solve,Flat.Block.size]]
   apply Plan.finish _ nn _ (by omega) (solve.halt 17 fit valid) (nf z)
-    (ok z _ ⟨F,out.represents,mem⟩)
+    (ok z _ ⟨F,out.represents,by
+      obtain ⟨C,enc,_⟩ := Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents
+      exact ⟨C,enc⟩,mem⟩)
   rw [solve_work]
   omega
 

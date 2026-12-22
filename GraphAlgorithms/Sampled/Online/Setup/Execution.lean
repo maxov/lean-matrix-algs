@@ -91,15 +91,17 @@ theorem solver_spec (G : Graph n m) (b : Vec n) (kind : Words.Source) (hn : 1 < 
     rw [show 0+(Flat.Block.cpu preludeCode).size+factor.size+Refinement.query.size = solver.size by
       simp [solver,solve,Flat.Block.size,add_assoc]]
     apply Plan.finish _ nn _ (by omega) (solver.halt 17 fit valid) (nf z)
-      (ok z _ ⟨F,out.represents,mem⟩)
+      (ok z _ ⟨F,out.represents,by
+        obtain ⟨C,enc,_⟩ := Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents
+        exact ⟨C,enc⟩,mem⟩)
     have eq : (queryPlan kind n m δ ε).time z =
         prefixTime n m δ (1/2) ε + (solvePlan src n m r (precision ε)).time z := by
       simp [Plan.time,queryPlan,addTime,add_assoc,r,src]
     rw [eq,solve_work]
     unfold r src device
     omega
-  · rintro z a ⟨F,_,out⟩; exact ⟨_,out⟩
-  rintro z a ⟨F,h,out⟩ good
+  · rintro z a ⟨F,_,_,out⟩; exact ⟨_,out⟩
+  rintro z a ⟨F,h,_,out⟩ good
   refine ⟨_,out,fun y hy => ?_⟩
   exact (Laplacian.answer_relative G b (precision ε) (Laplacian.factor_approx G h good) y hy).trans
     (mul_le_mul_of_nonneg_right (precision_le ep) (Real.sqrt_nonneg _))

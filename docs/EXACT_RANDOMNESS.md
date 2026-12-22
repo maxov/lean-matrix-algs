@@ -15,7 +15,7 @@ with a fixed machine word width. The existing grid algorithm remains available.
 - [x] Verify exact factor construction, convergence and resource bounds.
 - [x] Provide a bounded, always-returning implementation with explicit error accounting.
 - [x] Verify parameter preparation, encoded input conventions and initialization.
-- [ ] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
+- [x] Connect sparse matrix nonzeros, parallel records, permutation and pseudoinverse formulations.
 - [ ] Compare public execution theorems for 1.1, 1.2 and 3.1 with the paper.
 - [ ] Export the APIs, add regression proofs and pass the full build, axiom audit, guides and kernel replay.
 
@@ -198,3 +198,25 @@ A digit takes one random word or B fair bits, where
 B = 10+K+3⌈log₂((m+n)r+1)⌉. The time multiplier including refinement
 is 10+p for words and 13+6B+p for bits. The same failure bound
 1/n^δ covers both sources and the bounded driver.
+
+## Matrix representations
+
+[Sparse](../AlgorithmMath/Graph/Schur/Sparse.lean) defines a symmetric
+COO encoding. Store the row, column and negated entry for each nonzero
+above the diagonal, in any order. The row sum fixes the diagonal.
+The input graph arrays are exactly these triples. This is an input
+format, so no dense scan or sorting pass is implicit. For q triples
+the full matrix has between q and n+2q nonzeros. With no empty rows
+n ≤ 2q. The [matrix theorems](../GraphAlgorithms/Sampled/Online/Sparse.lean)
+use the full nonzero count. For a multigraph the same encoding of its
+Laplacian combines both orientations and parallel weights. Reading the
+original list directly costs time in the number of records, which can
+be arbitrarily larger. Compression preserves the system and need not
+preserve the distribution of the random factors.
+
+[Projection](../AlgorithmMath/Graph/Refinement/Projection.lean) identifies
+the centered version of any suitable correction operator. For a factor
+encoding Z the [sparse correction](../GraphAlgorithms/Sampled/Online/Correction.lean)
+solves Zx = r/2 for consistent residuals r. [iteration12](../GraphAlgorithms/Sampled/Online/Iteration.lean)
+proves that the centered output equals the paper's iteration with Z⁺,
+along with the relative error for the returned vector.
