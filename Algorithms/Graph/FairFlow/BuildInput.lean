@@ -22,8 +22,8 @@ variable {c : ℝ}
 
 def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M : ℕ)
     (u : V) (δ c : ℝ) : ℕ → Cell
-  | 47 => .inl (base (stride N) 1+(cells G.endpoints).length)
-  | 48 => .inl (base (stride N) 7+(ownerCells C u o).length)
+  | 47 => .inl (base (stride N) 6+(cells G.endpoints).length)
+  | 48 => .inl (base (stride N) 1+(ownerCells C u o).length)
   | 50 => .inl (Fintype.card V+1)
   | 55 => .inl (nz C)
   | 56 => .inl (base (stride N) 2+1)
@@ -34,15 +34,14 @@ def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M
 
 def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (u v : V) : ℕ → Cells
-  | 0 => fields (0 : Vec (Fintype.card (Option I)+1))
-  | 6 => keys (terminals u v)
-  | 7 => ownerCells C u o
+  | 0 => keys (terminals u v)
+  | 1 => ownerCells C u o
   | 2 => G.indexed.cells
   | _ => []
 
 def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (N T L M : ℕ) (u v : V) (δ c : ℝ) :=
-  encode (stride N) 8 (layoutArgs G C o N T L M u δ c) (layoutData G C o u v)
+  encode (stride N) 3 (layoutArgs G C o N T L M u δ c) (layoutData G C o u v)
 
 omit [DecidableEq V] in
 theorem owner_length (C : I → Finset V) (u : V) (o : Layered C J) :
@@ -83,7 +82,6 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   unfold stride at room
   unfold layoutData
   split
-  · exact fields_valid _
   · exact keys_valid _ (by omega)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
   · exact other 2 (by decide)

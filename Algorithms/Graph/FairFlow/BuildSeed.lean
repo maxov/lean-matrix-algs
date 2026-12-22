@@ -17,14 +17,14 @@ def seedBlock : Block :=
     (.op (.alu .wordAdd 13 ![13,1]))) Owner.table
 
 def seedArgs : List (Reg × Slot) :=
-  [(1,33),(2,34),(4,slot 5),(7,48),(9,63),(11,38),(12,slot 7),(13,55)]
+  [(1,33),(2,34),(4,slot 5),(7,48),(9,63),(11,38),(12,slot 1),(13,55)]
 
 def makeSeed : Workspace.Program := invokeWith seedArgs seedBlock
 
 theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
     (h : Tables G C o u (stride N) s)
     (vertices : get s 34 = .inl (Fintype.card V))
-    (rows : get s 63 = .inl (Fintype.card (Option I))) (unit : get s 38 = .inr 1) :
+    (unit : get s 38 = .inr 1) :
     ∃ t, ExecWithin w makeSeed s t (G.ownerTime (Fintype.card J+1)) ∧
       Packed (stride N) t 5 (seedCells o u) ∧ Changed (stride N) s t 5 := by
   let a := stride N
@@ -46,12 +46,12 @@ theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
         P e.mem ∧ UnchangedOutside d e (base a 5) a := by
     intro d mem regs
     simp only [seedArgs,List.map_cons,List.map_nil,List.cons.injEq,ready.one,ready.ptr,
-      vertices,rows,unit,h.layerEnd,h.count] at regs
+      vertices,h.rowsAt,unit,h.layerEnd,h.count] at regs
     obtain ⟨one,m,dest,stop,n,field,src,count,_⟩ := regs
     have cap := ready.fit
     have lo := ready.room 5
-    have hi := ready.room 7
-    have apart : base a 5+a ≤ base a 7 := Workspace.apart a (by decide : (5 : Page) < 7)
+    have hi := ready.room 1
+    have apart : base a 1+a ≤ base a 5 := Workspace.apart a (by decide : (1 : Page) < 5)
     have limit := h.labels.size
     change (ls.flatMap Boundary.labels).length < a at limit
     have small : Fintype.card (Option I) < 2^w := by
@@ -70,23 +70,24 @@ theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     let j := g.set 13 (.inl (nz C/2+1))
     have eq : nz C/2+1 = (ls.flatMap Layered.coordinates).length := by
       rw [entries,nz,balance_size]; omega
-    have input : Owner.Input ls (base a 7) (base a 7+(ls.flatMap Boundary.labels).length) j :=
+    have input : Owner.Input ls (base a 1) (base a 1+(ls.flatMap Boundary.labels).length) j :=
       ⟨⟨one,m,n,field⟩,src,stop,congrArg Sum.inl eq,by change OutputsSlice d.mem _ _; rw [mem]; exact h.labels.data⟩
     change d.regs 4 = .inl (base a 5) at dest
     change base a 5+a < _ at lo
-    change base a 7+a < _ at hi
-    obtain ⟨t,go,_,out,rest⟩ := Owner.table_spec input dest (by omega : base a 7+(ls.flatMap Boundary.labels).length < 2^w) small
-      (by omega) rfl (.inr (by omega))
+    change base a 1+a < _ at hi
+    obtain ⟨t,go,_,out,rest⟩ := Owner.table_spec input dest (by omega : base a 1+(ls.flatMap Boundary.labels).length < 2^w) small
+      (by omega) rfl (.inl (by omega))
     exact ⟨t,((init.seq (half.seq add)).within.seq go),out,fun i hi => rest i (by omega)⟩
   obtain ⟨t,run,out,fr⟩ := page_spec P ready (by unfold seedArgs; decide) call
   rw [len] at run
   exact ⟨t,run.mono (by unfold ownerTime; change 8+_ ≤ _; omega),⟨size,out⟩,fr⟩
 
 theorem Tables.keep {t : Machine} {a : ℕ} {j : Page} (h : Tables G C o u a s)
-    (e : Changed a s t j) (free : j ∉ [0,2,7]) : Tables G C o u a t := by
+    (e : Changed a s t j) (free : j ∉ [2,1]) : Tables G C o u a t := by
   simp at free
-  exact ⟨e.vector h.zero (Ne.symm free.1),⟨e.packed h.edges.graph (Ne.symm free.2.1),h.edges.addr.keep e,h.edges.size⟩,
-    e.packed h.labels (Ne.symm free.2.2),(congrFun e.regs _).trans h.edgeEnd,
+  exact ⟨(congrFun e.regs _).trans h.zero,(congrFun e.regs _).trans h.rowsAt,h.size,
+    ⟨e.packed h.edges.graph (Ne.symm free.1),h.edges.addr.keep e,h.edges.size⟩,
+    e.packed h.labels (Ne.symm free.2),(congrFun e.regs _).trans h.edgeEnd,
     (congrFun e.regs _).trans h.layerEnd,(congrFun e.regs _).trans h.stepSize,
     (congrFun e.regs _).trans h.count,(congrFun e.regs _).trans h.right⟩
 

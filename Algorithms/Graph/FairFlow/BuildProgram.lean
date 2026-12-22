@@ -31,7 +31,7 @@ def LayoutRun (G : Network V E) (C : I → Finset V) (o : Layered C J)
   let s := State.initList (M := real) (r := 24+64) (.inl 0) xs
   let out := reportEnc.encode (result G u v c (G.fairSolve C u v T L M δ))
   let cost := G.buildCost C B + G.fairCost C T L M
-  InputFits (w+6) xs ∧ xs.length ≤ 160*N ∧
+  InputFits (w+6) xs ∧ xs.length ≤ 100*N ∧
     (∃ j, ExecutesSlice (w+6) (layoutProgram.program 4) s out j ∧ j ≤ cost) ∧
     cost ≤ (buildRate B+solverRate w T L M)*N ∧
     ∀ fuel, Clock.Space (w+6) (layoutProgram.program 4) fuel s ((buildRate B+(6400+76*w))*N)
@@ -45,11 +45,11 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
   have pos := dim.pos
   have room : 64+32*stride N < 2^(w+6) := by
     rw [pow_add,stride]; omega
-  have len : (layoutInput G C o N T L M u v δ c).length ≤ 160*N := by
+  have len : (layoutInput G C o N T L M u v δ c).length ≤ 100*N := by
     rw [layoutInput,Workspace.length,stride]
     omega
   have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
-  obtain ⟨⟨j,run,cost⟩,mem⟩ := loaded_program (body := assemble) (h := 8)
+  obtain ⟨⟨j,run,cost⟩,mem⟩ := loaded_program (body := assemble) (h := 3)
     (data := layoutData G C o u v)
     (b := G.buildCost C B + (coreTime G C T L M+outputTime G))
     (B := G.buildCost C B + (coreSpace G C (stride N)+outputTime G))
@@ -61,7 +61,7 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
       have loaded := keep.trans regs
       have input := layoutLoaded dim size loaded data
       obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (ready.keep keep) input
-        (by rw [loaded]; rfl) (by rw [loaded]; rfl) (by rw [loaded]; rfl)
+        (by rw [loaded]; rfl) (by rw [loaded]; rfl)
       have fresh := change.ready (ready.keep keep)
       have initial := input.keep change (by decide)
       obtain ⟨z,pairs,pattern,_,left,right⟩ := makeSigned_spec dim fresh initial

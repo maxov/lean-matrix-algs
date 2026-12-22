@@ -28,18 +28,18 @@ structure EdgeData (G : Network V E) (a : ℕ) (s : Machine) : Prop where
   size : Fintype.card V < a
 
 def buildEdges : Workspace.Program :=
-  .seq (interleave 35 56 58 59 1) (copyFrom 35 59 4)
+  .seq (interleave 35 56 58 59 6) (copyFrom 35 59 4)
 
 omit [DecidableEq V] in
 theorem buildEdges_spec (ready : Workspace.Ready w a s) (h : EdgeData G a s) :
     ∃ t, ExecWithin w buildEdges s t (16+22*Fintype.card E) ∧
-      Packed a t 1 (cells G.endpoints) ∧ Stored a t 4 (COO.flatten G.cap) ∧
-      ∃ m, Changed a s m 1 ∧ Changed a m t 4 := by
+      Packed a t 6 (cells G.endpoints) ∧ Stored a t 4 (COO.flatten G.cap) ∧
+      ∃ m, Changed a s m 6 ∧ Changed a m t 4 := by
   have wide : Fintype.card V < 2^w := by
     have := ready.fit
     have := h.size
     omega
-  obtain ⟨m,run,out,e⟩ := interleave_spec (j := 1) (A := G.indexed.coords)
+  obtain ⟨m,run,out,e⟩ := interleave_spec (j := 6) (A := G.indexed.coords)
     ready (by decide) wide wide h.addr h.graph
   obtain ⟨t,copy,cap,f⟩ := copyWeights_spec (j := 4) (A := G.indexed.coords)
     (e.ready ready) (by decide) (h.addr.keep e) (e.packed h.graph (by decide))

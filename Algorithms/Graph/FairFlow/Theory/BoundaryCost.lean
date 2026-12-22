@@ -22,7 +22,7 @@ theorem Dimensions.boundaryCost (h : G.Dimensions C N) (b : ℕ) :
   omega
 
 def testTime (G : Network V E) (C : I → Finset V) (levels : ℕ) :=
-  G.boundaryCost levels+25+22*Fintype.card E+44*testEntries C
+  G.boundaryCost levels+41+4*Fintype.card I+22*Fintype.card E+44*testEntries C
 
 def forestTime (_G : Network V E) := 66+38*Fintype.card V+41*Fintype.card E
 
@@ -43,13 +43,14 @@ theorem buildTime_le (G : Network V E) (C : I → Finset V) (depth : l ≤ b+3) 
   unfold buildCost buildTime ownerTime testTime boundaryCost
   omega
 
-def buildRate (b : ℕ) := boundaryRate b+(b+3)*51+446
+def buildRate (b : ℕ) := boundaryRate b+(b+3)*51+466
 
 omit [DecidableEq V] in
 theorem Dimensions.buildCost (h : G.Dimensions C N) (b : ℕ) :
     G.buildCost C b ≤ buildRate b*N := by
   have := h.boundaryCost b
   have := h.pos
+  have := h.rows
   have := h.entries
   have := h.edges
   have := h.vertices

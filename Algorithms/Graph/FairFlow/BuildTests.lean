@@ -33,18 +33,20 @@ def Pattern (C : I → Finset V) (a : ℕ) (s : Machine) : Prop :=
 
 structure Tables (G : Network V E) (C : I → Finset V) (o : Layered C J) (u : V)
     (a : ℕ) (s : Machine) : Prop where
-  zero : Stored a s 0 (0 : Vec (Fintype.card (Option I)+1))
+  zero : get s 37 = .inr 0
+  rowsAt : get s 63 = .inl (Fintype.card (Option I))
+  size : Fintype.card (Option I)+1 < a
   edges : EdgeData G a s
-  labels : Packed a s 7 (ownerCells C u o)
-  edgeEnd : get s 47 = .inl (base a 1+(cells G.endpoints).length)
-  layerEnd : get s 48 = .inl (base a 7+(ownerCells C u o).length)
+  labels : Packed a s 1 (ownerCells C u o)
+  edgeEnd : get s 47 = .inl (base a 6+(cells G.endpoints).length)
+  layerEnd : get s 48 = .inl (base a 1+(ownerCells C u o).length)
   stepSize : get s 50 = .inl (Fintype.card V+1)
   count : get s 55 = .inl (nz C)
   right : get s 57 = .inl (base a 3+COO.weights (nz C))
 
 def buildTests : Workspace.Program :=
   .seq buildEdges <|
-  .seq (Workspace.boundaries 0 1 7 47 48 50) <|
+  .seq (Workspace.freshBoundaries 0 6 1 47 48 50 63 37) <|
   .seq (Workspace.gather 55 0 8) <|
   divideWeights 55 57 8
 
@@ -54,7 +56,7 @@ structure Built (G : Network V E) (C : I → Finset V) (u : V) (a : ℕ) (s t : 
   costs : Stored a t 0 (G.seedCosts C u)
   regs : get t = get s
   stable : PageRange a s t 0 9 17
-  keep : ∀ (j : Page) {l}, j ∉ [3,0,8,1,4] →
+  keep : ∀ (j : Page) {l}, j ∉ [3,0,8,6,4] →
     Packed a s j l → Packed a t j l
 
 theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
@@ -63,11 +65,11 @@ theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
       (G.testTime C (Fintype.card J+1)) ∧ Built G C u a s t := by
   obtain ⟨m,assemble,edges,cap,_,x,y⟩ := buildEdges_spec ready h.edges
   have pre := y.regs.trans x.regs
-  have keep {i : Page} {l} (v : Packed a s i l) (left : i ≠ 1) (right : i ≠ 4) :
+  have keep {i : Page} {l} (v : Packed a s i l) (left : i ≠ 6) (right : i ≠ 4) :
       Packed a m i l := y.packed (x.packed v left) right
-  obtain ⟨v,compute,costs,e⟩ := Workspace.boundaries_spec (es := G.endpoints)
+  obtain ⟨v,compute,costs,e⟩ := Workspace.freshBoundaries_spec (i := 0) (es := G.endpoints)
     (ls := owners (costLayers C u o)) (ready.keep pre) (by decide) (by decide)
-    (y.vector (x.vector h.zero (by decide)) (by decide)) edges
+    ((congrFun pre _).trans h.rowsAt) ((congrFun pre _).trans h.zero) h.size edges
     (keep h.labels (by decide) (by decide)) ((congrFun pre _).trans h.edgeEnd)
     ((congrFun pre _).trans h.layerEnd) ((congrFun pre _).trans h.stepSize)
   rw [Network.boundaries] at costs
