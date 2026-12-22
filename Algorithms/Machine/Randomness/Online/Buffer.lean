@@ -87,23 +87,33 @@ def Output {α : Type} (s : Online.Source) (a : Fin 6 ↪ Fin r) (p : ℕ) (x : 
     (L : Words.Layout n s.bits α) (u : α) (y : Exit r) :=
   y.1 = .inl n ∧ Prefix s a p x n (L.symm u) y.2
 
-theorem contract {α : Type} [Fintype α] (L : Words.Layout n s.bits α)
-    (h : Input s a p n x) (fit : (fill a).size < 2^s.width) :
-    Contract (step s ((fill a).program (a 0))) (0,x) mean (Output s a p x L)
+theorem tail_contract {α : Type} [Fintype α] (L : Words.Layout n s.bits α)
+    (h : Input s a p n x) (place : Placed s program pc (fill a))
+    (stop : ∀ z : Data r, real.validMove s.width (z.regs (a 0)) = true →
+      step s program (pc+(fill a).size,z) = .halt (z.regs (a 0),z)) :
+    Contract (step s program) (pc,x) mean (Output s a p x L)
       (time s n) n (time s n) 0 := by
   let _ : Nonempty α := ⟨L (fun _ => 0)⟩
   refine ⟨mean_const _,fun v H f nn ok => ?_⟩
-  have use := fill_spec (v := v) (H := H) (T := 1) L h (Placed.top _ (a 0) fit)
+  have use := fill_spec (v := v) (H := H) (T := 1) L h place
     (fun i => v.pay 1 0 + f i) (by
       intro t z hz
-      rw [zero_add]
       have le := h.room
       have valid : real.validMove s.width (z.regs (a 0)) = true := by
         rw [hz.idx]
         exact decide_eq_true (show n < 2^s.width by omega)
-      exact Bound.halt ((fill a).halt _ fit valid) (nn _) (ok _ _ ⟨hz.idx,by simpa using hz⟩))
+      exact Bound.halt (stop z valid) (nn _) (ok _ _ ⟨hz.idx,by simpa using hz⟩))
   rw [mean_add,mean_const,← add_assoc,← Score.pay_add,add_zero,add_comm _ (mean f)] at use
   simpa only [zero_mul,add_zero,time] using use
+
+theorem contract {α : Type} [Fintype α] (L : Words.Layout n s.bits α)
+    (h : Input s a p n x) (fit : (fill a).size < 2^s.width) :
+    Contract (step s ((fill a).program (a 0))) (0,x) mean (Output s a p x L)
+      (time s n) n (time s n) 0 := by
+  apply tail_contract L h (Placed.top _ (a 0) fit)
+  intro z valid
+  rw [zero_add]
+  exact (fill a).halt _ fit valid
 
 end
 end RAMLib.Online.Buffer

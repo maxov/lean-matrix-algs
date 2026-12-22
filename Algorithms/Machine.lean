@@ -9,6 +9,7 @@ import Algorithms.Machine.Algebraic.Routine
 import Algorithms.Machine.Algebraic.Search
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
+import Algorithms.Machine.Algebraic.WordProduct
 import Algorithms.Machine.Compilation.RAM.FirstCell
 import Algorithms.Machine.Denominator.Work
 import Algorithms.Machine.IntegerSearch.FieldBits
@@ -17,9 +18,9 @@ import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
 import Algorithms.Machine.RAM.Invoke
 import Algorithms.Machine.RAM.Recursion
-import Algorithms.Machine.Randomness.Online.Buffer
 import Algorithms.Machine.Randomness.Online.Event
 import Algorithms.Machine.Randomness.Online.Expectation
+import Algorithms.Machine.Randomness.Online.Prefill
 import Algorithms.Machine.Randomness.Online.Rejection
 import Algorithms.Machine.Randomness.Online.Space
 import Algorithms.Machine.Randomness.Sampling.Law
