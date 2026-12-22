@@ -51,34 +51,50 @@ structure Simulates (I J : InstructionSet) (q : Lowering I.Op I.Test J.Op J.Test
   no : ∀ b x u, I.Rejects b x → R x u →
     ∃ v, ExecWithin J (q.prepare b) u v k ∧ R x v ∧ J.Rejects (q.test b) v
 
-theorem Simulates.run (h : Simulates I J q R k) {x y : I.Data} {u : J.Data}
-    {c : Code I.Op I.Test} (e : Exec I c x y n) (r : R x u) :
-    ∃ v, ExecWithin J (q.compile c) u v ((k+1)*n) ∧ R y v := by
-  induction e generalizing u with
+/-- Reserve a bounded resource for each source step. The relation at
+index `m` can require enough space for `m` more simulated instructions.
+Tests need no additional space. -/
+structure Budgeted (I J : InstructionSet) (q : Lowering I.Op I.Test J.Op J.Test)
+    (P : ℕ → I.Data → J.Data → Prop) (k : ℕ) : Prop where
+  weaken : ∀ {m n x u}, m ≤ n → P n x u → P m x u
+  step : ∀ a x y u m, I.eval a x = some y → P (m+1) x u →
+    ∃ v, ExecWithin J (q.step a) u v (k+1) ∧ P m y v
+  yes : ∀ b x u m, I.Holds b x → P m x u →
+    ∃ v, ExecWithin J (q.prepare b) u v k ∧ P m x v ∧ J.Holds (q.test b) v
+  no : ∀ b x u m, I.Rejects b x → P m x u →
+    ∃ v, ExecWithin J (q.prepare b) u v k ∧ P m x v ∧ J.Rejects (q.test b) v
+
+theorem Budgeted.run {P : ℕ → I.Data → J.Data → Prop} (h : Budgeted I J q P k)
+    {x y : I.Data} {u : J.Data} {m : ℕ}
+    {c : Code I.Op I.Test} (e : Exec I c x y n) (r : P (m+n) x u) :
+    ∃ v, ExecWithin J (q.compile c) u v ((k+1)*n) ∧ P m y v := by
+  induction e generalizing u m with
   | skip => exact ⟨_,⟨0,by omega,.skip⟩,r⟩
-  | op a => simpa only [compile,Nat.mul_one] using h.step _ _ _ _ a r
+  | op a => simpa only [compile,Nat.mul_one] using h.step _ _ _ _ _ a r
   | seq _ _ i j =>
+    rw [← Nat.add_assoc,Nat.add_right_comm] at r
     obtain ⟨v,e,rv⟩ := i r
     obtain ⟨w,f,rw⟩ := j rv
     rw [Nat.mul_add]
     exact ⟨_,e.seq f,rw⟩
   | branch_pos a _ i =>
-    obtain ⟨v,e,rv,ok⟩ := h.yes _ _ _ a r
-    obtain ⟨w,f,rw⟩ := i rv
+    obtain ⟨v,e,rv,ok⟩ := h.yes _ _ _ _ a r
+    obtain ⟨w,f,rw⟩ := i (m := m) (h.weaken (by omega) rv)
     exact ⟨_,(e.seq (f.branch_pos ok)).mono (by rw [Nat.mul_succ]; omega),rw⟩
   | branch_neg a _ i =>
-    obtain ⟨v,e,rv,ok⟩ := h.no _ _ _ a r
-    obtain ⟨w,f,rw⟩ := i rv
+    obtain ⟨v,e,rv,ok⟩ := h.no _ _ _ _ a r
+    obtain ⟨w,f,rw⟩ := i (m := m) (h.weaken (by omega) rv)
     exact ⟨_,(e.seq (f.branch_neg ok)).mono (by rw [Nat.mul_add,Nat.mul_two]; omega),rw⟩
   | loop_exit a =>
-    obtain ⟨v,⟨m,le,e⟩,rv,ok⟩ := h.no _ _ _ a r
-    exact ⟨_,⟨m+2,by omega,e.seq (.loop_exit ok)⟩,rv⟩
+    obtain ⟨v,⟨cost,le,e⟩,rv,ok⟩ := h.no _ _ _ _ a r
+    exact ⟨_,⟨cost+2,by omega,e.seq (.loop_exit ok)⟩,h.weaken (by omega) rv⟩
   | loopUntil_exit a =>
-    obtain ⟨v,⟨m,le,e⟩,rv,ok⟩ := h.yes _ _ _ a r
-    exact ⟨_,⟨m+1,by omega,e.seq (.loopUntil_exit ok)⟩,rv⟩
+    obtain ⟨v,⟨cost,le,e⟩,rv,ok⟩ := h.yes _ _ _ _ a r
+    exact ⟨_,⟨cost+1,by omega,e.seq (.loopUntil_exit ok)⟩,h.weaken (by omega) rv⟩
   | loop_iter a _ _ i j =>
-    obtain ⟨v,⟨m,le,e⟩,rv,ok⟩ := h.yes _ _ _ a r
-    obtain ⟨w,⟨l,lt,f⟩,rw⟩ := i rv
+    obtain ⟨v,⟨cost,le,e⟩,rv,ok⟩ := h.yes _ _ _ _ a r
+    rename_i _ n₂ _ _
+    obtain ⟨w,⟨l,lt,f⟩,rw⟩ := i (m := m+n₂) (h.weaken (by omega) rv)
     obtain ⟨z,⟨_,endLe,g⟩,rz⟩ := j rw
     rw [compile] at g
     cases g with
@@ -87,8 +103,9 @@ theorem Simulates.run (h : Simulates I J q R k) {x y : I.Data} {u : J.Data}
       rw [Nat.mul_add,Nat.mul_add,Nat.mul_two]
       omega
   | loopUntil_iter a _ _ i j =>
-    obtain ⟨v,⟨m,le,e⟩,rv,ok⟩ := h.no _ _ _ a r
-    obtain ⟨w,⟨l,lt,f⟩,rw⟩ := i rv
+    obtain ⟨v,⟨cost,le,e⟩,rv,ok⟩ := h.no _ _ _ _ a r
+    rename_i _ n₂ _ _
+    obtain ⟨w,⟨l,lt,f⟩,rw⟩ := i (m := m+n₂) (h.weaken (by omega) rv)
     obtain ⟨z,⟨_,endLe,g⟩,rz⟩ := j rw
     rw [compile] at g
     cases g with
@@ -96,6 +113,14 @@ theorem Simulates.run (h : Simulates I J q R k) {x y : I.Data} {u : J.Data}
       refine ⟨_,⟨_,?_,e.seq (.loopUntil_iter ok (f.seq start) rest)⟩,rz⟩
       rw [Nat.mul_add,Nat.mul_add,Nat.mul_two]
       omega
+
+theorem Simulates.run (h : Simulates I J q R k) {x y : I.Data} {u : J.Data}
+    {c : Code I.Op I.Test} (e : Exec I c x y n) (r : R x u) :
+    ∃ v, ExecWithin J (q.compile c) u v ((k+1)*n) ∧ R y v := by
+  have budget : Budgeted I J q (fun _ => R) k :=
+    ⟨fun _ h => h,fun a x y u _ => h.step a x y u,
+      fun b x u _ => h.yes b x u,fun b x u _ => h.no b x u⟩
+  exact budget.run (m := 0) e r
 
 end Lowering
 end RAMLib
