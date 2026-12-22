@@ -142,6 +142,24 @@ example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :
   funext i
   simp [restore,pad,live,fractional]
 
+-- The saved indices identify the flow slots even for an empty support.
+example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :
+    let G := fractional 0 le_rfl
+    G.RestoreRun G.liveOrder f ∧
+      MatrixAlgorithms.Indexed.scaledResult (G.restoreInput G.liveOrder f, G.unitCap) =
+        List.ofFn (0 : MatrixAlgorithms.Vec (Fintype.card Bool)) := by
+  intro G
+  refine ⟨G.restore_live f, ?_⟩
+  rw [restore_result]
+  apply congrArg List.ofFn
+  funext i
+  simp [MatrixAlgorithms.COO.flatten,restore,pad,G,live,fractional]
+
+example (f : ↥(live net.cap) → ℝ) :
+    (net.restoreInput net.liveOrder f).index = net.liveIndex ∧
+      net.RestoreRun (Fintype.equivFin _).symm f :=
+  ⟨rfl,net.restore_run _ _⟩
+
 -- The online program preserves the caller's memory after the last bit.
 example (H : ℕ) (mem : ℕ → ℕ ⊕ ℝ) :
     let b := net.autoBits

@@ -110,6 +110,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Sparse.Compress](../Algorithms/Matrix/Sparse/Compress.lean) | `COO.compress_spec`, `COO.compress_matrix` | Remove explicit zeros and return original indices in ≤ 44z + 36 instructions given resident arrays. |
 | [Algorithms.Matrix.Indexed.Compact](../Algorithms/Matrix/Indexed/Compact.lean) | `Indexed.compact_run` | Weighted scatter on m records into n used labels in 4n+11m+18 instructions with encoded inputs. |
 | [Algorithms.Matrix.Indexed.GatherScatter](../Algorithms/Matrix/Indexed/GatherScatter.lean) | `Indexed.gather_work`, `Indexed.scatter_work` | m valid indices. Gather in 9m+10, add into an existing vector in 11m+12. [Repeated indices](../Tests/Matrix/Vector/Indexed.lean). |
+| [Algorithms.Matrix.Indexed.ScaledScatter](../Algorithms/Matrix/Indexed/ScaledScatter.lean) | `Indexed.scaledScatter_work` | Rescale a stream of increments, then scatter into a fresh vector. |
 | [Algorithms.Matrix.Indexed.WeightedScatter](../Algorithms/Matrix/Indexed/WeightedScatter.lean) | `Indexed.weighted_work` | Initialize n zeros before adding m contributions, 4n+11m+18. [Repeated keys](../Tests/Matrix/Vector/Indexed.lean). |
 | [Algorithms.Matrix.Order.Sort](../Algorithms/Matrix/Order/Sort.lean) | `Tournament.correct`, `Tournament.run`, `Tournament.work` | Sorted permutation and inverse, ties allowed. 24+59n+19n⌊log₂ n⌋. |
 | [Algorithms.Matrix.Workspace.Template](../Algorithms/Matrix/Workspace/Template.lean) | `Workspace.Template.build_spec` | Generate records containing indices, constants and pointers with fixed stride. |
@@ -245,6 +246,7 @@ The [proof guide](CONGESTION.md) covers the sampling guarantee, solver and remai
 | Module | Try with `#check` | Guarantee |
 |---|---|---|
 | [Algorithms.Graph.FairFlow.Compress](../Algorithms/Graph/FairFlow/Compress.lean) | `Congestion.Network.compact_run` | Identify the stable output with the normalized graph in the induced order. |
+| [Algorithms.Graph.FairFlow.Restore](../Algorithms/Graph/FairFlow/Restore.lean) | `Congestion.Network.restore_run` | Reinsert zeros in the original edge order and restore units in ≤ 4m + 19k + 31 instructions including halt. |
 | [Algorithms.Graph.FairFlow.Units](../Algorithms/Graph/FairFlow/Units.lean) | `Congestion.Network.unit_run` | Relate the in-place scan to the normalized network, including zero capacities. |
 | [Algorithms.Graph.Congestion.Theory.Graph](../Algorithms/Graph/Congestion/Theory/Graph.lean) | `Graph.congestion_approximator`, `Graph.network_cut`, `Graph.network_net` | Indexed graphs using the library cut capacity and transposed incidence matrix. |
 | [Algorithms.Graph.Congestion.Theory.Estimate](../Algorithms/Graph/Congestion/Theory/Estimate.lean) | `Congestion.Network.Input.approximator` | Randomized hierarchy, all-demand congestion, oracle prerequisites and conditional work. [Proof map](CONGESTION.md). |

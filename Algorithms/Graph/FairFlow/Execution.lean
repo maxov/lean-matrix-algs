@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.Compress
+import Algorithms.Graph.FairFlow.Restore
 import Algorithms.Graph.FairFlow.Final
 import Algorithms.Graph.FairFlow.Bits
 
@@ -27,6 +27,7 @@ def Recorded (G : Network V E) (b H : ℕ) (t : Tape V b (confidence b b)) :=
 structure Certificate (t : G.Sample) : Prop where
   scale : G.UnitRun
   compact : G.CompactRun
+  unscale : ∀ o f, G.RestoreRun o f
   applications : G.SampleOK t
   construction : G.normalized.Recorded G.autoBits H t
   flows : G.AllFlows (G.sampled t)
@@ -38,7 +39,8 @@ theorem sampled_certificate : SC.risk (G.Certificate H) ≤ 1/2^G.autoBits := by
   rintro t ⟨good,quality,calls,boundaries,_,_,_,bill⟩
   have size := G.sampled_size t
   have ok := G.normalized_approximates (zero_le_one.trans (quality_bound g.pos).1) good
-  refine ⟨G.unit_run,G.compact_run,⟨measured_computed calls,size,ok,quality,ok.evaluates (by unfold fairWidth; omega) ?_⟩,
+  refine ⟨G.unit_run,G.compact_run,G.restore_run,
+    ⟨measured_computed calls,size,ok,quality,ok.evaluates (by unfold fairWidth; omega) ?_⟩,
     ⟨calls,boundaries,bill⟩,G.allFlows ?_ good quality⟩
   · exact G.sampled_room t
   simp only [sampled,partitions,levels_length,generate_length]
