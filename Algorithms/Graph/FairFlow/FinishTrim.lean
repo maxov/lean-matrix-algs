@@ -35,6 +35,21 @@ def CompactTrims (G : Network V E) (order : Fin m ≃ E) (b q a w F endAt : ℕ)
         (flags x.vertices (G.trim ps b x.vertices (x.vertices \ y.active))) ∧
       Preserved l endAt d u
 
+theorem CompactTrims.prepend {P Q : GameMemory V} {prep : Block} {F : ℕ}
+    (h : CompactTrims G order b q a w H endAt Q game)
+    (step : ∀ ps l (x : Region V b (confidence b b)) xs ys y d,
+      RoundFrame G order q a w endAt ps l x xs ys (gameRounds b (confidence b b)) d →
+      P ps l x.vertices (gameRounds b (confidence b b)) y d.mem →
+      ∃ u, ExecWithin w prep d u (F*G.regionCharge b (confidence b b) x) ∧
+        RoundFrame G order q a w endAt ps l x xs ys (gameRounds b (confidence b b)) u ∧
+        Q ps l x.vertices (gameRounds b (confidence b b)) y u.mem ∧ Preserved l endAt d u) :
+    CompactTrims G order b q a w (F+H) endAt P (.seq prep game) := by
+  intro ps l x xs ys y d rounds frame data legal
+  obtain ⟨v,go,f,ready,keep⟩ := step ps l x xs ys y d frame data
+  obtain ⟨u,r,run,act,wt,size,ptr,lo,hi,values,safe⟩ := h ps l x xs ys y v f ready legal
+  exact ⟨u,r,(go.seq run).mono (by rw [Nat.add_mul]),act,wt,size,ptr,lo,hi,values,
+    fun j hj => (safe j hj).trans (keep j hj)⟩
+
 theorem CompactTrims.expand {I : GameMemory V} (h : CompactTrims G order b q a w H endAt I game) :
     Trims G order b q a w (H+8) endAt I (.seq game expandFlags) := by
   let _ : FairRoutine V E := computedRoutine b

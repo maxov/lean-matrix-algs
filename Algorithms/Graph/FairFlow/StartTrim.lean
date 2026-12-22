@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.TrimWorkspace
 import Algorithms.Graph.FairFlow.ComputeSupply
 import Algorithms.Graph.FairFlow.MatchRegion
 
@@ -21,10 +22,7 @@ variable {xs : List (Region V b (confidence b b))} {ys : List (V × List V)} {i 
 local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 variable {A : Finset V} {y : Position V} {r : ℕ}
 
-def Layout.supply (l : Layout n) := l.limit+roundRegs.length
-
-def startTrim : Block :=
-  .seq (.op (.alu .wordAdd 22 ![18,3])) (useWorkspace computeSupply)
+def startTrim := trimWorkspace computeSupply
 
 def Supplied (G : Network V E) : GameMemory V :=
   fun _ l A _ y mem =>
@@ -37,23 +35,18 @@ theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
     ∃ t, ExecWithin w startTrim s t (91*G.regionCharge b K x) ∧ live T t ∧
       Supplied G ps l x.vertices T y t.mem ∧ Preserved l endAt s t := by
   have le := h.toCall.bounds.2.2.2.bounds
-  have lim := h.room
-  unfold Layout.supply at space
-  have add := exec_wordAdd (dst := 22) h.active.data.tmp h.size (by omega : l.limit < 2^w)
-  let v := s.set 22 (.inl l.limit)
-  have frame : live T v := h.recover add.within rfl (by rfl) (fun _ _ => rfl)
-  obtain ⟨t,run,ready,_,out,keep⟩ := frame.protect (game := computeSupply)
-    (H := 42*G.regionSize x.vertices+30) le_rfl (r := l.limit) rfl (by omega) (by omega)
+  obtain ⟨t,run,ready,out,keep⟩ := h.withTrim (game := computeSupply)
+    (H := 42*G.regionSize x.vertices+30) (by omega)
     (fun m => OutputsSlice m l.supply
       (column x.vertices (G.trimSupply x.vertices (x.vertices \ y.active)))) (by
       intro d f ptr push
       have mask := flags_keep (t := d) act
-        (fun j hj => push.mem j (by simp; omega))
-      obtain ⟨u,go,k,fr,values⟩ := computeSupply_spec f sub ptr (by omega) space mask
+        (fun j hj => push j (by omega))
+      obtain ⟨u,go,k,fr,values⟩ := computeSupply_spec f sub ptr (by unfold Layout.supply; omega) space mask
       exact ⟨u,go,k,fun j hj => fr j (by omega),values⟩)
-  refine ⟨t,(add.within.seq run).mono ?_,ready,
+  refine ⟨t,run.mono ?_,ready,
     ⟨flags_keep act (fun j hj => keep j (by omega)),out⟩,fun j hj => keep j (by omega)⟩
-  rw [show roundRegs.length = 15 by rfl,regionCharge]
+  rw [regionCharge]
   omega
 
 theorem Trims.supplied (h : Trims G order b q a w H endAt (Supplied G) game)
