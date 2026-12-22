@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.Pages
+import Algorithms.Graph.FairFlow.RestoredProgram
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -167,10 +167,25 @@ example (H : ℕ) (u : net.Sample) (h : net.Certificate H u) :
   exact ⟨restore,isolated ans⟩
 
 -- Restoring the empty active graph cannot create flow on either deleted edge.
-example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :
+private theorem restoreZero (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :
     (fractional 0 le_rfl).restore f = 0 := by
   funext i
   simp [restore,pad,live,fractional]
+
+-- The full run returns a successful bit and both deleted edge slots.
+example (H : ℕ) (t : (fractional 0 le_rfl).Sample)
+    (h : (fractional 0 le_rfl).Certificate H t) :
+    let G := fractional 0 le_rfl
+    let b := G.autoBits
+    let z := G.solverGraph.fairAlgorithm (testsAt (G.sampled t)) 0 1 b (2^56*b^7) 2
+    G.RestoredFlowRun (G.sampled t) 0 1 2 (1/2) ∧
+    (Balance.restoredResult G 0 1 (1+1/2) z).1 = 1 ∧
+    (Balance.restoredResult G 0 1 (1+1/2) z).2.2 = [0,0] := by
+  obtain ⟨run,eq,_⟩ := h.restored (u := 0) (v := 1) (by decide)
+    (Y := 2) (by decide) (ε := 1/2) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨run,congrArg Prod.fst eq,?_⟩
+  rw [eq,restoreZero]
+  simp [MatrixAlgorithms.COO.flatten,List.ofFn_succ]
 
 -- The saved indices identify the flow slots even for an empty support.
 example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :

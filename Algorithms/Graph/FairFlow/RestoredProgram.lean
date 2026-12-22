@@ -1,0 +1,167 @@
+import Algorithms.Graph.FairFlow.Pages
+import Algorithms.Matrix.Workspace.Expanded
+
+/-! Solve, validate and return the flow in the original units and edge order
+in one execution. The scale and scatter indices live above the workspace. -/
+noncomputable section
+namespace GraphAlgorithms.Congestion.Network
+open MatrixAlgorithms MatrixAlgorithms.Workspace MatrixAlgorithms.Order RAMLib RAMLib.Algebraic
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+variable {V E I J : Type} [Fintype V] [Fintype E] [DecidableEq E] [DecidableEq V]
+    [Fintype I] [Fintype J] {G : Network V E} {C : I → Finset V} {o : COO.Layered C J}
+    {N B T L M w : ℕ} {u v : V} {δ c : ℝ} {s : Machine}
+
+namespace Balance
+
+def restoredBody : Workspace.Program :=
+  .seq buildSolver (.seq checkAnswer (Expanded.report 34 35 59 17 19))
+
+def restoredProgram : Workspace.Program := .seq Workspace.load restoredBody
+
+set_option maxRecDepth 8192 in
+theorem restoredProgram_size : restoredProgram.size < 2^14 := by decide +kernel
+
+def restoredResult (G : Network V E) (u v : V) (c : ℝ) (z : Finset V × (↥(live G.cap) → ℝ)) :=
+  let r := result G.solverGraph u v c z
+  (r.1,r.2.1,List.ofFn (COO.flatten (G.restore (z.2 ∘ (orderPerm G.liveOrder).symm))))
+
+def restoreFee (G : Network V E) := 32+19*Fintype.card ↥(live G.cap)+4*Fintype.card E
+
+theorem restored_spec (dim : G.solverGraph.Dimensions C N) (depth : Fintype.card J ≤ B+2)
+    (ne : u ≠ v) (hd : 0 < δ) (ready : Workspace.Ready w (stride N) s)
+    (regs : get s = registers (stride N) (layoutArgs G.solverGraph C o N T L M u δ c))
+    (data : Resident G.solverGraph C o u v (stride N) s)
+    (extra : OutputsSlice s.mem (Expanded.start (stride N)) (Expanded.params G.liveIndex G.unitCap))
+    (fit : Expanded.limit (stride N) (Fintype.card ↥(live G.cap)) (Fintype.card V)
+      (Fintype.card E) < 2^w) :
+    let A := G.solverGraph
+    ∃ t, Clock.Checked w restoredBody s t
+      (A.buildCost C B + (coreTime A C T L M+outputTime A) + restoreFee G)
+      (A.buildCost C B + (coreSpace A C (stride N)+outputTime A) + restoreFee G) ∧
+      RAMLib.Algebraic.slice 4 reportEnc w (restoredResult G u v c (A.fairSolve C u v T L M δ)) t := by
+  obtain ⟨m,prep,h,factor,keep⟩ := buildSolver_spec dim depth ne ready regs data
+  obtain ⟨z,run,g,ans,bit,high⟩ := checkAnswer_spec h ne hd factor
+  obtain ⟨t,ret,out⟩ := Expanded.report_spec g.ready g.vertices g.edges bit ans.cutAt ans.flow
+    (by decide) (Record.keepSlice extra (fun j le _ => (high j le).trans (keep j le))) fit
+  refine ⟨t,((run.appendWithin ret).prepend prep).mono ?_ ?_,?_⟩
+  · unfold outputTime restoreFee; omega
+  · unfold outputTime restoreFee; omega
+  rw [flatten_reindex G.liveOrder] at out
+  unfold restoredResult
+  rw [← G.restore_result]
+  exact out
+
+def restoredInput (G : Network V E) (C : I → Finset V) (o : COO.Layered C J)
+    (N T L M : ℕ) (u v : V) (δ c : ℝ) :=
+  encode (stride N) 32 (layoutArgs G.solverGraph C o N T L M u δ c)
+    (layoutData G.solverGraph C o u v) ++ Expanded.params G.liveIndex G.unitCap
+
+def RestoredRun (G : Network V E) (C : I → Finset V) (o : COO.Layered C J)
+    (N B w T L M : ℕ) (u v : V) (δ c : ℝ) :=
+  let A := G.solverGraph
+  let xs := restoredInput G C o N T L M u v δ c
+  let s := State.initList (M := real) (r := 24+64) (.inl 0) xs
+  let out := reportEnc.encode (restoredResult G u v c (A.fairSolve C u v T L M δ))
+  let cost := A.buildCost C B + A.fairCost C T L M + restoreFee G
+  InputFits (w+6) xs ∧ xs.length ≤ 452*N ∧
+    (∃ j, ExecutesSlice (w+6) (restoredProgram.program 4) s out j ∧ j ≤ cost) ∧
+    cost ≤ (buildRate B+solverRate w T L M)*N + restoreFee G ∧
+    ∀ fuel, Clock.Space (w+6) (restoredProgram.program 4) fuel s
+      ((buildRate B+(6400+76*w))*N + restoreFee G)
+
+theorem restored_program (dim : G.solverGraph.Dimensions C N)
+    (wide : Cslib.WordRAM.logWidth 8 (Fintype.card E) ≤ w) (fit : 16*N < 2^w)
+    (size : (ownerCells C u o).length < stride N) (depth : Fintype.card J ≤ B+2)
+    (ne : u ≠ v) (hd : 0 < δ) (T L M : ℕ) (c : ℝ) :
+    RestoredRun G C o N B w T L M u v δ c := by
+  obtain ⟨hw,total⟩ := space_of_width wide
+  have pc : restoredProgram.size < 2^(w+6) :=
+    lt_of_lt_of_le restoredProgram_size (Nat.pow_le_pow_right (by decide) (by omega))
+  have pos := dim.pos
+  have count := dim.edges
+  have vertices := dim.vertices
+  have limit : Expanded.limit (stride N) (Fintype.card ↥(live G.cap)) (Fintype.card V)
+      (Fintype.card E) < 2^(w+6) := by
+    unfold Expanded.limit Expanded.offset Expanded.start stride
+    rw [pow_add]; omega
+  unfold Expanded.limit Expanded.offset Expanded.start at limit
+  have room : 64+32*stride N < 2^(w+6) := by omega
+  have valid := layoutArgs_valid dim room size T L M δ c
+  have len : (restoredInput G C o N T L M u v δ c).length =
+      64+32*stride N+3+Fintype.card ↥(live G.cap) := by
+    rw [restoredInput,List.length_append,Workspace.length,Expanded.params,
+      List.length_cons,List.length_cons,index_length]
+    omega
+  let A := G.solverGraph
+  obtain ⟨⟨j,run,cost⟩,mem⟩ := loaded_with_tail (body := restoredBody) (h := 32)
+    (data := layoutData A C o u v) (tail := Expanded.params G.liveIndex G.unitCap)
+    (b := A.buildCost C B + (coreTime A C T L M+outputTime A) + restoreFee G)
+    (B := A.buildCost C B + (coreSpace A C (stride N)+outputTime A) + restoreFee G)
+    (enc := reportEnc) (ret := 4) (result := restoredResult G u v c (A.fairSolve C u v T L M δ))
+    pc room valid (by
+      intro s ready regs stored extra
+      exact restored_spec dim depth ne hd ready regs (layoutLoaded dim size stored (by decide)) extra limit)
+  refine ⟨⟨by omega,?_⟩,by rw [len,stride]; omega,⟨j,run,?_⟩,?_,?_⟩
+  · intro x hx
+    rcases List.mem_append.mp hx with h|h
+    · exact (Workspace.fits room (by decide : 32 ≤ 32) valid
+        (fun i _ => layoutData_valid dim room o u v i)).2 x h
+    simp only [Expanded.params,index_cells,List.mem_cons,List.mem_ofFn] at h
+    rcases h with rfl | rfl | rfl | ⟨i,rfl⟩
+    · exact decide_eq_true (by omega : Fintype.card E < 2^(w+6))
+    · rfl
+    · exact decide_eq_true (by omega : Fintype.card ↥(live G.cap) < 2^(w+6))
+    exact decide_eq_true ((G.liveIndex i).isLt.trans (by omega : Fintype.card E < 2^(w+6)))
+  · unfold fairCost
+    exact cost.trans (by dsimp [A]; omega)
+  · rw [Nat.add_mul]
+    exact Nat.add_le_add (Nat.add_le_add (dim.buildCost B) (dim.fairCost T fit L M)) le_rfl
+  intro fuel j le t e
+  obtain ⟨W,bound,fr⟩ := mem fuel j le t e
+  refine ⟨W,bound.trans ?_,fr⟩
+  rw [Nat.add_mul]
+  have := dim.buildCost B
+  have := fairSpace_le dim fit
+  dsimp [A]
+  omega
+
+end Balance
+
+/-- One machine run through halt, including validation and restoration.
+Only the header, the input pages and the restoration parameters carry data. -/
+def RestoredFlowRun (G : Network V E) (ps : List (V → V)) (u v : V) (Y : ℕ) (ε : ℝ) :=
+  let b := G.autoBits
+  let w := max (fairWidth b) (Cslib.WordRAM.logWidth 8 (Fintype.card E))
+  let N := (b+4)*G.solverGraph.regionSize Finset.univ+3
+  Balance.RestoredRun G (testsAt ps) (finalLayers ps) N b w
+    (iterations b (2^56*b^7) Y) b (stages b Y) u v (1/(precision b Y : ℝ)) (1+ε)
+
+theorem restored_flow_run (G : Network V E) (tape : G.Sample) (ne : u ≠ v) {Y : ℕ} (positive : 0 < Y) (ε : ℝ) :
+    G.RestoredFlowRun (G.sampled tape) u v Y ε := by
+  let b := G.autoBits
+  have g := G.normalized_input.reindex (orderPerm G.liveOrder)
+  have pos : 0 < b := g.pos
+  have len : (G.sampled tape).length = b+1 := by
+    simp only [b,sampled,partitions,levels_length,generate_length]
+  have dim := final_dimensions G.solverGraph (G.sampled_size tape)
+  apply Balance.restored_program dim (le_max_right ..) _
+    (owner_final _ len _) (by rw [Fintype.card_fin,len]; omega) ne
+  · unfold precision; positivity
+  exact lt_of_lt_of_le (g.room _) (Nat.pow_le_pow_right (by decide) (le_max_left ..))
+
+theorem Certificate.restored {H : ℕ} {tape : G.Sample} (h : G.Certificate H tape)
+    (ne : u ≠ v) {Y : ℕ} (pos : 0 < Y) {ε : ℝ} (he : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
+    let ps := G.sampled tape
+    let b := G.autoBits
+    let z := G.solverGraph.fairAlgorithm (testsAt ps) u v b (2^56*b^7) Y
+    let f := G.restore (z.2 ∘ (orderPerm G.liveOrder).symm)
+    let q := G.sent z.1 f
+    G.RestoredFlowRun ps u v Y ε ∧
+    Balance.restoredResult G u v (1+ε) z =
+      (1,List.ofFn (COO.flatten (Balance.indicator z.1)),List.ofFn (COO.flatten f)) ∧
+    G.Fair u v (1+ε) z.1 f ∧ G.ApproxMax u v ε q f ∧ G.cut z.1 ≤ (1+ε)*q := by
+  obtain ⟨_,ok,answer⟩ := h.compacted u v ne Y pos ε he hi inv
+  refine ⟨G.restored_flow_run tape ne pos ε,?_,answer⟩
+  simp only [Balance.restoredResult,Balance.result,solverGraph,ok,ite_true]
+
+end GraphAlgorithms.Congestion.Network
