@@ -14,6 +14,12 @@ def labels (owner : Fin m → Option (Fin n)) : Cells :=
 @[simp] theorem labels_length (owner : Fin m → Option (Fin n)) :
     (labels owner).length = m+1 := by simp [labels]
 
+theorem keys_of_labels (src : OutputsSlice s.mem q (labels owner)) : Keys s q owner := by
+  obtain ⟨a,_⟩ := splitCells (show OutputsSlice s.mem q
+    (List.ofFn (fun j => Sum.inl (key (owner j))) ++ [.inl 0]) from src)
+  intro j
+  simpa [Function.comp] using a j.val (by simp)
+
 def start (n : ℕ) := 5+n+1
 
 def first (n : ℕ) (es : List (Edge m)) := start n + (cells es).length
@@ -44,11 +50,7 @@ theorem advance_spec (h : Context w p r z q es d s) (src : OutputsSlice s.mem q 
   have lo := h.lo
   have := h.fit
   have sep := h.sep
-  have k : Keys s q owner := by
-    obtain ⟨a,_⟩ := splitCells (show OutputsSlice s.mem q
-      (List.ofFn (fun j => Sum.inl (key (owner j))) ++ [.inl 0]) from src)
-    intro j
-    simpa [Function.comp] using a j.val (by simp)
+  have k := keys_of_labels (s := s) (owner := owner) src
   have copy := exec_copy (dst := 7) (n := r) h.ptr (by omega : r < 2^w)
   let v := s.set 7 (.inl r)
   obtain ⟨u,run,out,fr⟩ := scan_spec (s := v) (by omega : q+m < 2^w) sep
