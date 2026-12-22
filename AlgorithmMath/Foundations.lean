@@ -1,6 +1,7 @@
 module
 
 public import AlgorithmMath.Foundations.Probability.Conditional
+public import AlgorithmMath.Foundations.Probability.Batch
 public import AlgorithmMath.Foundations.Probability.Continuation
 public import AlgorithmMath.Foundations.Probability.Modulo
 public import AlgorithmMath.Foundations.Probability.Rejection

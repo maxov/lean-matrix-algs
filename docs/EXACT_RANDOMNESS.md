@@ -94,3 +94,9 @@ the old equal-mass table. Its first lookup costs at most 7 times the
 number of skipped boundaries plus 38 instructions. Under exact sampling
 the mean of that bound is at most 45. The shared retry bound above pays
 for linear scans on ambiguous cells.
+
+[Budget](../RAMLib/Randomized/Budget.lean) shares one deadline across
+calls. [Tally](../RAMLib/Randomized/Tally.lean) carries the work and
+sampling calls already paid on an ideal path. [Batch.verify](../AlgorithmMath/Foundations/Probability/Batch.lean)
+reduces a product-law proof to a single step and an exit condition.
+The step can update the price according to the value just selected.
