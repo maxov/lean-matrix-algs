@@ -1,4 +1,4 @@
-import Algorithms.Matrix.Indexed.Mark
+import Algorithms.Matrix.Indexed.MarkPass
 
 /-! Reuse one scratch buffer for a sequence of weighted group tests. -/
 namespace MatrixAlgorithms.Indexed.Mark
@@ -69,10 +69,8 @@ theorem prepare_spec (a : Context w r p weights flags K s)
   have run : Exec w prepare s _ 5 := load.seq (inc.seq (cap.seq (ptr.seq cur)))
   exact ⟨_,run,rfl,rfl,rfl,rfl,rfl,Frame.scratch run.within _ (by decide)⟩
 
-
 def advance : Block :=
-  .seq prepare <| .seq (zeroScatter (.seq (loadAt 9 10 7 3) (loadAt 8 10 6 3))) <|
-  .seq (.op (.alu .wordAdd 4 ![18,1])) <| .seq (update checkKey) (.op (.alu .wordAdd 7 ![15,14]))
+  .seq prepare <| .seq accumulate (.op (.alu .wordAdd 7 ![15,14]))
 
 theorem advance_spec (a : Context w r p weights flags K s)
     (data : OutputsSlice s.mem p l.cells) (room : p+l.cells.length ≤ r) :
@@ -91,51 +89,39 @@ theorem advance_spec (a : Context w r p weights flags K s)
   have one := (fr.reg 1 (by decide)).trans a.head.one
   have len := (fr.reg 2 (by decide)).trans a.head.len
   have wt := (fr.reg 6 (by decide)).trans a.ptr
-  obtain ⟨e,scatter,_,sums,_,f⟩ := zeroScatter_spec
-    (element := .seq (loadAt 9 10 7 3) (loadAt 8 10 6 3))
-    (result := scattered l.index weights 0) (b := m*11) cur n one (by omega : r+l.n < 2^w)
-    (by
-      intro z regs rest zeros
-      exact scatterAdd_spec (index := l.index) (v := weights) (p := r) (q := 3+m) (r := p+1)
-        ⟨(regs 1 (by decide)).trans one,(regs 2 (by decide)).trans len⟩
-        ((regs 4 (by decide)).trans ptr) ((regs 6 (by decide)).trans wt)
-        ((regs 7 (by decide)).trans key) (by omega) (by omega) (by omega) (by omega)
-        (.inl (by omega)) (.inl (by omega)) zeros
-        (fun i => (rest _ (by omega)).trans ((congrFun fr.mem_eq _).trans (a.input i)))
-        (fun i => (rest _ (by omega)).trans ((congrFun fr.mem_eq _).trans (ids i))))
-  have mem (j) (lt : j < r) : e.mem j = s.mem j :=
-    (f.mem j (by simp; omega)).trans (congrFun fr.mem_eq _)
-  have ret := (f.reg 18 (by decide)).trans ((fr.reg 18 (by decide)).trans a.ret)
-  have one' := (f.reg 1 (by decide)).trans one
-  have len' := (f.reg 2 (by decide)).trans len
-  have scale := (f.reg 16 (by decide)).trans ((fr.reg 16 (by decide)).trans a.scale)
-  have unit := (f.reg 17 (by decide)).trans ((fr.reg 17 (by decide)).trans a.unit)
-  have stop := (f.reg 12 (by decide)).trans ((fr.reg 12 (by decide)).trans a.stop)
-  have dest := exec_wordAdd (dst := 4) ret one' (by omega : 2+1 < 2^w)
-  let x := e.set 4 (.inl 3)
-  obtain ⟨y,pass,out,keep,rest⟩ := mark_spec (s := x) (p := 3) (q := p+1)
-    (flags := flags) (cap := l.cap) (total := scattered l.index weights 0) (index := l.index)
-    (r := r) (h := p+1+m) (K := K) ⟨one',len'⟩ ((f.reg 7 (by decide)).trans key) rfl
-    stop ((f.reg 15 (by decide)).trans cap) scale unit
-    (by omega) (by omega) (by omega) (by omega : r+l.n < 2^w)
-    (fun i => (mem _ (by omega)).trans (a.data i))
-    (fun i => (mem _ (by omega)).trans (ids i)) sums
-    (fun i => (mem _ (by omega)).trans (holds_fields values i))
+  have scale := (fr.reg 16 (by decide)).trans a.scale
+  have unit := (fr.reg 17 (by decide)).trans a.unit
+  have ret := (fr.reg 18 (by decide)).trans a.ret
+  have stop := (fr.reg 12 (by decide)).trans a.stop
+  obtain ⟨y,pass,out,rest⟩ := accumulate_spec (flags := flags) (index := l.index)
+    (cap := l.cap) (weights := weights) ⟨one,len⟩ ret wt key cap stop ptr cur n scale unit
+    (by omega) (by omega) (by omega) (by omega) (by omega : r+l.n < 2^w)
+    (fun i => (congrFun fr.mem_eq _).trans (a.data i))
+    (fun i => (congrFun fr.mem_eq _).trans (ids i))
+    (fun i => (congrFun fr.mem_eq _).trans (a.input i))
+    (fun i => (congrFun fr.mem_eq _).trans (holds_fields values i))
+  have k := Frame.saved pass.within
+  have mem (j) (g : j < 3 ∨ 3+m ≤ j) (h : j < r) : y.mem j = s.mem j :=
+    (rest j g (.inl h)).trans (congrFun fr.mem_eq _)
   have next := exec_wordAdd (x := y) (dst := 7) (a := 15) (b := 14) (u := p+1+m) (v := l.n)
-    ((keep 15 (by decide)).trans ((f.reg 15 (by decide)).trans cap))
-    ((keep 14 (by decide)).trans ((f.reg 14 (by decide)).trans n))
+    ((k 15 (by decide)).trans cap)
+    ((k 14 (by decide)).trans n)
     (by omega : p+1+m+l.n < 2^w)
-  refine ⟨y.set 7 (.inl (p+1+m+l.n)),?_,⟨⟨(keep 1 (by decide)).trans one',(keep 2 (by decide)).trans len'⟩,
-    (keep 6 (by decide)).trans ((f.reg 6 (by decide)).trans wt),?_,
-    (keep 12 (by decide)).trans stop,(keep 16 (by decide)).trans scale,
-    (keep 17 (by decide)).trans unit,(keep 18 (by decide)).trans ret,
-    (rest _ (by omega)).trans ((mem _ (by omega)).trans a.len),out,
-    fun i => (rest _ (by omega)).trans ((mem _ (by omega)).trans (a.input i)),
-    by omega,a.fit⟩,fun j lo hi => (rest _ (by omega)).trans (mem _ hi)⟩
-  · rw [show 17+27*m+4*l.n = 5+(4*l.n+m*11+7+(1+(1+(m*16+2)+1))) by omega]
-    exact prep.seq (scatter.seq (dest.seq (pass.seq next)))
+  refine ⟨y.set 7 (.inl (p+1+m+l.n)),?_,⟨⟨?_,?_⟩,?_,?_,?_,?_,?_,?_,
+    (mem _ (by omega) (by omega)).trans a.len,out,
+    fun i => (mem _ (by omega) (by omega)).trans (a.input i),
+    by omega,a.fit⟩,fun j lo hi => mem j (by omega) hi⟩
+  · rw [show 17+27*m+4*l.n = 5+(4*l.n+27*m+11+1) by omega]
+    exact prep.seq (pass.seq next)
+  · exact (k 1 (by decide)).trans one
+  · exact (k 2 (by decide)).trans len
+  · exact (k 6 (by decide)).trans wt
   · rw [Level.length,show p+(m+l.n+1) = p+1+m+l.n by omega]
     rfl
+  · exact (k 12 (by decide)).trans stop
+  · exact (k 16 (by decide)).trans scale
+  · exact (k 17 (by decide)).trans unit
+  exact (k 18 (by decide)).trans ret
 
 end
 end MatrixAlgorithms.Indexed.Mark
