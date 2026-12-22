@@ -1,5 +1,5 @@
-import Algorithms.Graph.Congestion.AdjacencyLayout
 import Algorithms.Graph.Congestion.Apply
+import Algorithms.Graph.Congestion.BuildAdjacency
 import Algorithms.Graph.Congestion.EngineExtent
 import Algorithms.Graph.Congestion.MaskedHierarchy
 import Algorithms.Graph.Congestion.Positive
