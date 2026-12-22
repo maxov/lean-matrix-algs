@@ -1,6 +1,7 @@
 module
 
 public import Algorithms.Machine.Record.Broadcast
+public import Algorithms.Machine.Record.Emits
 public import Algorithms.Machine.Record.Header
 public import Algorithms.Machine.Record.Index
 public import Algorithms.Machine.Record.Prepend
