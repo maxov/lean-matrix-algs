@@ -45,22 +45,23 @@ theorem RoundFrame.validAll (h : live i s) (lt : i ≤ T) :
 
 def useWorkspace (body : Block) := Algebraic.Record.withSaved 22 1 roundRegs body
 
-theorem RoundFrame.protectFrom {low : ℕ} (h : live i s) (lt : i ≤ T)
+theorem RoundFrame.protectState {low : ℕ} (h : live i s) (lt : i ≤ T)
     (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ low) (hi : low ≤ r) (room : r+roundRegs.length ≤ endAt)
-    (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
+    (Q : D → Prop)
     (run : ∀ d, live i d → d.regs 22 = .inl (r+roundRegs.length) →
       Frame (M := real) {22} (Set.Ico r (r+roundRegs.length)) s d →
       ∃ u, ExecWithin w game d u H ∧
         (∀ j ∈ ([0,1,22] : List Reg), u.regs j = d.regs j) ∧
-        (∀ j, j < low ∨ (r ≤ j ∧ j < r+roundRegs.length) ∨ endAt ≤ j → u.mem j = d.mem j) ∧ Q u.mem) :
+        (∀ j, j < low ∨ (r ≤ j ∧ j < r+roundRegs.length) ∨ endAt ≤ j → u.mem j = d.mem j) ∧ Q u) :
     ∃ t, ExecWithin w (useWorkspace game) s t (H+4*roundRegs.length) ∧ live i t ∧
-      t.regs 22 = .inl r ∧ Q t.mem ∧
+      t.regs 22 = .inl r ∧
+      (∃ u, Q u ∧ Frame (M := real) (insert 22 {j | j ∈ roundRegs}) ∅ u t) ∧
       ∀ j, j < low ∨ endAt ≤ j → t.mem j = s.mem j := by
   obtain ⟨t,go,addr,regs,u,⟨out,zero,one,safe⟩,rest⟩ :=
     Algebraic.Record.withSavedAt_spec (w := w) (body := game) (b := H)
       roundRegs ptr h.active.data.one (by decide) (by decide) (by decide) (by decide)
       (room.trans_lt h.room) (h.validAll lt)
-      (fun u => Q u.mem ∧ u.regs 0 = s.regs 0 ∧ u.regs 1 = s.regs 1 ∧
+      (fun u => Q u ∧ u.regs 0 = s.regs 0 ∧ u.regs 1 = s.regs 1 ∧
         ∀ j, j < low ∨ endAt ≤ j → u.mem j = s.mem j) (by
         intro d next push
         have fr : live i d := by
@@ -77,13 +78,28 @@ theorem RoundFrame.protectFrom {low : ℕ} (h : live i s) (lt : i ≤ T)
     (congrFun rest.mem_eq j).trans (safe j hj)
   have k := List.map_eq_map_iff.mp regs
   refine ⟨t,go,h.retain (fun j hj => k j (List.mem_append_left _ hj)) ?_
-    (fun j hj => same j (by omega)),addr.trans ptr,by rwa [rest.mem_eq],same⟩
+    (fun j hj => same j (by omega)),addr.trans ptr,⟨u,out,rest⟩,same⟩
   intro j hj
   simp at hj
   rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (rest.reg 0 (by decide)).trans zero
   · exact (rest.reg 1 (by decide)).trans one
   all_goals exact k _ (by decide)
+
+theorem RoundFrame.protectFrom {low : ℕ} (h : live i s) (lt : i ≤ T)
+    (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ low) (hi : low ≤ r) (room : r+roundRegs.length ≤ endAt)
+    (Q : (ℕ → ℕ ⊕ ℝ) → Prop)
+    (run : ∀ d, live i d → d.regs 22 = .inl (r+roundRegs.length) →
+      Frame (M := real) {22} (Set.Ico r (r+roundRegs.length)) s d →
+      ∃ u, ExecWithin w game d u H ∧
+        (∀ j ∈ ([0,1,22] : List Reg), u.regs j = d.regs j) ∧
+        (∀ j, j < low ∨ (r ≤ j ∧ j < r+roundRegs.length) ∨ endAt ≤ j → u.mem j = d.mem j) ∧ Q u.mem) :
+    ∃ t, ExecWithin w (useWorkspace game) s t (H+4*roundRegs.length) ∧ live i t ∧
+      t.regs 22 = .inl r ∧ Q t.mem ∧
+      ∀ j, j < low ∨ endAt ≤ j → t.mem j = s.mem j := by
+  obtain ⟨t,go,fr,addr,⟨u,hq,rest⟩,keep⟩ :=
+    h.protectState lt ptr lo hi room (fun d => Q d.mem) run
+  exact ⟨t,go,fr,addr,by rwa [rest.mem_eq],keep⟩
 
 theorem RoundFrame.protect (h : live i s) (lt : i ≤ T)
     (ptr : s.regs 22 = .inl r) (lo : l.mask ≤ r) (room : r+roundRegs.length ≤ endAt)
