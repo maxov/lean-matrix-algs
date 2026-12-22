@@ -169,6 +169,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Indexed.OwnerTable](../Algorithms/Matrix/Indexed/OwnerTable.lean) | `Indexed.Owner.table_spec` | Write all three length-prefixed membership arrays from owner labels and the total entry count. |
 | [Algorithms.Matrix.Indexed.PairTable](../Algorithms/Matrix/Indexed/PairTable.lean) | `Indexed.PairRows.Output.spec` | Expand a sparse pattern into adjacent signed rows or their matching cost keys, skipping row zero. |
 | [Algorithms.Matrix.Workspace.Sweep](../Algorithms/Matrix/Workspace/Sweep.lean) | `Workspace.sweep_spec` | Sort, scan signed masses by level and reuse scratch for the output mask. |
+| [Algorithms.Matrix.Workspace.LocatePage](../Algorithms/Matrix/Workspace/LocatePage.lean) | `Workspace.Segment.locate_spec` | Locate a page from the segment base and stride in five instructions after the solver returns. |
 | [Algorithms.Matrix.Workspace.Allocate](../Algorithms/Matrix/Workspace/Allocate.lean) | `Workspace.allocate_spec` | Fractional allocation with a common fraction for all ties. |
 | [Algorithms.Matrix.Workspace.BlockInput](../Algorithms/Matrix/Workspace/BlockInput.lean) | `Workspace.block_input`, `Workspace.encode_set` | Use one contiguous slice across several pages. |
 | [Algorithms.Matrix.Workspace.Return](../Algorithms/Matrix/Workspace/Return.lean) | `Workspace.loaded_program`, `Workspace.loaded_with_tail`, `Workspace.wrap_spec` | Load a register header and stored pages, then return an encoded slice with time and memory bounds. |

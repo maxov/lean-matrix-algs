@@ -9,10 +9,10 @@ import Algorithms.Matrix.Workspace.Expanded
 import Algorithms.Matrix.Workspace.Gather
 import Algorithms.Matrix.Workspace.Interleave
 import Algorithms.Matrix.Workspace.Linear
+import Algorithms.Matrix.Workspace.LocatePage
 import Algorithms.Matrix.Workspace.Owners
 import Algorithms.Matrix.Workspace.PairRows
 import Algorithms.Matrix.Workspace.Payload
-import Algorithms.Matrix.Workspace.Segment
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Matrix.Workspace.Template
 import Algorithms.Matrix.Workspace.Transfers

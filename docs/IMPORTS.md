@@ -20,7 +20,7 @@ flowchart LR
 |---|---:|---|
 | [Foundations](../Algorithms/Foundations/README.md) | 63 | None |
 | [Machine](../Algorithms/Machine/README.md) | 273 | Foundations |
-| [Matrix](../Algorithms/Matrix/README.md) | 296 | Foundations, Machine |
+| [Matrix](../Algorithms/Matrix/README.md) | 297 | Foundations, Machine |
 | [Solvers](../Algorithms/Solvers/README.md) | 32 | Machine, Matrix |
 | [Graph](../Algorithms/Graph/README.md) | 590 | Foundations, Machine, Matrix |
 | [Laplacian](../Algorithms/Laplacian/README.md) | 268 | Foundations, Machine, Matrix, Solvers, Graph |
