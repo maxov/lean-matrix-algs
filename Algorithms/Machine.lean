@@ -13,7 +13,6 @@ import Algorithms.Machine.Compilation.RAM.FirstCell
 import Algorithms.Machine.Denominator.Work
 import Algorithms.Machine.IntegerSearch.Count
 import Algorithms.Machine.IntegerSearch.Floor
-import Algorithms.Machine.Program.Unwind
 import Algorithms.Machine.RAM.Bounds
 import Algorithms.Machine.RAM.Counted
 import Algorithms.Machine.RAM.Invoke
@@ -32,7 +31,11 @@ import Algorithms.Machine.Record.Build
 import Algorithms.Machine.Record.FixedFold
 import Algorithms.Machine.Record.Header
 import Algorithms.Machine.Record.Index
-import Algorithms.Machine.Record.Pop
+import Algorithms.Machine.Sequence.PathEdit
+import Algorithms.Machine.Sequence.PathInput
+import Algorithms.Machine.Sequence.PathQuery
+import Algorithms.Machine.Sequence.PathReplace
+import Algorithms.Machine.Sequence.PathZero
 import Algorithms.Machine.Traversal.BucketInput
 import Algorithms.Machine.Traversal.BucketInsert
 import Algorithms.Machine.Traversal.BucketRead

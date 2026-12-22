@@ -5,5 +5,7 @@ import Tests.Foundations.Radix
 import Tests.Foundations.Rational
 import Tests.Foundations.Regression
 import Tests.Foundations.Sampling
+import Tests.Foundations.Branches
+import Tests.Foundations.PathQuery
 
 /-! Regression suite for RAMLib. Part of the separate `Tests` target. -/
