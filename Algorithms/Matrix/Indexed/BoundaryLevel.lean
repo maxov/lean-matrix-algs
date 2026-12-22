@@ -35,7 +35,8 @@ structure Context (w p r z q : ℕ) (es : List (Edge m)) (d : Option (Fin n) →
   sep : p+n < r
   out : Totals s p d
   data : OutputsSlice s.mem r (cells es)
-  lo : r+(cells es).length ≤ q
+  lo : p+n < q
+  edgeFit : r+(cells es).length < 2^w
   fit : z < 2^w
 
 def advance : Block :=
@@ -48,6 +49,7 @@ theorem advance_spec (h : Context w p r z q es d s) (src : OutputsSlice s.mem q 
       t.regs 18 = s.regs 18 ∧ ∀ j, j < p ∨ p+n < j → t.mem j = s.mem j := by
   rw [labels_length] at room ⊢
   have lo := h.lo
+  have := h.edgeFit
   have := h.fit
   have sep := h.sep
   have k := keys_of_labels (s := s) (owner := owner) src
@@ -60,7 +62,7 @@ theorem advance_spec (h : Context w p r z q es d s) (src : OutputsSlice s.mem q 
   refine ⟨_,copy.seq (run.seq inc),⟨(fr.reg 1 (by decide)).trans h.one,
     (fr.reg 5 (by decide)).trans h.base,rfl,(fr.reg 12 (by decide)).trans h.stop,
     (fr.reg 14 (by decide)).trans h.ptr,(fr.reg 15 (by decide)).trans h.limit,
-    (fr.reg 16 (by decide)).trans h.stride,sep,out,?_,by omega,h.fit⟩,fr.reg 18 (by decide),?_⟩
+    (fr.reg 16 (by decide)).trans h.stride,sep,out,?_,by omega,h.edgeFit,h.fit⟩,fr.reg 18 (by decide),?_⟩
   · exact Record.keepSlice h.data (fun j hj _ => fr.mem j (by simp; omega))
   exact fun j hj => fr.mem j (by simp; omega)
 

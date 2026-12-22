@@ -67,7 +67,7 @@ theorem boot_spec (zero : s.regs 0 = .inl 0)
   have copy := exec_copy (s := s.set 1 (.inl 1)) (a := 0) (dst := 18) (n := 0) zero (by omega : 0 < 2^w)
   have run : Exec w boot s _ 12 := (exec_word (by omega : 1 < 2^w)).seq (copy.seq (read.seq (inc.seq save)))
   refine ⟨_,run,⟨one,rfl,rfl,stop,base,lim,stride,by unfold start; omega,
-    Column.keep out (fun _ => congrFun mem _),?_,le_rfl,fit⟩,ptr,(congrFun mem _).trans rest.1,?_⟩
+    Column.keep out (fun _ => congrFun mem _),?_,by unfold start at *; omega,lo.trans_lt fit,fit⟩,ptr,(congrFun mem _).trans rest.1,?_⟩
   · exact Record.keepSlice edges (fun j _ _ => congrFun mem j)
   exact Record.keepSlice rows (fun j _ _ => congrFun mem j)
 

@@ -131,7 +131,7 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Workspace.Output](../Algorithms/Matrix/Workspace/Output.lean) | `Workspace.page_spec` | Give one output page to a kernel and preserve all other pages. |
 | [Algorithms.Matrix.Workspace.Gather](../Algorithms/Matrix/Workspace/Gather.lean) | `Workspace.gather_spec`, `Workspace.setAt_spec` | Gather entries or write a scalar at an indexed location. |
 | [Algorithms.Matrix.Workspace.Payload](../Algorithms/Matrix/Workspace/Payload.lean) | `Workspace.zipTail_spec`, `Workspace.divideWeights_spec` | Update a packed record’s final vector, preserving the index arrays. |
-| [Algorithms.Matrix.Workspace.Boundary](../Algorithms/Matrix/Workspace/Boundary.lean) | `Workspace.boundaries_spec` | Accumulate all cut capacities in a resident page from owner and endpoint arrays. |
+| [Algorithms.Matrix.Workspace.Boundary](../Algorithms/Matrix/Workspace/Boundary.lean) | `Workspace.boundaries_spec`, `Workspace.freshBoundaries_spec` | Accumulate cut capacities from owner and edge pages in either order, optionally clearing the result page first. |
 | [Algorithms.Matrix.Indexed.BoundaryProgram](../Algorithms/Matrix/Indexed/BoundaryProgram.lean) | `Indexed.Boundary.run` | Share a single edge list across all levels and return the boundary totals through halt. |
 | [Algorithms.Matrix.Indexed.OwnerStream](../Algorithms/Matrix/Indexed/OwnerStream.lean) | `Indexed.Owner.stream_spec` | Emit row indices, column indices or unit weights across all levels of an owner table. |
 | [Algorithms.Matrix.Indexed.OwnerTable](../Algorithms/Matrix/Indexed/OwnerTable.lean) | `Indexed.Owner.table_spec` | Write all three length-prefixed membership arrays from owner labels and the total entry count. |
