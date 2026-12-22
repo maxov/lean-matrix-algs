@@ -21,5 +21,6 @@ import Tests.Matrix.Vector.Pipeline
 import Tests.Matrix.Vector.Pointwise
 import Tests.Matrix.Vector.Reduction
 import Tests.Matrix.Vector.Reductions
+import Tests.Matrix.Scan
 
 /-! Regression suite for MatrixAlgorithms. Part of the separate `Tests` target. -/

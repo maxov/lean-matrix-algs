@@ -3,9 +3,15 @@ import Algorithms.Matrix.Dense
 import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
-import Algorithms.Matrix.Indexed.WeightedScatter
+import Algorithms.Matrix.Indexed.BoundaryProgram
+import Algorithms.Matrix.Indexed.MarkCompact
+import Algorithms.Matrix.Indexed.Stream
+import Algorithms.Matrix.Indexed.Transfers
 import Algorithms.Matrix.Operator
+import Algorithms.Matrix.Order.CutLevel
 import Algorithms.Matrix.Order.MedianTail
+import Algorithms.Matrix.Order.Price
+import Algorithms.Matrix.Order.WeightedSplit
 import Algorithms.Matrix.Rational.Pair
 import Algorithms.Matrix.Rational.Product
 import Algorithms.Matrix.RowMajor.Arithmetic

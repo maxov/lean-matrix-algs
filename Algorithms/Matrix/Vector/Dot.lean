@@ -64,7 +64,9 @@ theorem reduce_spec {element : Block} {b : ℕ} (v : Vec n)
 
 def dot : Block := reduce (.seq (pair 4) (.op (.alu .mul 8 ![8,9])))
 
-theorem reducePair_spec {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ} (h : Binary op f b)
+theorem reduceWith_spec {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ}
+    (operate : ∀ (d : D) (u v : ℝ), Keep s d → d.regs 8 = .inr u → d.regs 9 = .inr v →
+      ∃ e, Exec w op d e b ∧ e.regs 8 = .inr (f u v) ∧ RAMLib.Frame {8,10} ∅ d e)
     (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
     (hx : Holds s p x) (hy : Holds s q y) :
@@ -75,13 +77,25 @@ theorem reducePair_spec {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ} (h : Bi
   have read := pair_spec ((keep 4 (by decide)).trans left) ((keep 5 (by decide)).trans right)
     idx (by omega : p+j.val < 2^w) (by omega)
     ((congrFun mem _).trans (hx j)) ((congrFun mem _).trans (hy j))
-  obtain ⟨e,run,out,frame⟩ := h.2 w (loaded d (p+j.val) (q+j.val) (x j) (y j)) _ _ rfl rfl
+  have live : Keep s (loaded d (p+j.val) (q+j.val) (x j) (y j)) := by
+    intro l hl
+    obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hl
+    simp [loaded,Data.set,h8,h9,h10,keep l hl]
+  obtain ⟨e,run,out,frame⟩ := operate _ _ _ live rfl rfl
   refine ⟨_,(read.seq run).within,out,(frame.reg 3 (by decide)).trans idx,
     frame.reg 11 (by decide),?_,frame.mem_eq⟩
   intro l hl
   obtain ⟨_, h8, h9, h10, _⟩ := protected_ne hl
   refine (frame.reg l (by simp [h8,h10])).trans ?_
   simp [loaded, Data.set, h8, h9, h10]
+
+theorem reducePair_spec {op : Block} {f : ℝ → ℝ → ℝ} {b : ℕ} (h : Binary op f b)
+    (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
+    (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)
+    (hx : Holds s p x) (hy : Holds s q y) :
+    ∃ t, ExecWithin w (reduce (.seq (pair 4) op)) s t (1 + (1 + (n * (4+b+4) + 2))) ∧
+      t.regs 11 = .inr (∑ i, f (x i) (y i)) ∧ Keep s t ∧ t.mem = s.mem :=
+  reduceWith_spec (fun d u v _ => h.2 w d u v) head left right fit hp hq hx hy
 
 theorem dot_spec (head : Bounds s n) (left : s.regs 4 = .inl p) (right : s.regs 5 = .inl q)
     (fit : n < 2^w) (hp : p+n ≤ 2^w) (hq : q+n ≤ 2^w)

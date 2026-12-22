@@ -1,0 +1,99 @@
+import Algorithms.Matrix.Indexed.MarkCompact
+import Algorithms.Matrix.Order.WeightedSplit
+import Algorithms.Matrix.Sparse.Theory.Stream
+import Algorithms.Matrix.Order.Theory.Weighted
+import Algorithms.Matrix.Indexed.Compact
+
+/-! Tied keys, zero weight, repeated labels and cancellation. -/
+noncomputable section
+namespace MatrixAlgorithms
+open Finset MatrixAlgorithms.Order
+
+example (a : ℝ) (w : Fin 3 → ℝ) (zero : w 0 = 0) (x : w 1 = 1) (y : w 2 = 1) :
+    (quantile (fun _ => a) w univ 1).1 = a := by
+  have nn (i : Fin 3) (_ : i ∈ univ) : 0 ≤ w i := by fin_cases i <;> norm_num [zero,x,y]
+  obtain ⟨lo,hi,_⟩ := quantile_spec (fun _ => a) w univ 1 nn (by norm_num)
+    (by norm_num [Fin.sum_univ_succ,zero,x,y])
+  let z := (quantile (fun _ => a) w univ 1).1
+  change (∑ v : Fin 3 with a < z, w v) ≤ 1 at lo
+  change 1 ≤ ∑ v : Fin 3 with a ≤ z, w v at hi
+  change z = a
+  apply le_antisymm
+  · by_contra! bad
+    norm_num [bad,Fin.sum_univ_succ,zero,x,y] at lo
+  by_contra! bad
+  norm_num [bad.not_ge] at hi
+
+example (a : ℝ) : (COO.scatter [a,0,-a] (fun _ => ()) id).1 () = 0 ∧
+    (COO.scatter [a,0,-a] (fun _ => ()) id).2 = 3 := by
+  simp [COO.scatter_spec,COO.scatter_cost]
+
+example (v : Fin 3 → ℝ) : Indexed.CompactRun univ (fun _ => ()) v 8 :=
+  Indexed.compact_run _ _ _ le_rfl (by simp)
+
+
+/-- Duplicate coordinates combine, a zero entry is retained and the
+out-of-region record is discarded. -/
+example (a b : ℝ) :
+    let xs : List (Bool × Bool × ℝ) :=
+      [(false,true,a),(true,false,7),(false,true,b),(false,false,0)]
+    let A : Finset Bool := {false}
+    let B : Finset Bool := univ
+    (COO.restrictStream A B xs).length = 3 ∧
+    (COO.ofStream A B xs).matrix (A.equivFin ⟨false,by simp [A]⟩)
+      (B.equivFin ⟨true,by simp [B]⟩) = a+b := by
+  dsimp only
+  rw [COO.ofStream_entry]
+  simp [COO.restrictStream,COO.total]
+
+open Tournament
+
+/-- The two moments tie, and one of the median keys has weight zero.
+Only the key strictly below the median should be marked. -/
+example :
+    let d : Vec 4 := ![1,0,1,1]
+    let x : Vec 4 := ![-1,0,0,1]
+    ∃ j, Cslib.GenericRAM.ExecutesSlice (M := Cslib.GenericRAM.Algebraic.real) 8 (splitSides.program 0)
+      (.initList (.inl 0) (MatrixAlgorithms.Vector.pairEnc.encode ⟨4,d,x⟩))
+      (vectorEnc.encode [1,0,0,0]) j ∧ j ≤ splitTime 4 := by
+  let d : Vec 4 := ![1,0,1,1]
+  let x : Vec 4 := ![-1,0,0,1]
+  have nn (i) : 0 ≤ d i := by fin_cases i <;> norm_num [d]
+  have mass : ∑ i, d i = 3 := by norm_num [Fin.sum_univ_succ,d]
+  have median : lower x d = 0 := by
+    rw [lower,mass]
+    symm
+    apply quantile_of_crossing x d (fun i _ => nn i) (by norm_num) (by rw [mass]; norm_num)
+    all_goals norm_num [sum_filter,Fin.sum_univ_succ,d,x]
+  have tie : score x d 0 = 0 := by norm_num [score,contribution,Fin.sum_univ_succ,d,x]
+  have mask : List.ofFn (splitMask x d) = [1,0,0,0] := by
+    simp only [splitMask,median,tie]
+    norm_num [side,List.ofFn_succ,x]
+  obtain ⟨j,run,cost⟩ := split_program (w := 8) (by decide) (by decide) nn
+    (by rw [mass]; norm_num) x
+  rw [mask] at run
+  exact ⟨j,run,cost⟩
+
+
+open Indexed.Mark
+
+/-- The second level reuses the first level's buffer. Both equalities
+must leave the flags alone, including a flag set before the scan. -/
+example :
+    let levels : List (Indexed.Mark.Level 4) :=
+      [⟨2,![0,0,1,1],![2,2],by decide⟩,⟨1,fun _ => 0,![5],by decide⟩]
+    Cslib.GenericRAM.ExecutesSlice (M := Cslib.GenericRAM.Algebraic.real) 8
+      (Indexed.Mark.scan.program 18)
+      (.initList (.inl 0) (input ![1,2,1,1] ![0,0,0,1] 1 levels))
+      (vectorEnc.encode [1,1,0,1]) 280 := by
+  let ls : List (Indexed.Mark.Level 4) :=
+    [⟨2,![0,0,1,1],![2,2],by decide⟩,⟨1,fun _ => 0,![5],by decide⟩]
+  have mask : List.ofFn (ls.foldl (Indexed.Mark.Level.apply ![1,2,1,1] 1) ![0,0,0,1]) =
+      [1,1,0,1] := by
+    norm_num [ls,Indexed.Mark.Level.apply,mark,Kernel.scattered,List.ofFn_succ,Fin.sum_univ_succ]
+  have run := scan_program (w := 8) (ls := ls) le_rfl
+    (by simp [limit,ls]) ![1,2,1,1] ![0,0,0,1] 1
+  rw [mask] at run
+  exact run
+
+end MatrixAlgorithms
