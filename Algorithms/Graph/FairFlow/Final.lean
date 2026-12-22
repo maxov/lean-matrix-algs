@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.OwnerSpace
 import Algorithms.Graph.Congestion.Theory.Reindex
 import Algorithms.Graph.FairFlow.Theory.Restore
 import Algorithms.Graph.FairFlow.Construction
@@ -16,13 +17,8 @@ omit [DecidableEq E] in
 theorem owner_final (G : Network V E) (len : ps.length = b+1) (s : V) :
     (Balance.ownerCells (testsAt ps) s (finalLayers ps)).length <
       Balance.stride ((b+4)*G.regionSize univ+3) := by
-  have pos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨s⟩
-  have le := Nat.mul_le_mul_left (b+4)
-    (show Fintype.card V+1 ≤ 2*(Fintype.card V+2*Fintype.card E) by omega)
-  rw [Balance.owner_length,Fintype.card_fin,len,regionSize,records_total,Balance.stride]
-  have h := Nat.mul_le_mul_right (Fintype.card V+1) (by omega : b+1+1 ≤ b+4)
-  rw [mul_left_comm] at le
-  omega
+  have dim := final_dimensions G (b := b) (ps := ps) (by rw [memberships_eq,card_univ,len])
+  exact dim.owner_space s _ (Fintype.card_prod ..)
 
 def FlowRun (G : Network V E) (ps : List (V → V)) (b : ℕ) (s t : V) (Y : ℕ) (ε : ℝ) :=
   let X := 2^56*b^7

@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.OwnerSpace
 import Algorithms.Graph.FairFlow.LevelOrder
 import Algorithms.Graph.FairFlow.ScheduledRun
 import Algorithms.Graph.FairFlow.Theory.LocalLevels
@@ -30,12 +31,7 @@ theorem scheduled (g : G.Input b) (h : G.Ready U c nn ps K N) (depth : ps.length
   · have := g.room_with_hubs A
     unfold space
     omega
-  · have size := h.size
-    rw [memberships_eq,levels_length] at size
-    rw [Balance.owner_length,Fintype.card_fin,len,retained_card,Balance.stride,space]
-    have := Nat.le_mul_of_pos_left U.card (by omega : 0 < ps.length+1)
-    rw [Nat.mul_add,Nat.mul_add,Nat.add_mul (ps.length+1) 1 U.card]
-    omega
+  · exact dim.owner_space s _ (Fintype.card_prod ..)
   · rw [Fintype.card_fin,len]
     omega
   simp [hub,source,sink]

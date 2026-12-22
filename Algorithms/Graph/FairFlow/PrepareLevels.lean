@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.Theory.LevelDimensions
 import Algorithms.Graph.FairFlow.Header
 import Algorithms.Graph.FairFlow.RestoredProgram
 import Algorithms.Graph.FairFlow.StreamLevels
@@ -160,12 +161,7 @@ theorem rowInput_eq (G : Network V E) (ps : List (V → V)) (N T L M : ℕ)
     rowInput G ps N T L M u v δ c =
       restoredInputFrom (data G N u v ps) G (tests (hierarchy ps)) (layers (hierarchy ps))
         N T L M u δ c := by
-  have num : testEntries (tests (hierarchy ps)) = (ps.length+1)*Fintype.card V := by
-    rw [tests,testEntries]
-    refine (Equiv.sum_comp (decode V (hierarchy ps).length)
-      (fun i => (testsAt (hierarchy ps) i).card)).trans ?_
-    rw [← testEntries,testsAt_entries,hierarchy_length]
-  rw [restoredInputFrom,layout_header,num,Fintype.card_prod,Fintype.card_fin,hierarchy_length]
+  rw [restoredInputFrom,layout_header,entries,Fintype.card_prod,Fintype.card_fin,hierarchy_length]
   rfl
 
 def RunFromRows (G : Network V E) (ps : List (V → V)) (N B w T L M : ℕ)

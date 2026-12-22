@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.OwnerSpace
 import Algorithms.Graph.FairFlow.BuildLevels
 import Algorithms.Graph.FairFlow.Refined
 
@@ -22,10 +23,8 @@ theorem owner_layout (G : Network V E) (t : G.Sample) (u : V) :
   have len := G.refined_length t
   have dim := final_dimensions G.solverGraph (ps := G.refined t) (b := G.autoBits)
     (by rw [memberships_eq,card_univ,len])
-  refine ⟨dim.reindex (LevelOrder.decode V (G.refined t).length),?_⟩
-  have size := owner_final G.solverGraph len u
-  rw [Balance.owner_length] at size ⊢
-  exact size
+  have h := dim.reindex (LevelOrder.decode V (G.refined t).length)
+  exact ⟨h,h.owner_space u _ (Fintype.card_prod ..)⟩
 
 theorem Certificate.owner_answer (h : G.Certificate H t) (ne : u ≠ v) {Y : ℕ} (pos : 0 < Y)
     {ε : ℝ} (he : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
