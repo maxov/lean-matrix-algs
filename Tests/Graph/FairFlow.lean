@@ -1,3 +1,4 @@
+import Algorithms.Graph.FairFlow.ApproxWidth
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
 
@@ -6,6 +7,23 @@ of capacities 1 and 2, one self-loop and an isolated vertex. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.FairClient
 open Network Finset
+
+-- A zero-capacity non-loop disappears during compaction. The loop
+-- remains as two adjacency records but never triggers a regional game.
+private def onlyLoop : Network (Fin 2) Bool where
+  src _ := 0
+  dst b := if b then 0 else 1
+  cap b := if b then 3 else 0
+  nonneg _ := by split <;> norm_num
+
+example : onlyLoop.Compiled .skip 0 0 := by
+  apply loops_approximator
+  intro e
+  cases e <;> simp [onlyLoop]
+
+-- Zero vertices also means zero sampled words, so the draw stride is zero.
+example (G : Network (Fin 0) (Fin 0)) : G.Compiled .skip 0 0 :=
+  G.loops_approximator (fun i => Fin.elim0 i)
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0

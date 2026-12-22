@@ -42,6 +42,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.online_approximator](../Algorithms/Graph/FairFlow/OnlineApprox.lean) combines the sampler and continuation into one flat 25-register program starting at the original graph encoding. The returned word points to the first refined row. The failure bound of 2⁻ᵇ includes timeouts and faults. The [online composition theorem](../Algorithms/Machine/Randomness/Online/Pipeline.lean) counts random queries even on unsuccessful tapes. The expected count is at most the size of the sign table. The theorem assumes a verified local mask routine, enough temporary addresses and word width for the input, program and workspace.
 
+[Network.compile_approximator](../Algorithms/Graph/FairFlow/ApproxWidth.lean) chooses the word width from the graph input, program size and workspace extent. For local mask price R, the [deadline](../Algorithms/Graph/FairFlow/OnlineCost.lean) is at most (2²⁷b⁴ + 256Rb²)(n + 2m + 1), using the original edge count m. Here R covers the mask routine per unit of regional work, including any preparation it performs. All general inputs still require that routine. If every positive-capacity edge is a loop, [loops_approximator](../Algorithms/Graph/FairFlow/ApproxWidth.lean) proves the entire run with an empty mask routine and R = 0. This includes the empty graph.
+
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
 [The outer loop](../Algorithms/Graph/Congestion/RunHierarchy.lean) uses one extra register to count down the b levels. [Algebraic.play_spec](../Algorithms/Machine/Algebraic/Play.lean) applies the local proof only along the given tape. The result is exactly the b raw rows of `generate`. The loop uses bn + 2(D + 1) + 5n cells plus any extra local scratch. Its bound is b times (the level bound + 3), plus two. This is conditional on a single routine satisfying the local decision contract throughout the run.
@@ -71,7 +73,7 @@ import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
-import Algorithms.Graph.FairFlow.OnlineApprox
+import Algorithms.Graph.FairFlow.ApproxWidth
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -144,6 +146,8 @@ open GraphAlgorithms.Congestion
 #check Network.RawOutput.approximator
 #check Network.StoredApproximator.quality
 #check Network.online_approximator
+#check Network.compile_approximator
+#check Network.loops_approximator
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec

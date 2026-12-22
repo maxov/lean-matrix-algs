@@ -36,12 +36,9 @@ theorem StoredApproximator.output {s t : Data 25} {tape : G.Sample}
     G.ApproxOutput (t.regs 6,t) :=
   ⟨base,G.refined tape,h.rows,G.refined_length tape,h.quality⟩
 
-theorem online_approximator {game : MatrixAlgorithms.Block}
-    (width : inputWidth B N (Fintype.card E) ≤ w)
-    (fit : (withSigns (finishApprox game)).size < 2^w)
-    (mask : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
-    (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
-    let src := signSource w ((inputSource B N (Fintype.card E)).fits.trans_le
+def ApproxRun (G : Network V E) (game : MatrixAlgorithms.Block) (R w : ℕ)
+    (width : inputWidth G.autoBits (Fintype.card V) (Fintype.card E) ≤ w) :=
+    let src := signSource w ((inputSource G.autoBits (Fintype.card V) (Fintype.card E)).fits.trans_le
       (Nat.pow_le_pow_right (by decide) width))
     let prog := approxProgram game
     let x := (0,start25 G.rawCells)
@@ -49,8 +46,15 @@ theorem online_approximator {game : MatrixAlgorithms.Block}
     let z := Online.run (step src prog) time x
     GenericRAM.Algebraic.InputFits w G.rawCells ∧
     Workspace src prog x time (time+9) ∧ OracleComp.QueriesSatisfy (· = 1) z ∧
-    (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount B N ∧
-    z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (G.ApproxOutput y))) ≤ 1/2^B := by
+    (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount G.autoBits (Fintype.card V) ∧
+    z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (G.ApproxOutput y))) ≤ 1/2^G.autoBits
+
+theorem online_approximator {game : MatrixAlgorithms.Block}
+    (width : inputWidth B N (Fintype.card E) ≤ w)
+    (fit : (withSigns (finishApprox game)).size < 2^w)
+    (mask : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
+    G.ApproxRun game R w width := by
   apply fromRaw (H := R) (T := finishCost N (Fintype.card ↥(live G.cap)) B R)
     (finishApprox game) 6 G.ApproxOutput width fit
   intro z y h state

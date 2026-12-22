@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.OnlineApprox
+import Algorithms.Graph.FairFlow.ApproxWidth
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.Theory
 
