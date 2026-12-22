@@ -55,7 +55,8 @@ theorem Ready.followEdge (h : Ready G w b l eng idx s o)
       (allowance b + 12 + fee b out.cuts (out.splices-j)) ∧ Performed G w b l out s t o ∧
       j ≤ out.splices := by
   let x := G.headAt eng.pool.value i
-  obtain ⟨m,e,st,top,addr,root,mem⟩ := h.inspectEdge ok.forest index hd src
+  obtain ⟨⟨nz,_⟩,_,val⟩ := ok.queues.head hd
+  obtain ⟨m,e,st,top,addr,root,mem⟩ := h.inspectEdge ok.forest index (val.symm ▸ nz) hd src
   have next := index.seekRoot ok.forest h.space.size x
   dsimp only
   generalize hr : seekRoot idx b (Fintype.card V) (G.headAt eng.pool.value i) = r at st e root ⊢

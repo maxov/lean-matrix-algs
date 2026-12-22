@@ -13,13 +13,19 @@ variable {l : LayoutData V E} {pool : Pool V E} {eng : Engine V E} {o : ℕ}
 def label (G : Network V E) (l : LayoutData V E) (pool : Pool V E) (i : E) :=
   l.id (G.headAt pool.value i)
 
+/-- Inactive slots need no endpoint information. In particular the
+empty image is independent of the graph and of both numberings. -/
+def tag (G : Network V E) (l : LayoutData V E) (pool : Pool V E) (i : E) :=
+  if pool.value i = 0 then 0 else label G l pool i
+
 def magnitude (pool : Pool V E) (i : E) := |pool.value i|
 
 def Queues (G : Network V E) (l : LayoutData V E) (pool : Pool V E) (s : State) :=
-  ∃ next, BucketTable.Holds s l.row l.slot (label G l pool) (magnitude pool) pool.queues next
+  ∃ next, BucketTable.Holds s l.row l.slot (tag G l pool) (magnitude pool) pool.queues next
 
 structure Top (G : Network V E) (l : LayoutData V E) (pool : Pool V E)
     (v : V) (i : E) (es : List E) (s : State) : Prop where
+  nz : pool.value i ≠ 0
   head : pool.queues v = i::es
   row : s.regs 57 = .inl (l.row v)
   addr : s.regs 58 = .inl (BucketTable.valueAt l.slot i)
@@ -30,7 +36,7 @@ structure Top (G : Network V E) (l : LayoutData V E) (pool : Pool V E)
 theorem Top.keep (ok : Top G l pool v i es s)
     (same : ∀ n : Fin 64, 57 ≤ n.val → n.val ≤ 61 → t.regs n = s.regs n) :
     Top G l pool v i es t :=
-  ⟨ok.head,(same 57 (by decide) (by decide)).trans ok.row,
+  ⟨ok.nz,ok.head,(same 57 (by decide) (by decide)).trans ok.row,
     (same 58 (by decide) (by decide)).trans ok.addr,(same 59 (by decide) (by decide)).trans ok.tail,
     (same 60 (by decide) (by decide)).trans ok.key,(same 61 (by decide) (by decide)).trans ok.val⟩
 
@@ -45,7 +51,7 @@ theorem Queues.keep (ok : Queues G l pool s) (space : Space w b l)
   ⟨n,h.keep space.pool mem⟩
 
 theorem Queues.read (ok : Queues G l pool s) (space : Space w b l)
-    (hd : pool.queues v = i::es) (base : s.regs 47 = .inl l.buckets)
+    (nz : pool.value i ≠ 0) (hd : pool.queues v = i::es) (base : s.regs 47 = .inl l.buckets)
     (src : s.regs 54 = .inl (l.id v)) (one : s.regs 1 = .inl 1) :
     ∃ t, Exec w readQueue s t 7 ∧ Top G l pool v i es t ∧ t.mem = s.mem ∧
       ∀ n : Fin 64, n.val < 57 ∨ 61 < n.val → t.regs n = s.regs n := by
@@ -56,9 +62,10 @@ theorem Queues.read (ok : Queues G l pool s) (space : Space w b l)
   have old := h.keep (t := m) space.pool (fun _ _ _ => rfl)
   obtain ⟨t,run,addr,tail,key,val,fr⟩ :=
     old.fetch (ptr := 57) (one := 1) (value := 58) (link := 59) (tag := 60) (cost := 61)
-      space.pool hd rfl one (by decide) (space.bound _)
+      space.pool hd rfl one (by decide) (by rw [tag,ite_eq_right nz]; exact space.bound _)
   rw [h.linked.read hd] at tail
-  refine ⟨t,add.seq run,⟨hd,fr.reg 57 (by decide),addr,tail,key,val⟩,fr.mem_eq,?_⟩
+  rw [tag,ite_eq_right nz] at key
+  refine ⟨t,add.seq run,⟨nz,hd,fr.reg 57 (by decide),addr,tail,key,val⟩,fr.mem_eq,?_⟩
   intro n hn
   rw [fr.reg n (by simp; omega)]
   simp [m,Data.set,show n ≠ 57 by omega]

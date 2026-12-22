@@ -34,17 +34,17 @@ theorem cancel_full (pool : Pool V E) (v : V) (i : E) :
   next h => simp [abs_of_nonpos (le_of_not_gt h)]
 
 theorem cancel_partial (G : Network V E) (l : LayoutData V E) (v : V)
-    (lt : q < magnitude pool i) :
+    (nz : pool.value i ≠ 0) (lt : q < magnitude pool i) :
     let r := pool.cancel v i q
-    r.queues = pool.queues ∧ label G l r = label G l pool ∧
+    r.queues = pool.queues ∧ tag G l r = tag G l pool ∧
       magnitude r = Function.update (magnitude pool) i (magnitude pool i - q) := by
   obtain ⟨ne,same,val⟩ := residual_signs (d := pool.value i) lt
   simp only [Pool.cancel,ite_eq_right ne]
   refine ⟨trivial,?_,?_⟩
   · funext j
     by_cases e : j = i
-    · subst j; simp [label,headAt,same]
-    simp [label,headAt,e]
+    · subst j; simp [tag,ne,nz,label,headAt,same]
+    simp [tag,label,headAt,e]
   funext j
   by_cases e : j = i
   · subst j; simp [magnitude,val]
@@ -76,7 +76,7 @@ theorem Queues.cancel_run (ok : Queues G l pool s) (space : Space w b l)
   have st := h.keep (t := m) space.pool (fun _ _ _ => rfl)
   obtain ⟨t,e,new,fr⟩ := st.update (i := i) (ptr := 58) (src := 61) (d := magnitude pool i - q)
     space.pool top.addr rfl
-  obtain ⟨queues,labels,weights⟩ := cancel_partial G l v lt
+  obtain ⟨queues,labels,weights⟩ := cancel_partial G l v top.nz lt
   refine ⟨t,⟨4,by decide,.branch_neg (test.trans (by simp [lt.ne])) (sub.seq e)⟩,⟨next,?_⟩,?_,?_⟩
   · rw [queues,labels,weights]; exact new
   · intro j hj

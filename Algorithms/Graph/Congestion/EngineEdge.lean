@@ -38,14 +38,15 @@ theorem Ready.chooseEdge (h : Ready G w b l eng idx s o)
 variable [Fintype E]
 
 theorem Ready.inspectEdge (h : Ready G w b l eng idx s o)
-    (forest : G.Forest f F) (ok : G.Indexed f F idx D) (hd : eng.pool.queues v = i::es)
+    (forest : G.Forest f F) (ok : G.Indexed f F idx D)
+    (nz : eng.pool.value i ≠ 0) (hd : eng.pool.queues v = i::es)
     (src : s.regs 54 = .inl (l.id v)) :
     let res := seekRoot idx b (Fintype.card V) (G.headAt eng.pool.value i)
     ∃ t, ExecWithin w Extractor.inspectEdge s t (Machine.cost b res.2.2 + 8) ∧
       Ready G w b l eng res.1 t o ∧ Top G l eng.pool v i es t ∧
       t.regs 54 = .inl (l.id v) ∧ t.regs 16 = .inl (l.id res.2.1) ∧
       ∀ j ≥ l.start, t.mem j = s.mem j := by
-  obtain ⟨u,e,top,mem,regs⟩ := h.queues.read h.space hd h.fixed.buckets src h.one
+  obtain ⟨u,e,top,mem,regs⟩ := h.queues.read h.space nz hd h.fixed.buckets src h.one
   let x := G.headAt eng.pool.value i
   let m := u.set 18 (.inl (l.id x))
   have cp := exec_copy (dst := 18) (show u.regs 60 = .inl (l.id x) from top.key) (h.space.bound x)

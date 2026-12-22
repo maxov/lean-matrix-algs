@@ -28,14 +28,14 @@ def image (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ) (f :
   else if j < l.buckets then .inr (Function.extend l.sink targets (fun _ => 0) j)
   else if j < l.stack then
     let pool := G.pool f
-    BucketTable.image l.row l.slot (label G l pool) (magnitude pool) pool.queues (links G f) j
+    BucketTable.image l.row l.slot (tag G l pool) (magnitude pool) pool.queues (links G f) j
   else Stack.image (Machine.leaf l.tree) l.stack (balanceStack bals) j
 
 structure Input (G : Network V E) (l : LayoutData V E) (bals targets : V → ℝ)
     (f : E → ℝ) (s : State) : Prop where
   supply : Column s l.supply Sum.inr bals
   sink : Column s l.sink Sum.inr targets
-  queues : BucketTable.Holds s l.row l.slot (label G l (G.pool f)) (magnitude (G.pool f))
+  queues : BucketTable.Holds s l.row l.slot (tag G l (G.pool f)) (magnitude (G.pool f))
     (G.pool f).queues (links G f)
   stack : Stack.Cells (Machine.leaf l.tree) s l.stack (balanceStack bals)
 
