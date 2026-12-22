@@ -15,8 +15,10 @@ local notation "enumV" => Fintype.equivFin V
 local notation "B" => G.autoBits
 local notation "Q" => G.tableStart
 
-def finishApprox (game : Block) : Code real 25 :=
-  .seq (afterSampling game) (rename (localReg 1) finishRows)
+def finishUsing (code : Code real 25) : Code real 25 :=
+  .seq (resumeRows code) (rename (localReg 1) finishRows)
+
+def finishApprox (game : Block) := finishUsing (fromGraph game)
 
 def finishCost (n m b R : ℕ) := graphCost n m b R+b*(n*24+12)+39
 
@@ -38,14 +40,14 @@ theorem StoredApproximator.quality {tape : G.Sample}
   ⟨ok.certificate.refined.2.1,ok.certificate.refined.2.2.1,
     ok.certificate.applications.2.2.2.1,ok.certificate.refined.2.2.2⟩
 
-theorem RawOutput.approximator (h : G.RawOutput enumV H y)
+theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (run : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
-    ∃ t, ExecWithin w (finishApprox game) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
+    ∃ t, ExecWithin w (finishUsing code) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
       t.regs 6 = .inl G.hierarchyBase ∧ ∃ tape, G.StoredApproximator H endAt s t tape := by
   obtain ⟨bound,space⟩ := max_le_iff.mp limit
-  obtain ⟨tape,cert,u,go,rows,_,loc,dep,fr⟩ := h.hierarchy state run bound room
+  obtain ⟨tape,cert,u,go,rows,_,loc,dep,fr⟩ := h.hierarchyUsing state run bound room
   have depthFit : depth B < 2^w := by unfold Traversal.bound at bound; omega
   obtain ⟨t,scan,base,out,keep⟩ := loc.refine enumV (G.partitionRows tape) dep rows
     (G.partitionRows_length tape) (by unfold directory; omega) (by unfold Incidences.limit; omega)
@@ -58,5 +60,13 @@ theorem RawOutput.approximator (h : G.RawOutput enumV H y)
     unfold hierarchyBase rowsAt Incidences.limit directory
     omega
   omega
+
+theorem RawOutput.approximator (h : G.RawOutput enumV H y)
+    (state : view (localReg 1) s = y.2)
+    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
+    ∃ t, ExecWithin w (finishApprox game) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
+      t.regs 6 = .inl G.hierarchyBase ∧ ∃ tape, G.StoredApproximator H endAt s t tape :=
+  h.approximatorUsing state (run.buildRows (max_le_iff.mp limit).1 room) limit room
 
 end GraphAlgorithms.Congestion.Network

@@ -13,25 +13,42 @@ local notation "B" => G.autoBits
 def approxSpace (G : Network V E) (extra : ℕ) :=
   finishLimit G.hierarchyBase (Fintype.card V) G.autoBits + extra
 
-def approxWidth (G : Network V E) (game : Block) (extra : ℕ) :=
-  max (inputWidth G.autoBits (Fintype.card V) (Fintype.card E))
-    (Nat.log2 (max (G.approxSpace extra) (withSigns (finishApprox game)).size)+1)
+local notation "Builder" => Cslib.GenericRAM.Code Cslib.GenericRAM.Algebraic.real 25
 
-def Compiled (G : Network V E) (game : Block) (R extra : ℕ) :=
+def widthUsing (G : Network V E) (code : Builder) (limit : ℕ) :=
+  max (inputWidth G.autoBits (Fintype.card V) (Fintype.card E))
+    (Nat.log2 (max limit (withSigns (finishUsing code)).size)+1)
+
+def approxWidth (G : Network V E) (game : Block) (extra : ℕ) :=
+  G.widthUsing (fromGraph game) (G.approxSpace extra)
+
+def CompiledUsing (G : Network V E) (code : Builder) (R limit : ℕ) :=
   let n := Fintype.card V
   let b := G.autoBits
-  G.ApproxRun game R (G.approxWidth game extra) (le_max_left ..) ∧
+  G.RunUsing code R (G.widthUsing code limit) (le_max_left ..) ∧
     G.approxTime R ≤ (2^27*b^4+256*R*b^2)*(n+2*Fintype.card E+1)
+
+def Compiled (G : Network V E) (game : Block) (R extra : ℕ) :=
+  G.CompiledUsing (fromGraph game) R (G.approxSpace extra)
+
+theorem compile_using {code : Builder} {limit : ℕ}
+    (space : finishLimit G.hierarchyBase N B ≤ limit)
+    (build : limit < 2^G.widthUsing code limit →
+      BuildRows G.normalized G.liveOrder B G.tableStart (directory G.tableStart B N)
+        (G.widthUsing code limit) R limit code) :
+    G.CompiledUsing code R limit := by
+  have fits : max limit (withSigns (finishUsing code)).size < 2^G.widthUsing code limit :=
+    Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..))
+  have room := (le_max_left ..).trans_lt fits
+  exact ⟨online_using (le_max_left ..) ((le_max_right ..).trans_lt fits) (build room)
+    space room,G.approxTime_le R⟩
 
 theorem compile_approximator
     (mask : LocalMask G.normalized G.liveOrder B G.tableStart (directory G.tableStart B N)
       (G.approxWidth game extra) R (G.approxSpace extra) game) :
     G.Compiled game R extra := by
-  have fits : max (G.approxSpace extra) (withSigns (finishApprox game)).size <
-      2^G.approxWidth game extra :=
-    Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) (le_max_right ..))
-  exact ⟨online_approximator (le_max_left ..) ((le_max_right ..).trans_lt fits) mask
-    (Nat.le_add_right ..) ((le_max_left ..).trans_lt fits),G.approxTime_le R⟩
+  apply compile_using (Nat.le_add_right ..)
+  exact fun room => mask.buildRows ((le_max_left ..).trans (Nat.le_add_right ..)) room
 
 /-- No game is reachable when every surviving edge is a loop. -/
 theorem loops_approximator (G : Network V E)

@@ -20,12 +20,12 @@ local notation "Q" => G.tableStart
 def hierarchyBase (G : Network V E) :=
   rowsAt G.tableStart G.autoBits (Fintype.card V) (Fintype.card ↥(live G.cap))
 
-theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
+theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (run : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
     (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :
     ∃ tape : G.Sample, G.Certificate H tape ∧
-      ∃ t, ExecWithin w (afterSampling game) s t (graphCost N (Fintype.card ↥(live G.cap)) B R+23) ∧
+      ∃ t, ExecWithin w (resumeRows code) s t (graphCost N (Fintype.card ↥(live G.cap)) B R+23) ∧
         OutputsSlice t.mem G.hierarchyBase
           ((id::G.partitionRows tape).flatMap (Refinement.row enumV)) ∧
         t.regs 24 = .inl 0 ∧
@@ -39,5 +39,20 @@ theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
   rw [← state] at bits size len edges ptr signs
   exact ⟨tape,cert,run.afterSampling cert.construction.1 ptr bits size len edges signs
     (by rw [tableStart,signBase_eq]; unfold edgeBase; omega) G.normalized_input.pos limit room⟩
+
+theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
+    (state : view (localReg 1) s = y.2)
+    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :
+    ∃ tape : G.Sample, G.Certificate H tape ∧
+      ∃ t, ExecWithin w (afterSampling game) s t (graphCost N (Fintype.card ↥(live G.cap)) B R+23) ∧
+        OutputsSlice t.mem G.hierarchyBase
+          ((id::G.partitionRows tape).flatMap (Refinement.row enumV)) ∧
+        t.regs 24 = .inl 0 ∧
+        Locations N (directory Q B N)
+          (Incidences.limit (directory Q B N) N (Fintype.card ↥(live G.cap))) t ∧
+        t.mem (directory Q B N-2) = .inl (depth B) ∧
+        ∀ j, 3 ≤ j → j < Q+signCount B N ∨ endAt ≤ j → t.mem j = s.mem j :=
+  h.hierarchyUsing state (run.buildRows limit room) limit room
 
 end GraphAlgorithms.Congestion.Network

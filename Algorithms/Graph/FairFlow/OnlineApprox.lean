@@ -14,9 +14,11 @@ local notation "enumV" => Fintype.equivFin V
 local notation "B" => G.autoBits
 local notation "Q" => G.tableStart
 open Traversal
+local notation "Builder" => GenericRAM.Code GenericRAM.Algebraic.real 25
 
-def approxProgram (game : MatrixAlgorithms.Block) :=
-  (withSigns (finishApprox game)).program 6
+def programUsing (code : Builder) := (withSigns (finishUsing code)).program 6
+
+def approxProgram (game : MatrixAlgorithms.Block) := programUsing (fromGraph game)
 
 def approxTime (G : Network V E) (R : ℕ) :=
   inputTime G.autoBits (Fintype.card V) (Fintype.card E) +
@@ -36,11 +38,11 @@ theorem StoredApproximator.output {s t : Data 25} {tape : G.Sample}
     G.ApproxOutput (t.regs 6,t) :=
   ⟨base,G.refined tape,h.rows,G.refined_length tape,h.quality⟩
 
-def ApproxRun (G : Network V E) (game : MatrixAlgorithms.Block) (R w : ℕ)
+def RunUsing (G : Network V E) (code : Builder) (R w : ℕ)
     (width : inputWidth G.autoBits (Fintype.card V) (Fintype.card E) ≤ w) :=
     let src := signSource w ((inputSource G.autoBits (Fintype.card V) (Fintype.card E)).fits.trans_le
       (Nat.pow_le_pow_right (by decide) width))
-    let prog := approxProgram game
+    let prog := programUsing code
     let x := (0,start25 G.rawCells)
     let time := G.approxTime R
     let z := Online.run (step src prog) time x
@@ -49,19 +51,31 @@ def ApproxRun (G : Network V E) (game : MatrixAlgorithms.Block) (R w : ℕ)
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount G.autoBits (Fintype.card V) ∧
     z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (G.ApproxOutput y))) ≤ 1/2^G.autoBits
 
+def ApproxRun (G : Network V E) (game : MatrixAlgorithms.Block) (R w : ℕ)
+    (width : inputWidth G.autoBits (Fintype.card V) (Fintype.card E) ≤ w) :=
+  G.RunUsing (fromGraph game) R w width
+
+theorem online_using {code : Builder}
+    (width : inputWidth B N (Fintype.card E) ≤ w)
+    (fit : (withSigns (finishUsing code)).size < 2^w)
+    (mask : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
+    (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
+    G.RunUsing code R w width := by
+  apply fromRaw (H := R) (T := finishCost N (Fintype.card ↥(live G.cap)) B R)
+    (finishUsing code) 6 G.ApproxOutput width fit
+  intro z y h state
+  obtain ⟨u,run,base,tape,stored⟩ := h.approximatorUsing state mask limit room
+  refine ⟨u,run,?_,stored.output base⟩
+  rw [base]
+  have le := (max_le_iff.mp limit).2
+  exact decide_eq_true (by omega : G.hierarchyBase < 2^w)
+
 theorem online_approximator {game : MatrixAlgorithms.Block}
     (width : inputWidth B N (Fintype.card E) ≤ w)
     (fit : (withSigns (finishApprox game)).size < 2^w)
     (mask : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
-    G.ApproxRun game R w width := by
-  apply fromRaw (H := R) (T := finishCost N (Fintype.card ↥(live G.cap)) B R)
-    (finishApprox game) 6 G.ApproxOutput width fit
-  intro z y h state
-  obtain ⟨u,run,base,tape,stored⟩ := h.approximator state mask limit room
-  refine ⟨u,run,?_,stored.output base⟩
-  rw [base]
-  have le := (max_le_iff.mp limit).2
-  exact decide_eq_true (by omega : G.hierarchyBase < 2^w)
+    G.ApproxRun game R w width :=
+  online_using width fit (mask.buildRows (max_le_iff.mp limit).1 room) limit room
 
 end GraphAlgorithms.Congestion.Network
