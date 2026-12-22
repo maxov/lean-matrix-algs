@@ -26,7 +26,8 @@ open Regional SC
 local notation "A₀" => x.vertices
 variable {dst : ℕ}
 
-def Extracts (G : Network V E) (b q a w H dst p endAt : ℕ) (game : Block) :=
+def Extracts (G : Network V E) (b q a w H dst p endAt : ℕ) (game : Block)
+    (P : Background V := tables G endAt w) :=
   ∀ ps l (x : Region V b (confidence b b)) xs ys (i : Fin (gameRounds b (confidence b b))) W L j d,
     RoundFrame G (Fintype.equivFin E).symm q a w endAt ps l x xs ys i.val d →
     W ⊆ x.vertices → L ⊆ W →
@@ -35,7 +36,7 @@ def Extracts (G : Network V E) (b q a w H dst p endAt : ℕ) (game : Block) :=
     OutputsSlice d.mem l.mask (flags x.vertices W) →
     OutputsSlice d.mem j (charges G (last id ps) x.vertices) →
     HasSide ps x.vertices W L j d.mem →
-    MatchOutput G b ps x.vertices W L p l.tmp d →
+    MatchOutput G b ps x.vertices W L p l.tmp d → P ps d.mem →
       ∃ u, ExecWithin w game d u (H*G.regionCharge b (confidence b b) x) ∧
         RoundFrame G (Fintype.equivFin E).symm q a w endAt ps l x xs ys i.val u ∧
         (∃ nn, let z := gameResult G b ps x.vertices W L nn
@@ -45,11 +46,14 @@ def Extracts (G : Network V E) (b q a w H dst p endAt : ℕ) (game : Block) :=
 
 def extractMatch (p r b : ℕ) (game : Block) := (matchProposal p r b).seq game
 
-theorem Extracts.transfers (run : Extracts G b q a w H dst p endAt game)
+theorem Extracts.transfersWith {P : Background V}
+    (run : Extracts G b q a w H dst p endAt game P)
+    (stable : StableAbove P endAt)
+    (table : ∀ ps mem, P ps mem → TestTables G ps endAt w mem)
     (g : G.Input b) (room : SideRoom G b (top+N+N) dst)
     (sep : dst ≤ p) (space : p+3+proposalSpace N M b ≤ endAt) :
     TransferReplies G ord b q a w (matchRate b+H) dst endAt
-      (TableCaps G b endAt w) (extractMatch p endAt b game) := by
+      (MatchWith P (HasCaps G b)) (extractMatch p endAt b game) := by
   intro ps l x xs ys i y j ε d fr legal _ ready
   let L := gameSide y.active (G.rootWeight (last id ps) x.vertices) (projection y.rows ε)
   obtain ⟨input,ptr,caps⟩ := ready
@@ -58,7 +62,8 @@ theorem Extracts.transfers (run : Extracts G b q a w H dst p endAt game)
   have fit := room l x.vertices ls (by rw [fr.layoutEq]; exact fits_level _ fr.level)
     (len.trans i.isLt.le)
   rw [eq] at fit
-  obtain ⟨v,go,frame,base,out,side,keep⟩ := fr.matchProposal g i.isLt.le ptr caps input.lo
+  obtain ⟨v,go,frame,base,out,side,keep⟩ := fr.matchProposal g i.isLt.le ptr
+    ⟨caps.1,table _ _ caps.2⟩ input.lo
     (fit.trans sep) space
   have lo := input.lo
   have layer : l.layers = l.limit+10+1 := rfl
@@ -69,7 +74,10 @@ theorem Extracts.transfers (run : Extracts G b q a w H dst p endAt game)
     rw [charges_length] at hi
     exact keep k (by omega) (.inl hi))
   obtain ⟨u,finish,last,⟨nn,data⟩,same⟩ := run ps l x xs ys i y.active L j v frame legal.subset
-    (gameSide_subset ..) lo fit base act weights side out
+    (gameSide_subset ..) lo fit base act weights side out (stable _ _ _ caps.2 (by
+      intro k hk
+      have := input.fit
+      exact keep k (by omega) (.inr hk)))
   obtain ⟨_,_,_,cut,_⟩ := out
   refine ⟨u,(go.seq finish).mono (by rw [Nat.add_mul]),last,
     ⟨nn,Algebraic.Record.keepSlice cut ?_,data⟩,
@@ -78,5 +86,12 @@ theorem Extracts.transfers (run : Extracts G b q a w H dst p endAt game)
   rw [flags,column_length] at hi
   have := card_le_univ x.vertices
   exact same k (by omega)
+
+theorem Extracts.transfers (run : Extracts G b q a w H dst p endAt game)
+    (g : G.Input b) (room : SideRoom G b (top+N+N) dst)
+    (sep : dst ≤ p) (space : p+3+proposalSpace N M b ≤ endAt) :
+    TransferReplies G ord b q a w (matchRate b+H) dst endAt
+      (TableCaps G b endAt w) (extractMatch p endAt b game) :=
+  run.transfersWith tables_stable (fun _ _ h => h) g room sep space
 
 end GraphAlgorithms.Congestion.Network.Traversal

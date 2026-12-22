@@ -16,6 +16,20 @@ def trimWithCut (b : ℕ) (finish : Block) := trimWithArcs b (.seq finish return
 
 local notation "width" => G.pruneWidth game (trimWithCut B finish) extra
 
+theorem cut_trims {w : ℕ}
+    (cut : TrimPrep G.solverGraph G.solverOrder B G.tableStart dir
+      w F (G.pruneBase extra)
+      (WithTests G.solverGraph (G.pruneBase extra) w (HasTrimArcs G.solverGraph B))
+      (TrimCut G.solverGraph B) finish) :
+    CompactTrims G.solverGraph G.solverOrder B G.tableStart dir w (479+F) (G.pruneBase extra)
+      (WithTests G.solverGraph (G.pruneBase extra) w (Pruned G.solverGraph B))
+      (trimWithCut B finish) := by
+  have space := prune_space (G := G) extra
+  rw [show 479+F = 410+(F+69) by omega]
+  refine arc_trims (G := G) (extra := extra) (CompactTrims.prependStep (returnTrim_spec ?_) cut)
+  change bound (G.hierarchyBase+N) N B+roundRegs.length+N ≤ _
+  omega
+
 theorem compile_cuts
     (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
       width H (G.pruneBase extra) (Traversal.TableCaps G.solverGraph B (G.pruneBase extra) width) game)
@@ -24,11 +38,7 @@ theorem compile_cuts
       (WithTests G.solverGraph (G.pruneBase extra) width (HasTrimArcs G.solverGraph B))
       (TrimCut G.solverGraph B) finish) :
     G.CompiledUsing (G.pruneCode game (trimWithCut B finish) extra)
-      (pruneRate B H (479+F)) (G.pruneLimit extra) := by
-  have space := prune_space (G := G) extra
-  rw [show 479+F = 410+(F+69) by omega]
-  refine compile_arcs reply (CompactTrims.prependStep (returnTrim_spec ?_) cut)
-  change bound (G.hierarchyBase+N) N B+roundRegs.length+N ≤ _
-  omega
+      (pruneRate B H (479+F)) (G.pruneLimit extra) :=
+  compile_prune reply (cut_trims cut)
 
 end GraphAlgorithms.Congestion.Network
