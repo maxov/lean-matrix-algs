@@ -33,3 +33,20 @@ radix at least two, when each retry costs at most C. The continuation
 can have a different payoff in every bin. The estimate is uniform in
 the horizon. [Examples](../AlgorithmTests/Foundations/Radix.lean) check
 a non-dyadic boundary and the price of repeated 8-bit draws.
+
+## Clocked execution
+
+[Online.run](../RAMLib/Randomized/Run.lean) advances one abstract state
+or calls the existing one-word Frontier generator through halt. Each
+request pays for the generator and a register transfer. The driver stops
+before starting an unaffordable request. A failed step consumes the rest
+of the clock. [Accounting](../RAMLib/Randomized/Accounting.lean) bounds
+the actual metered random calls on each path, including stopped paths.
+
+[AverageTime.terminates](../RAMLib/Randomized/Limit.lean) proves almost-sure
+termination from a uniform expected time bound over these clocks. It also
+gives a cutoff estimate and an exact-law rule using complementary tests.
+[Bound](../RAMLib/Randomized/Bound.lean) and [Refine](../RAMLib/Randomized/Refine.lean)
+let a continuation proof cover mean time, digit counts, terminal payoffs
+and missed deadlines. The deadline mode can charge an unresolved first
+word as a failure, while the cost proof follows arbitrarily many retries.
