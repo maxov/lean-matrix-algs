@@ -45,14 +45,20 @@ structure Call (G : Network V E) (order : Fin m ≃ E) (q a w endAt : ℕ)
   signs : ∀ h : 0 < x.remaining,
     Signs s (drawBase q b N ps.length (depth b-x.remaining)) (x.draws ⟨0,h⟩)
 
-def LocalMask (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block) :=
+/-- The surrounding traversal owns the stack and weight. Each preparation
+step may strengthen the precondition on the local machine state. -/
+def MaskFor (G : Network V E) (b w H endAt : ℕ) (game : Block)
+    (P : List (V → V) → Layout (Fintype.card V) → Region V b (confidence b b) → D → Prop) : Prop :=
   letI : FairRoutine V E := computedRoutine b
   ∀ ps l d A (u : Fin (d+1) → Draw V b (confidence b b)) xs ys s,
     let x := Region.mk (d+1) A u
-    Call G order q a w endAt ps l x s → Active l (Fintype.equivFin V) x xs ys s →
+    P ps l x s → Active l (Fintype.equivFin V) x xs ys s →
     Weighed G ps x s →
     ∃ t, ExecWithin w game s t (H*G.regionCharge b (confidence b b) x) ∧
       Active l (Fintype.equivFin V) x xs ys t ∧ Weighed G ps x t ∧
       Marked G ps l (Fintype.equivFin V) A (u 0) t ∧ Preserved l endAt s t
+
+def LocalMask (G : Network V E) (order : Fin m ≃ E) (b q a w H endAt : ℕ) (game : Block) :=
+  MaskFor G b w H endAt game (Call G order q a w endAt)
 
 end GraphAlgorithms.Congestion.Network.Traversal

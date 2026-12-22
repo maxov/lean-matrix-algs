@@ -22,7 +22,7 @@ flowchart LR
 | [Machine](../Algorithms/Machine/README.md) | 256 | Foundations |
 | [Matrix](../Algorithms/Matrix/README.md) | 251 | Foundations, Machine |
 | [Solvers](../Algorithms/Solvers/README.md) | 32 | Machine, Matrix |
-| [Graph](../Algorithms/Graph/README.md) | 434 | Foundations, Machine, Matrix |
+| [Graph](../Algorithms/Graph/README.md) | 435 | Foundations, Machine, Matrix |
 | [Laplacian](../Algorithms/Laplacian/README.md) | 268 | Foundations, Machine, Matrix, Solvers, Graph |
 | [Discrepancy](../Algorithms/Discrepancy/README.md) | 206 | Machine, Matrix |
 | [Cut](../Algorithms/Cut/README.md) | 308 | Foundations, Machine, Matrix, Graph, Laplacian |
