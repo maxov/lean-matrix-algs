@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.OwnerRun
+import Algorithms.Graph.FairFlow.PartitionRun
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -21,6 +21,11 @@ example {H : ℕ} {t : net.Sample} (h : net.Certificate H t) :
       0 1 2 (1/2) :=
   (h.owner_answer (u := 0) (v := 1) (Y := 2) (ε := 1/2)
     (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num)).2
+
+example {H : ℕ} {t : net.Sample} (h : net.Certificate H t) :
+    net.PartitionRun t 0 2 1 1 ∧
+      net.ValidatedAnswer (LevelOrder.tests (net.refined t)) 0 2 1 1 :=
+  h.partition_answer (by decide) (by decide) (by norm_num) le_rfl (by norm_num)
 
 private theorem input : net.Input 8 := by
   constructor
