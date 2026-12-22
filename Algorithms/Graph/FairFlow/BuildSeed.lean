@@ -26,7 +26,7 @@ theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     (vertices : get s 34 = .inl (Fintype.card V))
     (rows : get s 63 = .inl (Fintype.card (Option I))) (unit : get s 38 = .inr 1) :
     ∃ t, ExecWithin w makeSeed s t (G.ownerTime (Fintype.card J+1)) ∧
-      SparsePage (stride N) t 5 (seedTable C u) ∧ Changed (stride N) s t 5 := by
+      Packed (stride N) t 5 (seedCells o u) ∧ Changed (stride N) s t 5 := by
   let a := stride N
   let ls := owners (costLayers C u o)
   have len : ls.length = Fintype.card J+1 := by simp [ls,owners]
@@ -80,15 +80,13 @@ theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     exact ⟨t,((init.seq (half.seq add)).within.seq go),out,fun i hi => rest i (by omega)⟩
   obtain ⟨t,run,out,fr⟩ := page_spec P ready (by unfold seedArgs; decide) call
   rw [len] at run
-  exact ⟨t,run.mono (by unfold ownerTime; change 8+_ ≤ _; omega),seed_page o u ⟨size,out⟩,fr⟩
+  exact ⟨t,run.mono (by unfold ownerTime; change 8+_ ≤ _; omega),⟨size,out⟩,fr⟩
 
-
-theorem Tables.keepSeed {t : Machine} {a : ℕ} (h : Tables G C o u a s)
-    (e : Changed a s t 5) : Tables G C o u a t := by
-  obtain ⟨π,test,keys⟩ := h.pattern
-  exact ⟨⟨π,e.packed test (by decide),e.packed keys (by decide)⟩,
-    e.vector h.zero (by decide),⟨e.packed h.edges.graph (by decide),h.edges.addr.keep e,h.edges.size⟩,
-    e.packed h.labels (by decide),(congrFun e.regs _).trans h.edgeEnd,
+theorem Tables.keep {t : Machine} {a : ℕ} {j : Page} (h : Tables G C o u a s)
+    (e : Changed a s t j) (free : j ∉ [0,2,7]) : Tables G C o u a t := by
+  simp at free
+  exact ⟨e.vector h.zero (Ne.symm free.1),⟨e.packed h.edges.graph (Ne.symm free.2.1),h.edges.addr.keep e,h.edges.size⟩,
+    e.packed h.labels (Ne.symm free.2.2),(congrFun e.regs _).trans h.edgeEnd,
     (congrFun e.regs _).trans h.layerEnd,(congrFun e.regs _).trans h.stepSize,
     (congrFun e.regs _).trans h.count,(congrFun e.regs _).trans h.right⟩
 

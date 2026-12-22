@@ -283,15 +283,17 @@ example : net.indexed.cells.length = 12 := by
   decide
 
 example : Balance.layoutData net rows layout 0 1 1 = [] ∧
+    Balance.layoutData net rows layout 0 1 3 = [] ∧
     Balance.layoutData net rows layout 0 1 4 = [] ∧
-    Balance.layoutData net rows layout 0 1 5 = [] := ⟨rfl,rfl,rfl⟩
+    Balance.layoutData net rows layout 0 1 5 = [] ∧
+    Balance.layoutData net rows layout 0 1 8 = [] := ⟨rfl,rfl,rfl,rfl,rfl⟩
 
 example : (Balance.layoutData net rows layout 0 1 6).length = 2 := by
   change (MatrixAlgorithms.Workspace.keys (Balance.terminals (0 : Fin 3) 1)).length = _
   rw [MatrixAlgorithms.Workspace.keys,List.length_ofFn]
 
 example (T L M : ℕ) (δ c : ℝ) :
-    (Balance.layoutInput net rows layout 3 T L M 0 1 δ c).length = 316 := by
+    (Balance.layoutInput net rows layout 3 T L M 0 1 δ c).length = 288 := by
   rw [Balance.layoutInput,MatrixAlgorithms.Workspace.length,Balance.stride]
 
 example (T L M : ℕ) (δ c : ℝ) (hd : 0 < δ) :

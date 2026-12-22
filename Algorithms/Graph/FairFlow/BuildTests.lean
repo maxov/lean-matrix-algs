@@ -26,11 +26,13 @@ def ownerCells (C : I → Finset V) (u : V) (o : Layered C J) :=
 
 def nz (C : I → Finset V) := Fintype.card ((j : I × Bool) × ↥(C j.1))
 
-structure Tables (G : Network V E) (C : I → Finset V) (o : Layered C J) (u : V)
-    (a : ℕ) (s : Machine) : Prop where
-  pattern : ∃ π : Equiv.Perm (Fin (nz C)),
+def Pattern (C : I → Finset V) (a : ℕ) (s : Machine) : Prop :=
+  ∃ π : Equiv.Perm (Fin (nz C)),
     Packed a s 3 (triples ((unscaled C).retain π)) ∧
     Packed a s 8 (keys (costIndex C ∘ π))
+
+structure Tables (G : Network V E) (C : I → Finset V) (o : Layered C J) (u : V)
+    (a : ℕ) (s : Machine) : Prop where
   zero : Stored a s 0 (0 : Vec (Fintype.card (Option I)+1))
   edges : EdgeData G a s
   labels : Packed a s 7 (ownerCells C u o)
@@ -55,7 +57,8 @@ structure Built (G : Network V E) (C : I → Finset V) (u : V) (a : ℕ) (s t : 
   keep : ∀ (j : Page) {l}, j ∉ [3,0,8,1,4] →
     Packed a s j l → Packed a t j l
 
-theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s) :
+theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
+    (pattern : Pattern C a s) :
     ∃ t, ExecWithin w buildTests s t
       (G.testTime C (Fintype.card J+1)) ∧ Built G C u a s t := by
   obtain ⟨m,assemble,edges,cap,_,x,y⟩ := buildEdges_spec ready h.edges
@@ -68,7 +71,7 @@ theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
     (keep h.labels (by decide) (by decide)) ((congrFun pre _).trans h.edgeEnd)
     ((congrFun pre _).trans h.layerEnd) ((congrFun pre _).trans h.stepSize)
   rw [Network.boundaries] at costs
-  obtain ⟨π,tests,index⟩ := h.pattern
+  obtain ⟨π,tests,index⟩ := pattern
   have regs := e.regs.trans pre
   obtain ⟨d,gather,divisors,f⟩ := Workspace.gather_spec (ready.keep regs) (by decide)
     ((congrFun regs _).trans h.count) costs

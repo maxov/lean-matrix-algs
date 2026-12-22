@@ -28,8 +28,10 @@ def forestTime (_G : Network V E) := 66+38*Fintype.card V+41*Fintype.card E
 
 def ownerTime (_G : Network V E) (levels : ℕ) := 26+3*(levels*(Fintype.card V*10+7))
 
+def pairTime (C : I → Finset V) := 112+72*testEntries C
+
 def buildTime (G : Network V E) (C : I → Finset V) (levels : ℕ) :=
-  G.forestTime + (G.ownerTime levels + G.testTime C levels)
+  G.forestTime + (G.ownerTime levels + (pairTime C + G.testTime C levels))
 
 def buildCost (G : Network V E) (C : I → Finset V) (b : ℕ) := G.buildTime C (b+3)
 
@@ -41,7 +43,7 @@ theorem buildTime_le (G : Network V E) (C : I → Finset V) (depth : l ≤ b+3) 
   unfold buildCost buildTime ownerTime testTime boundaryCost
   omega
 
-def buildRate (b : ℕ) := boundaryRate b+(b+3)*51+262
+def buildRate (b : ℕ) := boundaryRate b+(b+3)*51+446
 
 omit [DecidableEq V] in
 theorem Dimensions.buildCost (h : G.Dimensions C N) (b : ℕ) :
@@ -52,7 +54,7 @@ theorem Dimensions.buildCost (h : G.Dimensions C N) (b : ℕ) :
   have := h.edges
   have := h.vertices
   have le := Nat.mul_le_mul_left (b+3) (show Fintype.card V*10+7 ≤ 17*N by omega)
-  rw [Network.buildCost,buildTime,testTime,forestTime,ownerTime,buildRate,
+  rw [Network.buildCost,buildTime,testTime,pairTime,forestTime,ownerTime,buildRate,
     Nat.add_mul _ _ N,Nat.add_mul _ _ N,Nat.mul_assoc _ 51,Nat.mul_left_comm (b+3) 51]
   rw [Nat.mul_left_comm (b+3) 17] at le
   omega

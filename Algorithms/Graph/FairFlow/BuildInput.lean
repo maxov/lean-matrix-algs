@@ -2,7 +2,7 @@ import Algorithms.Graph.FairFlow.BuildForest
 import Algorithms.Graph.FairFlow.OwnerTables
 
 /-! The owner arrays determine the seed, signed memberships and cost keys.
-The layout stores the signed pattern and its cost keys in scan order. -/
+Only the owner labels are supplied for the three tables. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Balance
 open MatrixAlgorithms MatrixAlgorithms.Workspace MatrixAlgorithms.Order RAMLib RAMLib.Weights
@@ -34,17 +34,15 @@ def layoutArgs (G : Network V E) (C : I → Finset V) (o : Layered C J) (N T L M
 
 def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (u v : V) : ℕ → Cells
-  | 3 => signedCells o u
   | 0 => fields (0 : Vec (Fintype.card (Option I)+1))
   | 6 => keys (terminals u v)
   | 7 => ownerCells C u o
-  | 8 => costCells o u
   | 2 => G.indexed.cells
   | _ => []
 
 def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
     (N T L M : ℕ) (u v : V) (δ c : ℝ) :=
-  encode (stride N) 9 (layoutArgs G C o N T L M u δ c) (layoutData G C o u v)
+  encode (stride N) 8 (layoutArgs G C o N T L M u δ c) (layoutData G C o u v)
 
 omit [DecidableEq V] in
 theorem owner_length (C : I → Finset V) (u : V) (o : Layered C J) :
@@ -83,16 +81,11 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   have := dim.entries
   have other := fairData_valid dim room u v
   unfold stride at room
-  obtain ⟨π,signed,cost⟩ := signedCells_eq o u
   unfold layoutData
   split
-  · rw [signed]
-    exact triples_valid ((unscaled C).retain π) (by simp; omega) (by omega)
-      (by unfold nz; rw [balance_size]; omega)
   · exact fields_valid _
   · exact keys_valid _ (by omega)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
-  · rw [cost]; exact keys_valid _ (by rw [Fintype.card_option]; omega)
   · exact other 2 (by decide)
   simp [Record.Valid]
 

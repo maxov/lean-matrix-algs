@@ -5,7 +5,6 @@ import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.OwnerTable
-import Algorithms.Matrix.Indexed.PairTable
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator

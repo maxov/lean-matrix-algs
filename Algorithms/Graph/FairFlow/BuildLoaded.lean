@@ -20,28 +20,17 @@ variable {c : ℝ}
 omit [DecidableEq V] in
 theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length < stride N)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
-    (stored : OutputsSlice s.mem 64 (pages (stride N) 9 (layoutData G C o u v))) :
+    (stored : OutputsSlice s.mem 64 (pages (stride N) 8 (layoutData G C o u v))) :
     Tables G C o u (stride N) s := by
   have := dim.edges
   have := dim.entries
   have := dim.rows
   have := dim.vertices
-  obtain ⟨π,signed,cost⟩ := signedCells_eq o u
-  refine ⟨⟨π,?_,?_⟩,
-    stored_fields (of_pages (i := 0) stored (by decide) ?_),
+  refine ⟨stored_fields (of_pages (i := 0) stored (by decide) ?_),
     ⟨of_pages (i := 2) stored (by decide) (graphFits dim),⟨?_,?_,?_,?_⟩,?_⟩,
     of_pages (i := 7) stored (by decide) size,
     ?_,?_,?_,?_,?_⟩
   all_goals try rw [regs]; rfl
-  · rw [← signed]
-    apply of_pages (i := 3) stored (by decide)
-    change (signedCells o u).length < _
-    rw [signed]
-    exact (triples_size _).trans_lt (testsFit dim)
-  · rw [← cost]
-    apply of_pages (i := 8) stored (by decide)
-    change (costCells o u).length < _
-    rw [cost,keys,List.length_ofFn,nz,balance_size,stride]; omega
   · change (fields (0 : Vec (Fintype.card (Option I)+1))).length < stride N
     rw [fields,List.length_ofFn,Fintype.card_option,stride]; omega
   · unfold stride; omega
@@ -49,10 +38,10 @@ theorem layoutLoaded (dim : G.Dimensions C N) (size : (ownerCells C u o).length 
 theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (stride N) s)
     (h : Tables G C o u (stride N) s) (ne : u ≠ v)
     (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
-    (stored : OutputsSlice s.mem 64 (pages (stride N) 9 (layoutData G C o u v))) :
+    (stored : OutputsSlice s.mem 64 (pages (stride N) 8 (layoutData G C o u v))) :
     ∃ t, ExecWithin w buildForest s t G.forestTime ∧ ForestScan.Raw G (stride N) t.mem ∧
       Stored (stride N) t 16 (COO.flatten (Network.pair u v 1)) ∧ get t = get s ∧
-      OutputsSlice t.mem 64 (pages (stride N) 9 (layoutData G C o u v)) := by
+      OutputsSlice t.mem 64 (pages (stride N) 8 (layoutData G C o u v)) := by
   have := dim.vertices
   have := dim.edges
   have constants : Constants V s := by constructor <;> rw [regs] <;> rfl
@@ -65,7 +54,12 @@ theorem prepareForest (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
   refine ⟨t,run,raw,term,e.regs,RAMLib.Algebraic.Record.keepSlice stored ?_⟩
   intro j _ hi
   rw [pages,List.length_ofFn] at hi
-  exact e.mem _ hi
+  exact e.mem _ (hi.trans_le (base_mono _ (by decide : (8 : Page) ≤ 9)))
+
+omit [DecidableEq V] in
+theorem keepForest (raw : ForestScan.Raw G a s.mem) (fr : PageRange a s t 0 9 17) :
+    ForestScan.Raw G a t.mem :=
+  raw.keep (fun j lo hi => fr.mem j lo (hi.trans_le (base_mono _ (by decide : (16 : Page) ≤ 17))))
 
 theorem Built.from_pages (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
     (ready : Workspace.Ready w (stride N) s)
@@ -84,9 +78,6 @@ theorem Built.from_pages (h : Built G C u (stride N) s t) (dim : G.Dimensions C 
     simp at ok
     unfold layoutArgs
     split <;> first | rfl | omega
-  exact raw.keep (fun j lo hi => h.stable.mem j lo (by
-    change j < 64+16*stride N at hi
-    change j < 64+17*stride N
-    omega))
+  exact keepForest raw h.stable
 
 end GraphAlgorithms.Congestion.Network.Balance
