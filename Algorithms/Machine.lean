@@ -1,3 +1,4 @@
+import Algorithms.Machine.Algebraic.AddressPair
 import Algorithms.Machine.Algebraic.Allocation
 import Algorithms.Machine.Algebraic.Checked
 import Algorithms.Machine.Algebraic.ColumnScatter
@@ -12,14 +13,12 @@ import Algorithms.Machine.Algebraic.Search
 import Algorithms.Machine.Algebraic.SetSlice
 import Algorithms.Machine.Algebraic.Stride
 import Algorithms.Machine.Algebraic.Transfer
-import Algorithms.Machine.Algebraic.WordIndex
 import Algorithms.Machine.Algebraic.WordProduct
 import Algorithms.Machine.Algebraic.WordScatter
 import Algorithms.Machine.Compilation.RAM.FirstCell
 import Algorithms.Machine.Denominator.Work
 import Algorithms.Machine.IntegerSearch.FieldBits
 import Algorithms.Machine.IntegerSearch.Floor
-import Algorithms.Machine.Memory.Protected
 import Algorithms.Machine.RAM.AccessFrame
 import Algorithms.Machine.RAM.AccessSet
 import Algorithms.Machine.RAM.Bounds
