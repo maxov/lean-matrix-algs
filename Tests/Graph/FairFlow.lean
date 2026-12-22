@@ -274,7 +274,8 @@ example : net.indexed.cells.length = 12 := by
   decide
 
 example : Balance.layoutData net rows layout 0 1 1 = [] ∧
-    Balance.layoutData net rows layout 0 1 4 = [] := ⟨rfl,rfl⟩
+    Balance.layoutData net rows layout 0 1 4 = [] ∧
+    Balance.layoutData net rows layout 0 1 5 = [] := ⟨rfl,rfl,rfl⟩
 
 example : (Balance.layoutData net rows layout 0 1 6).length = 2 := by
   change (MatrixAlgorithms.Workspace.keys (Balance.terminals (0 : Fin 3) 1)).length = _

@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.BuildInput
+import Algorithms.Graph.FairFlow.BuildSeed
 
 /-! Pass the computed tables directly to the fair solver. The forest template and terminal vector survive the whole preparation pass. -/
 noncomputable section
@@ -88,19 +88,5 @@ theorem Built.from_pages (h : Built G C u (stride N) s t) (dim : G.Dimensions C 
     change j < 64+16*stride N at hi
     change j < 64+17*stride N
     omega))
-
-theorem Built.instance (h : Built G C u (stride N) s t) (dim : G.Dimensions C N)
-    (ready : Workspace.Ready w (stride N) s)
-    (raw : ForestScan.Raw G (stride N) s.mem)
-    (term : Stored (stride N) s 16 (COO.flatten (Network.pair u v 1)))
-    (regs : get s = registers (stride N) (layoutArgs G C o N T L M u δ c))
-    (stored : OutputsSlice s.mem 64 (pages (stride N) 9 (layoutData G C o u v))) :
-    Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c := by
-  refine h.from_pages dim ready raw term regs (of_pages (i := 2) stored (by decide) (graphFits dim))
-    (seed_page o u (of_pages (i := 5) stored (by decide) ?_))
-  change (seedCells o u).length < _
-  obtain ⟨π,eq⟩ := seedCells_eq o u
-  rw [eq,triples_size,← triples_size (seedTable C u)]
-  exact seedFits dim u
 
 end GraphAlgorithms.Congestion.Network.Balance

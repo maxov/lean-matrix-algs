@@ -17,7 +17,7 @@ variable {J : Type} [Fintype J] {o : Layered C J}
 
 variable [DecidableEq E] {B : ℕ}
 
-def assemble : Workspace.Program := .seq (.seq buildForest buildTests) fairBody
+def assemble : Workspace.Program := .seq (.seq buildForest (.seq makeSeed buildTests)) fairBody
 
 def layoutProgram : Workspace.Program := .seq Workspace.load assemble
 
@@ -58,10 +58,18 @@ theorem layout_program (dim : G.Dimensions C N) (wide : 8 ≤ w) (fit : 16*N < 2
       obtain ⟨d,forest,raw,term,keep,data⟩ := prepareForest dim ready
         (layoutLoaded dim size regs stored) ne regs stored
       have loaded := keep.trans regs
-      obtain ⟨m,prep,built⟩ := buildTests_spec (ready.keep keep) (layoutLoaded dim size loaded data)
-      obtain ⟨h,factor⟩ := built.instance dim (ready.keep keep) raw term loaded data
+      have input := layoutLoaded dim size loaded data
+      obtain ⟨e,scan,seed,change⟩ := makeSeed_spec dim (ready.keep keep) input
+        (by rw [loaded]; rfl) (by rw [loaded]; rfl) (by rw [loaded]; rfl)
+      have fresh := change.ready (ready.keep keep)
+      have tables := input.keepSeed change
+      obtain ⟨m,prep,built⟩ := buildTests_spec fresh tables
+      have src := raw.keep (other := e.mem) (fun j lo _ =>
+        change.mem j (.inr ((Workspace.apart _ (by decide : (5 : Page) < 9)).trans lo)))
+      obtain ⟨h,factor⟩ := built.from_pages dim fresh src (change.vector term (by decide))
+        (change.regs.trans loaded) tables.edges.graph seed
       obtain ⟨t,exec,out⟩ := fairBody_spec h ne hd factor
-      exact ⟨t,exec.prepend ((forest.seq prep).mono fee),out⟩)
+      exact ⟨t,exec.prepend ((forest.seq (scan.seq prep)).mono fee),out⟩)
   refine ⟨layoutInput_fits dim room size T L M v δ c,len,⟨j,run,by unfold fairCost; omega⟩,?_,?_⟩
   · rw [Nat.add_mul]
     exact Nat.add_le_add (dim.buildCost B) (dim.fairCost T fit L M)

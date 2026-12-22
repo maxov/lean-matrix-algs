@@ -2,7 +2,7 @@ import Algorithms.Graph.FairFlow.BuildForest
 import Algorithms.Graph.FairFlow.OwnerTables
 
 /-! The owner arrays determine the seed, signed memberships and cost keys.
-This layout includes the three expanded pages in scan order. -/
+The layout stores the signed pattern and its cost keys in scan order. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Balance
 open MatrixAlgorithms MatrixAlgorithms.Workspace MatrixAlgorithms.Order RAMLib RAMLib.Weights
@@ -40,7 +40,6 @@ def layoutData (G : Network V E) (C : I → Finset V) (o : Layered C J)
   | 7 => ownerCells C u o
   | 8 => costCells o u
   | 2 => G.indexed.cells
-  | 5 => seedCells o u
   | _ => []
 
 def layoutInput (G : Network V E) (C : I → Finset V) (o : Layered C J)
@@ -85,7 +84,6 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   have other := fairData_valid dim room u v
   unfold stride at room
   obtain ⟨π,signed,cost⟩ := signedCells_eq o u
-  obtain ⟨σ,seed⟩ := seedCells_eq o u
   unfold layoutData
   split
   · rw [signed]
@@ -96,9 +94,6 @@ theorem layoutInput_fits (dim : G.Dimensions C N) (room : 64+32*stride N < 2^w)
   · exact labels_valid (by rw [Fintype.card_option]; omega) _
   · rw [cost]; exact keys_valid _ (by rw [Fintype.card_option]; omega)
   · exact other 2 (by decide)
-  · rw [seed]
-    exact triples_valid ((seedTable C u).retain σ) (by rw [Fintype.card_option]; omega)
-      (by omega) (by rw [seed_size]; omega)
   simp [Record.Valid]
 
 end GraphAlgorithms.Congestion.Network.Balance
