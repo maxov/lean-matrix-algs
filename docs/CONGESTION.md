@@ -32,6 +32,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [The mask-only interface](../Algorithms/Graph/Congestion/MaskedHierarchy.lean) computes the right child’s weight using the same pass. [Four saved registers](../Algorithms/Machine/Record/WithSaved.lean) fit in the two available descriptor slots after a positive-depth pop. The temporary split is used to weigh the right child before the controller commits the split. This costs at most 49 times (region size + 1), including both saves and restores. The local price is now H + 86 where H covers only generating the trim mask. The machine still requires prepared graph tables and a mask routine implementing the cut-matching and trimming computation on the supplied draws.
 
+[Running from the graph arrays](../Algorithms/Graph/Congestion/GraphHierarchy.lean) removes the prepared-table premise. With n vertices and m edges, [building adjacency](../Algorithms/Graph/Congestion/BuildAdjacency.lean) takes 6n + 27m + 15 instructions and n + 6m cells. Both records of a self-loop go into the same list. The full setup, including adjacency, the label table, the identity row and the initial depth, costs at most 18n + 27m + 35 instructions. The caller supplies the vertex count, level count and graph and scratch addresses. Cells from 3 up to the scratch base and cells at or above the workspace limit survive all levels. The remaining local routine must produce the correct trim mask on each reached positive-weight region with positive depth.
+
 [Running a complete level](../Algorithms/Graph/Congestion/RunLevel.lean) starts with just the dimensions in registers and the earlier partition rows in memory, plus any data needed for the local decisions. The program generates the root vertex order, runs the controller and installs the new row. This adds at most 31n + 33 instructions to the loop. The exhausted cursors determine the graph size and depth, so the same program can continue at the next row. Memory below the new row and above the declared workspace is preserved.
 
 [The outer loop](../Algorithms/Graph/Congestion/RunHierarchy.lean) uses one extra register to count down the b levels. [Algebraic.play_spec](../Algorithms/Machine/Algebraic/Play.lean) applies the local proof only along the given tape. The result is exactly the b raw rows of `generate`. The loop uses bn + 2(D + 1) + 5n cells plus any extra local scratch. Its bound is b times (the level bound + 3), plus two. This is conditional on a single routine satisfying the local decision contract throughout the run.
@@ -60,7 +62,7 @@ import Algorithms.Graph.FairFlow.Apply
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
-import Algorithms.Graph.Congestion.MaskedHierarchy
+import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -123,6 +125,8 @@ open GraphAlgorithms.Congestion
 #check Network.Traversal.WeightInput.weighs
 #check Network.Traversal.weightedHierarchy
 #check Network.Traversal.maskedHierarchy
+#check Network.Incidences.build_spec
+#check Network.Traversal.fromGraph_spec
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
 #check Network.Traversal.level_spec

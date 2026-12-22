@@ -1,7 +1,6 @@
 import Algorithms.Graph.Congestion.Apply
-import Algorithms.Graph.Congestion.BuildAdjacency
 import Algorithms.Graph.Congestion.EngineExtent
-import Algorithms.Graph.Congestion.MaskedHierarchy
+import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Theory
