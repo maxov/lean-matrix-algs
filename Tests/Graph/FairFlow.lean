@@ -1,4 +1,4 @@
-import Algorithms.Graph.FairFlow.CompileGame
+import Algorithms.Graph.FairFlow.CompileSplit
 import Algorithms.Matrix.Workspace.Sweep
 import Algorithms.Graph.FairFlow.PartitionRun
 
@@ -36,6 +36,32 @@ private def star : Network (Fin 3) Bool where
 example : ¬star.stopped id univ univ ∧ star.stopped id univ {0,2} := by
   rw [Traversal.stopped_iff,Traversal.stopped_iff]
   norm_num [weight,rootWeight,degree,Network.column,star,Fintype.sum_bool,Fin.sum_univ_succ]
+
+-- The inactive row has the smallest projection and a large original
+-- weight. The active moments tie, so the lower strict side wins.
+example : Traversal.gameSide ({0,1,2} : Finset (Fin 4)) ![1,1,1,100] ![-1,0,1,-50] = {0} := by
+  let W : Finset (Fin 4) := {0,1,2}
+  let d := masked W ![1,1,1,100]
+  let p : Fin 4 → ℝ := ![-1,0,1,-50]
+  have sub : W ⊆ univ := subset_univ _
+  have pad := splitMeter_padding (p := p) (q := masked W p) (d := d) sub
+    (fun v _ h => by simp [d,masked,h]) (fun v h => by simp [masked,h])
+    (by intro v _; fin_cases v <;> norm_num [d,W,masked]) (by norm_num [d,W,masked])
+  change (splitMeter W d (masked W p)).1.2 = {0}
+  have total : ∑ i, d i = 3 := by norm_num [d,W,masked,Fin.sum_univ_succ]
+  have center : (MatrixAlgorithms.Order.quantile p d univ ((∑ i, d i)/2)).1 = 0 := by
+    rw [total]
+    symm
+    apply MatrixAlgorithms.Order.quantile_of_crossing p d _
+      (by norm_num) (by rw [total]; norm_num)
+    · norm_num [sum_filter,Fin.sum_univ_succ,p,d,W,masked]
+    · norm_num [sum_filter,Fin.sum_univ_succ,p,d,W,masked]
+    intro v _
+    fin_cases v <;> norm_num [d,W,masked]
+  rw [← pad]
+  simp only [splitMeter,Prod.fst_sum,Prod.snd_sum,center]
+  ext i
+  fin_cases i <;> norm_num [sum_filter,Fin.sum_univ_succ,p,d,W,masked]
 
 private def net : Network (Fin 3) (Fin 3) where
   src _ := 0

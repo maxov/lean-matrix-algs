@@ -44,6 +44,8 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [Network.compile_game](../Algorithms/Graph/FairFlow/CompileGame.lean) includes the stopping test and reserves space for the full projection history. The [mass scan](../Algorithms/Graph/FairFlow/MassStep.lean) writes the original regional weights after the matrices and takes their dot product with the current active column. The [guard](../Algorithms/Graph/FairFlow/GuardReply.lean) leaves the position unchanged when at most 11/12 of the original mass remains, including equality. On other rounds it supplies the reply with the active mass, root weights and current projection. The two outstanding program hypotheses are `LiveReplies` for these rounds and `Trims` for the final position. With respective prices H and F the local price is 31 + T(75T + H + 138) + 2 + F. This includes replaying all prior projections.
 
+[Network.compile_split](../Algorithms/Graph/FairFlow/CompileSplit.lean) also computes the source side for each non-stopped round. The [weighted split](../Algorithms/Matrix/Order/MaskedSplit.lean) sets inactive weights to zero and clears inactive flags after selecting the strict side. This second step matters because a zero-weight key can still lie below the median. [Zero-weight padding](../Algorithms/Graph/Congestion/Theory/PaddedSplit.lean) and [reindexing](../Algorithms/Matrix/Order/SplitOrder.lean) prove that the flags agree with the split on the active set, including ties. The [round call](../Algorithms/Graph/FairFlow/SelectSide.lean) preserves the root weights, projection and matrix history. For n regional vertices it uses 6n + 16 extra cells, shared across rounds. Its additional price per round is at most (21(b + 7) + 76)(S + 1). The remaining program hypotheses are `SplitReplies`, which uses the computed side to obtain and record a matching response, and `Trims`, which computes the final mask.
+
 [RawOutput.hierarchy](../Algorithms/Graph/FairFlow/RawHierarchy.lean) starts at a successful sampler exit with one extra register. In 23 instructions the [continuation](../Algorithms/Graph/FairFlow/SampleHierarchy.lean) locates the compact graph and writes the sign-table base, depth and draw size above the sampled words. It then executes the graph setup and hierarchy with the given mask routine. The retained indices and the unit capacity survive. The same tape witnesses both the generated rows and the approximation certificate used after suffix refinement.
 
 [RawOutput.approximator](../Algorithms/Graph/FairFlow/StoredApproximator.lean) continues through in-place refinement. It recovers the row addresses from the weight header and the level count from the depth, adding at most b(24n + 12) + 16 instructions. The temporary table uses the addresses immediately above the rows. The final rows encode (b + 1)n labels. Given the local mask routine, the same success certificate gives approximation quality at most 2⁵⁶b⁷ for every demand on the original graph.
@@ -81,7 +83,7 @@ import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.Congestion.InstallLevel
 import Algorithms.Graph.Congestion.RunHierarchy
 import Algorithms.Graph.Congestion.GraphHierarchy
-import Algorithms.Graph.FairFlow.CompileGame
+import Algorithms.Graph.FairFlow.CompileSplit
 import Algorithms.Graph.FairFlow.BuildProgram
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
@@ -156,6 +158,8 @@ open GraphAlgorithms.Congestion
 #check Network.online_approximator
 #check Network.compile_approximator
 #check Network.compile_game
+#check Network.compile_split
+#check Network.Traversal.RoundFrame.split
 #check Network.loops_approximator
 #check Network.Traversal.shrink_spec
 #check Network.Traversal.decideRegion_spec
