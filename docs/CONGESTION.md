@@ -8,7 +8,7 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**Computing the unit**](../Algorithms/Graph/FairFlow/Units.lean) takes three length-prefixed arrays of endpoints and weights followed by n. The [RAM scan](../Algorithms/Graph/Incidence/Unit.lean) scales the weights in place and appends μ in at most 21m + 28 instructions through halt. The output keeps the original slots, including all zeros.
 
-[**Removing zeros**](../Algorithms/Graph/FairFlow/Compress.lean) uses the same scan followed by [stable sparse compaction](../Algorithms/Matrix/Sparse/Compress.lean). The [combined program](../Algorithms/Graph/Incidence/Compress.lean) takes at most 65m + 75 instructions through halt, including normalization. Its result contains n, μ, the original edge numbers and the three length-prefixed arrays for the normalized network. Parallel edges keep their relative order. The proof uses the [induced numbering](../Algorithms/Foundations/Sequence/Suborder.lean) of the live edges. Connecting that numbering to every solver page remains a separate obligation.
+[**Removing zeros**](../Algorithms/Graph/FairFlow/Compress.lean) uses the same scan followed by [stable sparse compaction](../Algorithms/Matrix/Sparse/Compress.lean). The [combined program](../Algorithms/Graph/Incidence/Compress.lean) takes at most 65m + 75 instructions through halt, including normalization. Its result contains n, μ, the original edge numbers and the three length-prefixed arrays for the normalized network. Parallel edges keep their relative order. The proof uses the [induced numbering](../Algorithms/Foundations/Sequence/Suborder.lean) of the live edges. The [renumbering theorem](../Algorithms/Graph/Congestion/Theory/Reindex.lean) preserves the all-demand guarantee for every permutation of the retained edges.
 
 [**Computing b**](../Algorithms/Graph/FairFlow/Budget.lean) starts from the original graph encoding and returns b followed by the compact result above. The [program](../Algorithms/Graph/Incidence/Budget.lean) reuses the scaled weights for the sum. It uses the same [field doubling routine](../Algorithms/Machine/IntegerSearch/FieldLog.lean) as Kyng–Sachdeva, so the exponent fits a word even if the power is too large. The bound of 71m + 4b + 99 instructions through halt includes scaling and compaction. Address width is logarithmic in n + m + b. This count uses exact field operations.
 
@@ -18,7 +18,7 @@ Start with [sampled_approximator](../Algorithms/Graph/FairFlow/Theory/Normalize.
 
 [**From raw arrays to signs**](../Algorithms/Graph/FairFlow/Raw.lean) combines graph preparation and online generation in one fixed program. The [19-step adapter](../Algorithms/Graph/FairFlow/SignCount.lean) reads b, n and the retained edge count from the prepared graph. It computes N and puts the first sign immediately after the last weight. The deadline is T = 71m + 4b + 15N + 120, including halt. The width is one plus the larger of 5b + 23 and the graph preparation width. The program uses at most T + 9 changed cells across both memories and at most N fair queries in expectation. With failure probability at most 2⁻ᵇ, including timeout, it preserves the prepared graph, installs the certified signs and leaves memory beyond the table unchanged. This deadline ends at sampling. It excludes hierarchy construction and later flow calls.
 
-[**Joint guarantee**](../Algorithms/Graph/FairFlow/Execution.lean) uses the same event for the hierarchy trace, sparse applications and [all subsequent flow requests](../Algorithms/Graph/FairFlow/Final.lean). Choose distinct terminals, 0 < ε ≤ 1 and a positive integer Y ≥ 1/ε after sampling. The solver on the normalized graph returns a cut and a flow with acceptance bit one. [Restoring units](../Algorithms/Graph/FairFlow/Theory/Restore.lean) multiplies the flow by μ and inserts zero on deleted edges. This mathematical conversion gives a feasible flow of value q on the input graph and a cut of capacity at most (1+ε)q. The [restoration program](../Algorithms/Graph/FairFlow/Restore.lean) accepts the compact flow, its original indices, the full edge count m and μ. With k retained edges it takes at most 4m + 19k + 31 instructions through halt. It works for any shared ordering of the flow and indices. The proof gives separate executions for solving and restoration. Passing the data between them still needs a controller.
+[**Joint guarantee**](../Algorithms/Graph/FairFlow/Execution.lean) uses the same event for the hierarchy trace, sparse applications and [all subsequent flow requests](../Algorithms/Graph/FairFlow/Final.lean). Choose distinct terminals, 0 < ε ≤ 1 and a positive integer Y ≥ 1/ε after sampling. The solver on the normalized graph returns a cut and a flow with acceptance bit one. [Restoring units](../Algorithms/Graph/FairFlow/Theory/Restore.lean) multiplies the flow by μ and inserts zero on deleted edges. This mathematical conversion gives a feasible flow of value q on the input graph and a cut of capacity at most (1+ε)q. The [restoration program](../Algorithms/Graph/FairFlow/Restore.lean) accepts the compact flow, its original indices, the full edge count m and μ. With k retained edges it takes at most 4m + 19k + 31 instructions through halt. It works for any shared ordering of the flow and indices. The [array identities](../Algorithms/Graph/FairFlow/Pages.lean) match the graph page of the solver to the compacted triples, and the reported flow to the restoration input in that same order. The proof gives separate executions for solving and restoration. Passing the data between them still needs a controller.
 
 The [uniform cut controller](../Algorithms/Cut/Uniform/README.md) needs one fixed family of vertex sets. A balanced demand whose absolute sum on each set is bounded by its boundary capacity must admit a bounded-congestion routing. Each set must also have a level so that a vertex has at most one owner per level. The suffix refinements in §4 provide both properties.
 
@@ -31,7 +31,7 @@ import Algorithms.Graph.Congestion.Apply
 import Algorithms.Graph.Congestion.Prepare
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.FairFlow.Apply
-import Algorithms.Graph.FairFlow.Raw
+import Algorithms.Graph.FairFlow.Pages
 import Algorithms.Cut.Uniform.Reference.Scheduled
 open GraphAlgorithms.Congestion
 
@@ -68,6 +68,8 @@ open GraphAlgorithms.Congestion
 #check Network.sampled_execution
 #check Network.sampled_online
 #check Network.sampled_input
+#check Network.RawOutput.pages
+#check Network.Certificate.solve
 #check Network.scheduled_le
 #check Network.sign_read
 #check Network.Input.computed_flow

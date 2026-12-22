@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sweep
-import Algorithms.Graph.FairFlow.Raw
+import Algorithms.Graph.FairFlow.Pages
 
 /-! Regression clients of the scheduled solver. Two parallel edges
 of capacities 1 and 2, one self-loop and an isolated vertex. -/
@@ -43,6 +43,13 @@ example (H : ℕ) :
         (qualityBound 8 (confidence 8 8))) ≤ 1/2^8 :=
   (SC.risk_mono (fun _ h => ⟨h.2.2.1,h.1⟩)).trans (input.scheduled H)
 
+private theorem isolated {ε q : ℝ} {f : Fin 3 → ℝ}
+    (h : net.ApproxMax 0 2 ε q f) : q = 0 := by
+  obtain ⟨pos,bd,eq,_⟩ := h
+  have z : net.cut {0,1} = 0 := by norm_num [cut,cross,net,Fin.sum_univ_succ]
+  have sep : Separates (0 : Fin 3) 2 {0,1} := by simp [Separates]
+  exact le_antisymm ((value_le_cut sep ⟨_,eq,bd⟩).trans_eq z) pos
+
 example :
     SC.risk (fun u : Tape (Fin 3) 8 (confidence 8 8) =>
       let z := net.solveWith (net.partitions 8 u) 0 2 8 (2^56*8^7) 2
@@ -51,10 +58,8 @@ example :
     (by decide : 0 < 2) (by norm_num : (0:ℝ) < 1/2) (by norm_num) (by norm_num))
   apply SC.risk_mono
   intro u ok
-  obtain ⟨calls,_,_,⟨pos,bd,eq,_⟩,_⟩ := ok
-  have z : net.cut {0,1} = 0 := by norm_num [cut,cross,net,Fin.sum_univ_succ]
-  have sep : Separates (0 : Fin 3) 2 {0,1} := by simp [Separates]
-  exact ⟨calls,le_antisymm ((value_le_cut sep ⟨_,eq,bd⟩).trans_eq z) pos⟩
+  obtain ⟨calls,_,_,ans,_⟩ := ok
+  exact ⟨calls,isolated ans⟩
 
 
 private def fractional (a : ℝ) (ha : 0 ≤ a) : Network (Fin 2) Bool where
@@ -149,6 +154,17 @@ example :
 -- One event includes the trace and every later flow request.
 example (H : ℕ) : net.Generated (Fintype.equivFin _) (net.Certificate H) :=
   net.sampled_execution H _
+
+-- In a later request, the solver can use the very order emitted by
+-- compaction. The isolated sink admits only a zero flow value.
+example (H : ℕ) (u : net.Sample) (h : net.Certificate H u) :
+    let b := net.autoBits
+    let z := net.solverGraph.fairAlgorithm (testsAt (net.sampled u)) 0 2 b (2^56*b^7) 1
+    let f := z.2 ∘ (orderPerm net.liveOrder).symm
+    net.RestoreRun net.liveOrder f ∧ net.sent z.1 (net.restore f) = 0 := by
+  obtain ⟨_,_,restore,_,ans,_⟩ :=
+    h.solve 0 2 (by decide) (Y := 1) (by decide) (ε := 1) zero_lt_one le_rfl (by norm_num)
+  exact ⟨restore,isolated ans⟩
 
 -- Restoring the empty active graph cannot create flow on either deleted edge.
 example (f : ↥(live (fractional 0 le_rfl).cap) → ℝ) :

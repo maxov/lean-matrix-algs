@@ -32,7 +32,13 @@ structure Certificate (t : G.Sample) : Prop where
   unscale : ∀ o f, G.RestoreRun o f
   applications : G.SampleOK t
   construction : G.normalized.Recorded G.autoBits H t
-  flows : G.AllFlows (G.sampled t)
+  ordered : ∀ π, G.AllFlowsAlong (G.sampled t) π
+
+theorem Certificate.flows {G : Network V E} {H : ℕ} {t : G.Sample} (c : G.Certificate H t) :
+    G.AllFlows (G.sampled t) := c.ordered (Equiv.refl _)
+
+theorem Certificate.compacted {G : Network V E} {H : ℕ} {t : G.Sample} (c : G.Certificate H t) :
+    G.AllFlowsAlong (G.sampled t) (orderPerm G.liveOrder) := c.ordered _
 
 theorem sampled_certificate : SC.risk (G.Certificate H) ≤ 1/2^G.autoBits := by
   have g := G.normalized_input
@@ -43,7 +49,7 @@ theorem sampled_certificate : SC.risk (G.Certificate H) ≤ 1/2^G.autoBits := by
   have ok := G.normalized_approximates (zero_le_one.trans (quality_bound g.pos).1) good
   refine ⟨G.unit_run,G.compact_run,G.setup_run,G.restore_run,
     ⟨measured_computed calls,size,ok,quality,ok.evaluates (by unfold fairWidth; omega) ?_⟩,
-    ⟨calls,boundaries,bill⟩,G.allFlows ?_ good quality⟩
+    ⟨calls,boundaries,bill⟩,fun π => G.allFlowsAlong π ?_ good quality⟩
   · exact G.sampled_room t
   simp only [sampled,partitions,levels_length,generate_length]
 
