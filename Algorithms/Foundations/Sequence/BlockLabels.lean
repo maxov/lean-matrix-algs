@@ -13,16 +13,30 @@ variable {α : Type*} [DecidableEq α]
 
 structure BlockLabels (α : Type*) where
   name : α → α
-  writes : List (α × α)
+  groups : List (α × List α)
 
 namespace BlockLabels
 variable {l r : BlockLabels α} {A B : Finset α}
 
+def entries (g : α × List α) := (g.1 :: g.2).map fun x => (x,g.1)
+
+def writes (l : BlockLabels α) := l.groups.flatMap entries
+
 def leaf (xs : List α) : BlockLabels α :=
-  ⟨fun x => xs.headD x,xs.map fun x => (x,xs.headD x)⟩
+  ⟨fun x => xs.headD x,match xs with
+    | [] => []
+    | a::as => [(a,as)]⟩
 
 def join (B : Finset α) (l r : BlockLabels α) : BlockLabels α :=
-  ⟨fun x => if x ∈ B then l.name x else r.name x,l.writes ++ r.writes⟩
+  ⟨fun x => if x ∈ B then l.name x else r.name x,l.groups ++ r.groups⟩
+
+@[simp] theorem writes_join :
+    (join B l r).writes = l.writes ++ r.writes := List.flatMap_append
+
+omit [DecidableEq α] in
+@[simp] theorem writes_leaf (xs : List α) :
+    (leaf xs).writes = xs.map (fun x => (x,xs.headD x)) := by
+  cases xs <;> simp [leaf,writes,entries]
 
 structure Covers (l : BlockLabels α) (A : Finset α) : Prop where
   keys : (l.writes.map Prod.fst).Perm A.toList
@@ -31,13 +45,14 @@ structure Covers (l : BlockLabels α) (A : Finset α) : Prop where
 
 omit [DecidableEq α] in
 theorem leaf_covers {xs : List α} (order : xs.Perm A.toList) : (leaf xs).Covers A := by
-  refine ⟨by simpa [leaf,Function.comp_def] using order,?_,?_⟩
+  refine ⟨by simpa [Function.comp_def] using order,?_,?_⟩
   · intro x hx
     rw [← mem_toList,← order.mem_iff]
     cases xs with
     | nil => simp [← mem_toList,← order.mem_iff] at hx
     | cons y ys => exact List.mem_cons_self
   intro z hz
+  rw [writes_leaf] at hz
   obtain ⟨x,_,rfl⟩ := List.mem_map.mp hz
   rfl
 
@@ -59,7 +74,7 @@ theorem Covers.length (h : l.Covers A) : l.writes.length = A.card := by
 theorem Covers.join (hl : l.Covers B) (hr : r.Covers (A \ B)) (sub : B ⊆ A) :
     (BlockLabels.join B l r).Covers A := by
   refine ⟨?_,?_,?_⟩
-  · rw [BlockLabels.join,List.map_append]
+  · rw [writes_join,List.map_append]
     apply (hl.keys.append hr.keys).trans
     have nd : (B.toList ++ (A \ B).toList).Nodup := by
       rw [List.nodup_append]
@@ -75,6 +90,7 @@ theorem Covers.join (hl : l.Covers B) (hr : r.Covers (A \ B)) (sub : B ⊆ A) :
     · simpa [BlockLabels.join,m] using sub (hl.inside x m)
     simpa [BlockLabels.join,m] using (mem_sdiff.mp (hr.inside x (mem_sdiff.mpr ⟨hx,m⟩))).1
   intro z hz
+  rw [writes_join] at hz
   rcases List.mem_append.mp hz with h|h
   · simp only [BlockLabels.join,hl.mem h,ite_true,hl.value z h]
   simp only [BlockLabels.join,(mem_sdiff.mp (hr.mem h)).2,ite_false,hr.value z h]
