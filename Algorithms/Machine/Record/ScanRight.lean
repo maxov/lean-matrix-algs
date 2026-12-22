@@ -13,19 +13,20 @@ variable {K : Type*} [Field K] [DecidableEq K] {less : K → K → Option Bool}
     {r w p a b n : ℕ} {s : Data (model K less) r} {α : Type*}
     {body : Code (model K less) r} {test : Cond (model K less) r}
 
-theorem scanr_spec (enc : α → List (ℕ ⊕ K)) (len : ∀ x, (enc x).length = n)
+theorem scanr_frame (safe : ℕ → Prop) (low : ∀ j < a, safe j)
+    (enc : α → List (ℕ ⊕ K)) (len : ∀ x, (enc x).length = n)
     (combine : α → α → α) (head : ℕ → ℕ → Data (model K less) r → Prop)
     (guard : ∀ i q d, head i q d → test.eval w d = some (decide (0 < i)))
     (step : ∀ i q d x y, head (i+1) (q+n) d → q+n+n ≤ a →
       OutputsSlice d.mem q (enc x) → OutputsSlice d.mem (q+n) (enc y) →
       ∃ e, ExecWithin w body d e b ∧ head i q e ∧ OutputsSlice e.mem q (enc (combine x y)) ∧
-        ∀ j < a, j < q ∨ q+n ≤ j → e.mem j = d.mem j)
+        ∀ j, safe j → j < q ∨ q+n ≤ j → e.mem j = d.mem j)
     (xs : List α) (z : α) (ready : head xs.length (p+xs.length*n) s)
     (room : p+xs.length*n+n ≤ a)
     (input : OutputsSlice s.mem p (xs.flatMap enc ++ enc z)) :
     ∃ t, ExecWithin w (.loop test body) s t (xs.length*(b+2)+2) ∧ head 0 p t ∧
       OutputsSlice t.mem p ((xs.scanr combine z).flatMap enc) ∧
-      ∀ j < a, j < p ∨ p+xs.length*n ≤ j → t.mem j = s.mem j := by
+      ∀ j, safe j → j < p ∨ p+xs.length*n ≤ j → t.mem j = s.mem j := by
   induction xs using List.reverseRecOn generalizing s z with
   | nil =>
     simp only [List.length_nil,zero_mul,add_zero] at ready ⊢
@@ -42,7 +43,7 @@ theorem scanr_spec (enc : α → List (ℕ ⊕ K)) (len : ∀ x, (enc x).length 
     have prev := keepSlice (other := d.mem) prior (by
       intro j _ lt
       rw [cells_length enc len] at lt
-      exact fr j (by omega) (.inl lt))
+      exact fr j (low j (by omega)) (.inl lt))
     obtain ⟨t,tail,done,acc,keep⟩ := ih (combine x z) h (by omega)
       (joinSlices prev (by rw [cells_length enc len]; exact out))
     refine ⟨t,(Cslib.Program.ExecWithin.loop_iter (guard _ _ _ ready) run tail).mono (by omega),
@@ -54,6 +55,21 @@ theorem scanr_spec (enc : α → List (ℕ ⊕ K)) (len : ∀ x, (enc x).length 
     apply keepSlice right
     intro j lo hi
     rw [len] at hi
-    exact (keep j (by omega) (by omega)).trans (fr j (by omega) (.inr lo))
+    exact (keep j (low j (by omega)) (by omega)).trans (fr j (low j (by omega)) (.inr lo))
+
+theorem scanr_spec (enc : α → List (ℕ ⊕ K)) (len : ∀ x, (enc x).length = n)
+    (combine : α → α → α) (head : ℕ → ℕ → Data (model K less) r → Prop)
+    (guard : ∀ i q d, head i q d → test.eval w d = some (decide (0 < i)))
+    (step : ∀ i q d x y, head (i+1) (q+n) d → q+n+n ≤ a →
+      OutputsSlice d.mem q (enc x) → OutputsSlice d.mem (q+n) (enc y) →
+      ∃ e, ExecWithin w body d e b ∧ head i q e ∧ OutputsSlice e.mem q (enc (combine x y)) ∧
+        ∀ j < a, j < q ∨ q+n ≤ j → e.mem j = d.mem j)
+    (xs : List α) (z : α) (ready : head xs.length (p+xs.length*n) s)
+    (room : p+xs.length*n+n ≤ a)
+    (input : OutputsSlice s.mem p (xs.flatMap enc ++ enc z)) :
+    ∃ t, ExecWithin w (.loop test body) s t (xs.length*(b+2)+2) ∧ head 0 p t ∧
+      OutputsSlice t.mem p ((xs.scanr combine z).flatMap enc) ∧
+      ∀ j < a, j < p ∨ p+xs.length*n ≤ j → t.mem j = s.mem j :=
+  scanr_frame (fun j => j < a) (fun _ h => h) enc len combine head guard step xs z ready room input
 
 end RAMLib.Algebraic.Record

@@ -34,12 +34,12 @@ def step : Block :=
   .seq (.op (.alu .wordSub 4 ![6,2])) <| .seq (.op (.copy 5 4)) <|
   .seq groupPairs <| .seq (.op (.copy 6 4)) (.op (.alu .wordSub 12 ![12,1]))
 
-theorem step_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P Q : V → V)
+theorem step_frame (fit : n < 2^w) (room : a+n*n < 2^w) (P Q : V → V)
     (h : Head n a w (m+1) (p+n) s) (space : p+n+n ≤ a)
     (x : OutputsSlice s.mem p (row e P)) (y : OutputsSlice s.mem (p+n) (row e Q)) :
     ∃ t, ExecWithin w step s t (n*24+10) ∧ Head n a w m p t ∧
       OutputsSlice t.mem p (row e (refineLabels e P Q)) ∧
-      ∀ j < a, j < p ∨ p+n ≤ j → t.mem j = s.mem j := by
+      ∀ j, j < a ∨ a+n*n ≤ j → j < p ∨ p+n ≤ j → t.mem j = s.mem j := by
   have prev := exec_wordSub (dst := 4) h.here h.len (by omega : p+n < 2^w) (by omega)
   rw [Nat.add_sub_cancel] at prev
   let d := s.set 4 (.inl p)
@@ -62,10 +62,41 @@ theorem step_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P Q : V → V)
   intro j lt sep
   refine rest j ?_ sep
   rintro ⟨i,rfl⟩
+  have hi := (finProdFinEquiv (labels e P i,labels e Q i)).isLt
   unfold pairAddress at lt
   omega
 
+theorem step_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P Q : V → V)
+    (h : Head n a w (m+1) (p+n) s) (space : p+n+n ≤ a)
+    (x : OutputsSlice s.mem p (row e P)) (y : OutputsSlice s.mem (p+n) (row e Q)) :
+    ∃ t, ExecWithin w step s t (n*24+10) ∧ Head n a w m p t ∧
+      OutputsSlice t.mem p (row e (refineLabels e P Q)) ∧
+      ∀ j < a, j < p ∨ p+n ≤ j → t.mem j = s.mem j := by
+  obtain ⟨t,run,out,data,keep⟩ := step_frame e fit room P Q h space x y
+  exact ⟨_,run,out,data,fun j lt => keep j (.inl lt)⟩
+
 def scan : Block := .loop (belowLength 0 12) step
+
+theorem scan_frame (fit : n < 2^w) (room : a+n*n < 2^w) (P : V → V) (ps : List (V → V))
+    (h : Head n a w ps.length (p+ps.length*n) s) (space : p+ps.length*n+n ≤ a)
+    (input : OutputsSlice s.mem p ((P :: ps).flatMap (row e))) :
+    ∃ t, ExecWithin w scan s t (ps.length*(n*24+12)+2) ∧ Head n a w 0 p t ∧
+      OutputsSlice t.mem p ((concreteLevels e P ps).flatMap (row e)) ∧
+      ∀ j, j < a ∨ a+n*n ≤ j → j < p ∨ p+ps.length*n ≤ j → t.mem j = s.mem j := by
+  have len : (P :: ps).dropLast.length = ps.length := by simp
+  have src : OutputsSlice s.mem p ((P :: ps).dropLast.flatMap (row e) ++ row e (last P ps)) := by
+    have eq := congrArg (List.flatMap (row e)) (List.dropLast_append_getLast (l := P :: ps) (by simp))
+    rw [List.flatMap_append,List.flatMap_singleton] at eq
+    unfold last
+    rwa [eq]
+  have go := Record.scanr_frame (fun j => j < a ∨ a+n*n ≤ j) (fun _ => Or.inl)
+    (test := belowLength 0 12) (body := step) (w := w)
+    (b := n*24+10) (a := a) (p := p) (row e) (row_length e) (refineLabels e) (Head n a w)
+    (fun _ _ _ h => wordLt_eval (Nat.two_pow_pos _) h.fit h.zero h.left)
+    (fun _ _ _ x y => step_frame e fit room x y) (P :: ps).dropLast (last P ps)
+    (by rw [len]; exact h) (by rw [len]; exact space) src
+  rw [len] at go
+  exact go
 
 theorem scan_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P : V → V) (ps : List (V → V))
     (h : Head n a w ps.length (p+ps.length*n) s) (space : p+ps.length*n+n ≤ a)
@@ -73,24 +104,27 @@ theorem scan_spec (fit : n < 2^w) (room : a+n*n < 2^w) (P : V → V) (ps : List 
     ∃ t, ExecWithin w scan s t (ps.length*(n*24+12)+2) ∧ Head n a w 0 p t ∧
       OutputsSlice t.mem p ((concreteLevels e P ps).flatMap (row e)) ∧
       ∀ j < a, j < p ∨ p+ps.length*n ≤ j → t.mem j = s.mem j := by
-  have len : (P :: ps).dropLast.length = ps.length := by simp
-  have src : OutputsSlice s.mem p ((P :: ps).dropLast.flatMap (row e) ++ row e (last P ps)) := by
-    have eq := congrArg (List.flatMap (row e)) (List.dropLast_append_getLast (l := P :: ps) (by simp))
-    rw [List.flatMap_append,List.flatMap_singleton] at eq
-    unfold last
-    rwa [eq]
-  have go := Record.scanr_spec (test := belowLength 0 12) (body := step) (w := w)
-    (b := n*24+10) (a := a) (p := p) (row e) (row_length e) (refineLabels e) (Head n a w)
-    (fun _ _ _ h => wordLt_eval (Nat.two_pow_pos _) h.fit h.zero h.left)
-    (fun _ _ _ x y => step_spec e fit room x y) (P :: ps).dropLast (last P ps)
-    (by rw [len]; exact h) (by rw [len]; exact space) src
-  rw [len] at go
-  exact go
+  obtain ⟨t,run,out,data,keep⟩ := scan_frame e fit room P ps h space input
+  exact ⟨_,run,out,data,fun j lt => keep j (.inl lt)⟩
+
+/-- Locate the last row and place temporary storage immediately after it. -/
+def position : Block :=
+  .seq (.op (.alu .wordMul 7 ![12,2])) <|
+  .seq (.op (.alu .wordAdd 6 ![6,7])) (.op (.alu .wordAdd 7 ![6,2]))
+
+theorem position_spec (head : Bounds s n) (zero : s.regs 0 = .inl 0)
+    (num : s.regs 12 = .inl m) (ptr : s.regs 6 = .inl p)
+    (small : m < 2^w) (room : p+m*n+n < 2^w) :
+    ∃ t, Exec w position s t 3 ∧ Head n (p+m*n+n) w m (p+m*n) t ∧ t.mem = s.mem := by
+  unfold position
+  refine ⟨_,thenDo 2 (exec_wordMul num head.len small (by omega) (by omega)) <|
+    thenDo 1 (exec_wordAdd (u := p) (v := m*n) (by exact ptr) rfl (by omega))
+      (exec_wordAdd (u := p+m*n) (v := n) rfl (by exact head.len) room),
+    ⟨⟨head.one,head.len⟩,zero,rfl,rfl,num,small⟩,rfl⟩
 
 def setup : Block :=
   .seq (.op (.const 1 (.word 1))) <| .seq (.op (.load 2 0)) <| .seq (.op (.load 12 1)) <|
-  .seq (.op (.const 6 (.word 2))) <| .seq (.op (.alu .wordMul 7 ![12,2])) <|
-  .seq (.op (.alu .wordAdd 6 ![6,7])) (.op (.alu .wordAdd 7 ![6,2]))
+  .seq (.op (.const 6 (.word 2))) position
 
 def scratch (n m : ℕ) := 2+m*n+n
 
@@ -98,18 +132,17 @@ theorem setup_spec (zero : s.regs 0 = .inl 0)
     (len : s.mem 0 = .inl n) (count : s.mem 1 = .inl m)
     (small : m < 2^w) (room : scratch n m < 2^w) :
     ∃ t, Exec w setup s t 7 ∧ Head n (scratch n m) w m (2+m*n) t ∧ t.mem = s.mem := by
-  unfold scratch at *
+  unfold scratch at room
+  let d := (((s.set 1 (.inl 1)).set 2 (.inl n)).set 12 (.inl m)).set 6 (.inl 2)
+  obtain ⟨t,run,out,mem⟩ := position_spec (s := d) (n := n) (m := m)
+    ⟨rfl,rfl⟩ zero rfl rfl small room
   unfold setup
-  refine ⟨_,thenDo 6 (exec_word (by omega : 1 < 2^w)) <|
+  refine ⟨t,thenDo 6 (exec_word (by omega : 1 < 2^w)) <|
     thenDo 5 (exec_read (a := 0) (v := .inl n) ?_ ?_ (Nat.two_pow_pos _)
       (decide_eq_true (by omega : n < 2^w))) <|
-    thenDo 4 (exec_read (a := 1) (v := .inl m) ?_ ?_ (by omega) (decide_eq_true small)) <|
-    thenDo 3 (exec_word (by omega : 2 < 2^w)) <|
-    thenDo 2 (exec_wordMul (i := m) (j := n) ?_ ?_ small (by omega) (by omega)) <|
-    thenDo 1 (exec_wordAdd (u := 2) (v := m*n) ?_ ?_ (by omega))
-      (exec_wordAdd (u := 2+m*n) (v := n) ?_ ?_ room),
-    ⟨⟨rfl,rfl⟩,zero,rfl,rfl,rfl,small⟩,rfl⟩
-  all_goals first | rfl | exact zero | exact len | exact count
+    thenDo 4 (exec_read (a := 1) (v := .inl m) rfl ?_ (by omega) (decide_eq_true small)) <|
+    thenDo 3 (exec_word (by omega : 2 < 2^w)) run,out,mem⟩
+  all_goals first | exact zero | exact len | exact count
 
 def program : Block := .seq setup scan
 
