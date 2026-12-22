@@ -7,8 +7,6 @@ namespace GraphAlgorithms.Congestion.Network
 open MatrixAlgorithms MatrixAlgorithms.Indexed Cslib.GenericRAM
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq E] (G : Network V E)
 
-def solverGraph := G.normalized.reindex (orderPerm G.liveOrder)
-
 theorem solverGraph_indexed : G.solverGraph.indexed = G.normalized.indexedBy G.liveOrder :=
   G.normalized.indexed_reindex G.liveOrder
 

@@ -17,12 +17,12 @@ def trimWithCut (b : ℕ) (finish : Block) := trimWithArcs b (.seq finish return
 local notation "width" => G.pruneWidth game (trimWithCut B finish) extra
 
 theorem compile_cuts
-    (reply : MatchingReplies G.normalized G.liveOrder B G.tableStart dir
-      width H (G.pruneBase extra) (HasCaps G.normalized B) game)
-    (cut : TrimPrep G.normalized G.liveOrder B G.tableStart dir
+    (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
+      width H (G.pruneBase extra) (HasCaps G.solverGraph B) game)
+    (cut : TrimPrep G.solverGraph G.solverOrder B G.tableStart dir
       width F (G.pruneBase extra)
-      (WithTests G.normalized (G.pruneBase extra) width (HasTrimArcs G.normalized B))
-      (TrimCut G.normalized B) finish) :
+      (WithTests G.solverGraph (G.pruneBase extra) width (HasTrimArcs G.solverGraph B))
+      (TrimCut G.solverGraph B) finish) :
     G.CompiledUsing (G.pruneCode game (trimWithCut B finish) extra)
       (pruneRate B H (479+F)) (G.pruneLimit extra) := by
   have space := prune_space (G := G) extra

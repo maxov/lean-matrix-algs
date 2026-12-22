@@ -42,7 +42,7 @@ theorem StoredApproximator.quality {tape : G.Sample}
 
 theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
+    (run : BuildRows G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt code)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
     ∃ t, ExecWithin w (finishUsing code) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
       t.regs 6 = .inl G.hierarchyBase ∧ ∃ tape, G.StoredApproximator H endAt s t tape := by
@@ -63,7 +63,7 @@ theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV
 
 theorem RawOutput.approximator (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (run : LocalMask G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt game)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
     ∃ t, ExecWithin w (finishApprox game) s t (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
       t.regs 6 = .inl G.hierarchyBase ∧ ∃ tape, G.StoredApproximator H endAt s t tape :=

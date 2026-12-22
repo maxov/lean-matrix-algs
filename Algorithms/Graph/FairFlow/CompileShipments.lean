@@ -20,11 +20,11 @@ local notation "trim" => trimWithCut B finish
 local notation "width" => G.pruneWidth play trim size
 
 theorem compile_shipments
-    (reply : TransferReplies G.normalized G.liveOrder B G.tableStart dir
-      width H dst limit (HasCaps G.normalized B) game)
-    (cut : TrimPrep G.normalized G.liveOrder B G.tableStart dir
-      width F limit (WithTests G.normalized limit width (HasTrimArcs G.normalized B))
-      (TrimCut G.normalized B) finish) :
+    (reply : TransferReplies G.solverGraph G.solverOrder B G.tableStart dir
+      width H dst limit (HasCaps G.solverGraph B) game)
+    (cut : TrimPrep G.solverGraph G.solverOrder B G.tableStart dir
+      width F limit (WithTests G.solverGraph limit width (HasTrimArcs G.solverGraph B))
+      (TrimCut G.solverGraph B) finish) :
     G.CompiledUsing (G.pruneCode play trim size)
       (pruneRate B (H+274) (479+F)) (G.pruneLimit size) := by
   exact compile_transfers (G := G) (game := game) (finish := finish) (extra := extra)

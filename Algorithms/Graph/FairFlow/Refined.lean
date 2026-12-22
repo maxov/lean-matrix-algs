@@ -12,7 +12,7 @@ variable {V E : Type} [DecidableEq V] [Fintype V] [Fintype E] [DecidableEq E]
 def partitionRows (t : G.Sample) :=
   let b := G.autoBits
   letI : FairRoutine V ↥(live G.cap) := computedRoutine b
-  (G.normalized.generate b (confidence b b) t).1
+  (G.solverGraph.generate b (confidence b b) t).1
 
 def refined (t : G.Sample) := concreteLevels (Fintype.equivFin V) id (G.partitionRows t)
 

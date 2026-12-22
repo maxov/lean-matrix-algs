@@ -1,4 +1,3 @@
-import Algorithms.Foundations.Sequence.Suborder
 import Algorithms.Graph.FairFlow.Units
 import Algorithms.Graph.Incidence.Compress
 
@@ -9,8 +8,6 @@ namespace GraphAlgorithms.Congestion.Network
 open MatrixAlgorithms MatrixAlgorithms.Indexed.Select RAMLib.Sequence
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq E] (G : Network V E)
-
-def liveOrder := suborder (Fintype.equivFin E).symm (live G.cap)
 
 def liveIndex (i : Fin (Fintype.card ↥(live G.cap))) : Fin (Fintype.card E) :=
   Fintype.equivFin E (G.liveOrder i).val

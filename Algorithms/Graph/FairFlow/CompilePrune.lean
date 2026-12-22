@@ -35,12 +35,12 @@ theorem prune_space (extra : ℕ) :
   omega
 
 theorem compile_prune
-    (reply : MatchingReplies G.normalized G.liveOrder B G.tableStart dir
-      (G.pruneWidth game finish extra) H (G.pruneBase extra) (HasCaps G.normalized B) game)
-    (trim : CompactTrims G.normalized G.liveOrder B G.tableStart dir
+    (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
+      (G.pruneWidth game finish extra) H (G.pruneBase extra) (HasCaps G.solverGraph B) game)
+    (trim : CompactTrims G.solverGraph G.solverOrder B G.tableStart dir
       (G.pruneWidth game finish extra) F (G.pruneBase extra)
-      (WithTests G.normalized (G.pruneBase extra) (G.pruneWidth game finish extra)
-        (Pruned G.normalized B)) finish) :
+      (WithTests G.solverGraph (G.pruneBase extra) (G.pruneWidth game finish extra)
+        (Pruned G.solverGraph B)) finish) :
     G.CompiledUsing (G.pruneCode game finish extra) (pruneRate B H F) (G.pruneLimit extra) := by
   have space := prune_space (G := G) extra
   have fit : finishLimit G.hierarchyBase N B ≤ G.pruneLimit extra := by
@@ -48,7 +48,7 @@ theorem compile_prune
     omega
   apply compile_using fit
   intro room
-  have replies := (reply.spokes.live G.normalized_input (split_room (G := G))).guarded
+  have replies := (reply.spokes.live G.solver_input (split_room (G := G))).guarded
   have sizes : 11 ≤ roundRegs.length := by decide
   have run := TableMask.of_replies replies (trim.pruned (by
     change bound (G.hierarchyBase+N) N B+roundRegs.length+4*N+N ≤ _

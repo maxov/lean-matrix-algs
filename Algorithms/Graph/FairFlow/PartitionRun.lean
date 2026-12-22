@@ -19,7 +19,7 @@ def PartitionRun (G : Network V E) (t : G.Sample) (u v : V) (Y : ℕ) (ε : ℝ)
 
 theorem partition_run (G : Network V E) (t : G.Sample) (ne : u ≠ v)
     {Y : ℕ} (pos : 0 < Y) (ε : ℝ) : G.PartitionRun t u v Y ε := by
-  have g := G.normalized_input.reindex (orderPerm G.liveOrder)
+  have g := G.solver_input
   have bp := g.pos
   have fit := g.room univ
   have square := G.owner_limit t

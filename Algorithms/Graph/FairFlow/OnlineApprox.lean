@@ -58,7 +58,7 @@ def ApproxRun (G : Network V E) (game : MatrixAlgorithms.Block) (R w : ℕ)
 theorem online_using {code : Builder}
     (width : inputWidth B N (Fintype.card E) ≤ w)
     (fit : (withSigns (finishUsing code)).size < 2^w)
-    (mask : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
+    (mask : BuildRows G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt code)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
     G.RunUsing code R w width := by
   apply fromRaw (H := R) (T := finishCost N (Fintype.card ↥(live G.cap)) B R)
@@ -73,7 +73,7 @@ theorem online_using {code : Builder}
 theorem online_approximator {game : MatrixAlgorithms.Block}
     (width : inputWidth B N (Fintype.card E) ≤ w)
     (fit : (withSigns (finishApprox game)).size < 2^w)
-    (mask : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (mask : LocalMask G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt game)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
     G.ApproxRun game R w width :=
   online_using width fit (mask.buildRows (max_le_iff.mp limit).1 room) limit room

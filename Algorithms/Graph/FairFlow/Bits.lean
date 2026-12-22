@@ -72,7 +72,7 @@ def SampleOK (t : G.Sample) :=
   let b := G.autoBits
   let K := qualityBound b (confidence b b)
   let ps := G.sampled t
-  G.normalized.computedCalls b t ∧ memberships univ ps = (b+1)*Fintype.card V ∧
+  G.solverGraph.computedCalls b t ∧ memberships univ ps = (b+1)*Fintype.card V ∧
     G.Approximates ps K ∧ K ≤ 2^56*(b:ℝ)^7 ∧ G.Evaluates ps K (fairWidth b)
 
 /-- Transfer an event on the hierarchy tape to the output of the

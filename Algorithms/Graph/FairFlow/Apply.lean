@@ -24,7 +24,7 @@ theorem sampled_evaluates :
     let w := fairWidth b
     SC.risk (fun t : G.Sample =>
       let ps := G.sampled t
-      G.normalized.computedCalls b t ∧ memberships univ ps = (b+1)*Fintype.card V ∧
+      G.solverGraph.computedCalls b t ∧ memberships univ ps = (b+1)*Fintype.card V ∧
         G.Approximates ps K ∧ K ≤ 2^56*(b:ℝ)^7 ∧ G.Evaluates ps K w) ≤ 1/2^b := by
   apply le_trans _ G.sampled_approximator
   apply SC.risk_mono

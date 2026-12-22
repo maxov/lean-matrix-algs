@@ -55,13 +55,13 @@ local notation "dir" => directory G.tableStart B (Fintype.card V)
 def spokeGame (b : ℕ) (game finish : Block) := splitGame (.seq (writeCaps b) game) finish
 
 theorem compile_spokes
-    (reply : MatchingReplies G.normalized G.liveOrder B G.tableStart dir
+    (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
       (G.approxWidth (spokeGame B game finish) (G.splitSpace extra)) H
-      (G.approxSpace (G.splitSpace extra)) (HasCaps G.normalized B) game)
-    (trim : Trims G.normalized G.liveOrder B G.tableStart dir
+      (G.approxSpace (G.splitSpace extra)) (HasCaps G.solverGraph B) game)
+    (trim : Trims G.solverGraph G.solverOrder B G.tableStart dir
       (G.approxWidth (spokeGame B game finish) (G.splitSpace extra)) F
       (G.approxSpace (G.splitSpace extra))
-      (represented G.normalized (G.approxSpace (G.splitSpace extra))) finish) :
+      (represented G.solverGraph (G.approxSpace (G.splitSpace extra))) finish) :
     G.Compiled (spokeGame B game finish) (layerPrice B (splitPrice B+(91+H)+76) F)
       (G.splitSpace extra) :=
   compile_split reply.spokes trim

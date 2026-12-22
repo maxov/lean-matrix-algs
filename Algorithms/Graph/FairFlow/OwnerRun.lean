@@ -35,12 +35,12 @@ theorem Certificate.owner_answer (h : G.Certificate H t) (ne : u ≠ v) {Y : ℕ
   let ps := G.refined t
   let b := G.autoBits
   let π := orderPerm G.liveOrder
-  have g := G.normalized_input.reindex π
+  have g := G.solver_input
   have len := G.refined_length t
   obtain ⟨dim,size⟩ := G.owner_layout t u
   have good := (G.normalized_approximates_iff
     (zero_le_one.trans (quality_bound G.normalized_input.pos).1)).mpr h.refined.2.2.1
-  have control := ((reindex_approximates π).mpr good).controls.reindex (LevelOrder.decode V ps.length)
+  have control := (G.solver_approximates.mpr good).controls.reindex (LevelOrder.decode V ps.length)
   have qual := h.applications.2.2.2.1
   let z := G.solverGraph.fairAlgorithm (LevelOrder.tests ps) u v b (2^56*b^7) Y
   have bp : 0 < b := g.pos

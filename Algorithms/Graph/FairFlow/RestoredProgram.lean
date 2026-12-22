@@ -246,7 +246,7 @@ theorem restored_run_for (G : Network V E)
     (ne : u ≠ v) {Y : ℕ} (positive : 0 < Y) (ε : ℝ) :
     G.RestoredRunFor C o u v Y ε := by
   let b := G.autoBits
-  have g := G.normalized_input.reindex (orderPerm G.liveOrder)
+  have g := G.solver_input
   have pos : 0 < b := g.pos
   apply Balance.restored_program dim (le_max_right ..) _ size depth ne
   · unfold precision; positivity

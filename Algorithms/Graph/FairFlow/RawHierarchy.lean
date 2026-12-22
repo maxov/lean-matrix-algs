@@ -22,7 +22,7 @@ def hierarchyBase (G : Network V E) :=
 
 theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : BuildRows G.normalized G.liveOrder B Q (directory Q B N) w R endAt code)
+    (run : BuildRows G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt code)
     (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :
     ∃ tape : G.Sample, G.Certificate H tape ∧
       ∃ t, ExecWithin w (resumeRows code) s t (graphCost N (Fintype.card ↥(live G.cap)) B R+23) ∧
@@ -37,12 +37,13 @@ theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H 
   obtain ⟨_,_,_,ptr,tape,cert,signs⟩ := h
   have len := (index_slice (s := y.2)).mp index |>.1
   rw [← state] at bits size len edges ptr signs
+  rw [← G.solverGraph_indexed] at edges
   exact ⟨tape,cert,run.afterSampling cert.construction.1 ptr bits size len edges signs
     (by rw [tableStart,signBase_eq]; unfold edgeBase; omega) G.normalized_input.pos limit room⟩
 
 theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
     (state : view (localReg 1) s = y.2)
-    (run : LocalMask G.normalized G.liveOrder B Q (directory Q B N) w R endAt game)
+    (run : LocalMask G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt game)
     (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :
     ∃ tape : G.Sample, G.Certificate H tape ∧
       ∃ t, ExecWithin w (afterSampling game) s t (graphCost N (Fintype.card ↥(live G.cap)) B R+23) ∧

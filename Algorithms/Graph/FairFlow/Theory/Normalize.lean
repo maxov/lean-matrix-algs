@@ -1,3 +1,5 @@
+import Algorithms.Foundations.Sequence.Suborder
+import Algorithms.Graph.Congestion.Theory.Reindex
 import Algorithms.Graph.FairFlow.Theory.Generate
 import Mathlib.Algebra.Order.Floor.Ring
 
@@ -93,11 +95,27 @@ theorem normalized_input : G.normalized.Input G.autoBits := by
   exact_mod_cast (show ⌈2 * ∑ i, G.normalized.cap i⌉₊ < 2^G.autoBits by omega)
 
 
+def liveOrder [DecidableEq E] (G : Network V E) := RAMLib.Sequence.suborder (Fintype.equivFin E).symm (live G.cap)
+
+/-- Both the hierarchy and later queries see the edges in the physical
+order produced by stable deletion of zero capacities. -/
+def solverGraph [DecidableEq E] (G : Network V E) := G.normalized.reindex (orderPerm G.liveOrder)
+
 variable [DecidableEq E]
+
+def solverOrder := (Fintype.equivFin ↥(live G.cap)).symm
+
+omit [DecidableEq V] in
+theorem solver_input : G.solverGraph.Input G.autoBits :=
+  G.normalized_input.reindex (orderPerm G.liveOrder)
+
+theorem solver_approximates {ps : List (V → V)} {K : ℝ} :
+    G.solverGraph.Approximates ps K ↔ G.normalized.Approximates ps K :=
+  reindex_approximates (orderPerm G.liveOrder)
 
 abbrev Sample (G : Network V E) := Tape V G.autoBits (confidence G.autoBits G.autoBits)
 
-def sampled (t : G.Sample) := G.normalized.partitions G.autoBits t
+def sampled (t : G.Sample) := G.solverGraph.partitions G.autoBits t
 
 theorem sampled_size (t : G.Sample) :
     memberships univ (G.sampled t) = (G.autoBits+1)*Fintype.card V := by
@@ -109,12 +127,12 @@ theorem sampled_approximator :
     let b := G.autoBits
     let K := qualityBound b (confidence b b)
     SC.risk (fun t : G.Sample =>
-      G.normalized.computedCalls b t ∧ G.Approximates (G.sampled t) K ∧
+      G.solverGraph.computedCalls b t ∧ G.Approximates (G.sampled t) K ∧
         K ≤ 2^56*(b:ℝ)^7) ≤ 1/2^b := by
-  have g := G.normalized_input
+  have g := G.solver_input
   apply le_trans _ g.computed
   apply SC.risk_mono
   rintro u ⟨ok,_,good,le⟩
-  exact ⟨ok,G.normalized_approximates (zero_le_one.trans (quality_bound g.pos).1) good,le⟩
+  exact ⟨ok,G.normalized_approximates (zero_le_one.trans (quality_bound g.pos).1) (G.solver_approximates.mp good),le⟩
 
 end GraphAlgorithms.Congestion.Network
