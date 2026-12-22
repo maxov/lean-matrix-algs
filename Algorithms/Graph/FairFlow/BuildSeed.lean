@@ -28,8 +28,8 @@ theorem makeSeed_spec (dim : G.Dimensions C N) (ready : Workspace.Ready w (strid
     ∃ t, ExecWithin w makeSeed s t (G.ownerTime (Fintype.card J+1)) ∧
       Packed (stride N) t 5 (seedCells o u) ∧ Changed (stride N) s t 5 := by
   let a := stride N
-  let ls := owners (costLayers C u o)
-  have len : ls.length = Fintype.card J+1 := by simp [ls,owners]
+  let ls := seedOwners o u
+  have len : ls.length = Fintype.card J+1 := seedOwners_length o u
   have entries : (ls.flatMap Layered.coordinates).length = 1+testEntries C := by
     change (seedPositions o u).length = _
     obtain ⟨_,eq⟩ := seedPositions_order o u

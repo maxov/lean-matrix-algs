@@ -47,7 +47,7 @@ omit [DecidableEq V] in
 theorem owner_length (C : I → Finset V) (u : V) (o : Layered C J) :
     (ownerCells C u o).length = (Fintype.card J+1)*(Fintype.card V+1) := by
   rw [ownerCells,Record.cells_length labels labels_length]
-  simp [owners]
+  rw [seedOwners_length]
 
 omit [DecidableEq V] in
 theorem endpoint_length (G : Network V E) : (cells G.endpoints).length = Fintype.card E*3 := by

@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Workspace.Sparse
-import Algorithms.Graph.FairFlow.Theory.Unscaled
+import Algorithms.Graph.FairFlow.Theory.OwnerPattern
 import Algorithms.Matrix.Workspace.Boundary
 import Algorithms.Matrix.Workspace.Gather
 import Algorithms.Matrix.Workspace.Payload
@@ -22,7 +22,7 @@ open COO Indexed.Boundary
 variable {J : Type} [Fintype J] {o : Layered C J}
 
 def ownerCells (C : I → Finset V) (u : V) (o : Layered C J) :=
-  (owners (costLayers C u o)).flatMap labels
+  (seedOwners o u).flatMap labels
 
 def nz (C : I → Finset V) := Fintype.card ((j : I × Bool) × ↥(C j.1))
 
@@ -68,11 +68,13 @@ theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
   have keep {i : Page} {l} (v : Packed a s i l) (left : i ≠ 6) (right : i ≠ 4) :
       Packed a m i l := y.packed (x.packed v left) right
   obtain ⟨v,compute,costs,e⟩ := Workspace.freshBoundaries_spec (i := 0) (es := G.endpoints)
-    (ls := owners (costLayers C u o)) (ready.keep pre) (by decide) (by decide)
+    (ls := seedOwners o u) (ready.keep pre) (by decide) (by decide)
     ((congrFun pre _).trans h.rowsAt) ((congrFun pre _).trans h.zero) h.size edges
     (keep h.labels (by decide) (by decide)) ((congrFun pre _).trans h.edgeEnd)
     ((congrFun pre _).trans h.layerEnd) ((congrFun pre _).trans h.stepSize)
-  rw [Network.boundaries] at costs
+  have perm : (seedOwners o u).Perm (owners (costLayers C u o)) :=
+    (costLayers C u o).ownerList_perm _ options_perm
+  rw [output_perm perm,Network.boundaries] at costs
   obtain ⟨π,tests,index⟩ := pattern
   have regs := e.regs.trans pre
   obtain ⟨d,gather,divisors,f⟩ := Workspace.gather_spec (ready.keep regs) (by decide)
@@ -91,8 +93,8 @@ theorem buildTests_spec (ready : Workspace.Ready w a s) (h : Tables G C o u a s)
     SparsePage.reordered π test,
     r.vector (f.vector (e.vector cap (by decide)) (by decide)) (by decide),
     r.vector (f.vector costs (by decide)) (by decide),r.regs.trans g,stable,?_⟩
-  · simp only [Network.testTime,boundaryCost,owners,endpoints,List.length_ofFn,List.length_map,
-      Finset.length_toList,Finset.card_univ,Fintype.card_option,nz,balance_size]
+  · simp only [Network.testTime,boundaryCost,seedOwners_length,endpoints,List.length_ofFn,
+      Fintype.card_option,nz,balance_size]
     omega
   intro j l off z
   simp at off

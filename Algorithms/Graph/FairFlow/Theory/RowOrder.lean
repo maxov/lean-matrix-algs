@@ -23,12 +23,17 @@ theorem rowAt_list : List.ofFn (rowAt (I := I)) = options I := by
 
 theorem options_pos : 0 < Fintype.card (Option I) := by simp
 
+theorem options_nodup : (options I).Nodup := by
+  rw [options,List.nodup_cons]
+  exact ⟨by simp,List.Nodup.map (Option.some_injective _) (by simp [nodup_toList])⟩
+
+theorem options_perm : (options I).Perm (univ : Finset (Option I)).toList := by
+  apply (List.perm_ext_iff_of_nodup options_nodup (nodup_toList _)).mpr
+  rintro (_|i) <;> simp [options]
+
 theorem rowAt_inj : Function.Injective (rowAt (I := I)) := by
-  have nd : (options I).Nodup := by
-    rw [options,List.nodup_cons]
-    exact ⟨by simp,List.Nodup.map (Option.some_injective _) (by simp [nodup_toList])⟩
   intro i j eq
-  exact Fin.ext (congrArg (@Fin.val (options I).length) (nd.get_inj_iff.mp eq))
+  exact Fin.ext (congrArg (@Fin.val (options I).length) (options_nodup.get_inj_iff.mp eq))
 
 def rowOrder (I : Type) [Fintype I] : Fin (Fintype.card (Option I)) ≃ Option I :=
   Equiv.ofBijective rowAt ((Fintype.bijective_iff_injective_and_card _).mpr
