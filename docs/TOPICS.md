@@ -53,6 +53,7 @@ Use the full import printed in the first column.
 | [Algorithms.Foundations.Sequence.Discovery](../Algorithms/Foundations/Sequence/Discovery.lean) | `Sequence.Search.Pending.prepend` | Compress pending depth-first search work by storing only list heads. |
 | [Algorithms.Foundations.Sequence.Suborder](../Algorithms/Foundations/Sequence/Suborder.lean) | `Sequence.suborder_scan` | Enumerate a subset in the order of an input scan. |
 | [Algorithms.Foundations.Sequence.Permutation](../Algorithms/Foundations/Sequence/Permutation.lean) | `Sequence.ofFn_permutation` | Identify a duplicate-free enumeration with a permutation of an indexed array. |
+| [Algorithms.Foundations.Sequence.LastMatch](../Algorithms/Foundations/Sequence/LastMatch.lean) | `Sequence.lastMatch_eq`, `Sequence.lastMatch_congr` | Name each nonempty fibre by its last array index, independently of the encoding of the keys. |
 | [Algorithms.Foundations.Sequence.Table](../Algorithms/Foundations/Sequence/Table.lean) | `Sequence.Rope.Indexed.locate`, `Sequence.Rope.fuse_spec`, `Sequence.Rope.chop_spec` | Indexed balanced paths, lazy weight shifts and parent-table writes for distinct payloads. |
 | [Algorithms.Matrix.Vector.Theory](../Algorithms/Matrix/Vector/Theory.lean) | `Vector.inner`, `Vector.squaredDistance_eq`, `Vector.weightedSquares` | Finite sums on two real vectors of common length, including zero. |
 | [Algorithms.Matrix.Dense.Theory](../Algorithms/Matrix/Dense/Theory.lean) | `Dense.mulVec_eq` | Rectangular product as a list of row dot products. |
@@ -112,6 +113,8 @@ output. `e.sum_run` includes halt and `e.sum_work` exports the linear bound.
 | [Algorithms.Matrix.Sparse.Compress](../Algorithms/Matrix/Sparse/Compress.lean) | `COO.compress_spec`, `COO.compress_matrix` | Remove explicit zeros and return original indices in ≤ 44z + 36 instructions given resident arrays. |
 | [Algorithms.Matrix.Indexed.Compact](../Algorithms/Matrix/Indexed/Compact.lean) | `Indexed.compact_run` | Weighted scatter on m records into n used labels in 4n+11m+18 instructions with encoded inputs. |
 | [Algorithms.Matrix.Indexed.GatherScatter](../Algorithms/Matrix/Indexed/GatherScatter.lean) | `Indexed.gather_work`, `Indexed.scatter_work` | m valid indices. Gather in 9m+10, add into an existing vector in 11m+12. [Repeated indices](../Tests/Matrix/Vector/Indexed.lean). |
+| [Algorithms.Matrix.Indexed.Group](../Algorithms/Matrix/Indexed/Group.lean) | `Kernel.markLast_spec`, `Kernel.groupBy_spec` | Group positions by a computed address with two scans and no table initialization. |
+| [Algorithms.Matrix.Indexed.GroupPairs](../Algorithms/Matrix/Indexed/GroupPairs.lean) | `Kernel.groupPairs_spec` | Refine two label arrays in 24n + 6 steps. Either input can hold the result. |
 | [Algorithms.Matrix.Indexed.ScaledScatter](../Algorithms/Matrix/Indexed/ScaledScatter.lean) | `Indexed.scaledScatter_work` | Rescale a stream of increments, then scatter into a fresh vector. |
 | [Algorithms.Matrix.Indexed.WeightedScatter](../Algorithms/Matrix/Indexed/WeightedScatter.lean) | `Indexed.weighted_work` | Initialize n zeros before adding m contributions, 4n+11m+18. [Repeated keys](../Tests/Matrix/Vector/Indexed.lean). |
 | [Algorithms.Matrix.Indexed.ScatterBuffer](../Algorithms/Matrix/Indexed/ScatterBuffer.lean) | `Kernel.scaleScatter_spec` | Rescale a resident vector in place and scatter it to a separate buffer with a read-only index array. |
@@ -420,6 +423,7 @@ sampler and register conventions.
 | [Algorithms.Machine.Traversal.LinkScan](../Algorithms/Machine/Traversal/LinkScan.lean) | `Algebraic.LinkTable.scan_spec` | Build linked lists of fixed-width records while preserving other regions. |
 | [Algorithms.Machine.Traversal.DiscoveryLoop](../Algorithms/Machine/Traversal/DiscoveryLoop.lean) | `Algebraic.Discovery.Ready.walk` | Expand each key once, with optional reporting in reverse order and 36 instructions per item. |
 | [Algorithms.Machine.RAM.Invoke](../Algorithms/Machine/RAM/Invoke.lean) | `Registers.invokeWith_spec` | Pass arguments from saved registers to a subroutine on shared memory. |
+| [Algorithms.Machine.RAM.AccessSet](../Algorithms/Machine/RAM/AccessSet.lean) | `AtOps.imp`, `WritesIn.seq` | Compose instruction invariants and combine the sets of possible writes across two blocks. |
 | [Algorithms.Machine.RAM.Counted](../Algorithms/Machine/RAM/Counted.lean) | `Clock.counted` | Bound execution time and peak changed memory from an indexed invariant and a frame for each iteration. |
 | [Algorithms.Machine.Algebraic.Select](../Algorithms/Machine/Algebraic/Select.lean) | `Algebraic.selectField_spec`, `Algebraic.setBitIf_spec` | Select a field value or conditionally set a bit in fixed time. |
 | [Algorithms.Machine.Algebraic.WordProduct](../Algorithms/Machine/Algebraic/WordProduct.lean) | `Algebraic.wordProduct_spec` | Multiply a word by positive register values. A bound on the final product protects every intermediate result. |

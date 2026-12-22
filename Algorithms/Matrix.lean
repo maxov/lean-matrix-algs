@@ -3,6 +3,7 @@ import Algorithms.Matrix.Dense
 import Algorithms.Matrix.DotProduct
 import Algorithms.Matrix.Elimination
 import Algorithms.Matrix.Freivalds
+import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.ScaledScatter
