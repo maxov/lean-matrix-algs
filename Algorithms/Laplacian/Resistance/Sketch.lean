@@ -15,12 +15,12 @@ variable {n m r w q d Y : ℕ} {G : Graph n m} {s : BatchState} {ε W : ℝ}
 private def save : BatchCode :=
   .seq (.op (.copy 30 7)) (.op (.copy 31 16))
 
-private def restore : BatchCode :=
+def restore : BatchCode :=
   .seq (.op (.copy 7 30)) <| .seq (.op (.copy 16 31)) <|
   .seq (.op (.load 21 7)) <| .seq (.op (.const 1 (.word 1))) <|
   .seq (.op (.alu .wordAdd 21 ![21,7])) (.op (.alu .wordAdd 21 ![21,1]))
 
-private theorem restore_spec {p : ℕ}
+theorem restore_spec {p : ℕ}
     (zero : s.regs 0 = .inl 0) (addr : s.regs 30 = .inl q) (prec : s.regs 31 = .inl d)
     (base : s.regs 23 = .inl p)
     (factor : OutputsSlice s.mem q (Operator.cellsEnc.encode (SparseFactor.cells F.ops F.pivot)))
