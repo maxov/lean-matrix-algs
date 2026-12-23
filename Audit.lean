@@ -93,7 +93,10 @@ run_cmd do
         throwError "Use Algorithms.Matrix.Operator.Normal in {mod}"
       if theory mod && !theory dep then
         throwError "Mathematical module {mod} imports implementation {dep}"
-      if !uses src dst then
+      -- Maximum flow specializes the general sparse box-simplex solver.
+      let saddle := (`Algorithms.Graph.MaxFlow).isPrefixOf mod &&
+        (`Algorithms.Solvers.BoxSimplex).isPrefixOf dep
+      if !uses src dst && !saddle then
         throwError "Unexpected dependency from {mod} to {dep}"
       if src == `Applications.Cut && dst == src then
         for branch in #[`Applications.Cut.Uniform, `Applications.Cut.Nonuniform] do
