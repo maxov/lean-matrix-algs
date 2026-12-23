@@ -1,9 +1,7 @@
-import Algorithms.Laplacian.Sparsification.General
-import Algorithms.Laplacian.Sparsification.Work
+import Algorithms.Laplacian.Sparsification.Metered
 
 /-! Compile the general sparsifier once for all graphs. The size parameters
-are obtained from memory. The spread is used only for the proof of the
-deadline and of the address width. -/
+are obtained from memory. The spread enters only the deadline. -/
 noncomputable section
 namespace GraphAlgorithms.Graph.Sparsification.Machine.General
 open MatrixAlgorithms RAMLib RAMLib.Online RAMLib.Online.Flat
@@ -53,7 +51,7 @@ theorem sized_reference (length i : ℕ) : ∃ D,
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
       let w := Parameters.width (expanded d).size D
-      n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ (program d).size < 2^w ∧
+      n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ Space d w ∧
       Parameters.width d.size i ≤ w ∧ length < 2^w ∧ ∃ two : 2^1 < 2^w,
         (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
           (Source.coin w two) (fuel d W) (0,initialState 32 (request G K Y)) ≤ 7/K := by
@@ -84,26 +82,34 @@ theorem sized_reference (length i : ℕ) : ∃ D,
     omega
   have cap : COO.width d.m+2 < 2^w := lt_of_le_of_lt (Nat.le_add_right ..) sp.room
   have two : 2^1 < 2^w := sp.inner.small.1
-  exact ⟨Nat.lt_of_succ_lt sp.inner.small.2.1,sp.inner.confidence,acc,cap,sp.fit,enough,pc,two,
+  exact ⟨Nat.lt_of_succ_lt sp.inner.small.2.1,sp.inner.confidence,acc,cap,sp,enough,pc,two,
     reference d G sp hk hy he small inv ratio two⟩
+
+/-- A bound for every execution prefix, independent of the time limit. -/
+def Budget (code : Flat.Program r) (w : ℕ) (xs : Cells) (d : Dimensions) :=
+  ∀ two : 2^1 < 2^w, QueryLimit (step (Source.coin w two) code)
+    (0,initialState r xs) (bits d)
 
 /-- A single instruction list for every finite graph. The intensity of
 the anchor star is computed internally and no connectivity test is needed. -/
-theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
+theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      Correct code (Parameters.width (expanded d).size D) (Request.Driver.clock d i (fuel d W))
-        G K Y ε := by
-  obtain ⟨r,i,P,compiled⟩ := Request.Driver.compile uniform
+      let w := Parameters.width (expanded d).size D
+      Correct code w (Request.Driver.cachedTime d i literals (fuel d W) 15) G K Y ε ∧
+      Budget code w (request G K Y) d := by
+  obtain ⟨i,literals,P,compiled,queries⟩ := Request.Driver.compileMetered metered
   obtain ⟨D,ref⟩ := sized_reference P.code.size i
-  refine ⟨r,P.list 21,D,i,?_⟩
+  refine ⟨_,P.list 21,D,i,literals,?_⟩
   intro n m K Y G ε hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
   let W := scale G Y
   let w := Parameters.width (expanded d).size D
   obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk he small inv
-  exact Request.Driver.correct P d G 21 (Result G (outputCount d) w ε) (fuel d W)
-    compiled hn key acc cap src enough pc two proof
+  refine ⟨Request.Driver.correctCached P d G 21 (Result G (outputCount d) w ε) (fuel d W)
+    compiled hn key acc cap src.fit enough pc two proof,?_⟩
+  intro wide
+  exact queries d w wide enough src (P.out 21) (measure_spec d G P.room hn key acc cap) pc
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

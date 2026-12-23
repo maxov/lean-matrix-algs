@@ -33,19 +33,21 @@ theorem count_bound (n m : ℕ) (he : 0 < ε) (small : ε ≤ 1) (δ : ℝ) :
 /-- One instruction list, independent of all inputs. With probability at
 least 1−δ it halts with a graph on the original vertex set and supported
 edges whose energy is within relative error ε for every potential. -/
-theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
+theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
     ∀ {n m : ℕ} (G : Graph n m) (ε δ : ℝ), 0 < ε → ε ≤ 1 → 0 < δ →
       let d := dims n m 7 ε δ
       let W := scale G d.Y
       let w := Parameters.width (expanded d).size D
       ∃ T, Request.CheckedOn code w T (input G ε δ) (Result G (count n m ε δ) w ε) δ ∧
-        T+9 ≤ cost 7 ε δ + Parameters.time d.size i * (165000002000 * overhead d W) ∧
+        T+9 ≤ cost 7 ε δ + literals * Parameters.time d.size i + 165000002000 * overhead d W ∧
         count n m ε δ ≤ m ∧
         (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 ∧
-        (count n m ε δ = m → T = cost 7 ε δ + 7 * Parameters.time d.size i) := by
-  obtain ⟨r,i,P,comp⟩ := Request.Driver.compile uniform
+        Budget code w (input G ε δ) d ∧
+        (count n m ε δ = m → T = cost 7 ε δ + 6 + literals * Parameters.time d.size i ∧
+          bits d = 0) := by
+  obtain ⟨i,literals,P,comp,queries⟩ := Request.Driver.compileMetered metered
   obtain ⟨D,ref⟩ := sized_reference (build P 7).size i
-  refine ⟨r,(build P 7).program (P.out 21),D,i,?_⟩
+  refine ⟨_,(build P 7).program (P.out 21),D,i,literals,?_⟩
   intro n m G ε δ he small hd
   let d := dims n m 7 ε δ
   let W := scale G d.Y
@@ -55,22 +57,23 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
   have risk : (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
       (Source.coin w two) (fuel d W) (0,initialState 32 (request G d.K d.Y)) ≤
       ((7:ℕ):ℝ)/d.K := by simpa using! run
-  have ready := from_reference (c := 7) P comp G 21 (Result G (outputCount d) w ε)
-    (fuel d W) he hd hn cap hk hy src wide pc two risk
-  refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,?_⟩
-  case refine_2 =>
-    intro equal
-    have small : d.m ≤ (expanded d).requested := by
-      change min d.m (expanded d).requested = d.m at equal
-      exact equal.ge.trans (min_le_right ..)
-    change Request.Driver.runtime d i (fuel d W) _ = _
-    rw [Request.Driver.runtime,fuel,ite_eq_right (not_lt.mpr small)]
-    ring
-  change Request.Driver.runtime d i (fuel d W) (cost 7 ε δ) + 9 ≤
-    cost 7 ε δ + Parameters.time d.size i * (165000002000 * overhead d W)
-  have bound := clock_bound d i W
-  unfold Request.Driver.clock Dimensions.size at bound
-  unfold Request.Driver.runtime
-  omega
+  have ready := from_reference_cached (c := 7) P comp G 21 (Result G (outputCount d) w ε)
+    (fuel d W) he hd hn cap hk hy src.fit wide pc two risk
+  have budget : Budget ((build P 7).program (P.out 21)) w (input G ε δ) d :=
+    fun a => queries d w a wide src (P.out 21) (setup_spec G P.room 7 he hd hn cap hk hy) pc
+  refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,budget,?_⟩
+  · have limit := total_fuel d W
+    change Request.Driver.cachedTime d i literals (fuel d W) (cost 7 ε δ) + 9 ≤
+      cost 7 ε δ + literals * Parameters.time d.size i + 165000002000 * overhead d W
+    unfold Request.Driver.cachedTime
+    omega
+  intro equal
+  have le : d.m ≤ (expanded d).requested := by
+    change min d.m (expanded d).requested = d.m at equal
+    exact equal.ge.trans (min_le_right ..)
+  change Request.Driver.cachedTime d i literals (fuel d W) _ = _ ∧ bits d = 0
+  rw [Request.Driver.cachedTime,fuel,bits,ite_eq_right (not_lt.mpr le),
+    ite_eq_right (not_lt.mpr le),Nat.add_assoc (cost 7 ε δ) 6]
+  exact ⟨rfl,rfl⟩
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

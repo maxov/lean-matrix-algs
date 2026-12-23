@@ -41,15 +41,6 @@ theorem program_size : (program d).size = 5 + (extend 0 0 0).size + projection.s
   change 3+(0+(_+(_+_))+2) = _
   omega
 
-theorem uniform : Parameters.Uniform Dimensions.bank program := by
-  obtain ⟨hn,hm,hk,hy⟩ := Dimensions.args
-  have middle : Parameters.Uniform Dimensions.bank (fun d => (expanded d).body) :=
-    Dimensions.uniform_of_words (f := expanded) (hn.add (.const 1)) (hm.add hn) hk
-      ((Parameters.Word.const 2).mul hy)
-  have count := draws_word (hn.add (.const 1)) (hm.add hn) hk ((Parameters.Word.const 2).mul hy)
-  exact .seq (.cpu (.seq (.op _) (.seq (.word _ hm) (.word _ count)))) (.branch _
-    (.seq (.cpu (.rename _ extend_template)) (.seq middle (.fixed _))) (.fixed _))
-
 def last := bound (expanded d).scores (expanded d).m (expanded d).requested +
   COO.width (expanded d).requested
 

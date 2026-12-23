@@ -26,12 +26,16 @@ example (W : ℝ) :
 
 example : ∃ (r : ℕ) (code : Online.Flat.Program r),
     ∀ {n : ℕ} (G : Graph n 0), ∃ w T,
-      Resistance.Request.CheckedOn code w T (input G (1/2) (1/8)) (Result G 0 w (1/2)) (1/8) := by
-  obtain ⟨r,code,D,i,ok⟩ := automatic
+      Resistance.Request.CheckedOn code w T (input G (1/2) (1/8)) (Result G 0 w (1/2)) (1/8) ∧
+      ∀ two : 2^1 < 2^w, Online.QueryLimit (Online.Flat.step (Online.Source.coin w two) code)
+        (0,Machine.initialState r (input G (1/2) (1/8))) 0 := by
+  obtain ⟨r,code,D,i,literals,ok⟩ := automatic
   refine ⟨r,code,?_⟩
   intro n G
-  obtain ⟨T,good,_,small,_⟩ := ok G (1/2) (1/8) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨T,good,_,small,_,budget,bypass⟩ := ok G (1/2) (1/8) (by norm_num) (by norm_num) (by norm_num)
   rw [Nat.eq_zero_of_le_zero small] at good
-  exact ⟨_,T,good⟩
+  unfold Budget at budget
+  rw [(bypass (Nat.eq_zero_of_le_zero small)).2] at budget
+  exact ⟨_,T,good,budget⟩
 
 end GraphAlgorithms.Graph.Sparsification.Checks
