@@ -52,6 +52,15 @@ The [singular test](../../Tests/Solvers/ChebyshevSparse.lean) uses
 repeated coordinates and a zero pivot. It checks an exact threshold
 tie and returns [3,7] in at most 285 instructions at eight bits.
 
+A [zero-start solve](Chebyshev/Theory/Recursive.lean) also defines a
+linear preconditioner. Choose 0 < ε < 1 for the inner problem with matrix A.
+For an outer matrix C satisfying ℓA ⪯ C ⪯ uA with ℓ > 0,
+`Spectrum.refined` followed by `Spectrum.transfer` gives the interval
+[ℓ(1−ε),u(1+ε)] even in the singular case. The stopping index is independent
+of the right-hand side. For j inner and k outer passes, `nested_queries`
+charges k calls to C and kj calls to each inner operator. This is an
+operator-query estimate. Nested workspace and RAM execution remain open.
+
 ### A zero denominator in the printed recurrence
 
 The P-Chebyshev pseudocode in [Koutis, Miller and Peng, §9, p. 15](https://arxiv.org/pdf/1003.2958v3#page=15)

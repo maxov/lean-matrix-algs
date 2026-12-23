@@ -1,3 +1,4 @@
+import Algorithms.Solvers.Chebyshev.Theory.Recursive
 import Algorithms.Solvers.Chebyshev.Theory.Factor
 
 /-! Test executable iteration and its spectral contract. -/
@@ -44,5 +45,25 @@ example {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {F : Factor n}
     Real.sqrt (quad A (solve A.mulVecLin (correct F) (A *ᵥ z) 0 (1 / 3 : ℝ) 1 9 - z)) ≤
       (1 / 2 : ℝ)^16 * Real.sqrt (quad A (0 - z)) :=
   good.compatible.accelerated symm 0 (z := z) rfl (by decide : 9 * (16 + 1) ≤ 17 * 9)
+
+-- The certified inner solve is a valid outer preconditioner even for singular
+-- systems. Only the direct comparison between the two matrices is needed.
+example {n : ℕ} {A B C : Vec n →ₗ[ℝ] Vec n} {m M : ℝ}
+    (h : Spectrum A B m M)
+    (symm : ∀ x y, dotProduct (C x) y = dotProduct (C y) x)
+    (comparison : ∀ x, energy A x ≤ energy C x ∧ energy C x ≤ 2 * energy A x) :
+    Spectrum C (inverseAction A B m M
+      (stopIndex h.positive h.ordered (by norm_num : (0:ℝ) < 1/2))) (1/2) 3 := by
+  have ref := h.refined (ε := 1/2) (by norm_num) (by norm_num)
+  convert ref.transfer (l := 1) (u := 2) (by norm_num) (by norm_num) symm
+    (by simpa using comparison) using 1 <;> norm_num
+
+private def inner := Chebyshev.Rational.product (!![2, 0; 0, 0])
+private def outer := Chebyshev.Rational.product (!![3, 0; 0, 0])
+
+#guard solveWith (fun y s => (outer y, s + (1, 0, 0)))
+    (fun v s => solveWith (fun y t => (inner y, t + (0, 1, 0)))
+      (fun y t => (y, t + (0, 0, 1))) v #v[0,0] (1 : ℚ) 3 1 s)
+    #v[6,0] #v[0,7] (1/2 : ℚ) 3 2 (0 : ℕ × ℕ × ℕ) == (#v[192/73,7], (2,2,2))
 
 end Tests.Chebyshev
