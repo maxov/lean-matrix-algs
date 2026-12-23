@@ -13,9 +13,12 @@ def transEntry : Block :=
   .seq (.op (.alu .wordMul 8 ![13,8])) <| .seq (.op (.alu .wordAdd 9 ![9,8]))
     (loadAt 8 10 5 9)
 
-theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s.regs 13 = .inl n)
+/-- Both memory orders are supported. This permits a return pass
+to overwrite an obsolete input with the transpose of a later table. -/
+theorem trans_disjoint (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s.regs 13 = .inl n)
     (dest : s.regs 4 = .inl p) (src : s.regs 5 = .inl q)
-    (hm : m < 2^w) (hn : n < 2^w) (safe : q+m*n ≤ p) (fit : p+n*m < 2^w)
+    (hm : m < 2^w) (hn : n < 2^w)
+    (safe : q+m*n ≤ p ∨ p+n*m ≤ q) (room : q+m*n ≤ 2^w) (fit : p+n*m < 2^w)
     (data : Holds s q (flat A)) :
     ∃ t, Exec w (update transEntry) s t (1+(n*m*11+2)) ∧
       Writes w (update transEntry) s p (n*m) ∧
@@ -45,6 +48,15 @@ theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s
   intro k hk
   obtain ⟨_,h8,h9,h10,_⟩ := protected_ne hk
   simp [f,e,Data.set,h8,h9,h10]
+
+theorem trans_spec (head : Bounds s (n*m)) (rows : s.regs 14 = .inl m) (cols : s.regs 13 = .inl n)
+    (dest : s.regs 4 = .inl p) (src : s.regs 5 = .inl q)
+    (hm : m < 2^w) (hn : n < 2^w) (safe : q+m*n ≤ p) (fit : p+n*m < 2^w)
+    (data : Holds s q (flat A)) :
+    ∃ t, Exec w (update transEntry) s t (1+(n*m*11+2)) ∧
+      Writes w (update transEntry) s p (n*m) ∧
+      Holds t p (flat A.transpose) ∧ Keep s t ∧ Outside s t p (n*m) :=
+  trans_disjoint head rows cols dest src hm hn (.inl safe) (by omega) fit data
 
 def transSetup : Block :=
   .seq tableHeader <| .seq (.op (.load 14 0)) <| .seq (.op (.load 13 1)) <|
