@@ -6,21 +6,21 @@ with the scale. Its instructions use runtime loops for graph data. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Compiler
 open RAMLib RAMLib.Registers RAMLib.Algebraic MatrixAlgorithms Traversal Regional
-variable (n m b : ℕ)
+variable (n m b : ℕ) {V E : Type} [Fintype V] [Fintype E] {edges : Finset E}
 
 theorem forestCall_size (p q k : ℕ) :
     (Extractor.forestCall forestRegs p q k).size = (Extractor.forestCall forestRegs 0 0 0).size :=
   Exchange.call_size_eq ..
 
 theorem scan_size (p o : ℕ) (a : ℚ) :
-    (scanMatch (Fin n) (↥(Finset.univ : Finset (Fin m))) p o a).size =
+    (scanMatch V E p o a).size =
       (scanMatch (Fin 0) (↥(Finset.univ : Finset (Fin 0))) 0 0 0).size := by rfl
 
 theorem seal_fixed {V E : Type} (l : Extractor.LayoutData V E) (p : ℕ) :
     (Extractor.sealInput p l b).size = (Extractor.sealInput 0 (initialLayout (Fin 0) (Fin 0)) 0).size := by rfl
 
 theorem extraction_size :
-    (extraction (Fin n) (Finset.univ : Finset (Fin m)) b).size =
+    (extraction V edges b).size =
     (extraction (Fin 0) (Finset.univ : Finset (Fin 0)) 0).size := by
   simp only [extraction,useWorkspace,Record.withSaved,extractFlow,finishForest,useForest,
     forestCall_size,scan_size,bootForest,readForest,
@@ -57,7 +57,7 @@ theorem solveTrim_size : (solveTrim n b).size = (solveTrim 0 0).size := by
     Registers.size,Cslib.Program.Code.size]
 
 theorem builder_size :
-    (builder (Fin n) (Finset.univ : Finset (Fin m)) b).size =
+    (builder V edges b).size =
     (builder (Fin 0) (Finset.univ : Finset (Fin 0)) 0).size := by
   simp only [builder,withForest,tables_size,spokeGame,splitGame,regionalGame,withLayers,playGame,playRound,
     guardReply,transferGame,extractMatch,extraction_size,pruneFinish,solveTrim_size,buildTrimArcs_size,
