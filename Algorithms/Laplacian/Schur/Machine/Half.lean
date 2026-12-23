@@ -129,7 +129,7 @@ def downTime (n : ℕ) := 12+(1+(n/2*(n/2)*11+2))
 
 abbrev childEnd (p n : ℕ) := child p n+n/2*(n/2)
 
-private theorem edits_fit (A : Mat n) :
+theorem edits_fit (A : Mat n) :
     (build A (Halving.order n)).ops.length ≤ n*n := by
   have len : (Halving.order n).length ≤ n := by
     simpa [Halving.order] using
