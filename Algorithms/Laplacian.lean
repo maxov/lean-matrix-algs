@@ -1,12 +1,13 @@
 import Algorithms.Laplacian.Elimination.SamplingWork
 import Algorithms.Laplacian.Factor.Storage.Rows.Plain
 import Algorithms.Laplacian.Factor.Storage.Rows.Step
+import Algorithms.Laplacian.Resistance.Peak
 import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Results
 import Algorithms.Laplacian.Sampling.Clique.Work
 import Algorithms.Laplacian.Sampling.Quantile.Random
 import Algorithms.Laplacian.Schur.Coalesce.Work
-import Algorithms.Laplacian.Schur.Machine.Stack
+import Algorithms.Laplacian.Schur.Machine.Solve
 import Algorithms.Laplacian.Schur.Machine.Work
 import Algorithms.Laplacian.Solve.Accelerated.Packed
 import Algorithms.Laplacian.Solve.Refinement.Decode

@@ -476,7 +476,7 @@ Write n and m for the numbers of vertices and edges, and k for the number
 of positive-capacity edges. The input scan normalizes by the smallest
 positive capacity, with unit scale when all capacities vanish. The [scale
 parameter b](../Algorithms/Graph/FairFlow/Theory/Normalize.lean) is the bit
-length of 4n³ plus the ceiling of twice the total normalized capacity.
+length of 4n³ + ⌈2C⌉, where C is the total normalized capacity.
 Let W be the maximum normalized capacity rounded up, or zero when k = 0.
 Set L = 3(⌊log₂(n+m+W+2)⌋+1)+6. The program computes a power of two
 1/ε ≤ Y < 2/ε and uses field registers for accuracy-dependent counters.
@@ -484,7 +484,8 @@ Write H = L + ⌊log₂ Y⌋ + 4.
 
 The instruction deadline T through halt and peak changed cells including
 sampler scratch satisfy T+9 ≤ setup + solve, with setup bounded by
-Lⁱ + 2⁵⁶²(n+m+1)L⁵¹ for a program-specific constant i. The [original
+Lⁱ + 2⁵⁶²(n+m+1)L⁵¹ for a program-specific constant i. This common
+accuracy-independent term includes the final repair. The [original
 solver](../Algorithms/Graph/MaxFlow/Fixed/Complexity.lean) uses fair flow.
 The accelerated solver uses a box-simplex game. The formal comparison
 concerns the two upper bounds after setup.
@@ -502,6 +503,13 @@ Fault, timeout and incorrect output together have probability at most 2⁻ᵇ.
 One sampled hierarchy supports every adaptive query. The accelerated
 certificate concerns the aggregate cut gap. It makes no per-edge fairness
 claim.
+
+[Accelerated.peak_bound](../Algorithms/Graph/MaxFlow/Accelerated/Space.lean)
+also bounds changed cells by min(T, (512(n+m+W+2)³)ᴰ) + 1. The term
+independent of ε is polynomial in graph size and spread. At width w,
+`Correct.live_cells` counts the 3m+7 input cells as well, giving at
+most min(3m+7+j, 2ʷ) main-memory cells after j steps through the deadline.
+The random source uses at most one additional word.
 
 ### Cost before fixed-program compilation
 

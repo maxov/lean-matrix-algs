@@ -38,7 +38,7 @@ example : ∃ (r : ℕ) (code : Online.Flat.Program r),
   rw [(bypass (Nat.eq_zero_of_le_zero small)).2] at budget
   exact ⟨_,T,good,budget⟩
 
-/-- The same width and bit allowance work for any positive accuracy,
+/-- The same width and bit allowance work for 0 < ε ≤ 1,
 even far beyond word precision. The time bound can use the weights. -/
 example : ∃ (r : ℕ) (code : Online.Flat.Program r), ∀ n m : ℕ, ∀ δ : ℝ, 0 < δ →
     ∃ w B : ℕ, ∀ G : Graph n m, ∃ U : ℕ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →

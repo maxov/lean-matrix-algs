@@ -1,4 +1,5 @@
 import Algorithms.Matrix.Operator.Bilinear
+import Algorithms.Matrix.Operator.Contiguous
 import Algorithms.Matrix.Operator.Normal
 import Algorithms.Matrix.Operator.Payload
 import Algorithms.Matrix.Operator.Scalar

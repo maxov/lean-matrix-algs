@@ -25,6 +25,7 @@ import Computation.Memory.Protected
 import Computation.Parameters
 import Computation.Program.Unwind
 import Computation.Program.Worklist
+import Computation.RAM.AccessRename
 import Computation.RAM.AccessSet
 import Computation.RAM.ClockSlice
 import Computation.RAM.Counted
@@ -35,11 +36,12 @@ import Computation.RAM.Recursion
 import Computation.Random.Online.AdaptiveLoop
 import Computation.Random.Online.Dispatch
 import Computation.Random.Online.Expectation
-import Computation.Random.Online.Footprint
+import Computation.Random.Online.Phases
 import Computation.Random.Online.Rejection
 import Computation.Random.Online.Risk
 import Computation.Random.Online.Simulation.Terminal
 import Computation.Random.Online.View
+import Computation.Random.Online.WordRequestSpace
 import Computation.Random.Sampling.Inverse.Array
 import Computation.Random.Sampling.Law
 import Computation.Random.Sampling.Prefix

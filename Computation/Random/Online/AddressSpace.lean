@@ -1,5 +1,6 @@
 module
 public import Computation.Random.Online.Space
+public import Computation.Algebraic.AddressSpace
 
 /-! A width cap on workspace for online algebraic programs. Even paths
 that eventually time out or fault cannot change any cell outside the word
@@ -11,48 +12,6 @@ noncomputable section
 variable {r w j : ℕ}
 
 namespace Flat
-
-private theorem op_high {x y : Data r} {o : GenericRAM.Op real r}
-    (h : o.eval w x = some y) (hj : 2^w ≤ j) : y.mem j = x.mem j := by
-  by_cases e : ∃ a b, o = .store a b
-  · obtain ⟨a,b,rfl⟩ := e
-    rw [GenericRAM.Op.eval] at h
-    obtain ⟨i,hi,hm⟩ := Option.bind_eq_some_iff.mp h
-    have lt : i < 2^w := by
-      change address w (x.regs a) = some i at hi
-      cases he : x.regs a with
-      | inr => simp [he,address] at hi
-      | inl n =>
-        rw [he,address] at hi
-        split at hi <;> cases hi
-        assumption
-    split at hm <;> cases hm
-    exact Function.update_of_ne (Nat.ne_of_gt (lt.trans_le hj)) _ _
-  have run : GenericRAM.Exec w (.op o) x y 1 := .op h
-  exact congrFun (run.mem_eq_of_no_store (fun a b ho =>
-    e ⟨a,b,(List.mem_singleton.mp ho).symm⟩)) j
-
-private theorem next_high {p : GenericRAM.Program real r} {x y : GenericRAM.State real r}
-    (h : GenericRAM.Next w p x y) (hj : 2^w ≤ j) : y.data.mem j = x.data.mem j := by
-  unfold GenericRAM.Next GenericRAM.step at h
-  split at h
-  · split at h
-    · contradiction
-    · split at h
-      · next d hd =>
-        unfold GenericRAM.Outcome.continue at h
-        split at h <;> cases h
-        exact op_high hd hj
-      contradiction
-    · unfold GenericRAM.Outcome.continue at h
-      split at h <;> cases h
-      rfl
-    · split at h
-      · unfold GenericRAM.Outcome.continue at h
-        split_ifs at h <;> cases h <;> rfl
-      contradiction
-    split at h <;> contradiction
-  contradiction
 
 theorem move_high {s : Source} {p : Program r} {x y : State r}
     (h : Move s p x y) (hj : 2^s.width ≤ j) : y.2.mem j = x.2.mem j := by
@@ -67,7 +26,7 @@ theorem move_high {s : Source} {p : Program r} {x y : State r}
   · next b hb =>
     simp at h
     subst y
-    exact next_high (x := ⟨x.1,x.2⟩) (y := b) (p := p.map erase) hb hj
+    exact RAMLib.Algebraic.next_safe (s := ⟨x.1,x.2⟩) (t := b) (p := p.map erase) hb j hj
   all_goals simp at h
 
 theorem path_high {s : Source} {p : Program r} {x y : State r} {n : ℕ}

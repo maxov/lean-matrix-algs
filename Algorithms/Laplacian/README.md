@@ -144,13 +144,28 @@ For every graph it returns a graph on the same vertices with relative
 energy error at most ε simultaneously for all potentials, except with
 probability at most δ. Missing answers and faults count as failures.
 Every positive output edge has positive weight in the input.
-The program rounds 7/δ and 1/ε up to powers of two K and Y, with a
-minimum of one. With L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉ the output has
+Let K and Y be 7/δ and 1/ε rounded up to powers of two, with a minimum
+of one. With L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉ the output has
 min(m, 192 n L Y²) records, at most 768 n L / ε².
-When m ≤ 192 n L Y², it returns the original input slice. The deadline
-then consists of tolerance conversion, a one-time polylogarithmic
-parameter setup and six further instructions. This branch draws zero
-bits at every clock. See the [two branches](../../Tests/Laplacian/GeneralSample.lean).
+When m ≤ 192 n L Y², the program returns the original input slice.
+That branch draws zero bits at every clock. Its deadline consists of
+tolerance conversion, a one-time polylogarithmic parameter setup and six
+further instructions.
+
+[Clipping](Sparsification/Clip.lean) replaces ε by max(ε,1/(m+1)) before
+the machine computes its internal accuracy word. Any change forces the
+exact return branch, so the same record count and error guarantee hold.
+This costs 18 instructions and avoids a precision word growing without
+bound as ε decreases. The [uniformity test](../../Tests/Laplacian/GeneralSample.lean)
+fixes width and bit allowance before choosing weights or accuracy.
+
+For the [worst-case bounds](Sparsification/Capped.lean) put N = m+2n+2
+and H = 1 + ⌈log₂(N−1)⌉ + ⌈log₂ K⌉. Let W be the positive weight spread
+rounded up with a floor of one. The fixed program has logarithmic word
+width in n+m+K. It uses at most 700516 N H⁴ fair bits. Besides one
+polylogarithmic setup in n+m+K, the deadline plus nine is at most
+165000002000 N (17 H⁵ + ⌈log₂ W⌉). The same bound covers peak changed
+cells through the deadline. These estimates hold uniformly for 0 < ε ≤ 1.
 
 The [bit bound](Sparsification/Metered.lean) also covers prefixes that
 end in a fault or extend beyond the success deadline. For the expanded
@@ -161,7 +176,7 @@ reused across all rows. See [the table bounds](Sparsification/Work.lean)
 and [the compiler](../../Computation/Parameters/Cache/Metered.lean).
 
 The [integer-input version](Sparsification/AllGraphs.lean) uses the same
-clock analysis with K and Y supplied directly. Its input and output work
+solver with K and Y supplied directly. Its input and output work
 are bounded by the connected expression below at n+1 vertices, m+n edges,
 accuracy parameter 2Y and spread bound 8Y(n+1)(m+1)W. The
 [real-tolerance resistance program](Resistance/Automatic.lean) uses the
@@ -176,6 +191,9 @@ Preprocessing uses at most 256 L Y² rows. Besides one polylogarithmic
 setup in n+m+K+Y, work and changed space are bounded by a constant times
 (m+n+1)L⁴ Y²(L+⌈log₂ Y⌉) + m⌈log₂(32WY)⌉. The [compiler](Resistance/QueryCompiler.lean)
 charges only factor tickets and rm signs against the bit budget at any clock.
+For real tolerances, [Tolerances.peak](Resistance/Peak.lean) uses the
+write footprint of root preparation to omit the term m⌈log₂(32WY)⌉ from
+the space bound, including executions ending in failure.
 [Resident.run](Resistance/Resident.lean) takes a vertex pair in registers.
 With r rows it returns the estimate in at most 12r+20 instructions, with
 no new randomness or writes to memory. The table can serve further pairs
@@ -226,7 +244,22 @@ vertices. The [sharp comparison](Schur/Theory/Spokes.lean) gives a factor
 of two. See the [triangle and parallel-edge checks](../../Tests/Laplacian/Halving.lean).
 Preparation has a cubic traversal bound. Each query iteration charges at
 most 6n² matrix reads and edits. These are abstract counts for the rational
-implementation. RAM realization remains separate.
+implementation.
+
+[Request.solve](Schur/Machine/Solve.lean) starts from two vectors, a
+positive tolerance ε and a dense real network matrix. The matrix must
+be symmetric, with nonpositive off-diagonals and nonnegative row sums.
+One 33-register program builds the halving chain, materializes its action
+and runs Chebyshev through halt. With n rows the instruction bound is
+
+    224n³ + 7n² + 48 + 4n + 43 + ⌈log(2/ε)⌉₊ (28n² + 40n + 67).
+
+Here log is natural. The width is logarithmic in n+2 and peak changed
+cells are quadratic, independently of ε. The output has relative error
+at most ε in the energy seminorm against any solution, measured from
+the initial vector. This covers singular matrices. Inconsistent systems
+retain the execution and resource bounds with no accuracy guarantee.
+See the [disconnected path](../../Tests/Laplacian/Halving.lean).
 
 [Exact compression](Schur/Coalesce/Work.lean) combines the two orientations of every unordered vertex pair and drops loops and zero totals. With z output edges, the result preserves every quadratic form and satisfies $z\le\min(m,n(n-1)/2)$. It costs at most $52+20n^2+17m+14z$ including halt. The algorithm uses quadratic space. The edge bound can be attained on a complete graph.
 

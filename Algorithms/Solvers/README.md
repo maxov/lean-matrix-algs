@@ -61,7 +61,11 @@ For an outer matrix C satisfying ℓA ⪯ C ⪯ uA with ℓ > 0,
 [ℓ(1−ε),u(1+ε)] even in the singular case. The stopping index is independent
 of the right-hand side. For j inner and k outer passes, `nested_queries`
 charges k calls to C and kj calls to each inner operator. This is an
-operator-query estimate. Nested workspace and RAM execution remain open.
+operator-query estimate for generic nested calls. For dense network
+matrices, the [halving solver](../Laplacian/Schur/Machine/Solve.lean)
+constructs a chain and materializes its action in cubic time. The
+[through-halt theorem](../Laplacian/README.md#sparsification-and-elimination)
+includes quadratic peak space and at most ⌈log(2/ε)⌉₊ outer iterations.
 
 ### A zero denominator in the printed recurrence
 
