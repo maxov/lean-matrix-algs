@@ -89,7 +89,7 @@ theorem proj_abs_lower (v : I → ℝ) :
 
 private theorem exp_pair (x a T : ℝ) (hT : 0 < T) :
     (Real.exp ((x+a)^2 / (T + 2*a^2)) + Real.exp ((x-a)^2 / (T + 2*a^2))) / 2 ≤
-      Real.exp (a^2/T) * Real.exp (x^2/T) := by
+      Real.sqrt ((T + 2*a^2)/T) * Real.exp (x^2/T) := by
   let D := T + 2*a^2
   have hD : 0 < D := by unfold D; positivity
   change (Real.exp ((x+a)^2 / D) + Real.exp ((x-a)^2 / D)) / 2 ≤ _
@@ -99,32 +99,63 @@ private theorem exp_pair (x a T : ℝ) (hT : 0 < T) :
       congr 3 <;> ring
     _ ≤ Real.exp ((x^2+a^2) / D) * Real.exp ((2*x*a / D)^2 / 2) :=
       mul_le_mul_of_nonneg_left (Real.cosh_le_exp_half_sq _) (Real.exp_pos _).le
-    _ ≤ _ := by
+    _ ≤ Real.exp (a^2 / D) * Real.exp (x^2 / T) := by
       rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
       field_simp
       unfold D
-      linarith [mul_nonneg (sq_nonneg x) (show 0 ≤ a^4 by positivity),
-        mul_nonneg hT.le (show 0 ≤ a^4 by positivity), show 0 ≤ a^6 by positivity]
+      linarith [mul_nonneg (sq_nonneg x) (show 0 ≤ a^4 by positivity)]
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+      apply Real.le_sqrt_of_sq_le
+      rw [sq, ← Real.exp_add, ← add_div]
+      refine (Real.exp_bound_div_one_sub_of_interval (by positivity)
+        ((div_lt_one hD).mpr (by unfold D; linarith))).trans ?_
+      rw [show 1 - (a^2 + a^2) / D = T / D by field_simp; unfold D; ring]
+      rw [one_div, inv_div]
 
-/-- Each new sign costs twice its squared coefficient in the denominator. -/
+/-- The square-root factors telescope as the squared coefficients accumulate. -/
 private theorem partial_exp (v : I → ℝ) (b : ℝ) (hb : 0 < b) (s : Finset I) :
     av (fun ε : I → Bool => Real.exp ((∑ j ∈ s, sg (ε j) * v j)^2 /
-      (b + 2 * ∑ j ∈ s, (v j)^2))) ≤ Real.exp ((∑ j ∈ s, (v j)^2) / b) := by
+      (b + 2 * ∑ j ∈ s, (v j)^2))) ≤ Real.sqrt ((b + 2 * ∑ j ∈ s, (v j)^2) / b) := by
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => simp [hb.ne']
   | @insert i s hi ih =>
     let E := ∑ j ∈ s, (v j)^2
     have hE : 0 ≤ E := sum_nonneg fun _ _ => sq_nonneg _
     have hT : 0 < b + 2*E := by positivity
-    have hcost : Real.exp ((v i)^2 / (b+2*E)) ≤ Real.exp ((v i)^2 / b) :=
-      Real.exp_le_exp.mpr (div_le_div_of_nonneg_left (sq_nonneg _) hb (by linarith))
     rw [sum_insert hi (f := fun j => (v j)^2),
       show b + 2*((v i)^2 + E) = b+2*E + 2*(v i)^2 by ring,
       av_insert v hi (fun x => Real.exp (x^2 / (b+2*E + 2*(v i)^2)))]
     refine (av_mono (fun ε : I → Bool =>
       exp_pair (∑ j ∈ s, sg (ε j) * v j) (v i) (b+2*E) hT)).trans ?_
-    rw [av_mul, add_div, Real.exp_add]
-    exact mul_le_mul hcost ih (av_nonneg fun _ => (Real.exp_pos _).le) (Real.exp_pos _).le
+    rw [av_mul]
+    refine (mul_le_mul_of_nonneg_left ih (Real.sqrt_nonneg _)).trans ?_
+    rw [← Real.sqrt_mul (by positivity), div_mul_div_cancel₀ hT.ne']
+
+/-- Gaussian upper bound for the exponential moment of a squared sign
+projection. The positive slack `b` avoids any division by zero. -/
+theorem proj_exp_sq (v : I → ℝ) {b : ℝ} (hb : 0 < b) :
+    av (fun ε => Real.exp ((proj v ε)^2 / (b + 2 * energy v))) ≤
+      Real.sqrt ((b + 2 * energy v) / b) :=
+  partial_exp v b hb univ
+
+/-- Lower tails require just two moments of the squared projection. -/
+theorem proj_exp_neg_sq (v : I → ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    av (fun ε => Real.exp (-(t * (proj v ε)^2))) ≤
+      Real.exp (-(t * energy v) + 3 * (t * energy v)^2 / 2) := by
+  have neg (x : ℝ) (hx : 0 ≤ x) : Real.exp (-x) ≤ 1 - x + x^2 / 2 := by
+    rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos _)]
+    have hp : 0 ≤ 1 - x + x^2 / 2 := by nlinarith [sq_nonneg (x-1)]
+    nlinarith [mul_le_mul_of_nonneg_right (Real.quadratic_le_exp_of_nonneg hx) hp,
+      show 0 ≤ x^4 by positivity]
+  have h4 : av (fun ε => (proj v ε)^4) ≤ 3 * (energy v)^2 := partial_fourth v univ
+  calc
+    _ ≤ av (fun ε => 1 - t * (proj v ε)^2 + t^2 / 2 * (proj v ε)^4) :=
+      av_mono fun ε => (neg _ (by positivity)).trans_eq (by ring)
+    _ ≤ -(t * energy v) + 3 * (t * energy v)^2 / 2 + 1 := by
+      rw [av_add, av_sub, av_const, av_mul, proj_sq, av_mul]
+      linarith [mul_le_mul_of_nonneg_left h4 (sq_nonneg t)]
+    _ ≤ _ := Real.add_one_le_exp _
 
 /-- A uniform exponential moment bound for vectors of energy at most `14*r`. -/
 theorem proj_exp (v : I → ℝ) (r : ℝ) (hr : 0 < r) (hv : energy v ≤ 14*r) :
@@ -136,9 +167,7 @@ theorem proj_exp (v : I → ℝ) (r : ℝ) (hr : 0 < r) (hv : energy v ≤ 14*r)
     _ ≤ av (fun ε => Real.exp ((proj v ε)^2 / (28*r + 2*energy v))) := by
       exact av_mono fun ε => Real.exp_le_exp.mpr
         (div_le_div_of_nonneg_left (sq_nonneg _) hD (by linarith))
-    _ ≤ Real.exp (energy v / (28*r)) := partial_exp v _ hb univ
-    _ ≤ Real.exp (1/2) := Real.exp_le_exp.mpr ((div_le_iff₀ hb).mpr (by linarith))
-    _ ≤ 1 / (1 - 1/2) := Real.exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
-    _ = 2 := by norm_num
+    _ ≤ Real.sqrt ((28*r + 2*energy v) / (28*r)) := proj_exp_sq v hb
+    _ ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, (div_le_iff₀ hb).mpr (by linarith)⟩
 
 end SC

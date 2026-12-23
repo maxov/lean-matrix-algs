@@ -26,6 +26,60 @@ theorem risk_join (h : ∀ a, P a → Q a → R a) : risk R ≤ risk P + risk Q 
   unfold miss
   split_ifs <;> grind
 
+/-- One draw can answer many queries. The failure probabilities add even
+when different queries read the same part of the draw. -/
+theorem risk_forall {ι : Type} [Fintype ι] {p : ℝ} {ok : Ω → ι → Prop}
+    (each : ∀ i, risk (fun a => ok a i) ≤ p) :
+    risk (fun a => ∀ i, ok a i) ≤ Fintype.card ι * p := by
+  calc
+    _ ≤ av (fun a => ∑ i, miss (ok a i)) := by
+      apply av_mono
+      intro a
+      have nn (i) (_ : i ∈ Finset.univ) : 0 ≤ miss (ok a i) := by
+        unfold miss
+        split <;> norm_num
+      by_cases h : ∀ i, ok a i
+      · simpa only [miss, ite_eq_left h] using (Finset.sum_nonneg nn)
+      push Not at h
+      obtain ⟨i, hi⟩ := h
+      have bad : ¬ ∀ i, ok a i := fun H => hi (H i)
+      rw [show miss (∀ i, ok a i) = miss (ok a i) by simp [miss, hi, bad]]
+      exact Finset.single_le_sum nn (Finset.mem_univ i)
+    _ ≤ ∑ _i : ι, p := by
+      rw [av_sum]
+      exact Finset.sum_le_sum fun i _ => each i
+    _ = _ := by simp
+
+/-- Chernoff bound for the mean of independent uniform samples. A single
+exponential moment estimate at any positive tilt suffices. -/
+theorem risk_average_le (X : Ω → ℝ) {t a c : ℝ} (ht : 0 < t)
+    (moment : av (fun w => Real.exp (t * X w)) ≤ Real.exp (t*a - c))
+    {k : ℕ} (hk : 0 < k) :
+    risk (fun w : Fin k → Ω => (∑ i, X (w i)) / k ≤ a) ≤ Real.exp (-(k : ℝ) * c) := by
+  have fact : av (fun w : Fin k → Ω => Real.exp (t * ∑ i, X (w i))) =
+      (av (fun w => Real.exp (t * X w)))^k := by
+    simp only [av, RAMLib.Random.mean, Finset.mul_sum, Real.exp_sum, div_pow,
+      Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
+    rw [← Fintype.prod_sum (fun (_ : Fin k) w => Real.exp (t * X w))]
+    simp
+  calc
+    _ ≤ av (fun w : Fin k → Ω => Real.exp (-(k : ℝ) * (t*a)) *
+        Real.exp (t * ∑ i, X (w i))) := by
+      apply av_mono
+      intro w
+      unfold miss
+      split
+      · exact mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)
+      next bad =>
+        rw [← Real.exp_add, Real.one_le_exp_iff]
+        have hl := (lt_div_iff₀ (by exact_mod_cast hk : 0 < (k : ℝ))).mp (not_le.mp bad)
+        linarith [mul_lt_mul_of_pos_left hl ht]
+    _ ≤ Real.exp (-(k : ℝ) * (t*a)) * Real.exp (t*a - c)^k := by
+      rw [av_mul, fact]
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (av_nonneg fun _ => Real.exp_nonneg _) moment _) (Real.exp_nonneg _)
+    _ = _ := by rw [← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; ring
+
 theorem risk_then [Nonempty Ω] [Nonempty Ω₂] {p q : ℝ}
     (first : risk P ≤ p) (out : Ω → Ω₂ → Prop)
     (hq : 0 ≤ q) (next : ∀ a, P a → risk (out a) ≤ q) :
