@@ -1,4 +1,5 @@
 import Algorithms.Laplacian.Sparsification.Capped
+import Algorithms.Laplacian.Sparsification.Clip
 import Algorithms.Laplacian.Resistance.Automatic
 
 /-! Read a graph and the two real error tolerances. Both rounded parameters,
@@ -30,53 +31,139 @@ theorem count_bound (n m : ℕ) (he : 0 < ε) (small : ε ≤ 1) (δ : ℝ) :
       gcongr
     _ = _ := by ring
 
+/-- A uniform size bound independent of the accuracy and edge weights. -/
+def sizeBound (n m K : ℕ) := (n+1)+(m+n)+K+4*(m+1)
+
+def measured (n m : ℕ) (ε δ : ℝ) := dims n m 7 (clipped m ε) δ
+
+theorem measured_size (n m : ℕ) (small : ε ≤ 1) (δ : ℝ) :
+    let d := measured n m ε δ
+    (expanded d).size ≤ sizeBound n m d.K := by
+  intro d
+  let e := max ε (1/((m:ℝ)+1))
+  have pos : 0 < e := lt_of_lt_of_le (by positivity : 0 < 1/((m:ℝ)+1)) (le_max_right ..)
+  have hi : e ≤ 1 := max_le small (by rw [div_le_iff₀ (by positivity)]; simp)
+  have acc : (d.Y : ℝ) < 2*((m:ℝ)+1) := by
+    apply (upper ((one_le_div pos).mpr hi)).trans_le
+    have le := (div_le_iff₀ (by positivity : 0 < (m:ℝ)+1)).mp
+      (show 1/((m:ℝ)+1) ≤ e from le_max_right ..)
+    exact mul_le_mul_of_nonneg_left ((div_le_iff₀ pos).mpr (by rwa [mul_comm])) (by norm_num)
+  have y : d.Y < 2*(m+1) := by exact_mod_cast acc
+  change n+1+(m+n)+d.K+2*d.Y ≤ n+1+(m+n)+d.K+4*(m+1)
+  omega
+
+private theorem dense_bypass {d : Dimensions} (G : Graph d.n d.m) (hy : d.m < d.Y) :
+    d.m ≤ (expanded d).requested := by
+  by_contra! save
+  have hn : 0 < d.n := Nat.zero_lt_of_lt (G.src ⟨0,Nat.zero_lt_of_lt save⟩).isLt
+  have := (sampling_limits (K := d.K) (m := d.m) (Y := d.Y) hn save).2
+  omega
+
+theorem measured_spec (G : Graph n m) (he : 0 < ε) (δ : ℝ) :
+    let d := measured n m ε δ
+    outputCount d = count n m ε δ ∧
+      ((expanded d).requested < m → 1/ε ≤ d.Y) := by
+  by_cases h : 1/((m:ℝ)+1) ≤ ε
+  · simp only [measured,clipped,max_eq_left h,count]
+    exact ⟨trivial,fun _ => Request.Tolerances.lower _⟩
+  have large (x : ℝ) (e : 0 < x) (le : x ≤ 1/((m:ℝ)+1)) :
+      m < (dims n m 7 x δ).Y := by
+    have bound := (le_div_iff₀ (by positivity : 0 < (m:ℝ)+1)).mp le
+    have hx : (m:ℝ)+1 ≤ 1/x := (le_div_iff₀ e).mpr (by rwa [mul_comm])
+    have lt := hx.trans (Request.Tolerances.lower _)
+    exact Nat.lt_of_succ_le (by exact_mod_cast lt)
+  let z := 1/((m:ℝ)+1)
+  have old := dense_bypass (d := dims n m 7 ε δ) G (large ε he (le_of_not_ge h))
+  have new := dense_bypass (d := dims n m 7 z δ) G (large z (by unfold z; positivity) le_rfl)
+  simp only [measured,clipped,max_eq_right (le_of_not_ge h),count,outputCount]
+  exact ⟨(min_eq_left new).trans (min_eq_left old).symm,
+    fun bad => False.elim (not_lt.mpr new bad)⟩
+
+def setupCap (n m K i literals : ℕ) :=
+  55 + 8*(Nat.clog 2 K + Nat.clog 2 (m+1)) + literals * Parameters.time (sizeBound n m K) i
+
+private theorem parameters_le (n m i literals : ℕ) (small : ε ≤ 1) (δ : ℝ) :
+    let d := measured n m ε δ
+    initTime m ε δ + literals * Parameters.time d.size i ≤
+      setupCap n m d.K i literals := by
+  intro d
+  have bound : d.size ≤ sizeBound n m d.K := by
+    refine le_trans ?_ (measured_size n m small δ)
+    change n+m+d.K+d.Y ≤ n+1+(m+n)+d.K+2*d.Y
+    omega
+  have cost_le : Parameters.time d.size i ≤ Parameters.time (sizeBound n m d.K) i := by
+    unfold Parameters.time
+    simp only [Nat.log2_eq_log_two]
+    exact Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.log_monotone bound) _) _
+  have k : Nat.clog 2 d.K = exponent (((7:ℕ):ℝ)/δ) := by
+    simp [d,measured,dims,Request.Tolerances.round,Nat.clog_pow]
+  have a : exponent (1/clipped m ε) ≤ Nat.clog 2 (m+1) := by
+    apply Nat.clog_monotone
+    apply Nat.ceil_le.mpr
+    rw [Nat.cast_add,Nat.cast_one]
+    exact (div_le_iff₀ (lt_of_lt_of_le (by positivity : 0 < 1/((m:ℝ)+1))
+      (le_max_right ..))).mpr (by
+        rw [mul_comm]
+        exact (div_le_iff₀ (by positivity : 0 < (m:ℝ)+1)).mp (le_max_right ..))
+  unfold setupCap initTime Request.Tolerances.cost
+  exact Nat.add_le_add (by omega) (Nat.mul_le_mul_left _ cost_le)
+
 /-- One instruction list, independent of all inputs. With probability at
 least 1−δ it halts with a graph on the original vertex set and supported
 edges whose energy is within relative error ε for every potential. -/
 theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
     ∀ {n m : ℕ} (G : Graph n m) (ε δ : ℝ), 0 < ε → ε ≤ 1 → 0 < δ →
-      let d := dims n m 7 ε δ
+      let d := measured n m ε δ
       let W := scale G d.Y
-      let w := Parameters.width (expanded d).size D
+      let w := Parameters.width (sizeBound n m d.K) D
       ∃ T, Request.CheckedOn code w T (input G ε δ) (Result G (count n m ε δ) w ε) δ ∧
-        T+9 ≤ cost 7 ε δ + literals * Parameters.time d.size i +
+        T+9 ≤ setupCap n m d.K i literals +
           165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G)) ∧
         count n m ε δ ≤ m ∧
         (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 ∧
         Budget code w (input G ε δ) (bits d) ∧ bits d ≤ bitCap n m d.K ∧
-        (count n m ε δ = m → T = cost 7 ε δ + 6 + literals * Parameters.time d.size i ∧
+        (count n m ε δ = m → T = initTime m ε δ + 6 + literals * Parameters.time d.size i ∧
           bits d = 0) := by
   obtain ⟨i,literals,P,comp,queries⟩ := Request.Driver.compileMetered metered
-  obtain ⟨D,ref⟩ := sized_reference (build P 7).size i
-  refine ⟨_,(build P 7).program (P.out 21),D,i,literals,?_⟩
+  let code := P.withSetup (init P.room)
+  obtain ⟨D,ref⟩ := sized_reference code.size i
+  refine ⟨_,code.program (P.out 21),D,i,literals,?_⟩
   intro n m G ε δ he small hd
-  let d := dims n m 7 ε δ
+  let d := measured n m ε δ
   let W := scale G d.Y
-  let w := Parameters.width (expanded d).size D
+  let w := Parameters.width (sizeBound n m d.K) D
+  obtain ⟨eq,inv⟩ := measured_spec G he δ
+  have enough : Parameters.width (expanded d).size D ≤ w := by
+    unfold w Parameters.width
+    simp only [Nat.log2_eq_log_two]
+    exact Nat.mul_le_mul_left _ (Nat.succ_le_succ (Nat.log_monotone (measured_size n m small δ)))
   obtain ⟨hn,hk,hy,cap,src,wide,pc,two,run⟩ := ref (K := d.K) (Y := d.Y) G ε
-    (round_pos _) he small (Request.Tolerances.lower _)
-  have risk : (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
-      (Source.coin w two) (fuel d W) (0,initialState 32 (request G d.K d.Y)) ≤
-      ((7:ℕ):ℝ)/d.K := by simpa using! run
-  have ready := from_reference_cached (c := 7) P comp G 21 (Result G (outputCount d) w ε)
-    (fuel d W) he hd hn cap hk hy src.fit wide pc two risk
-  have budget : Budget ((build P 7).program (P.out 21)) w (input G ε δ) (bits d) :=
-    fun a => queries d w a wide src (P.out 21) (setup_spec G P.room 7 he hd hn cap hk hy) pc
+    (round_pos _) (round_pos _) he small inv w enough
+  have safe : (Trial.check (program d) 21 (Result G (count n m ε δ) w ε) 0).risk
+      (Source.coin w two) (fuel d W) (0,initialState 32 (request G d.K d.Y)) ≤ δ := by
+    rw [← eq]
+    exact run.trans (rounded (x := 7) hd)
+  have load := init_spec G P.room he hd hn cap hk hy
+  have ready := P.correctFromCached d G 21 (Result G (count n m ε δ) w ε) (fuel d W)
+    comp (input_fits G hn cap) load src.fit wide pc two safe
+  have budget : Budget (code.program (P.out 21)) w (input G ε δ) (bits d) :=
+    fun a => queries d w a wide src (P.out 21) load pc
   refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,budget,bits_le d,?_⟩
   · have limit : fuel d W + 25 ≤
         165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G)) := capped_fuel d G
-    change Request.Driver.cachedTime d i literals (fuel d W) (cost 7 ε δ) + 9 ≤
-      cost 7 ε δ + literals * Parameters.time d.size i +
-          165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G))
+    have bound : initTime m ε δ + literals * Parameters.time d.size i ≤
+        setupCap n m d.K i literals := parameters_le n m i literals small δ
+    change Request.Driver.cachedTime d i literals (fuel d W) (initTime m ε δ) + 9 ≤
+      setupCap n m d.K i literals +
+        165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G))
     unfold Request.Driver.cachedTime
     omega
   intro equal
-  have le : d.m ≤ (expanded d).requested := by
-    change min d.m (expanded d).requested = d.m at equal
-    exact equal.ge.trans (min_le_right ..)
+  have le : d.m ≤ (expanded d).requested :=
+    (eq.trans equal).ge.trans (min_le_right ..)
   change Request.Driver.cachedTime d i literals (fuel d W) _ = _ ∧ bits d = 0
   rw [Request.Driver.cachedTime,fuel,bits,ite_eq_right (not_lt.mpr le),
-    ite_eq_right (not_lt.mpr le),Nat.add_assoc (cost 7 ε δ) 6]
+    ite_eq_right (not_lt.mpr le),Nat.add_assoc (initTime m ε δ) 6]
   exact ⟨rfl,rfl⟩
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

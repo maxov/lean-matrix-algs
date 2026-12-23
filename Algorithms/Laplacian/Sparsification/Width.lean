@@ -65,17 +65,16 @@ theorem space_of_required (hw : d.required < 2^w) :
 
 theorem rooms_with (length i : ℕ) {extra : Dimensions → ℕ}
     (size : Polynomial Dimensions.size extra) :
-    ∃ D, ∀ d : Dimensions,
-      let w := width d.size D
+    ∃ D, ∀ (d : Dimensions) (w : ℕ), width d.size D ≤ w →
       width d.size i ≤ w ∧ length < 2^w ∧ extra d < 2^w ∧ d.Space w := by
   obtain ⟨c,cap⟩ := Parameters.fits (poly.add size)
   refine ⟨c+i+1+(length.log2+1),?_⟩
-  intro d
+  intro d w wide
   let D := c+i+1+(length.log2+1)
-  let w := width d.size D
-  have room (k : ℕ) (h : k ≤ D) : width d.size k ≤ w := Parameters.width_mono h
+  have room (k : ℕ) (h : k ≤ D) : width d.size k ≤ w :=
+    (Parameters.width_mono h).trans wide
   have pc : length.log2+1 ≤ w :=
-    (show length.log2+1 ≤ D by unfold D; omega).trans (Nat.le_mul_of_pos_right _ (by omega))
+    (show length.log2+1 ≤ D by unfold D; omega).trans ((Nat.le_mul_of_pos_right _ (by omega)).trans wide)
   have enough : d.required + extra d < 2^w := cap d w (room c (by unfold D; omega))
   exact ⟨room i (by unfold D; omega),Nat.lt_log2_self.trans_le
     (Nat.pow_le_pow_right (by decide) pc),(Nat.le_add_left ..).trans_lt enough,
@@ -86,7 +85,9 @@ theorem rooms (P : Driver r) (i : ℕ) :
       let w := width d.size D
       width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w := by
   obtain ⟨D,ok⟩ := rooms_with P.code.size i (Polynomial.const 0)
-  exact ⟨D,fun d => ⟨(ok d).1,(ok d).2.1,(ok d).2.2.2⟩⟩
+  refine ⟨D,fun d => ?_⟩
+  obtain ⟨wide,pc,_,space⟩ := ok d _ le_rfl
+  exact ⟨wide,pc,space⟩
 
 end Dimensions
 

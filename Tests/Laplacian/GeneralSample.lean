@@ -38,4 +38,21 @@ example : ∃ (r : ℕ) (code : Online.Flat.Program r),
   rw [(bypass (Nat.eq_zero_of_le_zero small)).2] at budget
   exact ⟨_,T,good,budget⟩
 
+/-- The same width and bit allowance work for any positive accuracy,
+even far beyond word precision. The time bound can use the weights. -/
+example : ∃ (r : ℕ) (code : Online.Flat.Program r), ∀ n m : ℕ, ∀ δ : ℝ, 0 < δ →
+    ∃ w B : ℕ, ∀ G : Graph n m, ∃ U : ℕ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T Q : ℕ, T+9 ≤ U ∧ Q ≤ B ∧ Machine.Budget code w (input G ε δ) Q ∧
+        Resistance.Request.CheckedOn code w T (input G ε δ)
+          (Result G (count n m ε δ) w ε) δ := by
+  obtain ⟨r,code,D,i,literals,run⟩ := automatic
+  refine ⟨r,code,fun n m δ pos => ?_⟩
+  let K := Resistance.Request.Tolerances.round ((7:ℕ)/δ)
+  refine ⟨Parameters.width (sizeBound n m K) D,bitCap n m K,fun G => ?_⟩
+  refine ⟨setupCap n m K i literals + 165000002000*workCap n m K (Resistance.Request.spread G),?_⟩
+  intro ε he small
+  obtain ⟨T,ok,limit,_,_,budget,bounded,_⟩ := run G ε δ he small pos
+  exact ⟨T,_,limit.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (min_le_right ..)) _),
+    bounded,budget,ok⟩
+
 end GraphAlgorithms.Graph.Sparsification.Checks

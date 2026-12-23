@@ -48,21 +48,19 @@ def Correct (code : Flat.Program r) (w T : ℕ) (G : Graph n m) (K Y : ℕ) (ε 
   Request.Checked code w T G K Y (Result G (outputCount ⟨n,m,K,Y⟩) w ε) (7/K)
 
 theorem sized_reference (length i : ℕ) : ∃ D,
-    ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
+    ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < Y → 0 < ε → ε ≤ 1 →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      let w := Parameters.width (expanded d).size D
+      ((expanded d).requested < m → 1/ε ≤ Y) →
+      ∀ w, Parameters.width (expanded d).size D ≤ w →
       n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ Space d w ∧
       Parameters.width d.size i ≤ w ∧ length < 2^w ∧ ∃ two : 2^1 < 2^w,
         (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
           (Source.coin w two) (fuel d W) (0,initialState 32 (request G K Y)) ≤ 7/K := by
   obtain ⟨D,rooms⟩ := Dimensions.rooms_with length i extra_poly
   refine ⟨D,?_⟩
-  intro n m K Y G ε hk he small inv
-  let d : Dimensions := ⟨n,m,K,Y⟩
-  let W := scale G Y
-  let w := Parameters.width (expanded d).size D
-  obtain ⟨wide,pc,hw,inner⟩ := rooms (expanded d)
+  intro n m K Y G ε hk hy he small d W inv w wideEnough
+  obtain ⟨wide,pc,hw,inner⟩ := rooms (expanded d) w wideEnough
   have sp : Space d w := space inner hw
   have enough : Parameters.width d.size i ≤ w := by
     apply le_trans _ wide
@@ -73,7 +71,6 @@ theorem sized_reference (length i : ℕ) : ∃ D,
     simp only [Nat.log2_eq_log_two]
     exact Nat.mul_le_mul_left _ (Nat.succ_le_succ (Nat.log_monotone h))
 
-  have hy : 0 < Y := by exact_mod_cast (div_pos one_pos he).trans_le inv
   have ratio (hn : 0 < d.n) :
       ∀ e, (augment G Y).weight e ≤ (W:ℝ) * (augment G Y).unitWeight :=
     Augmentation.spread G hn hy (W := Request.spread G)
@@ -102,7 +99,8 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
   let d : Dimensions := ⟨n,m,K,Y⟩
   let W := scale G Y
   let w := Parameters.width (expanded d).size D
-  obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk he small inv
+  have hy : 0 < Y := by exact_mod_cast (div_pos one_pos he).trans_le inv
+  obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk hy he small (fun _ => inv) w le_rfl
   refine ⟨Request.Driver.correctCached P d G 21 (Result G (outputCount d) w ε) (fuel d W)
     compiled hn key acc cap src.fit enough pc two proof,?_⟩
   intro wide

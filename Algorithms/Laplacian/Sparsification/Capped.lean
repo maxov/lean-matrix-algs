@@ -64,7 +64,7 @@ theorem bits_le (d : Dimensions) : bits d ≤ bitCap d.n d.m d.K := by
     exact total.trans_eq (show _ = 700516 * (H*l^4) by ring)
   exact Nat.zero_le _
 
-private theorem sampling_limits (hn : 0 < n)
+theorem sampling_limits (hn : 0 < n)
     (save : draws (n+1) (m+n) K (2*Y) < m) :
     (n+1)*(2*Y)^2 ≤ 2*m ∧ 2*Y ≤ m := by
   have lo : 1 ≤ 48*levels (m+n) K := Nat.mul_pos (by decide) (levels_pos ..)

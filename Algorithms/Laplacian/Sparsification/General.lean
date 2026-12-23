@@ -148,7 +148,8 @@ private theorem positive_spec {pc H : ℕ} {prog : Flat.Program 32} {v : Score (
   omega
 
 theorem reference (G : Graph d.n d.m) (space : Space d w)
-    (hk : 0 < d.K) (hy : 0 < d.Y) (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ d.Y)
+    (hk : 0 < d.K) (hy : 0 < d.Y) (he : 0 < ε) (small : ε ≤ 1)
+    (inv : (expanded d).requested < d.m → 1/ε ≤ d.Y)
     (ratio : 0 < d.n → ∀ e, (augment G d.Y).weight e ≤ W * (augment G d.Y).unitWeight)
     (two : 2^1 < 2^w) :
     (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
@@ -185,7 +186,7 @@ theorem reference (G : Graph d.n d.m) (space : Space d w)
 
   by_cases useful : (expanded d).requested < d.m
   · have hn : 0 < d.n := (G.src ⟨0,Nat.zero_lt_of_lt useful⟩).isLt |> Nat.zero_lt_of_lt
-    have inner := positive_spec d (v := J.score) (H := H) (s := z) G space hn hk hy he small inv
+    have inner := positive_spec d (v := J.score) (H := H) (s := z) G space hn hk hy he small (inv useful)
       (ratio hn) placed.right.yes rfl cells (by
         intro t good
         have eq : 0+(Flat.Block.cpu (setup d)).size+(Flat.Block.cpu (.skip : BatchCode)).size+2+
