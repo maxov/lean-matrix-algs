@@ -138,6 +138,26 @@ halts. Its consumer reads k and 2ᵇ from the prefix. The source starts with
 the buffer address, k and b. The [boundary test](../../Tests/Laplacian/Tickets.lean)
 checks skipped plateaus at zero and at an exact internal breakpoint.
 
+[General.automatic](Sparsification/Automatic.lean) takes only a graph and
+two real numbers, a tolerance 0 < ε ≤ 1 and a failure budget δ > 0.
+For every graph it returns a graph on the same vertices with relative
+energy error at most ε simultaneously for all potentials, except with
+probability at most δ. Missing answers and faults count as failures.
+Every positive output edge has positive weight in the input.
+The program rounds 7/δ and 1/ε up to powers of two K and Y, with a
+minimum of one. With L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉ the output has
+min(m, 192 n L Y²) records, at most 768 n L / ε².
+When m ≤ 192 n L Y², it returns the original input slice. The deadline
+then consists of tolerance conversion and seven times the compiler's
+polylogarithmic overhead. See the [two branches](../../Tests/Laplacian/GeneralSample.lean).
+
+The [integer-input version](Sparsification/AllGraphs.lean) uses the same
+clock analysis with K and Y supplied directly. Its input and output work
+are bounded by the connected expression below at n+1 vertices, m+n edges,
+accuracy parameter 2Y and spread bound 8Y(n+1)(m+1)W. The
+[real-tolerance resistance program](Resistance/Automatic.lean) uses the
+same input reader with failure parameter 5/δ.
+
 [Resistance.Resident.near_linear](Resistance/NearLinear.lean) takes the graph,
 K and Y and constructs a table for all pairs on connected positive support.
 For positive K and Y the joint relative error is 1/Y with failure at most

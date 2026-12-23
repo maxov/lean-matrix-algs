@@ -4,6 +4,7 @@ import Tests.Laplacian.Builder
 import Tests.Laplacian.Coalesce
 import Tests.Laplacian.Discrete
 import Tests.Laplacian.FixedSample
+import Tests.Laplacian.GeneralSample
 import Tests.Laplacian.Laplacian
 import Tests.Laplacian.Online
 import Tests.Laplacian.Recursive

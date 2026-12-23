@@ -8,7 +8,7 @@ bounds, integration and the complete build. Keep each lane in its worktree.
 ## Parallel priorities
 
 1. **Accelerated solves.** Spectral agent in `/tmp/lma-r23-spectral`,
-   `codex/research-spectral` then `codex/research-jl-fixed`.
+   `codex/research-spectral` (JL and projection in `codex/research-jl-fixed`).
    [Chebyshev](Algorithms/Solvers/README.md#preconditioned-chebyshev-iteration)
    now has a singular energy theorem, executable rational arrays and
    a tolerance-driven uniform exact-real program with time, logarithmic
@@ -17,8 +17,10 @@ bounds, integration and the complete build. Keep each lane in its worktree.
    [Koutis–Miller–Peng §9](https://arxiv.org/pdf/1003.2958v3#page=15).
    [Schur chains](Algorithms/Laplacian/Schur/Theory/Chain.lean) lift a
    smaller approximate inverse and price all recursive queries and edits.
-   Supplied chains still need construction and RAM execution. The
-   spectral agent has resumed this work. Conjugate gradient proves
+   Preparation and queries run over ℚ. Include `c97209c` before accepting
+   `97ac96d` because the earlier implementation rebuilt matrices on access.
+   Halving constructs a chain with a sharp factor-two comparison. Spectral
+   owns the RAM implementation. Conjugate gradient proves
    Krylov optimality, termination by rank and a guarded 24-register program.
    The sparse specialization solves consistent symmetric PSD systems in
    n passes without a supplied spectrum.
@@ -36,9 +38,11 @@ bounds, integration and the complete build. Keep each lane in its worktree.
    A resident RAM query uses sparse signed and absolute operators.
    The [operator builder](Algorithms/Graph/MaxFlow/BuildOperators.lean)
    charges 56 + 688·levels·edges instructions for both signed operators.
-   Next pay for adaptive thresholds, recovery and the full driver.
+   [Threshold decisions](Algorithms/Graph/MaxFlow/Decision.lean)
+   now use the resident query. Next integrate adaptive search and recovery,
+   then finish initial seeding, gap validation and the outer driver.
 3. **Random projections and sparsification.** Sketch agent in
-   `/tmp/lma-r23-sketch`, `codex/research-sketch-resident`. [JL](Algorithms/Matrix/README.md#random-sign-projections)
+   `/tmp/lma-r23-sketch`, `codex/research-sketch-cache`. [JL](Algorithms/Matrix/README.md#random-sign-projections)
    computes k from ε and δ and generates a shared sign table in one
    fixed program. All distances hold jointly with at most nk bit queries
    and nk+mk+15 changed cells.
@@ -59,8 +63,13 @@ bounds, integration and the complete build. Keep each lane in its worktree.
    Sketch is tightening resource bounds. [Augmentation](Algorithms/Laplacian/Sparsification/Theory/Augmentation.lean)
    joins all components to an anchor. Its RAM setup and projection preserve
    the sampled origin needed to exclude spurious intercomponent edges.
-   Supervisor is compiling the complete disconnected program in
-   `/tmp/lma-r23-cost` on `codex/research-sparsification-cost` after `00c48e4`.
+   [General.automatic](Algorithms/Laplacian/Sparsification/Automatic.lean)
+   reads graph, ε and δ, and bounds the output by both m and 768 n L / ε².
+   If sampling would not reduce the edge count the input is returned exactly.
+   [Automatic resistance](Algorithms/Laplacian/Resistance/Automatic.lean)
+   also takes field tolerances. Both results count timeout as failure.
+   Sketch is caching parameter literals to remove multiplicative compiler
+   overhead. Supervisor owns query bounds on the three sampling stages.
 
 ## Integration and resumption
 
@@ -68,14 +77,16 @@ bounds, integration and the complete build. Keep each lane in its worktree.
   through `4142a98`, `codex/end-to-end-flow` through `4c7c826` and
   `codex/jl-reduction` through `6a93b24`. The independent quadratic
   form variant `fdf7f22` overlaps with resistance estimates and is deferred.
-- Active lanes integrated through `0e4ddf9` and `fc751ac` (spectral),
-  `44449e5` (routing), `1df706d` (sketch). Skip duplicates `0f6057f`,
-  `1ca6894`, `30a4fe0` and `f1c1538`. Inspect worktree status first.
-- Complete `bash scripts/verify.sh` passed for `c974697` (2,647 modules),
-  `60426b7` (2,669), `6ea1d2a` (2,698) and `b00b881` (2,736). Reviews covered
-  fixed flow, JL, resistance laws, sampling and the connected driver.
-  Full verification running for the next integration. Regenerate roots via `python3 scripts/roots.py`,
-  manual test imports and the import map before the complete gate.
+- Complete gates passed for `c974697` (2,647 modules), `60426b7` (2,669),
+  `6ea1d2a` (2,698), `b00b881` (2,736) and `1bf30d9` (2,764). Reviews
+  covered fixed flow, JL, resistance laws and both sparsifiers.
+- Gate 7 after `9afa439` includes `97ac96d`, `fc751ac`, `9b39b3b`, `e6152d5`.
+  Gate 8 in `/tmp/lma-r23-cost`, `codex/research-sparsification-cost`,
+  tests `b2f7675`, `23f7c4e`, `002d1ea` and the fused square-root loop
+  `fb72ccf`. Bring over only the new commits after checking both trees.
+  Supervisor continues from `fb72ccf` in `/tmp/lma-r23-meter`,
+  `codex/research-sampling-queries`. Regenerate roots, test imports and
+  import map and run `bash scripts/verify.sh` on integration.
 - Require one program with correctness through halt, preparation, allocation,
   copying, output, instruction count, width, peak space, randomness and joint
   failure probability. Report supplied inputs and conditional reductions.

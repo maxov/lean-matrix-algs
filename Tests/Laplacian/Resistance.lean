@@ -1,4 +1,3 @@
-import Algorithms.Laplacian.Resistance.NearLinear
 import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Resistance.Random
