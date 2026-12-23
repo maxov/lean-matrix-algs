@@ -33,24 +33,6 @@ theorem rounded {x : ℝ} (hd : 0 < δ) : x / round (x/δ) ≤ δ := by
 def build (D : Driver r) (c : ℕ) := D.withSetup (setup D.room c)
 
 /-- Front end shared by estimators with a reference failure bound c/K. -/
-theorem from_reference {family : Dimensions → Flat.Block 32} (D : Driver r)
-    (sim : D.Compiled family i) (G : Graph n m) (ret : Fin 32) (P : Exit 32 → Prop)
-    (fuel : ℕ) (he : 0 < ε) (hd : 0 < δ)
-    (hn : n < 2^w) (cap : COO.width m+2 < 2^w)
-    (hk : round (c/δ) < 2^w) (hy : round (1/ε) < 2^w)
-    (srcFit : (family (dims n m c ε δ)).size < 2^w)
-    (wide : Parameters.width (dims n m c ε δ).size i ≤ w)
-    (fit : (build D c).size < 2^w) (two : 2^1 < 2^w)
-    (reference : let d := dims n m c ε δ
-      (Trial.check (family d) ret P 0).risk (Source.coin w two) fuel
-        (0,initialState 32 (request G d.K d.Y)) ≤ c / d.K) :
-    CheckedOn ((build D c).program (D.out ret)) w
-      (Driver.runtime (dims n m c ε δ) i fuel (cost c ε δ)) (input G ε δ)
-      (observe D.enough P) δ :=
-  D.correctFrom (dims n m c ε δ) G ret P fuel sim (input_fits G hn cap)
-    (setup_spec G D.room c he hd hn cap hk hy) srcFit wide fit two
-    (reference.trans (rounded hd))
-
 theorem from_reference_cached {literals : ℕ} {family : Dimensions → Flat.Block 32}
     (D : Driver r) (sim : D.Cached family i literals) (G : Graph n m) (ret : Fin 32)
     (P : Exit 32 → Prop) (fuel : ℕ) (he : 0 < ε) (hd : 0 < δ)

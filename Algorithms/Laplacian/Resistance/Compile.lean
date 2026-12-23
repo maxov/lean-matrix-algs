@@ -7,7 +7,7 @@ The one-time dimension scan takes fifteen steps. -/
 noncomputable section
 namespace GraphAlgorithms.Graph.Resistance.Request
 open MatrixAlgorithms RAMLib RAMLib.Online RAMLib.Online.Flat
-open RAMLib.Parameters (Linked time one_le_time)
+open RAMLib.Parameters (Linked time)
 open Cslib.GenericRAM.Algebraic
 variable {n m r w i : ℕ} {family : Dimensions → Flat.Block 32}
 
@@ -80,43 +80,24 @@ def code : Flat.Block r := .seq (.cpu (measure D.room)) D.body
 def out := Registers.initial D.enough ret
 def list := D.code.program (D.out ret)
 
-def CompiledWith (family : Dimensions → Flat.Block 32) (i : ℕ)
-    (slow extra : Dimensions → ℕ) :=
-  ∀ (d : Dimensions) (s : Source), Parameters.width d.size i ≤ s.width →
-    Sim s (Linked Dimensions.bank d D.enough) (family d) D.body (slow d) (extra d)
-
-def Compiled (family : Dimensions → Flat.Block 32) (i : ℕ) :=
-  D.CompiledWith family i (fun d => time d.size i) (fun d => time d.size i)
-
 def Cached (family : Dimensions → Flat.Block 32) (i count : ℕ) :=
-  D.CompiledWith family i (fun _ => 1) (fun d => count*time d.size i)
-
-theorem compile (uniform : Parameters.Uniform Dimensions.bank family) :
-    ∃ r i, ∃ D : Driver r, D.Compiled family i := by
-  obtain ⟨i,build⟩ := uniform
-  obtain ⟨body,sim⟩ := build (56+i) (by omega)
-  exact ⟨_,i,⟨by omega,body⟩,sim⟩
-
-def runtime (i fuel setup : ℕ) := setup+(time d.size i*fuel+time d.size i)
-
-def clock (i fuel : ℕ) := 15+(time d.size i*fuel+time d.size i)
+  ∀ (d : Dimensions) (s : Source), Parameters.width d.size i ≤ s.width →
+    Sim s (Linked Dimensions.bank d D.enough) (family d) D.body 1 (count*time d.size i)
 
 def withSetup (init : CPU r) : Flat.Block r := .seq (.cpu init) D.body
 
 def cachedTime (i count fuel setup : ℕ) := setup+(fuel+count*time d.size i)
 
-variable {slow extra : Dimensions → ℕ}
-
-theorem linkFromWith {init : CPU r} {setup : ℕ} {xs : Cells}
-    (sim : D.CompiledWith family i slow extra) (positive : 1 ≤ slow d)
+theorem linkCached {x : Flat.Data 32} {count : ℕ} {init : CPU r} {setup : ℕ} {xs : Cells}
+    (sim : D.Cached family i count)
     (ready : ∃ y, Cslib.GenericRAM.Exec w init (initialState r xs) y setup ∧
-      Linked Dimensions.bank d D.enough (initialState 32 (request G d.K d.Y)) y)
+      Linked Dimensions.bank d D.enough x y)
     (srcFit : (family d).size < 2^w) (wide : Parameters.width d.size i ≤ w)
     (fit : (D.withSetup init).size < 2^w) (two : 2^1 < 2^w) :
     let s := Source.coin w two
     (Trial.check (D.withSetup init) (D.out ret) (observe D.enough P) 0).risk s
-      (setup+(slow d*fuel+extra d)) (0,initialState r xs) ≤
-    (Trial.check (family d) ret P 0).risk s fuel (0,initialState 32 (request G d.K d.Y)) := by
+      (cachedTime d i count fuel setup) (0,initialState r xs) ≤
+    (Trial.check (family d) ret P 0).risk s fuel (0,x) := by
   let s := Source.coin w two
   let old := Trial.check (family d) ret P 0
   let new := Trial.check (D.withSetup init) (D.out ret) (observe D.enough P) 0
@@ -125,9 +106,10 @@ theorem linkFromWith {init : CPU r} {setup : ℕ} {xs : Cells}
   obtain ⟨y,go,rel⟩ := ready
   have path := dst.left.cpu go
   change new.risk s _ _ ≤ old.risk s _ _
-  rw [Trial.path _ path (show setup ≤ setup+(slow d*fuel+extra d) by omega)]
-  apply sim d s wide src dst.right (H := fuel) (B := 0) positive le_rfl
-    _ _ y rel _ le_rfl _ (by simp only [zero_add]; omega)
+  unfold cachedTime
+  rw [Trial.path _ path (show setup ≤ setup+(fuel+count*time d.size i) by omega)]
+  apply sim d s wide src dst.right (H := fuel) (B := 0) le_rfl le_rfl
+    _ _ y rel _ le_rfl _ (by simp only [zero_add,one_mul]; omega)
   intro a b h j _ l lt
   rw [zero_add,zero_add]
   change new.risk s _ ((D.withSetup init).size,b) ≤ _
@@ -138,25 +120,25 @@ theorem linkFromWith {init : CPU r} {setup : ℕ} {xs : Cells}
     rw [eq]
     simp only [observe,h.data]
     exact good
-  have enough := (Nat.mul_pos positive pos).trans_le lt
+  have enough := (Nat.mul_pos Nat.one_pos pos).trans_le lt
   rw [Trial.halt _ ((D.withSetup init).halt (D.out ret) fit (eq.symm ▸ valid)) enough]
   simp [new,Trial.check,ans]
 
-theorem correctFromWith {δ : ℝ} {init : CPU r} {setup : ℕ} {xs : Cells}
-    (sim : D.CompiledWith family i slow extra) (positive : 1 ≤ slow d) (input : InputFits w xs)
+theorem correctAfter {x : Flat.Data 32} {count : ℕ} {δ : ℝ} {init : CPU r} {setup : ℕ} {xs : Cells}
+    (sim : D.Cached family i count) (input : InputFits w xs)
     (ready : ∃ y, Cslib.GenericRAM.Exec w init (initialState r xs) y setup ∧
-      Linked Dimensions.bank d D.enough (initialState 32 (request G d.K d.Y)) y)
+      Linked Dimensions.bank d D.enough x y)
     (srcFit : (family d).size < 2^w) (wide : Parameters.width d.size i ≤ w)
     (fit : (D.withSetup init).size < 2^w) (two : 2^1 < 2^w)
     (reference : (Trial.check (family d) ret P 0).risk (Source.coin w two) fuel
-      (0,initialState 32 (request G d.K d.Y)) ≤ δ) :
-    CheckedOn ((D.withSetup init).program (D.out ret)) w (setup+(slow d*fuel+extra d)) xs
+      (0,x) ≤ δ) :
+    CheckedOn ((D.withSetup init).program (D.out ret)) w (cachedTime d i count fuel setup) xs
       (observe D.enough P) δ := by
   let S := Source.coin w two
   let start := (0,initialState r xs)
-  let T := setup+(slow d*fuel+extra d)
+  let T := cachedTime d i count fuel setup
   let c := (D.withSetup init).program (D.out ret)
-  have risk := (D.linkFromWith d G ret P fuel sim positive ready srcFit wide fit two).trans reference
+  have risk := (D.linkCached d ret P fuel sim ready srcFit wide fit two).trans reference
   rw [Trial.check_zero] at risk
   refine ⟨two,?_,input,workspace ..,allowed (step S c) T start,?_,?_,risk⟩
   · simpa [Flat.Block.program] using Nat.succ_le_of_lt fit
@@ -164,18 +146,6 @@ theorem correctFromWith {δ : ℝ} {init : CPU r} {setup : ℕ} {xs : Cells}
     exact (queries S c start T z hz).trans (by change T/10*1 ≤ T/10; simp)
   intro z hz
   exact (within (step S c) T start z hz).1
-
-theorem correctFrom {δ : ℝ} {init : CPU r} {setup : ℕ} {xs : Cells}
-    (sim : D.Compiled family i) (input : InputFits w xs)
-    (ready : ∃ y, Cslib.GenericRAM.Exec w init (initialState r xs) y setup ∧
-      Linked Dimensions.bank d D.enough (initialState 32 (request G d.K d.Y)) y)
-    (srcFit : (family d).size < 2^w) (wide : Parameters.width d.size i ≤ w)
-    (fit : (D.withSetup init).size < 2^w) (two : 2^1 < 2^w)
-    (reference : (Trial.check (family d) ret P 0).risk (Source.coin w two) fuel
-      (0,initialState 32 (request G d.K d.Y)) ≤ δ) :
-    CheckedOn ((D.withSetup init).program (D.out ret)) w (runtime d i fuel setup) xs
-      (observe D.enough P) δ := by
-  exact D.correctFromWith d G ret P fuel sim one_le_time input ready srcFit wide fit two reference
 
 theorem correctFromCached {count : ℕ} {δ : ℝ} {init : CPU r} {setup : ℕ} {xs : Cells}
     (sim : D.Cached family i count) (input : InputFits w xs)
@@ -187,18 +157,7 @@ theorem correctFromCached {count : ℕ} {δ : ℝ} {init : CPU r} {setup : ℕ} 
       (0,initialState 32 (request G d.K d.Y)) ≤ δ) :
     CheckedOn ((D.withSetup init).program (D.out ret)) w (cachedTime d i count fuel setup) xs
       (observe D.enough P) δ := by
-  have ok := D.correctFromWith d G ret P fuel sim le_rfl input ready srcFit wide fit two reference
-  simpa only [cachedTime,one_mul] using ok
-
-theorem correct {δ : ℝ} (sim : D.Compiled family i)
-    (hn : d.n < 2^w) (hk : d.K < 2^w) (hy : d.Y < 2^w) (cap : COO.width d.m+2 < 2^w)
-    (srcFit : (family d).size < 2^w) (wide : Parameters.width d.size i ≤ w)
-    (fit : D.code.size < 2^w) (two : 2^1 < 2^w)
-    (reference : (Trial.check (family d) ret P 0).risk (Source.coin w two) fuel
-      (0,initialState 32 (request G d.K d.Y)) ≤ δ) :
-    Correct D.enough (D.list ret) w (clock d i fuel) G d.K d.Y P δ := by
-  exact D.correctFrom d G ret P fuel sim (request_fits G hn hk hy cap)
-    (measure_spec d G D.room hn hk hy cap) srcFit wide fit two reference
+  exact D.correctAfter d ret P fuel sim input ready srcFit wide fit two reference
 
 theorem correctCached {count : ℕ} {δ : ℝ} (sim : D.Cached family i count)
     (hn : d.n < 2^w) (hk : d.K < 2^w) (hy : d.Y < 2^w) (cap : COO.width d.m+2 < 2^w)

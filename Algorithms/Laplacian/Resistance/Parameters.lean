@@ -43,19 +43,4 @@ theorem process_template (hh : Word E h) (hn : Word E n) (hm : Word E m) (hk : W
   unfold process install connect
   parameter_code
 
-theorem online_uniform (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
-    (hk : Word E K) (hy : Word E Y) :
-    Uniform E (fun x => online (h x) (n x) (m x) (r x) (K x) (Y x)) := by
-  have copies := logCopies_word hn hk
-  have off := Machine.Stream.poolOffset_word hn hm copies
-  exact .seq (.generate slots ((hh.add (.const 24)).add off)
-      (Discrete.count_word hn hm copies hk) (Discrete.bits_word hn hm copies hk))
-    (.seq (.generate slots (tapeBase_word hm) (hr.mul hm) (.const 1))
-      (.cpu (process_template hh hn hm hk hy)))
-
-theorem onlineScores_uniform (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
-    (hk : Word E K) (hy : Word E Y) :
-    Uniform E (fun x => onlineScores (h x) (n x) (m x) (r x) (K x) (Y x)) :=
-  .seq (online_uniform hh hn hm hr hk hy) (.fixed _)
-
 end GraphAlgorithms.Graph.Resistance

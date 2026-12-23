@@ -22,16 +22,6 @@ def returned (h : G.PositiveConnected) (r v : ℕ) (ε : ℝ) (x : Exit 32) :=
   ∃ A : Dense.Mat r n, x.1 = x.2.regs 23 ∧ slice 23 answerEnc v (answer G A) x.2 ∧
     ∀ u j, |estimate A u j / G.unitWeight - value h u j| ≤ ε * value h u j
 
-theorem allPairs_uniform {α : Type} {p : ℕ} {E : Parameters.Context α p}
-    {n m K Y : α → ℕ} (hn : Parameters.Word E n) (hm : Parameters.Word E m)
-    (hk : Parameters.Word E K) (hy : Parameters.Word E Y) :
-    Parameters.Uniform E (fun x => allPairs (n x) (m x)
-      (rows (n x^2) (K x) (Y x)) (K x) (Y x)) := by
-  have hr : Parameters.Word E (fun x => rows (n x^2) (K x) (Y x)) := by
-    unfold rows levels
-    parameter_arith
-  exact .seq (online_uniform (batchEnd_word hn hm hr) hn hm hr hk hy) (.fixed _)
-
 theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)

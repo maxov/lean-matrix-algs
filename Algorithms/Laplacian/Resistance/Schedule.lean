@@ -66,9 +66,6 @@ theorem schedule_spec (G : Graph d.n d.m) (hy : 0 < d.Y) (fit : d.Y < 2^w)
 def build : Online.Flat.Block 32 :=
   .seq (.cpu d.schedule) (allPairs d.n d.m d.count d.K d.Y)
 
-theorem uniform : Parameters.Uniform bank build :=
-  .seq (.cpu schedule_template) (allPairs_uniform args.1 args.2.1 args.2.2.1 args.2.2.2)
-
 def fuel (W : ℝ) := 12+(onlineCost d.n d.m d.count d.K d.Y W d.tolerance+18)
 
 open Online Online.Flat in
