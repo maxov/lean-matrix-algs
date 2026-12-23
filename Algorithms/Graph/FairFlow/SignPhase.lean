@@ -40,13 +40,8 @@ theorem WithScale.build {z : Data 25} {before : ℕ → ℕ ⊕ ℝ} (h : G.With
     (room : G.approximatorLimit < 2^w) :
     ∃ u, GenericRAM.ExecWithin w (finishUsing G.approximatorCode) z u
         (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
-      G.ApproxOutput (u.regs 6,u) ∧ ∀ j, G.reserved ≤ j → u.mem j = before j := by
-  obtain ⟨u,go,base,tape,out⟩ := RawOutput.approximatorUsing (s := z) h rfl (G.approximator_rows room)
-    forest_limit room
-  refine ⟨_,go,out.output base,?_⟩
-  intro j hj
-  unfold reserved at hj
-  exact (out.keep j (by omega) (.inr (by omega))).trans (h.2.2.1 j (by omega))
+      G.ApproxOutput (u.regs 6,u) ∧ ∀ j, G.reserved ≤ j → u.mem j = before j :=
+  RawOutput.build (z := z) h rfl room
 
 theorem signPhase_spec {pre : MatrixAlgorithms.Block} {δ : ℝ}
     (run : GenericRAM.ExecWithin w pre (MatrixAlgorithms.initial xs) a U)

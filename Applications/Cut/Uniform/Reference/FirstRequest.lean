@@ -34,6 +34,12 @@ def reserve (n m k p : ℕ) :=
     (max (Assembly.front n m (rateBase n m k p)+2^ticketWidth n)
       (updateBase n m k p+24+2^Pricing.updateBits n m k))
 
+theorem rate_room (fit : reserve n m k p < 2^w) :
+    rateBase n m k p + m + m + n < 2^w := by
+  have room := (max_lt_iff.mp fit).1
+  unfold Assembly.bound Assembly.front Assembly.next Assembly.buffer at room
+  omega
+
 theorem update_room (fit : reserve n m k p < 2^w) :
     updateBase n m k p+24+2^Pricing.updateBits n m k < 2^w :=
   (max_lt_iff.mp (max_lt_iff.mp fit).2).2
@@ -123,10 +129,8 @@ theorem loaded (out : Packed G H w t p ps y) (safe : bufferEnd H ≤ p)
       (.seq (Numerical.Board.prepare N M (H.autoBits+1) p) (Numerical.Board.submit N M (H.autoBits+1) p))
       y.2 z.2 (Assembly.time N M+4+(21*M+38*N+85)) ∧ z.1 = y.1 ∧ z.1 = z.2.regs 8 ∧
       NumericalLayout G edges hn conn cert ps loss (Numerical.Board.Loaded p w z) := by
-  obtain ⟨d,prep,reg,_,layout⟩ := ready out safe (by
-    have room := (max_lt_iff.mp room).1
-    unfold Assembly.bound Assembly.front Assembly.next Assembly.buffer at room
-    omega) h
+  obtain ⟨d,prep,reg,_,layout⟩ :=
+    ready out safe (Numerical.Board.rate_room room) h
   obtain ⟨cost,cap,solver,probe,lay,lo,good,input⟩ := layout
   have eq := out.1
   rw [← eq] at room

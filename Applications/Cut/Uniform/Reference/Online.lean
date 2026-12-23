@@ -73,6 +73,12 @@ def FromRows (loopfree : ∀ e, G.src e ≠ G.dst e) (t : ℝ) (F : Side ℝ vs)
 
 variable {t : ℝ} {F : Side ℝ (List.finRange n)}
 
+/-- The rounded capacities fit the hierarchy depth chosen for the original graph. -/
+theorem rounded_depth (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
+    (cert : Clipping.Certificate vs es G.src G.dst G.weight t F) :
+    (Work.roundedNetwork G.src G.dst cert).Input (Work.hierarchyDepth n) := by
+  simpa only [List.length_finRange] using Work.rounded_input (graph G edges) (by simpa using hn) cert
+
 theorem from_rows (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
     (pos : ∀ e, 0 < G.weight e) (conn : Network.Connected es G.src G.dst)
     (cert : Clipping.Certificate vs es G.src G.dst G.weight t F)
@@ -82,8 +88,7 @@ theorem from_rows (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
       controllerRisk G F out ≤ ((n:ℝ)^c)⁻¹ ∧
       finiteRisk G F c out ≤ ((n:ℝ)^c)⁻¹ + 1 / 2^(bits n*c) := by
   let H := Work.roundedNetwork G.src G.dst cert
-  have input : H.Input (Work.hierarchyDepth n) := by
-    simpa only [List.length_finRange] using Work.rounded_input (graph G loopfree) (by simpa using hn) cert
+  have input := rounded_depth G hn loopfree cert
   obtain ⟨base,ps,rows,len,approx⟩ := ok.rows
   let ls := List.finRange ps.length
   let owner := numbered ps
@@ -153,8 +158,7 @@ theorem online_of_certificate (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.ds
             1/2^H.autoBits + (((n:ℝ)^c)⁻¹ + 1 / 2^(bits n*c)) := by
   classical
   let H := Work.roundedNetwork G.src G.dst cert
-  have input : H.Input (Work.hierarchyDepth n) := by
-    simpa only [List.length_finRange] using Work.rounded_input (graph G loopfree) (by simpa using hn) cert
+  have input := rounded_depth G hn loopfree cert
   have pick (y : Exit 25) : ∃ out, H.ApproxOutput y →
       FromRows G loopfree t F H y c sdd out ∧
       controllerRisk G F out ≤ ((n:ℝ)^c)⁻¹ ∧

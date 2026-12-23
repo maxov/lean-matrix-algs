@@ -1,5 +1,4 @@
 import Applications.Cut.Uniform.Reference.PreparedGame
-import Computation.Random.Online.Extend
 
 /-! Run from the original cells through the first full numerical turn
 on one clock. The same physical board witnesses the setup and the rate
@@ -19,8 +18,7 @@ def firstTurnTime (H : Net) :=
   deadline H + (Numerical.Board.turnTime (source H) N M (H.autoBits+1) + 1)
 
 theorem combined_fit (H : Net) : (withTurn H).size < 2^(source H).width :=
-  lt_of_le_of_lt ((le_max_left ..).trans (le_max_right ..)) (Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide)
-    ((le_max_right ..).trans (le_max_right ..))))
+  (width_spec H).2.2.1
 
 variable {t : ℝ} {F : Side ℝ (List.finRange n)} (cert : Clipping.Certificate (List.finRange n) (List.finRange m) G.src G.dst G.weight t F)
     (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
@@ -114,17 +112,9 @@ theorem firstTurn (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
   let conn := (connected_iff G edges pos).mpr connected
   obtain ⟨t,F,cert,ok⟩ := build G hn edges pos conn density
   let H := roundedNetwork G.src G.dst cert
-  let prog := (withTurn H).program 8
-  let x := (0,start25 G.network.rawCells)
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
-  refine ⟨t,F,cert,ok.1,firstTurnTime_le hn density input,workspace ..,allowed (step (source H) prog) (firstTurnTime H) x,?_⟩
-  have place := (Placed.top (s := source H) (withTurn H) 8 (combined_fit H)).left
-  have bound := place.extend (x := x) 8 (Output G cert edges hn conn)
-    (v := failureScore (TurnComplete G cert edges hn conn)) rfl (by unfold Numerical.Board.turnRisk Work.share; positivity : 0 ≤ Numerical.Board.turnRisk n)
-    (fun _ => finish_turn G cert edges hn conn) (deadline H) (firstTurnTime H) le_rfl le_rfl
-  rw [failureScore_cost,failureScore_cost] at bound
-  apply bound.trans
-  exact (add_le_add ok.2.2.2.2 (Numerical.Board.turnRisk_le hn)).trans (setup_risk hn H)
+  have input := rounded_depth G hn edges cert
+  exact ⟨t,F,cert,ok.continueWith (combined_fit H) (firstTurnTime_le hn density input)
+    (by unfold Numerical.Board.turnRisk Work.share; positivity) (Numerical.Board.turnRisk_le hn)
+    (fun _ => finish_turn G cert edges hn conn)⟩
 
 end UniformCut.RAM.Hierarchy

@@ -34,26 +34,17 @@ theorem Program.correct (P : Program r) (compiled : P.Compiled k)
       width n k ≤ w ∧ P.code.size < 2^w ∧ Space d w) :
     Correct P.list w (clock k n m) G := by
   let conn := (connected_iff G edges pos).mpr connected
-  obtain ⟨t,F,cert,call⟩ := preprocessAt_spec G hn edges pos conn density
+  obtain ⟨t,F,cert,call⟩ := Hierarchy.stage_spec G hn edges pos conn density
   let H := roundedNetwork G.src G.dst cert
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
+  have input := rounded_depth G hn edges cert
   have le : H.autoBits ≤ Family.largest n := hierarchy_autoBits_le hn input
   let d : Dimensions := ⟨n,m,H.autoBits,hn,density,le⟩
   obtain ⟨wide,fit,space⟩ := large d rfl rfl
-  have room : savedEnd (offset n) n m < 2^w := space.saved
-  have base : Family.base n m ≤ offset n := base_le d
-  have init := RAMLib.Algebraic.exec_word (s := initial G.network.rawCells) (dst := 21)
-    (by unfold savedEnd at room; omega : offset n < 2^w)
-  obtain ⟨a,prep,data,_⟩ := call (s := (initial G.network.rawCells).set 21 (.inl (offset n)))
-    rfl rfl (initial_slice _) ((le_max_left ..).trans base) room
+  obtain ⟨valid,a,ready,data⟩ := call ((le_max_left ..).trans (base_le d)) space.saved
   have total := Family.time_le hn density input
-  have first := sampling (wide := space.wide) le space total (init.within.seq prep) data
+  have first := sampling (wide := space.wide) le space total ready data
   have bound := P.link d G (s := signSource w space.wide) fit space compiled wide first
     (fun z good => ⟨good.2,solving edges pos conn le space total data z good.1⟩)
-  have valid := Edges.graph_fits G.network.indexed
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega : Fintype.card (Fin n) < 2^w)
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega)
   refine ⟨space.wide,?_,valid,workspace ..,allowed (step (signSource w space.wide) P.list)
     (clock k n m) (0,Program.start r G.network.rawCells),?_⟩
   · simpa [Program.list,Flat.Block.program] using Nat.succ_le_of_lt fit

@@ -1,4 +1,5 @@
 import Applications.Cut.Uniform.Reference.Hierarchy
+import Computation.Random.Online.Extend
 
 /-! Charge preprocessing, hierarchy construction, test selection, pricing
 and the first solver request to one clock. Use the same partitions and original input in the mathematical
@@ -52,6 +53,44 @@ theorem deadline_le {H : Congestion.Network (Fin n) (Fin m)} (hn : 2 ≤ n)
     rw [mul_assoc,← pow_succ]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (by decide)))
 
+section
+open RAMLib RAMLib.Online Cslib
+open GraphAlgorithms.Congestion.Network (start25)
+variable {G} {t : ℝ} {F : Side ℝ (List.finRange n)} {cert : Clipping.Certificate (List.finRange n) (List.finRange m) G.src G.dst G.weight t F}
+    {edges : ∀ e, G.src e ≠ G.dst e} {hn : 2 ≤ n} {conn : Network.Connected (List.finRange m) G.src G.dst}
+local notation "net" => roundedNetwork G.src G.dst cert
+
+/-- Replace the halt after the first solver request by a verified continuation.
+The continuation runs on the actual board, with the original bit source.
+Its deadline includes the new halt. A bad hierarchy is charged only once. -/
+theorem Contract.continueWith {post : Flat.Block 25} {goal : Exit 25 → Prop} {T cap : ℕ} {δ : ℝ}
+    (setup : Contract G cert edges hn conn)
+    (fit : ((code net).seq post).size < 2^(source net).width)
+    (time : deadline net + T ≤ cap)
+    (nn : 0 ≤ δ) (small : δ ≤ 3*((n:ℝ)^5)⁻¹)
+    (done : ∀ y, Output G cert edges hn conn y →
+      GenericRAM.Algebraic.real.validMove (source net).width y.1 = true →
+      Bound (step (source net) (((code net).seq post).program 8)) (failureScore goal)
+        ((code net).size,y.2) (deadline net+T) T δ) :
+    let prog := ((code net).seq post).program 8
+    let x := (0,start25 G.network.rawCells)
+    let clock := deadline net + T
+    let z := Online.run (step (source net) prog) clock x
+    GenericRAM.Algebraic.InputFits (source net).width G.network.rawCells ∧
+      clock ≤ cap ∧ Workspace (source net) prog x clock (clock+9) ∧
+      OracleComp.QueriesSatisfy (· = 1) z ∧
+      z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (goal y))) ≤ ((n:ℝ)^3)⁻¹ := by
+  let prog := ((code net).seq post).program 8
+  let x := (0,start25 G.network.rawCells)
+  refine ⟨setup.1,time,workspace ..,allowed (step (source net) prog) (deadline net+T) x,?_⟩
+  have place := (Placed.top (s := source net) ((code net).seq post) 8 fit).left
+  have bound := place.extend (x := x) 8 (Output G cert edges hn conn)
+    (v := failureScore goal) rfl nn done (deadline net) (deadline net+T) le_rfl le_rfl
+  rw [failureScore_cost,failureScore_cost] at bound
+  exact bound.trans ((add_le_add setup.2.2.2.2 small).trans (setup_risk hn net))
+
+end
+
 theorem numerical (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
     (pos : ∀ e, 0 < G.weight e) (connected : ∀ S, Cut.Valid S → 0 < Cut.capacity G S)
     (density : m ≤ n^2) :
@@ -66,8 +105,7 @@ theorem numerical (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
   have conn := (connected_iff G edges pos).mpr connected
   obtain ⟨t,F,cert,ok⟩ := build G hn edges pos conn density
   let H := roundedNetwork G.src G.dst cert
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
+  have input := rounded_depth G hn edges cert
   refine ⟨t,F,cert,ok,deadline_le hn density input,?_⟩
   exact numerical_from hn H (P := Output G cert edges hn conn) (z := run G H) ok.2.2.2.2
     (Result G cert edges hn conn) (fun _ h => h)

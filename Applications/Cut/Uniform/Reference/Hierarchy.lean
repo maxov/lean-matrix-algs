@@ -20,6 +20,25 @@ def base (H : Net) :=
 def stage (q : ℕ) : MatrixAlgorithms.Block :=
   .seq (.op (.const 21 (.word q))) preprocessAt
 
+/-- Start from the original encoding. The scale and the certificate are
+independent of the width and the address chosen for the saved graph. -/
+theorem stage_spec (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
+    (pos : ∀ e, 0 < G.weight e) (conn : Network.Connected es G.src G.dst) (density : m ≤ n^2) :
+    ∃ (t : ℝ) (F : Side ℝ vs) (cert : Clipping.Certificate vs es G.src G.dst G.weight t F),
+      ∀ {q w : ℕ}, COO.width m + Kruskal.space n m ≤ q → savedEnd q n m < 2^w →
+        GenericRAM.Algebraic.InputFits w G.network.rawCells ∧
+        ∃ a, GenericRAM.ExecWithin w (stage q) (initial G.network.rawCells) a
+          (1+preprocessTime n m) ∧ Prepared G q cert a := by
+  obtain ⟨t,F,cert,call⟩ := preprocessAt_spec G hn edges pos conn density
+  refine ⟨t,F,cert,?_⟩
+  intro q w safe room
+  have init := RAMLib.Algebraic.exec_word (s := initial G.network.rawCells) (dst := 21)
+    (by unfold savedEnd at room; omega : q < 2^w)
+  obtain ⟨a,prep,data,_⟩ := call (s := (initial G.network.rawCells).set 21 (.inl q))
+    rfl rfl (initial_slice _) safe room
+  refine ⟨Edges.graph_fits G.network.indexed ?_ ?_,a,init.within.seq prep,data⟩ <;>
+    rw [Fintype.card_fin] <;> unfold savedEnd at room <;> omega
+
 def finishAt (H : Net) (q : ℕ) : CPU 25 := .seq (pack H q)
   (.seq (Numerical.Board.prepare (Fintype.card (Fin n)) (Fintype.card (Fin m)) (H.autoBits+1) q)
     (Numerical.Board.submit (Fintype.card (Fin n)) (Fintype.card (Fin m)) (H.autoBits+1) q))
@@ -48,6 +67,15 @@ def width (H : Net) :=
   max (inputWidth H.autoBits (Fintype.card (Fin n)) (Fintype.card (Fin m)))
     (max (ticketWidth (Fintype.card (Fin n)))
       ((max (max (storage H) (H.autoBits+1+1)) (programSize H)).log2+1))
+
+theorem width_spec (H : Net) :
+    storage H < 2^width H ∧ H.autoBits+1+1 < 2^width H ∧
+      (withTurn H).size < 2^width H ∧ (algorithm H).size < 2^width H := by
+  have fit : max (max (storage H) (H.autoBits+1+1)) (programSize H) < 2^width H :=
+    Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide)
+      ((le_max_right ..).trans (le_max_right ..)))
+  obtain ⟨space,program⟩ := max_lt_iff.mp fit
+  exact ⟨(max_lt_iff.mp space).1,(max_lt_iff.mp space).2,max_lt_iff.mp program⟩
 
 def source (H : Net) : Source :=
   signSource (width H) ((inputSource H.autoBits (Fintype.card (Fin n)) (Fintype.card (Fin m))).fits.trans_le
@@ -110,9 +138,9 @@ theorem finishAt_spec {q w : ℕ} {a : D} {z : Data 25}
   have saved := saved_of_prepared G cert data (mem := z.mem) (fun i hi _ => mem i (keep.trans hi))
   have price : SparseTests.Pricing.upper (Fintype.card (Fin n)) (Fintype.card (Fin m))
       (H.autoBits+1) (q+n+COO.width m) < 2^w := by
-    have priceRoom := (max_lt_iff.mp priceRoom).1
-    unfold Assembly.bound Assembly.front Assembly.next Assembly.buffer Numerical.Board.rateBase at priceRoom
-    rw [Fintype.card_fin,Fintype.card_fin] at priceRoom ⊢
+    have board := Numerical.Board.rate_room priceRoom
+    unfold Numerical.Board.rateBase at board
+    simp only [Fintype.card_fin] at board ⊢
     unfold H
     omega
   obtain ⟨u,go,valid,⟨ps,out⟩,rest⟩ := pack_spec G H (t := t) hn ok saved.original saved.clipped
@@ -143,33 +171,21 @@ theorem build (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
     (pos : ∀ e, 0 < G.weight e) (conn : Network.Connected es G.src G.dst) (density : m ≤ n^2) :
     ∃ (t : ℝ) (F : Side ℝ vs) (cert : Clipping.Certificate vs es G.src G.dst G.weight t F),
       Contract G cert edges hn conn := by
-  obtain ⟨t,F,cert,call⟩ := preprocessAt_spec G hn edges pos conn density
+  obtain ⟨t,F,cert,call⟩ := stage_spec G hn edges pos conn density
   let H := Work.roundedNetwork G.src G.dst cert
   let q := base H
   let w := width H
-  have high : max (max (storage H) (H.autoBits+1+1)) (programSize H) < 2^w :=
-    Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide)
-      ((le_max_right ..).trans (le_max_right ..)))
-  obtain ⟨h,allFit⟩ := max_lt_iff.mp high
-  have fit : (code H).size < 2^w := lt_of_le_of_lt ((Nat.le_add_right ..).trans (le_max_left ..)) allFit
-  obtain ⟨space,levels⟩ := max_lt_iff.mp h
+  obtain ⟨space,levels,turn,_⟩ := width_spec H
+  have fit : (code H).size < 2^w := lt_of_le_of_lt (Nat.le_add_right ..) turn
   obtain ⟨room,priceRoom⟩ := max_lt_iff.mp space
   change savedEnd q n m < 2^w at room
   have safe : COO.width m + Kruskal.space n m ≤ q := (le_max_right ..).trans (le_max_right ..)
   have keep : H.reserved ≤ q := (le_max_left ..).trans (le_max_right ..)
   have endAt : H.approximatorLimit < 2^w := by
-    have : H.approximatorLimit ≤ H.reserved := le_max_left ..
+    have := H.limit_le_reserved
     unfold savedEnd at room
     omega
-  have init := RAMLib.Algebraic.exec_word (s := initial G.network.rawCells) (dst := 21)
-    (by unfold savedEnd at room; omega : q < 2^w)
-  obtain ⟨a,prep,data,_⟩ := call (s := (initial G.network.rawCells).set 21 (.inl q))
-    rfl rfl (initial_slice _) safe room
-  have ready : GenericRAM.ExecWithin w (stage q) (initial G.network.rawCells) a
-      (1+preprocessTime n m) := init.within.seq prep
-  have fits := Edges.graph_fits G.network.indexed
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega : Fintype.card (Fin n) < 2^w)
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega)
+  obtain ⟨fits,a,ready,data⟩ := call safe room
   have wide : 2^1 < 2^w := (source H).fits
   have pipe := H.throughHierarchy_spec (wide := wide) (xs := G.network.rawCells)
     (T := finishTime (Fintype.card (Fin n)) (Fintype.card (Fin m)) (H.autoBits+1))

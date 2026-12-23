@@ -50,18 +50,8 @@ theorem complete (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
   let conn := (connected_iff G edges pos).mpr connected
   obtain ⟨t,F,cert,ok⟩ := build G hn edges pos conn density
   let H := roundedNetwork G.src G.dst cert
-  let prog := (algorithm H).program 8
-  let x := (0,start25 G.network.rawCells)
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
-  refine ⟨t,F,cert,ok.1,totalTime_le hn density input,workspace ..,
-    allowed (step (source H) prog) (totalTime H) x,?_⟩
-  have place := (Placed.top (s := source H) (algorithm H) 8 (algorithm_fit H)).left
-  have bound := place.extend (x := x) 8 (Output G cert edges hn conn)
-    (v := failureScore (Answer G (width H))) rfl (by positivity : 0 ≤ 3*((n:ℝ)^5)⁻¹)
-    (fun y good _ => finish_game G cert edges hn conn good)
-    (deadline H) (totalTime H) le_rfl le_rfl
-  rw [failureScore_cost,failureScore_cost] at bound
-  exact bound.trans ((add_le_add ok.2.2.2.2 le_rfl).trans (setup_risk hn H))
+  have input := rounded_depth G hn edges cert
+  exact ⟨t,F,cert,ok.continueWith (algorithm_fit H) (totalTime_le hn density input)
+    (by positivity) le_rfl (fun _ good _ => finish_game G cert edges hn conn good)⟩
 
 end UniformCut.RAM.Hierarchy

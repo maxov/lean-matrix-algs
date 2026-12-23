@@ -61,21 +61,11 @@ theorem correct (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
     (pos : ∀ e, 0 < G.weight e) (connected : ∀ S, Cut.Valid S → 0 < Cut.capacity G S)
     (density : m ≤ n^2) : Correct G := by
   let conn := (connected_iff G edges pos).mpr connected
-  obtain ⟨t,F,cert,call⟩ := preprocessAt_spec G hn edges pos conn density
+  obtain ⟨t,F,cert,call⟩ := Hierarchy.stage_spec G hn edges pos conn density
   let H := roundedNetwork G.src G.dst cert
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
+  have input := rounded_depth G hn edges cert
   have le : H.autoBits ≤ largest n := hierarchy_autoBits_le hn input
-  have room := saved_fit n m
-  have init := RAMLib.Algebraic.exec_word (s := initial G.network.rawCells) (dst := 21)
-    (by unfold savedEnd at room; omega : (P) < 2^(W))
-  obtain ⟨a,prep,data,_⟩ := call (s := (initial G.network.rawCells).set 21 (.inl (P)))
-    rfl rfl (initial_slice _) (le_max_left ..) room
-  have ready : Cslib.GenericRAM.ExecWithin (W) (Hierarchy.stage (P)) (initial G.network.rawCells) a
-      (1+preprocessTime n m) := init.within.seq prep
-  have fits := Edges.graph_fits G.network.indexed
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega : Fintype.card (Fin n) < 2^(W))
-    (by rw [Fintype.card_fin]; unfold savedEnd at room; omega)
+  obtain ⟨fits,a,ready,data⟩ := call (le_max_left ..) (saved_fit n m)
   refine ⟨fits,workspace ..,allowed (step (src) (prog)) (clock n m) (0,start25 G.network.rawCells),?_⟩
   have place := (Placed.top (s := src) (code) 8 (program_fit n m)).left
   have run := signPhase_spec (G := H) (wide := wide n m) (xs := G.network.rawCells)

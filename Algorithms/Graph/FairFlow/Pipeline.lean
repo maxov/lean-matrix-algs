@@ -18,6 +18,27 @@ local notation "R" => approximatorRate (B)
 
 def reserved := max G.approximatorLimit (3 + G.tableStart + signCount B N)
 
+omit [DecidableEq V] [DecidableEq E] in
+theorem limit_le_reserved : G.approximatorLimit ≤ G.reserved := le_max_left ..
+
+variable {G} in
+/-- Resume from the sampled signs. Both the inline program and the program
+that branches on the scale keep the caller's data above the same limit. -/
+theorem RawOutput.build {before : ℕ → ℕ ⊕ ℝ} {y : Exit 24} {z : Data 25}
+    (raw : G.RawOutput enumV R y before) (state : view (localReg 1) z = y.2)
+    (room : G.approximatorLimit < 2^w) :
+    ∃ u, GenericRAM.ExecWithin w (finishUsing G.approximatorCode) z u
+        (finishCost N (Fintype.card ↥(live G.cap)) B R) ∧
+      G.ApproxOutput (u.regs 6,u) ∧ ∀ j, G.reserved ≤ j → u.mem j = before j := by
+  obtain ⟨u,go,base,tape,out⟩ := raw.approximatorUsing state (G.approximator_rows room)
+    forest_limit room
+  refine ⟨_,go,out.output base,?_⟩
+  intro j hj
+  unfold reserved at hj
+  have old := raw.2.2.1 j (by omega)
+  rw [← state] at old
+  exact (out.keep j (by omega) (.inr (by omega))).trans old
+
 def throughHierarchy (pre : MatrixAlgorithms.Block) (post : CPU 25) :=
   sampleAfter (.seq pre prepareSigns) (.seq (finishUsing G.approximatorCode) post)
 
@@ -52,14 +73,8 @@ theorem throughHierarchy_spec {wide : 2^1 < 2^w} {pre : MatrixAlgorithms.Block}
   apply fromPrepared (xs := xs) (H := R) (run.seq init) ready data
     (.seq (finishUsing G.approximatorCode) post) out result fit
   intro z y ok state
-  obtain ⟨u,go,base,tape,h⟩ := ok.approximatorUsing state (G.approximator_rows room)
-    forest_limit room
-  have keep (j) (hj : G.reserved ≤ j) : u.mem j = a.mem j := by
-    unfold reserved at hj
-    have old := ok.2.2.1 j (by omega)
-    rw [← state] at old
-    exact (h.keep j (by omega) (.inr (by omega))).trans old
-  obtain ⟨v,last,valid,res⟩ := finish u (h.output base) keep
+  obtain ⟨u,go,rows,keep⟩ := ok.build state room
+  obtain ⟨v,last,valid,res⟩ := finish u rows keep
   exact ⟨v,go.seq last,valid,res⟩
 
 end GraphAlgorithms.Congestion.Network

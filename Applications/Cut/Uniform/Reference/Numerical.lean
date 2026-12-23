@@ -77,8 +77,7 @@ theorem numerical_layout (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
               H.Approximates ps (qualityBound H.autoBits (confidence H.autoBits H.autoBits))) :
     ∃ loss, NumericalLayout G edges hn conn cert ps loss ∧ loss ≤ 3*((n:ℝ)^5)⁻¹ := by
   let H := roundedNetwork G.src G.dst cert
-  have input : H.Input (hierarchyDepth n) := by
-    simpa only [List.length_finRange] using rounded_input (graph G edges) (by simpa using hn) cert
+  have input := rounded_depth G hn edges cert
   let ls := List.finRange ps.length
   let is := List.finRange (countTests ps)
   have size : Fintype.card (Fin n) = (vs).length := by simp

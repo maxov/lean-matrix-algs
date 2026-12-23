@@ -1,5 +1,4 @@
 import Applications.Cut.Uniform.Reference.PreparedGame
-import Computation.Random.Online.Extend
 
 /-! The return value points to a cut mask in the same vertex order
 as the encoded input. Its approximation is stated on the given graph. -/
@@ -19,8 +18,7 @@ def totalTime (H : Net) :=
   deadline H + (Numerical.Board.playTime (source H) N M (H.autoBits+1) + 1)
 
 theorem algorithm_fit (H : Net) : (algorithm H).size < 2^(source H).width :=
-  lt_of_le_of_lt ((le_max_right ..).trans (le_max_right ..)) (Nat.lt_log2_self.trans_le
-    (Nat.pow_le_pow_right (by decide) ((le_max_right ..).trans (le_max_right ..))))
+  (width_spec H).2.2.2
 
 def Answer (w : ℕ) (y : Exit 25) :=
   ∃ (j : ℕ) (S : Finset (Fin n)), y.1 = .inl j ∧ j+n ≤ 2^w ∧

@@ -64,7 +64,7 @@ theorem installAt_spec {p w : ℕ} (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 
         exact_mod_cast (Routing.integer_range cert e).1)
   obtain ⟨free,keep⟩ := space_fit positive le
   have top : H.approximatorLimit < 2^w := by
-    have bound : H.approximatorLimit ≤ P := (le_max_left ..).trans keep
+    have bound := H.limit_le_reserved.trans keep
     unfold savedEnd at room
     omega
   obtain ⟨d,run,ok,mem⟩ := raw.build top
