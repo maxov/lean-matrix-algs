@@ -1,4 +1,4 @@
-import Algorithms.Graph.MaxFlow.Fixed.Verified
+import Algorithms.Graph.MaxFlow.Accelerated.Complexity
 
 /-! The exit guarantees in the original edge order, including the case
 of no positive-capacity path and an unused zero-capacity edge. -/
@@ -61,5 +61,38 @@ example : ∃ (r : ℕ) (code : Flat.Program r),
     D*((Fintype.card (Fin 2)+Fintype.card (Fin 4)+2^parallel.autoBits).log2+1),?_⟩
   intro ε pos hi
   exact ⟨_,(ok parallel 1 0 ε (by decide) pos hi).1⟩
+
+-- An optimality certificate can leave a crossing edge entirely unused.
+-- Here the second parallel edge carries one half in the reverse direction.
+example :
+    let f : Fin 4 → ℝ := ![0,-1/2,0,0]
+    MaxFlow.BoxSimplex.valid parallel 0 1 (1/2) {0} f = true ∧
+      parallel.accepts 0 1 (1+1/2) {0} f = false := by
+  intro f
+  constructor
+  · rw [MaxFlow.BoxSimplex.valid,decide_eq_true_eq,
+      scoreWith_zero _ _ _ _ _ (by unfold MaxFlow.BoxSimplex.penalty; exact le_max_right ..)]
+    refine ⟨by simp [Separates],fun i => ?_,?_,?_⟩
+    · fin_cases i <;> norm_num [parallel,f]
+    · ext i
+      fin_cases i <;> norm_num [Network.net,column,sent,cross,pair,parallel,f,Fin.sum_univ_succ]
+    norm_num [MaxFlow.BoxSimplex.penalty,Network.cut,cross,sent,parallel,f,Fin.sum_univ_succ]
+  rw [Bool.eq_false_iff]
+  intro eq
+  have bad := ((parallel.accepts_iff ..).mp eq).across 0
+  norm_num [parallel,cross,f] at bad
+
+example : ∃ (r : ℕ) (code : Flat.Program r),
+    (∃ w T, MaxFlow.BoxSimplex.Accelerated.Correct code w T empty 0 1 1) ∧
+    ∃ w, ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ T, MaxFlow.BoxSimplex.Accelerated.Correct code w T parallel 1 0 ε := by
+  obtain ⟨r,code,D,i,ok⟩ := MaxFlow.BoxSimplex.Accelerated.near_linear
+  obtain ⟨w,_,forEmpty⟩ := ok empty
+  obtain ⟨t,h,_⟩ := forEmpty 0 1 1 (by decide) (by norm_num) le_rfl
+  obtain ⟨w',_,forParallel⟩ := ok parallel
+  refine ⟨_,code,⟨_,_,h⟩,w',?_⟩
+  intro ε pos hi
+  obtain ⟨t',h',_⟩ := forParallel 1 0 ε (by decide) pos hi
+  exact ⟨_,h'⟩
 
 end GraphAlgorithms.Congestion.MaxFlowTests
