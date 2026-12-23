@@ -49,7 +49,8 @@ theorem stage_spec (len : ps.length = B+1)
     (past : G.tableStart ≤ r) (low : G.hierarchyBase+(B+1)*N ≤ r)
     (hm : Fintype.card E < 2^w) (room : endAt r N A (B+1) < 2^w) :
     ∃ t, ExecWithin w (stage N A (B+1) ((P)+2) G.hierarchyBase r) s t
-      (stageTime N A (B+1)) ∧ Staged G u v ps r D T L M δ c t := by
+      (stageTime N A (B+1)) ∧ Staged G u v ps r D T L M δ c t ∧
+      ∀ j, endAt r N A (B+1) ≤ j → t.mem j = s.mem j := by
   have eq : r+67+compactSize A = ownerBase r A := by unfold compactSize ownerBase; omega
   have bound := compact_end (G := G)
   have hk : A < 2^w := by unfold endAt ownerBase at room; omega
@@ -87,6 +88,9 @@ theorem stage_spec (len : ps.length = B+1)
     simp [head,keys]] at tail
   obtain ⟨params,graph⟩ := splitCells tail
   rw [params_length] at graph
-  exact ⟨_,move.seq run,config,params,graph,owners⟩
+  refine ⟨_,move.seq run,⟨config,params,graph,owners⟩,?_⟩
+  intro j hj
+  unfold endAt ownerSize at hj
+  exact (rest j (.inr hj)).trans (fr j (.inr (by omega)))
 
 end GraphAlgorithms.Congestion.Network.MaxFlow

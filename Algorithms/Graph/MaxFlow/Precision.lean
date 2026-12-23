@@ -51,28 +51,37 @@ private theorem grow_spec (w : ℕ) (i j : ℕ) (h : State ε i s) (eq : i+j = e
       ((exec_add (dst := 4) h.value h.value).seq
         (exec_add (s := a) (dst := 5) (a := 5) (b := 2) h.count h.one)) go,out,mem⟩
 
-def measure (q : ℕ) : Workspace.Program :=
-  .seq (.op (.const 0 (.word q))) <| .seq (.op (.load 1 0)) <|
+def measureBody : Workspace.Program :=
   .seq (.op (.const 2 (.rational 1))) <| .seq (.op (.alu .div 3 ![2,1])) <|
   .seq (.op (.const 4 (.rational 1))) <| .seq (.op (.const 5 (.rational 0))) grow
+
+theorem measureBody_spec (w : ℕ) (pos : 0 < ε) (input : s.regs 1 = .inr ε) :
+    ∃ t, Exec w measureBody s t (4*exponent ε+6) ∧ t.regs 1 = .inr ε ∧
+      t.regs 2 = .inr 1 ∧ t.regs 4 = .inr (inverse ε : ℝ) ∧
+      t.regs 5 = .inr ((inverse ε).log2 : ℝ) ∧ t.mem = s.mem := by
+  let d := s.set 2 (.inr 1)
+  let e := ((d.set 3 (.inr (1/ε))).set 4 (.inr 1)).set 5 (.inr 0)
+  have h : State ε 0 e := ⟨input,rfl,rfl,by rw [pow_zero]; rfl,by rw [Nat.cast_zero]; rfl⟩
+  obtain ⟨t,go,out,mem⟩ := grow_spec w 0 _ h (Nat.zero_add _)
+  have div := exec_div (s := d) (w := w) (dst := 3) (a := 2) (b := 1)
+    (x := 1) (y := ε) rfl input pos.ne'
+  rw [show 4*exponent ε+6 = 1+(1+(1+(1+(4*exponent ε+2)))) by omega]
+  refine ⟨_,exec_one.seq (div.seq (exec_one.seq (exec_zero.seq go))),
+    out.input,out.one,?_,?_,mem⟩
+  · simpa only [inverse,Nat.cast_pow,Nat.cast_ofNat] using out.value
+  simp only [inverse,Nat.log2_eq_log_two,Nat.log_pow Nat.one_lt_two,out.count]
+
+def measure (q : ℕ) : Workspace.Program :=
+  .seq (.op (.const 0 (.word q))) (.seq (.op (.load 1 0)) measureBody)
 
 theorem measure_spec (pos : 0 < ε) (fit : q < 2^w) (input : s.mem q = .inr ε) :
     ∃ t, Exec w (measure q) s t (4*exponent ε+8) ∧ t.regs 1 = .inr ε ∧
       t.regs 2 = .inr 1 ∧ t.regs 4 = .inr (inverse ε : ℝ) ∧
       t.regs 5 = .inr ((inverse ε).log2 : ℝ) ∧ t.mem = s.mem := by
   let a := s.set 0 (.inl q)
-  let d := (a.set 1 (.inr ε)).set 2 (.inr 1)
-  let e := ((d.set 3 (.inr (1/ε))).set 4 (.inr 1)).set 5 (.inr 0)
-  have h : State ε 0 e := ⟨rfl,rfl,rfl,by rw [pow_zero]; rfl,by rw [Nat.cast_zero]; rfl⟩
-  obtain ⟨t,go,out,mem⟩ := grow_spec w 0 _ h (Nat.zero_add _)
   have read := exec_read (s := a) (dst := 1) (addr := 0) (v := .inr ε) rfl input fit rfl
-  have div := exec_div (s := d) (w := w) (dst := 3) (a := 2) (b := 1)
-    (x := 1) (y := ε) rfl rfl pos.ne'
-  unfold measure
-  rw [show 4*exponent ε+8 = 1+(1+(1+(1+(1+(1+(4*exponent ε+2))))) ) by omega]
-  refine ⟨_,(exec_word fit).seq (read.seq (exec_one.seq (div.seq
-    (exec_one.seq (exec_zero.seq go))))),out.input,out.one,?_,?_,mem⟩
-  · simpa only [inverse,Nat.cast_pow,Nat.cast_ofNat] using out.value
-  simp only [inverse,Nat.log2_eq_log_two,Nat.log_pow Nat.one_lt_two,out.count]
+  obtain ⟨t,go,h⟩ := measureBody_spec (s := a.set 1 (.inr ε)) w pos rfl
+  rw [show 4*exponent ε+8 = 1+(1+(4*exponent ε+6)) by omega]
+  exact ⟨_,(exec_word fit).seq (read.seq go),h⟩
 
 end GraphAlgorithms.Congestion.Network.MaxFlow.Setup

@@ -104,7 +104,8 @@ theorem loadPages_spec (len : ps.length = B+1) (dim : G.solverGraph.Dimensions (
     (sep : Expanded.limit (stride D) A N (Fintype.card E) ≤ r)
     (room : endAt r N A (B+1) < 2^w) :
     ∃ t, ExecWithin w (loadPages r N A (B+1) (stride D)) s t (pageTime N A (B+1)) ∧
-      Pages G u v ps D T L M δ c t := by
+      Pages G u v ps D T L M δ c t ∧
+      ∀ j, r ≤ j → t.mem j = s.mem j := by
   have graph : G.solverGraph.indexed.cells.length = COO.height A := by
     rw [Graph.cells,COO.triples_length]
   have gl := graphFits dim
@@ -148,13 +149,16 @@ theorem loadPages_spec (len : ps.length = B+1) (dim : G.solverGraph.Dimensions (
       unfold ownerBase at hj
       exact (fr _ (by omega)).trans ((keep _ (by omega)).trans (rest _ (by omega))))
     owners labels
-  refine ⟨_,init.seq (save.seq (move.seq last)),Record.keepSlice config ?_,
-    Record.keepSlice extra ?_,⟨gl,Record.keepSlice edges ?_⟩,⟨by omega,out⟩⟩
+  refine ⟨_,init.seq (save.seq (move.seq last)),⟨Record.keepSlice config ?_,
+    Record.keepSlice extra ?_,⟨gl,Record.keepSlice edges ?_⟩,⟨by omega,out⟩⟩,?_⟩
   · intro j _ hj
     exact (frame _ (by omega)).trans ((fr _ (by omega)).trans (keep _ (by omega)))
   · intro j hj _
     exact (frame _ (by omega)).trans (fr _ (by omega))
-  intro j hj _
-  exact frame _ (by omega)
+  · intro j hj _
+    exact frame _ (by omega)
+  intro j hj
+  exact (frame _ (by omega)).trans ((fr _ (by omega)).trans
+    ((keep _ (by omega)).trans (rest _ (by omega))))
 
 end GraphAlgorithms.Congestion.Network.MaxFlow
