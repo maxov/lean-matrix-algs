@@ -57,9 +57,7 @@ theorem prefix_spec {wide : 2^1 < 2^w} (width : inputWidth B N EdgesN ≤ w)
   change view (localReg 64) z = e at eq
   subst e
   refine ⟨⟨?_,?_⟩,z,d.mem,(config.seq (zero.within.seq go)).mono ?_,ready.lift,data,out⟩
-  · simp only [encoded,List.length_append,MatrixAlgorithms.Workspace.keys,
-      List.length_ofFn,List.length_cons,List.length_nil]
-    rw [G.rawCells_length]
+  · rw [encoded,List.length_append,rawCells_length,query_length]
     omega
   · intro a ha
     exact (List.mem_append.mp ha).elim (fits.2 a) (valid a)
@@ -74,6 +72,7 @@ theorem build_spec {z : Data 88} {y : Exit 24} {before : ℕ → ℕ ⊕ ℝ}
     (input : GenericRAM.OutputsSlice before r xs) :
     ∃ t, GenericRAM.ExecWithin w (rename builderRegs (finishUsing G.approximatorCode)) z t
         (finishCost N A B R) ∧
+      (∀ j : Fin 88, 25 ≤ j.val → t.regs j = z.regs j) ∧
       GenericRAM.OutputsSlice t.mem r xs ∧
       GenericRAM.OutputsSlice t.mem ((P)+2) (compactData G) ∧
       ∃ ps : List (V → V), ps.length = B+1 ∧
@@ -85,8 +84,13 @@ theorem build_spec {z : Data 88} {y : Exit 24} {before : ℕ → ℕ ⊕ ℝ}
   have cells := raw.2.1
   rw [← state] at high cells
   rw [compact_length.1,GenericRAM.outputsSlice_cons,GenericRAM.outputsSlice_cons] at cells
-  refine ⟨_,Registers.within builderRegs go,Record.keepSlice input ?_,
+  refine ⟨_,Registers.within builderRegs go,?_,Record.keepSlice input ?_,
     Record.keepSlice cells.2.2 ?_,G.refined tape,G.refined_length tape,out.quality.2.1,out.rows⟩
+  · intro j hj
+    apply Registers.other
+    intro i eq
+    have : i.val = j.val := congrArg Fin.val eq
+    omega
   · intro j lo _
     unfold reserved at keep
     exact (out.keep j (by omega) (.inr (by omega))).trans (high j (by omega))
@@ -135,7 +139,7 @@ theorem pipeline_spec {wide : 2^1 < 2^w} (tail : CPU 88) (result : Exit 88 → P
   intro t z hz ok
   have raw := data.output (wide := wide) (Fintype.equivFin V) _
     (.inl count,view (localReg 64) z) ⟨rfl,by simpa [signSource] using hz.restrict⟩ ok
-  obtain ⟨e,go,req,compact,ps,size,good,rows⟩ :=
+  obtain ⟨e,go,_,req,compact,ps,size,good,rows⟩ :=
     build_spec (z := z) raw rfl (room.trans_lt top) keep saved
   obtain ⟨u,last,valid,answer⟩ := resume e ps size good req compact rows
   exact ⟨_,go.seq last,valid,answer⟩

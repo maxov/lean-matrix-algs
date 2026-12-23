@@ -23,7 +23,7 @@ def codeSize :=
 
 private theorem prefix_size (n m k b r : ℕ) :
     (prefixCode n m k b r).size = (prefixCode 0 0 0 0 0).size := by
-  simp only [prefixCode,Setup.prepare,Setup.configure,Setup.layout,Registers.size,Cslib.Program.Code.size]
+  simp only [prefixCode,Setup.prepare,Setup.prepareAt,Setup.configure,Setup.layout,Registers.size,Cslib.Program.Code.size]
   rfl
 
 private theorem post_size (n m k b r q d : ℕ) :

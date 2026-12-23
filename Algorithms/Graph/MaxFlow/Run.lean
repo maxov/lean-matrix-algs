@@ -45,7 +45,7 @@ def report (S : Finset V) (f : E → ℝ) :=
   MatrixAlgorithms.Workspace.reportEnc.encode
     (1,List.ofFn (COO.flatten (indicator S)),List.ofFn (COO.flatten f))
 
-def Result (u v : V) (ε : ℝ) (y : Exit 88) :=
+def Result {r : ℕ} (u v : V) (ε : ℝ) (y : Exit r) :=
   ∃ (p : ℕ) (S : Finset V) (f : E → ℝ), y.1 = .inl p ∧
     GenericRAM.OutputsSlice y.2.mem p (report S f) ∧
     G.Fair u v (1+ε) S f ∧ G.ApproxMax u v ε (G.sent S f) f ∧ G.cut S ≤ (1+ε)*G.sent S f
@@ -95,11 +95,35 @@ theorem result_spec (ne : u ≠ v) (yp : 0 < Y) (pos : 0 < ε) (hi : ε ≤ 1)
   simp only [restoredResult,Balance.result,yes,ite_true] at stored
   exact stored
 
+theorem solve_on_pages {r w : ℕ} {s : MatrixAlgorithms.Workspace.Machine}
+    (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1)
+    (len : ps.length = B+1) (ok : G.Approximates ps K)
+    (input : GenericRAM.OutputsSlice s.mem r (controls G u v ε))
+    (compact : GenericRAM.OutputsSlice s.mem (COO.height M-1+2) (compactData G))
+    (rows : GenericRAM.OutputsSlice s.mem G.hierarchyBase
+      (ps.flatMap (Refinement.row (Fintype.equivFin V))))
+    (above : saveBase G ≤ r) (room : endAt r N A (B+1) < 2^w) :
+    let y := Setup.inverse ε
+    ∃ t, GenericRAM.ExecWithin w (post N M A B r G.hierarchyBase D₀) s t
+        (postTime N M A B D₀ (lengthScale B y) B (stages B y)) ∧
+      GenericRAM.Algebraic.real.validMove w (t.regs 4) = true ∧ Result G u v ε (t.regs 4,t) := by
+  have yp := Setup.inverse_pos ε
+  simp only [saveBase,max_le_iff] at above
+  obtain ⟨keep,_,low,space⟩ := above
+  have past : G.tableStart ≤ r := by unfold reserved at keep; omega
+  have size : 0 < N := Fintype.card_pos_iff.mpr ⟨u⟩
+  have dim := LevelOrder.dimensions G.solverGraph ps size (by omega)
+  rw [congrArg (LevelOrder.records N A) len] at dim
+  unfold controls at input
+  obtain ⟨t,run,out⟩ := post_spec len dim dimension_bound input compact rows ne
+    (by unfold precision; exact one_div_pos.mpr (Nat.cast_pos.mpr (Nat.mul_pos (by omega) yp)))
+    past low space room
+  exact ⟨t,run,result_spec ne yp pos hi (Setup.inverse_ge ε) ok out⟩
+
 /-- No fair-flow oracle, input approximator or residual solver is required.
 The one error budget covers faults, timeout and every incorrect answer. -/
 theorem verified (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1) : Contract G u v ε := by
   let Y := Setup.inverse ε
-  have yp : 0 < Y := Setup.inverse_pos ε
   let r := saveBase G
   let w := wordWidth G
   have wide : 2^1 < 2^w := (source G).fits
@@ -112,32 +136,16 @@ theorem verified (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1) : Contract G u v 
     omega
   have keep : G.reserved ≤ r := le_max_left ..
   have sep : COO.width M+67 ≤ r := (le_max_left ..).trans (le_max_right ..)
-  have low : G.hierarchyBase+(B+1)*N ≤ r :=
-    (le_max_left ..).trans ((le_max_right ..).trans (le_max_right ..))
-  have space : MatrixAlgorithms.Workspace.Expanded.limit (stride D₀) A N M ≤ r :=
-    (le_max_right ..).trans ((le_max_right ..).trans (le_max_right ..))
   have top : r+67 < 2^w := by
     change endAt r N A (B+1) < 2^w at room
     unfold endAt ownerBase at room
     omega
-  have past : G.tableStart ≤ r := by unfold reserved at keep; omega
-  have size : 0 < N := Fintype.card_pos_iff.mpr ⟨u⟩
-  have dim (ps : List (V → V)) (len : ps.length = B+1) :
-      G.solverGraph.Dimensions (tests ps) D₀ := by
-    have h := LevelOrder.dimensions G.solverGraph ps size (by omega)
-    rw [congrArg (LevelOrder.records N A) len] at h
-    exact h
-  have small := dimension_bound (G := G)
   apply pipeline_spec (G := G) (wide := wide) (u := u) (v := v)
     (post N M A B r G.hierarchyBase D₀) (Result G u v ε)
     (H := postTime N M A B D₀ (lengthScale B Y) B (stages B Y))
     (le_max_left ..) sep top setup pos keep fit
   intro s ps len ok input compact rows
-  unfold controls at input
-  obtain ⟨t,run,out⟩ := post_spec len (dim ps len) small input compact rows ne
-    (by unfold precision; exact one_div_pos.mpr (Nat.cast_pos.mpr (Nat.mul_pos (by omega) yp)))
-    past low space room
-  exact ⟨t,run,result_spec ne yp pos hi (Setup.inverse_ge ε) ok out⟩
+  exact solve_on_pages ne pos hi len ok input compact rows le_rfl room
 
 variable {V' E' : Type} [Fintype V'] [Fintype E'] {H : Network V' E'}
 
