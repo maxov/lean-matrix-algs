@@ -21,7 +21,7 @@ local notation "M" => Fintype.card E
 local notation "S" => N+M+2^B
 
 omit [DecidableEq V] [DecidableEq E] in
-private theorem room {w : ℕ} (large : wordWidth G + 2 ≤ w) :
+theorem room {w : ℕ} (large : wordWidth G + 2 ≤ w) :
     inputWidth B N M ≤ w ∧ COO.width M+N+3 < 2^w ∧ limit G+3 < 2^w := by
   have lower : inputWidth B N M ≤ wordWidth G := le_max_left ..
   have high := Nat.pow_le_pow_right (by decide : 0 < 2) large

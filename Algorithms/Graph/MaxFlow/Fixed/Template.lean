@@ -112,11 +112,15 @@ theorem retained (pos : 0 < N) : (dimensions G pos).k = A := by
   rw [Dimensions.k,dimensions,Fintype.card_coe,Fintype.card_coe,Finset.card_map]
 
 open Traversal Regional Extractor in
-theorem program_eq (pos : 0 < N) : (dimensions G pos).program = continuation G := by
+theorem parameters_eq (pos : 0 < N) :
+    let d := dimensions G pos
+    Compiler.builder (Fin d.n) d.kept d.b = G.approximatorCode ∧
+    d.addr = saveBase G ∧ Compiler.rows (Fin d.n) d.kept d.b = G.hierarchyBase := by
+  dsimp only
   have count := retained G pos
   unfold dimensions Dimensions.k at count
-  rw [continuation,saveBase,← G.compiler_storage,← G.compiler_rows,← G.compiler_builder]
-  simp only [Dimensions.program,Dimensions.addr,Dimensions.k,dimensions,
+  rw [saveBase,← G.compiler_storage,← G.compiler_rows,← G.compiler_builder]
+  simp only [Dimensions.addr,Dimensions.k,dimensions,
     Compiler.builder,Compiler.extraction,Compiler.reserved,Compiler.storage,Compiler.limit,
     Compiler.prune,Compiler.arena,Compiler.region,Compiler.proposal,Compiler.transfer,
     Compiler.matching,Compiler.rows,Compiler.table,Compiler.history,forestSpace,
@@ -124,5 +128,11 @@ theorem program_eq (pos : 0 < N) : (dimensions G pos).program = continuation G :
     useForest,readForest,sealInput,sparseTemplate,args,LayoutData.start,LayoutData.nodes,
     initialLayout,Extractor.layout,Extractor.width,Extractor.span,PathStore.endLinks,PathNode.limit,
     PathLookup.Layout.buffer,PathNode.arena,pathWidth,count,Fintype.card_fin]
+  repeat' constructor
+
+theorem program_eq (pos : 0 < N) : (dimensions G pos).program = continuation G := by
+  obtain ⟨builder,ptr,rows⟩ := parameters_eq G pos
+  rw [Dimensions.program,builder,ptr,rows,retained]
+  rfl
 
 end GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
