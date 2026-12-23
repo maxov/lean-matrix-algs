@@ -1,5 +1,4 @@
 import Algorithms.Graph.MaxFlow.Online
-import Algorithms.Graph.MaxFlow.Theory.Schedule
 
 /-! A single online real-RAM run from graph arrays through halt.
 The report contains a validation bit, a separating cut and the full
@@ -21,12 +20,12 @@ local notation "K" => qualityBound B (confidence B B)
 def saveBase := max G.reserved (max (COO.width M+67)
     (max (G.hierarchyBase+(B+1)*N) (MatrixAlgorithms.Workspace.Expanded.limit (stride D₀) A N M)))
 
-def limit := endAt (saveBase G) N A (B+1)
+def limit := max (endAt (saveBase G) N A (B+1)) (saveBase G+216+64*stride D₀)
 
 def code := pipeline G (saveBase G) (post N M A B (saveBase G) G.hierarchyBase D₀)
 
 def clock (Y : ℕ) :=
-  prefixTime+G.approximatorTime+postTime N M A B D₀ (lengthScale B Y) B (stages B Y)
+  prefixTime N B Y+G.approximatorTime+postTime N M A B D₀ (lengthScale B Y) B (stages B Y)
 
 def wordWidth := max (inputWidth B N M) ((max (limit G) (code G).size).log2+1)
 
@@ -38,11 +37,9 @@ theorem width_spec : limit G < 2^wordWidth G ∧ (code G).size < 2^wordWidth G :
 def source : Source := signSource (wordWidth G) ((inputSource B N M).fits.trans_le
   (Nat.pow_le_pow_right (by decide) (le_max_left ..)))
 
-def encoded (u v : V) (Y : ℕ) (ε : ℝ) :=
-  G.rawCells ++ request G u v D₀ (lengthScale B Y) B (stages B Y) (1/(precision B Y:ℝ)) (1+ε)
-
-def execution (u v : V) (Y : ℕ) (ε : ℝ) : ProbComp (Trace (Exit 88)) :=
-  Online.run (step (source G) ((code G).program 4)) (clock G Y) (0,start (encoded G u v Y ε))
+def execution (u v : V) (ε : ℝ) : ProbComp (Trace (Exit 88)) :=
+  Online.run (step (source G) ((code G).program 4)) (clock G (Setup.inverse ε))
+    (0,start (encoded G u v ε))
 
 def report (S : Finset V) (f : E → ℝ) :=
   MatrixAlgorithms.Workspace.reportEnc.encode
@@ -53,10 +50,11 @@ def Result (u v : V) (ε : ℝ) (y : Exit 88) :=
     GenericRAM.OutputsSlice y.2.mem p (report S f) ∧
     G.Fair u v (1+ε) S f ∧ G.ApproxMax u v ε (G.sent S f) f ∧ G.cut S ≤ (1+ε)*G.sent S f
 
-def Contract (u v : V) (Y : ℕ) (ε : ℝ) :=
-  let z := execution G u v Y ε
-  GenericRAM.Algebraic.InputFits (wordWidth G) (encoded G u v Y ε) ∧
-  Online.Workspace (source G) ((code G).program 4) (0,start (encoded G u v Y ε))
+def Contract (u v : V) (ε : ℝ) :=
+  let Y := Setup.inverse ε
+  let z := execution G u v ε
+  GenericRAM.Algebraic.InputFits (wordWidth G) (encoded G u v ε) ∧
+  Online.Workspace (source G) ((code G).program 4) (0,start (encoded G u v ε))
     (clock G Y) (clock G Y+9) ∧
   OracleComp.QueriesSatisfy (· = 1) z ∧
   (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount B N ∧
@@ -99,12 +97,19 @@ theorem result_spec (ne : u ≠ v) (yp : 0 < Y) (pos : 0 < ε) (hi : ε ≤ 1)
 
 /-- No fair-flow oracle, input approximator or residual solver is required.
 The one error budget covers faults, timeout and every incorrect answer. -/
-theorem verified (ne : u ≠ v) (yp : 0 < Y) (pos : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
-    Contract G u v Y ε := by
+theorem verified (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1) : Contract G u v ε := by
+  let Y := Setup.inverse ε
+  have yp : 0 < Y := Setup.inverse_pos ε
   let r := saveBase G
   let w := wordWidth G
   have wide : 2^1 < 2^w := (source G).fits
-  obtain ⟨room,fit⟩ := width_spec G
+  obtain ⟨upper,fit⟩ := width_spec G
+  obtain ⟨room,wideSetup⟩ := max_lt_iff.mp upper
+  have setup : r+MatrixAlgorithms.Workspace.Segment.space (pitch N A (B+1)) ≤ 2^w := by
+    have h := MatrixAlgorithms.Workspace.Segment.space_le (pitch N A (B+1))
+    unfold pitch at h ⊢
+    unfold w r
+    omega
   have keep : G.reserved ≤ r := le_max_left ..
   have sep : COO.width M+67 ≤ r := (le_max_left ..).trans (le_max_right ..)
   have low : G.hierarchyBase+(B+1)*N ≤ r :=
@@ -123,20 +128,16 @@ theorem verified (ne : u ≠ v) (yp : 0 < Y) (pos : 0 < ε) (hi : ε ≤ 1) (inv
     rw [congrArg (LevelOrder.records N A) len] at h
     exact h
   have small := dimension_bound (G := G)
-  apply pipeline_spec (G := G) (wide := wide)
+  apply pipeline_spec (G := G) (wide := wide) (u := u) (v := v)
     (post N M A B r G.hierarchyBase D₀) (Result G u v ε)
     (H := postTime N M A B D₀ (lengthScale B Y) B (stages B Y))
-    (xs := request G u v D₀ (lengthScale B Y) B (stages B Y) (1/(precision B Y:ℝ)) (1+ε))
-    (le_max_left ..) sep top request_length _ keep fit
-  · intro s ps len ok input compact rows
-    obtain ⟨t,run,out⟩ := post_spec len (dim ps len) small input compact rows ne
-      (by unfold precision; positivity) past low space room
-    exact ⟨t,run,result_spec ne yp pos hi inv ok out⟩
-  · let ps := List.replicate (B+1) (@id V)
-    have len : ps.length = B+1 := List.length_replicate
-    unfold MatrixAlgorithms.Workspace.Expanded.limit MatrixAlgorithms.Workspace.Expanded.offset
-      MatrixAlgorithms.Workspace.Expanded.start at space
-    exact request_valid len (dim ps len) (by omega) (by omega)
+    (le_max_left ..) sep top setup pos keep fit
+  intro s ps len ok input compact rows
+  unfold controls at input
+  obtain ⟨t,run,out⟩ := post_spec len (dim ps len) small input compact rows ne
+    (by unfold precision; exact one_div_pos.mpr (Nat.cast_pos.mpr (Nat.mul_pos (by omega) yp)))
+    past low space room
+  exact ⟨t,run,result_spec ne yp pos hi (Setup.inverse_ge ε) ok out⟩
 
 variable {V' E' : Type} [Fintype V'] [Fintype E'] {H : Network V' E'}
 

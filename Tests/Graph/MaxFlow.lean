@@ -20,7 +20,7 @@ private def success (y : Exit 88) :=
 -- Reversal changes the sign of the second flow. Both capacities count
 -- towards the value. Neither the zero edge nor the loop increases it.
 example :
-    (execution parallel 0 1 ⌈(1:ℝ)/(1/8)⌉₊ (1/8)).expectReal
+    (execution parallel 0 1 (1/8)).expectReal
       (fun a => a.result.elim 1 (fun y => Random.miss (success y))) ≤ 1/2^parallel.autoBits := by
   apply meets (by decide) (by norm_num) (by norm_num)
   rintro y ⟨p,S,f,ptr,stored,h,ans,cut⟩
@@ -37,8 +37,8 @@ private def empty : Network (Fin 2) (Fin 0) where
   cap := Fin.elim0
   nonneg i := Fin.elim0 i
 
-example : Contract empty 0 1 1 1 :=
-  verified (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num)
+example : Contract empty 0 1 1 :=
+  verified (by decide) (by norm_num) (by norm_num)
 
 example (y : Exit 88) (h : Result empty 0 1 1 y) :
     ∃ S f, empty.ApproxMax 0 1 1 0 f ∧ empty.Fair 0 1 (1+1) S f := by

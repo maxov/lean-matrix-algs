@@ -13,11 +13,11 @@ namespace GraphAlgorithms.Congestion.Network.MaxFlow
 
 def queryRate (b Y : ℕ) := 2^147*b^16*(b+Y.log2+4)^3*Y^2
 
-/-- The per-record budget leaves 2048 steps for copying, restoration,
-terminal setup, table conversion and constant costs. -/
+/-- The per-record budget also covers runtime accuracy selection, header
+construction, copying, restoration, table conversion and constant costs. -/
 theorem queryRate_bound {b Y : ℕ} (bp : 0 < b) (yp : 0 < Y) :
     let T := iterations b (2^56*b^7) Y
-    2048 + (buildRate b + solverRate (fairWidth b) T b (stages b Y)) ≤ queryRate b Y := by
+    (4096+4*Y.log2) + (buildRate b + solverRate (fairWidth b) T b (stages b Y)) ≤ queryRate b Y := by
   let D := b+Y.log2+4
   let X := 2^56*b^7
   let P := b^2 * D^2 * X^2 * Y^2
@@ -42,7 +42,7 @@ theorem queryRate_bound {b Y : ℕ} (bp : 0 < b) (yp : 0 < Y) :
     omega
   calc
     _ ≤ 4096*D + (stages b Y+1+b)*(gameRate (fairWidth b) T+64) := by
-      have prep : 2048+buildRate b+1400 ≤ 4096*D := by unfold buildRate boundaryRate D; omega
+      have prep : 4096+4*Y.log2+buildRate b+1400 ≤ 4096*D := by unfold buildRate boundaryRate D; omega
       rw [solverRate,Nat.add_mul (stages b Y+1),Nat.add_mul (stages b Y),one_mul,
         Nat.mul_add (stages b Y),Nat.mul_add (stages b Y)]
       omega

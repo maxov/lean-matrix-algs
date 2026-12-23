@@ -1,15 +1,15 @@
-import Algorithms.Graph.MaxFlow.Solver
+import Algorithms.Graph.MaxFlow.Request
 import Algorithms.Graph.FairFlow.ApproximatorShape
 
-/-! A single online execution. The caller saves a 67-cell request above
-the hierarchy workspace. The same sampled execution supplies the compact
+/-! A single online execution. The RAM computes the solver controls
+above the hierarchy workspace. The same sampled execution supplies the compact
 graph with restoration indices and the refined rows to the continuation. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.MaxFlow
 open MatrixAlgorithms RAMLib RAMLib.Registers RAMLib.Online RAMLib.Online.Flat Cslib
 open RAMLib.Algebraic
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : Network V E} {w r H : ℕ} {xs : Cells}
+    {G : Network V E} {w r H : ℕ} {xs : Cells} {u v : V} {ε : ℝ}
 local notation "N" => Fintype.card V
 local notation "A" => Fintype.card (Subtype (· ∈ live G.cap))
 local notation "B" => G.autoBits
@@ -17,54 +17,54 @@ local notation "EdgesN" => Fintype.card E
 local notation "P" => COO.height (Fintype.card E)-1
 local notation "R" => approximatorRate (B)
 
-def prefixCode (m r : ℕ) : CPU 88 :=
-  .seq (transfer (COO.width m) r 67)
+def prefixCode (n m k b r : ℕ) : CPU 88 :=
+  .seq (Setup.prepare n m k b r)
     (.seq (.op (.const 0 (.word 0))) (rename (localReg 64) prepareSigns))
 
-def prefixTime := 7*67+7+1
+def prefixTime (n b Y : ℕ) := 2254+4*Order.orderDepth ((b+1)*n*2)+4*Y.log2
 
 def builderRegs := Registers.initial (by decide : 25 ≤ 88)
 
 variable (G) in
 def pipeline (r : ℕ) (tail : CPU 88) :=
-  Buffer.pipeline (prefixCode EdgesN r) (signSlots.trans (localReg 64))
+  Buffer.pipeline (prefixCode N EdgesN A B r) (signSlots.trans (localReg 64))
     (.seq (rename builderRegs (finishUsing G.approximatorCode)) tail)
 
 def start (xs : Cells) : Data 88 :=
   (GenericRAM.State.initList (M := GenericRAM.Algebraic.real) (.inl 0) xs).data
 
-omit [DecidableEq V] in
 theorem prefix_spec {wide : 2^1 < 2^w} (width : inputWidth B N EdgesN ≤ w)
-    (sep : COO.width EdgesN+67 ≤ r) (top : r+67 < 2^w)
-    (len : xs.length = 67) (valid : Record.Valid w xs) :
-    GenericRAM.Algebraic.InputFits w (G.rawCells ++ xs) ∧
+    (sep : COO.width EdgesN+67 ≤ r)
+    (room : r+MatrixAlgorithms.Workspace.Segment.space (LevelOrder.pitch N A (B+1)) ≤ 2^w)
+    (ep : 0 < ε) :
+    GenericRAM.Algebraic.InputFits w (encoded G u v ε) ∧
       ∃ (z : Data 88) (before : ℕ → ℕ ⊕ ℝ),
-      GenericRAM.ExecWithin w (prefixCode EdgesN r) (start (G.rawCells ++ xs)) z
-        (prefixTime+(71*EdgesN+4*B+117)) ∧
+      GenericRAM.ExecWithin w (prefixCode N EdgesN A B r) (start (encoded G u v ε)) z
+        (prefixTime N B (Setup.inverse ε)+(71*EdgesN+4*B+117)) ∧
       Buffer.Input (signSource w wide) (signSlots.trans (localReg 64))
         G.tableStart (signCount B N) z ∧
-      G.Prepared (view (localReg 64) z) before ∧ GenericRAM.OutputsSlice before r xs := by
-  let x := start (G.rawCells ++ xs)
-  have initial : GenericRAM.OutputsSlice x.mem 0 (G.rawCells ++ xs) := initial_slice _
-  obtain ⟨graph,request⟩ := splitCells initial
-  rw [zero_add,rawCells_length] at request
-  obtain ⟨t,copy,out,frame⟩ := transfer_spec (s := x) (by omega : 1 < 2^w) top
-    (sep.trans_lt (by omega)) (.inl sep) request len valid
+      G.Prepared (view (localReg 64) z) before ∧
+        GenericRAM.OutputsSlice before r (controls G u v ε) := by
+  let x := start (encoded G u v ε)
+  have initial : GenericRAM.OutputsSlice x.mem 0 (encoded G u v ε) := initial_slice _
+  obtain ⟨t,config,raw,out,valid⟩ := Setup.prepare_spec (s := x) ep initial
+    (by omega) (by omega) room
   let d := t.set 0 (.inl 0)
   have zero := exec_word (s := t) (dst := 0) (Nat.two_pow_pos w)
-  have raw : GenericRAM.OutputsSlice d.mem 0 G.rawCells :=
-    Record.keepSlice graph (fun j _ hj => frame j (.inl (by rw [G.rawCells_length] at hj; omega)))
   obtain ⟨fits,_,e,prep,ready,data⟩ := G.prepare_from (signSource w wide) (view (localReg 64) d)
     rfl raw width
   obtain ⟨z,go,eq,_⟩ := invokeWithin (x := d) (Nat.le_add_right 24 64) prep
   change view (localReg 64) z = e at eq
   subst e
-  refine ⟨⟨?_,?_⟩,z,d.mem,(copy.seq (zero.within.seq go)).mono ?_,ready.lift,data,out⟩
-  · rw [List.length_append,rawCells_length,len]
+  refine ⟨⟨?_,?_⟩,z,d.mem,(config.seq (zero.within.seq go)).mono ?_,ready.lift,data,out⟩
+  · simp only [encoded,List.length_append,MatrixAlgorithms.Workspace.keys,
+      List.length_ofFn,List.length_cons,List.length_nil]
+    rw [G.rawCells_length]
     omega
   · intro a ha
     exact (List.mem_append.mp ha).elim (fits.2 a) (valid a)
-  unfold prefixTime
+  simp only [prefixTime,Setup.configTime,Setup.inverse,Nat.log2_eq_log_two,
+    Nat.log_pow Nat.one_lt_two]
   omega
 
 theorem build_spec {z : Data 88} {y : Exit 24} {before : ℕ → ℕ ⊕ ℝ}
@@ -96,21 +96,22 @@ theorem build_spec {z : Data 88} {y : Exit 24} {before : ℕ → ℕ ⊕ ℝ}
 
 theorem pipeline_spec {wide : 2^1 < 2^w} (tail : CPU 88) (result : Exit 88 → Prop)
     (width : inputWidth B N EdgesN ≤ w) (sep : COO.width EdgesN+67 ≤ r) (top : r+67 < 2^w)
-    (len : xs.length = 67) (valid : Record.Valid w xs) (keep : G.reserved ≤ r)
+    (space : r+MatrixAlgorithms.Workspace.Segment.space (LevelOrder.pitch N A (B+1)) ≤ 2^w)
+    (ep : 0 < ε) (keep : G.reserved ≤ r)
     (fit : (pipeline G r tail).size < 2^w)
     (resume : ∀ (t : Data 88) (ps : List (V → V)), ps.length = B+1 →
       G.Approximates ps (qualityBound B (confidence B B)) →
-      GenericRAM.OutputsSlice t.mem r xs →
+      GenericRAM.OutputsSlice t.mem r (controls G u v ε) →
       GenericRAM.OutputsSlice t.mem ((P)+2) (compactData G) →
       GenericRAM.OutputsSlice t.mem G.hierarchyBase (ps.flatMap (Refinement.row (Fintype.equivFin V))) →
       ∃ u, GenericRAM.ExecWithin w tail t u H ∧
         GenericRAM.Algebraic.real.validMove w (u.regs 4) = true ∧ result (u.regs 4,u)) :
     let src := signSource w wide
     let prog := (pipeline G r tail).program 4
-    let x := (0,start (G.rawCells ++ xs))
-    let time := prefixTime+G.approximatorTime+H
+    let x := (0,start (encoded G u v ε))
+    let time := prefixTime N B (Setup.inverse ε)+G.approximatorTime+H
     let z := Online.run (step src prog) time x
-    GenericRAM.Algebraic.InputFits w (G.rawCells ++ xs) ∧
+    GenericRAM.Algebraic.InputFits w (encoded G u v ε) ∧
     Online.Workspace src prog x time (time+9) ∧ OracleComp.QueriesSatisfy (· = 1) z ∧
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount B N ∧
     z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (result y))) ≤ 1/2^B := by
@@ -120,9 +121,10 @@ theorem pipeline_spec {wide : 2^1 < 2^w} (tail : CPU 88) (result : Exit 88 → P
   let count := signCount B N
   have room := G.limit_le_reserved.trans (keep.trans (Nat.le_add_right _ 67))
   obtain ⟨input,d,before,run,ready,data,saved⟩ :=
-    prefix_spec (G := G) (wide := wide) width sep top len valid
-  have eq : prefixTime+G.approximatorTime+H = Buffer.deadline src (prefixTime+U) count (F+H) := by
-    change prefixTime+(U+(15*count+3)+F)+H = prefixTime+U+(15*count+2+(F+H+1))
+    prefix_spec (G := G) (wide := wide) (u := u) (v := v) width sep space ep
+  let fee := prefixTime N B (Setup.inverse ε)
+  have eq : fee+G.approximatorTime+H = Buffer.deadline src (fee+U) count (F+H) := by
+    change fee+(U+(15*count+3)+F)+H = fee+U+(15*count+2+(F+H+1))
     omega
   dsimp only
   rw [eq]

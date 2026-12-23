@@ -18,10 +18,14 @@ variable {V E : Type} [Fintype V] [Fintype E] (G : Network V E)
 
 def codeSize :=
   let builder := Compiler.builder (Fin 0) (Finset.univ : Finset (Fin 0)) 0
-  let pre := Buffer.after (prefixCode 0 0) (signSlots.trans (localReg 64))
+  let pre := Buffer.after (prefixCode 0 0 0 0 0) (signSlots.trans (localReg 64))
   pre.size + ((finishUsing builder).size + (post 0 0 0 0 0 0 0).size)
 
-private theorem prefix_size (m r : ℕ) : (prefixCode m r).size = (prefixCode 0 0).size := by rfl
+private theorem prefix_size (n m k b r : ℕ) :
+    (prefixCode n m k b r).size = (prefixCode 0 0 0 0 0).size := by
+  simp only [prefixCode,Setup.prepare,Setup.configure,Setup.layout,Registers.size,Cslib.Program.Code.size]
+  rfl
+
 private theorem post_size (n m k b r q d : ℕ) :
     (post n m k b r q d).size = (post 0 0 0 0 0 0 0).size := by rfl
 
@@ -64,7 +68,7 @@ private def top (s : Shape) :=
   let d := LevelOrder.records s.n k (s.b+1)
   let save := max r (max (COO.width s.m+67)
     (max (q+(s.b+1)*s.n) (Workspace.Expanded.limit (Balance.stride d) k s.n s.m)))
-  endAt save s.n k (s.b+1)
+  max (endAt save s.n k (s.b+1)) (save+216+64*Balance.stride d)
 
 private theorem top_poly : Poly (fun s => top s) := by
   have hn := vertices
