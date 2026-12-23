@@ -463,8 +463,9 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 ## Approximate maximum flow
 
 [MaxFlow.verified](../Algorithms/Graph/MaxFlow/Run.lean) assembles the
-hierarchy and solves for distinct terminals with 0 < ε ≤ 1 and integer
-Y ≥ 1/ε. A successful run returns a validation bit, a separating cut and
+hierarchy and solves for distinct terminals with 0 < ε ≤ 1. The
+[setup](../Algorithms/Graph/MaxFlow/Request.lean) computes the dyadic
+integer 1/ε ≤ Y < 2/ε and fills the 67 internal settings cells. A successful run returns a validation bit, a separating cut and
 a feasible flow on every original edge. The cut capacity is at most
 (1+ε) times the flow value, including when the optimum is zero.
 There is no external solver premise. Timeout, machine fault and incorrect
@@ -480,8 +481,8 @@ at most
 This splits the cost of building the hierarchy from the ε-dependent solve.
 The [word width](../Algorithms/Graph/MaxFlow/Width.lean) is O(log(n+m+2ᵇ)).
 The 88-register program in this statement specializes to n,m,a,b.
-Its input includes the raw graph and a 67-cell request. Creating that
-request is outside this particular bound.
+It reads the raw graph arrays, the two terminal indices and ε.
+The deadline includes setup and restoration of the original edge order.
 
 A separate [box-simplex reduction](../Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
 uses bisection with a saddle-point oracle. Its conclusion depends on

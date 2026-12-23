@@ -103,8 +103,8 @@ theorem solve_succ_succ (k : ℕ) :
   rw [h, weight]
   rfl
 
-/-- Charge the supplied prices on the actual iterates and residuals. For
-example, using prices (1,0) and (0,1) counts the two operators separately. -/
+/-- Charge the supplied prices on the actual iterates and residuals.
+Prices (1,0) and (0,1) count the two operators separately. -/
 theorem solveWith_cost {C : Type*} [AddCommMonoid C] (a d : V → C) (k : ℕ) (s : C) :
     solveWith (fun y u => (A y, u + a y)) (fun y u => (B y, u + d y)) b x m M k s =
       (solve A B b x m M k, s + ∑ i ∈ Finset.range k,

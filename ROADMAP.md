@@ -14,27 +14,29 @@ bounds, integration and the complete build. Keep each lane in its worktree.
    width and peak changed-cell bounds. The stopping proof uses at most
    ⌈√κ log(2/ε)/2⌉₊ iterations. The guide records the zero denominator in
    [Koutis–Miller–Peng §9](https://arxiv.org/pdf/1003.2958v3#page=15).
-   Next integrate sparse specialization, then prove that inner solves
-   implement a reusable preconditioner and investigate conjugate gradient.
+   The sparse specialization has a logarithmic word bound. Next integrate
+   the nested preconditioner theorem and investigate conjugate gradient.
 2. **Approximate maximum flow.** Routing agent in `/tmp/lma-r23-routing`,
    `codex/research-routing-setup`. [Online solver](docs/CONGESTION.md#approximate-maximum-flow)
    constructs the congestion approximator and returns a cut and original
    feasible flow. The charged solve is quadratic in inverse accuracy up to
    logarithms. The family specializes to n,m,positive-edge count and scale.
-   Integrate request creation from one real tolerance, then measure the
-   shape and compile one program including the zero-capacity case.
+   It builds its request from the two terminals and one real tolerance.
+   Next integrate runtime parameter measurement and fixed compilation.
    [Box-simplex bisection](Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
-   assumes a saddle oracle. Next discharge it using [accelerated games](https://arxiv.org/abs/2303.15627).
+   assumes a saddle oracle. Branch to zero for q = cut = 0 in the executable
+   reduction. Discharge the adaptive oracle using [accelerated games](https://arxiv.org/abs/2303.15627).
 3. **Random projections and sparsification.** Sketch agent in
-   `/tmp/lma-r23-sketch`, `codex/research-sketch`. [JL](Algorithms/Matrix/README.md#random-sign-projections)
+   `/tmp/lma-r23-sketch`, `codex/research-sketch-chebyshev`. [JL](Algorithms/Matrix/README.md#random-sign-projections)
    has a finite sign law and a supplied-matrix kernel. The [resistance
    table](Algorithms/Laplacian/README.md#resistance-queries-and-spectral-sparsification)
    normalizes once and reuses one sampled factor. For connected support,
    all pairs fail with probability ≤ 2/K. For n > 1, ε ≤ 1/2 the
    [Spielman–Srivastava](https://arxiv.org/abs/0803.0929) finite law gives
    failure ≤ 3/K with ideal edge draws, ≤ 4/K with bounded-bit draws.
-   Normalization, dyadic roots and batched signed demands have RAM proofs.
-   Supervisor next replaces ideal factor draws by the discrete stream.
+   The discrete factor and bounded draw and scan budgets give 5/K for
+   resistance and 7/K for sparsification with all randomness in fair bits.
+   Normalization, dyadic roots and paid signed demands have RAM proofs.
    Assemble the sampler, solver loop, score scan, cumulative search and
    output with near-linear work. Include disconnected and trivial cases.
 
@@ -44,9 +46,9 @@ bounds, integration and the complete build. Keep each lane in its worktree.
   through `4142a98`, `codex/end-to-end-flow` through `4c7c826` and
   `codex/jl-reduction` through `6a93b24`. The independent quadratic
   form variant `fdf7f22` overlaps with resistance estimates and is deferred.
-- Active lanes integrated through `c84cc1d`, `52f7aa9` and `cf3ed26`,
-  respectively. Skip duplicate `0f6057f`. Next review `986bbdb` and
-  `46475a1`. Inspect `git worktree list`, local changes and new commits.
+- Active lanes integrated through `986bbdb`, `46475a1` and `93afa0a`,
+  respectively. Skip duplicate `0f6057f`. Next review `223ae40`, `50a8f04`
+  and `7da92b5`. Inspect `git worktree list`, local changes and new commits.
 - The integrated candidate passes the full build, dependency and Frontier
   audits. Guide tests and kernel replay are in progress. Only accept after
   independent review and `bash scripts/verify.sh` including complete replay.

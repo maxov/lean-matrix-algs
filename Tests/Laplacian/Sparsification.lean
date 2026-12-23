@@ -43,4 +43,14 @@ example (h : G.PositiveConnected) (hn : 1 < n) : gridRisk G 400 4 (1/4) ≤ 1/10
   refine (sparsify_grid h hn (by decide) (by norm_num) (by norm_num) (by norm_num)).trans ?_
   norm_num
 
+example (h : G.PositiveConnected) (hn : 1 < n) :
+    Accelerated.bounded G.inUnits 700 (gridTrial G 700 4 (1/4)) ≤ 1/100 := by
+  refine (sparsify_bits h hn (by decide) (by norm_num) (by norm_num) (by norm_num)).trans ?_
+  norm_num
+
+example (h : G.PositiveConnected) :
+    Accelerated.bounded G.inUnits 500 (Resistance.failure h 500 4 (1/4)) ≤ 1/100 := by
+  refine (estimate_bits h (by decide) (by norm_num) (by norm_num) (by norm_num)).trans ?_
+  norm_num
+
 end GraphAlgorithms.Graph.Sparsification.Checks

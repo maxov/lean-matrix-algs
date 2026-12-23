@@ -59,10 +59,18 @@ theorem finiteDraws_le (G : Graph n m) (y : Fin r → Vec n) (k : ℕ) (hk : 0 <
   next _ =>
     exact le_add_of_nonneg_right (by positivity)
 
+def gridTrial (G : Graph n m) (K Y : ℕ) (ε : ℝ) (z : Store (n+1)) :=
+  mean fun σ : Fin (probes m K) → Fin m → Bool =>
+    finiteDraws G (table G z 2 (1/2) σ) (draws n m K Y) K ε
+
 def gridRisk (G : Graph n m) (K Y : ℕ) (ε : ℝ) :=
-  Elim.run (active n) (lapStart G.inUnits _ (logCopies_pos n K)) fun z =>
-    mean fun σ : Fin (probes m K) → Fin m → Bool =>
-      finiteDraws G (table G z 2 (1/2) σ) (draws n m K Y) K ε
+  Elim.run (active n) (lapStart G.inUnits _ (logCopies_pos n K)) (gridTrial G K Y ε)
+
+theorem gridTrial_le (G : Graph n m) (hk : 0 < K) (Y : ℕ) (ε : ℝ) (z : Store (n+1)) :
+    gridTrial G K Y ε z ≤ trial G K Y ε z + 1/K := by
+  unfold trial
+  rw [← mean_const (α := Fin (probes m K) → Fin m → Bool) (1/(K:ℝ)), ← mean_add]
+  exact mean_mono fun σ => finiteDraws_le G _ _ hk ε
 
 /-- The factor still uses its elimination law. All sketch and edge draws
 are bounded fair-bit blocks, even for arbitrarily skewed positive weights. -/
@@ -73,10 +81,32 @@ theorem sparsify_grid (h : G.PositiveConnected) (hn : 1 < n) (hk : 0 < K)
   unfold risk
   rw [← run_const (active n) (lapStart G.inUnits _ (logCopies_pos n K)) (1/(K:ℝ)), ← run_add]
   apply run_mono
-  intro z _
-  unfold trial
-  rw [← mean_const (α := Fin (probes m K) → Fin m → Bool) (1/(K:ℝ)), ← mean_add]
-  exact mean_mono fun σ => finiteDraws_le G _ _ hk ε
+  exact fun z _ => gridTrial_le G hk Y ε z
+
+private theorem draws_one (G : Graph n m) (y : Fin r → Vec n) (k K : ℕ) (ε : ℝ) :
+    finiteDraws G y k K ε ≤ 1 := by
+  unfold finiteDraws
+  split
+  · refine le_trans (mean_mono (g := fun _ => 1) ?_) (mean_const _).le
+    intro x
+    simp only [miss]
+    split <;> norm_num
+  exact le_rfl
+
+/-- All random choices use bounded bit blocks. Factor sampling, draw and
+scan overruns, projection failure, edge concentration and rounding are all
+charged against the same failure probability. -/
+theorem sparsify_bits (h : G.PositiveConnected) (hn : 1 < n) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ Y) :
+    Accelerated.bounded G.inUnits K (gridTrial G K Y ε) ≤ 7 / K := by
+  rw [show (7:ℝ)/K = 4/K + (2/K+1/K) by ring]
+  refine Accelerated.reuse_bits G.inUnits hk (gridTrial G K Y ε) (by positivity) ?_ ?_
+  · intro z
+    unfold gridTrial
+    exact le_trans (mean_mono (g := fun _ => 1) (fun _ => draws_one ..)) (mean_const _).le
+  intro z ok
+  exact (gridTrial_le G hk Y ε z).trans
+    (add_le_add (after_factor h hn hk he small inv z ok) le_rfl)
 
 end
 end GraphAlgorithms.Graph.Sparsification

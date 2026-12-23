@@ -119,7 +119,13 @@ of [Spielman and Srivastava](https://arxiv.org/abs/0803.0929).
 independent bits per edge draw and gives a total bound of 4/K. Missing
 scores count as failure. See [regressions](../../Tests/Laplacian/Sparsification.lean).
 
-These are finite-law guarantees. They include a random elimination
+[Bounded factor sampling](Solve/Theory/Tape.lean) extends the same model
+to fair-bit tapes at every stage. Including factor draw and scan overruns,
+`Resistance.estimate_bits` gives 5/K and `Sparsification.sparsify_bits`
+gives 7/K. The [signed demand program](Resistance/Random.lean) generates
+rm bits and returns r rows of signed demands on the shared-buffer RAM.
+
+These are finite-law guarantees for the complete algorithms. They include a random elimination
 and the resulting inexact solves. The full RAM cost remains open.
 [Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization
 and the dyadic lower roots through halt. It calls the [Numerics array

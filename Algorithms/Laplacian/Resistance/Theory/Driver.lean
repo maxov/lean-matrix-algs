@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Resistance.Theory.Units
 import Algorithms.Laplacian.Resistance.Theory.Simultaneous
-import Algorithms.Laplacian.Solve.Theory.Accelerated
+import Algorithms.Laplacian.Solve.Theory.Tape
 
 /-!
 # Approximate effective resistances on a connected graph
@@ -68,16 +68,10 @@ private theorem risk_one {Ω : Type} [Fintype Ω] [Nonempty Ω] (P : Ω → Prop
   simp only [SC.miss]
   split <;> norm_num
 
-/-- Sample one spectral factor, then one sign table. No solve accuracy,
-condition number or weight-ratio hypothesis is needed for this finite law. -/
-theorem estimate_all (h : G.PositiveConnected) (hk : 0 < K)
-    (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y) :
-    Elim.run (active n) (lapStart G.inUnits _ (logCopies_pos n K))
-      (failure h K Y ε) ≤ 2 / K := by
-  rw [show (2:ℝ)/K = 1/K + 1/K by ring]
-  refine reuse G.inUnits hk (failure h K Y ε) (by positivity) ?_ ?_
-  · exact fun z => risk_one _
-  intro z good
+theorem after_factor (h : G.PositiveConnected) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y) (z : Store (n+1))
+    (good : ∀ p b, G.inUnits.Relative b (query G.inUnits z p b) ((1/2)^p)) :
+    failure h K Y ε z ≤ 1/K := by
   have size : JL.rows (Fintype.card (Fin n × Fin n)) (ε/4) (1/(K:ℝ)) ≤ rows (n^2) K Y := by
     rw [Fintype.card_prod, Fintype.card_fin, ←sq]
     exact enough_rows _ hk he inv
@@ -89,6 +83,26 @@ theorem estimate_all (h : G.PositiveConnected) (hk : 0 < K)
   refine le_trans (SC.risk_mono ?_) jl
   intro σ ok u v
   exact rescale_estimate h u v (ok (table G z Y ε σ) (fun _ => good _ _) (u,v))
+
+/-- Sample one spectral factor, then one sign table. No solve accuracy,
+condition number or weight-ratio hypothesis is needed for this finite law. -/
+theorem estimate_all (h : G.PositiveConnected) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y) :
+    Elim.run (active n) (lapStart G.inUnits _ (logCopies_pos n K))
+      (failure h K Y ε) ≤ 2 / K := by
+  rw [show (2:ℝ)/K = 1/K + 1/K by ring]
+  refine reuse G.inUnits hk (failure h K Y ε) (by positivity) ?_ ?_
+  · exact fun z => risk_one _
+  exact after_factor h hk he small inv
+
+/-- Include the bit-tape approximation, draw budget and scan budget of
+the sampled factor in the same event as all pair estimates. -/
+theorem estimate_bits (h : G.PositiveConnected) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y) :
+    bounded G.inUnits K (failure h K Y ε) ≤ 5 / K := by
+  rw [show (5:ℝ)/K = 4/K + 1/K by ring]
+  exact reuse_bits G.inUnits hk _ (by positivity) (fun _ => risk_one _)
+    (after_factor h hk he small inv)
 
 end
 end GraphAlgorithms.Graph.Resistance

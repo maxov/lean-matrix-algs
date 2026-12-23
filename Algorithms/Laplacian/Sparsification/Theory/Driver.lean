@@ -45,6 +45,17 @@ def trial (G : Graph n m) (K Y : ℕ) (ε : ℝ) (z : Store (n+1)) :=
 def risk (G : Graph n m) (K Y : ℕ) (ε : ℝ) :=
   Elim.run (active n) (lapStart G.inUnits _ (logCopies_pos n K)) (trial G K Y ε)
 
+theorem after_factor (h : G.PositiveConnected) (hn : 1 < n) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ Y) (z : Store (n+1))
+    (ok : ∀ p b, G.inUnits.Relative b (query G.inUnits z p b) ((1/2)^p)) :
+    trial G K Y ε z ≤ 2/K := by
+  simp only [trial, restored_eq]
+  exact sketch_bound (a := coefficients G (1/2)) h.inUnits hn hk he small inv
+    (fun e => (coefficients_bound G (by norm_num) e).1)
+    (fun e => (coefficients_bound G (by norm_num) e).2)
+    (precision m (by norm_num) (Y := 2) (by norm_num))
+    (query G.inUnits z (bits m 2)) (fun _ => ok _ _)
+
 /-- One failure allowance for each of the factor, the shared projection
 and the independent sample. A failed or empty sampling law costs a full unit
 on its path. The same factor is used for every right-hand side. -/
@@ -56,13 +67,7 @@ theorem sparsify (h : G.PositiveConnected) (hn : 1 < n) (hk : 0 < K)
     simp only [trial, restored_eq]
     rw [← mean_const (α := Fin (probes m K) → Fin m → Bool) 1]
     exact mean_mono fun _ => failure_le_one ..
-  intro z ok
-  simp only [trial, restored_eq]
-  exact sketch_bound (a := coefficients G (1/2)) h.inUnits hn hk he small inv
-    (fun e => (coefficients_bound G (by norm_num) e).1)
-    (fun e => (coefficients_bound G (by norm_num) e).2)
-    (precision m (by norm_num) (Y := 2) (by norm_num))
-    (query G.inUnits z (bits m 2)) (fun _ => ok _ _)
+  exact after_factor h hn hk he small inv
 
 end
 end GraphAlgorithms.Graph.Sparsification
