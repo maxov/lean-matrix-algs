@@ -164,4 +164,18 @@ theorem terminal_solve (network : Network (real A)) (done : Complete l)
   ext i hi
   exact Rat.cast_injective (α := ℝ) (congrFun eq ⟨i,hi⟩)
 
+
+private theorem generated_size :
+    (accumulate A l).rev.reverse.length = (build (real A) l).ops.length := by
+  rw [← accumulated]
+  simp [Accumulator.view]
+
+theorem terminal_size :
+    (terminal A l).front.length = (build (real A) l).ops.length :=
+  generated_size A l
+
+theorem level_size :
+    (level A l e).passes.front.length = (build (real A) l).ops.length :=
+  generated_size A l
+
 end GraphAlgorithms.Schur.Rational

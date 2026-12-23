@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Schur.Theory.Halving
+import Algorithms.Laplacian.Schur.Theory.Preparation
 
 /-! Smallest nontrivial omission, sharpness of the comparison,
 and nested execution down to dimension one. -/
@@ -41,5 +41,30 @@ private def path : Mat 4 ℚ :=
 #guard Halving.solve triangle (1/16) (by norm_num) #v[0,2,-2] 0 == #v[0,192/193,-192/193]
 #guard Halving.solve (!![2]) (1/16) (by norm_num) #v[1] 0 == #v[1/2]
 #guard Halving.solve (0 : Mat 0 ℚ) (1/16) (by norm_num) 0 0 == #v[]
+
+-- Two opposite records of weight 1/2 each would individually pass the
+-- omission test. Their aggregate weight 1 exceeds the threshold, so
+-- trimming the assembled Laplacian must retain the edge.
+private def repeated : GraphAlgorithms.RationalGraph 3 6 where
+  src := #v[0,0,1,2,1,2]
+  dst := #v[1,2,2,1,1,2]
+  weight := #v[1,1,1/2,1/2,100,0]
+  nonneg i := by
+    fin_cases i <;> first
+      | exact zero_le_one
+      | exact le_rfl
+      | exact (by norm_num : (0:ℚ) ≤ 1/2)
+      | exact (by norm_num : (0:ℚ) ≤ 100)
+
+private def assembled :=
+  GraphAlgorithms.RationalGraph.matrix repeated.assemble.1
+
+#guard repeated.assemble.2 == 33
+#guard assembled 1 1 == 2
+#guard assembled 1 2 == -1
+#guard Spokes.trim assembled 0 1 2 == -1
+#guard Spokes.trim assembled 0 2 1 == -1
+#guard (Halving.Preparation.prepare repeated).1.solve (1/16) (by norm_num) #v[0,3,-3] 0 ==
+  Halving.solve assembled (1/16) (by norm_num) #v[0,3,-3] 0
 
 end Tests.Laplacian.Halving
