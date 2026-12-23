@@ -9,6 +9,7 @@ import Algorithms.Graph.FairFlow
 import Algorithms.Graph.Incidence.DegreeAt
 import Algorithms.Graph.Incidence.Dimensions
 import Algorithms.Graph.Incidence.Encode
+import Algorithms.Graph.Queries.Run
 import Algorithms.Graph.Sweep.Parameters
 import Algorithms.Graph.Sweep.Work
 import Algorithms.Graph.Theory

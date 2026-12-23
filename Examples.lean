@@ -4,5 +4,6 @@ import Examples.Freivalds
 import Examples.Composition
 import Examples.Alternating
 import Examples.Congestion
+import Examples.Queries
 
 /-! Small clients of the subject interfaces. See Tests for regression suites. -/

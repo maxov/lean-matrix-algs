@@ -6,7 +6,12 @@ Start with [Network.verified_approximator](../Algorithms/Graph/FairFlow/Verified
 
 **Input and guarantee.** The [general theorem](../Algorithms/Graph/FairFlow/VerifiedApproximator.lean) takes a finite undirected network with nonnegative real capacities. It allows loops, parallel edges, disconnected components and isolated vertices. Drop zero-capacity edges and take μ to be the smallest remaining capacity, or 1 if none remain. Let b be one plus the base-two integer logarithm of 4n³ + ⌈2∑ₑ cₑ/μ⌉, using zero for the integer logarithm of zero. With a uniform sign tape, failure probability is at most 2⁻ᵇ. A single successful family works for all demands on the original graph with approximation factor at most 2⁵⁶ b⁷. [sampled_evaluates](../Algorithms/Graph/FairFlow/Apply.lean) includes both sparse products at address width 2b+10.
 
-**Using one result for several demands.** The [batch example](../Examples/Congestion.lean)
+[Queries.verified](../Algorithms/Graph/Queries/Run.lean) builds and applies the
+approximator in one execution. The [instruction breakdown](#applying-the-approximator)
+includes saving inputs, computing boundary weights and serving a batch of mixed
+forward and transpose requests.
+
+**Using one result for several demands.** The [separate product example](../Examples/Congestion.lean)
 proves that if every demand passes at its proposed nonnegative threshold,
 flows exist with total absolute load on each edge at most its capacity
 times 2⁵⁶ b⁷ times the sum of the thresholds. The batch may be chosen
@@ -23,7 +28,7 @@ reads the stored rows during execution, see the
 
 [**Computing the unit**](../Algorithms/Graph/FairFlow/Units.lean) takes three length-prefixed arrays of endpoints and weights followed by n. The [RAM scan](../Algorithms/Graph/Incidence/Unit.lean) scales the weights in place and appends μ in at most 21m + 28 instructions through halt. The output keeps the original slots, including all zeros.
 
-[**Removing zeros**](../Algorithms/Graph/FairFlow/Compress.lean) uses the same scan followed by [stable sparse compaction](../Algorithms/Matrix/Sparse/Compress.lean). The [combined program](../Algorithms/Graph/Incidence/Compress.lean) takes at most 65m + 75 instructions through halt, including normalization. Its result contains n, μ, the original edge numbers and the three length-prefixed arrays for the normalized network. Parallel edges keep their relative order. The hierarchy and later queries both run on [solverGraph](../Algorithms/Graph/FairFlow/Theory/Normalize.lean) in this physical order. Renumbering can change how ties are resolved. The proof uses the [induced numbering](../Foundations/Sequence/Suborder.lean) of the live edges. The [renumbering theorem](../Algorithms/Graph/Congestion/Theory/Reindex.lean) preserves the all-demand guarantee for every permutation of the retained edges.
+[**Removing zeros**](../Algorithms/Graph/FairFlow/Compress.lean) uses the same scan followed by [stable sparse compaction](../Algorithms/Matrix/Sparse/Compress.lean). The [combined program](../Algorithms/Graph/Incidence/Compress.lean) takes at most 65m + 75 instructions through halt, including normalization. Its result contains n, μ, the original edge numbers and the three length-prefixed arrays for the normalized network. Parallel edges keep their relative order. The hierarchy builder runs on [solverGraph](../Algorithms/Graph/FairFlow/Theory/Normalize.lean) in this physical order. Renumbering can change how ties are resolved. The proof uses the [induced numbering](../Foundations/Sequence/Suborder.lean) of the live edges. The [renumbering theorem](../Algorithms/Graph/Congestion/Theory/Reindex.lean) preserves the all-demand guarantee for every permutation of the retained edges.
 
 [**Computing b**](../Algorithms/Graph/FairFlow/Budget.lean) starts from the original graph encoding and returns b followed by the compact result above. The [program](../Algorithms/Graph/Incidence/Budget.lean) reuses the scaled weights for the sum. It uses the same [field doubling routine](../Computation/IntegerSearch/FieldLog.lean) as Kyng–Sachdeva, so the exponent fits a word even if the power is too large. The bound of 71m + 4b + 99 instructions through halt includes scaling and compaction. Address width is logarithmic in n + m + b. This count uses exact field operations.
 
@@ -349,6 +354,43 @@ The high-probability event in [Estimate](../Algorithms/Graph/Congestion/Theory/E
 [Input.evaluates](../Algorithms/Graph/Congestion/Apply.lean) verifies applications to arbitrary demand vectors and applications of the transpose. The [matrix](../Algorithms/Graph/Congestion/Theory/Operator.lean) has one entry per vertex per level, including duplicate levels. A positive-capacity row divides the signed demand by the block boundary. A zero-capacity row returns the unscaled sum and requires it to vanish. This rejects unbalanced component demands even when the rest of the graph is disconnected.
 
 [COO.groups](../Algorithms/Matrix/Sparse/Theory/Groups.lean) implements this pattern for arbitrary label maps and row weights. Given the corresponding encoded table and vector, the project’s COO program takes 20z + 25 instructions forward and 4n + 16z + 25 on the transposed table, including halt. Here z = (b+1)n. Both calls fit when w ≥ 8 and 4z + n + 6 < 2ʷ. Preparing the tables is separate.
+
+**Building and querying in one execution.** [Queries.verified](../Algorithms/Graph/Queries/Run.lean)
+takes the ordinary graph encoding followed by the request vectors. The graph shape,
+live edge count, b and list of directions select the program. The entries of the
+graph and vectors arrive at runtime. One event of failure probability at most
+2⁻ᵇ covers halt, the approximation for all demands and every returned product.
+[Queries.meets](../Algorithms/Graph/Queries/Run.lean) lets a client reason about
+the actual answers without opening the machine proof. The [adjoint example](../Examples/Queries.lean)
+uses this to relate two answers and derive a routing guarantee.
+
+Write k = b + 1 for the number of levels and I for the total number of input
+vector entries. Add the following bounds to one construction deadline.
+
+| Work | Additional instructions |
+| --- | ---: |
+| Save the original edges and vectors before sampling | 20m + 7I + 13 |
+| Compute all boundary weights and return the output address | k(19n + 22m + 27) + 1 |
+| Each forward product, n inputs to kn outputs | k(25n + 22) |
+| Each transpose product, kn inputs to n outputs | 4n + 8 + k(29n + 24) |
+
+The [conversion](../Algorithms/Graph/Queries/Convert.lean) scans the saved edges once
+per level, in original capacity units. It keeps the kn owner labels in place and
+reuses the sign buffer for kn factors and one temporary cell. A closed block
+retains its signed imbalance, which the feasibility test requires to be zero.
+The [products](../Algorithms/Graph/Queries/Products.lean) are stored consecutively,
+with levels in order and vertices in the graph enumeration. Two n-cell temporary
+vectors suffice for every transpose. The address calculation includes the saved
+3m edge cells, I input cells, all outputs and these temporaries. The all-prefix
+workspace bound across the main machine and bit sampler is the deadline plus
+nine changed cells. The expected bit budget is unchanged.
+
+An empty schedule leaves a callable operator. [Served.more](../Algorithms/Graph/Queries/Products.lean)
+charges only for another deterministic batch when its input is already in memory
+and there is space to preserve the earlier answers. For example, the
+[reuse test](../Tests/Graph/Queries.lean) feeds Rᵀy directly into R for the
+price of one forward product. A caller introducing new vectors must pay to
+put them there. The scheduled run itself takes all vectors at startup.
 
 ## Computing a fair cut and flow
 

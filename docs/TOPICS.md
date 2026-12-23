@@ -310,6 +310,8 @@ The [proof guide](CONGESTION.md) covers the compiled program, probability bound 
 
 | Module | Try with `#check` | Guarantee |
 |---|---|---|
+| [Algorithms.Graph.Queries.Run](../Algorithms/Graph/Queries/Run.lean) | `Congestion.Network.Queries.verified`, `Congestion.Network.Queries.meets`, `Congestion.Network.Queries.clock_bound`, `Congestion.Network.Queries.same_program` | Build once, convert the hierarchy and answer a mixed batch in one online program. [Worked example](../Examples/Queries.lean). |
+| [Algorithms.Graph.Queries.Products](../Algorithms/Graph/Queries/Products.lean) | `Congestion.Network.Queries.forward_product`, `Congestion.Network.Queries.transpose_product`, `Congestion.Network.Queries.Served.more` | Read the products in physical order and reuse the operator on data in memory. |
 | [Algorithms.Graph.FairFlow.ApproximatorRun](../Algorithms/Graph/FairFlow/ApproximatorRun.lean) | `Congestion.Network.approximator_risk`, `Congestion.Network.approximator_returns` | Bound failure on the actual online exit, including a timeout, fault or incorrect partition rows. [Batch routing](../Examples/Congestion.lean). |
 | [Algorithms.Graph.FairFlow.Compress](../Algorithms/Graph/FairFlow/Compress.lean) | `Congestion.Network.compact_run` | Identify the stable output with the normalized graph in the induced order. |
 | [Algorithms.Graph.FairFlow.Restore](../Algorithms/Graph/FairFlow/Restore.lean) | `Congestion.Network.restore_run` | Reinsert zeros in the original edge order and restore units in ≤ 4m + 19k + 31 instructions including halt. |

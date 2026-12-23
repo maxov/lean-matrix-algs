@@ -6,6 +6,7 @@ import Tests.Graph.FlowEnergy
 import Tests.Graph.Power
 import Tests.Graph.Sweep
 import Tests.Graph.Congestion
+import Tests.Graph.Queries
 import Tests.Graph.FairFlow
 import Tests.Graph.MatchingRound
 import Tests.Graph.Forest

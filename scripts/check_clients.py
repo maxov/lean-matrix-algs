@@ -9,6 +9,7 @@ REQUIRED = {
     "Examples.Alternating": {SOLVE},
     "Examples.Composition": {SOLVE},
     "Examples.Congestion": {NETWORK + "approximator_returns", NETWORK + "approximator_time"},
+    "Examples.Queries": {NETWORK + "Queries." + name for name in ("meets", "forward_product", "transpose_product")},
     "Examples.Freivalds": {"Matrix.Freivalds.complete"},
     "Examples.Laplacian": {"Laplacian.solve", "Laplacian.LowDegree.factor_sparse"},
     "Examples.Sparse": {"Matrix.Sparse.mulVec_correct", "Matrix.Sparse.mulVec_run"},
