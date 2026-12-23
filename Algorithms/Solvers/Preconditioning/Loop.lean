@@ -103,8 +103,8 @@ theorem envelope (a b : ℕ)
     budget A B z ≤ z.k*(a+b+21*z.n+23)+23 := by
   unfold budget fees
   apply Nat.add_le_add_right
-  rw [← Finset.card_range z.k,← smul_eq_mul,← Finset.sum_const,Finset.card_range]
-  apply Finset.sum_le_sum
+  conv_rhs => rw [← Finset.card_range z.k,← smul_eq_mul]
+  apply Finset.sum_le_card_nsmul
   intro i hi
   have := ha i (Finset.mem_range.mp hi)
   have := hb i (Finset.mem_range.mp hi)

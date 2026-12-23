@@ -1,3 +1,4 @@
+import Algorithms.Laplacian.Factor.Storage.Step.Transition
 import Algorithms.Laplacian.Factor.Common.State
 import Algorithms.Laplacian.Factor.Uniform.Pivot
 
@@ -33,18 +34,9 @@ theorem round_spec {v : Fin (q+1) → Fin (n+1)}
     (by have := space.size; omega) (space.uniform _ (by omega)) place.left
   intro i y pick
   let k := v i
-  have hk := (h.pool.mem k).mpr ⟨i,rfl⟩
-  have away : k ≠ 0 := fun e => h.ground (e ▸ hk)
   have bound := fits k le
-  have hc := h.history
-  have dc := h.draws
-  rw [Nat.succ_mul] at hc dc
-  have ry := h.rows.keep (t := y) (by omega) (fun j lo _ => pick.mem j (by omega))
-  have fy : Marked dead x.flags y := fun j => (pick.mem _ (by omega)).trans (h.marked j)
-  have py := h.packed.keep (t := y) (by omega) (fun j lo _ => pick.mem j (by omega))
-  obtain ⟨z,run,rz,sz,lz,len,labels,wt,packed,mz⟩ := projectRow_spec pick.reader pick.size ry fy py
-    h.edges hk (h.fresh k hk) away (by omega) (by omega) le fit (fun j => (j,j))
-  have fz : Marked dead x.flags z := fun j => (mz _ (by omega)).trans (fy j)
+  obtain ⟨z,run,rz,sz,lz,len,labels,wt,packed,ry,fz,mz⟩ :=
+    h.project i pick.reader pick.size pick.mem le fit
   have radix : ReadyRadix src x z :=
     (mz _ (by omega)).trans ((pick.mem _ (by omega)).trans h.tape)
   apply Tally.cpu place.right.left run
@@ -52,38 +44,17 @@ theorem round_spec {v : Fin (q+1) → Fin (n+1)}
     (space.rows _ bound) place.right.right.left (f i)
   intro t g sampled
   obtain ⟨d,out⟩ := sampled.result
-  have rg := ry.keep (t := g) (by omega) (fun j lo hi =>
-    (sampled.mem j (by omega) (by omega)).trans (mz j hi))
   have same : (Quantile.sampled a.edges k t).input.n = degree a.edges k := rfl
-  obtain ⟨r,scatter,ht,num,base,rows,mt⟩ := commit_spec sampled.header sampled.rem sampled.len out rg
-    (by rw [same]; omega) (by omega) bound fit
-  rw [Quantile.edges] at rows
+  obtain ⟨r,scatter,mt,advance⟩ := h.advance i t bound (by omega) fit pick.pool mz ry
+    (packed t) sampled.header sampled.rem sampled.len out same (Quantile.edges _ _ _)
+    sampled.flags (fun j _ hi ne => sampled.mem j hi ne)
   have low (j) (hj : j < x.flags) : r.mem j = y.mem j :=
     (mt j (by omega)).trans ((sampled.mem j (by omega) (by omega)).trans (mz j (by omega)))
   have pre (j) (hj : j < x.pool) : r.mem j = s.mem j :=
     (low j (by omega)).trans (pick.mem j (.inl hj))
   have state : State src x (V.erase k) (v ∘ Pool.remove i) (a.step k t)
       (insert k dead) (L ++ batch a.edges k t) r := by
-    refine ⟨ht,⟨ht.one,num,base,fun j => (low _ (by omega)).trans (pick.pool.labels j),
-      pick.pool.inj,pick.pool.mem⟩,rows,fun j => (mt _ (by omega)).trans (sampled.flags j),?_,
-      (pre _ (by omega)).trans h.tape,?_,?_,?_,?_,?_⟩
-    · apply Packed.keep (a := a.step k t) (s := z) ⟨packed.nn,packed.zero,packed.pivot,packed.ops⟩
-        (by change a.draws + degree a.edges k ≤ _; omega)
-      intro j lo hi
-      exact (mt j (by omega)).trans (sampled.mem j (by omega) (by omega))
-    · have insert (E : Bag (n+1)) (e : live dead L = E) (t : Tape (degree E k)) :
-          live (insert k dead) (L ++ batch E k t) = Elim.update E k t := by
-        subst E
-        exact insert_batch dead L k t
-      exact insert _ h.edges t
-    · intro j hv
-      obtain ⟨ne,mem⟩ := Finset.mem_erase.mp hv
-      exact fun hj => (Finset.mem_insert.mp hj).elim ne (h.fresh j mem)
-    · exact fun hz => h.ground (Finset.mem_of_mem_erase hz)
-    · rw [List.length_append,show (batch a.edges k t).length = degree a.edges k from List.length_ofFn]
-      omega
-    change a.draws + degree a.edges k + q*M ≤ _
-    omega
+    exact advance ((pre _ (by omega)).trans h.tape)
   apply Tally.cpu place.right.right.right scatter
   have post := done i t r state pre
   rw [show pc+round.size = pc+pivot.size+projectRow.size+sample.size+commit.size by

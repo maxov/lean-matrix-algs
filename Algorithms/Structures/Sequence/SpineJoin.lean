@@ -123,15 +123,12 @@ theorem join_spec (ok : Enter w b a g s p l r)
 omit [DecidableEq α] in
 theorem arena_room {n : ℕ} (labels : α ↪ Fin n) (small : n ≤ 2^b) (wide : 2*b+10 ≤ w) :
     limit (arena b labels) b + 4*b + (arena b labels).start + 2*n < 2^w := by
+  rw [Nat.add_assoc _ _ (2*n),Nat.add_assoc]
+  apply buffer_room (a := arena b labels) wide small
   have h := Nat.lt_two_pow_self (n := b)
   have sq := Nat.mul_le_mul h.le small
-  have self := Nat.mul_le_mul h.le h.le
   have step := Nat.mul_le_mul_left (2^b) (by omega : 1 ≤ 2^b)
-  rw [Nat.mul_one] at step
-  apply lt_of_lt_of_le _ (Nat.pow_le_pow_right (by decide : 0 < 2) wide)
-  rw [pow_add,two_mul b,pow_add]
-  simp only [limit,Layout.buffer,arena,capacity,splitCost,Split.levelCost]
-  rw [Nat.mul_add b,Nat.mul_left_comm b 2,Nat.mul_add b]
+  simp only [arena,Nat.mul_one] at step ⊢
   omega
 
 omit [DecidableEq α] in

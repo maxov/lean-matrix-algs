@@ -189,8 +189,40 @@ definition bodies including on-demand equations. Checked the retired
 predicate equal to the old match by cases. Its generated match helper
 is no longer needed.
 
+## 5. Other families and shared pivot proofs
+
+[Gather](../Algorithms/Streams/Gather.lean) uses record iteration and one
+saved-register check. [Discovery](../Algorithms/Structures/Traversal/DiscoveryLoop.lean)
+has a worklist invariant for the remaining forest. Neither needs a new
+loop rule. [Sequence storage](../Algorithms/Structures/Sequence/PathInstall.lean)
+now proves room for a log with an optional stack once. Denominator uses
+the integer search frame and a scratch check. Both solver envelopes use
+Mathlib's finite sum bound. Tape, journal and simulation contracts have
+independent checked clients. Keeping them separate avoids a common
+interface that assumes online sampling or a particular encoding.
+
+The [five pivot variants](../Algorithms/Laplacian/Factor/Storage/Step/Transition.lean)
+used to rebuild the rows, live set, pool and remaining draw count in each
+round. In the [uniform round](../Algorithms/Laplacian/Factor/Uniform/Round.lean),
+the pivot policy chooses a vertex. `h.project` saves the column for any
+future sample. The sampler supplies the new edges and its own cost law.
+`h.advance` writes them and recovers the next state given the new source.
+The [low-degree implementation](../Algorithms/Laplacian/Factor/LowDegree/Round.lean)
+also updates counters and accounts for retries. These are rules for
+elimination, so they stay with the factor representation.
+
+The five proofs lost 27–29 lines each. Across the eleven affected Laplacian
+files including new helpers, 983 lines became 925. The register checks
+for marking and setting up ticket rows are proved once in
+[the common feed](../Algorithms/Laplacian/Factor/Storage/Step/Feed.lean).
+Every program still pays for executing those instructions.
+
+**Verification.** Full build and audit passed for 56,630 declarations.
+The comparison with the original branch passed again for 31,268 types
+and 10,947 definition bodies, with the same separate checks as above.
+
 ## Next
 
-Consolidate the repeated elimination transition for the five pivot and
-sampling variants. Retire the superseded umbrella files, test migrating
-their clients and run the full verification script including replay.
+Retire the superseded umbrella files. Check the migrated imports and
+compiled client proofs. Repeat the layout experiment and run the complete
+verification script including kernel replay.

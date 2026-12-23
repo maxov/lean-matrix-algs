@@ -56,17 +56,11 @@ theorem sample_spec
   have space := tape.space
   have col : first x+(n+1)*M = second x := rfl
   have cur : cursor x + 1 = x.u := by unfold cursor; omega
-  obtain ⟨u,m,fl,f⟩ := mark_spec h flags fit
-  have reader := h.keep (t := u) (by
-    intro i hi
-    apply f.reg
-    exact (show ∀ j : Reg, Machine.Fixed j → j ∉ ({10} : Set Reg) by decide) _ hi)
-  have tu := tape.keep (t := u) (fun i hi => f.mem i (by simp; omega))
-  obtain ⟨y,r,p₁,p₂,dst,qleft,hd,yl,yw,ye,ty,fr⟩ := feed_spec reader
-    ((f.reg 19 (by decide)).trans size) ((f.reg 14 (by decide)).trans rem)
-    ((f.reg 2 (by decide)).trans len) tu valid hq fit
+  obtain ⟨u,m,fl,reader,sz,num,degree',keep⟩ := mark_ready h size rem len flags fit
+  have tu := tape.keep (t := u) (fun i hi => keep i (by simp; omega))
+  obtain ⟨y,r,p₁,p₂,dst,qleft,hd,yl,yw,ye,ty,fr⟩ := feed_spec reader sz num degree' tu valid hq fit
   have mem (i) (hi : i ≠ x.flags+k.val) (ne : i ≠ cursor x) : y.mem i = s.mem i :=
-    (fr i ne).trans (f.mem i hi)
+    (fr i ne).trans (keep i hi)
   let U := first x+a.draws
   let V := second x+a.draws
   have eu : U + offset (n+1) M = x.u+a.draws := by unfold U offset; omega

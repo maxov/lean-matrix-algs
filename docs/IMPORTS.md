@@ -33,7 +33,7 @@ flowchart LR
 | [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 315 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
 | [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 32 | Computation, Algorithms.Matrix |
 | [Algorithms.Graph](../Algorithms/Graph/README.md) | 680 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix |
-| [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 286 | Foundations, Computation, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
+| [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 287 | Foundations, Computation, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
 | [Algorithms.Cut.Common](../Algorithms/Cut/Common/README.md) | 4 | None |
 | [Applications.Discrepancy](../Applications/Discrepancy/README.md) | 206 | Computation, Algorithms.Numerics, Algorithms.Matrix |
 | [Applications.Cut](../Applications/Cut/README.md) | 454 | Foundations, Computation, Algorithms.Numerics, Algorithms.Matrix, Algorithms.Graph, Algorithms.Laplacian, Algorithms.Cut.Common |

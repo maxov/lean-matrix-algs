@@ -34,17 +34,11 @@ theorem sample_spec (h : Ready x k s) (size : s.regs 19 = .inl M) (rem : s.regs 
       (∑ t, prob (weights L k) t * f t) := by
   have eq := x.layout
   have deg : degree L k ≤ M := fits k le
-  obtain ⟨a,m,fl,fr⟩ := mark_spec h flags fit
-  have reader := h.keep (t := a) (by
-    intro i hi
-    apply fr.reg
-    exact (show ∀ j : Reg, Machine.Fixed j → j ∉ ({10} : Set Reg) by decide) _ hi)
-  have ra : ReadyRadix src x a := (fr.mem _ (by simp; omega)).trans radix
-  obtain ⟨y,r,r₁,r₂,dst,qleft,hd,yl,yw,ye,my⟩ := feed_spec reader
-    ((fr.reg 19 (by decide)).trans size) ((fr.reg 14 (by decide)).trans rem)
-    ((fr.reg 2 (by decide)).trans len) ra hq fit
+  obtain ⟨a,m,fl,reader,sz,num,degree',keep⟩ := mark_ready h size rem len flags fit
+  have ra : ReadyRadix src x a := (keep _ (by simp; omega)).trans radix
+  obtain ⟨y,r,r₁,r₂,dst,qleft,hd,yl,yw,ye,my⟩ := feed_spec reader sz num degree' ra hq fit
   have mem (i) (hi : i ≠ x.flags+k.val) : y.mem i = s.mem i :=
-    (congrFun my i).trans (fr.mem i hi)
+    (congrFun my i).trans (keep i hi)
   have start : Start src x.scratch (weights L k) y :=
     ⟨⟨hd.one,yl⟩,hd.zero,dst,⟨x.wt,yw,by omega,fun i => (mem _ (by omega)).trans (wt i)⟩,
       weights_pos L k,r₁,r₂,by omega⟩

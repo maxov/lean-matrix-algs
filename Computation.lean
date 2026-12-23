@@ -27,7 +27,6 @@ import Computation.Program.Unwind
 import Computation.Program.Worklist
 import Computation.RAM.AccessFrame
 import Computation.RAM.AccessSet
-import Computation.RAM.Bounds
 import Computation.RAM.ClockSlice
 import Computation.RAM.Counted
 import Computation.RAM.FoldList

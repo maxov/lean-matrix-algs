@@ -19,18 +19,23 @@ structure Space (w b : ℕ) (a : Layout α) : Prop where
   wide : b ≤ w
   room : a.buffer b + 3*capacity b < 2^w
 
-theorem space (wide : 2*b+10 ≤ w) (small : a.size ≤ 2^b)
-    (base : a.start ≤ 512*(2^b*2^b)) : Space w b a := by
+/-- Reserve extra cells beyond the log for clients that also keep a stack. -/
+theorem buffer_room (wide : 2*b+10 ≤ w) (small : a.size ≤ 2^b) {extra : ℕ}
+    (base : a.start+extra ≤ 512*(2^b*2^b)) : a.buffer b + 3*capacity b + extra < 2^w := by
   have h := Nat.lt_two_pow_self (n := b)
   have sq := Nat.mul_le_mul h.le small
   have self := Nat.mul_le_mul h.le h.le
   have step := Nat.mul_le_mul_left (2^b) (by omega : 1 ≤ 2^b)
   rw [Nat.mul_one] at step
-  refine ⟨by omega,lt_of_lt_of_le ?_ (Nat.pow_le_pow_right (by decide : 0 < 2) wide)⟩
+  apply lt_of_lt_of_le _ (Nat.pow_le_pow_right (by decide : 0 < 2) wide)
   rw [pow_add,two_mul,pow_add]
   unfold Layout.buffer capacity splitCost Split.levelCost
   rw [Nat.mul_add b,Nat.mul_left_comm b 2,Nat.mul_add b]
   omega
+
+theorem space (wide : 2*b+10 ≤ w) (small : a.size ≤ 2^b)
+    (base : a.start ≤ 512*(2^b*2^b)) : Space w b a := by
+  exact ⟨by omega,buffer_room wide small (extra := 0) base⟩
 
 structure Prepared (w b : ℕ) (a : Layout α) (g : Guide α) (us : Log α) (s : State) : Prop where
   space : Space w b a

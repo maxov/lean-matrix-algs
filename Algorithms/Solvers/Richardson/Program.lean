@@ -59,8 +59,8 @@ theorem envelope {T U : ℕ} (ha : ∀ i < z.k, A.cost z.a (iterate A B z i) ≤
     budget A B z ≤ z.k*(T+U+21*z.n+33)+23 := by
   apply Nat.add_le_add_right
   unfold fees
-  rw [← Finset.card_range z.k,← smul_eq_mul,← Finset.sum_const,Finset.card_range]
-  apply Finset.sum_le_sum
+  conv_rhs => rw [← Finset.card_range z.k,← smul_eq_mul]
+  apply Finset.sum_le_card_nsmul
   intro i hi
   have := ha i (Finset.mem_range.mp hi)
   have := hb i (Finset.mem_range.mp hi)
