@@ -76,20 +76,24 @@ theorem unitScale_spec {w n p : ℕ} {s : D} {x : Vec n}
     (fit : n < 2^w) (room : p+n ≤ 2^w) (data : Holds s p x) :
     let c := unitFactor (List.ofFn x)
     ∃ t, ExecWithin w unitScale s t (n*21+14) ∧ t.regs 12 = .inr c ∧
-      Holds t p (fun i => x i / c) ∧ Outside s t p n := by
+      Holds t p (fun i => x i / c) ∧ Outside s t p n ∧ Writes w unitScale s p n := by
   intro c
   obtain ⟨d,run,val,b,ptr,mem⟩ := findUnit_spec head base fit room data
   let e := (d.set 12 (.inr c)).set 7 (.inr 1)
   have inv := exec_div (s := e) (dst := 7) (w := w) (a := 7) (b := 12)
     (x := 1) (y := c) rfl rfl (unitFactor_ne _)
   let u := e.set 7 (.inr (1/c))
-  obtain ⟨t,pass,_,out,keep,fr⟩ := scale_spec (s := u) (x := x) (c := 1/c)
+  obtain ⟨t,pass,writes,out,keep,fr⟩ := scale_spec (s := u) (x := x) (c := 1/c)
     ⟨b.one,b.len⟩ ptr rfl fit room (fun i => (congrFun mem _).trans (data i))
   refine ⟨t,(run.seq ((exec_realCopy (b := 12) val).seq
     (exec_one.seq (inv.seq pass)))).within.mono (by omega),keep 12 (by decide),?_,
-    fun i hi => (fr _ hi).trans (congrFun mem _)⟩
-  intro i
-  simpa [div_eq_mul_inv,mul_comm] using out i
+    fun i hi => (fr _ hi).trans (congrFun mem _),?_⟩
+  · intro i
+    simpa [div_eq_mul_inv,mul_comm] using out i
+  exact AtOps.seq run.within (WritesIn.read (by decide)) <|
+    AtOps.seq (exec_realCopy (w := w) (b := 12) val).within (WritesIn.read rfl) <|
+    AtOps.seq exec_one.within (WritesIn.read rfl) <|
+    AtOps.seq inv.within (WritesIn.read rfl) writes
 
 end
 end MatrixAlgorithms.Kernel

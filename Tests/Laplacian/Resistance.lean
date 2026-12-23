@@ -1,6 +1,5 @@
-import Algorithms.Laplacian.Resistance.Theory.Units
+import Algorithms.Laplacian.Resistance.Prepare
 import Algorithms.Laplacian.Resistance.Theory.Leverage
-import Algorithms.Numerics.Approximation.RelativeMap
 import Mathlib.Tactic.FinCases
 
 /-! Oppositely oriented parallel unit edges and a zero-weight self-loop.
@@ -51,7 +50,7 @@ example : SC.proj (feature connected 0 1) (signs 0) = 0 ∧
 
 /-- The zero entry takes the checked division path. Only the three output
 cells are writable, including on intermediate states. -/
-example (s : Data real 17) (input : Root.MapInput 3 0 3 (1/16) s)
+example (s : Data real 24) (input : Root.MapInput 3 0 3 (1/16) s)
     (values : ∀ j : Fin 3, s.mem j.val = .inr (pair.weight j)) :
     ∃ t, ExecWithin (M := real) 8 Root.relativeMap s t 363 ∧
       WritesIn (M := real) 8 Root.relativeMap s (Set.Ico 3 6) ∧
@@ -71,5 +70,31 @@ example (s : Data real 17) (input : Root.MapInput 3 0 3 (1/16) s)
   have zero : Root.relative (1/16) 0 = 0 :=
     sq_eq_zero_iff.mp (le_antisymm (Root.relative_upper _ le_rfl) (sq_nonneg _))
   exact (out 2).trans (congrArg Sum.inr zero)
+
+private def scaled (u : ℝ) (hu : 0 < u) : Graph 2 3 :=
+  ⟨pair.src,pair.dst,![u,u,0],fun i => by fin_cases i <;> simp [hu.le]⟩
+
+/-- The same width, store bound and instruction budget including the final
+halt work at every positive weight scale. -/
+example (u : ℝ) (hu : 0 < u) :
+    let G := scaled u hu
+    let input := Edges.unitEnc.encode (⟨2,3,G⟩,1/2)
+    InputFits 32 input ∧ WritesIn (M := real) 32 prepare (initial input) (Set.Iio 18) ∧
+    ∃ k, ExecutesSlice (M := real) 32 (prepare.program 0) ⟨0,initial input⟩
+      (preparedEnc.encode (prepared G (1/2))) k ∧ k ≤ 475 := by
+  have unit : (scaled u hu).unitWeight = u := by
+    simp [unitWeight, scaled, List.ofFn_succ, MatrixAlgorithms.Order.unitFactor,
+      MatrixAlgorithms.Order.minNonzero, hu.ne']
+  have ratio (e : Fin 3) : (scaled u hu).weight e ≤ 1 * (scaled u hu).unitWeight := by
+    rw [unit,one_mul]
+    fin_cases e <;> simp [scaled,hu.le]
+  have bits : prepareBits 1 (1/2) = 6 := by
+    norm_num [prepareBits]
+    decide
+  have run := prepare_run (by norm_num : (0 : ℝ) < 1/2) ratio
+    (by rw [bits]; decide : Cslib.WordRAM.logWidth 8 (2+3+prepareBits 1 (1/2)) ≤ 32)
+  unfold prepareCost at run
+  rw [bits] at run
+  exact run
 
 end GraphAlgorithms.Graph.Resistance.Checks

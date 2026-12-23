@@ -11,22 +11,22 @@ The precision cap b is a bound in the proof, independent of the program.
 noncomputable section
 namespace RAMLib.Approximation.Root
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic
-variable {n p q b w : ℕ} {δ : ℝ} {s : Data real 17} {x : Fin n → ℝ}
+variable {n p q b w : ℕ} {δ : ℝ} {s : Data real 24} {x : Fin n → ℝ}
 
-private def loadRoot : Code real 17 :=
+private def loadRoot : Code real 24 :=
   .seq (loadAt 0 16 13 10) <| .seq (.op (.copy 1 15))
-    (Registers.rename (Registers.initial (by decide : 10 ≤ 17)) relativeCode)
+    (Registers.rename (Registers.initial (by decide : 10 ≤ 24)) relativeCode)
 
-private def update : Code real 17 :=
+private def update : Code real 24 :=
   .seq loadRoot <| .seq (storeAt 0 16 14 10) (.op (.alu .wordAdd 10 ![10,12]))
 
-def relativeMap : Code real 17 :=
+def relativeMap : Code real 24 :=
   .seq (.op (.const 10 (.word 0))) (.loop (belowLength 10 11) update)
 
 def mapCost (n b : ℕ) := n * (13*b+42) + 3
 
 /-- The five caller registers are preserved across the entire pass. -/
-structure MapInput (n p q : ℕ) (δ : ℝ) (s : Data real 17) : Prop where
+structure MapInput (n p q : ℕ) (δ : ℝ) (s : Data real 24) : Prop where
   length : s.regs 11 = .inl n
   one : s.regs 12 = .inl 1
   source : s.regs 13 = .inl p
@@ -43,9 +43,9 @@ private theorem loadRoot_spec (a : MapInput n p q δ s)
   have cp := exec_realCopy (w := w) (s := (s.set 16 (.inl (p+i))).set 0 (.inr v))
     (a := 15) (b := 1) (u := δ) a.tolerance
   obtain ⟨z,run,val,mem⟩ := relative_spec
-    (s := Registers.view (Registers.initial (by decide : 10 ≤ 17)) d)
+    (s := Registers.view (Registers.initial (by decide : 10 ≤ 24)) d)
     (δ := δ) nn rfl rfl (by omega : bits δ v + 1 < 2^w)
-  obtain ⟨t,call,eq,keep⟩ := Registers.invoke (x := d) (by decide : 10 ≤ 17) run
+  obtain ⟨t,call,eq,keep⟩ := Registers.invoke (x := d) (by decide : 10 ≤ 24) run
   exact ⟨_,(load.seq (cp.seq call)).within.mono (by unfold relativeCost; omega),
     (congrArg (fun y => y.regs 0) eq).trans val, (keep 10 (by decide)).trans idx,
     ⟨(keep 11 (by decide)).trans a.length, (keep 12 (by decide)).trans a.one,
@@ -60,7 +60,7 @@ theorem relativeMap_spec (a : MapInput n p q δ s)
       WritesIn w relativeMap s (Set.Ico q (q+n)) ∧ MapInput n p q δ t ∧
       (∀ j, t.mem (q+j.val) = .inr (relative δ (x j))) ∧
       ∀ u, u < q ∨ q+n ≤ u → t.mem u = s.mem u := by
-  let I (i : ℕ) (d : Data real 17) :=
+  let I (i : ℕ) (d : Data real 24) :=
     MapInput n p q δ d ∧ d.regs 10 = .inl i ∧
     (∀ j : Fin n, j.val < i → d.mem (q+j.val) = .inr (relative δ (x j))) ∧
     ∀ u, u < q ∨ q+i ≤ u → d.mem u = s.mem u
@@ -76,7 +76,7 @@ theorem relativeMap_spec (a : MapInput n p q δ s)
       cell (nn j) (cap j) precision
     let z := (t.set 16 (.inl (q+i))).write (q+i) (.inr (relative δ (x j)))
     have store := exec_storeFieldAt (tmp := 16) next.target index (by omega : q+i < 2^w)
-      (by decide : (0 : Fin 17) ≠ 16) val
+      (by decide : (0 : Fin 24) ≠ 16) val
     have inc := exec_wordAdd (x := z) (dst := 10) (a := 10) (b := 12) (u := i) (v := 1)
       index next.one (by omega : i+1 < 2^w)
     refine ⟨_,(run.seq (store.seq inc).within).mono (by omega),?_,

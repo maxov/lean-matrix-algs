@@ -1,4 +1,5 @@
 import Algorithms.Graph.Basic.Theory.Units
+import Computation.RAM.AccessSet
 import Algorithms.Graph.Incidence.Degree
 import Algorithms.Matrix.Vector.Nonzero
 import Algorithms.Matrix.Workspace.Payload
@@ -34,12 +35,20 @@ theorem graph_fits (G : Graph n m) (hn : n < 2^w) (room : COO.width m ≤ 2^w) :
   obtain rfl := List.mem_singleton.mp h
   exact decide_eq_true hn
 
-theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
+/-- Pointers and values that remain available for a subsequent weight scan. -/
+structure Normalized (G : Graph n m) (t : D) : Prop extends Bounds t m where
+  zero : t.regs 0 = .inl 0
+  base : t.regs 6 = .inl (COO.weights m)
+  height : t.regs 14 = .inl (COO.height m)
+  values : Holds t (COO.weights m) G.inUnits.weight
+
+theorem normalizeWeights_state (G : Graph n m) (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 (graphEnc.encode ⟨n,m,G⟩))
     (hn : n < 2^w) (room : COO.width m < 2^w) :
     ∃ t, ExecWithin w normalizeWeights s t (21*m+27) ∧
       slice 0 unitEnc w (⟨n,m,G.inUnits⟩,G.unitWeight) t ∧
-      Outside s t (COO.weights m) (m+2) := by
+      Outside s t (COO.weights m) (m+2) ∧
+      Writes w normalizeWeights s (COO.weights m) (m+2) ∧ Normalized G t := by
   obtain ⟨triples,num⟩ := MatrixAlgorithms.split (l := COO.triplesEnc.encode G.coords.triples)
     (r := [Sum.inl (β := ℝ) n]) stored
   obtain ⟨len,mat⟩ := COO.unpack_arrays (A := G.coords) triples
@@ -50,7 +59,7 @@ theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
   obtain ⟨d,loc,h,mem⟩ := COO.locate_spec zero len room
   have set := exec_copy (dst := 4) h.val (by omega : COO.weights m < 2^w)
   let e := d.set 4 (.inl (COO.weights m))
-  obtain ⟨u,scale,unit,out,fr⟩ := unitScale_spec (s := e) (x := G.weight)
+  obtain ⟨u,scale,unit,out,fr,writing⟩ := unitScale_spec (s := e) (x := G.weight)
     ⟨h.one,h.len⟩ (p := COO.weights m) rfl (by omega : m < 2^w) (by omega)
     (fun i => (congrFun mem _).trans (mat.weight i))
   have endAt := (Frame.saved scale 14 (by decide)).trans h.h
@@ -61,9 +70,23 @@ theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
   have restore (j : ℕ) (hj : j < COO.weights m ∨ COO.weights m+m ≤ j)
       (ne : j ≠ COO.width m) : t.mem j = s.mem j :=
     (Function.update_of_ne ne _ _).trans ((fr _ hj).trans (congrFun mem _))
+  have values : Holds t (COO.weights m) G.inUnits.weight := fun j =>
+    (Function.update_of_ne (by unfold COO.width COO.height; omega :
+      COO.weights m+j.val ≠ COO.width m) _ _).trans (out j)
+  have writes : Writes w normalizeWeights s (COO.weights m) (m+2) := by
+    refine AtOps.seq loc.within (WritesIn.read (by decide)) <|
+      AtOps.seq set.within (WritesIn.read rfl) <|
+      AtOps.seq scale (WritesIn.mono writing ?_) (writesAt endAt one room ?_)
+    · intro i hi
+      simp only [Set.mem_Ico] at hi ⊢
+      omega
+    · simp only [Set.mem_Ico, COO.height]
+      omega
+  have state : Normalized G t := ⟨⟨one,(Frame.saved scale 2 (by decide)).trans h.len⟩,
+    z,(Frame.saved scale 6 (by decide)).trans h.val,endAt,values⟩
   refine ⟨t,(loc.within.seq (set.within.seq (scale.seq save.within))).mono (by omega),
     ⟨0,z,Nat.two_pow_pos _,?_,?_,?_⟩,fun j hj => restore j (by omega)
-      (by unfold COO.width COO.height; omega)⟩
+      (by unfold COO.width COO.height; omega),writes,state⟩
   · change 0+((G.inUnits.cells ++ [Sum.inl (β := ℝ) n]) ++ [Sum.inr (α := ℕ) G.unitWeight]).length ≤ _
     rw [List.length_append,List.length_append,Graph.cells_length]
     unfold COO.width COO.height COO.weights COO.columns at room
@@ -82,10 +105,7 @@ theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
       rw [Workspace.pattern_length,zero_add]
       intro j hj
       rw [Workspace.fields,List.length_ofFn] at hj
-      have eq : t.mem (COO.weights m+j) = Sum.inr (G.inUnits.weight ⟨j,hj⟩) :=
-        (Function.update_of_ne (by unfold COO.width COO.height; omega :
-          COO.weights m+j ≠ COO.width m) _ _).trans (out ⟨j,hj⟩)
-      simpa [Workspace.fields,Graph.coords] using eq
+      simpa [Workspace.fields,Graph.coords] using values ⟨j,hj⟩
     rw [Graph.cells,COO.triples_length,zero_add]
     apply outputsSlice_cons.mpr
     refine ⟨(restore (COO.height m) (.inr le_rfl) (by unfold COO.width; omega)).trans num.1,?_⟩
@@ -97,6 +117,15 @@ theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
   · exact (graph_fits G.inUnits hn room.le).2 x h
   obtain rfl := List.mem_singleton.mp h
   rfl
+
+theorem normalizeWeights_spec (G : Graph n m) (zero : s.regs 0 = .inl 0)
+    (stored : OutputsSlice s.mem 0 (graphEnc.encode ⟨n,m,G⟩))
+    (hn : n < 2^w) (room : COO.width m < 2^w) :
+    ∃ t, ExecWithin w normalizeWeights s t (21*m+27) ∧
+      slice 0 unitEnc w (⟨n,m,G.inUnits⟩,G.unitWeight) t ∧
+      Outside s t (COO.weights m) (m+2) := by
+  obtain ⟨t,run,out,rest,_⟩ := normalizeWeights_state G zero stored hn room
+  exact ⟨t,run,out,rest⟩
 
 def inUnits (a : Input) : Input × ℝ := (⟨a.n,a.m,a.G.inUnits⟩,a.G.unitWeight)
 
