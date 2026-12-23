@@ -24,21 +24,36 @@ theorem restore_net (f : ↥(live G.cap) → ℝ) (v : V) :
 
 variable {G} {s t : V} {S : Finset V} {a ε : ℝ} {f : ↥(live G.cap) → ℝ}
 
+omit [DecidableEq V] in
+theorem Bounded.restore (h : G.normalized.Bounded f 1) :
+    G.Bounded (G.restore f) 1 := by
+  have pos := G.unitCap_pos
+  intro e
+  by_cases he : e ∈ live G.cap
+  · let i : ↥(live G.cap) := ⟨e,he⟩
+    have le := mul_le_mul_of_nonneg_right (h i) pos.le
+    rw [mul_assoc,normalized,div_mul_cancel₀ _ pos.ne'] at le
+    rw [Network.restore,G.pad_at _ i,abs_mul,abs_of_pos pos]
+    exact le
+  simp [Network.restore,Network.pad,he,G.nonneg]
+
+theorem restore_pair {q : ℝ} (eq : G.normalized.net f = pair s t q) :
+    G.net (G.restore f) = pair s t (q*G.unitCap) := by
+  funext v
+  rw [restore_net,eq,pair,pair,sub_mul,ite_mul,ite_mul,zero_mul]
+
+theorem ApproxMax.restore {q : ℝ} (sep : Separates s t S) (h : G.normalized.ApproxMax s t ε q f)
+    (cut : G.normalized.cut S ≤ (1+ε)*q) :
+    G.ApproxMax s t ε (q*G.unitCap) (G.restore f) ∧ G.cut S ≤ (1+ε)*(q*G.unitCap) := by
+  rw [normalized_cut,div_le_iff₀ G.unitCap_pos,mul_assoc] at cut
+  exact ⟨⟨mul_nonneg h.1 G.unitCap_pos.le,h.2.1.restore,restore_pair h.2.2.1,
+    fun _ y => (value_le_cut sep y).trans cut⟩,cut⟩
+
 theorem Fair.restore (h : G.normalized.Fair s t a S f) :
     G.Fair s t a S (G.restore f) := by
   have pos := G.unitCap_pos
   obtain ⟨q,eq⟩ := h.conserves
-  refine ⟨h.sep,?_,⟨q*G.unitCap,?_⟩,?_⟩
-  · intro e
-    by_cases he : e ∈ live G.cap
-    · let i : ↥(live G.cap) := ⟨e,he⟩
-      have le := mul_le_mul_of_nonneg_right (h.feasible i) pos.le
-      rw [mul_assoc,normalized,div_mul_cancel₀ _ pos.ne'] at le
-      rw [Network.restore,G.pad_at _ i,abs_mul,abs_of_pos pos]
-      exact le
-    simp [Network.restore,Network.pad,he,G.nonneg]
-  · funext v
-    rw [restore_net,eq,pair,pair,sub_mul,ite_mul,ite_mul,zero_mul]
+  refine ⟨h.sep,h.feasible.restore,⟨q*G.unitCap,restore_pair eq⟩,?_⟩
   intro e
   by_cases he : e ∈ live G.cap
   · let i : ↥(live G.cap) := ⟨e,he⟩
