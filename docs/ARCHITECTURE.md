@@ -111,6 +111,21 @@ definition bodies after explicitly referencing Lean's on-demand
 `TurnComplete.congr_simp` in the comparison client. The changed proof
 no longer causes Lean to generate that lemma during the library build.
 
+## Independent author experiment
+
+[Alternating corrections](../Examples/Alternating.lean) solves a linear
+system by applying two different preconditioners in succession, with a
+fresh residual between them. For the combined operator `R + S(I - AR)`,
+the author proves its algebra, price, and the error factor `(σρ)^k` under
+two contraction hypotheses. The instruction bound through halt is
+`k*(2*T+2*U+V+78*n+326)+23` under the component prices and solver fit.
+The encoded request includes two copies each of A and R. The bound starts
+at this encoding and makes no claim about preparing it from a single copy.
+
+**Verification.** The entire example also compiled against the original
+`f5e6251` library with the component implementations locally irreducible.
+No edits to Computation or any solver were needed.
+
 ## Next
 
 Check how these choices work for clients with different lifetimes, starting
