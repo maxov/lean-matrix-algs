@@ -69,35 +69,24 @@ theorem from_reference_cached {literals : ℕ} {family : Dimensions → Flat.Blo
     (setup_spec G D.room c he hd hn cap hk hy) srcFit wide fit two
     (reference.trans (rounded hd))
 
-theorem clock_bound (n m W i : ℕ) (ε δ : ℝ) :
-    let d := dims n m 5 ε δ
-    Driver.runtime d i (d.fuel W) (cost 5 ε δ) + 9 ≤
-      cost 5 ε δ + Parameters.time d.size i * (83000000000 * Resident.workload n m d.K d.Y W) := by
-  intro d
-  change _ ≤ cost 5 ε δ + Parameters.time d.size i * (83000000000 * Resident.workload d.n d.m d.K d.Y W)
-  have h := Resident.clock_bound i d W (round_pos _)
-  unfold Driver.clock at h
-  unfold Driver.runtime
-  omega
-
 /-- The same fixed preprocessor handles every graph and pair of real
 tolerances. On success, queries satisfy the requested relative error ε
 simultaneously. Each call to `Resident.run` preserves this guarantee. -/
-theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
+theorem verified : ∃ (i literals : ℕ) (le : 32 ≤ 56+literals+i)
+    (prog : Program (56+literals+i)) (k : ℕ),
     ∀ {n m : ℕ} (G : Graph n m) (h : G.PositiveConnected) (ε δ : ℝ),
       0 < ε → 0 < δ →
       let d := dims n m 5 ε δ
       let w := Parameters.width d.size k
       ∃ T, CheckedOn prog w T (input G ε δ)
         (fun x => x.1 = x.2.regs (Resident.bank le 23) ∧ Resident.Ready le h d.count w ε x.2) δ ∧
-        T+9 ≤ cost 5 ε δ + Parameters.time d.size i *
-          (83000000000 * Resident.workload n m d.K d.Y (spread G)) ∧
+        T+9 ≤ cost 5 ε δ + 21 + literals*Parameters.time d.size i +
+          82000000000 * Resident.workload n m d.K d.Y (spread G) ∧
         d.count ≤ 256*levels (m+n) d.K*d.Y^2 ∧
         BitBudget prog w (input G ε δ) d := by
-  obtain ⟨r,i,S,impl⟩ := Stages.compile
-  let D := S.driver
+  obtain ⟨i,literals,D,impl,bits⟩ := Driver.compileMetered Dimensions.metered
   obtain ⟨k,room⟩ := Dimensions.rooms_for (build D 5).size i
-  refine ⟨r,D.enough,(build D 5).program (D.out 23),k,i,?_⟩
+  refine ⟨i,literals,D.enough,(build D 5).program (D.out 23),k,?_⟩
   intro n m G h ε δ he hd
   let d := dims n m 5 ε δ
   let w := Parameters.width d.size k
@@ -115,12 +104,12 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
   have risk : (Trial.check d.build 23 (returned h d.count w d.tolerance) 0).risk
       (Source.coin w two) (d.fuel (spread G)) (0,initialState 32 (request G d.K d.Y)) ≤
       ((5:ℕ):ℝ)/d.K := by simpa using ref
-  have bound := from_reference (c := 5) D (S.compiled impl) G 23 (returned h d.count w d.tolerance)
+  have bound := from_reference_cached (c := 5) D impl G 23 (returned h d.count w d.tolerance)
     (d.fuel (spread G)) he hd hn fit' hk hy fit wide pc two risk
   have rows := Resident.count_bounds n m d.K (Y := d.Y) (round_pos _)
   exact ⟨_,bound.mono (Resident.usable rows.1 (rounded he)) le_rfl,
-    clock_bound n m (spread G) i ε δ,rows.2,
-    fun q => S.limit d G impl (round_pos _) (setup_spec G D.room 5 he hd hn fit' hk hy)
-      space hy wide pc q,bitCount_le ..⟩
+    Resident.clock_bound i literals (cost 5 ε δ) d (spread G) (round_pos _),rows.2,
+    fun q => bits d w q wide ⟨_,space⟩ (D.out 23)
+      (setup_spec G D.room 5 he hd hn fit' hk hy) pc,bitCount_le ..⟩
 
 end GraphAlgorithms.Graph.Resistance.Request.Tolerances

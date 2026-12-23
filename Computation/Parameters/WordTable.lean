@@ -16,7 +16,7 @@ clocks that expire before the sampler returns.
 noncomputable section
 namespace RAMLib.Parameters
 open Cslib GenericRAM.Algebraic RAMLib.Algebraic Registers Online Cache
-variable {α : Type} {p r q D : ℕ} {E : Context α p} {x : α} {le : r ≤ q}
+variable {α : Type} {p r q : ℕ} {E : Context α p} {le : r ≤ q}
 
 variable {P : State q → Prop}
 
@@ -29,20 +29,6 @@ theorem Cache.Match.fixed (le : r ≤ q) (safe : Stable r P) (s : Source) (c : C
   | branch t _ _ l h => exact .branch (Match.tests le P s t) l h
   | loop t _ h => exact .loop (Match.tests le P s t) h
   | loopUntil t _ h => exact .loopUntil (Match.tests le P s t) h
-
-private theorem stable (E : Context α p) (x : α) (r : ℕ) : Stable r (Loaded E x r (r := q)) :=
-  fun _ _ loaded keep i j e => (keep j (by omega)).trans (loaded i j e)
-
-private theorem eq (E : Context α p) (x : α) (le : r ≤ q) :
-    Linked E x le = Match le (Loaded E x r) := by
-  funext a b
-  exact propext ⟨fun h => ⟨h.data,h.args⟩,fun h => ⟨h.data,h.bank⟩⟩
-
-theorem Linked.fixed (E : Context α p) (x : α) (le : r ≤ q) (s : Source)
-    (c : CPU r) (ok : 1 ≤ D) :
-    Flat.Refinement s (Linked E x le) D c (Registers.rename (initial le) c) := by
-  rw [eq]
-  exact (Match.fixed le (stable E x r) s c).mono ok
 
 namespace Generator
 
@@ -92,17 +78,10 @@ theorem simCached {s : Source} (safe : Stable r P)
     Flat.Sim s (Match le P) (WordTable.generate a h n b) (code a le c) 1 0 :=
   args.online.seq (fill le safe s a)
 
-theorem sim {s : Source}
-    (args : Flat.Refinement s (Linked E x le) D (WordTable.args a h n b) c)
-    (pos : 1 ≤ D) :
-    Flat.Sim s (Linked E x le) (WordTable.generate a h n b) (code a le c) D 0 := by
-  rw [eq] at args ⊢
-  exact args.online.seq ((fill le (stable E x r) s a).mono pos le_rfl)
-
-private theorem limitWith {wide : 2^1 < 2^w} {program : Flat.Program q} {y : State q}
+theorem limitCached {wide : 2^1 < 2^w} {program : Flat.Program q} {y : State q}
     (bank : Stable r P)
-    (args : Flat.Refinement (Source.coin w wide) (Match le P) D (WordTable.args a h n b) c)
-    (pos : 1 ≤ D) (room : h+n < 2^w) (fit : 2^b < 2^w)
+    (args : Flat.Refinement (Source.coin w wide) (Match le P) 1 (WordTable.args a h n b) c)
+    (room : h+n < 2^w) (fit : 2^b < 2^w)
     (place : Flat.Placed (Source.coin w wide) program pc (code a le c))
     (loaded : P y)
     (done : ∀ z, P z → QueryLimit (Flat.step (Source.coin w wide) program)
@@ -110,7 +89,7 @@ private theorem limitWith {wide : 2^1 < 2^w} {program : Flat.Program q} {y : Sta
     QueryLimit (Flat.step (Source.coin w wide) program) (pc,y) (b*n+T) := by
   obtain ⟨u,go,input,_⟩ := WordTable.args_spec (x := Registers.view (initial le) y)
     (a := a) wide room fit
-  obtain ⟨v,⟨t,_,run⟩,rel⟩ := args.exec pos ⟨rfl,loaded⟩ go
+  obtain ⟨v,⟨t,_,run⟩,rel⟩ := args.exec le_rfl ⟨rfl,loaded⟩ go
   rw [← rel.data] at input
   have init : WordTable.Input w (a.trans (initial le)) h n b v :=
     ⟨room,fit,input.idx,input.len,input.base,input.one,input.bits⟩
@@ -124,28 +103,6 @@ private theorem limitWith {wide : 2^1 < 2^w} {program : Flat.Program q} {y : Sta
     have : j.val = (a l).val := congrArg Fin.val bad
     omega
   exact hz.reg j (safe 0) (safe 4) (safe 5) (safe 6) (safe 7)
-
-theorem limitCached {wide : 2^1 < 2^w} {program : Flat.Program q} {y : State q}
-    (bank : Stable r P)
-    (args : Flat.Refinement (Source.coin w wide) (Match le P) 1 (WordTable.args a h n b) c)
-    (room : h+n < 2^w) (fit : 2^b < 2^w)
-    (place : Flat.Placed (Source.coin w wide) program pc (code a le c))
-    (loaded : P y)
-    (done : ∀ z, P z → QueryLimit (Flat.step (Source.coin w wide) program)
-      (pc+(code a le c).size,z) T) :
-    QueryLimit (Flat.step (Source.coin w wide) program) (pc,y) (b*n+T) := by
-  exact limitWith bank args le_rfl room fit place loaded done
-
-theorem limit {wide : 2^1 < 2^w} {program : Flat.Program q} {y : State q}
-    (args : Flat.Refinement (Source.coin w wide) (Linked E x le) D (WordTable.args a h n b) c)
-    (pos : 1 ≤ D) (room : h+n < 2^w) (fit : 2^b < 2^w)
-    (place : Flat.Placed (Source.coin w wide) program pc (code a le c))
-    (loaded : Loaded E x r y)
-    (done : ∀ z, Loaded E x r z → QueryLimit (Flat.step (Source.coin w wide) program)
-      (pc+(code a le c).size,z) T) :
-    QueryLimit (Flat.step (Source.coin w wide) program) (pc,y) (b*n+T) := by
-  rw [eq] at args
-  exact limitWith (stable E x r) args pos room fit place loaded done
 
 end Generator
 

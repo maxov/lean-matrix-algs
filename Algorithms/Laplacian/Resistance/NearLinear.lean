@@ -52,26 +52,13 @@ theorem work (n m K W : ℕ) (hy : 0 < Y) :
     1025*((m+n+1)*l^4*Y^2*b + m*Nat.clog 2 (32*W*Y))
   omega
 
-theorem clock_bound (i : ℕ) (d : Dimensions) (W : ℕ) (hy : 0 < d.Y) :
-    Driver.clock d i (d.fuel W) + 9 ≤
-      Parameters.time d.size i * (83000000000 * workload d.n d.m d.K d.Y W) := by
-  let a := Parameters.time d.size i
-  let b := workload d.n d.m d.K d.Y W
-  have hp : 1 ≤ a := Parameters.one_le_time
-  have big : 1 ≤ b := by
-    have h := levels_pos (d.m+d.n) d.K
-    unfold b workload
-    dsimp only
-    apply Nat.le_trans _ (Nat.le_add_right ..)
-    change 0 < _
-    positivity
-  have le := (d.clock_le W i).trans
-    (Nat.mul_le_mul_left (80000028*a) (work d.n d.m d.K W hy))
-  change _ ≤ 80000028*a*(1025*b) at le
-  rw [show 80000028*a*(1025*b) = 82000028700*(a*b) by ring] at le
-  have paid : 1 ≤ a*b := Nat.mul_pos hp big
-  change _ ≤ a*(83000000000*b)
-  rw [Nat.mul_left_comm a]
+theorem clock_bound (i literals setup : ℕ) (d : Dimensions) (W : ℕ) (hy : 0 < d.Y) :
+    Driver.cachedTime d i literals (d.fuel W) setup + 9 ≤
+      setup+21+literals*Parameters.time d.size i+82000000000*workload d.n d.m d.K d.Y W := by
+  have family := d.fuel_le W
+  have estimate := work d.n d.m d.K W hy
+  change near d.n d.m d.count d.K d.Y W d.tolerance ≤ _ at estimate
+  unfold Driver.cachedTime
   omega
 
 theorem usable {k r w : ℕ} {le : 32 ≤ k} {G : Graph n m} {h : G.PositiveConnected}
@@ -86,22 +73,23 @@ theorem usable {k r w : ℕ} {le : 32 ≤ k} {G : Graph n m} {h : G.PositiveConn
 /-- One fixed preprocessor, reusable with the fixed read-only query
 program in `Resident.run`. Its time, workspace and bit usage include
 setup, and the failure bound covers all pairs simultaneously. -/
-theorem near_linear : ∃ (k : ℕ) (le : 32 ≤ k) (prog : Online.Flat.Program k) (D i : ℕ),
+theorem near_linear : ∃ (i literals : ℕ) (le : 32 ≤ 56+literals+i)
+    (prog : Online.Flat.Program (56+literals+i)) (D : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (h : G.PositiveConnected), 0 < K → 0 < Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let w := Parameters.width d.size D
       ∃ T, Checked prog w T G K Y
         (fun x => x.1 = x.2.regs (bank le 23) ∧ Ready le h d.count w d.tolerance x.2) (5/K) ∧
-        T+9 ≤ Parameters.time d.size i * (83000000000 * workload n m K Y (spread G)) ∧
+        T+9 ≤ 36+literals*Parameters.time d.size i+82000000000*workload n m K Y (spread G) ∧
         d.count ≤ 256*levels (m+n) K*Y^2 ∧
         BitBudget prog w (request G K Y) d := by
-  obtain ⟨k,le,prog,D,i,run⟩ := verified
-  refine ⟨k,le,prog,D,i,?_⟩
+  obtain ⟨i,literals,le,prog,D,run⟩ := verified
+  refine ⟨i,literals,le,prog,D,?_⟩
   intro n m K Y G h hk hy
   let d : Dimensions := ⟨n,m,K,Y⟩
   have bounds := count_bounds n m K hy
   obtain ⟨ok,bits⟩ := run G h hk hy
   exact ⟨_,CheckedOn.mono ok (usable bounds.1 le_rfl) le_rfl,
-    clock_bound i d (spread G) hy,bounds.2,bits⟩
+    clock_bound i literals 15 d (spread G) hy,bounds.2,bits⟩
 
 end GraphAlgorithms.Graph.Resistance.Resident

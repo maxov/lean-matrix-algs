@@ -58,44 +58,28 @@ theorem rooms (D : Driver r) (i : ℕ) :
       Parameters.width d.size i ≤ w ∧ D.code.size < 2^w ∧ d.build.size < 2^w ∧
       d.required ≤ w ∧ d.size < 2^w := rooms_for D.code.size i
 
-/-- All setup, source and execution overheads charged to a polylogarithmic
-multiple of the near-linear family bound. -/
-theorem clock_le (i : ℕ) :
-    Driver.clock d i (d.fuel W) ≤ 80000028 * Parameters.time d.size i *
-      near d.n d.m d.count d.K d.Y W d.tolerance := by
-  let a := Parameters.time d.size i
-  let b := near d.n d.m d.count d.K d.Y W d.tolerance
-  have big : 1 ≤ a := Parameters.one_le_time
-  have bound : d.fuel W ≤ 12+80000000*b := Nat.add_le_add_left (onlineCost_le ..) 12
-  have pos : 1 ≤ b := by
-    have l := levels_pos (d.m+d.n) d.K
-    have base := cubic_ge d.n d.m d.K
-    unfold b near
-    apply Nat.le_trans _ (Nat.le_add_right ..)
-    exact Nat.mul_pos (by omega) (by omega)
-  have cost := Nat.mul_le_mul_left a bound
-  have paid : a ≤ a*b := Nat.le_mul_of_pos_right _ pos
-  rw [Nat.mul_add,Nat.mul_left_comm a 80000000] at cost
-  change 15+(a*d.fuel W+a) ≤ 80000028*a*b
-  rw [Nat.mul_assoc 80000028]
-  omega
+/-- Schedule, generation, solve and halt. The fixed compiler adds a
+single cached initializer to this bound. -/
+theorem fuel_le :
+    d.fuel W ≤ 12+80000000*near d.n d.m d.count d.K d.Y W d.tolerance :=
+  Nat.add_le_add_left (onlineCost_le ..) 12
 
 end Dimensions
 
 /-- From the graph and two integer words, construct a resident table
 accurate to relative tolerance 1/Y simultaneously for every pair.
 The only failure term is 5/K and includes timeout and machine errors. -/
-theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (code : Online.Flat.Program r) (k i : ℕ),
+theorem verified : ∃ (i literals : ℕ) (le : 32 ≤ 56+literals+i)
+    (code : Online.Flat.Program (56+literals+i)) (k : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (h : G.PositiveConnected), 0 < K → 0 < Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let w := Parameters.width d.size k
-      Correct le code w (Driver.clock d i (d.fuel (spread G))) G K Y
+      Correct le code w (Driver.cachedTime d i literals (d.fuel (spread G)) 15) G K Y
         (returned h d.count w d.tolerance) (5/K) ∧
         BitBudget code w (request G K Y) d := by
-  obtain ⟨r,i,S,impl⟩ := Stages.compile
-  let D := S.driver
+  obtain ⟨i,literals,D,impl,bits⟩ := Driver.compileMetered Dimensions.metered
   obtain ⟨k,room⟩ := Dimensions.rooms D i
-  refine ⟨r,D.enough,D.list 23,k,i,?_⟩
+  refine ⟨i,literals,D.enough,D.list 23,k,?_⟩
   intro n m K Y G h hk hy
   let d : Dimensions := ⟨n,m,K,Y⟩
   let w := Parameters.width d.size k
@@ -109,9 +93,9 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (code : Online.Flat.Program r) 
   have hn : d.n < 2^w := by unfold w; omega
   have hK : d.K < 2^w := by unfold w; omega
   have fit' : COO.width d.m+2 < 2^w := by unfold w; omega
-  exact ⟨D.correct d G 23 _ _ (S.compiled impl) hn hK acc fit' fit wide pc two
+  exact ⟨D.correctCached d G 23 _ _ impl hn hK acc fit' fit wide pc two
       (d.reference G h hk hy (spread_bound G) space acc fit two),
-    fun q => S.limit d G impl hy (measure_spec d G D.room hn hK acc fit') space acc wide pc q,
+    fun q => bits d w q wide ⟨_,space⟩ (D.out 23) (measure_spec d G D.room hn hK acc fit') pc,
     bitCount_le ..⟩
 
 end GraphAlgorithms.Graph.Resistance.Request
