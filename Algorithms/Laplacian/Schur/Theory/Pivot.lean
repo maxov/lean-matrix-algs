@@ -8,14 +8,17 @@ open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
 variable {n : ℕ} {A : Mat n}
 
-def coeff (A : Mat n) (k i : Fin n) := if i = k then 0 else -(A i k / A k k)
+def coeff {K : Type} [Field K] (A : Mat n K) (k i : Fin n) :=
+  if i = k then 0 else -(A i k / A k k)
 
 /-- Skip the diagonal and structurally zero entries. -/
-def record (A : Mat n) (k i : Fin n) : Option (Edit n) :=
+def record {K : Type} [Field K] [DecidableEq K] (A : Mat n K) (k i : Fin n) :
+    Option (Edit n K) :=
   if hi : i = k then none else
   if A i k = 0 then none else some ⟨i,k,coeff A k i,hi⟩
 
-def edits (A : Mat n) (k : Fin n) := (List.finRange n).filterMap (record A k)
+def edits {K : Type} [Field K] [DecidableEq K] (A : Mat n K) (k : Fin n) :=
+  (List.finRange n).filterMap (record A k)
 
 theorem row_updates (A : Mat n) (k : Fin n) (l : List (Fin n)) (nd : l.Nodup)
     (x : Vec n) (j : Fin n) :

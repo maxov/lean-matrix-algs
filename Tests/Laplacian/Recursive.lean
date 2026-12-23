@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Schur.Theory.Chain
+import Algorithms.Laplacian.Schur.Theory.Executable
 
 /-! Eliminate one endpoint of a unit edge twice, then solve the remaining
 one-dimensional zero matrix by full elimination. -/
@@ -70,5 +70,37 @@ example (b x : Vec 2) (k : ℕ) :
 -- At unit prices, twice the dimension suffices as a local budget.
 example : Chain.Geometric (fun _ => 1) (fun {n} _ => 2*n) 1 chain A := by
   simp [Chain.Geometric, chain, leaf, outer_length, leaf_length]
+
+-- Prepare the same singular example from a rational matrix. The child
+-- receives its computed scalar zero and no separately supplied factor.
+open GraphAlgorithms.Schur.Rational
+open MatrixAlgorithms.Chebyshev.Rational (Target)
+
+private def edge : Mat 2 ℚ := !![1,-1;-1,1]
+private def unit : Target := ⟨1,1,1/2,by norm_num,by norm_num,by norm_num⟩
+private def plan : Plan 2 := .nested id l e unit (.direct [0])
+private def goal : Target := ⟨1/2,3/2,1/20,by norm_num,by norm_num,by norm_num⟩
+
+#guard (terminal edge [0,0,1]).action #v[1,-1] == #v[1,0]
+#guard (plan.prepare edge).query #v[-1,1] == #v[-1,0]
+#guard (plan.prepare edge).query #v[3,-3] == #v[3,0]
+#guard plan.solve edge goal #v[1,-1] #v[0,0] == #v[1,0]
+
+private theorem edge_network : Network (real edge) := by
+  have eq : real edge = A := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [real,edge,A]
+  exact eq.symm ▸ network
+
+example : Chain.Valid (plan.view edge) (real edge) goal.m goal.M := by
+  have small : unit.ε < 1 := by norm_num [unit]
+  have h := Partial.network l e edge_network
+  rw [← level_real] at h
+  have done : Complete [(0 : Fin 1)] := by intro i; fin_cases i; simp
+  have u := Plan.direct_valid _ h done
+  have ok := Plan.same_valid (l := l) (e := e) (child := .direct [0]) edge_network small
+    (by simpa [unit] using u)
+  norm_num [unit] at ok
+  simpa [plan,goal,unit] using ok
 
 end Tests.Laplacian.Recursive

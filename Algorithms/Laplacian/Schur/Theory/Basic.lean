@@ -7,7 +7,7 @@ namespace GraphAlgorithms.Schur
 noncomputable section
 open MatrixAlgorithms (Vec)
 open Matrix Finset MatrixAlgorithms.SparseFactor
-abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+abbrev Mat (n : ℕ) (K : Type := ℝ) := Matrix (Fin n) (Fin n) K
 variable {n m : ℕ} {A : Mat n}
 
 /-- Row sums are the weights of the edges to ground. -/
@@ -75,10 +75,10 @@ theorem Network.zero_row (h : Network A) {k : Fin n} (hz : A k k = 0) (i : Fin n
   rw [weight_sum, hz, weight, ite_eq_right eq] at le
   linarith [h.off k i eq, h.ground k]
 
-def schur (A : Mat n) (k : Fin n) : Mat n :=
+def schur {K : Type} [Field K] (A : Mat n K) (k : Fin n) : Mat n K :=
   Matrix.of fun i j => A i j - A i k / A k k * A k j
 
-def separate (A : Mat n) (k : Fin n) : Mat n :=
+def separate {K : Type} [Field K] (A : Mat n K) (k : Fin n) : Mat n K :=
   Matrix.of fun i j => if i = k then (if j = k then A k k else 0) else schur A k i j
 
 theorem schur_symm (h : Network A) (k i j : Fin n) :

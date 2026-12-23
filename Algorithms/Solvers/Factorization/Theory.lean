@@ -11,14 +11,14 @@ noncomputable section
 open Matrix Finset
 variable {n : ℕ}
 
-structure Edit (n : ℕ) where
+structure Edit (n : ℕ) (K : Type := ℝ) where
   dst : Fin n
   src : Fin n
-  weight : ℝ
+  weight : K
   distinct : dst ≠ src
 
 def Edit.apply (e : Edit n) (x : Vec n) := x + Pi.single e.dst (e.weight * x e.src)
-def Edit.swap (e : Edit n) : Edit n := ⟨e.src, e.dst, e.weight, Ne.symm e.distinct⟩
+def Edit.swap {K : Type} (e : Edit n K) : Edit n K := ⟨e.src, e.dst, e.weight, Ne.symm e.distinct⟩
 
 theorem Edit.onto (e : Edit n) : Function.Surjective e.apply := by
   intro y
@@ -32,7 +32,7 @@ theorem Edit.adjoint (e : Edit n) (x y : Vec n) :
   ring
 
 def run (ops : List (Edit n)) (x : Vec n) := ops.foldl (fun y op => op.apply y) x
-def transposed (ops : List (Edit n)) := ops.reverse.map Edit.swap
+def transposed {K : Type} (ops : List (Edit n K)) := ops.reverse.map Edit.swap
 
 theorem onto (ops : List (Edit n)) : Function.Surjective (run ops) := by
   induction ops with
