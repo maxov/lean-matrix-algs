@@ -1,5 +1,7 @@
 import Algorithms.Solvers.Chebyshev.Fit
+import Algorithms.Solvers.Chebyshev.Prepared
 import Algorithms.Solvers.Chebyshev.Work
+import Algorithms.Solvers.ConjugateGradient.Sparse
 import Algorithms.Solvers.Preconditioning.Space
 import Algorithms.Solvers.ProjectedGradient.Work
 import Algorithms.Solvers.Richardson

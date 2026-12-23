@@ -13,6 +13,7 @@ for just the mathematics, and [the iteration client](../../Tests/Solvers/Iterati
 | Accelerate a solve | [Chebyshev](Chebyshev/) uses two stored operators, a spectral interval and a relative tolerance. |
 | Minimize error over a Krylov subspace | [Conjugate gradient](ConjugateGradient/) solves consistent systems in at most rank(BA) iterations. |
 | Use a supplied factor | [Factor](Factorization/) applies a sequence of sparse edits. |
+| Solve a box-simplex game | [BoxSimplex](BoxSimplex/) bounds the primal-dual gap under controlled exponential errors. |
 | Optimize on a box | [Projected](ProjectedGradient/) computes a step count from an accuracy request. |
 
 [Mathematics](../Matrix/Theory.lean) · [Tests](../../Tests/Solvers/) · [Project index](../../docs/TOPICS.md)
@@ -164,6 +165,17 @@ For [diagonal preconditioning](Preconditioning/Diagonal.lean), the entries of B 
 | Coordinate list | 23 + k(35n + 16z + 42) | 6n + 3z + 11 |
 
 `dense_bound` and `sparse_bound` give uniform Frontier complexity with constant 42 and sizes (k+1)(n²+n+1) and (k+1)(n+z+1). The iteration count must fit. [The regression](../../Tests/Solvers/Preconditioned.lean) uses two coincident unit entries, a diagonal of 1/2, right side 6, initial value 0 and rate 1. Both placements return [3] in at most 241 instructions for two steps.
+
+## Box-simplex games
+
+For a matrix with column ℓ₁ norms at most one, [solve_spec](BoxSimplex/Theory/Convergence.lean)
+bounds the saddle gap after N positive steps by (1 + 64 log d)/N + 160δ.
+Here d is the simplex dimension and the log of each evaluated exponential
+must be within δ of its argument. The [prox proof](BoxSimplex/Theory/Oracle.lean)
+uses the auxiliary distribution as in [Jambulapati and Tian, Algorithm 3](https://arxiv.org/pdf/2303.15627v2#page=15).
+The expanded Algorithm 4 line 17 prints the current distribution as the
+base. `different_base` proves the outputs differ whenever the two bases do.
+The gap theorem concerns the mathematical iteration.
 
 ## Box-constrained quadratic optimization
 

@@ -7,6 +7,7 @@ import Algorithms.Laplacian.Elimination.Theory.Incidence.LowWork
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Sampler
 import Algorithms.Laplacian.Elimination.Theory.Parameters
 import Algorithms.Laplacian.Sampling.Quantile.Theory.Realize
+import Algorithms.Laplacian.Sampling.Quantile.Theory.Ticket
 import Algorithms.Laplacian.Sampling.Quantile.Theory.TicketLaw
 import Algorithms.Laplacian.Schur.Coalesce.Theory.Size
 import Algorithms.Laplacian.Schur.Theory.Graph

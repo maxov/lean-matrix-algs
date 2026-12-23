@@ -129,6 +129,15 @@ With a supplied r by n solution table, [query_run](Resistance/Query.lean)
 charges 12r+26 instructions for one rescaled pair. [scores_run](Resistance/Scores.lean)
 charges m(12r+21)+35 to produce all m scores.
 
+[Packed solves](Solve/Accelerated/Packed.lean) reuse the same stored factor
+for each row. The 32-register program has time, width and peak bounds.
+For a supplied nonnegative score vector of length m and positive total,
+[the index sampler](Sampling/Quantile/Random.lean) uses bk fair bits and
+at most 9m + k(10⌈log₂ m⌉ + 6b + 26) + 27 instructions, including both
+halts. Its consumer reads k and 2ᵇ from the prefix. The source starts with
+the buffer address, k and b. The [boundary test](../../Tests/Laplacian/Tickets.lean)
+checks skipped plateaus at zero and at an exact internal breakpoint.
+
 The complete resistance and sparsification guarantees concern finite
 probability laws. They include a random elimination and inexact solves. The full RAM cost remains open.
 [Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization

@@ -1,3 +1,4 @@
+import Tests.Laplacian.Accelerated
 import Tests.Laplacian.Builder
 import Tests.Laplacian.Coalesce
 import Tests.Laplacian.Discrete
@@ -9,3 +10,4 @@ import Tests.Laplacian.Sampling
 import Tests.Laplacian.Smoothing
 import Tests.Laplacian.Solver
 import Tests.Laplacian.Sparsification
+import Tests.Laplacian.Tickets

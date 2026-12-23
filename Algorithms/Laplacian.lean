@@ -6,8 +6,10 @@ import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Results
 import Algorithms.Laplacian.Sampling.Clique.Work
+import Algorithms.Laplacian.Sampling.Quantile.Random
 import Algorithms.Laplacian.Schur.Coalesce.Work
 import Algorithms.Laplacian.Schur.Machine.Work
+import Algorithms.Laplacian.Solve.Accelerated.Packed
 import Algorithms.Laplacian.Solve.Refinement.Decode
 import Algorithms.Laplacian.Solve.Refinement.LocalSolve
 import Algorithms.Laplacian.Solve.Smoothing.Work
