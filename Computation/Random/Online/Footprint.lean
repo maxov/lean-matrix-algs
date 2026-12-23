@@ -65,54 +65,74 @@ private theorem exit {f : GenericRAM.Cond real r} {a : Block r}
 
 end Flat.Footprint
 
-theorem Flat.Footprint.cpu (place : Placed s p pc (.cpu c)) (run : GenericRAM.Exec s.width c x y n)
-    (writes : WritesIn s.width c x W) (tail : Footprint s p (pc+c.size) y W) :
-    Footprint s p pc x W := by
+/-- Lift a frame bound to any continuation closed under one deterministic
+instruction. The index counts the remaining clock, including the CPU prefix. -/
+theorem Flat.Placed.cpuPrepend (place : Placed s p pc (.cpu c))
+    (run : GenericRAM.Exec s.width c x y n) (writes : WritesIn s.width c x W)
+    (P : Flat.State r → ℕ → Prop)
+    (next : ∀ {u v j}, step s p u = .next v → Frame Set.univ W u.2 v.2 →
+      P v j → P u (j+1))
+    {T : ℕ} (tail : P (pc+c.size,y) T) : P (pc,x) (T+n) := by
   refine Cslib.Program.Exec.rec (I := GenericRAM.instructionSet (M := real) s.width r)
-    (motive := fun c x y _ _ => ∀ {i}, Placed s p i (.cpu c) → WritesIn s.width c x W →
-      Footprint s p (i+c.size) y W → Footprint s p i x W)
+    (motive := fun c x y n _ => ∀ {i}, Placed s p i (.cpu c) → WritesIn s.width c x W →
+      ∀ {T}, P (i+c.size,y) T → P (i,x) (T+n))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ run place writes tail
-  · intro x i _ _ last
+  · intro x i _ _ T last
     exact last
-  · intro o x y e i atOp wr last
+  · intro o x y e i atOp wr T last
     have ex : GenericRAM.Exec s.width (.op o) x y 1 := .op e
-    obtain ⟨u,step,rest⟩ := (atOp.cpu ex).succ'
-    rw [Relation.RelatesInSteps.zero_iff.mp rest] at step
-    exact next step (wr.frame ex.within) last
-  · intro a b _ _ _ _ _ first _ left right i atSeq wr last
-    rw [Cslib.Program.Code.size, ← Nat.add_assoc] at last
+    obtain ⟨u,go,rest⟩ := (atOp.cpu ex).succ'
+    rw [Relation.RelatesInSteps.zero_iff.mp rest] at go
+    exact next go (wr.frame ex.within) last
+  · intro a b _ _ _ j k first _ left right i atSeq wr T last
+    rw [Cslib.Program.Code.size,← Nat.add_assoc] at last
     rw [WritesIn,AtOps] at wr
+    rw [Nat.add_comm j k,← Nat.add_assoc]
     exact left atSeq.cpuSeq.left wr.1 (right atSeq.cpuSeq.right (wr.2 _ _ first) last)
-  · intro t a b x y n e _ ih i atBr wr last
+  · intro t a b x y n e _ ih i atBr wr T last
     rw [WritesIn,AtOps] at wr
+    rw [← Nat.add_assoc]
     apply next (atBr.cpuBranch.take e) (.refl _)
     apply ih atBr.cpuBranch.yes (wr.1 e)
     rw [Cslib.Program.Code.size,← Nat.add_assoc,← Nat.add_assoc] at last
-    rw [Block.size, Nat.add_right_comm (i+b.size) 2]
+    rw [Block.size,Nat.add_right_comm (i+b.size) 2]
     exact last
-  · intro t a b x y n e _ ih i atBr wr last
+  · intro t a b x y n e _ ih i atBr wr T last
     rw [WritesIn,AtOps] at wr
+    rw [show T+(n+2) = T+1+n+1 by omega]
     exact next (atBr.cpuBranch.skip e) (.refl _)
       (ih atBr.cpuBranch.no (wr.2 e) (next atBr.cpuBranch.past (.refl _) last))
-  · intro t a x e i atLoop _ last
-    exact exit atLoop.cpuLoop e last
-  · intro t a x u y n m e go _ left right i atLoop wr last
+  · intro t a x e i atLoop _ T last
+    obtain ⟨code,fit⟩ := atLoop.cpuLoop
+    rw [Block.emit] at code
+    rw [Block.size] at fit
+    rw [Cslib.Program.Code.size,← Nat.add_assoc i] at last
+    exact next (branch (x := x) (b := false) code.head (by omega) (by simp; omega) e) (.refl _)
+      (next (jump code.cons_tail.head (by simp; omega) fit) (.refl _) last)
+  · intro t a x u y n m e go _ left right i atLoop wr T last
     rw [WritesIn,AtOps] at wr
+    rw [show T+(n+m+2) = T+m+1+n+1 by omega]
     refine next (atLoop.cpuLoop.enter e) (.refl _) (left atLoop.cpuLoop.body (wr _ .refl e)
       (next atLoop.cpuLoop.back (.refl _) (right atLoop ?_ last)))
     rw [WritesIn,AtOps]
     exact fun z reach => wr z (.head ⟨e,n,go⟩ reach)
-  · intro t a x e i atLoop _ last
-    have path := atLoop.untilCycle.exit e
-    obtain ⟨u,step,rest⟩ := path.succ'
-    rw [Relation.RelatesInSteps.zero_iff.mp rest] at step
-    exact next step (.refl _) last
-  · intro t a x u y n m e go _ left right i atLoop wr last
+  · intro t a x e i atLoop _ T last
+    obtain ⟨u,go,rest⟩ := (atLoop.untilCycle.exit e).succ'
+    rw [Relation.RelatesInSteps.zero_iff.mp rest] at go
+    exact next go (.refl _) last
+  · intro t a x u y n m e go _ left right i atLoop wr T last
     rw [WritesIn,AtOps] at wr
+    rw [show T+(n+m+2) = T+m+1+n+1 by omega]
     refine next (atLoop.untilCycle.enter e) (.refl _) (left atLoop.untilCycle.body (wr _ .refl e)
       (next atLoop.untilCycle.back (.refl _) (right atLoop ?_ last)))
     rw [WritesIn,AtOps]
     exact fun z reach => wr z (.head ⟨e,n,go⟩ reach)
+
+theorem Flat.Footprint.cpu (place : Placed s p pc (.cpu c)) (run : GenericRAM.Exec s.width c x y n)
+    (writes : WritesIn s.width c x W) (tail : Footprint s p (pc+c.size) y W) :
+    Footprint s p pc x W :=
+  place.cpuPrepend run writes (fun a _ => Footprint s p a.1 a.2 W)
+    (fun e fr h => next e fr h) (T := 0) tail
 
 namespace Buffer
 open RAMLib.Algebraic
