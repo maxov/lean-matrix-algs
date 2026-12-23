@@ -1,5 +1,4 @@
-import Algorithms.Laplacian.Resistance.Schedule
-import Algorithms.Laplacian.Resistance.Verified
+import Algorithms.Laplacian.Resistance.QueryCompiler
 
 /-! One fixed fair-bit program for reusable resistance queries. The
 logarithmic word width depends on the number of dyadic refinements,
@@ -108,8 +107,10 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (code : Online.Flat.Program r) 
       let d : Dimensions := ⟨n,m,K,Y⟩
       let w := Parameters.width (d.scale (spread G)) k
       Correct le code w (Driver.clock d i (d.fuel (spread G))) G K Y
-        (returned h d.count w d.tolerance) (5/K) := by
-  obtain ⟨r,i,D,compiled⟩ := Driver.compile Dimensions.uniform
+        (returned h d.count w d.tolerance) (5/K) ∧
+        BitBudget code w (request G K Y) d := by
+  obtain ⟨r,i,S,impl⟩ := Stages.compile
+  let D := S.driver
   obtain ⟨k,room⟩ := Dimensions.rooms D i
   refine ⟨r,D.enough,D.list 23,k,i,?_⟩
   intro n m K Y G h hk hy
@@ -122,7 +123,12 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (code : Online.Flat.Program r) 
   have cap := space.large
   have pos := Nat.two_pow_pos (factorWidth d.n d.m d.K)
   unfold batchEnd batchBase tapeBase at cap
-  exact D.correct (w := Parameters.width (d.scale (spread G)) k) d G 23 _ _ compiled (by omega) (by omega) acc (by omega) fit wide pc two
-    (d.reference G h hk hy (spread_bound G) space prec acc fit two)
+  have hn : d.n < 2^w := by unfold w; omega
+  have hK : d.K < 2^w := by unfold w; omega
+  have fit' : COO.width d.m+2 < 2^w := by unfold w; omega
+  exact ⟨D.correct d G 23 _ _ (S.compiled impl) hn hK acc fit' fit wide pc two
+      (d.reference G h hk hy (spread_bound G) space prec acc fit two),
+    fun q => S.limit d G impl hy (measure_spec d G D.room hn hK acc fit') space acc wide pc q,
+    bitCount_le ..⟩
 
 end GraphAlgorithms.Graph.Resistance.Request

@@ -93,13 +93,15 @@ theorem near_linear : ∃ (k : ℕ) (le : 32 ≤ k) (prog : Online.Flat.Program 
       ∃ T, Checked prog w T G K Y
         (fun x => x.1 = x.2.regs (bank le 23) ∧ Ready le h d.count w d.tolerance x.2) (5/K) ∧
         T+9 ≤ Parameters.time d.size i * (83000000000 * workload n m K Y (spread G)) ∧
-        d.count ≤ 256*levels (m+n) K*Y^2 := by
+        d.count ≤ 256*levels (m+n) K*Y^2 ∧
+        BitBudget prog w (request G K Y) d := by
   obtain ⟨k,le,prog,D,i,run⟩ := verified
   refine ⟨k,le,prog,D,i,?_⟩
   intro n m K Y G h hk hy
   let d : Dimensions := ⟨n,m,K,Y⟩
   have bounds := count_bounds n m K hy
-  exact ⟨_,CheckedOn.mono (run G h hk hy) (usable bounds.1 le_rfl) le_rfl,
-    clock_bound i d (spread G) hy,bounds.2⟩
+  obtain ⟨ok,bits⟩ := run G h hk hy
+  exact ⟨_,CheckedOn.mono ok (usable bounds.1 le_rfl) le_rfl,
+    clock_bound i d (spread G) hy,bounds.2,bits⟩
 
 end GraphAlgorithms.Graph.Resistance.Resident

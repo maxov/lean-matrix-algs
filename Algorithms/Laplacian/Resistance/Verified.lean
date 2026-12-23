@@ -28,7 +28,7 @@ theorem draws_limit (G : Graph n m) (space : Allocation n m r K Y h w v)
   rw [← Nat.one_mul (r*m)]
   exact WordTable.generate_limit place.right.left (by omega) wide (fun _ y _ => done y)
 
-private theorem quiet_pair {k : ℕ} (a b : Block k) (c d : CPU k) (out : Fin k) :
+theorem quiet_pair {k : ℕ} (a b : Block k) (c d : CPU k) (out : Fin k) :
     Quiet (((a.seq (b.seq (.cpu c))).seq (.cpu d)).program out) (a.size+b.size) := by
   intro j le item get
   simp only [Block.program,Block.emit,Block.size,zero_add,List.append_assoc] at get

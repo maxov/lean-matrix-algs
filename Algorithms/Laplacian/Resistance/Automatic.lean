@@ -58,8 +58,10 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
         (fun x => x.1 = x.2.regs (Resident.bank le 23) ∧ Resident.Ready le h d.count w ε x.2) δ ∧
         T+9 ≤ cost 5 ε δ + Parameters.time d.size i *
           (83000000000 * Resident.workload n m d.K d.Y (spread G)) ∧
-        d.count ≤ 256*levels (m+n) d.K*d.Y^2 := by
-  obtain ⟨r,i,D,compiled⟩ := Driver.compile Dimensions.uniform
+        d.count ≤ 256*levels (m+n) d.K*d.Y^2 ∧
+        BitBudget prog w (input G ε δ) d := by
+  obtain ⟨r,i,S,impl⟩ := Stages.compile
+  let D := S.driver
   obtain ⟨k,room⟩ := Dimensions.rooms_for (build D 5).size i
   refine ⟨r,D.enough,(build D 5).program (D.out 23),k,i,?_⟩
   intro n m G h ε δ he hd
@@ -79,10 +81,12 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
   have risk : (Trial.check d.build 23 (returned h d.count w d.tolerance) 0).risk
       (Source.coin w two) (d.fuel (spread G)) (0,initialState 32 (request G d.K d.Y)) ≤
       ((5:ℕ):ℝ)/d.K := by simpa using ref
-  have bound := from_reference (c := 5) D compiled G 23 (returned h d.count w d.tolerance)
+  have bound := from_reference (c := 5) D (S.compiled impl) G 23 (returned h d.count w d.tolerance)
     (d.fuel (spread G)) he hd hn fit' hk hy fit wide pc two risk
   have rows := Resident.count_bounds n m d.K (Y := d.Y) (round_pos _)
   exact ⟨_,bound.mono (Resident.usable rows.1 (rounded he)) le_rfl,
-    clock_bound n m (spread G) i ε δ,rows.2⟩
+    clock_bound n m (spread G) i ε δ,rows.2,
+    fun q => S.limit d G impl (round_pos _) (setup_spec G D.room 5 he hd hn fit' hk hy)
+      space hy wide pc q,bitCount_le ..⟩
 
 end GraphAlgorithms.Graph.Resistance.Request.Tolerances
