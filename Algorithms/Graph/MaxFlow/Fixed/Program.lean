@@ -1,4 +1,5 @@
 import Algorithms.Graph.MaxFlow.Fixed.Template
+import Computation.Random.Online.Requests
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -38,6 +39,7 @@ def Correct (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε 
   ∃ wide : 2^1 < 2^w,
     let z := execution code wide T G u v ε
     code.length ≤ 2^w ∧ InputFits w (encoded G u v ε) ∧
+    z.IsQueryBounded (signCount G.autoBits N) ∧
     Online.Workspace (signSource w wide) code (0,start r (encoded G u v ε)) T (T+9) ∧
     OracleComp.QueriesSatisfy (· = 1) z ∧
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount G.autoBits N ∧
@@ -118,7 +120,10 @@ theorem correct (compiled : P.Compiled i) (ne : u ≠ v) (pos : 0 < ε) (hi : ε
   have valid : P.list.length ≤ 2^w := by
     simpa [list,Flat.Block.program] using Nat.succ_le_of_lt fit
   let T := time (N+EdgesN+2^B) i * solveTime N EdgesN A B ε
-  refine ⟨wide,valid,fits,Buffer.pipeline_coins (T := T) (d := P.tail)
+  have budget := Buffer.pipeline_budget (d := P.tail) prep ready.lift.lift fit P.out
+    (clock i N EdgesN A B ε)
+  rw [show (signSource w wide).calls = 1 from rfl,one_mul] at budget
+  refine ⟨wide,valid,fits,budget,Buffer.pipeline_coins (T := T) (d := P.tail)
     (signLayout B (Fintype.equivFin V)) prep ready.lift.lift fit P.out
     (G.Certificate (approximatorRate B)) (Result G u v ε) (G.sampled_certificate _) ?_⟩
   intro t z hz ok

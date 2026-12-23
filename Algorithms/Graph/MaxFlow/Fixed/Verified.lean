@@ -6,7 +6,7 @@ import Algorithms.Graph.MaxFlow.Width
 
 The code, register count and resource constants precede the network
 and accuracy. The only tolerance-dependent work is in the final solve
-and its setup. Sampling uses one bit per draw.
+and its setup. Sampling uses one bit per draw, with a worst-case query bound.
 -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
