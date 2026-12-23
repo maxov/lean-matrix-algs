@@ -1,3 +1,4 @@
+import Algorithms.Solvers.Chebyshev.Theory.RationalStopping
 import Algorithms.Solvers.Chebyshev.Theory.Recursive
 import Algorithms.Solvers.Chebyshev.Theory.Factor
 
@@ -8,6 +9,12 @@ open MatrixAlgorithms MatrixAlgorithms.Chebyshev
 -- The preconditioned matrix is diag(1,3), and the solution is [1,1].
 private def a := RationalVector.product (!![2, 0; 0, 3])
 private def b := RationalVector.product (!![1 / 2, 0; 0, 1])
+
+private def goal : Rational.Target := ⟨1,3,1/20,by norm_num,by norm_num,by norm_num⟩
+#guard goal.count == 3
+#guard goal.iterate a b #v[2, 3] #v[0, 0] == #v[25 / 26, 27 / 26]
+#guard Rational.Target.count ⟨1,1,1/1000,by norm_num,by norm_num,by norm_num⟩ == 1
+#guard Rational.Target.count ⟨1,3,1,by norm_num,by norm_num,by norm_num⟩ == 0
 
 #guard solve a b #v[2, 3] #v[4, 7] (1 : ℚ) 3 0 == #v[4, 7]
 #guard solve a b #v[2, 3] #v[0, 0] (1 : ℚ) 3 1 == #v[1 / 2, 3 / 2]
