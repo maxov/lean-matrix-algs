@@ -69,31 +69,49 @@ def stages : Block := .loop (belowLength 17 14) stage
 
 def time (n : ℕ) := n*(stageTime n+2)+2
 
+/-- Begin at any index. The skipped vertices remain in the live Schur
+complement, while the table stores precisely the edits of this suffix. -/
+theorem stages_from {lo : ℕ} (start : lo ≤ n) (net : Network A) (h : Live p (build A []) s)
+    (idx : s.regs 17 = .inl lo) (room : limit p n < 2^w) :
+    ∃ t, ExecWithin w stages s t ((n-lo)*(stageTime n+2)+2) ∧
+      Live p (build A ((order n).drop lo)) t ∧
+      t.regs 0 = s.regs 0 ∧ t.regs 15 = s.regs 15 ∧
+      (∀ j, j < p ∨ limit p n ≤ j → t.mem j = s.mem j) := by
+  let I := fun i d => Live p (build A (((order n).take i).drop lo)) d ∧ d.regs 17 = .inl i ∧ lo ≤ i ∧
+    (∀ j, j < p ∨ limit p n ≤ j → d.mem j = s.mem j)
+  have init : I lo s := by
+    refine ⟨?_,idx,le_rfl,fun _ _ => rfl⟩
+    simpa using h
+  have step (i : ℕ) (d : D) (hd : I i d) (hi : i < n) :
+      ∃ t, ExecWithin w stage d t (stageTime n) ∧ I (i+1) t := by
+    have hl : i < (order n).length := by simpa [order] using hi
+    have bound := length_bound A (((order n).take i).drop lo)
+    rw [List.length_drop,List.length_take,min_eq_left hl.le] at bound
+    have cap := bound.trans (Nat.mul_le_mul_right n (Nat.sub_le i lo))
+    have le := Nat.mul_le_mul_right n hi
+    rw [Nat.succ_mul] at le
+    obtain ⟨t,run,live,next,mem⟩ := stage_spec (k := ⟨i,hi⟩) (build_network net _) hd.1 hd.2.1
+      (by omega) room
+    refine ⟨_,run,?_,next,hd.2.2.1.trans (Nat.le_succ _),
+      fun j hj => (mem j hj).trans (hd.2.2.2 j hj)⟩
+    have enough : lo ≤ ((order n).take i).length := by
+      rw [List.length_take,min_eq_left hl.le]
+      exact hd.2.2.1
+    rw [List.take_succ_eq_append_getElem hl,List.drop_append_of_le_length enough,build_append]
+    simpa [order] using live
+  obtain ⟨t,run,done⟩ := scanFrom (body := stage) (b := stageTime n) 17 14
+    (by unfold limit at room; omega : n < 2^w) start I (fun _ _ g => ⟨g.2.1,g.1.ptr.dim⟩) init step
+  refine ⟨t,run,?_,?_,?_,done.2.2.2⟩
+  · simpa only [order,List.take_of_length_le (List.length_finRange (n := n)).le] using done.1
+  all_goals exact Frame.saved run _ (by decide)
+
 theorem stages_spec (net : Network A) (h : Live p (build A []) s)
     (idx : s.regs 17 = .inl 0) (room : limit p n < 2^w) :
     ∃ t, ExecWithin w stages s t (time n) ∧ Live p (raw A) t ∧
       t.regs 0 = s.regs 0 ∧ t.regs 15 = s.regs 15 ∧
       (∀ j, j < p ∨ limit p n ≤ j → t.mem j = s.mem j) := by
-  let I := fun i d => Live p (build A ((order n).take i)) d ∧ d.regs 17 = .inl i ∧
-    (∀ j, j < p ∨ limit p n ≤ j → d.mem j = s.mem j)
-  have init : I 0 s := ⟨h,idx,fun _ _ => rfl⟩
-  have step (i : ℕ) (d : D) (hd : I i d) (hi : i < n) :
-      ∃ t, ExecWithin w stage d t (stageTime n) ∧ I (i+1) t := by
-    have hl : i < (order n).length := by simpa [order] using hi
-    have bound := length_bound A ((order n).take i)
-    rw [List.length_take,min_eq_left hl.le] at bound
-    have le := Nat.mul_le_mul_right n hi
-    rw [Nat.succ_mul] at le
-    obtain ⟨t,run,live,next,mem⟩ := stage_spec (k := ⟨i,hi⟩) (build_network net _) hd.1 hd.2.1
-      (by omega) room
-    refine ⟨_,run,?_,next,fun j hj => (mem j hj).trans (hd.2.2 j hj)⟩
-    rw [List.take_succ_eq_append_getElem hl,build_append]
-    simpa [order] using live
-  obtain ⟨t,run,done⟩ := scan (body := stage) (b := stageTime n) 17 14
-    (by unfold limit at room; omega : n < 2^w) I (fun _ _ g => ⟨g.2.1,g.1.ptr.dim⟩) init step
-  refine ⟨t,run,?_,?_,?_,done.2.2⟩
-  · simpa only [order,raw,List.take_of_length_le (List.length_finRange (n := n)).le] using done.1
-  all_goals exact Frame.saved run _ (by decide)
+  simpa only [Nat.sub_zero,List.drop_zero,time,raw] using
+    stages_from (Nat.zero_le n) net h idx room
 
 end
 end GraphAlgorithms.Schur.Machine
