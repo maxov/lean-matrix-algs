@@ -28,7 +28,7 @@ theorem Computes.literal {v : α → Cell} (h : Computes E v)
   obtain ⟨c,hc⟩ := h q r (r+p) le_rfl (by omega)
   refine ⟨.seq c (.op (.copy (initial le i) j)),fun x s wide => ?_⟩
   have small := (width_mono (by omega : l ≤ k+l+1)).trans wide
-  apply Flat.Sim.op
+  apply Flat.Refinement.op
   intro u y rel t run
   obtain rfl := (Cslib.Program.Exec.unique run (load x s.width small u)).1
   obtain ⟨z,ex,out,keep⟩ := hc x s.width ((width_mono (by omega : k ≤ k+l+1)).trans wide) y rel.args
@@ -69,10 +69,10 @@ theorem Template.compile (h : Template E a) : ∃ k, Compiles E a k := by
     obtain ⟨c,hc⟩ := hm.mono (le_max_left m n) q room
     obtain ⟨d,hd⟩ := hn.mono (le_max_right m n) q room
     first
-    | exact ⟨.seq c d,fun x s w => .cpuSeq (hc x s w) (hd x s w)⟩
+    | exact ⟨.seq c d,fun x s w => .seq (hc x s w) (hd x s w)⟩
     | rename_i t _ _ _ _
       exact ⟨.branch (test (initial (by omega : r ≤ q)) t) c d,fun x s w =>
-        .cpuBranch (Linked.tests E x _ s t) (hc x s w) (hd x s w)⟩
+        .branch (Linked.tests E x _ s t) (hc x s w) (hd x s w)⟩
   | loop t _ h | loopUntil t _ h =>
     obtain ⟨k,hk⟩ := h
     refine ⟨k,?_⟩
@@ -80,7 +80,7 @@ theorem Template.compile (h : Template E a) : ∃ k, Compiles E a k := by
     obtain ⟨c,hc⟩ := hk q room
     let f := test (initial (by omega : r ≤ q)) t
     first
-    | exact ⟨.loop f c,fun x s w => .cpuLoop (Linked.tests E x _ s t) (hc x s w)⟩
-    | exact ⟨.loopUntil f c,fun x s w => .cpuUntil (Linked.tests E x _ s t) (hc x s w)⟩
+    | exact ⟨.loop f c,fun x s w => .loop (Linked.tests E x _ s t) (hc x s w)⟩
+    | exact ⟨.loopUntil f c,fun x s w => .loopUntil (Linked.tests E x _ s t) (hc x s w)⟩
 
 end RAMLib.Parameters

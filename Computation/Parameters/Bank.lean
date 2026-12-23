@@ -1,6 +1,6 @@
 module
 public import Computation.Parameters.Template
-public import Computation.Random.Online.Simulation.CPU
+public import Computation.Random.Online.Simulation.Refinement
 
 /-! A fixed register bank for the original machine followed by the
 runtime parameters and a disjoint pool of temporary registers. -/
@@ -46,8 +46,8 @@ theorem tests (E : Context α p) (x : α) (le : r ≤ q) (s : Source) (f : Cond 
 
 theorem op (E : Context α p) (x : α) (le : r ≤ q) (s : Source) (o : Op real r)
     {D : ℕ} (ok : 1 ≤ D) :
-    Flat.Sim s (Linked E x le) (.cpu (.op o)) (.cpu (.op (Registers.op (initial le) o))) D 0 := by
-  apply Flat.Sim.op
+    Flat.Refinement s (Linked E x le) D (.op o) (.op (Registers.op (initial le) o)) := by
+  apply Flat.Refinement.op
   intro u v h t run
   rw [← h.data] at run
   obtain ⟨z,ex,eq,frame⟩ := invoke le run
@@ -56,11 +56,11 @@ end Linked
 
 def Compiles (E : Context α p) (a : α → CPU r) (k : ℕ) :=
   ∀ q, ∀ room : r+p+k < q, ∃ c : CPU q, ∀ x (s : Source), width (E.size x) k ≤ s.width →
-    Flat.Sim s (Linked E x (show r ≤ q by omega)) (.cpu (a x)) (.cpu c) (time (E.size x) k) 0
+    Flat.Refinement s (Linked E x (show r ≤ q by omega)) (time (E.size x) k) (a x) c
 
 theorem Compiles.mono {i j : ℕ} (h : Compiles E a i) (le : i ≤ j) : Compiles E a j := by
   intro q room
   obtain ⟨c,hc⟩ := h q (by omega)
-  exact ⟨c,fun x s wide => (hc x s ((width_mono le).trans wide)).mono (time_mono le) le_rfl⟩
+  exact ⟨c,fun x s wide => (hc x s ((width_mono le).trans wide)).mono (time_mono le)⟩
 
 end RAMLib.Parameters

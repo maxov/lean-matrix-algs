@@ -26,7 +26,7 @@ theorem cpu {c : α → CPU r} (a : Template E c) : Uniform E (fun x => .cpu (c 
   obtain ⟨k,hk⟩ := a.compile
   refine ⟨k,fun q room => ?_⟩
   obtain ⟨c,hc⟩ := hk q room
-  exact ⟨.cpu c,fun x s w => (hc x s w).mono le_rfl (Nat.zero_le _)⟩
+  exact ⟨.cpu c,fun x s w => (hc x s w).online.mono le_rfl (Nat.zero_le _)⟩
 
 theorem draw (i : Fin r) : Uniform E (fun _ => .draw i) := by
   refine ⟨0,fun q room => ?_⟩
