@@ -7,7 +7,7 @@ import Computation.Record.Build
 # Turning a raw network into a Chebyshev request
 
 The input has two length-prefixed vectors, one positive tolerance and
-one row-major square matrix. Materializing the inverse immediately
+one row-major square matrix. Materializing the preconditioner immediately
 after the matrix leaves the original matrix intact. Slide the matrix
 left by three cells to make room for the two solver headers.
 -/
