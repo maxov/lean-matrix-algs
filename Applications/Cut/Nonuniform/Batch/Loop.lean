@@ -51,15 +51,7 @@ theorem loop_spec (h : Ready s w a) :
     ⟨h.advance 0,rfl,fun _ hi => False.elim (by omega)⟩
   obtain ⟨b,run,g⟩ := scan 47 46 h.fit.small (Prefix w a) (fun _ _ g => ⟨g.idx,g.regs.num⟩)
     start (fun _ _ g hi => step_spec g hi)
-  refine ⟨b,(exec_word (Nat.two_pow_pos w)).within.seq run,g.toReady,h.fit.fits,?_⟩
-  intro v
-  have e : v.modNat.val+a.n*v.divNat.val = v.val :=
-    congrArg Fin.val (finProdFinEquiv.apply_symm_apply v)
-  have eq : rows a+v.val = row a v.divNat.val+v.modNat.val := by
-    unfold row
-    rw [mul_comm v.divNat.val a.n]
-    omega
-  rw [eq]
-  exact g.done v.divNat v.divNat.isLt v.modNat
+  exact ⟨b,(exec_word (Nat.two_pow_pos w)).within.seq run,g.toReady,
+    MatrixAlgorithms.Dense.flat_of_rows h.fit.fits fun i => g.done i i.isLt⟩
 
 end SC.BatchRAM

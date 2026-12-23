@@ -1,3 +1,4 @@
+import Algorithms.Matrix.RowMajor.Array
 import Applications.Discrepancy.Projection.Basis.Layout
 
 /-! Copy only the new row. A failed independence test leaves the
@@ -11,29 +12,20 @@ variable {n d p b w i j k : ℕ} {J : Matrix (Fin n) (Fin d) ℚ} {u : Fin n}
     {S : Finset (Fin n)} {s t a : X}
 
 theorem atCell (h : ArrayAt s w p (flat J)) (u : Fin n) (v : Fin d) :
-    s.mem (p+u.val*d+v.val) = .inr (J u v) := by
-  have e := h.cell (finProdFinEquiv (u,v))
-  rw [flat_apply] at e
-  rw [show p+u.val*d+v.val = p+(v.val+d*u.val) by ring]
-  exact e
+    s.mem (p+u.val*d+v.val) = .inr (J u v) :=
+  (rowAt h u).cell v
 
 theorem append (l : Layout w p b n d) (h : Earlier S u) (old : Packed t w b J S)
     (new : ∀ v : Fin d, t.mem (start b n+S.card*d+v.val) = .inr (J u v)) :
     Packed t w b J (insert u S) := by
-  refine ⟨(l.rank (insert u S)).sep.trans_lt l.fit,?_⟩
-  intro z
-  have addr : start b n+z.val = start b n+z.divNat.val*d+z.modNat.val := by
-    have e : z.modNat.val+d*z.divNat.val = z.val := congrArg Fin.val
-      (finProdFinEquiv.apply_symm_apply z)
-    rw [mul_comm z.divNat.val]
-    omega
-  rw [addr,flat,h.packed]
+  refine flat_of_rows ((l.rank (insert u S)).sep.trans_lt l.fit) fun i j => ?_
+  rw [h.packed]
   split
   · rename_i lt
-    exact atCell old ⟨_,lt⟩ _
+    exact atCell old ⟨_,lt⟩ j
   · have := h.card
-    rw [show z.divNat.val = S.card by omega]
-    exact new _
+    rw [show i.val = S.card by omega]
+    exact new j
 
 def copySlots : Tabulate 48 := ⟨3,27,25,32,8,10,by decide,by decide⟩
 

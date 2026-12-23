@@ -28,7 +28,7 @@ obsolete interfaces when their clients have migrated.
 2. Follow the running program through UniformCut input, numerical game,
    returned cut and halt for reference, size-indexed and fixed programs.
 3. Exercise the contracts independently on Laplacian solves, NonuniformCut
-   batches and randomized discrepancy rounding. Revisit design choices that
+   batches and discrepancy rounding. Revisit design choices that
    assume a particular client's layout or lifetime.
 4. Consolidate shared tools and audit remaining families in dependency order.
    Replace repeated machine reasoning in composition proofs. Check consumers
@@ -126,7 +126,37 @@ at this encoding and makes no claim about preparing it from a single copy.
 `f5e6251` library with the component implementations locally irreducible.
 No edits to Computation or any solver were needed.
 
+## 3. Independent clients
+
+* [Laplacian solve](../Algorithms/Laplacian/Solve/Program.lean) and
+  [its parameterized entry](../Algorithms/Laplacian/Solve/Setup.lean)
+  share `Built.query`. It derives room from the sparse operation cap,
+  charges by draws on this path, verifies the returned vector and retains
+  both input and packed factor. The call is valid even on an inaccurate
+  path. Spectral assumptions enter the accuracy proof. `Built.result`
+  serves both entry points that return the factor itself.
+* [Row-major arrays](../Algorithms/Matrix/RowMajor/Array.lean) belong in
+  Algorithms. NonuniformCut previously inverted a flattened index to
+  reassemble the score matrix. The [loop](../Applications/Cut/Nonuniform/Batch/Loop.lean)
+  now uses `flat_of_rows h.fit.fits fun i => g.done i i.isLt`. The same
+  result handles Gram storage and discrepancy basis extension. The reverse
+  view `rowAt` carries the row's width proof. Both work for empty matrices.
+* [Rounding levels](../Applications/Discrepancy/Rounding/RoundLevels.lean)
+  use opaque `Freezes` and `Moves` contracts. The schedule states which
+  direction, active coordinates and orientations are needed. Mathlib's
+  list sum bound replaces a custom induction. The search charges the final
+  stop test even at zero fuel. This deterministic call accounting result
+  excludes matrix construction and potential evaluation. It does not by
+  itself establish one assembled RAM program for the entire algorithm.
+
+**Verification.** Full build and dependency audit passed. The comparison
+checked all old types. The extracted freeze contract moved a generated proof
+inside `LevelRuns`. Re-elaborating the original predicate and comparing
+it with the new one by `rfl` succeeded. The other definition bodies also
+passed comparison. No new Computation interfaces were needed here.
+
 ## Next
 
-Check how these choices work for clients with different lifetimes, starting
-with a Laplacian solver that reuses a random factor on every correction.
+Audit the other families via compiled references. Replace custom register
+preservation proofs with the existing checks, extending them for register
+ranges across code containing stores. Check for remaining repeated work.

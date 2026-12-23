@@ -30,7 +30,7 @@ flowchart LR
 | [Algorithms.Streams](../Algorithms/Streams/README.md) | 7 | Computation |
 | [Algorithms.Structures](../Algorithms/Structures/README.md) | 91 | Foundations, Computation |
 | [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 10 | Foundations, Computation |
-| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 314 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
+| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 315 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
 | [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 32 | Computation, Algorithms.Matrix |
 | [Algorithms.Graph](../Algorithms/Graph/README.md) | 680 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix |
 | [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 286 | Foundations, Computation, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |

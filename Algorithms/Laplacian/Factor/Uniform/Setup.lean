@@ -33,10 +33,10 @@ theorem build_spec (G : Graph n m) (kind : Words.Source) (hn : 1 < n)
     apply Tally.cpu place.left init
     apply construct (src := src) (G := G) (b := 0) (p := precision 1) hr zy data hw space place.right
     intro z F t out
-    obtain ⟨valid,mem⟩ := returned (src := src) out.output
+    obtain ⟨valid,result⟩ := out.result (src := src) z hr
     rw [show 0+(Flat.Block.cpu preludeCode).size+factor.size = build.size by simp [build,Flat.Block.size]]
     apply Plan.finish _ nn _ (by omega) (build.halt 7 fit valid) (nf z)
-      (ok z _ ⟨F,out.represents,Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents,mem⟩)
+      (ok z _ result)
     simp only [Plan.time,buildPlan,addTime,factorPlan,work,src,device]
     omega
   · rintro z a ⟨F,_,_,out⟩; exact ⟨F,out⟩

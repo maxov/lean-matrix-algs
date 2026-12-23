@@ -33,6 +33,7 @@ import Algorithms.Matrix.Order.SplitOrder
 import Algorithms.Matrix.Rational.Pair
 import Algorithms.Matrix.Rational.Product
 import Algorithms.Matrix.RowMajor.Arithmetic
+import Algorithms.Matrix.RowMajor.Array
 import Algorithms.Matrix.RowMajor.Backfill
 import Algorithms.Matrix.RowMajor.SampleTrace
 import Algorithms.Matrix.RowMajor.Trace

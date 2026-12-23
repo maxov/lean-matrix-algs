@@ -32,14 +32,7 @@ theorem factorize_spec (zero : s.regs 0 = .inl 0)
   obtain ⟨d,run,_,ptr,dim,out,le,eq,_,away⟩ := GramRAM.run_spec a.toInput h.header h.data
     h.ptr h.count fit.top
   let c := Registers.merge bank b d
-  have stored : Stored c w a := by
-    refine ⟨eq.trans_lt fit.top,?_⟩
-    intro u
-    have e : u.modNat.val+a.n*u.divNat.val = u.val := congrArg Fin.val
-      (finProdFinEquiv.apply_symm_apply u)
-    have cell := out u.divNat u.modNat
-    rw [e] at cell
-    exact cell
+  have stored : Stored c w a := (out.array (eq.trans_lt fit.top)).keep rfl
   refine ⟨_,prepare.within.seq (Registers.within bank run),loc.keep (high b d),
     (Registers.read bank b d 8).trans ptr,(Registers.read bank b d 9).trans dim,stored,
     (low_le a).trans le,?_⟩

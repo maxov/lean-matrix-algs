@@ -59,13 +59,16 @@ theorem ordered_find (k : ℕ) (x : Fin (Fintype.card y.I) → ℚ)
     exact le_of_not_gt fun h => no ⟨_,(good i).mp h⟩
 
 open Cslib.GenericRAM in
-theorem Input.freeze_call (a : Input n d r) (pick : a.Choose) {y : a.Space}
-    (hy : Visited (a.searcher pick) (limit n d) a.initial y) (k : ℕ) :
+def Freezes (y : State δ goal p b) (k : ℕ) : Prop :=
     ∃ x : Fin (Fintype.card y.I) → ℚ, (∀ i, (x i:ℝ) = y.x (y.enum i)) ∧
     ∀ w, Cslib.WordRAM.logWidth 7 (k+2+Fintype.card y.I) ≤ w →
       ∃ t, ExecutesSlice w (Near.program.program 0)
         (.initList (.inl 0) (Near.input.encode (k,List.ofFn x)))
-        (Near.output.encode (freezeAt y k)) t ∧ t ≤ 22+4*k+13*Fintype.card y.I := by
+        (Near.output.encode (freezeAt y k)) t ∧ t ≤ 22+4*k+13*Fintype.card y.I
+
+theorem Input.freeze_call (a : Input n d r) (pick : a.Choose) {y : a.Space}
+    (hy : Visited (a.searcher pick) (limit n d) a.initial y) (k : ℕ) :
+    Freezes y k := by
   choose x hx using fun i => ((a.visited_rational pick hy).coords (y.enum i)).1
   refine ⟨x,hx,fun w hw => ?_⟩
   obtain ⟨t,go,ht⟩ := Near.execute k (List.ofFn x) (w := w) (by simpa [extent] using hw)

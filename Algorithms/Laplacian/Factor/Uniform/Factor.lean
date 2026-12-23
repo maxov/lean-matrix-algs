@@ -30,6 +30,15 @@ theorem construct (hr : 0 < r) (zero : s.regs 0 = .inl 0)
     Plan.calls,← add_assoc c] at post
   exact post
 
+/-- Return the sampled factor itself, retaining its sparsity certificate.
+No spectral assumption is needed to read a result. -/
+theorem Built.result {F : Raw n n} (z : Discrete.Result (n+1))
+    (h : Built (problem G b p) r src.width z.1 F s) (hr : 0 < r) :
+    real.validMove src.width (s.regs 7) = true ∧
+      FactorRep src.width z (s.regs 7,s) := by
+  obtain ⟨valid,mem⟩ := returned (src := src) h.output
+  exact ⟨valid,F,h.represents,Laplacian.encoded G hr (h.path (fun _ => le_rfl) hr) h.represents,mem⟩
+
 theorem factor_spec (G : Graph n m) (b : Vec n) (p : ℕ) (hr : 0 < r)
     (accuracy : Accuracy n r k η) (nn : 0 ≤ δ)
     (hw : Cslib.WordRAM.logWidth 8 (volume n m r) ≤ src.width)
@@ -42,9 +51,9 @@ theorem factor_spec (G : Graph n m) (b : Vec n) (p : ℕ) (hr : 0 < r)
     rfl (initial_slice _) hw space (.top factor 7 fit)
   intro z F t out
   rw [zero_add]
-  obtain ⟨valid,mem⟩ := returned (src := src) out.output
+  obtain ⟨valid,result⟩ := out.result (src := src) z hr
   apply Plan.finish _ nn _ (by omega) (factor.halt 7 fit valid) (nf z)
-    (ok z _ ⟨F,out.represents,Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents,mem⟩)
+    (ok z _ result)
   unfold factorPlan Plan.time work
   simp only
   omega

@@ -1,3 +1,4 @@
+import Algorithms.Matrix.RowMajor.Array
 import Applications.Cut.Nonuniform.Gram.Stage
 
 /-! The original elimination attaches a pivot to the right of its
@@ -49,6 +50,12 @@ theorem sizes {rows : List (Fin n)} (pos : 0 < k) (bound : maxPivotDigits (x :: 
 
 def Stack (s : Scores.State) (p : ℕ) (F : Factor n) :=
   ∀ (u : Fin F.1) (y : Fin n), s.mem (p+(y.val+n*u.val)) = .inr (F.2 y u)
+
+theorem Stack.array {F : Factor n} (h : Stack s p F) (fit : p+F.1*n < 2^w) :
+    ArrayAt s w p (flat (Matrix.of fun i y => F.2 y i)) := by
+  refine flat_of_rows fit fun i y => ?_
+  rw [show p+i.val*n+y.val = p+(y.val+n*i.val) by ring]
+  exact h i y
 
 theorem stack_join {F : Factor n} (left : Stack a p F)
     (right : ArrayAt a w (p+F.1*n) (block A x)) : Stack a p (attach A x F) := by

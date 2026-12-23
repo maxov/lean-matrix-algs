@@ -23,14 +23,7 @@ theorem finish_spec {F : Factor n} (h : Header s n n)
     (valid : 3 ≤ p) (fn : n < 2^w) (fm : F.1 < 2^w) :
     ∃ a, Exec w finish s a 7 ∧ slice 8 (tableEnc ℚ) w (table F) a := by
   obtain ⟨q,rfl⟩ : ∃ q, p = q+3 := ⟨p-3,by omega⟩
-  have mat : ArrayAt s w (q+3) (flat (table F).A) := by
-    refine ⟨room,?_⟩
-    intro u
-    have eq : u.modNat.val+n*u.divNat.val = u.val := congrArg Fin.val
-      (finProdFinEquiv.apply_symm_apply u)
-    have e := out u.divNat u.modNat
-    rw [eq] at e
-    exact e
+  have mat : ArrayAt s w (q+3) (flat (table F).A) := out.array room
   obtain ⟨d,run,_,result,_⟩ := slotsOut.spec h.one dim h.dim ptr fm fn mat
   exact ⟨_,run,result⟩
 

@@ -1,3 +1,4 @@
+import Algorithms.Matrix.RowMajor.Array
 import Applications.Cut.Nonuniform.Score.Winner
 
 /-! Compare rows in reverse order to implement the original right fold.
@@ -45,12 +46,8 @@ theorem trial_spec (i : Fin m) (h : Trials s w p q r C D F)
     thenDo 1 (exec_wordMul (i := i.val) (j := n) rfl (by exact h.size)
       (by omega) (by omega) (by omega)) (exec_wordAdd (v := i.val*n) (by exact h.base) rfl (by omega))
   have fr := Frame.scratch head.within {4,21} (by decide)
-  have row : Row b w p q (r+i.val*n) C D (F i) := by
-    refine ⟨h.toWeights.keep fr (by decide),rfl,by omega,fun j => ?_⟩
-    have cell := h.data.cell (finProdFinEquiv (i,j))
-    rw [flat_apply] at cell
-    change s.mem (r+(j.val+n*i.val)) = _ at cell
-    rw [fr.mem_eq,show r+i.val*n+j.val = r+(j.val+n*i.val) by ring,cell]
+  have row : Row b w p q (r+i.val*n) C D (F i) :=
+    ⟨h.toWeights.keep fr (by decide),rfl,(rowAt h.data i).keep fr.mem_eq⟩
   obtain ⟨v,run,cur⟩ := row_spec row h.zero
   have safe := Frame.scratch run {3,10,11,12,13,14,15,16,17,18,19} (by decide)
   obtain ⟨d,pick,ans⟩ := select_spec ((safe.reg 8 (by decide)).trans h.zero)

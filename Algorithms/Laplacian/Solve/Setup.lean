@@ -23,7 +23,6 @@ theorem solver_spec (G : Graph n m) (b : Vec n) (kind : Words.Source) (hn : 1 < 
       (SolveRep G b (precision ε) src.width) (HasAnswer n src.width) (GoodAnswer G b ε src.width) := by
   let src := device kind n m δ (1/2) ε
   let r := copies n δ (1/2)
-  let a := Laplacian.problem G b (precision ε)
   have he : (0:ℝ) < 1/2 := by norm_num
   have hr := pos n δ he
   obtain ⟨hw,low,space,fb,big⟩ := source_spec kind n m (precision ε) (exponent n δ) hr
@@ -38,18 +37,12 @@ theorem solver_spec (G : Graph n m) (b : Vec n) (kind : Words.Source) (hn : 1 < 
     apply Tally.cpu place.left init
     apply construct (src := src) (G := G) (b := b) (p := precision ε) hr zy data low space place.right.left
     intro z F t out
-    obtain ⟨_,room,limit⟩ := fits_scale a r hw
-    have safe : Refinement.room a F src.width :=
-      ⟨room_of_cap (a := a) (r := r) (F := F) out.bound room,limit⟩
-    obtain ⟨u,run,vec,_⟩ := Refinement.query_spec a F out.zero out.input out.packed safe
-    obtain ⟨valid,mem⟩ := returned (src := src) vec
-    apply Tally.cpu place.right.right (run.mono (cost_mono out.represents.length n m (precision ε)))
+    obtain ⟨u,steps,valid,result,_⟩ := out.query (src := src) z hr hw
+    apply Tally.cpu place.right.right steps
     rw [show 0+(Flat.Block.cpu preludeCode).size+factor.size+Refinement.query.size = solver.size by
       simp [solver,solve,Flat.Block.size,add_assoc]]
     apply Plan.finish _ nn _ (by omega) (solver.halt 17 fit valid) (nf z)
-      (ok z _ ⟨F,out.represents,by
-        obtain ⟨C,enc,_⟩ := Laplacian.encoded G hr (out.path (fun _ => le_rfl) hr) out.represents
-        exact ⟨C,enc⟩,mem⟩)
+      (ok z _ result)
     have eq : (queryPlan kind n m δ ε).time z =
         prefixTime n m δ (1/2) ε + (solvePlan src n m r (precision ε)).time z := by
       simp [Plan.time,queryPlan,addTime,add_assoc,r,src]
