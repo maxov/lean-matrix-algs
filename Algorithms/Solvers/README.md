@@ -20,7 +20,8 @@ for just the mathematics, and [the iteration client](../../Tests/Solvers/Iterati
 
 [Problem.solve_approx](Chebyshev/Accuracy.lean) solves Ax = b to relative
 energy tolerance ε > 0. Supply the initial x, the two stored operators A
-and B, and spectral bounds 0 < m ≤ M. B applies the inverse preconditioner.
+and B, and spectral bounds 0 < m ≤ M. A fixed zero word fills the count slot.
+B applies the inverse preconditioner.
 The [hypotheses](Chebyshev/Theory/Spectrum.lean) require A positive
 semidefinite, A and ABA symmetric, and mA ≤ ABA ≤ MA in quadratic form.
 For every solution z, the returned error in the A-seminorm is at most
@@ -40,6 +41,16 @@ cells have changed relative to the encoded input. The address width is
 logarithmic in the encoded extent and program size, independent of ε.
 [Work](Chebyshev/Work.lean) also supports a supplied iteration count.
 [Tests](../../Tests/Solvers/ChebyshevRAM.lean) exercise the tolerance test.
+
+For z stored coordinates and a supplied factor of q ordered edits, the
+[sparse solver](Chebyshev/Sparse.lean) takes at most 56n+16z+34q+90
+instructions per pass. Given compatibility and symmetry, use the interval
+[1/3,1]. If 2⁻ᵖ ≤ ε, at most ⌈9(p+1)/17⌉ passes suffice. Factor
+construction is separate. The [input checks](Chebyshev/Fit.lean) prove
+that operator indices and headers fit the stated logarithmic width.
+The [singular test](../../Tests/Solvers/ChebyshevSparse.lean) uses
+repeated coordinates and a zero pivot. It checks an exact threshold
+tie and returns [3,7] in at most 285 instructions at eight bits.
 
 ### A zero denominator in the printed recurrence
 

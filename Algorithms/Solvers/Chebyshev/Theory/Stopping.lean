@@ -9,23 +9,27 @@ variable {m M ε : ℝ} (hm : 0 < m) (hM : m ≤ M) (he : 0 < ε)
 
 include hm hM he
 
-private theorem at_steps :
-    (M-m) ^ steps m M ε ≤ ε * weight m M (steps m M ε) := by
+omit he in
+private theorem test_of_ratio {k : ℕ} (small : 2 * ratio m M ^ k ≤ ε) :
+    (M-m)^k ≤ ε * weight m M k := by
   rw [← div_le_iff₀ (weight_pos hm hM _), normalized_eq hm hM]
   have := ratio_nonneg hm hM
-  exact (div_le_self (by positivity) (by linarith [sq_nonneg (ratio m M ^ steps m M ε)])).trans
-    (ratio_pow_le hm hM he le_rfl)
+  exact (div_le_self (by positivity) (by linarith [sq_nonneg (ratio m M ^ k)])).trans small
 
 private theorem eventually :
     ∃ i : ℕ, (M-m)^i ≤ ε * weight m M i :=
-  ⟨_,at_steps hm hM he⟩
+  ⟨_,test_of_ratio hm hM (ratio_pow_le hm hM he le_rfl)⟩
 
 /-- Least index at which the worst-case energy-norm factor meets the tolerance. -/
 def stopIndex (hm : 0 < m) (hM : m ≤ M) (he : 0 < ε) : ℕ :=
   Nat.find (eventually hm hM he)
 
+theorem stopIndex_le_of_ratio {k : ℕ} (small : 2 * ratio m M ^ k ≤ ε) :
+    stopIndex hm hM he ≤ k :=
+  Nat.find_min' _ (test_of_ratio hm hM small)
+
 theorem stopIndex_le : stopIndex hm hM he ≤ steps m M ε :=
-  Nat.find_min' _ (at_steps hm hM he)
+  stopIndex_le_of_ratio hm hM he (ratio_pow_le hm hM he le_rfl)
 
 theorem stopIndex_spec :
     (M-m) ^ stopIndex hm hM he ≤ ε * weight m M (stopIndex hm hM he) :=

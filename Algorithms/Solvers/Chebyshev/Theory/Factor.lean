@@ -1,4 +1,4 @@
-import Algorithms.Solvers.Chebyshev.Theory
+import Algorithms.Solvers.Chebyshev.Theory.Stopping
 import Algorithms.Solvers.Factorization.Theory.Action
 
 /-!
@@ -55,6 +55,13 @@ private theorem factor_rate (p k : ℕ) (hk : 9 * (p + 1) ≤ 17 * k) :
     exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hk
   rw [pow_succ] at h
   linarith only [h]
+
+/-- The runtime stopping test cannot take more than nine calls per
+seventeen additional bits, rounded up and including the leading factor two. -/
+theorem stopIndex_factor {ε : ℝ} (he : 0 < ε) {p : ℕ} (target : (1/2:ℝ)^p ≤ ε) :
+    stopIndex (m := (1/3:ℝ)) (M := 1) (by norm_num) (by norm_num) he ≤
+      (9 * (p + 1) + 16) / 17 :=
+  stopIndex_le_of_ratio _ _ he ((factor_rate _ _ (by omega)).trans target)
 
 /-- A dyadic schedule using integer arithmetic. For p requested bits of
 relative energy-norm accuracy, k = (9(p+1)+16)/17 rounded down suffices.
