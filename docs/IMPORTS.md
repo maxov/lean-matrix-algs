@@ -19,12 +19,12 @@ flowchart LR
 | Subject guide | Modules | Direct prerequisites |
 |---|---:|---|
 | [Foundations](../Algorithms/Foundations/README.md) | 80 | None |
-| [Machine](../Algorithms/Machine/README.md) | 335 | Foundations |
+| [Machine](../Algorithms/Machine/README.md) | 360 | Foundations |
 | [Matrix](../Algorithms/Matrix/README.md) | 314 | Foundations, Machine |
 | [Solvers](../Algorithms/Solvers/README.md) | 32 | Machine, Matrix |
-| [Graph](../Algorithms/Graph/README.md) | 673 | Foundations, Machine, Matrix |
-| [Laplacian](../Algorithms/Laplacian/README.md) | 285 | Foundations, Machine, Matrix, Solvers, Graph |
+| [Graph](../Algorithms/Graph/README.md) | 680 | Foundations, Machine, Matrix |
+| [Laplacian](../Algorithms/Laplacian/README.md) | 286 | Foundations, Machine, Matrix, Solvers, Graph |
 | [Discrepancy](../Algorithms/Discrepancy/README.md) | 206 | Machine, Matrix |
-| [Cut](../Algorithms/Cut/README.md) | 446 | Foundations, Machine, Matrix, Graph, Laplacian |
+| [Cut](../Algorithms/Cut/README.md) | 458 | Foundations, Machine, Matrix, Graph, Laplacian |
 
 [Independent mathematics](THEORY.md) · [Interfaces](DEPENDENCIES.md) · [Regenerate this page](NAVIGATION.md#regeneration)

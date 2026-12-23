@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUBJECTS = ("Foundations", "Machine", "Matrix", "Solvers", "Graph", "Laplacian", "Discrepancy", "Cut")
 # Focused convenience imports. Each remains within its own subject.
 PUBLIC_TOPICS = ("Foundations.Probability", "Foundations.Sequence", "Foundations.Optimization",
-                 "Machine.Record", "Machine.Sequence", "Machine.Traversal")
+                 "Machine.Parameters", "Machine.Record", "Machine.Sequence", "Machine.Traversal")
 TOPICS = (*PUBLIC_TOPICS, "Matrix.DotProduct", "Matrix.Sparse", "Matrix.Vector", "Matrix.Workspace",
           "Matrix.Operator", "Matrix.Dense", "Matrix.Elimination", "Matrix.Freivalds",
           "Solvers.Richardson", "Graph.Energy", "Graph.Congestion", "Graph.DynamicForest",

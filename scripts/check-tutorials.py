@@ -85,7 +85,7 @@ def public_examples():
     # by another library. The compatibility imports have users too.
     examples = {
         "Algorithms.Foundations": ["RAMLib.TailRec.amortized", "BitComplexity.Fraction.growth_bits"],
-        "Algorithms.Machine": ["RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
+        "Algorithms.Machine": ["RAMLib.Parameters.Uniform.sequence", "RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
         "Algorithms.Matrix": ["Matrix.Sparse.mulVec_work", "Matrix.Freivalds.random_bits"],
         "Algorithms.Solvers": ["MatrixAlgorithms.Solver.solve_work"],
         "Algorithms.Graph": ["GraphAlgorithms.Cut.capacity_work"],
@@ -103,7 +103,7 @@ def public_examples():
         "Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
         "SparsestCut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
         "MatrixAlgorithms": ["MatrixAlgorithms.COO.mulVec_work", "MatrixAlgorithms.Solver.solve_work"],
-        "UniformCut": ["UniformCut.RAM.reference"],
+        "UniformCut": ["UniformCut.RAM.reference", "UniformCut.RAM.Fixed.verified_simple"],
         "NonuniformCut": ["SC.Tapes.reduction"],
     }
     expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] not in ("Tests", "Examples")

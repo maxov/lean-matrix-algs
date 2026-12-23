@@ -1,4 +1,5 @@
 import Tests.Foundations.Online
+import Tests.Foundations.Parameters
 import Tests.Foundations.Discrete
 import Tests.Foundations.IntegerSearch
 import Tests.Foundations.Radix

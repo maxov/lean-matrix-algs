@@ -1,15 +1,15 @@
 import Algorithms.Graph.Congestion
 import Algorithms.Graph.Connectivity.Bottleneck
 import Algorithms.Graph.Cut.ChooseWork
-import Algorithms.Graph.Cut.Resident
 import Algorithms.Graph.DynamicForest
 import Algorithms.Graph.Electrical.Power.Work
 import Algorithms.Graph.Electrical.Probe.Work
 import Algorithms.Graph.Energy
 import Algorithms.Graph.FairFlow
 import Algorithms.Graph.Incidence.DegreeAt
+import Algorithms.Graph.Incidence.Dimensions
 import Algorithms.Graph.Incidence.Encode
-import Algorithms.Graph.Sweep.Resident
+import Algorithms.Graph.Sweep.Parameters
 import Algorithms.Graph.Sweep.Work
 import Algorithms.Graph.Theory
 

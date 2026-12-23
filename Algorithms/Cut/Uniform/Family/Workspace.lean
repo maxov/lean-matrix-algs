@@ -28,11 +28,13 @@ theorem update_bits : Log fun d => Pricing.updateBits d.n d.m (d.b+1) := by
     SparseTests.RAM.dest,SparseTests.RAM.cols,SparseTests.RAM.rows]
   bound_dimensions
 
-theorem rate : Poly fun d => rateBase d.n d.m (d.b+1) (base d.n d.m) := by
+theorem rate_at {p : Dimensions → ℕ} (hb : Poly p) :
+    Poly fun d => rateBase d.n d.m (d.b+1) (p d) := by
   have hp := private_bits.pow_two
-  have hb := base_poly
   simp only [rateBase,Pricing.upper,Pricing.arena]
   bound_dimensions
+
+theorem rate : Poly fun d => rateBase d.n d.m (d.b+1) (base d.n d.m) := rate_at base_poly
 
 theorem pool : Poly fun d => Walk.size d.n d.m (tickets d.n) := by
   have lev : Log fun d => levels d.n (tickets d.n) :=
@@ -46,8 +48,9 @@ theorem pool : Poly fun d => Walk.size d.n d.m (tickets d.n) := by
   apply Polynomial.mono _ (fun _ => min_le_left _ _)
   bound_dimensions
 
-theorem numerical : Poly fun d => reserve d.n d.m (d.b+1) (base d.n d.m) := by
-  have hr := rate
+theorem numerical_at {p : Dimensions → ℕ} (base : Poly p) :
+    Poly fun d => reserve d.n d.m (d.b+1) (p d) := by
+  have hr := rate_at base
   have hw := ticket_log.pow_two
   have hu := update_bits.pow_two
   have hp := pool
@@ -56,6 +59,9 @@ theorem numerical : Poly fun d => reserve d.n d.m (d.b+1) (base d.n d.m) := by
     updateBase,sampleBase,walkSolver,diagonalAt,Walk.endAt,Walk.probesAt,poolAt,walkAt,
     Grid.Coordinates.count,Work.precision]
   bound_dimensions
+
+theorem numerical : Poly fun d => reserve d.n d.m (d.b+1) (base d.n d.m) :=
+  numerical_at base_poly
 
 theorem required_poly : Poly fun d => required d.n d.m d.b := by
   simp only [required,Fintype.card_fin]

@@ -14,6 +14,7 @@ lake env lean --run Replay.lean Machine
 | Prove termination or a probability estimate | Start with [a decreasing rank](../Foundations/Recursion/TailRec.lean). [Program](Program/) lifts recursion and instruction-set maps to programs. [Probability](../Foundations/Probability/) handles conditional bounds and rejection. Start with [Math](../Foundations.lean) for the machine-independent results. |
 | Prove a live subroutine | [RAM](RAM/) connects execution to results, frames, composition, register renaming and loops. Begin with [Realization](RAM/Realization.lean). |
 | Work with field values | [Algebraic](Algebraic/) covers arithmetic, arrays, scratch allocation and assembled programs. [Negation](Algebraic/Negation.lean) is a complete example. |
+| Compile one program for all input sizes | [Parameters](Parameters/) supports runtime literals, counters and [online simulation](Randomness/Online/Simulation/). |
 | Compile a scalar expression | [Formula](Algebraic/Formula/Compile.lean) gives exact costs, register bounds and memory preservation. The [approximation library](Approximation/) uses [integrated series](Approximation/Primitive.lean) to supply two unary routines. |
 | Update a field array | [Unary.map_spec](Algebraic/Formula/Map.lean) runs a unary routine such as [dyadic square root](Approximation/Root.lean) in place. |
 | Build loop counters | [StrictLog](IntegerSearch/StrictLog.lean) handles strict powers of two. [WordCeil](IntegerSearch/WordCeil.lean) returns a ceiling as a word. |
@@ -46,6 +47,14 @@ Import [`Algorithms.Machine.Algebraic.Negation`](Algebraic/Negation.lean) and fo
 [Tests.Foundations.Regression](../../Tests/Foundations/Regression.lean) checks failure cases separately. An incorrect address tag can fault. Storing a value back unchanged still requires write permission. Omitting an instruction from a tight budget breaks the contract.
 
 For a variable-size example, [flow energy](../Graph/Energy/Flow.lean) starts from the ordinary function $\sum_i R_i f_i^2$. The [scalar compiler](../Matrix/Vector/Scalar.lean) derives two multiplications and a `Kernel.Binary` proof for [the pair reduction](../Matrix/Vector/Reduction.lean). It supplies both vector reads, iteration, the sum, and scalar output. The resulting bound is $10m+11$ through halt, including empty inputs. [Graph energy](../Graph/Energy/Work.lean) instead uses indexed reads and a custom invariant. Its setup costs 8, its loop costs at most $m(15+2)+2$, and the store and halt cost one each.
+
+## Compile runtime parameters
+
+Import [Algorithms.Machine.Parameters](Parameters.lean). A [context](Parameters/Eval.lean) specifies an input size and a fixed bank of word arguments. Use `RAMLib.Parameters.Word` for polynomially bounded natural numbers and `RAMLib.Parameters.Field` for rational literals. Their evaluation preserves memory and the registers below the destination.
+
+* For deterministic code, describe the varying literals with [Template](Parameters/Template.lean). [Template.compile](Parameters/Compile.lean) gives a single block for all parameter values with enough scratch registers.
+* For programs that draw fresh bits, combine the [Uniform rules](Parameters/Online.lean). [Uniform.sequence](Parameters/Counter.lean) evaluates a logarithmically bounded repetition count once. Its body has access to the loop index. The [counter regression](../../Tests/Foundations/Parameters.lean) includes zero iterations.
+* The [simulation](Randomness/Online/Simulation/) transfers a deadline failure bound after accounting for initialization and per-step costs. The [cut program](../Cut/Uniform/Fixed/Program.lean) uses two compiled blocks with different argument banks.
 
 ## Scalar routines
 

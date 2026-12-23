@@ -1,11 +1,16 @@
 # Uniform sparsest cut by pricing random walks
 
-Start with [RAM.Family.verified_simple](Family/Bounds.lean). For the edge-list graphs described below, Lean proves an $O(\sqrt{\log n})$ approximation with failure probability at most $n^{-3}$. The same [program](Family/Code.lean) and clock serve every eligible input of the given dimensions. The program reads the weighted edges, constructs a hierarchy, plays the adaptive game and returns a pointer to the winning mask. A timeout, a fault or a mask without the guarantee counts as failure.
+Start with [RAM.Fixed.verified_simple](Fixed/Verified.lean). For the edge-list graphs described below, Lean proves an $O(\sqrt{\log n})$ approximation with failure probability at most $n^{-3}$. One [program](Fixed/Program.lean) with a fixed number of registers serves every eligible input across all dimensions. The program reads the weighted edges, constructs a hierarchy, plays the adaptive game and returns a pointer to the winning mask. A timeout, a fault or a mask without the guarantee counts as failure.
 
 ```lean
 import Algorithms.Cut.Uniform
 open UniformCut
 
+#check RAM.Fixed.verified_simple
+#check RAM.Fixed.verified
+#check RAM.Fixed.Correct
+#check RAM.Fixed.Answer
+#check RAM.Fixed.clock_bound
 #check RAM.Family.verified_simple
 #check RAM.Family.verified
 #check RAM.Family.correct
@@ -113,9 +118,9 @@ $$
 
 Here $\sigma$ is the uniform sparsity with demand $1/n$ per unordered pair. Lean proves $\phi\le\sigma\le 2\phi$. Changing the common demand by a positive factor leaves approximation ratios unchanged.
 
-For [Family.verified_simple](Family/Bounds.lean), assume [Graph.NoParallelEdges](../../Graph/Basic/Theory/Parallel.lean). Each unordered vertex pair occurs at most once, even if two edges have opposite orientations or different weights. Together with loop-freeness this gives $m\le\binom{n}{2}\le n^2$ automatically.
+For [Fixed.verified_simple](Fixed/Verified.lean), assume [Graph.NoParallelEdges](../../Graph/Basic/Theory/Parallel.lean). Each unordered vertex pair occurs at most once, even if two edges have opposite orientations or different weights. Together with loop-freeness this gives $m\le\binom{n}{2}\le n^2$ automatically.
 
-For multigraphs, `Family.verified` accepts parallel edges under the explicit bound $m\le n^2$. Both theorems concern the same program. It does not merge duplicate edges.
+For multigraphs, `Fixed.verified` accepts parallel edges under the explicit bound $m\le n^2$. Both theorems concern the same program. It does not merge duplicate edges.
 
 The comparison used by the game is equation (7) of the notes. For every target cut $S$ and every zero-sum scalar demand $d$, **some** test cut $U$ satisfies
 
@@ -232,7 +237,17 @@ The [loop budget](Reference/RateBudget.lean) is $(n+m)\,\mathrm{bits}(n)^{105}$ 
 
 [Hierarchy.complete](Reference/Complete.lean) verifies a branch specialized to the capacity scale. The [sign phase](../../Graph/FairFlow/SignPhase.lean) reads that scale from the normalized graph. All clipped capacities are positive, so the [compiler](../../Graph/FairFlow/Compiler.lean) can use the full edge set. The [selector](../../Machine/Randomness/Online/Dispatch.lean) enters the matching branch. [Family.correct](Family/Run.lean) uses the common deadline $(n+m)\,\mathrm{bits}(n)^{2594}$ and at most nine extra workspace cells beyond the deadline bound. The exponents are conservative bounds in the exact-real RAM model.
 
-## Program length and word width
+## One program for all dimensions
+
+[Fixed.verified_simple](Fixed/Verified.lean) chooses the register count, instruction list and constants $D,k$ before quantifying over $n,m$ and the graph. The exact-real RAM uses only fair bits. Write $b=1+\lfloor\log_2 n\rfloor$. The machine has $Db$-bit words. The [deadline](Fixed/Resources.lean) $t$ and workspace bound satisfy $t+9\le(n+m)b^{2k+2599}$. The word width and deadline depend on input size and are supplied by the execution model. The theorem proves existence of a fixed instruction list. It does not extract a binary.
+
+1. The [dimension reader](../../Graph/Incidence/Dimensions.lean) loads $m,n$ from the original edge list. The [first block](Fixed/Stages.lean) computes the workspace offset, preprocesses the capacities and samples the hierarchy signs.
+2. The program copies the measured scale into a register. One [hierarchy builder](../../Graph/FairFlow/Parameters/Builder.lean) accepts this value at runtime. The [controller](Fixed/Controller.lean) uses a [counted loop](Solver/Fixed/Rate.lean) for the varying number of rate solves.
+3. The [linking proof](Fixed/Link.lean) composes the two [reference guarantees](Fixed/Reference.lean) and charges the simulation overhead. [Fixed.Correct](Fixed/Verified.lean) bounds failure for the mask addressed by the actual halt result, with timeouts and faults charged at full loss.
+
+The [parameter compiler](../../Machine/Parameters.lean) and [online simulation](../../Machine/Randomness/Online/Simulation/) are independent of the cut algorithm. They preserve the risk bound while allowing extra instructions for parameter evaluation.
+
+## Dimension-indexed reference programs
 
 [Family.verified_simple](Family/Bounds.lean) puts the approximation, failure and resource guarantees together. Write $b=1+\lfloor\log_2 n\rfloor$. Two constants independent of the dimensions and edge weights bound the emitted program length by $C b^2$ instructions and the address width by $D b$ bits. The instruction count includes the halt. Field cells still store exact real numbers.
 
@@ -253,7 +268,7 @@ lake env lean --run Replay.lean Cut
 
 The first command builds the uniform entry point and its dependencies. The default build includes all libraries needed by [Audit.lean](../../../Audit.lean). The audit checks source coverage and rejects transitive axioms outside `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](../../../Replay.lean) rechecks both cut variants and their local dependencies in a fresh kernel environment.
 
-[Preprocessing tests](../../../Tests/Cut/Uniform/Preprocess.lean) cover tied edges on a path and specialize the full program’s failure bound to $1/64$ on that graph. [Owner tests](../../../Tests/Cut/Uniform/OwnerRows.lean) exercise a full block, unused labels and repeated levels.
+[The fixed-program regression](../../../Tests/Cut/Uniform/Fixed.lean) checks that a single instruction list gives the failure bound at all dimensions. [Preprocessing tests](../../../Tests/Cut/Uniform/Preprocess.lean) cover tied edges on a path and specialize the full program’s failure bound to $1/64$ on that graph. [Owner tests](../../../Tests/Cut/Uniform/OwnerRows.lean) exercise a full block, unused labels and repeated levels.
 
 [Tests.Cut.Uniform.Cuts](../../../Tests/Cut/Uniform/Cuts.lean) reuses the repository's path and parallel-edge examples to check list conversion, scores and the path's instruction budget.
 

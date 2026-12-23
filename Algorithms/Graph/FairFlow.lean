@@ -1,6 +1,7 @@
 import Algorithms.Graph.FairFlow.ApproximatorShape
 import Algorithms.Graph.FairFlow.CompileTrim
 import Algorithms.Graph.FairFlow.CompilerSize
+import Algorithms.Graph.FairFlow.Parameters.Builder
 import Algorithms.Graph.FairFlow.PartitionRun
 import Algorithms.Graph.FairFlow.SignPhase
 import Algorithms.Graph.FairFlow.Theory

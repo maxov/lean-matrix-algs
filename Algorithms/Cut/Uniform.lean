@@ -1,5 +1,6 @@
 import Algorithms.Cut.Uniform.Theory
 import Algorithms.Cut.Uniform.Family.Bounds
+import Algorithms.Cut.Uniform.Fixed.Verified
 import Algorithms.Cut.Uniform.LocalSearch.Work
 import Algorithms.Cut.Uniform.Reference.FirstTurn
 import Algorithms.Cut.Uniform.Rounding.Counters
@@ -11,6 +12,9 @@ import Algorithms.Cut.Uniform.Sweep.Work
 
 /-! Uniform sparsest cut by pricing random walks.
 
+* `UniformCut.RAM.Fixed.verified_simple` proves that one fair-bit program works
+  for every connected simple graph with positive weights and at least two vertices.
+  `UniformCut.RAM.Fixed.verified` allows parallel edges when m ≤ n².
 * `UniformCut.RAM.Family.verified_simple` gives the guarantee for simple
   weighted graphs with logarithmic address width and O(log² n) emitted instructions.
   `UniformCut.RAM.Family.verified` also permits parallel edges when m ≤ n².

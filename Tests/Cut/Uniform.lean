@@ -1,6 +1,7 @@
 import Tests.Cut.Uniform.Cuts
 import Tests.Cut.Uniform.Exact
 import Tests.Cut.Uniform.FastWork
+import Tests.Cut.Uniform.Fixed
 import Tests.Cut.Uniform.Improve
 import Tests.Cut.Uniform.LocalSearch
 import Tests.Cut.Uniform.MedianBatch

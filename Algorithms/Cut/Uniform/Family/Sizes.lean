@@ -9,10 +9,12 @@ open GraphAlgorithms MatrixAlgorithms RAMLib RAMLib.Registers RAMLib.Online RAML
 open GraphAlgorithms.Congestion.Network SparseTests Routing.Partitions Work
 variable (n m b : ℕ)
 
-theorem install_size : (install n m b).size = (install 0 0 0).size := by
-  simp only [install,finishUsing,Traversal.resumeRows,Compiler.builder_size,prepare_size,submit_size,
+theorem installAt_size (p : ℕ) : (installAt n m b p).size = (install 0 0 0).size := by
+  simp only [install,installAt,finishUsing,Traversal.resumeRows,Compiler.builder_size,prepare_size,submit_size,
     Registers.size,Cslib.Program.Code.size,packRows_size,Owners.choose_size,
     Pricing.first,Pricing.weights,Pricing.weightArgs,Pricing.price_size]
+
+theorem install_size : (install n m b).size = (install 0 0 0).size := installAt_size ..
 
 def branchCost (t : ℕ) := (install 0 0 0).size + (t*iterationSize + fixedSize)
 

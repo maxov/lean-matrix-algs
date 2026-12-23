@@ -23,8 +23,7 @@ def space (b : ℕ) :=
 
 def base := max (COO.width m+Kruskal.space n m) ((scales n).sup (space n m))
 
-def install (b : ℕ) : CPU 25 :=
-  let p := base n m
+def installAt (b p : ℕ) : CPU 25 :=
   let k := b+1
   let u := p+n+COO.width m
   let pack := rename (localReg 1) <|
@@ -32,6 +31,8 @@ def install (b : ℕ) : CPU 25 :=
       (.seq (Owners.choose N M k u) (Pricing.first N M k u))
   .seq (finishUsing (Compiler.builder (Fin n) (E) b)) <|
   .seq pack <| .seq (Numerical.Board.prepare N M k p) (Numerical.Board.submit N M k p)
+
+def install (b : ℕ) := installAt n m b (base n m)
 
 def branch (b : ℕ) : Flat.Block 25 :=
   .seq (.cpu (install n m b)) (Numerical.Board.play N M (b+1) (base n m))
