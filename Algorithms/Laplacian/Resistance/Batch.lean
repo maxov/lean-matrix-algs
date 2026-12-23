@@ -96,12 +96,76 @@ private theorem layout_spec (zero : s.regs 0 = .inl 0) (count : s.regs 22 = .inl
       (exec_word (Nat.two_pow_pos w)),
     ⟨⟨h.one,rfl⟩,h.zero,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rows,rfl⟩,mem⟩
 
-def batch : Block :=
-  .seq readRows <| .seq prepare <| .seq layout <| .seq Dense.writeHeader <|
+def buildRows : Block :=
+  .seq layout <| .seq Dense.writeHeader <|
     .seq (.op (.copy 21 4)) demandRows
+
+def buildRowsCost (n m r : ℕ) := r*(4*n+36*m+36) + 31
+
+def batch : Block := .seq readRows <| .seq prepare buildRows
 
 def batchResult (G : Graph n m) (ε : ℝ) (σ : Fin r → Fin m → Bool) : Dense.Table :=
   ⟨r,n,demands G ε σ⟩
+
+/-- Write the demand matrix when normalization has already run. -/
+theorem buildRows_spec (zero : s.regs 0 = .inl 0) (count : s.regs 22 = .inl r)
+    (input : OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε)))
+    (tape : ∀ i : Fin r, BitRow s (tapeBase m+i.val*m) (σ i))
+    (len : r < 2^w) (hn : n < 2^w) (room : batchEnd n m r < 2^w) :
+    ∃ t, ExecWithin w buildRows s t (buildRowsCost n m r) ∧
+      WritesIn w buildRows s (Set.Iio (batchEnd n m r)) ∧
+      slice 23 Dense.tableEnc w (batchResult G ε σ) t ∧
+      t.regs 23 = .inl (batchBase m r) ∧ t.regs 0 = .inl 0 ∧
+      OutputsSlice t.mem 0 (preparedEnc.encode (prepared G ε)) := by
+  obtain ⟨c,position,h,mem⟩ := layout_spec zero count input len hn room
+  obtain ⟨d,header,out,k,rest⟩ := Dense.writeHeader_spec h.toBounds h.start h.rows h.cols len hn room
+  have headerStores := Dense.writeHeader_writes h.toBounds h.start h.rows h.cols len hn room
+  have copy := exec_copy (dst := 21) out.base
+    (by unfold batchEnd at room; omega : batchBase m r+3 < 2^w)
+  let f := d.set 21 (.inl (batchBase m r+3))
+  have cur : Cursor n m r (tapeBase m) (batchBase m r+3) 0 f := by
+    refine ⟨(k 0 (by decide)).trans h.zero,(k 17 (by decide)).trans h.index,
+      (k 18 (by decide)).trans h.vertices,(k 19 (by decide)).trans h.edges,?_,?_,
+      (k 22 (by decide)).trans h.count⟩
+    · rw [zero_mul,add_zero]
+      exact (k 20 (by decide)).trans h.tape
+    rw [zero_mul,add_zero]
+    rfl
+  have retained (j) (hj : j < batchBase m r) : f.mem j = s.mem j :=
+    (rest _ (.inl hj)).trans (congrFun mem _)
+  have bytes : OutputsSlice f.mem 0 (preparedEnc.encode (prepared G ε)) := by
+    apply Record.keepSlice input
+    intro j _ hj
+    rw [prepared_length,zero_add] at hj
+    exact retained j (by unfold batchBase tapeBase; omega)
+  have bits (i : Fin r) : BitRow f (tapeBase m+i.val*m) (σ i) := by
+    intro e
+    have high := Nat.mul_le_mul_right m i.isLt
+    rw [Nat.succ_mul] at high
+    exact (retained _ (by unfold batchBase; omega)).trans (tape i e)
+  obtain ⟨t,scan,stores,entries,final,preserved⟩ := demandRows_spec cur bytes bits len le_rfl
+    (by unfold batchBase; omega) room
+  have head (j) (hj : batchBase m r ≤ j) (hu : j < batchBase m r+3) :
+      t.mem j = d.mem j := (WritesIn.frame stores scan).2 j (by
+    simp only [Set.mem_union,Set.mem_Ico]
+    unfold batchBase at hj
+    omega)
+  have ret : t.regs 23 = .inl (batchBase m r) :=
+    (Frame.saved scan 23 (by decide)).trans ((k 23 (by decide)).trans h.ret)
+  have result : Dense.Stored t (batchBase m r) (batchResult G ε σ) :=
+    ⟨(head _ le_rfl (by omega)).trans out.rows,(head _ (by omega) (by omega)).trans out.cols,
+     (head _ (by omega) (by omega)).trans out.len,entries.cell⟩
+  refine ⟨_,(position.within.seq (header.within.seq (copy.within.seq scan))).mono
+    (by unfold buildRowsCost; omega),?_,Dense.table_result ret room.le len hn result,
+    ret,final.zero,preserved⟩
+  refine AtOps.seq position.within (WritesIn.read (by decide)) <|
+    AtOps.seq header.within (WritesIn.mono headerStores ?_) <|
+    AtOps.seq copy.within (WritesIn.read rfl) (WritesIn.mono stores ?_)
+  all_goals
+    intro j hj
+    simp only [Set.mem_union, Set.mem_Ico, Set.mem_Iio, batchEnd, batchBase, tapeBase,
+      COO.width, COO.height] at hj ⊢
+    omega
 
 /-- The consumer uses a deterministic prefix, arbitrary contents in the gap
 left for preprocessing and a contiguous bit tape. All steps except the final
@@ -122,60 +186,18 @@ theorem batch_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight
     prepare_spec he ratio z src hn (by omega)
   rw [zero', Sum.inl.injEq] at addr
   subst p
-  obtain ⟨c,position,h,mem⟩ := layout_spec zero'
-    ((Frame.saved prep 22 (by decide)).trans count) input len hn room
-  obtain ⟨d,header,out,k,rest⟩ := Dense.writeHeader_spec h.toBounds h.start h.rows h.cols len hn room
-  have headerStores := Dense.writeHeader_writes h.toBounds h.start h.rows h.cols len hn room
-  have copy := exec_copy (dst := 21) out.base
-    (by unfold batchEnd at room; omega : batchBase m r+3 < 2^w)
-  let f := d.set 21 (.inl (batchBase m r+3))
-  have cur : Cursor n m r (tapeBase m) (batchBase m r+3) 0 f := by
-    refine ⟨(k 0 (by decide)).trans h.zero,(k 17 (by decide)).trans h.index,
-      (k 18 (by decide)).trans h.vertices,(k 19 (by decide)).trans h.edges,?_,?_,
-      (k 22 (by decide)).trans h.count⟩
-    · rw [zero_mul,add_zero]
-      exact (k 20 (by decide)).trans h.tape
-    rw [zero_mul,add_zero]
-    rfl
-  have retained (j) (hj : j < batchBase m r) : f.mem j = b.mem j :=
-    (rest _ (.inl hj)).trans (congrFun mem _)
-  have bytes : OutputsSlice f.mem 0 (preparedEnc.encode (prepared G ε)) := by
-    apply Record.keepSlice input
-    intro j _ hj
-    rw [prepared_length,zero_add] at hj
-    exact retained j (by unfold batchBase tapeBase; omega)
-  have bits (i : Fin r) : BitRow f (tapeBase m+i.val*m) (σ i) := by
+  have bits (i : Fin r) : BitRow b (tapeBase m+i.val*m) (σ i) := by
     intro e
-    have high := Nat.mul_le_mul_right m i.isLt
-    rw [Nat.succ_mul] at high
-    refine (retained _ (by unfold batchBase; omega)).trans ((unchanged _ (.inr ?_)).trans
-      ((congrFun same _).trans (tape i e)))
+    refine (unchanged _ (.inr ?_)).trans ((congrFun same _).trans (tape i e))
     unfold tapeBase COO.width COO.height
     omega
-  obtain ⟨t,scan,stores,entries,final,preserved⟩ := demandRows_spec cur bytes bits len le_rfl
-    (by unfold batchBase; omega) room
-  have head (j) (hj : batchBase m r ≤ j) (hu : j < batchBase m r+3) :
-      t.mem j = d.mem j := (WritesIn.frame stores scan).2 j (by
-    simp only [Set.mem_union,Set.mem_Ico]
-    unfold batchBase at hj
-    omega)
-  have ret : t.regs 23 = .inl (batchBase m r) :=
-    (Frame.saved scan 23 (by decide)).trans ((k 23 (by decide)).trans h.ret)
-  have result : Dense.Stored t (batchBase m r) (batchResult G ε σ) :=
-    ⟨(head _ le_rfl (by omega)).trans out.rows,(head _ (by omega) (by omega)).trans out.cols,
-     (head _ (by omega) (by omega)).trans out.len,entries.cell⟩
-  refine ⟨_,(read.within.seq (prep.seq (position.within.seq
-    (header.within.seq (copy.within.seq scan))))).mono (by unfold batchCost; omega),?_,
-    Dense.table_result ret room.le len hn result,ret,final.zero,preserved⟩
-  refine AtOps.seq read.within (WritesIn.read (by decide)) <|
-    AtOps.seq prep (WritesIn.mono prepStores ?_) <|
-    AtOps.seq position.within (WritesIn.read (by decide)) <|
-    AtOps.seq header.within (WritesIn.mono headerStores ?_) <|
-    AtOps.seq copy.within (WritesIn.read rfl) (WritesIn.mono stores ?_)
-  all_goals
-    intro j hj
-    simp only [Set.mem_union, Set.mem_Ico, Set.mem_Iio, batchEnd, batchBase, tapeBase,
-      COO.width, COO.height] at hj ⊢
-    omega
+  obtain ⟨t,run,writes,out⟩ := buildRows_spec zero' ((Frame.saved prep 22 (by decide)).trans count)
+    input bits len hn room
+  refine ⟨t,(read.within.seq (prep.seq run)).mono (by unfold batchCost buildRowsCost; omega),
+    AtOps.seq read.within (WritesIn.read (by decide))
+      (AtOps.seq prep (WritesIn.mono prepStores ?_) writes),out⟩
+  intro j hj
+  simp only [Set.mem_Ico,Set.mem_Iio,batchEnd,batchBase,tapeBase,COO.width,COO.height] at hj ⊢
+  omega
 
 end GraphAlgorithms.Graph.Resistance

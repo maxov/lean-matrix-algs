@@ -12,8 +12,11 @@ open MatrixAlgorithms Elim Elim.Accelerated RAMLib RAMLib.Algebraic
 open RAMLib.Online RAMLib.Online.Flat Cslib Cslib.GenericRAM.Algebraic
 variable {n m r w v K Y : ℕ} {G : Graph n m} {ε W : ℝ} {wide : 2^1 < 2^v}
 
+def finishPairs (n m r K Y : ℕ) : Block 32 :=
+  .seq (afterPrep (batchEnd n m r) n m r K Y) (.cpu storeScale)
+
 def allPairs (n m r K Y : ℕ) : Block 32 :=
-  .seq (online (batchEnd n m r) n m r K Y) (.cpu storeScale)
+  .seq (.cpu preprocess) (finishPairs n m r K Y)
 
 def start (G : Graph n m) (ε : ℝ) (r : ℕ) : State 32 :=
   (0,(GenericRAM.State.initList (M := real) (.inl 0) (batchInput G ε r)).data)
@@ -22,29 +25,25 @@ def returned (h : G.PositiveConnected) (r v : ℕ) (ε : ℝ) (x : Exit 32) :=
   ∃ A : Dense.Mat r n, x.1 = x.2.regs 23 ∧ slice 23 answerEnc v (answer G A) x.2 ∧
     ∀ u j, |estimate A u j / G.unitWeight - value h u j| ≤ ε * value h u j
 
-theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.PositiveConnected) (hk : 0 < K)
+theorem finishPairs_bound {pc H : ℕ} {c : Block 32} {x : BatchState} (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
-    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (space : Allocation n m r K Y (batchEnd n m r) w v)
     (count : r = rows (n^2) K Y) (fit : c.size < 2^v) (wide : 2^1 < 2^v)
-    (place : Placed (Source.coin v wide) (c.program 23) pc (allPairs n m r K Y))
-    (last : pc+(allPairs n m r K Y).size = c.size)
-    (data : GenericRAM.OutputsSlice x.mem 0 (batchInput G ε r)) :
-    let prog := c.program 23
-    let fuel := onlineCost n m r K Y W ε + 18
-    (Online.run (step (Source.coin v wide) prog) fuel (pc,x)).expectReal
-      (fun z => z.result.elim 1 (fun a => Random.miss (returned h r v ε a))) ≤ 5 / K := by
+    (place : Placed (Source.coin v wide) (c.program 23) pc (finishPairs n m r K Y))
+    (last : pc+(finishPairs n m r K Y).size = c.size)
+    (data : GenericRAM.OutputsSlice x.mem 0 (preparedEnc.encode (prepared G ε))) :
+    Bound (step (Source.coin v wide) (c.program 23)) (failureScore (returned h r v ε)) (pc,x)
+      H (afterCost n m r K Y + 18) (5/K) := by
   subst r
   let r := rows (n^2) K Y
-  let B := onlineCost n m r K Y W ε + 18
   let P := returned h r v ε
   let f := fun (z : Store (n+1)) (σ : Fin r → Fin m → Bool) =>
     Random.miss (∀ u j, |estimate (table G z Y ε σ) u j / G.unitWeight - value h u j| ≤
       ε * value h u j)
   let src := Source.coin v wide
-  have check : Bound (step src (c.program 23)) (failureScore P) (pc,x) B B
+  have check : Bound (step src (c.program 23)) (failureScore P) (pc,x) H (afterCost n m r K Y + 18)
       (bounded G.inUnits K (failure h K Y ε)) := by
-    refine online_spec (T := 18) space he ratio place.left data rfl f ?_
+    refine afterPrep_spec (T := 18) space place.left data rfl f ?_
     intro z σ a solved
     have big := space.large
     have pos := Nat.two_pow_pos w
@@ -60,13 +59,35 @@ theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.Positi
         rw [eq]
         exact decide_eq_true le
       rw [Nat.add_assoc]
-      change Bound _ _ (pc+(allPairs n m r K Y).size,t) _ _ _
+      change Bound _ _ (pc+(finishPairs n m r K Y).size,t) _ _ _
       rw [last]
-      exact c.finish (s := src) (H := B) 23 fit post rfl valid
+      exact c.finish (s := src) (H := H) 23 fit post rfl valid
     exact Bound.late rfl
+  exact check.mono le_rfl le_rfl (estimate_bits h hk he small inv)
+
+theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.PositiveConnected) (hk : 0 < K)
+    (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
+    (space : Allocation n m r K Y (batchEnd n m r) w v)
+    (count : r = rows (n^2) K Y) (fit : c.size < 2^v) (wide : 2^1 < 2^v)
+    (place : Placed (Source.coin v wide) (c.program 23) pc (allPairs n m r K Y))
+    (last : pc+(allPairs n m r K Y).size = c.size)
+    (data : GenericRAM.OutputsSlice x.mem 0 (batchInput G ε r)) :
+    let prog := c.program 23
+    let fuel := onlineCost n m r K Y W ε + 18
+    (Online.run (step (Source.coin v wide) prog) fuel (pc,x)).expectReal
+      (fun z => z.result.elim 1 (fun a => Random.miss (returned h r v ε a))) ≤ 5 / K := by
+  have cap := space.large
+  have pos := Nat.two_pow_pos w
+  unfold batchEnd batchBase at cap
+  obtain ⟨a,run,_,input⟩ := preprocess_spec he ratio data (by omega : n < 2^v) (by omega)
+  let B := onlineCost n m r K Y W ε + 18
+  have tail := finishPairs_bound (H := B) h hk he small inv space count fit wide place.right
+    (by simpa only [allPairs,Block.size,Nat.add_assoc] using last) input
+  have check := (Bound.cpu place.left run tail).deadline rfl
   dsimp only
   rw [← failureScore_cost]
-  exact (check.le B le_rfl (fun _ => le_rfl)).trans (estimate_bits h hk he small inv)
+  exact check.le B le_rfl (fun _ => by unfold B onlineCost; omega)
 
 theorem allPairs_event (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)

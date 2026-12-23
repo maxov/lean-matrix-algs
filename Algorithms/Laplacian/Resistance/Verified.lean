@@ -1,6 +1,7 @@
 import Algorithms.Laplacian.Resistance.AllPairs
 import Computation.Random.Online.Space
 import Computation.Random.Online.WordLimit
+import Computation.Random.Online.Between
 
 /-! A costed all-pairs resistance table. The same successful output works
 for every pair, even if chosen adaptively. Account for every fair bit,
@@ -13,7 +14,7 @@ variable {n m r w v K Y pc h T : ℕ} {G : Graph n m} {ε W : ℝ} {wide : 2^1 <
     {prog : Program 32} {s : BatchState}
 
 theorem draws_limit (space : Allocation n m r K Y h w v)
-    (place : Placed (Source.coin v wide) prog pc (online h n m r K Y))
+    (place : Placed (Source.coin v wide) prog pc (afterPrep h n m r K Y))
     (done : ∀ t, QueryLimit (step (Source.coin v wide) prog)
       (pc+(tickets h n m K).size+(signs m r).size,t) T) :
     QueryLimit (step (Source.coin v wide) prog) (pc,s) (bitCount n m r K+T) := by
@@ -24,11 +25,12 @@ theorem draws_limit (space : Allocation n m r K Y h w v)
   rw [← Nat.one_mul (r*m)]
   exact WordTable.generate_limit place.right.left space.signSpace.1 wide (fun _ y _ => done y)
 
-private theorem quiet_pair {k : ℕ} (a b : Block k) (c d : CPU k) (out : Fin k) :
-    Quiet (((a.seq (b.seq (.cpu c))).seq (.cpu d)).program out) (a.size+b.size) := by
+private theorem quiet_pair {k : ℕ} (u a b : Block k) (c d : CPU k) (out : Fin k) :
+    Quiet ((u.seq ((a.seq (b.seq (.cpu c))).seq (.cpu d))).program out) (u.size+a.size+b.size) := by
   intro j le item get
   simp only [Block.program,Block.emit,Block.size,zero_add,List.append_assoc] at get
   rw [List.getElem?_append_right (by simp only [Block.length]; omega),
+    List.getElem?_append_right (by simp only [Block.length]; omega),
     List.getElem?_append_right (by simp only [Block.length]; omega)] at get
   have mem := List.mem_of_getElem? get
   simp only [List.mem_append,List.mem_map,List.mem_singleton] at mem
@@ -43,9 +45,13 @@ theorem allPairs_limit (G : Graph n m) (space : Allocation n m r K Y (batchEnd n
       (start G ε r) (bitCount n m r K) := by
   have place := Placed.top (s := Source.coin v wide) (allPairs n m r K Y) 23 fit
   rw [← Nat.add_zero (bitCount n m r K)]
-  refine draws_limit space place.left ?_
+  have ok (a : CPU 32) : Preserves (Source.coin v wide) (fun _ => True) a := by
+    induction a <;> simp_all only [Preserves,true_and,implies_true]
+  refine (ok preprocess).queryLimit place.left trivial ?_
+  intro y _
+  refine draws_limit space place.right.left ?_
   intro t
-  exact (quiet_pair _ _ _ _ _).queryLimit (by simp)
+  exact (quiet_pair _ _ _ _ _ _).queryLimit (by simp [Block.size])
 
 theorem fits_of_allocation (G : Graph n m) (space : Allocation n m r K Y h w v) :
     InputFits v (batchInput G ε r) := by

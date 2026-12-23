@@ -54,10 +54,10 @@ theorem Allocation.signSpace (space : Allocation n m r K Y h w v) :
 
 theorem tickets_spec (space : Allocation n m r K Y h w v)
     (place : Placed (Source.coin v wide) prog pc (tickets h n m K))
-    (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (batchInput G ε r))
+    (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε)))
     (timed : test.deadline = true)
     (f : Store (n+1) → ℝ)
-    (done : ∀ x t, Cslib.GenericRAM.OutputsSlice t.mem 0 (batchInput G ε r) → Loaded h x t →
+    (done : ∀ x t, Cslib.GenericRAM.OutputsSlice t.mem 0 (preparedEnc.encode (prepared G ε)) → Loaded h x t →
       fast n m K (sampled G.inUnits K x) →
       Bound (step (Source.coin v wide) prog) test (pc+(tickets h n m K).size,t) H T
         (f (sampled G.inUnits K x).1)) :
@@ -72,8 +72,8 @@ theorem tickets_spec (space : Allocation n m r K Y h w v)
     Random.mean_equiv e (by intro i; simp only [g,Equiv.symm_apply_apply])
   obtain ⟨room,fit⟩ := space.ticketSpace
   have gap := space.gap
-  have sep : (batchInput G ε r).length ≤ poolStart h n m K := by
-    rw [batch_length]
+  have sep : (preparedEnc.encode (prepared G ε)).length ≤ poolStart h n m K := by
+    rw [prepared_length]
     unfold batchEnd batchBase tapeBase at gap
     unfold poolStart
     omega
@@ -93,17 +93,17 @@ theorem tickets_spec (space : Allocation n m r K Y h w v)
 
 theorem signs_spec (space : Allocation n m r K Y h w v)
     (place : Placed (Source.coin v wide) prog pc (signs m r))
-    (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (batchInput G ε r))
+    (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε)))
     (tape : Loaded h x s) (timed : test.deadline = true)
     (f : (Fin r → Fin m → Bool) → ℝ)
-    (done : ∀ σ t, Cslib.GenericRAM.OutputsSlice t.mem 0 (batchInput G ε r) → Loaded h x t →
+    (done : ∀ σ t, Cslib.GenericRAM.OutputsSlice t.mem 0 (preparedEnc.encode (prepared G ε)) → Loaded h x t →
       (∀ i, BitRow (low t) (tapeBase m+i.val*m) (σ i)) →
       Bound (step (Source.coin v wide) prog) test (pc+(signs m r).size,t) H T (f σ)) :
     Bound (step (Source.coin v wide) prog) test (pc,s) H (drawCost (r*m) 1+T)
       (Random.mean f) := by
   have gap := space.gap
   unfold batchEnd batchBase at gap
-  have sep : (batchInput G ε r).length ≤ tapeBase m := by rw [batch_length,tapeBase]; omega
+  have sep : (preparedEnc.encode (prepared G ε)).length ≤ tapeBase m := by rw [prepared_length,tapeBase]
   rw [← Random.mean_equiv (signLayout r m) (f := fun t => f (signLayout r m t))
     (fun _ => rfl), ← drawCost_eq wide]
   refine Bound.deadline (WordTable.generate_spec place space.signSpace.1 wide _ ?_) timed

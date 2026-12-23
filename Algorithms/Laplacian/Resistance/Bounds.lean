@@ -130,7 +130,7 @@ theorem onlineScoresCost_le (n m r K Y : ℕ) (W ε : ℝ) :
     unfold near
     rw [Nat.mul_add]
   rw [eq]
-  unfold onlineScoresCost onlineCost work drawCost batchCost prepareCost
+  unfold onlineScoresCost onlineCost afterCost work drawCost buildRowsCost prepareCost
   rw [show m*(12*r+21) = 12*(r*m)+21*m by ring,
     show r*(4*n+36*m+36) = 4*(r*n)+36*(r*m)+36*r by ring,
     show m*(9*prepareBits W ε+52) = 9*(m*prepareBits W ε)+52*m by ring]

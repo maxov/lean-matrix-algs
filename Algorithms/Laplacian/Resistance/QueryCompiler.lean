@@ -10,10 +10,10 @@ namespace GraphAlgorithms.Graph.Resistance
 open MatrixAlgorithms Elim Elim.Accelerated Elim.Incidence RAMLib Parameters
 variable {α : Type} {p : ℕ} {E : Context α p} {h n m r K Y : α → ℕ} {R : α → ℕ → Prop}
 
-theorem online_metered (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
+theorem afterPrep_metered (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
     (hk : Word E K) (hy : Word E Y)
     (alloc : ∀ x w, R x w → ∃ u, Allocation (n x) (m x) (r x) (K x) (Y x) (h x) u w) :
-    Metered E R (fun x => online (h x) (n x) (m x) (r x) (K x) (Y x))
+    Metered E R (fun x => afterPrep (h x) (n x) (m x) (r x) (K x) (Y x))
       (fun x => bitCount (n x) (m x) (r x) (K x)) := by
   have copies := logCopies_word hn hk
   have off := Machine.Stream.poolOffset_word hn hm copies
@@ -22,8 +22,16 @@ theorem online_metered (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Wor
     (fun x w valid => (alloc x w valid).choose_spec.ticketSpace)
   have second := Metered.generate (R := R) slots (tapeBase_word hm) (hr.mul hm) (.const 1)
     (fun x w valid => (alloc x w valid).choose_spec.signSpace)
-  exact (first.seq (second.seq (.cpu (process_template hh hn hm hk hy)))).congr
+  exact (first.seq (second.seq (.cpu (process_template hh hn hm hr hk hy)))).congr
     (fun x => by simp only [bitCount,Machine.Stream.queries,one_mul,Nat.add_zero])
+
+theorem online_metered (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
+    (hk : Word E K) (hy : Word E Y)
+    (alloc : ∀ x w, R x w → ∃ u, Allocation (n x) (m x) (r x) (K x) (Y x) (h x) u w) :
+    Metered E R (fun x => online (h x) (n x) (m x) (r x) (K x) (Y x))
+      (fun x => bitCount (n x) (m x) (r x) (K x)) := by
+  exact ((Metered.cpu (.fixed preprocess)).seq
+    (afterPrep_metered hh hn hm hr hk hy alloc)).congr (fun _ => Nat.zero_add _)
 
 end GraphAlgorithms.Graph.Resistance
 
@@ -60,13 +68,18 @@ def TapeRoom (w : ℕ) :=
 
 def coins := bitCount d.n d.m d.count d.K
 
-theorem metered : Metered bank TapeRoom build coins := by
+def tail := finishPairs d.n d.m d.count d.K d.Y
+
+theorem tail_metered : Metered bank TapeRoom tail coins := by
   obtain ⟨hn,hm,hk,hy⟩ := args
-  have generate := online_metered (R := TapeRoom) (batchEnd_word hn hm count_word)
+  have generate := afterPrep_metered (R := TapeRoom) (batchEnd_word hn hm count_word)
     hn hm count_word hk hy (fun _ _ h => h)
+  exact (generate.seq (.cpu (.fixed storeScale))).congr (fun _ => Nat.add_zero _)
+
+theorem metered : Metered bank TapeRoom build coins := by
   have start := Metered.cpu (R := TapeRoom) schedule_template
-  exact (start.seq (generate.seq (.cpu (.fixed storeScale)))).congr
-    (fun _ => by simp only [coins,Nat.zero_add,Nat.add_zero])
+  exact (start.seq ((Metered.cpu (.fixed preprocess)).seq tail_metered)).congr
+    (fun _ => by simp only [Nat.zero_add])
 
 end Dimensions
 

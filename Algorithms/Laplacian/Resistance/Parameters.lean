@@ -34,9 +34,9 @@ theorem factorSetup_template (hh : Word E h) (hn : Word E n) (hm : Word E m) (hk
   parameter_code
   all_goals parameter_arith
 
-theorem process_template (hh : Word E h) (hn : Word E n) (hm : Word E m) (hk : Word E K)
-    (hy : Word E Y) :
-    Template E (fun x => process (h x) (n x) (m x) (K x) (Y x)) := by
+theorem process_template (hh : Word E h) (hn : Word E n) (hm : Word E m) (hr : Word E r)
+    (hk : Word E K) (hy : Word E Y) :
+    Template E (fun x => process (h x) (n x) (m x) (r x) (K x) (Y x)) := by
   have setup := factorSetup_template hh hn hm hk
   have builder : Template E (fun x => factorCode (h x)) := hh.runSlice _ _
   have count := bits_word hm hy
