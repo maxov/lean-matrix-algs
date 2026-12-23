@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Rational.Theory.Schur
 import Applications.Cut.Nonuniform.Embedding.Theory.Base
 
 /-!
@@ -36,8 +37,7 @@ theorem two_entries [DecidableEq V] (Q : V → V → ℚ)
   simpa only [ite_mul, mul_ite, zero_mul, mul_zero, one_mul, mul_one,
     sum_ite_eq', mem_univ, ite_true] using h
 
-def residual (Q : V → V → ℚ) (p x y : V) :=
-  Q x y - Q x p * Q y p / Q p p
+export MatrixAlgorithms.Rational (residual)
 
 theorem residual_psd (Q : V → V → ℚ) (hs : ∀ x y, Q x y = Q y x)
     (hp : ∀ f : V → ℚ, 0 ≤ ∑ x, ∑ y, f x * Q x y * f y)

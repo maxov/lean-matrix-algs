@@ -1,4 +1,4 @@
-import Algorithms.Matrix.Separation.Theory.Correct
+import Algorithms.Matrix.Separation.Theory.Height
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! Executable checks for zero columns, singular forms and indefinite pairs. -/
@@ -25,5 +25,10 @@ example {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (sym : A.transpose = A) :
   cases h : separate A with
   | none => exact .inl ((separate_eq_none sym).mp h)
   | some v => exact .inr ⟨v,separate_negative sym h⟩
+
+example {n b : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (sym : A.transpose = A)
+    (small : ∀ i j, MatrixAlgorithms.Rational.Small (A i j) (2^b))
+    {v : Fin n → ℚ} (h : separate A = some v) (i : Fin n) :
+    (v i).den ≤ 2^witnessBits n b := (separate_small sym small h i).2
 
 end Tests.Matrix.Separation
