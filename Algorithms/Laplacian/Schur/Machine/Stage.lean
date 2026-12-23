@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Laplacian.Schur.Machine.Write
 
 namespace GraphAlgorithms.Schur.Machine
@@ -92,10 +93,7 @@ theorem stages_spec (net : Network A) (h : Live p (build A []) s)
     (by unfold limit at room; omega : n < 2^w) I (fun _ _ g => ⟨g.2.1,g.1.ptr.dim⟩) init step
   refine ⟨t,run,?_,?_,?_,done.2.2⟩
   · simpa only [order,raw,List.take_of_length_le (List.length_finRange (n := n)).le] using done.1
-  all_goals
-    apply Frame.reg_of_untouched run
-    exact fun o ho => of_decide_eq_true (List.all_eq_true.mp (by decide :
-      (stages.ops.all (fun o => decide (Frame.destination o ≠ some _))) = true) o ho)
+  all_goals exact Frame.saved run _ (by decide)
 
 end
 end GraphAlgorithms.Schur.Machine

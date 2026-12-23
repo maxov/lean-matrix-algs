@@ -75,7 +75,7 @@ theorem solve_eq (sp : Space w n q p) (room : colBase p n+1+n < 2^w)
   obtain ⟨d,run,out,frame⟩ := inverse_spec sp h input
   have off : colBase p n = p+n*n := rfl
   obtain ⟨t,mul,ans,rest⟩ := query_spec out.len le_rfl out.toBounds out.inv out.dim
-    ((keeps run 15 (by decide)).trans vec) out.data (x := x)
+    ((Frame.saved run.within 15 (by decide)).trans vec) out.data (x := x)
     (fun i => (frame _ (by omega)).trans (rhs i)) (by omega) room
   refine ⟨_,run.seq mul,ans,fun i => (rest _ (by omega)).trans (out.data i),?_⟩
   intro i hi

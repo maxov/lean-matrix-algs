@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Graph.Sweep.Scan
 
 namespace GraphAlgorithms.Sweep
@@ -97,14 +98,10 @@ theorem scored_spec (nonconst : ∃ i j, x i < x j) (space : Space w n m)
   have len : (Cut.membership G S).cells.length = out n m := by
     rw [EnergyInput.size]; change m*3+1+(n+1) = out n m; omega
   obtain ⟨t,score,kept,val,last⟩ := Cut.evaluate_keep G S (by omega : 6 ≤ w) input ptr len.le (by omega)
-  have save (i : Reg) (hi : i = 11 ∨ i = 20) : t.regs i = e.regs i := by
-    apply Frame.reg_of_untouched score
-    rcases hi with rfl|rfl <;>
-      simp [Cut.scoreAt,Cut.tally,Energy.setup,Energy.body,Energy.readVertex,loadAt,Cut.initCount,
-        Cut.countStep,Cut.normalize,takeMin,replaceIf,Cut.emit,checkedDiv,storeAt,Frame.destination]
+  have save := Frame.savedList score [11,20] (by decide)
   exact ⟨_,(run.seq (copy.within.seq score)).mono (by unfold scoredTime; omega),
     fun j hj => (last _ (by omega)).trans ((frame _ (by omega)).trans (rest _ (by omega))),
-    S,best,kept,combined space ((save 20 (.inr rfl)).trans base) ((save 11 (.inl rfl)).trans ptr)
+    S,best,kept,combined space ((save 20 (by decide)).trans base) ((save 11 (by decide)).trans ptr)
       kept val⟩
 
 

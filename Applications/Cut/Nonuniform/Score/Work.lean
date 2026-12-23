@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Cut.Nonuniform.Score.Input
 import Applications.Cut.Nonuniform.Score.Output
 
@@ -39,16 +40,9 @@ theorem space {n m w : ℕ} (width : Cslib.WordRAM.logWidth 8 (size n m) ≤ w) 
   have m₀ : m ≤ k := (Nat.le_mul_of_pos_right _ (Nat.succ_pos (n^3))).trans (Nat.le_add_left ..)
   have n₀ : n ≤ k := Nat.le_add_right ..
   have nn := Nat.mul_le_mul n₀ n₀
-  have small : k < 2^(Nat.log 2 k+1) := Nat.lt_pow_succ_log_self (by decide) k
-  have square := Nat.mul_le_mul small small
-  have big : 2^((Nat.log 2 k+1)*2+6) ≤ 2^w :=
-    Nat.pow_le_pow_right (by decide) (by
-      change 8*(Nat.log 2 k+1) ≤ w at width
-      omega)
-  rw [pow_add,pow_mul,sq] at big
+  have big : 64*(k+1)^2 ≤ 2^w := RAMLib.word_capacity width 6 2 (by decide)
+  rw [show (k+1)^2 = k*k+k+k+1 by ring] at big
   unfold scores second
-  change (k+1)*(k+1) ≤ _ at square
-  rw [Nat.succ_mul,Nat.mul_succ] at square
   omega
 
 theorem selectOutput_spec {n m w p q r : ℕ} {C D : Fin n → Fin n → ℚ}

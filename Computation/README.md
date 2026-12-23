@@ -126,7 +126,7 @@ Both calls share the intermediate representation `B`. The second call runs on th
 | Prove a block with Frontier's weakest-precondition rules | [`Realizes.iff_wp`](RAM/Realization.lean) |
 | Weaken a specification or increase its budget | [`Realizes.consequence`, `Realizes.mono`](RAM/Realization.lean) |
 | Account for a register update, a store or a block without stores | [`Frame.set`, `Frame.write`, `Frame.of_no_store`](Memory/Frame.lean) |
-| Infer an untouched register or a scratch set by `decide` | [`Frame.saved`, `Frame.scratch`](Memory/Scratch.lean) |
+| Infer an untouched register or a scratch set by `decide` | [`Frame.saved`, `Frame.registers`, `Frame.scratch`](Memory/Scratch.lean) |
 | Restrict each store, including temporary writes | [`AtOps`, `WritesIn`](RAM/Access.lean) |
 | Prove exact cost from a nonzero initial index | [`scanFromExact`](Algebraic/Scan.lean) |
 | Prove time and store confinement with one invariant | [`scanWithWrites`](Algebraic/Scan.lean) |
@@ -157,7 +157,7 @@ For tail recursion define a [Program.TailRec](../Foundations/Recursion/TailRec.l
 
 For the [early-exit rule](RAM/Loop.lean), choose a mathematical state, a Boolean guard, a step and a final-result function. Show that taking a step preserves the final result, and at exit the state is the result. A natural potential must drop by at least the body cost plus two on every taken iteration. The conclusion charges the initial potential plus two for exit. The countdown at the end of [Tests.Foundations.Regression](../Tests/Foundations/Regression.lean) has potential 3n. The zero case executes no subtraction.
 
-For a fold of length n, use `foldRange` when the cost depends on the prefix. Its bound sums the individual costs on the actual fold states, adds two per iteration, and pays two at exit. The [algebraic scan rules](Algebraic/Scan.lean) specialize this to checked word guards. The [recurrence lemma](RAM/Bounds.lean) accepts repeated subproblem sizes. `fits_scaled` converts a polynomial space bound into a Frontier `logWidth` precondition.
+For a fold of length n, use `foldRange` when the cost depends on the prefix. Its bound sums the individual costs on the actual fold states, adds two per iteration, and pays two at exit. The [algebraic scan rules](Algebraic/Scan.lean) specialize this to checked word guards. The [recurrence lemma](RAM/Bounds.lean) accepts repeated subproblem sizes. Use `size_fits` for a single size, `word_capacity` for a bound of the form `2^b * (n+1)^d ≤ 2^w` and `fits_scaled` for a strict bound with an arbitrary multiplier. A full allocation may fill memory. Its one-past pointer then needs a separate check.
 
 Use `workAt` when the time parameter differs from the extent needed for memory. For example, a sparse query may touch very few elements of a long vector. Time counts the actual reads. The whole encoding and any scratch space must fit at every allowed width.
 

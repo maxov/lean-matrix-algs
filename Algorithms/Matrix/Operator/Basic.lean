@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Core.Copy
 import Algorithms.Matrix.Vector.Kernel
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -32,16 +33,10 @@ def Preserves (s t : D) := ∀ i, Live i → t.regs i = s.regs i
 
 /-- A decidable sufficient condition, checked once on the finite instruction list. -/
 def saves (p : Block) : Bool :=
-  p.ops.all fun o => match Frame.destination o with
-    | none => true
-    | some i => decide (¬ Live i)
+  p.ops.all fun o => (Frame.destination o).all fun i => decide (¬ Live i)
 
-theorem preserves (run : ExecWithin w code s t b) (h : saves code) : Preserves s t := by
-  intro i hi
-  apply Frame.reg_of_untouched run
-  intro o ho eq
-  have := List.all_eq_true.mp h o ho
-  simp [eq, hi] at this
+theorem preserves (run : ExecWithin w code s t b) (h : saves code) : Preserves s t :=
+  fun i hi => (Frame.registers run {j | ¬ Live j} h).reg i (not_not_intro hi)
 
 def Implements (code : Block) (a : Cells) (A : Vec n →ₗ[ℝ] Vec m) (cost : Vec n → ℕ) : Prop :=
   ∀ {w p q u : ℕ} {s : D} {x : Vec n},

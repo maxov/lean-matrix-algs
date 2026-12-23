@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Computation.Algebraic.Allocation
 import Computation.Algebraic.Arithmetic
 import Computation.Algebraic.Array
@@ -42,12 +43,9 @@ def withSpace {α : Type} (a : ValueEncoding real α) : Rep real 24 α :=
 
 theorem space_of_width {N w : ℕ} (h : Cslib.WordRAM.logWidth 8 N ≤ w) :
     8 ≤ w ∧ 16*N+15 < 2^w := by
-  unfold Cslib.WordRAM.logWidth at h
-  have small := Nat.lt_pow_succ_log_self (by decide : 1 < 2) N
-  have hw : 2 ^ (Nat.log 2 N + 1 + 4) ≤ 2 ^ w :=
-    Nat.pow_le_pow_right (by decide) (by omega)
-  rw [pow_add] at hw
-  omega
+  have fit : 16*(N+1) ≤ 2^w := by
+    simpa only [pow_one,show 2^4 = (16:ℕ) by decide] using word_capacity h 4 1 (by decide)
+  exact ⟨(Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans h,by omega⟩
 
 def Holds (s : D) (p : ℕ) (v : Vec n) : Prop :=
   ∀ i : Fin n, s.mem (p + i.val) = .inr (v i)

@@ -12,7 +12,7 @@ example (b : ℕ) : 1 - (↑(2^b : ℕ) : ℝ≥0∞) / 2^width (2^b) = 0 := by
   simp [width,Nat.clog_pow _ _ (by decide : 1 < 2),ENNReal.div_self]
 
 /-- Draw 3 (reject), then 1 (accept). -/
-example : ExecutesSlice (M := real) 24 (program.program 10)
+private theorem reject_then_accept : ExecutesSlice (M := real) 24 (program.program 10)
     (.initList (.inl 0) (enc.encode ⟨3,2,[true,true,false,true],by decide⟩))
     (output.encode (some 1)) 72 := by
   let x : Input := ⟨3,2,[true,true,false,true],by decide⟩
@@ -24,7 +24,7 @@ example : ExecutesSlice (M := real) 24 (program.program 10)
 example : price 3 2 [true,false,true,true]+1 = 49 ∧
     used 3 2 [true,false,true,true] * width 3 = 2 := by decide
 
-example : ExecutesSlice (M := real) 24 (program.program 10)
+private theorem exhausted : ExecutesSlice (M := real) 24 (program.program 10)
     (.initList (.inl 0) (enc.encode ⟨3,2,[true,true,true,true],by decide⟩))
     (output.encode none) 72 := by
   let x : Input := ⟨3,2,[true,true,true,true],by decide⟩
@@ -33,7 +33,7 @@ example : ExecutesSlice (M := real) 24 (program.program 10)
     show answer x = none by unfold x; decide] at h
   exact h
 
-example :
+private theorem two_attempts :
     let μ := (BitString.sampleList 4).eval.map (result 3 2)
     (μ none).toReal = 1/16 ∧ ∀ i, (μ (some i)).toReal = 5/16 := by
   intro μ

@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Discrepancy.Rounding.Search.Stop
 
 /-! Charge one assembled stopping check per state and one assembled
@@ -15,9 +16,7 @@ def Width (B w : ℕ) := Cslib.WordRAM.logWidth 7 (capacity B) ≤ w
 
 theorem Width.fit (hw : Width B w) : 3 ≤ w ∧ B < 2^w := by
   have le : 7 ≤ w := (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw
-  have size := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (capacity B)
-  have h := size.trans_le (Nat.pow_le_pow_right (by decide)
-    ((Nat.le_mul_of_pos_left _ (by decide : 0 < 7)).trans hw))
+  have h := RAMLib.size_fits hw (by decide)
   unfold capacity at h
   exact ⟨by omega,by omega⟩
 

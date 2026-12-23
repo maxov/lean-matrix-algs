@@ -155,8 +155,42 @@ inside `LevelRuns`. Re-elaborating the original predicate and comparing
 it with the new one by `rfl` succeeded. The other definition bodies also
 passed comparison. No new Computation interfaces were needed here.
 
+## 4. Common machine reasoning
+
+The finite register checks use Frontier's enumeration and the existing
+`Frame.reg_of_untouched` proof. `Frame.saved` checks one register,
+`Frame.savedList` a list, and `Frame.registers` bounds writes to a set
+while permitting stores. Only `Frame.scratch` also certifies unchanged
+memory. The old `Elimination.keeps` wrapper has been removed. The
+[sort proof](../Algorithms/Matrix/Order/TournamentSort.lean) now checks
+the threshold once for median and quantile. No caller outside Computation
+needs to induct over instructions to prove register preservation.
+
+[Word capacity](../Computation/RAM/Bounds.lean) uses Frontier's
+`fits_of_lt_pow` and `logWidth_mono`. A factor `2^b` and a polynomial of
+degree d need a width multiplier of b+d. Unlike the general multiplier
+bound with coefficient D+d in Frontier's WordRAM.OfTuring, this retains
+the eight-bit multiplier for `64*(n+1)^2`. The inequality is non-strict.
+The caller checks strict bounds for any pointer it must represent.
+
+**Evidence.** The [client check](../scripts/check_clients.py) follows
+compiled types and bodies, including private helpers. It counts 238
+Computation modules used by production and 13 more used by named tests
+or examples. These include the explicit-tape sampler, rollback, the
+negation tutorial and a bit compilation certificate. The one tactic
+module expands before kernel checking. The counts describe use of a
+module, not every lemma in it. Imports alone do not count. The check
+also requires six examples and the round test to use their public results.
+
+**Verification.** Full build, dependency audit, client checks and seven
+script tests passed. Lean compared 31,268 original types and 10,947
+definition bodies including on-demand equations. Checked the retired
+`keeps` statement via `Frame.saved` and proved the new Boolean `saves`
+predicate equal to the old match by cases. Its generated match helper
+is no longer needed.
+
 ## Next
 
-Audit the other families via compiled references. Replace custom register
-preservation proofs with the existing checks, extending them for register
-ranges across code containing stores. Check for remaining repeated work.
+Consolidate the repeated elimination transition for the five pivot and
+sampling variants. Retire the superseded umbrella files, test migrating
+their clients and run the full verification script including replay.

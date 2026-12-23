@@ -124,9 +124,9 @@ theorem packFactor_spec (net : Network A) (h : Live p (raw A) s) (zero : s.regs 
     ((keep 14 (by decide) (by decide)).trans h.ptr.dim) toPivot stored (by omega)
     (by omega : finish p n+COO.height z+1+n < 2^w)
   have run : Exec w packFactor s t (packFactorTime n z) := a.seq (b.seq (compact.seq write))
-  refine ⟨_,run,⟨⟨(Elimination.keeps run 1 (by decide)).trans h.ptr.one,num⟩,
-    (Elimination.keeps run 0 (by decide)).trans zero,(Elimination.keeps run 14 (by decide)).trans h.ptr.dim,
-    (Elimination.keeps run 7 (by decide)).trans ptr,?_,?_⟩,Elimination.keeps run 15 (by decide),?_⟩
+  refine ⟨_,run,⟨⟨(Frame.saved run.within 1 (by decide)).trans h.ptr.one,num⟩,
+    (Frame.saved run.within 0 (by decide)).trans zero,(Frame.saved run.within 14 (by decide)).trans h.ptr.dim,
+    (Frame.saved run.within 7 (by decide)).trans ptr,?_,?_⟩,Frame.saved run.within 15 (by decide),?_⟩
   · rw [cells_length,out]
     change Sum.inl (finish p n+COO.height z+1+n) = Sum.inl (finish p n+(3*z+n+4))
     congr 1

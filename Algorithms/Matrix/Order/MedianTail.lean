@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Matrix.Order.MedianWork
 import Algorithms.Matrix.Operator.Family
 
@@ -97,8 +98,7 @@ theorem reduceRows_spec (zero : s.regs 0 = .inl 0)
       OutputsSlice t.mem 0 (vectorEnc.encode (List.ofFn (medians A)) ++ l) := by
   obtain ⟨d,init,h,mat,tail,src,len,rows⟩ := tailSetup_spec zero input fit
   obtain ⟨e,run,data,cur,low⟩ := loop_spec h mat (by unfold after; omega) fit (by omega)
-  have same (i : Reg) (ok : loop.ops.all (fun o => decide (Frame.destination o ≠ some i))) :=
-    Frame.reg_of_untouched run i (fun o ho => of_decide_eq_true (List.all_eq_true.mp ok o ho))
+  have same := Frame.savedList run [20,21] (by decide)
   obtain ⟨t,finish,result⟩ := slide_spec cur ((same 20 (by decide)).trans src) ((same 21 (by decide)).trans len)
     ((low 0 (by unfold after; omega)).trans rows) data
     (keepSlice tail (fun _ hi => low _ (by omega))) valid pos fit

@@ -43,7 +43,7 @@ theorem setup_spec (hq : 0 < q) (zero : s.regs 0 = .inl 0)
   obtain ⟨t,solve,out,frame⟩ := Elimination.inverse_spec (A := 1+G.lap) sp args
     (fun i => (congrFun same _).trans (mat i))
   have all : Exec w setup s t (setupTime n m) := init.seq (run.seq (point.seq solve))
-  refine ⟨_,all,(Elimination.keeps all 0 (by decide)).trans zero,hu.keep ?_,out.data⟩
+  refine ⟨_,all,(Frame.saved all.within 0 (by decide)).trans zero,hu.keep ?_,out.data⟩
   intro j hj
   exact (frame _ (.inl (by unfold inv; omega))).trans
     ((congrFun same _).trans (rest _ (.inl hj)))

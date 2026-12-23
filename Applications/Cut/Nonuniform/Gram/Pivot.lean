@@ -35,12 +35,6 @@ theorem reserve_spec (h : Header s n i) (ptr : s.regs 8 = .inl p)
 theorem frozen {c : Block} (run : ExecWithin w c s a t)
     (check : c.ops.all (fun o => (Frame.destination o).all fun r => decide (8 ≤ r)))
     (h : Header s n i) : Header a n i := by
-  apply h.keep
-  intro r hr
-  apply Frame.reg_of_untouched run
-  intro o ho bad
-  have eq := List.all_eq_true.mp check o ho
-  rw [bad] at eq
-  exact (not_le_of_gt hr) (of_decide_eq_true eq)
+  exact h.keep fun i hi => (Frame.registers run {j | 8 ≤ j} check).reg i hi.not_ge
 
 end SC.GramRAM

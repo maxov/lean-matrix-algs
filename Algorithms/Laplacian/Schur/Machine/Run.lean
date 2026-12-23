@@ -52,14 +52,11 @@ theorem factorize_spec (net : Network A) (args : Elimination.Input n p (tmp p n)
       (∀ j, j < p ∨ limit p n ≤ j → t.mem j = s.mem j) := by
   obtain ⟨d,init,live,idx,ptr,same⟩ := initializeFactor_spec args data room
   obtain ⟨e,run,done,z,b,frame⟩ := stages_spec net live idx room
-  have saved : e.regs 7 = d.regs 7 := by
-    apply Frame.reg_of_untouched run
-    exact fun o ho => of_decide_eq_true (List.all_eq_true.mp (by decide :
-      (stages.ops.all (fun o => decide (Frame.destination o ≠ some 7))) = true) o ho)
+  have saved := Frame.saved run 7 (by decide)
   obtain ⟨t,put,ready,rhs,mem⟩ := packFactor_spec net done
-    (z.trans ((Elimination.keeps init 0 (by decide)).trans zero)) (saved.trans ptr) room
+    (z.trans ((Frame.saved init.within 0 (by decide)).trans zero)) (saved.trans ptr) room
   exact ⟨_,init.within.seq (run.seq put.within),ready,
-    rhs.trans (b.trans (Elimination.keeps init 15 (by decide))),
+    rhs.trans (b.trans (Frame.saved init.within 15 (by decide))),
     fun j hj => (mem j hj).trans ((frame j hj).trans (congrFun same j))⟩
 
 open LapMatrix
@@ -91,7 +88,7 @@ theorem setup_spec (net : Network a.A) (zero : s.regs 0 = .inl 0)
   obtain ⟨d,init,args,src,mat,mem⟩ := prepare_spec false zero (system_slices data).1
     (bound.trans_lt room)
   obtain ⟨t,run,out,vec,frame⟩ := factorize_spec net args
-    ((Elimination.keeps init 0 (by decide)).trans zero) mat room
+    ((Frame.saved init.within 0 (by decide)).trans zero) mat room
   refine ⟨_,init.within.seq run,out,vec.trans src,keepSlice data ?_,?_⟩
   · intro i hi
     rw [input_length] at hi

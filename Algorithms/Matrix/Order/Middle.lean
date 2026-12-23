@@ -56,12 +56,7 @@ theorem median_spec {x : Vec n} (h : Input w n q p s) (data : Holds s q x) :
       exact env.len.trans h.len.symm
     · exact env.order.trans h.order.symm
     · exact env.keys.trans h.keys.symm
-    apply Frame.reg_of_untouched run
-    intro o ho eq
-    have small := List.all_eq_true.mp
-      (show sort.ops.all (fun op => (Frame.destination op).all fun i => decide (i.val < 17))
-        by decide) o ho
-    simp [eq,show ¬j.val < 17 by omega] at small
+    exact sort_keep run j (by omega)
   have e : n = 0 := by omega
   subst n
   exact ⟨_,⟨3,by omega,.branch_neg (cmp.trans (by simp)) exec_zero⟩,by simp [middle,Data.set],

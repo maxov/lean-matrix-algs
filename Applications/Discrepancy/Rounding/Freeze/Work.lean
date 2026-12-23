@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Discrepancy.Rounding.Freeze.Start
 
 /-! Return a zero-based position and a rational sign. The bound
@@ -55,9 +56,7 @@ def extent (a : ℕ × List ℚ) := a.1+2+a.2.length
 
 theorem space {a : ℕ × List ℚ} (hw : Cslib.WordRAM.logWidth 7 (extent a) ≤ w) :
     start w a (State.initList (M := Q) (.inl 0) (input.encode a)).data := by
-  have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (extent a)
-  have le := h.trans_le (Nat.pow_le_pow_right (by decide)
-    ((Nat.le_mul_of_pos_left _ (by decide : 0 < 7)).trans hw))
+  have le := RAMLib.size_fits hw (by decide)
   unfold extent at le
   exact ⟨rfl,State.outputsSlice_initList _ _ rfl,by omega,by omega⟩
 

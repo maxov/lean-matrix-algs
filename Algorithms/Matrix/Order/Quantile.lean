@@ -19,15 +19,6 @@ theorem sorted_order (π : Equiv.Perm (Fin n)) :
   ext i
   simp [List.mem_ofFn,π.surjective i]
 
-theorem sort_keep (run : ExecWithin w sort s t (sortTime n)) (j : Reg) (hj : 17 ≤ j.val) :
-    t.regs j = s.regs j := by
-  apply Frame.reg_of_untouched run
-  intro o ho eq
-  have small := List.all_eq_true.mp
-    (show sort.ops.all (fun op => (Frame.destination op).all fun i => decide (i.val < 17))
-      by decide) o ho
-  simp [eq,show ¬j.val < 17 by omega] at small
-
 theorem weighted_spec (h : Input w n q p s) (keys : Holds s q x) (mass : Holds s z d)
     (base : s.regs 17 = .inl z) (left : z+n ≤ p) (target : s.regs 18 = .inr a)
     (nn : ∀ i, 0 ≤ d i) (pos : 0 < a) (fit : a ≤ ∑ i, d i) :

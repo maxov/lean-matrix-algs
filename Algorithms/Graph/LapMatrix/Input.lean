@@ -122,7 +122,7 @@ theorem prepare_spec (unit : Bool) {a : Request} (zero : s.regs 0 = .inl 0)
   obtain ⟨d,init,tab,dim,vec,mem⟩ := locate_spec unit zero stored
     (by omega : start unit a.n a.m < 2^w)
   obtain ⟨e,run,h,rows,out,rest⟩ := build_spec unit tab dim fit
-  have ptr := (Elimination.keeps run 15 (by cases unit <;> decide)).trans vec
+  have ptr := (Frame.saved run.within 15 (by cases unit <;> decide)).trans vec
   have hn : a.n < 2^w := by have := h.vector; omega
   unfold prepare assembleTime
   exact ⟨_,init.seq (run.seq (thenDo 2 (exec_wordMul rows rows hn hn (by omega)) <|

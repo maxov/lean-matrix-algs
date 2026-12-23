@@ -10,7 +10,7 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 private def code : Code real 3 :=
   .seq (.op (.store 0 0)) (.seq (.op (.store 0 2)) (.op (.store 1 2)))
 
-example (s : Data real 10) (base : s.regs 0 = .inl 7) (mem : s.regs 1 = .inl 10)
+private theorem rollback_twice (s : Data real 10) (base : s.regs 0 = .inl 7) (mem : s.regs 1 = .inl 10)
     (log : s.regs 6 = .inl 14) (one : s.regs 7 = .inl 1) (start : s.regs 8 = .inl 14)
     (len : s.regs 9 = .inl 1) (zero : s.mem 7 = .inl 0) (idx : s.mem 8 = .inl 1)
     (val : s.mem 9 = .inl 2) (old : s.mem 10 = .inl 3) :

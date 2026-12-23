@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Graph.Energy.Scan
 
 /-! A single Frontier program computes xᵀLx directly on the edge list. The
@@ -24,8 +25,7 @@ theorem energyAt_spec (a : EnergyInput) {w out : ℕ} {s : D} (wide : 6 ≤ w)
   have read := Energy.setup_spec.compFrame Energy.loop_spec
   obtain ⟨d, run, ⟨_, val⟩, frame⟩ := read w a ((s.set 0 (.inl 0)).set 2 (.inl 0))
     ⟨wide, fit.1, rfl, rfl, stored⟩
-  have output : d.regs 11 = .inl out := (Frame.reg_of_untouched run 11 (by
-    simp [Energy.setup, Energy.body, Energy.readVertex, loadAt, Frame.destination])).trans ptr
+  have output : d.regs 11 = .inl out := (Frame.saved run 11 (by decide)).trans ptr
   have save := Exec.store (x := d) (addr := 11) (src := 4) (a := out) (k := w)
     (by simp [real, model, address, output, room])
     (by simp [real, model, admissible, val])

@@ -67,9 +67,7 @@ theorem body_spec {B : ℕ} (h : Live s p a z) (le : a ≤ B) (fit : p+a%4 < 2^w
       (f.reg 15 (by decide)).trans h.zero,(f.reg 27 (by decide)).trans h.unit,
       (f.reg 16 (by decide)).trans h.val⟩
   obtain ⟨c,put,all⟩ := emit_spec out rem fit
-  have keep (i : Fin 28) (hi : i ≠ 13 ∧ i ≠ 21) : c.regs i = b.regs i :=
-    Frame.reg_of_untouched put.within i (by
-      simp [emit,emitOne,Cslib.Program.Code.ops,Frame.destination,hi.1.symm,hi.2.symm])
+  have keep := (Frame.registers put.within {13,21} (by decide)).reg
   have v := (keep 16 (by decide)).trans out.val
   have zero := (keep 15 (by decide)).trans out.zero
   have x := (keep 23 (by decide)).trans next

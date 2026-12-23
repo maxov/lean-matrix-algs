@@ -94,7 +94,7 @@ theorem price_spec {x : Vec n} (zero : s.regs 0 = .inl 0)
     ⟨fun i => (congrFun frame.mem_eq _).trans (mat.col i),
       fun i => (congrFun frame.mem_eq _).trans (mat.row i),
       fun i => (congrFun frame.mem_eq _).trans (mat.weight i)⟩
-  have same := (frame.reg 18 (by decide)).trans (Elimination.keeps pre 18 (by decide))
+  have same := (frame.reg 18 (by decide)).trans (Frame.saved pre.within 18 (by decide))
   obtain ⟨g,run,res,_⟩ := multiply_spec (x := x)
     ⟨(frame.reg 1 (by decide)).trans h.one,(frame.reg 2 (by decide)).trans h.len⟩ row col
     ((frame.reg 6 (by decide)).trans h.value)

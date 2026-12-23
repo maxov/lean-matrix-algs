@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Laplacian.Sampling.Clique.BatchRun
 import Algorithms.Laplacian.Sampling.Quantile.Work
 
@@ -48,8 +49,7 @@ theorem start_spec (zero : s.regs 0 = .inl 0) (cells : OutputsSlice s.mem 0 ((en
   obtain ⟨u,wu,lu,U⟩ := h.first
   obtain ⟨v,wv,lv,V⟩ := h.second
   have z : d.regs 0 = .inl 0 :=
-    (Frame.reg_of_untouched run.within 0 (by
-      simp [Quantile.Machine.start,Cslib.Program.Code.ops,Frame.destination])).trans zero
+    (Frame.saved run.within 0 (by decide)).trans zero
   exact ⟨_,run.seq (ptr.seq add),⟨⟨⟨h.one,h.len⟩,rfl,⟨x,wx,by omega,X⟩,⟨u,wu,by omega,U⟩,
     ⟨v,wv,by omega,V⟩⟩,z,_,rfl,le_rfl,fun i => (congrFun mem _).trans (ends.2 i)⟩,mem⟩
 

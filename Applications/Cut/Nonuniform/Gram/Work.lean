@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Cut.Nonuniform.Gram.Result
 
 /-! From a raw rational matrix to its exact Gram coordinates in the
@@ -88,13 +89,7 @@ theorem room (a : Input) (hw : Cslib.WordRAM.logWidth 9 (size a) ≤ w) :
     unfold top floorPtr scratch column size
     ring_nf
     omega
-  have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (size a)
-  apply le.trans_le
-  apply le_trans (Nat.mul_le_mul_left 8 (Nat.pow_le_pow_left h 3))
-  rw [← pow_mul,show 8 = 2^3 from rfl,← pow_add]
-  apply Nat.pow_le_pow_right (by decide)
-  unfold Cslib.WordRAM.logWidth at hw
-  omega
+  exact le.trans_le (RAMLib.word_capacity hw 3 3 (by decide))
 
 theorem work : UniformComputableInOLogWord encoding (tableEnc ℚ) answer size
     (fun u => (u+1)^3) := by

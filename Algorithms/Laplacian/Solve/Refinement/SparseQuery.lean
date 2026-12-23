@@ -37,7 +37,7 @@ theorem locate_spec (zero : s.regs 0 = .inl 0) (sys : OutputsSlice s.mem 0 (enc.
   have atEnd : number a = LapMatrix.rhs false a.n a.m+a.n := rfl
   have off : cache a = number a+1 := rfl
   obtain ⟨d,init,tab,n,src,mem⟩ := LapMatrix.locate_spec false zero mat (by omega : number a < 2^w)
-  have z := (Elimination.keeps init 0 (by decide)).trans zero
+  have z := (Frame.saved init.within 0 (by decide)).trans zero
   rw [packed,cells_encode,outputsSlice_cons] at stored
   have ha : 0+(Edges.shiftedLap.cells (task a f).a).length ≤ resultPtr a f := by
     change 0+(LapMatrix.enc.encode a.toRequest).length ≤ _

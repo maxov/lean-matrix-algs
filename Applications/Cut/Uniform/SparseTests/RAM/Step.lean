@@ -80,17 +80,17 @@ theorem step_spec (zero : s.regs 0 = .inl 0)
     fun i hi => (congrFun mem _).trans ((old _ (by unfold offset weightPtr; omega)).trans (raw i hi))
   obtain ⟨f,pre,hf,mat,rest⟩ := build_spec one base input'
     (by omega : last (offset n m) n m z < 2^w)
-  have vptr := (Elimination.keeps pre 18 (by decide)).trans
-    ((Elimination.keeps start 18 (by decide)).trans ptr)
+  have vptr := (Frame.saved pre.within 18 (by decide)).trans
+    ((Frame.saved start.within 18 (by decide)).trans ptr)
   obtain ⟨g,mul,res,low⟩ := multiply_spec (x := Pricing.sketch ∘ med) hf.toBounds
     hf.row hf.col hf.value vptr hf.tests mat
     (fun i => (rest _ (by unfold dest cols rows offset weightPtr; omega)).trans
       ((congrFun mem _).trans (vals i))) (by unfold dest cols; omega) (by unfold dest; omega)
     (by unfold dest cols rows offset weightPtr; omega) room
-  have param' := (Elimination.keeps mul 19 (by decide)).trans
-    ((Elimination.keeps pre 19 (by decide)).trans param)
-  have wt' := (Elimination.keeps mul 20 (by decide)).trans
-    ((Elimination.keeps pre 20 (by decide)).trans wt)
+  have param' := (Frame.saved mul.within 19 (by decide)).trans
+    ((Frame.saved pre.within 19 (by decide)).trans param)
+  have wt' := (Frame.saved mul.within 20 (by decide)).trans
+    ((Frame.saved pre.within 20 (by decide)).trans wt)
   have sep : weightPtr m+n < dest (offset n m) m z := by unfold dest cols rows offset; omega
   obtain ⟨t,lastRun,out⟩ := reweight_spec (x := x) res param' wt'
     (fun i => (low _ (by omega)).trans ((rest _ (by omega)).trans ((congrFun mem _).trans

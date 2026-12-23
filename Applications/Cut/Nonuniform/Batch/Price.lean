@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Cut.Nonuniform.Batch.Bound
 
 /-! A polynomial envelope in the input dimensions, entry bit bound,
@@ -64,12 +65,6 @@ theorem space_le (a : Input) : space a < 32*(size a+1)^3 := by
     omega
 
 theorem room (a : Input) (hw : Cslib.WordRAM.logWidth 11 (size a) ≤ w) : Fits w a := by
-  have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (size a)
-  apply (space_le a).trans_le
-  apply le_trans (Nat.mul_le_mul_left 32 (Nat.pow_le_pow_left h 3))
-  rw [← pow_mul,show 32 = 2^5 from rfl,← pow_add]
-  apply Nat.pow_le_pow_right (by decide)
-  unfold Cslib.WordRAM.logWidth at hw
-  omega
+  exact (space_le a).trans_le (RAMLib.word_capacity hw 5 3 (by decide))
 
 end SC.BatchRAM

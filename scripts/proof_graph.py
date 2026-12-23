@@ -40,5 +40,11 @@ def graphml(declarations, edges):
 
 
 if __name__ == "__main__":
-    for line in graphml(*read_catalog(sys.stdin)):
+    catalog = read_catalog(sys.stdin)
+    if "--check-clients" in sys.argv:
+        from check_clients import check_clients
+        used, tested = check_clients(*catalog)
+        print(f"{used} Computation modules reach production proofs. "
+              f"{len(tested)} more have named test or example clients.", file=sys.stderr)
+    for line in graphml(*catalog):
         print(line)

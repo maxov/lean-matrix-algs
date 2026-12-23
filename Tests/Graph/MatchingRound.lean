@@ -30,7 +30,7 @@ local notation "rate" => replyPrice B (splitPrice B+(91+(matchRate B+extractionR
 attribute [local irreducible] playRound roundSigns advanceDraw project guardReply chooseSide writeCaps
   transferGame extractMatch extractionCode represented ForestTables
 
-example (room : G.approximatorLimit < 2^w)
+theorem matching_round_test (room : G.approximatorLimit < 2^w)
     (ps : List (V → V)) (l : Layout N) (x : Region V B K) (xs : List (Region V B K))
     (ys : List (V × List V)) (r : Fin T) (y : Position V) (s : D)
     (h : frame ps l x xs ys r.val s) (stored : state ps l x.vertices r.val y s.mem)

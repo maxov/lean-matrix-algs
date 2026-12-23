@@ -57,7 +57,7 @@ theorem fast_time : Realizes fast
     (by unfold after; rw [payload_length]; omega)
   obtain ⟨t,run,out⟩ := step_spec (a := b.a) (x := b.x) (med := medians b.table) (K := b.K)
     zero' stored wide (by unfold last dest cols rows offset weightPtr; omega)
-  exact ⟨_,pre.seq run.within,out,((Elimination.keeps run 0 (by decide)).trans zero').trans zero.symm⟩
+  exact ⟨_,pre.seq run.within,out,((Frame.saved run.within 0 (by decide)).trans zero').trans zero.symm⟩
 
 theorem fast_start (b : Batch) (hw : Cslib.WordRAM.logWidth 9 b.size ≤ w) :
     (initial (batchEnc.encode b)).regs 0 = .inl 0 ∧

@@ -112,9 +112,9 @@ theorem diagonal_spec (unit : Bool) (h : Edges.Table G x w r c v q p s)
     (frame.mem _ (by simp; omega)).trans (congrFun mem i)
   have ptr : COO.Pointers t m r c v q p :=
     ⟨⟨(frame.reg 1 (by decide)).trans hd.one,rfl⟩,
-      (Elimination.keeps run 7 (by cases unit <;> decide)).trans h.ptr.rows,
-      (Elimination.keeps run 5 (by cases unit <;> decide)).trans h.ptr.cols,
-      (Elimination.keeps run 6 (by cases unit <;> decide)).trans h.ptr.weights,
+      (Frame.saved run.within 7 (by cases unit <;> decide)).trans h.ptr.rows,
+      (Frame.saved run.within 5 (by cases unit <;> decide)).trans h.ptr.cols,
+      (Frame.saved run.within 6 (by cases unit <;> decide)).trans h.ptr.weights,
       (frame.reg 12 (by decide)).trans vec,(frame.reg 4 (by decide)).trans dest⟩
   exact ⟨_,run,⟨ptr,h.edges.keep rest h.left h.right h.weight,
     fun i => (rest _ (by have := h.vector; omega)).trans (h.data i),

@@ -24,11 +24,11 @@ theorem columns_spec (h : Batch G A c s) (space : Space n m q w) :
   have copy := exec_copy (dst := 15) h.base (by unfold result at room; omega : solved n m q < 2^w)
   obtain ⟨a,loc,u,mem⟩ := COO.locate_spec (s := s.set 15 (.inl (solved n m q))) (z := m)
     h.zero h.input.size (by unfold COO.width; omega : COO.width m < 2^w)
-  have base := Elimination.keeps loc 15 (by decide)
-  have dest := (Elimination.keeps loc 13 (by decide)).trans h.dest
-  have count := (Elimination.keeps loc 22 (by decide)).trans h.count
-  have cap := (Elimination.keeps loc 21 (by decide)).trans h.cap
-  have dim := (Elimination.keeps loc 17 (by decide)).trans h.dim
+  have base := Frame.saved loc.within 15 (by decide)
+  have dest := (Frame.saved loc.within 13 (by decide)).trans h.dest
+  have count := (Frame.saved loc.within 22 (by decide)).trans h.count
+  have cap := (Frame.saved loc.within 21 (by decide)).trans h.cap
+  have dim := (Frame.saved loc.within 17 (by decide)).trans h.dim
   unfold columns
   refine ⟨_,thenDo 15 copy <| thenDo 5 loc <| thenDo 4 (exec_copy dest rf) <|
     thenDo 3 (exec_copy (by exact dest) rf) <| thenDo 2 (exec_copy (by exact u.len) mf) <|

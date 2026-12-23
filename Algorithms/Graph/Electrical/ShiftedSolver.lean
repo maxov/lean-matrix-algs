@@ -60,7 +60,7 @@ theorem setup_spec (zero : s.regs 0 = .inl 0) (data : stored G x s)
   rw [eq] at mat
   obtain ⟨t,run,out,rest⟩ := Elimination.inverse_spec space args mat
   have all : Exec w setup s t (setupCost n m) := startup.seq run
-  refine ⟨_,all,(Elimination.keeps all 0 (by decide)).trans zero,keepSlice data ?_,out.data⟩
+  refine ⟨_,all,(Frame.saved all.within 0 (by decide)).trans zero,keepSlice data ?_,out.data⟩
   intro i hi
   rw [length] at hi
   change i < stop n m at hi
@@ -107,7 +107,7 @@ theorem call_spec (zero : s.regs 0 = .inl 0) (data : stored G x s)
     (by omega : inv n m+n*n+1+n < 2^w)
   have full : Exec w call s t (callCost n m) := start.seq run
   rw [b] at ans
-  refine ⟨_,full,(Elimination.keeps full 0 (by decide)).trans zero,keepSlice data ?_,?_,ans⟩
+  refine ⟨_,full,(Frame.saved full.within 0 (by decide)).trans zero,keepSlice data ?_,?_,ans⟩
   · intro i hi
     rw [length] at hi
     change i < stop n m at hi

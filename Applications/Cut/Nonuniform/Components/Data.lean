@@ -22,11 +22,7 @@ structure Layout (s : State) (w r : ℕ) (C D : Fin n → Fin n → ℚ) : Prop
 theorem Layout.keep (h : Layout s w r C D) {c : Block} {b : ℕ} (run : ExecWithin w c s d b)
     (test : c.ops.all (fun o => (Frame.destination o).all fun i => decide (10 ≤ i)))
     (mem : ∀ a < r, d.mem a = s.mem a) : Layout d w r C D := by
-  have eq (i : Fin 28) (hi : i < 10) : d.regs i = s.regs i := by
-    apply Frame.reg_of_untouched run
-    intro o ho e
-    have a := List.all_eq_true.mp test o ho
-    simp [e,hi.not_ge] at a
+  have eq (i : Fin 28) (hi : i < 10) := (Frame.registers run {j | 10 ≤ j} test).reg i hi.not_ge
   have sep := h.sep
   unfold scores second at sep
   refine ⟨⟨(eq 1 (by decide)).trans h.one,(eq 2 (by decide)).trans h.size,

@@ -27,12 +27,12 @@ theorem finish_spec {b : ℕ} (h : Live G x k j b s) (bit : b < 2^w)
     (by omega : COO.height m < 2^w) (decide_eq_true (by omega : n < 2^w))
   have first := exec_storeWordAt (s := d.set 2 (.inl n)) (a := COO.width m) (i := n)
     (tmp := 8) (base := 12) (index := 2) (src := 21) hd.w rfl
-    (by omega : LapMatrix.stop n m < 2^w) (by decide) ((Elimination.keeps init 21 (by decide)).trans h.bit) bit
+    (by omega : LapMatrix.stop n m < 2^w) (by decide) ((Frame.saved init.within 21 (by decide)).trans h.bit) bit
   let p := LapMatrix.stop n m
   let e := ((d.set 2 (.inl n)).set 8 (.inl p)).write p (.inl b)
   have next := exec_storeWordAt (s := e) (a := p) (i := 1) (base := 8) (index := 1)
     (tmp := 9) (src := 22) rfl hd.one space (by decide)
-    ((Elimination.keeps init 22 (by decide)).trans h.index) index
+    ((Frame.saved init.within 22 (by decide)).trans h.index) index
   let t := (e.set 9 (.inl (p+1))).write (p+1) (.inl j)
   have old (i) (hi : i < p) : t.mem i = s.mem i :=
     (Function.update_of_ne (by omega : i ≠ p+1) _ _).trans

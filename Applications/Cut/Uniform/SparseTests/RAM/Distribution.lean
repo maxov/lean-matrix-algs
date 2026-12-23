@@ -35,9 +35,7 @@ theorem distribution_work : UniformComputableInOLogWord enc vectorEnc
       (fun b => 18*b.n+13*b.m+48*b.z+70) (fun s t => t.regs 0 = s.regs 0) := by
     rintro w b s ⟨zero,input,wide,fit⟩
     obtain ⟨t,run,out⟩ := price_from_weights (a := b.a) (x := b.x) zero input wide fit
-    refine ⟨_,run,out,Frame.reg_of_untouched run 0 ?_⟩
-    have ok : priceFromWeights.ops.all (fun o => decide (Frame.destination o ≠ some 0)) := by decide
-    exact fun o ho => of_decide_eq_true (List.all_eq_true.mp ok o ho)
+    exact ⟨_,run,out,Frame.saved run 0 (by decide)⟩
   apply spec.work (k := 8) (c := 71) (by decide) (by decide) (by decide)
   · intro b w hw _
     have ⟨wide,fit⟩ := space_of_width hw

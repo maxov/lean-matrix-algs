@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Applications.Discrepancy.Rounding.Motion.Start
 
 /-! Through-halt cost for both output coordinates. Only k affects
@@ -35,8 +36,7 @@ theorem space (hw : Cslib.WordRAM.logWidth 8 a.k ≤ w) :
   have le := Nat.pow_le_pow_right (by decide : 0 < 2)
     ((Nat.le_mul_of_pos_right _ (Nat.succ_pos _)).trans hw)
   exact ⟨rfl,State.outputsSlice_initList _ _ rfl,by omega,
-    (Nat.lt_pow_succ_log_self (by decide : 1 < 2) a.k).trans_le
-      (Nat.pow_le_pow_right (by decide) ((Nat.le_mul_of_pos_left _ (by decide : 0 < 8)).trans hw))⟩
+    RAMLib.size_fits hw (by decide)⟩
 
 theorem move_work : UniformComputableInOLogWord input output move height (·+1) := by
   apply realizes.work (by decide) pc (by decide : 0 < 96)

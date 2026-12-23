@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Graph.Cut.Score
 import Algorithms.Matrix.Core.Copy
 
@@ -56,9 +57,8 @@ theorem scoreAt_spec (G : Graph n m) (S : Finset (Fin n)) (wide : 6 ≤ w)
   rw [EnergyInput.size] at fit
   simp only [membership] at fit
   obtain ⟨e,norm,ans,mem⟩ := normalize_spec h (by omega : n < 2^w)
-  have saved : e.regs 11 = .inl p := (Frame.reg_of_untouched (run.seq norm.within) 11 (by
-    simp [tally,Energy.setup,Energy.body,Energy.readVertex,loadAt,initCount,countStep,
-      normalize,takeMin,replaceIf,Frame.destination])).trans ptr
+  have pre : ExecWithin w (Cslib.Program.Code.seq tally normalize : Block) _ e _ := run.seq norm.within
+  have saved : e.regs 11 = .inl p := (Frame.saved pre 11 (by decide)).trans ptr
   obtain ⟨t,save,out,rest⟩ := emit_spec ans saved room
   have same := Frame.of_no_store run (by
     simp [tally,Energy.setup,Energy.body,Energy.readVertex,loadAt,initCount,countStep])

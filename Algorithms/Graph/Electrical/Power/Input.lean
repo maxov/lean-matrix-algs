@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Matrix.Vector.Center
 import Algorithms.Graph.Electrical.Power.Loop
 
@@ -39,8 +40,7 @@ theorem start_spec (zero : s.regs 0 = .inl 0) (input : stored G x s)
     (.inl (LapMatrix.stop n m))).set 23 (.inl k)
   obtain ⟨t,r,out,rest⟩ := subtractMean_spec (x := x) (p := COO.width m) (s := e)
     ⟨h.one,rfl⟩ rfl (fun i => (congrFun mem _).trans (rhs i)) space
-  have same (i : Reg) (ok : subtractMean.ops.all (fun o => decide (Frame.destination o ≠ some i))) :=
-    Frame.reg_of_untouched r i (fun o ho => of_decide_eq_true (List.all_eq_true.mp ok o ho))
+  have same := Frame.savedList r [0,23] (by decide)
   exact ⟨_,(init.within.seq (read.within.seq (ptr.within.seq (count.within.seq r)))).mono (by omega),
     (same 0 (by decide)).trans h.zero,same 23 (by decide),
     replace_rhs input (fun j hj => (rest _ hj).trans (congrFun mem _)) out⟩
@@ -58,7 +58,7 @@ theorem prepare_spec (zero : s.regs 0 = .inl 0) (input : stored G x s)
     omega
   obtain ⟨d,r,z,l,input'⟩ := start_spec zero input num fit room
   obtain ⟨e,setup,z',stored',ready⟩ := Direct.setup_spec z input' space
-  have len := (Elimination.keeps setup 23 (by decide)).trans l
+  have len := (Frame.saved setup.within 23 (by decide)).trans l
   rw [show 14*n+29+dense.setupCost n m = 14*n+27+(Direct.setupCost n m+(1+1)) by
     change 14*n+29+Direct.setupCost n m = _; omega]
   exact ⟨_,r.seq (setup.seq ((exec_word (Nat.two_pow_pos w)).seq

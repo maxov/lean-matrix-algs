@@ -1,3 +1,4 @@
+import Computation.RAM.Bounds
 import Algorithms.Solvers.Richardson.Theory
 import Algorithms.Solvers.Richardson.Dense.Step
 
@@ -48,13 +49,7 @@ theorem room {w : ℕ} (a : Input) (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w) :
   rw [length]
   unfold tmp rhs Dense.size dense
   dsimp
-  unfold Cslib.WordRAM.logWidth at hw
-  have hn : a.n+1 ≤ 2^(Nat.log 2 a.n + 1) := Nat.lt_pow_succ_log_self (by decide : 1 < 2) _
-  calc
-    _ < 16 * (a.n+1)^2 := by nlinarith
-    _ ≤ 16 * (2^(Nat.log 2 a.n+1))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn _)
-    _ = 2^(4 + (Nat.log 2 a.n+1)*2) := by rw [pow_add 2 4, pow_mul]; rfl
-    _ ≤ 2^w := Nat.pow_le_pow_right (by decide) (by omega)
+  exact lt_of_lt_of_le (by change _ < 16 * (a.n+1)^2; nlinarith) (RAMLib.word_capacity hw 4 2 (by decide))
 
 theorem solve_run (a : Input) {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 a.n ≤ w)
     (fit : InputFits w (enc.encode a)) :

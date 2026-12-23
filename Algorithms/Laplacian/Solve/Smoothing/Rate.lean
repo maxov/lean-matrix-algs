@@ -58,11 +58,9 @@ theorem choose_spec (head : Header s n) (base : s.regs 20 = .inl p)
   have k := preserves init (show saves (.seq (.op (.copy 2 14)) (.seq (.op (.copy 4 20)) peak)) from by decide)
   refine ⟨_,(a.within.seq (b.within.seq (run.seq div.within))).mono (by omega),rate,?_,same.trans mem⟩
   intro i live ne
-  refine Eq.trans (Frame.reg_of_untouched div.within i ?_) (k i live)
-  intro op hop
-  simp [reciprocal] at hop
-  rcases hop with rfl | rfl | rfl | rfl <;> simp [Frame.destination] <;>
-    rintro rfl <;> first | exact ne rfl | revert live; decide
+  have frame := Frame.scratch div.within {8,11,15} (by decide)
+  have safe : ∀ j : Reg, Live j → j ≠ 15 → j ∉ ({8,11,15} : Set Reg) := by decide
+  exact (frame.reg i (safe i live ne)).trans (k i live)
 
 end
 end GraphAlgorithms.Smoothing

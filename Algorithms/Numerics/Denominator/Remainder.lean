@@ -53,10 +53,9 @@ theorem remainder_spec (w : ℕ) (arg : s.regs (u 0) = .inr x)
     have := Nat.clog_mono_right 2 le
     unfold fee IntegerSearch.ceilCost
     split <;> omega
-  refine ⟨d,run,h,Frame.reg_of_untouched run _ ?_⟩
-  simp [remainder,finish,IntegerSearch.ceil,IntegerSearch.init,IntegerSearch.locate,
-    IntegerSearch.grow,IntegerSearch.widenStep,IntegerSearch.narrow,IntegerSearch.halve,
-    IntegerSearch.probe,takeMin,replaceIf,Cslib.Program.Code.ops,Frame.destination,
-    fun i => (free i).symm]
+  have tail := Frame.scratch rest.within {u 1,u 2,u 3,u 4} (by
+    simp [finish,takeMin,replaceIf,Cslib.Program.Code.ops,Frame.destination])
+  exact ⟨d,run,h,(tail.reg acc (by simp [free])).trans
+    ((IntegerSearch.ceil_frame up.within).reg acc (by simp [free]))⟩
 
 end RAMLib.Algebraic.Denominator

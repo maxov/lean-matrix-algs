@@ -63,10 +63,10 @@ theorem solve_spec (hq : 0 < q) (zero : s.regs 0 = .inl 0)
     (fun i => (congrFun same _).trans (ready i)) space.rows (le_trans left first) le_rfl nf nf
     (by have := space.output; unfold result at this; omega) space.loop
   have all : Exec w solveBatch s t (solveTime n m q) := init.seq (loc.seq (move.seq run))
-  refine ⟨_,all,g.keep ?_,ys,(Elimination.keeps all 0 (by decide)).trans zero,dest,
+  refine ⟨_,all,g.keep ?_,ys,(Frame.saved all.within 0 (by decide)).trans zero,dest,
     (frame.reg _ (by decide)).trans v.cols,(frame.reg _ (by decide)).trans v.out,
-    ((frame.reg 22 (by decide)).trans (Elimination.keeps move 22 (by decide))).trans u.count,
-    ((frame.reg 21 (by decide)).trans (Elimination.keeps move 21 (by decide))).trans u.cap⟩
+    ((frame.reg 22 (by decide)).trans (Frame.saved move.within 22 (by decide))).trans u.count,
+    ((frame.reg 21 (by decide)).trans (Frame.saved move.within 21 (by decide))).trans u.cap⟩
   intro i hi
   exact (frame.mem _ (fun a => Nat.not_le_of_lt (lt_of_lt_of_le hi first) a.1)).trans (congrFun same _)
 

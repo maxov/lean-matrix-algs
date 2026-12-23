@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Laplacian.Solve.Refinement.LocalHeader
 
 namespace GraphAlgorithms.Refinement
@@ -33,11 +34,11 @@ theorem startLocal_spec (zero : s.regs 0 = .inl 0)
   have move := exec_wordAdd (dst := 4) (u := number a) tab.ptr.dest tab.ptr.one
     (by unfold cache; omega : cache a < 2^w)
   let e := d.set 4 (.inl (cache a))
-  have z := (Elimination.keeps loc 0 (by decide)).trans zero
+  have z := (Frame.saved loc.within 0 (by decide)).trans zero
   have h : Header e a.n := ⟨z,tab.ptr.one,dim⟩
   obtain ⟨u,run,dst,head,rest⟩ := header_spec h (p := cache a) rfl fit
-  have x := (Elimination.keeps run 12 (by decide)).trans tab.ptr.vec
-  have v := (Elimination.keeps run 6 (by decide)).trans tab.ptr.weights
+  have x := (Frame.saved run.within 12 (by decide)).trans tab.ptr.vec
+  have v := (Frame.saved run.within 6 (by decide)).trans tab.ptr.weights
   have copyX := exec_copy (dst := 18) x (by omega : COO.width a.m < 2^w)
   have copyV := exec_copy (s := u.set 18 (.inl (COO.width a.m))) (a := 6) (dst := 12)
     (n := COO.weights a.m) v (by omega : COO.weights a.m < 2^w)
@@ -45,13 +46,13 @@ theorem startLocal_spec (zero : s.regs 0 = .inl 0)
     (a := 4) (dst := 13) (n := pivotBase a) dst (by omega : pivotBase a < 2^w)
   have edges := tab.edges.keep rest (by unfold cache; omega) (by unfold cache; omega)
     (by unfold cache; omega)
-  have one := (Elimination.keeps run 1 (by decide)).trans tab.ptr.one
+  have one := (Frame.saved run.within 1 (by decide)).trans tab.ptr.one
   refine ⟨_,loc.seq (move.seq (run.seq (copyX.seq (copyV.seq cursor)))),
-    ⟨⟨⟨one,(Elimination.keeps run 2 (by decide)).trans tab.ptr.len⟩,
-      (Elimination.keeps run 7 (by decide)).trans tab.ptr.rows,
-      (Elimination.keeps run 5 (by decide)).trans tab.ptr.cols,v,rfl,dst⟩,
+    ⟨⟨⟨one,(Frame.saved run.within 2 (by decide)).trans tab.ptr.len⟩,
+      (Frame.saved run.within 7 (by decide)).trans tab.ptr.rows,
+      (Frame.saved run.within 5 (by decide)).trans tab.ptr.cols,v,rfl,dst⟩,
       ⟨edges.row,edges.col,edges.weight⟩,edges.weight,by omega,by omega,by omega,by omega,by omega⟩,
-    ⟨(Elimination.keeps run 0 (by decide)).trans z,one,(Elimination.keeps run 14 (by decide)).trans dim⟩,
+    ⟨(Frame.saved run.within 0 (by decide)).trans z,one,(Frame.saved run.within 14 (by decide)).trans dim⟩,
     rfl,rfl,head,fun i hi => (rest i hi).trans (congrFun mem _)⟩
 
 def adjust : Block := .seq (.op (.copy 5 4)) <| .seq (.op (.copy 2 14)) (update (.seq (pair 18) pivotSum))
@@ -65,9 +66,7 @@ theorem local_spec (zero : s.regs 0 = .inl 0) (sys : OutputsSlice s.mem 0 (enc.e
       Outside s t (cache a) (a.n+5) := by
   obtain ⟨d,init,tab,h,x,cur,head,mem⟩ := startLocal_spec a zero sys fit
   obtain ⟨e,run,_,degree,frame⟩ := Edges.degree_spec tab cur h.rows fit
-  have keep (i : Reg) (safe : Edges.degreeBody.ops.all (fun o => decide (Frame.destination o ≠ some i))) :
-      e.regs i = d.regs i :=
-    Frame.reg_of_untouched run i fun o ho => of_decide_eq_true (List.all_eq_true.mp safe o ho)
+  have keep := Frame.savedList run [0,1,4,14,18] (by decide)
   have ptr := (keep 4 (by decide)).trans tab.ptr.dest
   have pass := exec_copy (dst := 5) ptr (by omega : pivotBase a < 2^w)
   have count := exec_copy (s := e.set 5 (.inl (pivotBase a))) (dst := 2) (a := 14) (n := a.n)

@@ -38,13 +38,8 @@ theorem Stable.cut {k l : Fin 48} (f : Stable s a k) (le : l ≤ k) : Stable s a
 theorem stable {k : Fin 48} {c : Prog} (run : ExecWithin w c s a t)
     (check : c.ops.all fun o => (Frame.destination o).all fun r => decide (r < 28 ∨ k ≤ r)) :
     Stable s a k := by
-  intro j h l
-  apply Frame.reg_of_untouched run
-  intro o ho eq
-  have e := List.all_eq_true.mp check o ho
-  rw [eq] at e
-  have : j < 28 ∨ k ≤ j := of_decide_eq_true e
-  omega
+  exact fun i hi lt => (Frame.registers run {j | j < 28 ∨ k ≤ j} check).reg i
+    (not_or_intro hi.not_gt lt.not_ge)
 
 def Away (s a : X) (n : ℕ) := ∀ j, j < MeshRAM.keys n ∨ low n ≤ j → a.mem j = s.mem j
 

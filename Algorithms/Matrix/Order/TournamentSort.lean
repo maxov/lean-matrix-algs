@@ -1,3 +1,4 @@
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Order.TournamentExtract
 
 namespace MatrixAlgorithms.Tournament
@@ -50,6 +51,10 @@ theorem sort_bound (n : ℕ) : sortTime n = 13 + 59*n + 19*(n*Nat.log 2 n) := by
 structure Ranks (p : ℕ) (π : Equiv.Perm (Fin n)) (d : D) : Prop where
   vertex : ∀ i : Fin n, d.mem (p+i.val) = .inl (π i).val
   rank : ∀ i : Fin n, d.mem (rankBase p n+i.val) = .inl (π.symm i).val
+
+theorem sort_keep {t : D} (run : ExecWithin w sort s t (sortTime n)) (j : Reg)
+    (hj : 17 ≤ j.val) : t.regs j = s.regs j :=
+  (Frame.registers run {i | i.val < 17} (by decide)).reg j hj.not_gt
 
 theorem sort_spec {v : Vec n} (h : Input w n q p s) (data : Holds s q v) :
     ∃ d, ExecWithin w sort s d (sortTime n) ∧ Env w n q p s d ∧

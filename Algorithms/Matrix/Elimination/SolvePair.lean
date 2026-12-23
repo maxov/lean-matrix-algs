@@ -110,21 +110,21 @@ theorem pair_spec (h : pairReady w a s) :
   unfold scratch at room
   obtain ⟨e,run,left,inv,frame⟩ := solve_eq sp (by omega) g.toInput g.x (by omega) g.data g.lhs
   have hp := exec_copy (dst := 23) left.ret (by omega : colBase (pairBase a.n) a.n < 2^w)
-  have hy := (keeps run 22 (by decide)).trans g.y
+  have hy := (Frame.saved run.within 22 (by decide)).trans g.y
   have hv := exec_copy (s := e.set 23 (.inl (colBase (pairBase a.n) a.n)))
     (dst := 15) (a := 22) hy (by omega : base a.n+1 < 2^w)
   let u := (e.set 23 (.inl (colBase (pairBase a.n) a.n))).set 15 (.inl (base a.n+1))
   have arg : Bounds u (a.n*a.n) :=
-    ⟨(keeps run 1 (by decide)).trans g.one,(keeps run 2 (by decide)).trans g.len⟩
-  have hx : u.regs 20 = .inl (stride a.n) := (keeps run 20 (by decide)).trans g.offset
-  have mat : u.regs 6 = .inl (pairBase a.n) := (keeps run 6 (by decide)).trans g.inv
-  have dim : u.regs 14 = .inl a.n := (keeps run 14 (by decide)).trans g.dim
+    ⟨(Frame.saved run.within 1 (by decide)).trans g.one,(Frame.saved run.within 2 (by decide)).trans g.len⟩
+  have hx : u.regs 20 = .inl (stride a.n) := (Frame.saved run.within 20 (by decide)).trans g.offset
+  have mat : u.regs 6 = .inl (pairBase a.n) := (Frame.saved run.within 6 (by decide)).trans g.inv
+  have dim : u.regs 14 = .inl a.n := (Frame.saved run.within 14 (by decide)).trans g.dim
   obtain ⟨t,mul,right,rest⟩ := query_spec hx (by omega) arg mat dim (r := base a.n+1) rfl
     (A := a.A⁻¹) (x := a.c) (fun i => inv i)
     (fun i => (frame _ (by omega)).trans (g.rhs i)) (by omega) (by omega : _ < 2^w)
   rw [show pairTime a.n = 13+(solveTime a.n+(1+(1+queryTime a.n))) by unfold pairTime; omega]
   refine ⟨_,setup.seq (run.seq (hp.seq (hv.seq mul))),
-    both left right ((keeps mul 23 (by decide)).trans rfl) (by omega)
+    both left right ((Frame.saved mul.within 23 (by decide)).trans rfl) (by omega)
       (fun j hj => rest _ hj) (by omega),?_⟩
   intro i hi
   unfold scratch at hi

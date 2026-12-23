@@ -78,7 +78,7 @@ theorem measure_spec (zero : s.regs 0 = .inl 0) (data : stored G (Cut.indicator 
     (fun i => (frame _ (by omega)).trans (h.data i)) sep room
   have rest : Outside s t (flow p n) (1+m+1) := fun i hi =>
     (last _ (by omega)).trans (frame _ (by omega))
-  refine ⟨_,(run.within.seq acc).mono (by omega),z.trans ((Elimination.keeps run 0
+  refine ⟨_,(run.within.seq acc).mono (by omega),z.trans ((Frame.saved run.within 0
     (by decide)).trans zero),⟨⟨ptr,(rest _ (by omega)).trans h.len,
       fun i => (rest _ (by omega)).trans (h.data i)⟩,(last _ (by omega)).trans regs.len,
       fun i => (last _ (by omega)).trans (cur i),?_⟩,rest⟩

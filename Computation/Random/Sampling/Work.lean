@@ -1,4 +1,5 @@
 module
+import Computation.RAM.Bounds
 
 public import Computation.Random.Sampling.Sampler
 import CslibFrontier.Foundations.Data.Nat.Log
@@ -31,10 +32,8 @@ theorem bound (x : Input) : price x.n x.k x.tape + 1 ≤ 26 * volume x := by
 
 theorem init {x : Input} {w : ℕ} (hw : Cslib.WordRAM.logWidth 6 (volume x) ≤ w) :
     ready w x (State.initList (M := real) (r := 12) (.inl 0) (enc.encode x)).data := by
-  have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (volume x)
-  have space := Nat.pow_le_pow_right (by decide : 0 < 2)
-    (show Nat.log 2 (volume x)+1+3 ≤ w by unfold Cslib.WordRAM.logWidth at hw; omega)
-  rw [pow_add] at space
+  have space : 8*(volume x+1) ≤ 2^w := by
+    simpa only [pow_one, show 2^3 = (8:ℕ) by decide] using word_capacity hw 3 1 (by decide)
   have fit := Nat.two_pow_clog_two_le x.n
   unfold volume at *
   refine ⟨rfl,State.outputsSlice_initList (M := real) (r := 12) (.inl 0) _ rfl,by omega,?_,by omega⟩

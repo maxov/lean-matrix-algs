@@ -36,7 +36,7 @@ theorem price_time : Realizes price (fun w b s => s.regs 0 = .inl 0 ∧
     (fun s t => t.regs 0 = s.regs 0) := by
   rintro w b s ⟨zero,input,fit⟩
   obtain ⟨t,run,out⟩ := price_spec (a := b.a) (x := b.x) zero input fit
-  exact ⟨_,run.within,out,Elimination.keeps run 0 (by decide)⟩
+  exact ⟨_,run.within,out,Frame.saved run.within 0 (by decide)⟩
 
 theorem price_work : UniformComputableInOLogWord enc vectorEnc Request.price Request.size (· + 1) := by
   apply price_time.work (k := 8) (c := 56) (by decide) (by decide) (by decide)

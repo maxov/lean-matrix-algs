@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Graph.Incidence.Laplacian
 import Algorithms.Laplacian.Solve.Theory.SparseFactor
 import Algorithms.Matrix.Vector.Kernel
@@ -54,9 +55,7 @@ theorem shifted_spec (G : Graph n m) (d : Vec n) :
   obtain ⟨a,start,tab,cursor,rows,mem⟩ := setup (G := G) h ⟨by omega,hx,room⟩ graph vec
   obtain ⟨b,pass,w₁,y,rest⟩ := both_spec (sources G x) (targets G x) tab cursor rows room
   have lap : Holds b p (G.lap *ᵥ x) := by rw [Graph.lap_apply,Graph.transpose_apply]; exact y
-  have save (i : Reg) (ok : lapBody.ops.all (fun o => decide (Frame.destination o ≠ some i))) :
-      b.regs i = a.regs i :=
-    Frame.reg_of_untouched pass i fun o ho => of_decide_eq_true (List.all_eq_true.mp ok o ho)
+  have save := Frame.savedList pass [1,2,4,6,12,14] (by decide)
   let endW := u+COO.weights m+m
   have eq : u+G.cells.length = endW := by
     rw [Graph.cells,COO.triples_length]

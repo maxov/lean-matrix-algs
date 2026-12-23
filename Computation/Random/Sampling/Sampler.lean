@@ -1,5 +1,6 @@
 module
 
+public import Computation.Memory.Scratch
 public import Computation.Random.Sampling.Trials
 public import Computation.Algebraic.Function
 
@@ -115,8 +116,7 @@ theorem exact (h : ready w x s) :
     unfold price; omega
   rw [cost]
   refine ⟨t,st.seq (size.seq (run.seq finish)),ok,?_,?_⟩
-  · exact (Frame.reg_of_untouched finish.within 4 (by
-      simp [save,storeAt,Frame.destination])).trans pos
+  · exact (Frame.saved finish.within 4 (by decide)).trans pos
   · exact ⟨fun i hi => (hi (Set.mem_univ _)).elim,fun j hj => (last.mem j hj).trans
       (congrFun (g.mem_eq.trans (f.mem_eq.trans mem)) j)⟩
 

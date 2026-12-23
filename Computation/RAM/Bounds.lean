@@ -40,4 +40,21 @@ theorem fits_scaled {D n d B w : ℕ} (bound : B+1 ≤ (n+1)^d)
     (Nat.mul_le_mul_left _ (Nat.clog_le_of_le_pow
       (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n)))
 
+/-- Reserve b bits for a constant factor and d factors of the input
+size. Equality is intentional when the allocation fills the address space. -/
+theorem word_capacity {k n w : ℕ} (width : Cslib.WordRAM.logWidth k n ≤ w)
+    (b d : ℕ) (room : b+d ≤ k) : 2^b * (n+1)^d ≤ 2^w := by
+  have size : (n+1)^d ≤ 2^Cslib.WordRAM.logWidth d n :=
+    le_of_not_gt fun bad => (lt_irrefl _) (Cslib.WordRAM.fits_of_lt_pow bad)
+  refine (Nat.mul_le_mul_left (2^b) size).trans ?_
+  rw [← pow_add]
+  apply Nat.pow_le_pow_right (by decide)
+  refine le_trans ?_ ((Cslib.WordRAM.logWidth_mono room le_rfl).trans width)
+  rw [Cslib.WordRAM.logWidth,Cslib.WordRAM.logWidth,add_mul]
+  exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ (Nat.succ_pos _)) _
+
+theorem size_fits {k n w : ℕ} (width : Cslib.WordRAM.logWidth k n ≤ w) (pos : 0 < k) :
+    n < 2^w :=
+  (Cslib.WordRAM.fits_of_lt_pow (Nat.le_self_pow pos.ne' (n+1) : n < (n+1)^k)).mono width
+
 end RAMLib

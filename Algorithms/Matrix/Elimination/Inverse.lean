@@ -1,3 +1,5 @@
+import Computation.RAM.Bounds
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Elimination.CheckedInverse
 
 namespace MatrixAlgorithms.Elimination
@@ -8,21 +10,10 @@ noncomputable section
 
 variable {n w q p : ℕ} {s d t : D} {A X : Mat n n} {v : Vec n} {k : Fin n}
 
-theorem keeps {c : Block} {b : ℕ} (run : Exec w c s t b) (i : Reg)
-    (test : c.ops.all (fun o => decide (Frame.destination o ≠ some i))) :
-    t.regs i = s.regs i :=
-  Frame.reg_of_untouched run.within i fun o ho => of_decide_eq_true (List.all_eq_true.mp test o ho)
-
 /-- Both elimination programs fit a constant number of square buffers. -/
 theorem square_space (hw : Cslib.WordRAM.logWidth 8 n ≤ w) :
     64 * (n+1)^2 ≤ 2^w := by
-  unfold Cslib.WordRAM.logWidth at hw
-  have h : n+1 ≤ 2^(Nat.log 2 n+1) := Nat.lt_pow_succ_log_self (by decide) n
-  calc
-    _ ≤ 2^6 * (2^(Nat.log 2 n+1))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h _)
-    _ ≤ _ := by
-      rw [← pow_mul,← pow_add]
-      exact Nat.pow_le_pow_right (by decide) (by omega)
+  exact word_capacity hw 6 2 (by decide)
 
 theorem cubic_terms (n : ℕ) : n ≤ n^3 ∧ n^2 ≤ n^3 := by
   by_cases hn : n = 0
@@ -60,7 +51,7 @@ theorem compute {a : Square} (h : ready w a s) :
     (frame _ (by omega)).trans ((congrFun mem _).trans (input.data i))
   obtain ⟨t,run,out,rest⟩ := inverse_spec sp args data
   have ret : t.regs 16 = .inl (lastCell a.n) :=
-    (keeps run 16 (by decide)).trans ((live 16 (by decide)).trans ptr)
+    (Frame.saved run.within 16 (by decide)).trans ((live 16 (by decide)).trans ptr)
   have retHead (i) (hi : i < lastCell a.n+3) : t.mem i = e.mem i := rest _ (.inl hi)
   rw [show invTime a.n+17 = 10+(6+(1+invTime a.n)) by omega]
   refine ⟨_,start.seq (write.seq (move.seq run)),?_,out.flag,?_⟩

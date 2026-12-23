@@ -1,3 +1,4 @@
+import Computation.Memory.Protected
 import Algorithms.Graph.Electrical.Power.Test
 
 namespace GraphAlgorithms.Electrical.Power
@@ -76,9 +77,7 @@ theorem body_spec (h : Live G x k j 0 s) (space : dense.extent n m < 2^w)
     (unpack stored').2.2.2 sep room
   have pre : ExecWithin w (.seq Direct.call (.seq flowSetup products)) s f
       (Direct.callCost n m+(17+(18*n+13))) := run.within.seq (setup.within.seq prods)
-  have same (i : Reg) (ok : (Cslib.Program.Code.seq Direct.call
-      (.seq flowSetup products)).ops.all (fun o => decide (Frame.destination o ≠ some i))) :=
-    Frame.reg_of_untouched pre i (fun o ho => of_decide_eq_true (List.all_eq_true.mp ok o ho))
+  have same := Frame.savedList pre [21,22,23] (by decide)
   obtain ⟨g,test,done⟩ := check_spec (by omega : 1 < 2^w) ((same 21 (by decide)).trans h.bit)
     ((same 23 (by decide)).trans h.limit) double cross (solve G x)
   have frame := (Frame.scratch prods {2,3,4,5,7,8,9,10,11} (by decide)).union
@@ -86,7 +85,7 @@ theorem body_spec (h : Live G x k j 0 s) (space : dense.extent n m < 2^w)
   have go {l a : ℕ} (endAt : g.regs 23 = .inl l) (bit : g.regs 21 = .inl a) :
       ∃ t, ExecWithin w body s t (cost n) ∧ Live G y l (j+1) a t := by
     have live : Live G x l j a g :=
-      ⟨(frame.reg 0 (by decide)).trans ((Elimination.keeps setup 0 (by decide)).trans z),
+      ⟨(frame.reg 0 (by decide)).trans ((Frame.saved setup.within 0 (by decide)).trans z),
        keepSlice stored' (fun _ _ => frame.mem _ (by simp)),
        dense.stable inv' (fun _ _ _ => frame.mem _ (by simp)),endAt,
        (Frame.scratch test {8,21,23} (by decide) |>.reg 22 (by decide)).trans

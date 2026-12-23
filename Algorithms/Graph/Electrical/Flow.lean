@@ -37,7 +37,7 @@ theorem flowSetup_spec (zero : s.regs 0 = .inl 0) (data : stored G x s)
   have endInput : start true n m ≤ flow p n := sep.trans (by omega)
   obtain ⟨hr,hc,hv,_⟩ := positions true n m
   obtain ⟨d,loc,g,mem⟩ := COO.locate_spec (z := m) zero len wf
-  have head := (Elimination.keeps loc 16 (by decide)).trans voltage.ret
+  have head := (Frame.saved loc.within 16 (by decide)).trans voltage.ret
   have init : ∃ t, Exec w flowSetup s t 17 ∧
       COO.Pointers t m 1 (COO.columns m) (COO.weights m) (p+1) (flow p n+1) ∧
       OutputRegs n m p t ∧ Outside s t (flow p n) 1 := by

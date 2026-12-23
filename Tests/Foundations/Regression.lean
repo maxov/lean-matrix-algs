@@ -54,7 +54,7 @@ example {w n : ℕ} {s t : Data real 2} (h : ExecWithin (M := real) w negate s t
   (Frame.of_no_store h (by simp [negate])).mem_eq
 
 -- The frame lets a caller keep an arbitrary live cell across the computation.
-example (w : ℕ) (x : ℝ) (s : Data real 2) (h : input w x s) :
+private theorem live_cell (w : ℕ) (x : ℝ) (s : Data real 2) (h : input w x s) :
     ∃ t, ExecWithin w (.seq negate save) s t 2 ∧ t.mem 0 = .inr (-x) ∧ t.mem 1 = s.mem 1 := by
   obtain ⟨t, run, result, frame⟩ := both w x s h
   exact ⟨t, run, result.1, frame.mem 1 (by simp)⟩

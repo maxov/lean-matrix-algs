@@ -59,9 +59,9 @@ theorem sendWithTarget_spec (h : Send n f B p l.length s)
   obtain ⟨v,run,out,_,zero,rest,last⟩ := send_spec hu
     ⟨data.row,data.col,data.weight⟩ diag cap sep fit
   obtain ⟨t,save,cell,z,_,mem⟩ := storeTarget_spec
-    ((Elimination.keeps run 1 (by decide)).trans hu.one) last
-    ((Elimination.keeps run 14 (by decide)).trans hu.dim)
-    ((Elimination.keeps run 15 (by decide)).trans (show u.regs 15 = .inr τ from rfl)) room
+    ((Frame.saved run.within 1 (by decide)).trans hu.one) last
+    ((Frame.saved run.within 14 (by decide)).trans hu.dim)
+    ((Frame.saved run.within 15 (by decide)).trans (show u.regs 15 = .inr τ from rfl)) room
   rw [show 21*l.length+7*n+29+7 = 2+((21*l.length+7*n+29)+5) by omega]
   exact ⟨_,load.seq (run.seq save),keepSlice out (fun i hi => mem _ (by omega)),
     z.trans zero,fun j hj => (mem _ (by omega)).trans (rest j hj),cell⟩
