@@ -35,7 +35,8 @@ def execution (code : Flat.Program r) (wide : 2^1 < 2^w) (T : ℕ)
     (G : Network V E) (u v : V) (ε : ℝ) :=
   Online.run (step (signSource w wide) code) T (0,start r (encoded G u v ε))
 
-def Correct (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε : ℝ) :=
+def CorrectFor (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε : ℝ)
+    (goal : Exit r → Prop) :=
   ∃ wide : 2^1 < 2^w,
     let z := execution code wide T G u v ε
     code.length ≤ 2^w ∧ InputFits w (encoded G u v ε) ∧
@@ -43,8 +44,11 @@ def Correct (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε 
     Online.Workspace (signSource w wide) code (0,start r (encoded G u v ε)) T (T+9) ∧
     OracleComp.QueriesSatisfy (· = 1) z ∧
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ signCount G.autoBits N ∧
-    z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (Result G u v ε y))) ≤
+    z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (goal y))) ≤
       1/2^G.autoBits
+
+def Correct (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε : ℝ) :=
+  CorrectFor code w T G u v ε (Result G u v ε)
 
 namespace Driver
 variable (P : Driver r)
@@ -59,14 +63,21 @@ def code := Buffer.pipeline (rename P.vars collect) P.slots P.tail
 def out := P.solver 4
 def list := P.code.program P.out
 
-def Compiled (i : ℕ) :=
+def CompiledFor (program : Dimensions → CPU 88) (i : ℕ) :=
   ∀ (d : Dimensions) (s : Source), width d.size i ≤ s.width →
-    Flat.Refinement s (Linked Dimensions.bank d P.solverRoom) (time d.size i) d.program P.tail
+    Flat.Refinement s (Linked Dimensions.bank d P.solverRoom) (time d.size i) (program d) P.tail
 
-theorem exists_compiled : ∃ r i, ∃ P : Driver r, P.Compiled i := by
-  obtain ⟨i,h⟩ := Dimensions.template.compile
+def Compiled := P.CompiledFor Dimensions.program
+
+theorem exists_compiled_for {program : Dimensions → CPU 88}
+    (h : Parameters.Template Dimensions.bank program) :
+    ∃ r i, ∃ P : Driver r, P.CompiledFor program i := by
+  obtain ⟨i,h⟩ := h.compile
   obtain ⟨c,hc⟩ := h (93+i) (by omega)
   exact ⟨_,i,⟨by omega,c⟩,hc⟩
+
+theorem exists_compiled : ∃ r i, ∃ P : Driver r, P.Compiled i :=
+  exists_compiled_for Dimensions.template
 
 private theorem preserve {x z : Data r} {s : Source} {p n : ℕ} {t : Fin n → s.Digit}
     (h : Buffer.Prefix s P.slots p x n t z) (j : Fin 92) (hj : 85 ≤ j.val) :
@@ -104,10 +115,20 @@ private theorem arguments (pos : 0 < N) {x z : Data r} {s : Source} {p n : ℕ}
   rw [P.preserve h 85 (by decide),P.preserve h 86 (by decide),P.preserve h 87 (by decide)]
   exact saved
 
-theorem correct (compiled : P.Compiled i) (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1)
+/-- Reuse preprocessing, sampling, compilation and the full failure bound
+for any deterministic continuation on the same measured input. -/
+theorem correctFor {program : Dimensions → CPU 88} {goal : Exit 88 → Prop} {duration : ℕ}
+    (compiled : P.CompiledFor program i) (np : 0 < N)
     (width0 : inputWidth B N EdgesN ≤ w) (large : width (N+EdgesN+2^B) i ≤ w)
-    (room : COO.width EdgesN+N+3 < 2^w) (space : limit G+3 < 2^w) (fit : P.code.size < 2^w) :
-    Correct P.list w (clock i N EdgesN A B ε) G u v ε := by
+    (room : COO.width EdgesN+N+3 < 2^w) (fit : P.code.size < 2^w)
+    (solve : ∀ {before : ℕ → ℕ ⊕ ℝ} {y : Exit 24} {s : Data 88},
+      G.RawOutput (Fintype.equivFin V) (approximatorRate B) y before →
+      view (localReg 64) s = y.2 → [s.regs 85,s.regs 86,s.regs 87] = query u v ε →
+      ∃ t, GenericRAM.ExecWithin w (program (dimensions G np)) s t duration ∧
+        real.validMove w (t.regs 4) = true ∧ goal (t.regs 4,t)) :
+    CorrectFor P.list w
+      (collectTime EdgesN B + (15*signCount B N+2 + (time (N+EdgesN+2^B) i * duration+1)))
+      G u v ε (fun y => goal (y.1,view P.solver y.2)) := by
   have wide : 2^1 < 2^w := (inputSource B N EdgesN).fits.trans_le
     (Nat.pow_le_pow_right (by decide) width0)
   let x := start r (encoded G u v ε)
@@ -119,25 +140,33 @@ theorem correct (compiled : P.Compiled i) (ne : u ≠ v) (pos : 0 < ε) (hi : ε
   subst a
   have valid : P.list.length ≤ 2^w := by
     simpa [list,Flat.Block.program] using Nat.succ_le_of_lt fit
-  let T := time (N+EdgesN+2^B) i * solveTime N EdgesN A B ε
+  let T := time (N+EdgesN+2^B) i * duration
   have budget := Buffer.pipeline_budget (d := P.tail) prep ready.lift.lift fit P.out
-    (clock i N EdgesN A B ε)
+    (collectTime EdgesN B + (15*signCount B N+2 + (T+1)))
   rw [show (signSource w wide).calls = 1 from rfl,one_mul] at budget
   refine ⟨wide,valid,fits,budget,Buffer.pipeline_coins (T := T) (d := P.tail)
     (signLayout B (Fintype.equivFin V)) prep ready.lift.lift fit P.out
-    (G.Certificate (approximatorRate B)) (Result G u v ε) (G.sampled_certificate _) ?_⟩
+    (G.Certificate (approximatorRate B)) (fun y => goal (y.1,view P.solver y.2)) (G.sampled_certificate _) ?_⟩
   intro t z hz ok
-  have np : 0 < N := Fintype.card_pos_iff.mpr ⟨u⟩
   obtain ⟨args,input⟩ := P.arguments np hz info saved
   have raw := data.output (wide := wide) (Fintype.equivFin V) _
     (.inl (signCount B N),view low (view P.vars z)) ⟨rfl,by
       simpa [signSource] using hz.restrict.restrict⟩ ok
-  obtain ⟨d,go,ret,ans⟩ := solve_spec (s := view P.solver z) ne pos hi raw rfl input space
+  obtain ⟨d,go,ret,ans⟩ := solve (s := view P.solver z) raw rfl input
   have sim := compiled (dimensions G np) (signSource w wide) large
-  rw [program_eq] at sim
   obtain ⟨e,last,link⟩ := sim.within one_le_time (y := z) ⟨rfl,args⟩ go
   rw [← link.data] at ret ans
   exact ⟨e,last,ret,ans⟩
+
+theorem correct (compiled : P.Compiled i) (ne : u ≠ v) (pos : 0 < ε) (hi : ε ≤ 1)
+    (width0 : inputWidth B N EdgesN ≤ w) (large : width (N+EdgesN+2^B) i ≤ w)
+    (room : COO.width EdgesN+N+3 < 2^w) (space : limit G+3 < 2^w) (fit : P.code.size < 2^w) :
+    Correct P.list w (clock i N EdgesN A B ε) G u v ε := by
+  refine P.correctFor (duration := solveTime N EdgesN A B ε) (goal := Result G u v ε)
+    compiled (Fintype.card_pos_iff.mpr ⟨u⟩) width0 large room fit ?_
+  intro before y s raw state input
+  rw [program_eq]
+  exact solve_spec ne pos hi raw state input space
 
 end Driver
 end GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
