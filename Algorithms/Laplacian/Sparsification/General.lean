@@ -3,8 +3,8 @@ import Algorithms.Laplacian.Sparsification.Extend
 import Algorithms.Laplacian.Sparsification.Project
 
 /-! A single program handles isolated vertices and arbitrary positive
-support. The empty graph is already a valid output. For every other
-graph the connected solver runs at half the requested tolerance. -/
+support. If sampling would not save edges we return the input.
+Otherwise the connected solver runs at half the requested tolerance. -/
 noncomputable section
 namespace GraphAlgorithms.Graph.Sparsification.Machine.General
 open MatrixAlgorithms RAMLib RAMLib.Online RAMLib.Online.Flat
@@ -27,16 +27,18 @@ def positive : Flat.Block 32 :=
   .seq (.cpu (call (extend d.n d.m d.Y))) <|
   .seq (expanded d).body (.cpu (call projection))
 
-def setup : BatchCode := .seq (.op (.const 21 (.word 0))) (.op (.const 2 (.word d.n)))
+def setup : BatchCode :=
+  .seq (.op (.const 21 (.word 0))) <| .seq (.op (.const 2 (.word d.m)))
+    (.op (.const 3 (.word (expanded d).requested)))
 
 def program : Flat.Block 32 :=
-  .seq (.cpu (setup d)) (.branch (Algebraic.belowLength 21 2) (positive d) (.cpu .skip))
+  .seq (.cpu (setup d)) (.branch (Algebraic.belowLength 3 2) (positive d) (.cpu .skip))
 
-theorem program_size : (program d).size = 4 + (extend 0 0 0).size + projection.size + (expanded d).body.size := by
+theorem program_size : (program d).size = 5 + (extend 0 0 0).size + projection.size + (expanded d).body.size := by
   simp only [program,positive,Flat.Block.size,call,Registers.size]
   have same : (extend d.n d.m d.Y).size = (extend 0 0 0).size := rfl
   rw [same]
-  change 2+(0+(_+(_+_))+2) = _
+  change 3+(0+(_+(_+_))+2) = _
   omega
 
 theorem uniform : Parameters.Uniform Dimensions.bank program := by
@@ -44,13 +46,19 @@ theorem uniform : Parameters.Uniform Dimensions.bank program := by
   have middle : Parameters.Uniform Dimensions.bank (fun d => (expanded d).body) :=
     Dimensions.uniform_of_words (f := expanded) (hn.add (.const 1)) (hm.add hn) hk
       ((Parameters.Word.const 2).mul hy)
-  exact .seq (.cpu (.seq (.op _) (.word _ hn))) (.branch _
+  have count := draws_word (hn.add (.const 1)) (hm.add hn) hk ((Parameters.Word.const 2).mul hy)
+  exact .seq (.cpu (.seq (.op _) (.seq (.word _ hm) (.word _ count)))) (.branch _
     (.seq (.cpu (.rename _ extend_template)) (.seq middle (.fixed _))) (.fixed _))
 
 def last := bound (expanded d).scores (expanded d).m (expanded d).requested +
   COO.width (expanded d).requested
 
-def fuel (W : ℝ) := 3 + (extendTime d.n d.m + ((expanded d).fuel W + (31*(expanded d).requested+32)))
+def outputCount := min d.m (expanded d).requested
+
+def fuel (W : ℝ) :=
+  if (expanded d).requested < d.m then
+    4 + (extendTime d.n d.m + ((expanded d).fuel W + (31*(expanded d).requested+32)))
+  else 6
 
 structure Space (w : ℕ) (W : ℝ) : Prop where
   fit : (program d).size < 2^w
@@ -76,16 +84,12 @@ private theorem project_call {s : BatchState} {B : Graph (n+1) k}
   exact ⟨t,run,z,_,pos,hz,end',data,sample_supported G hn Y p nn x,
     project_sample hn he small inv ok⟩
 
-private theorem empty {s : BatchState} (hn : n = 0) (he : 0 < ε)
+private theorem unchanged {s : BatchState} (he : 0 < ε)
     (src : Cslib.GenericRAM.OutputsSlice s.mem 0 (Edges.graphEnc.encode ⟨n,m,G⟩))
     (ptr : s.regs 21 = .inl 0) (cap : COO.width m < 2^w) :
-    Result G (draws (n+1) (m+n) K (2*Y)) w ε (s.regs 21,s) := by
-  subst n
-  have hm : m = 0 := Nat.eq_zero_of_not_pos (fun h => Fin.elim0 (G.src ⟨0,h⟩))
-  subst m
-  rw [show draws (0+1) (0+0) K (2*Y) = 0 by simp [draws]]
-  refine ⟨0,G,ptr,Nat.two_pow_pos _,by omega,src,fun j => Fin.elim0 j,?_⟩
-  exact G.sparsifies_of_exact (fun _ => rfl) le_rfl he.le
+    Result G m w ε (s.regs 21,s) := by
+  exact ⟨0,G,ptr,Nat.two_pow_pos _,by omega,src,fun i hi => ⟨i,hi,rfl,rfl⟩,
+    G.sparsifies_of_exact (fun _ => rfl) le_rfl he.le⟩
 
 private theorem positive_spec {pc H : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
     {s : BatchState} (G : Graph d.n d.m) (space : Space d w W)
@@ -125,20 +129,26 @@ theorem reference (G : Graph d.n d.m) (space : Space d w W)
     (hk : 0 < d.K) (hy : 0 < d.Y) (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ d.Y)
     (ratio : 0 < d.n → ∀ e, (augment G d.Y).weight e ≤ W * (augment G d.Y).unitWeight)
     (two : 2^1 < 2^w) :
-    (Trial.check (program d) 21 (Result G (expanded d).requested w ε) 0).risk
+    (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
       (Source.coin w two) (fuel d W) (0,initialState 32 (request G d.K d.Y)) ≤ 7/d.K := by
   let S := Source.coin w two
-  let P := Result G (expanded d).requested w ε (r := 32)
+  let P := Result G (outputCount d) w ε (r := 32)
   let J := Trial.check (program d) 21 P 0
   let H := fuel d W
   let s := initialState 32 (request G d.K d.Y)
-  let z := (s.set 21 (.inl 0)).set 2 (.inl d.n)
+  let z := ((s.set 21 (.inl 0)).set 2 (.inl d.m)).set 3 (.inl (expanded d).requested)
   have placed : Placed S J.code 0 (program d) := Placed.top _ _ space.fit
-  have fit : d.n < 2^w := Nat.lt_of_succ_lt space.inner.small.2.1
-  have init : Cslib.GenericRAM.Exec w (setup d) s z 2 :=
-    (Algebraic.exec_word (Nat.two_pow_pos _)).seq (Algebraic.exec_word fit)
-  have test := Algebraic.wordLt_eval (s := z) (idx := 21) (len := 2)
-    (Nat.two_pow_pos w) fit rfl rfl
+  have hm : d.m < 2^w := by
+    have cap := space.room
+    unfold Augmentation.start COO.width COO.height COO.weights COO.columns at cap
+    omega
+  have hc : (expanded d).requested < 2^w := by
+    have cap := space.limit
+    unfold last COO.width COO.height COO.weights COO.columns at cap
+    omega
+  have init : Cslib.GenericRAM.Exec w (setup d) s z 3 :=
+    (Algebraic.exec_word (Nat.two_pow_pos _)).seq ((Algebraic.exec_word hm).seq (Algebraic.exec_word hc))
+  have test := Algebraic.wordLt_eval (s := z) (idx := 3) (len := 2) hc hm rfl rfl
   obtain ⟨cells,_⟩ := MatrixAlgorithms.split (l := Edges.graphEnc.encode ⟨d.n,d.m,G⟩)
     (r := [.inl d.K,.inl d.Y]) (initial_slice (request G d.K d.Y))
   have stop (t : BatchState) (ok : P (t.regs 21,t)) :
@@ -151,8 +161,9 @@ theorem reference (G : Graph d.n d.m) (space : Space d w W)
     exact Trial.success (s := S) (a := program d) (out := 21) (x := t)
       (P := P) space.fit move ok le_rfl
 
-  by_cases hn : 0 < d.n
-  · have inner := positive_spec d (v := J.score) (H := H) (s := z) G space hn hk hy he small inv
+  by_cases useful : (expanded d).requested < d.m
+  · have hn : 0 < d.n := (G.src ⟨0,Nat.zero_lt_of_lt useful⟩).isLt |> Nat.zero_lt_of_lt
+    have inner := positive_spec d (v := J.score) (H := H) (s := z) G space hn hk hy he small inv
       (ratio hn) placed.right.yes rfl cells (by
         intro t good
         have eq : 0+(Flat.Block.cpu (setup d)).size+(Flat.Block.cpu (.skip : BatchCode)).size+2+
@@ -160,18 +171,21 @@ theorem reference (G : Graph d.n d.m) (space : Space d w W)
           simp only [program,Flat.Block.size]
           omega
         rw [eq]
-        exact stop t good)
-    have enter := (Bound.next (placed.right.take (test.trans (by simp [hn]))) inner).deadline rfl
+        apply stop t
+        simpa only [P,outputCount,min_eq_right useful.le] using good)
+    have enter := (Bound.next (placed.right.take (test.trans (by simp [useful]))) inner).deadline rfl
     have run := (Bound.cpu placed.left init.within enter).deadline rfl
-    exact run.le H le_rfl (fun _ => by unfold H fuel; omega)
+    exact run.le H le_rfl (fun _ => by simp only [H,fuel,ite_eq_left useful]; omega)
   have cap := space.room
   unfold Augmentation.start at cap
-  have ok : P (z.regs 21,z) := empty (G := G) (s := z) (K := d.K) (Y := d.Y)
-    (by omega) he cells rfl (by omega)
+  have ok : P (z.regs 21,z) := by
+    unfold P outputCount
+    rw [min_eq_left (le_of_not_gt useful)]
+    exact unchanged (G := G) (s := z) he cells rfl (by omega)
   have jump := (Bound.next (placed.right.past (x := z)) (by
     simpa only [program,Flat.Block.size,Nat.add_assoc,zero_add] using! stop z ok)).deadline rfl
-  have enter := (Bound.next (placed.right.skip (test.trans (by simp [hn]))) jump).deadline rfl
+  have enter := (Bound.next (placed.right.skip (test.trans (by simp [useful]))) jump).deadline rfl
   have run := (Bound.cpu placed.left init.within enter).deadline rfl
-  exact (run.le H le_rfl (fun _ => by unfold H fuel; omega)).trans (by positivity)
+  exact (run.le H le_rfl (fun _ => by simp only [H,fuel,ite_eq_right useful]; omega)).trans (by positivity)
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

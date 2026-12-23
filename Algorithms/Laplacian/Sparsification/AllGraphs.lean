@@ -15,7 +15,7 @@ def overhead (W : ℝ) :=
   workload (d.n+1) (d.m+d.n) d.K (2*d.Y) W
 
 private theorem passes (W : ℝ) :
-    extendTime d.n d.m + 31*(expanded d).requested + 35 ≤ 2000*overhead d W := by
+    extendTime d.n d.m + 31*(expanded d).requested + 36 ≤ 2000*overhead d W := by
   let a := expanded d
   let l := levels (a.m+a.n) a.K
   have pos : 1 ≤ l := levels_pos ..
@@ -26,7 +26,7 @@ private theorem passes (W : ℝ) :
       _ = 48 * (a.n*l*a.Y^2) := by unfold l; ring
       _ ≤ _ := Nat.mul_le_mul_left 48 (Nat.le_mul_of_pos_right _ (by omega))
   have eq : a.m = d.m + d.n := rfl
-  change extendTime d.n d.m + 31*a.requested + 35 ≤ 2000 * workload a.n a.m a.K a.Y W
+  change extendTime d.n d.m + 31*a.requested + 36 ≤ 2000 * workload a.n a.m a.K a.Y W
   unfold workload extendTime
   dsimp only
   unfold l at *
@@ -40,7 +40,7 @@ theorem clock_bound (i : ℕ) (W : ℝ) :
       fuel_bound (expanded d) W
     have bound := passes d W
     unfold fuel
-    omega
+    split <;> omega
   apply le_trans _ (Nat.mul_le_mul_left _ limit)
   have h := Parameters.one_le_time (n := d.size) (k := i)
   change 15+(Parameters.time d.size i*fuel d W+Parameters.time d.size i)+9 ≤ _
@@ -57,11 +57,13 @@ theorem near_linear : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
       let W := scale G Y
       ∃ T, Correct code (Parameters.width ((expanded d).scale W) D) T G K Y ε ∧
         T+9 ≤ Parameters.time d.size i * (165000002000 * overhead d W) ∧
-        draws (n+1) (m+n) K (2*Y) = 192*levels (m+n) K*n*Y^2 := by
+        outputCount d = min m (192*levels (m+n) K*n*Y^2) := by
   obtain ⟨r,code,D,i,ok⟩ := verified
   refine ⟨r,code,D,i,?_⟩
   intro n m K Y G ε hk he small inv
   refine ⟨_,ok G ε hk he small inv,clock_bound ⟨n,m,K,Y⟩ i _,?_⟩
+  apply congrArg (min m)
+  change draws (n+1) (m+n) K (2*Y) = _
   simp only [draws,Nat.add_sub_cancel]
   ring
 

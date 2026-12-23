@@ -14,7 +14,7 @@ open RAMLib.Parameters (Word)
 variable (d : Dimensions)
 
 private def extra :=
-  4 + (extend 0 0 0).size + projection.size + d.body.size + (factor d.n d.m d.Y +
+  5 + (extend 0 0 0).size + projection.size + d.body.size + (factor d.n d.m d.Y +
     (Augmentation.start d.m + COO.width d.m) + (bound d.scores d.m d.requested + COO.width d.requested))
 
 private theorem extra_poly : Growth.Polynomial Dimensions.size extra := by
@@ -46,7 +46,7 @@ private theorem space {d : Dimensions} (inner : (expanded d).Space w W)
 def scale (G : Graph n m) (Y : ℕ) := factor n m Y * Request.spread G
 
 def Correct (code : Flat.Program r) (w T : ℕ) (G : Graph n m) (K Y : ℕ) (ε : ℝ) :=
-  Request.Checked code w T G K Y (Result G (draws (n+1) (m+n) K (2*Y)) w ε) (7/K)
+  Request.Checked code w T G K Y (Result G (outputCount ⟨n,m,K,Y⟩) w ε) (7/K)
 
 theorem sized_reference (length i : ℕ) : ∃ D,
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
@@ -55,7 +55,7 @@ theorem sized_reference (length i : ℕ) : ∃ D,
       let w := Parameters.width ((expanded d).scale W) D
       n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ (program d).size < 2^w ∧
       Parameters.width d.size i ≤ w ∧ length < 2^w ∧ ∃ two : 2^1 < 2^w,
-        (Trial.check (program d) 21 (Result G (expanded d).requested w ε) 0).risk
+        (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
           (Source.coin w two) (fuel d W) (0,initialState 32 (request G K Y)) ≤ 7/K := by
   obtain ⟨D,rooms⟩ := Dimensions.rooms_with length i extra_poly
   refine ⟨D,?_⟩
@@ -103,7 +103,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
   let W := scale G Y
   let w := Parameters.width ((expanded d).scale W) D
   obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk he small inv
-  exact Request.Driver.correct P d G 21 (Result G (expanded d).requested w ε) (fuel d W)
+  exact Request.Driver.correct P d G 21 (Result G (outputCount d) w ε) (fuel d W)
     compiled hn key acc cap src enough pc two proof
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

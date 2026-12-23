@@ -15,13 +15,15 @@ variable {δ : ℝ}
 
 def count (n m : ℕ) (ε δ : ℝ) :=
   let d := dims n m 7 ε δ
-  draws (n+1) (m+n) d.K (2*d.Y)
+  outputCount d
 
 theorem count_bound (n m : ℕ) (he : 0 < ε) (small : ε ≤ 1) (δ : ℝ) :
     (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) (dims n m 7 ε δ).K : ℝ) * n / ε^2 := by
   have hy : ((dims n m 7 ε δ).Y:ℝ) ≤ 2*(1/ε) :=
     (upper ((one_le_div he).mpr small)).le
-  simp only [count,draws,Nat.add_sub_cancel]
+  apply le_trans (Nat.cast_le.mpr (min_le_right m (draws (n+1) (m+n)
+    (dims n m 7 ε δ).K (2*(dims n m 7 ε δ).Y))))
+  simp only [draws,Nat.add_sub_cancel]
   push_cast
   calc
     _ ≤ 48 * (levels (m+n) (dims n m 7 ε δ).K : ℝ) * n * (2*(2*(1/ε)))^2 := by
@@ -38,8 +40,9 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
       let w := Parameters.width ((expanded d).scale W) D
       ∃ T, Request.CheckedOn code w T (input G ε δ) (Result G (count n m ε δ) w ε) δ ∧
         T+9 ≤ cost 7 ε δ + Parameters.time d.size i * (165000002000 * overhead d W) ∧
-        (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 := by
-
+        count n m ε δ ≤ m ∧
+        (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 ∧
+        (count n m ε δ = m → T = cost 7 ε δ + 7 * Parameters.time d.size i) := by
   obtain ⟨r,i,P,comp⟩ := Request.Driver.compile uniform
   obtain ⟨D,ref⟩ := sized_reference (build P 7).size i
   refine ⟨r,(build P 7).program (P.out 21),D,i,?_⟩
@@ -49,12 +52,20 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
   let w := Parameters.width ((expanded d).scale W) D
   obtain ⟨hn,hk,hy,cap,src,wide,pc,two,run⟩ := ref (K := d.K) (Y := d.Y) G ε
     (round_pos _) he small (Request.Tolerances.lower _)
-  have risk : (Trial.check (program d) 21 (Result G (expanded d).requested w ε) 0).risk
+  have risk : (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
       (Source.coin w two) (fuel d W) (0,initialState 32 (request G d.K d.Y)) ≤
       ((7:ℕ):ℝ)/d.K := by simpa using! run
-  have ready := from_reference (c := 7) P comp G 21 (Result G (expanded d).requested w ε)
+  have ready := from_reference (c := 7) P comp G 21 (Result G (outputCount d) w ε)
     (fuel d W) he hd hn cap hk hy src wide pc two risk
-  refine ⟨_,ready,?_,count_bound n m he small δ⟩
+  refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,?_⟩
+  case refine_2 =>
+    intro equal
+    have small : d.m ≤ (expanded d).requested := by
+      change min d.m (expanded d).requested = d.m at equal
+      exact equal.ge.trans (min_le_right ..)
+    change Request.Driver.runtime d i (fuel d W) _ = _
+    rw [Request.Driver.runtime,fuel,ite_eq_right (not_lt.mpr small)]
+    ring
   change Request.Driver.runtime d i (fuel d W) (cost 7 ε δ) + 9 ≤
     cost 7 ε δ + Parameters.time d.size i * (165000002000 * overhead d W)
   have bound := clock_bound d i W
