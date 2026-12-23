@@ -1,4 +1,4 @@
-import Algorithms.Graph.MaxFlow.Cost
+import Algorithms.Graph.MaxFlow.Fixed.Verified
 
 /-! The exit guarantees in the original edge order, including the case
 of no positive-capacity path and an unused zero-capacity edge. -/
@@ -50,5 +50,16 @@ example (y : Exit 88) (h : Result empty 0 1 1 y) :
 -- Inverse accuracy doubles at the same cost in refinements as a
 -- one-bit increase in the capacity-ratio parameter.
 example : MaxFlow.stages 8 1024 = 132 ∧ MaxFlow.stages 8 2048 = 138 := by decide
+
+-- One instruction list handles graphs with different edge counts. Its
+-- word width for the second graph is independent of arbitrary accuracy.
+example : ∃ (r : ℕ) (code : Flat.Program r),
+    (∃ w T, Fixed.Correct code w T empty 0 1 1) ∧
+    ∃ w, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ T, Fixed.Correct code w T parallel 1 0 ε := by
+  obtain ⟨r,code,D,i,ok⟩ := Fixed.verified
+  refine ⟨r,code,⟨_,_,(ok empty 0 1 1 (by decide) (by norm_num) le_rfl).1⟩,
+    D*((Fintype.card (Fin 2)+Fintype.card (Fin 4)+2^parallel.autoBits).log2+1),?_⟩
+  intro ε pos hi
+  exact ⟨_,(ok parallel 1 0 ε (by decide) pos hi).1⟩
 
 end GraphAlgorithms.Congestion.MaxFlowTests
