@@ -26,11 +26,12 @@ OBSERVATIONS = {
 
 def check_examples(modules, edges, required=REQUIRED):
     used = defaultdict(set)
-    for dep, name in edges:
+    for (dep, name), parts in edges.items():
         client = modules[name]
         if client not in required or client == modules[dep]:
             continue
-        used[client].add(dep)
+        if "body" in parts:
+            used[client].add(dep)
         impl = modules[dep]
         if (
             ".Internal." in impl

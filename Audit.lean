@@ -13,18 +13,6 @@ import Applications.Cut
 import Theory
 import Tests
 import Examples
-import AlgorithmMath
-import RAMLib
-import MatrixKernels
-import LinearSolvers
-import GraphAlgorithms
-import BitComplexity
-import Discrepancy
-import SparsestCut
-import AlgorithmTests
-import MatrixAlgorithms
-import UniformCut
-import NonuniformCut
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -38,9 +26,6 @@ run_cmd do
     `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
     `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
     `Theory, `Tests, `Examples]
-  let compat := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers,
-    `GraphAlgorithms, `BitComplexity, `Discrepancy, `SparsestCut,
-    `MatrixAlgorithms, `UniformCut, `NonuniformCut, `AlgorithmTests]
   let owner (mod : Name) := roots.find? (·.isPrefixOf mod)
   let theory (mod : Name) := (`Foundations).isPrefixOf mod ||
     mod.components.contains `Theory
@@ -71,6 +56,22 @@ run_cmd do
         (·.isPrefixOf mod) || data.imports.any (fun i => machine.contains i.module) then
       machine := machine.insert mod
     let some src := owner mod | continue
+    -- Worked examples can mention the final execution statement of
+    -- sparse multiplication and the solver's answer. Check actual proof
+    -- references as well as imports, including references in local helpers.
+    if src == `Examples then
+      for c in data.constants do
+        for n in c.getUsedConstantsAsSet do
+          let some idx := env.getModuleIdxFor? n | continue
+          let dep := env.header.moduleNames[idx]!
+          if internalModule dep && n != `MatrixAlgorithms.Solver.solve then
+            throwError "{c.name} reaches into {dep} via {n}"
+          if #[`CslibFrontier.Computability, `Cslib.Computability].any (·.isPrefixOf dep) then
+            unless mod == `Examples.Sparse && #[`Cslib.WordRAM.logWidth, `Cslib.GenericRAM.Code.program,
+                `Cslib.GenericRAM.ValueEncoding.encode, `Cslib.GenericRAM.Algebraic.real,
+                `Cslib.GenericRAM.ExecutesSlice, `Cslib.GenericRAM.State.initList,
+                `Cslib.GenericRAM.Model.Address, `Cslib.GenericRAM.Algebraic.InputFits].contains n do
+              throwError "{c.name} uses machine detail {n} from {dep}"
     if theory mod && machine.contains mod then
       throwError "Mathematical module {mod} depends on a machine"
     if (`Algorithms.Laplacian.Factor.Uniform).isPrefixOf mod ||
@@ -82,7 +83,7 @@ run_cmd do
         throwError "{mod} depends on the uniform pivot implementation"
     for i in data.imports do
       let dep := i.module
-      if compat.contains dep || (roots.contains dep && mod != `Theory) then
+      if roots.contains dep && mod != `Theory then
         throwError "Use a focused import in {mod} instead of {dep}"
       let some dst := owner dep | continue
       if internalModule dep && src != dst then
@@ -115,10 +116,10 @@ run_cmd do
       if math.contains mod then math := math.insert i.module
 
   let mut names : Array Name := #[]
-  for root in roots ++ compat do
+  for root in roots do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
     names := names ++ env.header.moduleData[rootIdx]!.constNames
-    if compat.contains root || root == `Theory then continue
+    if root == `Theory then continue
     let mut modules : Nat := 0
     let before := names.size
     for file in ← System.FilePath.walkDir (root.toString.replace "." "/") do

@@ -75,8 +75,9 @@ definitional equality. The added test and proof interfaces increase the
 source size. The principal gain is independent verification of a single
 concrete iteration.
 
-**Layout experiment.** In a disposable copy reverse the ten entries of
-`savedRound` in `Algorithms/Graph/FairFlow/SaveRound.lean`. This changes
+**Layout experiment.** Run [the layout check](../scripts/check-round-layout.py) with
+`python3 scripts/check-round-layout.py`. It reverses the ten entries of
+`savedRound` in a temporary copy of `Algorithms/Graph/FairFlow/SaveRound.lean`. This changes
 the physical order of the spilled values and the restore instructions,
 keeping the same capacity. With that single source change, 174 modules
 rebuilt and these targets passed unchanged.
@@ -104,6 +105,16 @@ proof. The [fixed program](../Applications/Cut/Uniform/Fixed/Reference.lean)
 still pays for installing its input and running the game. The return
 predicate is independent of the number of registers. Neither new rule
 replaces a Frontier primitive. Both operate on the local online score.
+The reference proof of `finish_game` now ends as follows. The arguments
+`ok`, `ret` and `key` prove the answer, register identity and valid move.
+
+```diff
+-  have stop := (algorithm H).halt (s := source H) (x := z.2) 8 fit (by rw [← ret]; exact key)
+-  have last := Bound.halt (v := score) (H := totalTime H) stop (le_refl (0:ℝ))
+-    (by rw [← ret,Prod.mk.eta]; simp [score,failureScore,Score.timed,Random.miss,ok])
+-  simpa only [score,failureScore,Score.timed,Score.pay,mul_zero,add_zero] using! last
++  exact (algorithm H).finish 8 fit ok ret key
+```
 
 **Verification.** Full build, dependency audit and compiled import check
 passed. The baseline comparison passed for all 31,271 types and 10,949
@@ -149,6 +160,25 @@ No edits to Computation or any solver were needed.
   excludes matrix construction and potential evaluation. It does not by
   itself establish one assembled RAM program for the entire algorithm.
 
+The NonuniformCut batch proof after the scan illustrates the boundary.
+It knows each row is complete. The matrix implementation proves the
+division and remainder identity once, with no extra data movement.
+
+```diff
+-  refine ⟨b,(exec_word (Nat.two_pow_pos w)).within.seq run,g.toReady,h.fit.fits,?_⟩
+-  intro v
+-  have e : v.modNat.val+a.n*v.divNat.val = v.val :=
+-    congrArg Fin.val (finProdFinEquiv.apply_symm_apply v)
+-  have eq : rows a+v.val = row a v.divNat.val+v.modNat.val := by
+-    unfold row
+-    rw [mul_comm v.divNat.val a.n]
+-    omega
+-  rw [eq]
+-  exact g.done v.divNat v.divNat.isLt v.modNat
++  exact ⟨b,(exec_word (Nat.two_pow_pos w)).within.seq run,g.toReady,
++    MatrixAlgorithms.Dense.flat_of_rows h.fit.fits fun i => g.done i i.isLt⟩
+```
+
 **Verification.** Full build and dependency audit passed. The comparison
 checked all old types. The extracted freeze contract moved a generated proof
 inside `LevelRuns`. Re-elaborating the original predicate and comparing
@@ -178,8 +208,9 @@ compiled types and bodies, including private helpers. It counts 238
 Computation modules used by production and 13 more used by named tests
 or examples. These include the explicit-tape sampler, rollback, the
 negation tutorial and a bit compilation certificate. The one tactic
-module expands before kernel checking. The counts describe use of a
-module, not every lemma in it. Imports alone do not count. The check
+module expands before kernel checking. The two remaining files just
+re-export imports. These counts measure module usage. They do not imply
+that every lemma has a client. Imports alone do not count. The check
 also requires six examples and the round test to use their public results.
 
 **Verification.** Full build, dependency audit, client checks and seven
@@ -221,8 +252,31 @@ Every program still pays for executing those instructions.
 The comparison with the original branch passed again for 31,268 types
 and 10,947 definition bodies, with the same separate checks as above.
 
-## Next
+## 6. Public clients and migration
 
-Retire the superseded umbrella files. Check the migrated imports and
-compiled client proofs. Repeat the layout experiment and run the complete
-verification script including kernel replay.
+The [author guide](../CONTRIBUTING.md#compose-existing-algorithms) starts
+with two worked proofs. The [dependency checks](DEPENDENCIES.md#checking-a-new-client)
+look at actual compiled references. The [migration tool](MIGRATION.md)
+expands the twelve retired imports into the same dependencies as before.
+These entry points contained no implementations. Existing clients must
+rewrite those imports. The Lean namespaces have stayed in place.
+
+[The overlap check](../scripts/Frontier.lean) compares public statements
+and definition bodies against the pinned imported CSLib libraries. A
+temporary copy of `fits_of_lt_pow` with renamed arguments was rejected.
+The check skips generated matchers and repeated names for equations.
+Equivalent statements expressed differently still need human review.
+
+**Final verification.** `bash scripts/verify.sh` passed. The audit covered
+56,630 declarations and the fresh kernel replay covered all 2,562 modules.
+The suite checked seven script tests, 14 snippets, 544 focused imports,
+13 production roots and all twelve migrated clients. Repeating the layout
+experiment on the final sources rebuilt 174 modules successfully.
+
+Relative to `f5e6251`, Lean source in Applications shrank by 135 lines,
+Algorithms grew by 26 and Computation including its root grew by 39.
+The total is 70 lines smaller before counting tests, documentation,
+tooling or retired import files. For the next algorithm, start with
+the [worked examples](../Examples/README.md). Review any new machine
+obligations that appear in clients and measure their cost across helpers
+and callers before generalizing.

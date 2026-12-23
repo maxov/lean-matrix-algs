@@ -62,6 +62,27 @@ points in clients. The stable contract is the named theorem and its
 hypotheses. Do not rely on incidental imports, register helpers or the
 names of compiler-generated equations.
 
+## Checking a new client
+
+The [worked examples](../Examples/README.md) use focused imports. The
+[client check](../scripts/check_clients.py) looks for the promised results
+in compiled proof bodies. It also rejects direct uses of Computation in
+these clients beyond the listed observations of random sources and exits.
+The audit checks direct uses of internal modules and Frontier machine
+operations. The sparse example spells out the actual final execution.
+
+For a new generic rule, [verify](../scripts/verify.sh) checks whether
+its module has a consumer. [The Frontier check](../scripts/Frontier.lean)
+detects repeated public theorem statements and definitions with identical
+types and bodies among imported CSLib declarations. Look for more general
+results as well. This comparison cannot identify different formulations
+of the same fact.
+
+To test independence from a concrete layout after a build, run
+`python3 scripts/check-round-layout.py`. It copies the build into a temporary
+directory, reverses the saved registers and rechecks five clients. Allow
+free space for a second local build. The dependencies are shared.
+
 ## Choosing an interface
 
 | Need | Start here | When to use a different route |

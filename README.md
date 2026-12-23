@@ -49,6 +49,10 @@ on a product of two operators. It uses the action and price of each plan
 and charges the cost of moving the intermediate result. The proof still
 checks when Lean cannot unfold the composition or solver implementation.
 
+[Alternating corrections](Examples/Alternating.lean) takes a second step
+on the updated residual. The same solver contract gives a bound through
+halt. A separate proof shows how the two contraction factors multiply.
+
 The [batch routing example](Examples/Congestion.lean) uses the rows
 returned by one randomized build for any number of demands. The
 [UniformCut workflow](Applications/README.md#from-an-input-graph-to-a-cut)
@@ -56,7 +60,9 @@ shows how to continue from those rows in the running program.
 
 [Worked examples](Examples/README.md) use focused public imports.
 [Tests](Tests/README.md) cover edge cases and regression proofs.
-[Existing umbrella imports](docs/MIGRATION.md) remain available.
+To update an older client, [migrate its imports](docs/MIGRATION.md).
+The [architecture record](docs/ARCHITECTURE.md) explains what changed in
+the proofs and how to repeat the storage experiment.
 
 ## Build and audit
 

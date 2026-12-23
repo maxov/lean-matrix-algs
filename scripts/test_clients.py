@@ -19,10 +19,10 @@ class ClientTests(unittest.TestCase):
     def test_checks_body_and_helpers(self):
         modules = {"proof": "Examples.Client", "helper": "Examples.Client",
                    "spec": "Algorithms.Public", "raw": "Computation.Memory.Frame"}
-        uses = {("spec", "proof"), ("helper", "proof")}
+        uses = {("spec", "proof"): {"body"}, ("helper", "proof"): {"body"}}
         need = {"Examples.Client": {"spec"}}
         check_examples(modules, uses, need)
         with self.assertRaisesRegex(ValueError, "uses raw"):
-            check_examples(modules, uses | {("raw", "helper")}, need)
+            check_examples(modules, uses | {("raw", "helper"): {"type"}}, need)
         with self.assertRaisesRegex(ValueError, "no longer exercises"):
-            check_examples(modules, set(), need)
+            check_examples(modules, {("spec", "proof"): {"type"}}, need)

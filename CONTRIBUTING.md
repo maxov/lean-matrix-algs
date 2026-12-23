@@ -18,6 +18,35 @@ requires both substrings. For an import and namespace inventory,
 direct dependencies and named constants. Use the [dependency map](docs/DEPENDENCIES.md)
 to select a public import, then inspect the full type with Lean's `#check`.
 
+## Compose existing algorithms
+
+Start with [alternating corrections](Examples/Alternating.lean) for a
+deterministic program or [batch routing](Examples/Congestion.lean) for a
+randomized construction shared by many queries.
+
+1. Write the mathematical operation and state the answer. Separate the
+   hypotheses for accuracy from those needed to execute. In the alternating
+   solver, the second correction uses the residual after the first one.
+   Only the error theorem assumes the two contractions.
+2. Specify the input encoding, outputs and data the caller will reuse.
+   For each component find its action and price. Add setup, moves, tests,
+   conversions and halt to the instruction count where incurred. State
+   which inputs are already present. The alternating solver takes two
+   encoded copies each of A and R. Its time bound starts there.
+3. Prove the loop invariant or the algebraic identity linking the operation
+   to the components. Check the width, peak live space and program
+   uniformity required by the chosen contract. For random choices, identify
+   the event that covers all later queries. Track time and failure mass
+   separately, including the time spent on unsuccessful paths.
+4. Hide the implementations with `attribute [local irreducible]` and check
+   the client again. If a layout leaks through, strengthen the component's
+   postcondition to say what survived. Put the proof about registers,
+   offsets and scratch space beside the code that owns them.
+
+See the [before and after proofs](docs/ARCHITECTURE.md) for the transition
+from one round to a complete hierarchy and for examples of costs that stay
+with the caller.
+
 ## Where to put a change
 
 Choose a directory by the guarantee a caller can use.
@@ -32,10 +61,9 @@ Choose a directory by the guarantee a caller can use.
 * **Applications** owns reduction-specific choices, accuracy budgets,
   initialization and final guarantees.
 
-For instance, [the product solver](Examples/Composition.lean) uses the
-price of each linear map, including the cost of composition. It checks
-with the solver's implementation hidden. Use this technique to test if
-your API really insulates a caller from an implementation change.
+Before adding a generic rule, look for a [Frontier result](UPSTREAM.md)
+and a second client in another subject. A rule about a pivot or a matrix
+row belongs beside those algorithms, even when many variants use it.
 
 Find the topic in the [source maps](README.md#library-guides). Add a file
 under `Algorithms/Subject/Topic/` when it provides a distinct contract. Import the
@@ -138,8 +166,10 @@ With Python 3.11 or later, run `bash scripts/verify.sh` from the checkout root f
 The [audit](Audit.lean) checks every library source, import boundaries and
 transitive axioms including private declarations. Only `propext`,
 `Classical.choice` and `Quot.sound` are allowed. The [guide checker](scripts/check-tutorials.py)
-runs independent snippets, checks the topic and umbrella imports and validates the source
-maps and migration table. The [patch generator](UPSTREAM.md#reproduce-the-patch)
+runs independent snippets, checks focused imports, public roots and migrated clients,
+and validates the source maps. Register the public results a new worked example
+uses in [the client check](scripts/check_clients.py). It follows compiled
+references, including those in private helpers. The [patch generator](UPSTREAM.md#reproduce-the-patch)
 type-checks the two standalone Frontier candidates. [Replay](Replay.lean)
 imports all libraries, including tests and examples, and rechecks local declarations in a
 fresh kernel environment containing external dependencies. To isolate one

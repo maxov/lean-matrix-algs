@@ -351,6 +351,7 @@ AlgorithmMath.UniformCut.Weights.Basic	Applications.Cut.Uniform.Weights.Theory.B
 AlgorithmMath.UniformCut.Weights.Persistent	Applications.Cut.Uniform.Weights.Theory.Persistent
 AlgorithmMath.UniformCut.Weights.Pricing	Applications.Cut.Uniform.Weights.Theory.Pricing
 AlgorithmMath.UniformCut.Weights.Trace	Applications.Cut.Uniform.Weights.Theory.Trace
+AlgorithmTests	Tests
 AlgorithmTests.Bits	Tests.Bits
 AlgorithmTests.Bits.Conditional	Tests.Bits.Conditional
 AlgorithmTests.Bits.Controller	Tests.Bits.Controller
@@ -1560,6 +1561,7 @@ Algorithms.Machine.Traversal.Worklist	Algorithms.Structures.Traversal.Worklist
 Algorithms.Machine.Turing.StackStep	Computation.Bits.Turing.StackStep
 Algorithms.Machine.Turing.Stacks	Computation.Bits.Turing.Stacks
 Algorithms.Theory	Theory
+BitComplexity	Algorithms.Matrix.DotProduct Foundations.Arithmetic.Fraction
 BitComplexity.Arithmetic.Fraction	Foundations.Arithmetic.Fraction
 BitComplexity.Arithmetic.IntegerDot	Algorithms.Matrix.DotProduct.Theory.IntegerDot
 BitComplexity.BitArithmetic	Algorithms.Matrix.DotProduct.Theory.Arithmetic
@@ -1669,6 +1671,7 @@ BitComplexity.WireSteps	Computation.Bits.Compilation.Compiler.Steps
 BitComplexity.WireTime	Computation.Bits.Compilation.Compiler.Time
 BitComplexity.WordDivision	Computation.Bits.Compilation.RAM.WordDivision
 BitComplexity.WriteOutput	Computation.Bits.Compilation.Compiler.WriteOutput
+Discrepancy	Applications.Discrepancy
 Discrepancy.Algorithm.Branch	Applications.Discrepancy.Rounding.Theory.Branch
 Discrepancy.Algorithm.Freeze.Data	Applications.Discrepancy.Rounding.Freeze.Data
 Discrepancy.Algorithm.Freeze.Guard	Applications.Discrepancy.Rounding.Freeze.Guard
@@ -2107,6 +2110,7 @@ Discrepancy.TrialTest	Applications.Discrepancy.Rounding.TrialTest
 Discrepancy.Unique	Applications.Discrepancy.Direction.Theory.Unique
 Discrepancy.Unit	Applications.Discrepancy.Analysis.Theory.Unit
 Discrepancy.WeightedCap	Applications.Discrepancy.Surrogate.Theory.WeightedCap
+GraphAlgorithms	Algorithms.Graph Algorithms.Laplacian
 GraphAlgorithms.Approximation	Algorithms.Graph.Basic.Theory.Approximation
 GraphAlgorithms.Assembly	Algorithms.Graph.Incidence.Laplacian
 GraphAlgorithms.Balance	Algorithms.Graph.Cut.Balance
@@ -2628,6 +2632,7 @@ GraphAlgorithms.TicketLaw	Algorithms.Laplacian.Sampling.Quantile.Theory.TicketLa
 GraphAlgorithms.TraceBudget	Algorithms.Laplacian.Concentration.Theory.TraceBudget
 GraphAlgorithms.TraceExponential	Algorithms.Laplacian.Concentration.Theory.TraceExponential
 GraphAlgorithms.TraceStep	Algorithms.Laplacian.Concentration.Theory.TraceStep
+LinearSolvers	Algorithms.Solvers
 LinearSolvers.Dense.Input	Algorithms.Solvers.Richardson.Dense.Input
 LinearSolvers.Dense.Step	Algorithms.Solvers.Richardson.Dense.Step
 LinearSolvers.Dense.Work	Algorithms.Solvers.Richardson.Dense.Work
@@ -2654,6 +2659,7 @@ LinearSolvers.Projected.Projection	Algorithms.Solvers.ProjectedGradient.Projecti
 LinearSolvers.Projected.Schedule	Algorithms.Solvers.ProjectedGradient.Schedule
 LinearSolvers.Projected.StepCount	Algorithms.Solvers.ProjectedGradient.StepCount
 LinearSolvers.Projected.Work	Algorithms.Solvers.ProjectedGradient.Work
+MatrixAlgorithms	Algorithms.Matrix Algorithms.Solvers
 MatrixAlgorithms.Adjoint	Algorithms.Matrix.Operator.Adjoint
 MatrixAlgorithms.Application	Algorithms.Matrix.Operator.Application
 MatrixAlgorithms.Axpy	Algorithms.Matrix.Vector.Axpy
@@ -2994,6 +3000,7 @@ MatrixAlgorithms.VectorCompose	Algorithms.Matrix.Vector.Composition
 MatrixAlgorithms.VectorInput	Algorithms.Matrix.Vector.Input
 MatrixAlgorithms.VectorWork	Algorithms.Matrix.Vector.Arithmetic
 MatrixAlgorithms.WeightedScatter	Algorithms.Matrix.Indexed.WeightedScatter
+MatrixKernels	Algorithms.Matrix Algorithms.Solvers.Theory
 MatrixKernels.COO.Bilinear	Algorithms.Matrix.Sparse.Bilinear
 MatrixKernels.COO.Compact	Algorithms.Matrix.Sparse.Compact
 MatrixKernels.COO.Input	Algorithms.Matrix.Sparse.Encoding
@@ -3096,6 +3103,7 @@ MatrixKernels.Vector.Scalar	Algorithms.Matrix.Vector.Scalar
 MatrixKernels.Vector.StoredPair	Algorithms.Matrix.Vector.StoredPair
 MatrixKernels.Vector.Total	Algorithms.Matrix.Vector.Total
 MatrixKernels.Vector.Update	Algorithms.Matrix.Vector.Update
+NonuniformCut	Applications.Cut.Nonuniform
 NonuniformCut.Algorithm	Applications.Cut.Nonuniform.Reduction.Theory.Algorithm
 NonuniformCut.Amplify	Applications.Cut.Nonuniform.Rounding.Theory.Amplify
 NonuniformCut.Approximate	Applications.Cut.Nonuniform.Relaxation.Theory.Approximate
@@ -3435,6 +3443,7 @@ NonuniformCut.Weight.Work	Applications.Cut.Nonuniform.Weight.Work
 NonuniformCut.WeightChecks	Tests.Cut.Nonuniform.Weight
 NonuniformCut.WeightWork	Applications.Cut.Nonuniform.Weight.Work
 NonuniformCut.Zero	Applications.Cut.Nonuniform.Relaxation.Theory.Zero
+RAMLib	Foundations.Probability Foundations.Recursion.TailRec Computation.Algebraic.Allocation Computation.Algebraic.Negation Computation.Algebraic.Region Computation.Algebraic.Routine Computation.Algebraic.Search Computation.Algebraic.Stride Computation.Algebraic.Transfer Algorithms.Numerics.Denominator.Work Computation.RAM.Bounds Computation.Memory.Footprint Computation.Memory.Peak Computation.RAM.Recursion Computation.RAM.Registers Computation.Random.Online.Tally Computation.Random.Online.Rejection Computation.Random.Online.Space Computation.Random.Online.Expectation Computation.IntegerSearch.Floor Computation.IntegerSearch.Count Computation.Rational.Block Computation.Random.Sampling.Law Computation.Random.Sampling.Prefix Computation.Random.Sampling.SharedTape Computation.Random.Sampling.Words.Client Computation.Random.Sampling.Weighted.Law
 RAMLib.Algebraic.Allocation	Computation.Algebraic.Allocation
 RAMLib.Algebraic.Arithmetic	Computation.Algebraic.Arithmetic
 RAMLib.Algebraic.Array	Computation.Algebraic.Array
@@ -3560,6 +3569,7 @@ RAMLib.Tests.IntegerSearch	Tests.Foundations.IntegerSearch
 RAMLib.Tests.Rational	Tests.Foundations.Rational
 RAMLib.Tests.Regression	Tests.Foundations.Regression
 RAMLib.Tests.Sampling	Tests.Foundations.Sampling
+SparsestCut	Applications.Cut
 SparsestCut.Nonuniform	Applications.Cut.Nonuniform
 SparsestCut.Nonuniform.Batch.Bound	Applications.Cut.Nonuniform.Batch.Bound
 SparsestCut.Nonuniform.Batch.Cache	Applications.Cut.Nonuniform.Batch.Cache
@@ -3711,6 +3721,7 @@ SparsestCut.Uniform.Spectral.PowerTrial	Applications.Cut.Uniform.Spectral.PowerT
 SparsestCut.Uniform.Sweep.FirstReplay	Applications.Cut.Uniform.Sweep.FirstReplay
 SparsestCut.Uniform.Sweep.Work	Applications.Cut.Uniform.Sweep.Work
 SparsestCut.Uniform.Trials.SampleSketch	Applications.Cut.Uniform.Trials.SampleSketch
+UniformCut	Applications.Cut.Uniform
 UniformCut.Adaptive	Applications.Cut.Uniform.Weights.Theory.Adaptive
 UniformCut.Analysis.Cauchy.Basic	Applications.Cut.Uniform.Analysis.Theory.Cauchy.Basic
 UniformCut.Analysis.Cauchy.Density	Applications.Cut.Uniform.Analysis.Theory.Cauchy.Density

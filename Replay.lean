@@ -5,7 +5,7 @@ import Lean.Replay
 Recheck a library and its local dependencies in a fresh environment with
 only external imports. Invoke with a Lake target, e.g.
 `lake env lean --run Replay.lean Solvers`. Use `Tests` for regression clients or
-`Compatibility` for all old entry points. With no argument replay the entire project once.
+`Examples` for the worked examples. With no argument replay the entire project once.
 -/
 open Lean
 
@@ -16,17 +16,13 @@ def main (args : List String) : IO Unit := do
     `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
     `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
     `Theory, `Tests, `Examples]
-  let compat := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers,
-    `GraphAlgorithms, `BitComplexity, `Discrepancy, `SparsestCut,
-    `MatrixAlgorithms, `UniformCut, `NonuniformCut, `AlgorithmTests]
   let targets := #[`Foundations, `Computation, `Streams,
     `Structures, `Numerics, `Matrix,
     `Solvers, `Graph, `Laplacian,
     `Common, `Discrepancy, `Cut,
     `Theory, `Tests, `Examples]
   let target := args.headD "all"
-  let imports := if target == "all" then roots ++ compat
-    else if target == "Compatibility" then compat
+  let imports := if target == "all" then roots
     else (targets.zip roots).filterMap fun (name, root) =>
       if name == target.toName || root == target.toName then some root else none
   unless args.length ≤ 1 && !imports.isEmpty do
@@ -34,7 +30,7 @@ def main (args : List String) : IO Unit := do
   let source ← importModules (imports.map fun n => { module := n }) {}
   let mut deps : Array Import := #[]
   let mut count := 0
-  let isProj (n : Name) := roots.any (·.isPrefixOf n) || compat.contains n
+  let isProj (n : Name) := roots.any (·.isPrefixOf n)
   for n in source.header.moduleNames, md in source.header.moduleData do
     if isProj n then
       count := count + 1

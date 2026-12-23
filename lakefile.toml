@@ -1,7 +1,7 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
 allowNonModules = true
-defaultTargets = ["Foundations", "Computation", "Streams", "Structures", "Numerics", "Matrix", "Solvers", "Graph", "Laplacian", "Common", "Discrepancy", "Cut", "Theory", "Tests", "Examples", "Compatibility"]
+defaultTargets = ["Foundations", "Computation", "Streams", "Structures", "Numerics", "Matrix", "Solvers", "Graph", "Laplacian", "Common", "Discrepancy", "Cut", "Theory", "Tests", "Examples"]
 
 # Preserve elaboration of dependent indices in the original matrix proofs.
 moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
@@ -76,7 +76,3 @@ roots = ["Tests"]
 [[lean_lib]]
 name = "Examples"
 roots = ["Examples"]
-
-[[lean_lib]]
-name = "Compatibility"
-roots = ["AlgorithmMath", "RAMLib", "MatrixKernels", "LinearSolvers", "GraphAlgorithms", "BitComplexity", "Discrepancy", "SparsestCut", "MatrixAlgorithms", "UniformCut", "NonuniformCut", "AlgorithmTests"]

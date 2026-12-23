@@ -7,6 +7,7 @@ import re
 import subprocess
 import tomllib
 
+from check_clients import REQUIRED
 from migrate_imports import migrate, read_moves
 from roots import DIRECTORIES, SUBJECTS, production_files
 
@@ -87,21 +88,35 @@ def topic_examples():
 
 def public_examples():
     # Use separate environments so a missing re-export cannot be supplied
-    # by another library. The compatibility imports have users too.
+    # by another library.
     examples = {
         "Foundations": ["RAMLib.TailRec.amortized", "BitComplexity.Fraction.growth_bits"],
-        "Computation": ["RAMLib.Parameters.Uniform.sequence", "RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
+        "Computation": ["RAMLib.Parameters.Uniform.sequence", "RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work",
+                        "RAMLib.word_capacity", "RAMLib.Frame.registers"],
         "Algorithms.Streams": ["RAMLib.Algebraic.WordScatter.scatter_spec"],
         "Algorithms.Structures": ["RAMLib.Algebraic.Discovery.Ready.walk"],
         "Algorithms.Numerics": ["RAMLib.Algebraic.Denominator.work"],
         "Algorithms.Cut.Common": ["UniformCut.CutCertificate.total_swap"],
-        "Algorithms.Matrix": ["Matrix.Sparse.mulVec_work", "Matrix.Freivalds.random_bits"],
+        "Algorithms.Matrix": ["Matrix.Sparse.mulVec_work", "Matrix.Freivalds.random_bits", "MatrixAlgorithms.Dense.rowAt"],
         "Algorithms.Solvers": ["MatrixAlgorithms.Solver.solve_work"],
         "Algorithms.Graph": ["GraphAlgorithms.Cut.capacity_work"],
         "Algorithms.Laplacian": ["Laplacian.solve", "Laplacian.LowDegree.factor_sparse"],
         "Applications.Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
         "Applications.Cut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
         "Theory": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
+    }
+    expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] not in ("Tests", "Examples")
+                for root in lib["roots"]}
+    if examples.keys() != expected:
+        raise ValueError(f"Update public examples for {examples.keys() ^ expected}")
+    for module, decls in examples.items():
+        yield module, f"import {module}\n" + "".join(f"#check {n}\n" for n in decls)
+
+
+def migrated_examples():
+    # Recheck old clients after rewriting their imports. RAMLib previously
+    # exported its dependencies through Lean's module system.
+    examples = {
         "AlgorithmMath": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
         "RAMLib": ["RAMLib.Algebraic.Negation.opposite_work"],
         "MatrixKernels": ["MatrixAlgorithms.Operator.Plan.query_work",
@@ -114,16 +129,21 @@ def public_examples():
         "MatrixAlgorithms": ["MatrixAlgorithms.COO.mulVec_work", "MatrixAlgorithms.Solver.solve_work"],
         "UniformCut": ["UniformCut.RAM.reference", "UniformCut.RAM.Fixed.verified_simple"],
         "NonuniformCut": ["SC.Tapes.reduction"],
+        "AlgorithmTests": [],
     }
-    expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] not in ("Tests", "Examples")
-                for root in lib["roots"] if root != "AlgorithmTests"}
-    if examples.keys() != expected:
-        raise ValueError(f"Update public examples for {examples.keys() ^ expected}")
-    for module, decls in examples.items():
-        yield module, f"import {module}\n" + "".join(f"#check {n}\n" for n in decls)
+    moves = read_moves()
+    for old, decls in examples.items():
+        header = "module\npublic import " if old == "RAMLib" else "import "
+        if old not in moves:
+            raise ValueError(f"No migration for {old}")
+        yield old, migrate(f"{header}{old}\n", moves) + "".join(f"#check {n}\n" for n in decls)
 
 
 def check_test_locations():
+    for path in (ROOT / "Examples").rglob("*.lean"):
+        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+        if module not in REQUIRED:
+            yield f"Register the public results used by {module} in scripts/check_clients.py"
     for path in production_files():
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if re.match(r"^\s*(example|#guard|#eval|#check|#print|#reduce)\b", line):
@@ -149,9 +169,7 @@ def check_migration():
 def check_source_maps():
     if LIBRARIES != PACKAGE["defaultTargets"]:
         yield "Include every library in the default build and kernel replay"
-    roots = [root for lib in PACKAGE["lean_lib"] if lib["name"] != "Compatibility"
-             for root in lib["roots"]]
-    compat = next(lib["roots"] for lib in PACKAGE["lean_lib"] if lib["name"] == "Compatibility")
+    roots = [root for lib in PACKAGE["lean_lib"] for root in lib["roots"]]
     if roots != [*SUBJECTS, "Theory", "Tests", "Examples"]:
         yield "Align subject ownership with the default Lake targets"
     for library in roots:
@@ -175,12 +193,8 @@ def check_source_maps():
             yield f"Align the library list in {tool} with lakefile.toml"
         if tool == "Replay.lean":
             targets = re.search(r"let targets := #\[([^]]+)\]", source)
-            if not targets or re.findall(r"`([\w.]+)", targets[1]) != LIBRARIES[:-1]:
+            if not targets or re.findall(r"`([\w.]+)", targets[1]) != LIBRARIES:
                 yield "Align replay targets with lakefile.toml"
-        if tool != "scripts/Catalog.lean":
-            names = re.search(r"let compat := #\[([^]]+)\]", source)
-            if not names or re.findall(r"`([\w.]+)", names[1]) != compat:
-                yield f"Align the compatibility list in {tool} with lakefile.toml"
 
 
 def main():
@@ -200,14 +214,15 @@ def main():
         raise ValueError("No Lean examples found")
     topics = list(topic_examples())
     public = list(public_examples())
+    migrated = list(migrated_examples())
     with ThreadPoolExecutor(max_workers=int(os.getenv("GUIDE_JOBS", "4"))) as pool:
-        for failure in pool.map(check_lean, [*snippets, *topics, *public]):
+        for failure in pool.map(check_lean, [*snippets, *topics, *public, *migrated]):
             if failure:
                 errors.append(failure)
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"Checked {len(snippets)} guide snippets, {len(topics)} focused imports "
-          f"and {len(public)} public roots.")
+    print(f"Checked {len(snippets)} guide snippets, {len(topics)} focused imports, "
+          f"{len(public)} public roots and {len(migrated)} migrated clients.")
 
 
 if __name__ == "__main__":

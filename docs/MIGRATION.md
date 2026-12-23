@@ -27,13 +27,14 @@ The execution and pricing hypotheses are unchanged.
 
 ## Earlier umbrella imports
 
-The module paths changed. Existing theorem and definition names remain
-available in their original namespaces. For instance, `COO.mulVec_run`
-still lives in `MatrixAlgorithms`. The [topic index](TOPICS.md) gives the
-smallest tested imports. The default build includes the old umbrella files
-in the [Compatibility target](../lakefile.toml).
+Use the [migration script](../scripts/migrate_imports.py) below to rewrite
+the twelve retired imports. It expands each umbrella to its previous direct
+imports and preserves `public import`. The tutorial check compiles the
+migrated clients. Namespace names remain unchanged. A proof that used the
+matrix helper `Elimination.keeps run i test` can use
+`RAMLib.Frame.saved run.within i test` from `Computation.Memory.Scratch`.
 
-| Existing umbrella | New imports to consider |
+| Retired umbrella | New imports to consider |
 |---|---|
 | `AlgorithmMath` | `Theory` or [a single subject's mathematics](THEORY.md) |
 | `RAMLib` | `Foundations`, `Computation`, `Algorithms.Numerics.Denominator.Work` |
