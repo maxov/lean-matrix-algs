@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Resistance.Prepare
+import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Resistance.Theory.Leverage
 import Mathlib.Tactic.FinCases
 
@@ -94,6 +94,33 @@ example (u : ℝ) (hu : 0 < u) :
   have run := prepare_run (by norm_num : (0 : ℝ) < 1/2) ratio
     (by rw [bits]; decide : Cslib.WordRAM.logWidth 8 (2+3+prepareBits 1 (1/2)) ≤ 32)
   unfold prepareCost at run
+  rw [bits] at run
+  exact run
+
+/-- The source draws six bits. Even with cancellation, both demand rows
+sum to zero and the whole run takes at most 861 instructions. -/
+example :
+    (batchClient pair 2 1 (1/2)).Guarantee .word 56 861 6 0
+      (fun output => ∃ A, output = Dense.tableEnc.encode ⟨2,2,A⟩ ∧
+        ∀ i, ∑ j, A i j = 0) := by
+  have unit : pair.unitWeight = 1 := by
+    simp [unitWeight, pair, List.ofFn_succ, MatrixAlgorithms.Order.unitFactor,
+      MatrixAlgorithms.Order.minNonzero]
+  have ratio (e : Fin 3) : pair.weight e ≤ 1 * pair.unitWeight := by
+    rw [unit,one_mul]
+    fin_cases e <;> simp [pair]
+  have bits : prepareBits 1 (1/2) = 6 := by
+    norm_num [prepareBits]
+    decide
+  let ok := fun A : Dense.Mat 2 2 => ∀ i, ∑ j, A i j = 0
+  have all (σ : Fin 2 → Fin 3 → Bool) : ok (demands pair (1/2) σ) :=
+    fun i => signed_sum pair.inUnits (coefficients pair (1/2)) (σ i)
+  have hw : batchWidth 2 3 2 1 (1/2) ≤ 56 := by
+    rw [batchWidth,bits]
+    decide
+  have run := batch_guarantee (by norm_num : (0 : ℝ) < 1/2) ratio hw ok
+    (δ := 0) (by simp only [Random.miss,all,ite_true,Random.mean_const,le_refl])
+  unfold batchCost prepareCost at run
   rw [bits] at run
   exact run
 

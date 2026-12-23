@@ -49,6 +49,23 @@ theorem writeHeader_spec (head : Bounds s (m*n)) (base : s.regs 4 = .inl p)
     simp [Data.write, Data.set, Function.update_of_ne (show i ≠ p by omega),
       Function.update_of_ne (show i ≠ p+1 by omega), Function.update_of_ne (show i ≠ p+2 by omega)]
 
+private theorem put_writes {src : Reg} {W : Set ℕ} (dest : s.regs 4 = .inl p)
+    (fit : p < 2^w) (hp : p ∈ W) : WritesIn w (putWord src) s W := by
+  rw [putWord, WritesIn, AtOps]
+  exact ⟨WritesIn.store (a := p) (by simp [real,model,address,dest,fit]) hp,
+    fun _ _ _ => WritesIn.read rfl⟩
+
+theorem writeHeader_writes (head : Bounds s (m*n)) (base : s.regs 4 = .inl p)
+    (rows : s.regs 13 = .inl m) (cols : s.regs 14 = .inl n)
+    (hm : m < 2^w) (hn : n < 2^w) (fit : p+3+m*n < 2^w) :
+    Writes w writeHeader s p 3 := by
+  refine AtOps.seq (put_spec base head.one rows hm (by omega : p+1 < 2^w)).within
+    (put_writes base (by omega) ?_) <| AtOps.seq
+    (put_spec (src := 14) (p := p+1) (v := n) rfl (by exact head.one)
+      (by exact cols) hn (by omega)).within
+    (put_writes (p := p+1) rfl (by omega) ?_) (put_writes (p := p+2) rfl (by omega) ?_)
+  all_goals simp only [Set.mem_Ico]; omega
+
 theorem Output.finish {d t : D} {B : Mat m n} (out : Output d p m n)
     (ptr : t.regs 16 = .inl p) (fit : p+3+m*n < 2^w) (hm : m < 2^w) (hn : n < 2^w)
     (head : Outside s d p 3) (data : Holds t (p+3) (flat B)) (rest : Outside d t (p+3) (m*n)) :

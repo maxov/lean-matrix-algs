@@ -71,10 +71,10 @@ private structure Located (G : Graph n m) (ε : ℝ) (q : ℕ) (s : D) : Prop ex
   arrays : COO.Arrays s 1 (COO.columns m) (COO.weights m) G.inUnits.coords
   coeff : Holds s (COO.width m+2) (coefficients G ε)
 
-private theorem locate_spec (zero : s.regs 0 = .inl 0) (row : s.regs 20 = .inl q)
-    (data : OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε)))
-    (gap : COO.width m+2+m ≤ q) (fit : q < 2^w) (hn : n < 2^w) :
-    ∃ t, Exec w locate s t 14 ∧ Located G ε q t ∧ t.mem = s.mem := by
+theorem unpack_prepared (data : OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε))) :
+    s.mem 0 = .inl m ∧ s.mem (COO.height m) = .inl n ∧
+    COO.Arrays s 1 (COO.columns m) (COO.weights m) G.inUnits.coords ∧
+    Holds s (COO.width m+2) (coefficients G ε) := by
   obtain ⟨graph,vector⟩ := MatrixAlgorithms.split
     (l := Edges.unitEnc.encode (⟨n,m,G.inUnits⟩,G.unitWeight))
     (r := vectorEnc.encode (List.ofFn (coefficients G ε))) data
@@ -87,8 +87,15 @@ private theorem locate_spec (zero : s.regs 0 = .inl 0) (row : s.regs 20 = .inl q
   rw [Graph.cells,COO.triples_length,zero_add,outputsSlice_cons] at last
   obtain ⟨len,mat⟩ := COO.unpack_arrays (A := G.inUnits.coords) triples
   simp only [zero_add] at mat
+  exact ⟨len,last.1,mat,vector.2⟩
+
+private theorem locate_spec (zero : s.regs 0 = .inl 0) (row : s.regs 20 = .inl q)
+    (data : OutputsSlice s.mem 0 (preparedEnc.encode (prepared G ε)))
+    (gap : COO.width m+2+m ≤ q) (fit : q < 2^w) (hn : n < 2^w) :
+    ∃ t, Exec w locate s t 14 ∧ Located G ε q t ∧ t.mem = s.mem := by
+  obtain ⟨len,num,mat,coeff⟩ := unpack_prepared data
   obtain ⟨d,run,h,mem⟩ := COO.locate_spec zero len (by omega : COO.width m < 2^w)
-  have read := exec_read (dst := 14) h.h ((congrFun mem _).trans last.1)
+  have read := exec_read (dst := 14) h.h ((congrFun mem _).trans num)
     (by unfold COO.width at gap; omega : COO.height m < 2^w) (decide_eq_true hn)
   have src := (Frame.saved run.within 20 (by decide)).trans row
   refine ⟨_,run.seq <| read.seq <|
@@ -98,7 +105,7 @@ private theorem locate_spec (zero : s.regs 0 = .inl 0) (row : s.regs 20 = .inl q
     ⟨⟨h.one,h.len⟩,h.row,h.col,h.val,rfl,rfl,rfl,?_,?_⟩,mem⟩
   · exact ⟨fun i => (congrFun mem _).trans (mat.row i),
       fun i => (congrFun mem _).trans (mat.col i),fun i => (congrFun mem _).trans (mat.weight i)⟩
-  exact fun i => (congrFun mem _).trans (vector.2 i)
+  exact fun i => (congrFun mem _).trans (coeff i)
 
 private def pointers : Block :=
   .seq (.op (.copy 12 4)) <| .seq (.op (.copy 4 21)) (.op (.copy 13 21))
