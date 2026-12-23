@@ -1,7 +1,7 @@
-import Algorithms.Matrix.Separation.Theory.Oracle
+import Algorithms.Matrix.Separation.Theory.Correct
 import Mathlib.LinearAlgebra.Matrix.Notation
 
-/-! Executable checks for zero columns, repeated pivots and indefinite pairs. -/
+/-! Executable checks for zero columns, singular forms and indefinite pairs. -/
 namespace Tests.Matrix.Separation
 open MatrixAlgorithms.PSD
 
@@ -18,5 +18,12 @@ private def entries {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :=
 -- The first elimination leaves a zero diagonal and a nonzero off-diagonal.
 -- Lift both coordinates of this indefinite pair through the previous pivot.
 #guard entries !![4,2,2;2,1,3;2,3,1] == some [-3/2,-1,4]
+
+example {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (sym : A.transpose = A) :
+    (A.map (fun q => (q : ℝ))).PosSemidef ∨
+    ∃ v : Fin n → ℚ, dotProduct v (A.mulVec v) < 0 := by
+  cases h : separate A with
+  | none => exact .inl ((separate_eq_none sym).mp h)
+  | some v => exact .inr ⟨v,separate_negative sym h⟩
 
 end Tests.Matrix.Separation
