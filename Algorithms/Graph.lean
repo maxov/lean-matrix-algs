@@ -11,8 +11,7 @@ import Algorithms.Graph.Incidence.DegreeAt
 import Algorithms.Graph.Incidence.Encode
 import Algorithms.Graph.MaxFlow.BuildOperators
 import Algorithms.Graph.MaxFlow.Fixed.Complexity
-import Algorithms.Graph.MaxFlow.ResidentGame
-import Algorithms.Graph.MaxFlow.Threshold
+import Algorithms.Graph.MaxFlow.Recovery
 import Algorithms.Graph.Queries.Run
 import Algorithms.Graph.Sweep.Parameters
 import Algorithms.Graph.Sweep.Work

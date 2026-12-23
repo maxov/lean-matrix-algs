@@ -40,7 +40,6 @@ import Computation.Random.Online.Rejection
 import Computation.Random.Online.Risk
 import Computation.Random.Online.Simulation.Terminal
 import Computation.Random.Online.View
-import Computation.Random.Online.WordLimit
 import Computation.Random.Sampling.Inverse.Array
 import Computation.Random.Sampling.Law
 import Computation.Random.Sampling.Prefix

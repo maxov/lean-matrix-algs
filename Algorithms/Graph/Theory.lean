@@ -1,5 +1,6 @@
 import Algorithms.Graph.Basic.Theory.Approximation
 import Algorithms.Graph.Basic.Theory.Parallel
+import Algorithms.Graph.Basic.Theory.Rational
 import Algorithms.Graph.Basic.Theory.Units
 import Algorithms.Graph.Congestion.Theory
 import Algorithms.Graph.Connectivity.Theory.Indexed

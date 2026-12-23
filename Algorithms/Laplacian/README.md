@@ -180,8 +180,8 @@ probability at most 7/K. The [contract](Sparsification/Fixed.lean)
 includes the initial reads, compiled arithmetic, all three random tapes,
 output and halt. For deadline T, every execution uses at most ⌊T/10⌋
 one-bit queries and T+9 changed cells. The width is logarithmic in the
-sum of n, m, K, Y and the root refinement count. The weight spread enters
-the analysis only. See the [public regression](../../Tests/Laplacian/FixedSample.lean).
+sum of n, m, K and Y. Root refinement depends on the weight spread
+only in the instruction count. See the [public regression](../../Tests/Laplacian/FixedSample.lean).
 
 [Machine.near_linear](Sparsification/Work.lean) bounds the connected
 program's clock and changed space by a fixed polylogarithmic factor in
@@ -202,9 +202,18 @@ take 13m+47(m+n)+76 and 31k+32 instructions respectively for k records.
 and the dyadic lower roots through halt. It calls the [Numerics array
 kernel](../Numerics/Approximation/RelativeMap.lean). If W bounds the
 ratio of positive weights and b = ⌈log₂⌈32W/ε⌉⌉, it takes at most
-m(13b+63)+52 instructions, with all writes below address 4m+6.
+m(9b+52)+52 instructions, with all writes below address 4m+6.
 
 ## Sparsification and elimination
+
+[Rational halving](Schur/Theory/Preparation.lean) constructs the recursive
+preconditioner directly from an edge list. It aggregates parallel edges,
+retains a star, discards sufficiently light chords and eliminates half the
+vertices. The [sharp comparison](Schur/Theory/Spokes.lean) gives a factor
+of two. See the [triangle and parallel-edge checks](../../Tests/Laplacian/Halving.lean).
+Preparation has a cubic traversal bound. Each query iteration charges at
+most 6n² matrix reads and edits. These are abstract counts for the rational
+implementation. RAM realization remains separate.
 
 [Exact compression](Schur/Coalesce/Work.lean) combines the two orientations of every unordered vertex pair and drops loops and zero totals. With z output edges, the result preserves every quadratic form and satisfies $z\le\min(m,n(n-1)/2)$. It costs at most $52+20n^2+17m+14z$ including halt. The algorithm uses quadratic space. The edge bound can be attained on a complete graph.
 

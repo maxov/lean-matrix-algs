@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Sparsification.Work
+import Algorithms.Laplacian.Sparsification.Width
 
 /-! No matrix, spectral comparison, scores, sign table or random seed is
 supplied to the program. The clock and width cover the entire request. -/
