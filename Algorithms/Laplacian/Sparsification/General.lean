@@ -32,6 +32,13 @@ def setup : BatchCode := .seq (.op (.const 21 (.word 0))) (.op (.const 2 (.word 
 def program : Flat.Block 32 :=
   .seq (.cpu (setup d)) (.branch (Algebraic.belowLength 21 2) (positive d) (.cpu .skip))
 
+theorem program_size : (program d).size = 4 + (extend 0 0 0).size + projection.size + (expanded d).body.size := by
+  simp only [program,positive,Flat.Block.size,call,Registers.size]
+  have same : (extend d.n d.m d.Y).size = (extend 0 0 0).size := rfl
+  rw [same]
+  change 2+(0+(_+(_+_))+2) = _
+  omega
+
 theorem uniform : Parameters.Uniform Dimensions.bank program := by
   obtain ⟨hn,hm,hk,hy⟩ := Dimensions.args
   have middle : Parameters.Uniform Dimensions.bank (fun d => (expanded d).body) :=

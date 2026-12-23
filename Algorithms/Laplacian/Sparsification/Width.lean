@@ -65,11 +65,12 @@ theorem space_of_required (hw : d.required < 2^w) (roots : prepareBits W (1/2)+1
 It is a cost parameter only. -/
 def scale (W : ℝ) := d.size + (prepareBits W (1/2)+1)
 
-theorem rooms (P : Driver r) (i : ℕ) :
+theorem rooms_with (P : Driver r) (i : ℕ) {extra : Dimensions → ℕ}
+    (size : Polynomial Dimensions.size extra) :
     ∃ D, ∀ (d : Dimensions) (W : ℝ),
       let w := width (d.scale W) D
-      width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w W := by
-  obtain ⟨c,cap⟩ := Parameters.fits poly
+      width d.size i ≤ w ∧ P.code.size < 2^w ∧ extra d < 2^w ∧ d.Space w W := by
+  obtain ⟨c,cap⟩ := Parameters.fits (poly.add size)
   refine ⟨c+i+1+(P.code.size.log2+1),?_⟩
   intro d W
   let D := c+i+1+(P.code.size.log2+1)
@@ -82,10 +83,19 @@ theorem rooms (P : Driver r) (i : ℕ) :
   have small : (d.scale W).log2+1 ≤ w := Nat.le_mul_of_pos_left _ (by unfold D; omega)
   have pc : P.code.size.log2+1 ≤ w :=
     (show P.code.size.log2+1 ≤ D by unfold D; omega).trans (Nat.le_mul_of_pos_right _ (by omega))
+  have enough : d.required + extra d < 2^w := cap d w (room c (by unfold D; omega))
   refine ⟨room i (by unfold D; omega),Nat.lt_log2_self.trans_le
-    (Nat.pow_le_pow_right (by decide) pc),space_of_required d (cap d w (room c (by unfold D; omega))) ?_⟩
+    (Nat.pow_le_pow_right (by decide) pc),(Nat.le_add_left ..).trans_lt enough,
+    space_of_required d ((Nat.le_add_right ..).trans_lt enough) ?_⟩
   exact (Nat.le_add_left _ d.size).trans_lt
     (Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) small))
+
+theorem rooms (P : Driver r) (i : ℕ) :
+    ∃ D, ∀ (d : Dimensions) (W : ℝ),
+      let w := width (d.scale W) D
+      width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w W := by
+  obtain ⟨D,ok⟩ := rooms_with P i (Polynomial.const 0)
+  exact ⟨D,fun d W => ⟨(ok d W).1,(ok d W).2.1,(ok d W).2.2.2⟩⟩
 
 end Dimensions
 
