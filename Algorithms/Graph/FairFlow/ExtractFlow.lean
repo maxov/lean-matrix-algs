@@ -34,6 +34,18 @@ local notation "size" => rowPitch A.card (arcCount G A c nn) ps.length
 def extractFlow (V E : Type) [Fintype V] [Fintype E] (b p o q dst : ℕ) : Block :=
   .seq (scanMatch V E p o (1/(12*roundConductance b))) (finishForest V E o q dst)
 
+private theorem FlowAt.ordinaryPrefix {cap : Option Bool → V → ℝ}
+    {nonneg : ∀ i v, v ∈ A → 0 ≤ cap i v} {levels : ℕ} {mem : ℕ → Cell}
+    (flow : FlowAt G A cap nonneg y p (rowPitch A.card (arcCount G A cap nonneg) levels) mem) :
+    let stride := rowPitch A.card (arcCount G A cap nonneg) levels
+    count ≤ stride ∧ OutputsSlice mem (Segment.page p stride 19)
+      ((ordinaryKeys G A).map (fun e => .inr (y (.inl e)))) := by
+  have len := arc_length (G := G) nonneg
+  rw [List.length_append,ordinary,List.length_map] at len
+  rw [FlowAt,edge_keys,List.map_append,List.map_map] at flow
+  exact ⟨by have := (pitch_bounds A.card (arcCount G A cap nonneg) levels).2.2; omega,
+    (splitCells flow).1⟩
+
 theorem ProposalStart.extract (start : ProposalStart s a pool A.card N j side (z+N) ps.length)
     (weights : IndexedWeights G ord a w s)
     (parent : OutputsSlice s.mem j (Network.vertices enumV A))
@@ -48,19 +60,14 @@ theorem ProposalStart.extract (start : ProposalStart s a pool A.card N j side (z
     (active : OutputsSlice s.mem z (flags A W)) (weight : OutputsSlice s.mem k (charges G P A))
     (split : OutputsSlice s.mem side (flags A L))
     (cut : OutputsSlice s.mem (z+N) (flags A (leaves S)))
-    (flow : OutputsSlice s.mem (Segment.page (p+3) size 19)
-      ((edges G ord (regionOrder A) c nn).map (fun e => .inr (y e))))
+    (flow : FlowAt G A c nn y (p+3) size s.mem)
     (empty : Reserved G q w s.mem) :
     ∃ t, ExecWithin w (extractFlow V E b p o q dst) s t
         ((90*G.regionSize A+81)+(73+useRate b*G.regionSize A)) ∧
       OutputsSlice t.mem dst (localCells A (transfersIn G P A W L φ S y)) ∧
       (∀ i ∈ ([0,1,22] : List Reg), t.regs i = s.regs i) ∧
       ∀ i, i < dst ∨ o+forestSpace V E b ≤ i → t.mem i = s.mem i := by
-  have len := arc_length (G := G) nn
-  rw [List.length_append,ordinary,List.length_map] at len
-  have bound : count ≤ size := by
-    have := (pitch_bounds A.card (arcCount G A c nn) ps.length).2.2
-    omega
+  obtain ⟨bound,signed⟩ := flow.ordinaryPrefix
   have r : o+65+2^W₀ ≤ o+forestSpace V E b := by unfold forestSpace; omega
   obtain ⟨he,small⟩ := game_accuracy g.pos (confidence b b)
   have hp := (parameters g.pos (confidence b b)).1
@@ -68,8 +75,6 @@ theorem ProposalStart.extract (start : ProposalStart s a pool A.card N j side (z
   have scale : ((1/(12*roundConductance b) : ℚ) : ℝ) = 1/(12*φ) := by
     push_cast
     rw [roundConductance_eq]
-  rw [edge_keys,List.map_append,List.map_map] at flow
-  have signed := (splitCells flow).1
   have mass : OutputsSlice s.mem k (Traversal.column A (G.rootWeight P A)) := by
     rw [Traversal.column_eq]; exact weight
   obtain ⟨v,read,records,nil,one,addr,rest⟩ := start.scan

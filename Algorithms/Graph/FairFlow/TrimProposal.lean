@@ -93,7 +93,7 @@ theorem trimProposal_spec (g : G.Input b)
     TrimPrep G ord b q a w (trimRate b) endAt
       (WithTests G endAt w (HasTrimArcs G b)) (TrimCut G b) (trimProposal endAt b) := by
   intro ps l x xs ys y d rounds fr data _
-  have le : l.limit ≤ bound (top+N+N) N b := by rw [fr.layoutEq]; exact fits_level _ fr.level
-  exact fr.trimProposal g data (by unfold Layout.supply; omega)
+  have := fr.supply_le
+  exact fr.trimProposal g data (by omega)
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -74,8 +74,8 @@ theorem CompactTrims.prune (h : CompactTrims G order b q a w H endAt
       (.seq (trimWorkspace (runPrune b endAt)) game) := by
   apply h.prepend
   intro ps l x xs ys y d frame data
-  have le : l.limit ≤ bound (top+N+N) N b := by rw [frame.layoutEq]; exact fits_level _ frame.level
-  have := card_le_univ x.vertices
-  exact frame.prune data (by unfold Layout.supply; omega)
+  have size := Nat.mul_le_mul_left 4 (card_le_univ x.vertices)
+  have fit := Nat.add_le_add_right (Nat.add_le_add frame.supply_le size) N
+  exact frame.prune data (fit.trans space)
 
 end GraphAlgorithms.Congestion.Network.Traversal

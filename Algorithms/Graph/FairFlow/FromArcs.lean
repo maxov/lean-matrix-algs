@@ -19,7 +19,6 @@ local notation "size" => rowPitch U.card m ps.length
 open RAMLib.Registers
 variable {b : ℕ} {factor : ℚ}
 local notation "answer" => candidate G b ps U c nn
-local notation "ord" => Equiv.symm (Fintype.equivFin E)
 
 def solverSlots : Fin 11 ↪ Reg :=
   ⟨![19,1,21,20,18,5,6,7,8,9,10],by unfold Function.Injective; decide⟩
@@ -38,8 +37,7 @@ theorem fromArcs_spec (pos : 0 < b) (depth : ps.length ≤ b)
         (setupTime U.card ps.length+1+10*G.scheduledFee b ps U c factor)) ∧
       t.mem (p+24+59) = .inr 1 ∧
       OutputsSlice t.mem (Segment.page p size 17) (flags U (leaves answer.1)) ∧
-      OutputsSlice t.mem (Segment.page p size 19)
-        ((edges G ord (regionOrder U) c nn).map (fun i => .inr (answer.2 i))) ∧
+      FlowAt G U c nn answer.2 p size t.mem ∧
       (∀ j, j < p ∨ a+N ≤ j → t.mem j = s.mem j) ∧
       t.regs 19 = .inl p ∧ t.regs 1 = .inl 1 ∧ t.regs 21 = .inl U.card ∧
       t.regs 20 = .inl m ∧ t.regs 6 = .inl size := by

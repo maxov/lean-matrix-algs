@@ -109,7 +109,7 @@ theorem numerical_rows (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
     {t : ℝ} {F : Side ℝ vs} (cert : Clipping.Certificate vs es G.src G.dst G.weight t F)
     (y : Exit 25) (ok : (roundedNetwork G.src G.dst cert).ApproxOutput y) :
     ∃ loss, NumericalRows G edges hn conn cert y loss ∧ loss ≤ 3*((n:ℝ)^5)⁻¹ := by
-  obtain ⟨base,ps,rows,len,_,approx,_⟩ := ok
+  obtain ⟨base,ps,rows,len,approx⟩ := ok.rows
   obtain ⟨loss,h,bound⟩ := numerical_layout G edges hn conn pos cert ps len approx
   exact ⟨loss,⟨base,ps,rows,len,h⟩,bound⟩
 

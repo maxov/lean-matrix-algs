@@ -16,11 +16,15 @@ variable [DecidableEq V] [Fintype E] [DecidableEq E] {order : Fin m ≃ E}
 local notation "top" => Incidences.limit a N m
 variable {ps : List (V → V)} {l : Layout (Fintype.card V)} {x : Region V b (confidence b b)}
 
+theorem Call.limit_le (h : Call G order q a w endAt ps l x s) :
+    l.limit ≤ bound (top+N+N) N b := by
+  rw [h.layoutEq]
+  exact fits_level _ h.level
+
 theorem Call.bounds (h : Call G order q a w endAt ps l x s) :
     a ≤ top ∧ top+N+N ≤ l.base ∧ l.limit ≤ endAt ∧ l.Fits w := by
-  have hi := (fits_level N h.level).trans h.limit
-  rw [h.layoutEq]
-  exact ⟨h.weights.addr,by simp only [layout]; omega,hi,hi.trans_lt h.room⟩
+  have hi := h.limit_le.trans h.limit
+  exact ⟨h.weights.addr,by rw [h.layoutEq]; simp only [layout]; omega,hi,hi.trans_lt h.room⟩
 
 theorem Call.row_end (h : Call G order q a w endAt ps l x s) (r : Fin (gameRounds b K)) :
     drawBase q b N ps.length (depth b-x.remaining)+r.val*N+N ≤ a-3 := by

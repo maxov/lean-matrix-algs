@@ -67,18 +67,17 @@ theorem Active.right {tape : Fin (d+1) → Draw V b k}
         fun i _ hi => rest i (by simp at hi; omega),out,z,
         fun i g f => (rest i (by omega)).trans (keep i g)⟩)
   have run : ExecWithin w rightWeight s t (49*G.regionSize A+49) := go
-  simp only [List.map_cons,List.map_nil,List.cons.injEq] at regs
+  have restored := List.map_eq_map_iff.mp regs
+  have untouched := Frame.savedList run [0,1,16,18,19] (by decide)
   have same (i) (g : i < start ∨ l.out ≤ i) (f : i < l.tmp ∨ l.limit ≤ i) :
       t.mem i = s.mem i := (congrFun restore.mem_eq _).trans (safe i g f)
   refine ⟨t,run,⟨active.data.keep ?_ (fun i low hi => same i (.inr low) (.inl (by omega))),
     Stack.Records.keep active.tail ptr (fun i _ hi => same i (.inl hi) (.inl (by change i < start at hi; omega))),
-    regs.2.1.trans active.len,active.fits⟩,⟨(Frame.saved run 15 (by decide)).trans wt.depth,
-    (restore.reg 11 (by decide)).trans zero,regs.2.2.1.trans wt.parent⟩,
-    ⟨⟨regs.2.2.2.1.trans marked.base,?_⟩,(restore.reg 9 (by decide)).trans weight⟩,?_⟩
-  · intro i hi
-    simp at hi
-    rcases hi with rfl|rfl|rfl|rfl|rfl|rfl
-    all_goals first | exact regs.1 | exact Frame.saved run _ (by decide)
+    (restored 2 (by decide)).trans active.len,active.fits⟩,⟨(Frame.saved run 15 (by decide)).trans wt.depth,
+    (restore.reg 11 (by decide)).trans zero,(restored 8 (by decide)).trans wt.parent⟩,
+    ⟨⟨(restored 6 (by decide)).trans marked.base,?_⟩,(restore.reg 9 (by decide)).trans weight⟩,?_⟩
+  · have kept := List.forall_mem_append.mpr ⟨restored,untouched⟩
+    exact fun i hi => kept i (List.subset_def.mp (by decide +kernel) hi)
   · intro v hv
     have tmp : l.tmp = l.mask+n := rfl
     exact (same _ (by omega) (by omega)).trans (marked.mask v hv)

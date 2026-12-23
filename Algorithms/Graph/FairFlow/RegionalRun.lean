@@ -38,6 +38,19 @@ theorem accept (ok : G.ComputedCall a b ps U c nn) :
   rw [← eq]
   exact good
 
+/-- The flow remains on the solver page in live-edge order while the cut is copied. -/
+def FlowAt (G : Network V E) (U : Finset V) (c : Option Bool → V → ℝ)
+    (nn : ∀ i v, v ∈ U → 0 ≤ c i v) (f : E ⊕ (Option Bool × V) → ℝ)
+    (p stride : ℕ) (mem : ℕ → Cell) : Prop :=
+  OutputsSlice mem (Segment.page p stride 19)
+    ((edges G ord (regionOrder U) c nn).map (fun i => .inr (f i)))
+
+omit [DecidableEq E] in
+theorem FlowAt.keep {f : E ⊕ (Option Bool × V) → ℝ} {stride : ℕ} {mem after : ℕ → Cell}
+    (flow : FlowAt G U c nn f p stride mem) (same : ∀ i, p ≤ i → after i = mem i) :
+    FlowAt G U c nn f p stride after :=
+  Record.keepSlice flow (fun i hi _ => same i (by unfold Segment.page at hi; omega))
+
 theorem run (f : Fin 6 ↪ Fin r) (pos : 0 < b) (depth : ps.length ≤ b)
     (ok : G.ComputedCall a b ps U c nn) (h : Prepared G b ps U c nn a p s.mem)
     (room : p+Segment.space pitch ≤ 2^w)
@@ -45,8 +58,7 @@ theorem run (f : Fin 6 ↪ Fin r) (pos : 0 < b) (depth : ps.length ≤ b)
     ∃ t, ExecWithin w (Balance.segmentProgram f) s t (10*G.scheduledFee b ps U c a) ∧
       t.mem (p+24+59) = .inr 1 ∧
       OutputsSlice t.mem (Segment.page p pitch 17) (flags U (leaves answer.1)) ∧
-      OutputsSlice t.mem (Segment.page p pitch 19)
-        ((edges G ord (regionOrder U) c nn).map (fun i => .inr (answer.2 i))) ∧
+      FlowAt G U c nn answer.2 p pitch t.mem ∧
       (∀ j, j < p ∨ p+Segment.space pitch ≤ j → t.mem j = s.mem j) ∧
       ∀ i, (∀ j, f j ≠ i) → t.regs i = s.regs i := by
   have le : 0 < δ := by unfold precision inverseLimit; positivity

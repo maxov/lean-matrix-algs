@@ -29,28 +29,21 @@ def pairTarget : Routine.Target inputs where
     exact (List.mem_append.mp (show u ∈ vectorEnc.encode (List.ofFn a.x) ++
       vectorEnc.encode (List.ofFn a.y) from hu)).elim (valid a.x _) (valid a.y _)
 
-def storedMap (e : Scalar f) : Routine inputs inputs (replace f) where
-  code := (load.andThen (map e)).code
-  cost := (load.andThen (map e)).cost
-  effect := (load.andThen (map e)).effect
-  call := by
-    rintro w a s h
-    obtain ⟨t,exec,out,eff⟩ := (load.andThen (map e)).call w a s h
-    refine ⟨_,exec,?_,eff⟩
-    obtain ⟨d,first,last⟩ := eff
-    change Frame Set.univ ∅ s d at first
-    change vectorFrame d t at last
-    change pairReady w (replace f a) t at out
-    have old := MatrixAlgorithms.split (l := vectorEnc.encode (List.ofFn a.x))
-      (r := vectorEnc.encode (List.ofFn a.y)) h.2.1
-    rw [vector_length,zero_add] at old
-    have len := (vector_slice.mp old.1).1
-    have rest := last a.n ((first.mem _ (by simp)).trans len)
-    refine ⟨out.1.zero,?_,h.2.2.1,(pair_length _).le.trans ((pair_length a).ge.trans h.2.2.2)⟩
-    apply joinSlices (l := vectorEnc.encode (List.ofFn (replace f a).x))
-      (r := vectorEnc.encode (List.ofFn a.y)) (vector_slice.mpr ⟨out.1.length,out.1.values⟩)
-    rw [vector_length,zero_add]
-    exact fun j hj => (rest _ (by simp only [replace]; omega)).trans ((first.mem _ (by simp)).trans (old.2 j hj))
+def storedMap (e : Scalar f) : Routine inputs inputs (replace f) := by
+  refine ((load.andThen (map e)).call.view ?_).routine
+  rintro w a s t ⟨_,cells,wide,size⟩ ⟨left,_,right,_⟩ ⟨d,loaded,mapped⟩
+  refine ⟨left.zero, ?_, wide, by rw [pair_length] at size ⊢; exact size⟩
+  rw [← loaded.mem_eq] at cells
+  obtain ⟨x,y⟩ := MatrixAlgorithms.split (l := vectorEnc.encode (List.ofFn a.x))
+    (r := vectorEnc.encode (List.ofFn a.y)) cells
+  rw [vector_length, zero_add] at y
+  have rest := mapped a.n (vector_slice.mp x).1
+  -- Both vectors have live values. Only the right length word needs the frame.
+  have keepLength := rest (a.n+1) (.inr (Nat.add_comm 1 a.n).le)
+  apply joinSlices (l := vectorEnc.encode (List.ofFn (replace f a).x))
+    (r := vectorEnc.encode (List.ofFn a.y)) (vector_slice.mpr ⟨left.length,left.values⟩)
+  rw [vector_length, zero_add, replace]
+  exact vector_slice.mpr ⟨keepLength.trans (vector_slice.mp y).1, right⟩
 
 def reloadSum (p : Scalar f) (q : Scalar g) := (storedMap p).via load ((collect q).andThen save)
 

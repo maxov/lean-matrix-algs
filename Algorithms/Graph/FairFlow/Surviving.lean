@@ -50,10 +50,10 @@ def Resupplied (G : Network V E) (b : ℕ) : GameMemory V :=
 theorem prepareSurvivors (space : bound (top+N+N) N b+roundRegs.length+N+N ≤ endAt) :
     TrimPrep G order b q a w 158 endAt (Pruned G b) (Resupplied G b) resupply := by
   intro ps l x xs ys y d rounds frame data _
-  have le : l.limit ≤ bound (top+N+N) N b := by rw [frame.layoutEq]; exact fits_level _ frame.level
-  have := card_le_univ x.vertices
-  obtain ⟨v,go,fr,bits,keep⟩ := frame.survivors data (by unfold Layout.supply; omega)
-  obtain ⟨u,run,f,out,safe⟩ := fr.supplyFor sdiff_subset bits (by unfold Layout.supply; omega)
+  have size := card_le_univ x.vertices
+  have fit := (Nat.add_le_add (Nat.add_le_add frame.supply_le size) size).trans space
+  obtain ⟨v,go,fr,bits,keep⟩ := frame.survivors data fit
+  obtain ⟨u,run,f,out,safe⟩ := fr.supplyFor sdiff_subset bits ((Nat.le_add_right ..).trans fit)
   exact ⟨u,(go.seq run).mono (by omega),f,out,fun j hj => (safe j hj).trans (keep j hj)⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -97,11 +97,8 @@ theorem MaskFor.of_replies {P : Background V} (stable : StableAbove P endAt)
   rintro ps l x xs ys s ⟨h,extra⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩
-  have fit : l.layers+x.vertices.card ≤ endAt := by
-    have le : l.limit ≤ bound (top+N+N) N b := by rw [h.layoutEq]; exact fits_level _ h.level
-    have sz : l.layers = l.limit+10+1 := rfl
-    have := card_le_univ x.vertices
-    omega
+  have fit : l.layers+x.vertices.card ≤ endAt :=
+    (Nat.add_le_add (Nat.add_le_add_right fr.limit_le 11) (card_le_univ _)).trans room
   obtain ⟨t,go,out,stored,safe⟩ := fr.beginGame_spec fit
   exact ⟨t,go,⟨⟨out.toCall,out.toPositioned⟩,stored,stable ps _ _ extra (fun j hj => safe j (.inr hj))⟩,out.active,out.weighed,safe⟩
 

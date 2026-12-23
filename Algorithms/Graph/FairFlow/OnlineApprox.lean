@@ -33,6 +33,29 @@ def ApproxOutput (G : Network V E) (y : Exit 25) :=
     ps.length = b+1 ∧ memberships Finset.univ ps = (b+1)*n ∧
     G.Approximates ps k ∧ k ≤ 2^56*(b:ℝ)^7 ∧ G.Evaluates ps k (fairWidth b)
 
+section
+variable {y : Exit 25}
+
+omit [DecidableEq E] in
+/-- Read the returned partition rows and their guarantee for the same partition list. -/
+theorem ApproxOutput.rows (h : G.ApproxOutput y) :
+    y.1 = .inl G.hierarchyBase ∧ ∃ ps : List (V → V),
+      GenericRAM.OutputsSlice y.2.mem G.hierarchyBase
+        (ps.flatMap (Refinement.row (Fintype.equivFin V))) ∧
+      ps.length = G.autoBits+1 ∧
+      G.Approximates ps (qualityBound G.autoBits (confidence G.autoBits G.autoBits)) := by
+  obtain ⟨base,ps,rows,len,_,approx,_⟩ := h
+  exact ⟨base,ps,rows,len,approx⟩
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- The hierarchy starts at least two cells beyond the encoded matrix width. -/
+theorem before_hierarchy (H : Network V E) :
+    MatrixAlgorithms.COO.width (Fintype.card E) + 2 ≤ H.hierarchyBase := by
+  unfold hierarchyBase Traversal.rowsAt Incidences.limit Traversal.directory tableStart signBase
+  omega
+
+end
+
 theorem StoredApproximator.output {s t : Data 25} {tape : G.Sample}
     (h : G.StoredApproximator H endAt s t tape) (base : t.regs 6 = .inl G.hierarchyBase) :
     G.ApproxOutput (t.regs 6,t) :=

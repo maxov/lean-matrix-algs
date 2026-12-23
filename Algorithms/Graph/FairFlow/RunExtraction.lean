@@ -13,7 +13,6 @@ variable {V E : Type} [Fintype V] {G : Network V E}
 variable [DecidableEq V] [Fintype E] [DecidableEq E]
 local notation "N" => Fintype.card V
 local notation "M" => Fintype.card E
-local notation "ord" => Equiv.symm (Fintype.equivFin E)
 local notation "top" => Incidences.limit a N M
 open Regional SC Workspace
 local notation "park" => testLimit endAt b N
@@ -35,13 +34,11 @@ theorem runExtraction (g : G.Input b) (before : dst+roundRegs.length+3*(N+2*M) �
   let pitch := rowPitch x.vertices.card m ps.length
   have budget : Segment.space pitch+N ≤ proposalSpace N M b :=
     proposal_space (U := x.vertices) (c := c) (G := G) h.level.le nn
-  have dim := (pitch_bounds x.vertices.card m ps.length).1
-  have pg := Segment.page_bounds (p+3) pitch 19
-  have levels : ps.length+1 ≤ pitch :=
-    (Nat.le_mul_of_pos_right _ (by omega : 0 < x.vertices.card+3)).trans dim
   have above : endAt ≤ park := by unfold testLimit; omega
   have size := G.induced_size x.vertices
   have nz := h.toCall.vertices
+  have fit := tables.1.fit
+  have levels := Nat.le_mul_of_pos_right (ps.length+1) nz.2
   have card := card_le_univ x.vertices
   have layer : l.layers = l.limit+10+1 := rfl
   have tmp : l.mask+N = l.tmp := rfl
@@ -70,9 +67,6 @@ theorem runExtraction (g : G.Input b) (before : dst+roundRegs.length+3*(N+2*M) �
       have good := (h.ok.2.1.1 W L nn).fair
       have empty := (reserveForest_spec (G := G) room).stable _ u.mem tables.2
         (fun k hk => stable k (by omega))
-      have src : OutputsSlice u.mem (Segment.page (p+3) pitch 19)
-          ((edges G ord (regionOrder x.vertices) c nn).map (fun e => .inr (ans.2 e))) :=
-        pass flow (.inr (by omega))
       obtain ⟨v,run,data,reg,safe⟩ := start.extract (W := W) (L := L) (ps := ps)
         (k := j) (z := l.mask) (dst := dst+roundRegs.length) (p := p) (o := o)
         f.weights f.active.data.head.1 g sub (by omega) good
@@ -81,7 +75,8 @@ theorem runExtraction (g : G.Input b) (before : dst+roundRegs.length+3*(N+2*M) �
         (by omega) (by omega) (by omega) room
         (pass active (.inl (by rw [flags,column_length]; omega)))
         (pass weights (.inl (by rw [charges_length]))) (pass side (.inr le_rfl))
-        (pass cut (.inl (by rw [flags,column_length]; omega))) src empty
+        (pass cut (.inl (by rw [flags,column_length]; omega)))
+        (flow.keep (fun k hk => stable k (by omega))) empty
       exact ⟨v,run,reg,fun a ha => safe a (by omega),data⟩)
   refine ⟨t,go.mono ?_,frame,⟨nn,out⟩,keep⟩
   rw [extractionRate,regionCharge,Nat.add_mul,Nat.mul_add]

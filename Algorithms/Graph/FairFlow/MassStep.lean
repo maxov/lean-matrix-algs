@@ -102,19 +102,14 @@ theorem RoundFrame.measureMass (h : live i s) (lt : i < T) (sub : y.active ⊆ x
     (congrFun rest.mem_eq _).trans (keep _ (by omega) (by omega))
   have atPtr : t.mem l.header = .inl r :=
     (congrFun rest.mem_eq _).trans ((keep _ (by omega) (by omega)).trans addr)
-  have fr := Frame.savedList go [0,1,14,16,17,18,19] (by decide)
-  have k := List.map_eq_map_iff.mp (regs.trans saved)
+  have untouched := Frame.savedList go [0,1,14,16,17,18,19] (by decide)
+  have restored := List.map_eq_map_iff.mp (regs.trans saved)
+  have kept := List.forall_mem_append.mpr ⟨restored,untouched⟩
   refine ⟨t,go,h.retain ?_ ?_ (fun j hj => safe j (by omega)),
     (rest.reg 10 (by decide)).trans mass,⟨⟨ls,r,hist,len,atPtr,eq,?_,space⟩,
     flags_keep mask (fun j hj => safe j (by omega))⟩,safe,r,atPtr,low,space,by rw [rest.mem_eq]; exact out⟩
-  · intro j hj
-    simp [savedRound] at hj
-    rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    all_goals first | exact k _ (by decide) | exact fr _ (by decide)
-  · intro j hj
-    simp at hj
-    rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl
-    all_goals first | exact k _ (by decide) | exact fr _ (by decide)
+  · exact fun j hj => kept j (List.subset_def.mp (by decide +kernel) hj)
+  · exact fun j hj => kept j (List.subset_def.mp (by decide +kernel) hj)
   rw [rest.mem_eq]
   exact Algebraic.Record.keepSlice data (fun j a b => keep j (by omega) (by omega))
 

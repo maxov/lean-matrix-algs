@@ -35,7 +35,7 @@ theorem compose_spec {m n k tmp tmp' depth depth' : ℕ} {a c : Cells}
     rw [link_length] at mat
     have dim : d.mem p = .inl k := (rest p (by omega)).trans (unpack data).dim
     let e := (((d.set 2 (.inl m)).set 5 (.inl (u+m))).set 7 (.inl k)).set 5 (.inl (u+m+k))
-    obtain ⟨t,move,_,answer,_,frame⟩ := copy_spec (s := e) (p := u) (q := u+m+k) (src := 5)
+    obtain ⟨t,move,_,answer,regs,frame⟩ := copy_spec (s := e) (p := u) (q := u+m+k) (src := 5)
       (z := fun i => .inr (B (A x) i)) ⟨args.one,rfl⟩ args.dest rfl
       (by decide) (by omega : m < 2^w) (by omega) (by omega) (by omega) out (fun _ => rfl)
     have last : Exec w copyResult d t (4+(1+(m*7+2))) := by
@@ -47,7 +47,9 @@ theorem compose_spec {m n k tmp tmp' depth depth' : ℕ} {a c : Cells}
           (by omega) (decide_eq_true (show k < 2^w by omega))).seq <|
         (exec_wordAdd (u := u+m) (v := k) rfl rfl (by omega)).seq move
     refine ⟨t,(run.seq last.within).mono (by dsimp only; omega),answer,
-      keep.trans (preserves last.within (by decide)),?_⟩
+      keep.trans (show Preserves d t from fun i hi => (of_keep regs i hi).trans (by
+        have apart : ∀ j : Reg, Live j → j ≠ 2 ∧ j ≠ 5 ∧ j ≠ 7 := by decide +kernel
+        simp [e,Data.set,(apart i hi).1,(apart i hi).2.1,(apart i hi).2.2])),?_⟩
     intro i hi
     exact (frame i (by omega)).trans (rest i (by omega))
 

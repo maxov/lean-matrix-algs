@@ -1,4 +1,3 @@
-import Algorithms.Machine.Memory.Footprint
 import Algorithms.Machine.Algebraic.Allocation
 import Algorithms.Machine.Algebraic.Arithmetic
 import Algorithms.Machine.Algebraic.Array

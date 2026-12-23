@@ -50,8 +50,7 @@ theorem ArcInput.proposal (h : ArcInput s pool a k p N A.card) (sub : U ⊆ A)
         (proposalTime G A U ps.length m+10*G.scheduledFee b ps U c factor) ∧
       t.mem (p+24+59) = .inr 1 ∧
       OutputsSlice t.mem (Segment.page p size 17) (flags U (leaves answer.1)) ∧
-      OutputsSlice t.mem (Segment.page p size 19)
-        ((edges G ord (regionOrder U) c nn).map (fun i => .inr (answer.2 i))) ∧
+      FlowAt G U c nn answer.2 p size t.mem ∧
       (∀ x, x < p ∨ r ≤ x → t.mem x = s.mem x) ∧
       t.regs 19 = .inl p ∧ t.regs 1 = .inl 1 ∧ t.regs 21 = .inl U.card ∧
       t.regs 20 = .inl m ∧ t.regs 6 = .inl size := by

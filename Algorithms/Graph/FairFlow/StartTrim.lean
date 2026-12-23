@@ -62,9 +62,7 @@ theorem RoundFrame.supply (h : live T s) (sub : y.active ⊆ x.vertices)
 theorem prepareSupply (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :
     TrimPrep G order b q a w 91 endAt (represented G endAt) (Supplied G) startTrim := by
   intro ps l x xs ys y d rounds fr state legal
-  have le : l.limit ≤ bound (top+N+N) N b := by rw [fr.layoutEq]; exact fits_level _ fr.level
-  have size := card_le_univ x.vertices
-  exact fr.supply legal.subset state.2 (by unfold Layout.supply; omega)
+  exact fr.supply legal.subset state.2 ((Nat.add_le_add fr.supply_le (card_le_univ _)).trans space)
 
 theorem Trims.supplied (h : Trims G order b q a w H endAt (Supplied G) game)
     (space : bound (top+N+N) N b+roundRegs.length+N ≤ endAt) :

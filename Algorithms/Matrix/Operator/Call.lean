@@ -103,31 +103,36 @@ theorem twoQueries (op : Implements code a B cost) (h : Header s n)
     ∃ t, ExecWithin w (twice code) s t (cost x + cost (B x) + 7*n+14) ∧
       Holds t u (B (B x)) ∧ Holds t q (B x) ∧ OutputsSlice t.mem p a ∧ Preserves s t ∧
       Frame (M := real) Set.univ (Set.Ico q (q+n) ∪ Set.Ico u (u+n)) s t := by
-  have qs := space.vec
-  have room := space.room
+  have nFit := (Nat.le_add_left n u).trans_lt space.room
+  have uFit := (Nat.le_add_right u n).trans_lt space.room
+  have q_le_u := (Nat.le_add_right q n).trans space.vec
   obtain ⟨d,first,_,out,keep,frame⟩ := op.invoke_spec h h.rows pa src dst
     (by decide) (by decide) (by decide) space data vec
   have hd := h.keep keep
   obtain ⟨e,start,head,rs,rd,saved,mem⟩ := point_spec hd hd.rows
     ((keep 18 (by decide)).trans dst) ((keep 17 (by decide)).trans src)
-    (by decide) (by decide) (by omega : n < 2^w) (by omega) (by omega)
-  obtain ⟨f,moved,_,request,_,rest⟩ := copy_spec (z := fun i => .inr (B x i))
-    head rd rs (by decide) (by omega : n < 2^w) (by omega) room.le (by omega)
+    (by decide) (by decide) nFit uFit (q_le_u.trans_lt uFit)
+  obtain ⟨f,moved,_,request,regs,rest⟩ := copy_spec (z := fun i => .inr (B x i))
+    head rd rs (by decide) nFit (space.vec.trans uFit.le) space.room.le (.inr q_le_u)
     (fun i => (congrFun mem _).trans (out i)) (fun _ => rfl)
-  have live := (keep.trans saved).trans (preserves moved.within (show saves (copy 5) from by decide))
+  have live := (keep.trans saved).trans (of_keep regs)
   have hf := h.keep live
-  have mat : OutputsSlice f.mem p a := keepSlice data fun i hi =>
-    (rest _ (by omega)).trans ((congrFun mem _).trans (frame _ (by omega)))
-  obtain ⟨t,second,_,result,last,final⟩ := op.invoke_spec hf hf.rows ((live 16 (by decide)).trans pa)
-    ((live 17 (by decide)).trans src) ((live 18 (by decide)).trans dst)
-    (by decide) (by decide) (by decide) space mat (show Holds f q (B x) from request)
-  refine ⟨t,(first.seq (start.within.seq (moved.within.seq second))).mono (by omega),result,
-    fun i => (final _ (by omega)).trans (request i),
-    keepSlice mat (fun i hi => final _ (by omega)),live.trans last,⟨by simp,?_⟩⟩
+  have unchanged {i : ℕ} (hq : i < q ∨ q+n ≤ i) (hu : i < u ∨ u+n ≤ i) :
+      f.mem i = s.mem i := (rest i hq).trans ((congrFun mem i).trans (frame i hu))
+  have beforeBuffer {b len base i : ℕ} (ends : b+len ≤ base) (hi : i < len) :
+      b+i < base ∨ base+n ≤ b+i := .inl ((Nat.add_lt_add_left hi b).trans_le ends)
+  have mat : OutputsSlice f.mem p a := keepSlice data fun _ hi =>
+    unchanged (beforeBuffer sep hi) (beforeBuffer space.mat.le hi)
+  obtain ⟨t,second,_,result,last,final⟩ := op.invoke_spec (x := B x) hf hf.rows
+    ((live 16 (by decide)).trans pa) ((live 17 (by decide)).trans src) ((live 18 (by decide)).trans dst)
+    (by decide) (by decide) (by decide) space mat request
+  have run := first.seq (start.within.seq (moved.within.seq second))
+  refine ⟨t,run.mono (by omega),result,
+    fun i => (final _ (beforeBuffer space.vec i.isLt)).trans (request i),
+    keepSlice mat (fun _ hi => final _ (beforeBuffer space.mat.le hi)),live.trans last,⟨by simp,?_⟩⟩
   intro i hi
-  simp at hi
-  exact (final _ (by omega)).trans ((rest _ (by omega)).trans ((congrFun mem _).trans
-    (frame _ (by omega))))
+  simp only [Set.mem_union, Set.mem_Ico, not_or, not_and_or, not_le, not_lt] at hi
+  exact (final i hi.2).trans (unchanged hi.1 hi.2)
 
 end Square
 end

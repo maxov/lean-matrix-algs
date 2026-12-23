@@ -39,14 +39,12 @@ theorem ProposalStart.matching (start : ProposalStart s a pool A.card N j z d ps
       t.regs 0 = .inl 0 ∧ t.regs 1 = .inl 1 ∧ t.regs 22 = .inl z ∧
       t.regs 6 = .inl size ∧ t.regs 23 = .inl m ∧
       OutputsSlice t.mem d (flags A (leaves ans.1)) ∧
-      OutputsSlice t.mem (Segment.page (p+3) size 19)
-        ((edges G ord (regionOrder A) c nn).map (fun i => .inr (ans.2 i))) ∧
+      FlowAt G A c nn ans.2 (p+3) size t.mem ∧
       ∀ i, (i < d ∨ d+A.card ≤ i) → i < p ∨ r ≤ i → t.mem i = s.mem i := by
   have fit := tables.fit
   have page := pitch_bounds A.card m ps.length
   have v : A.card+3 ≤ (ps.length+1)*(A.card+3) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
   have lim := Nat.le_mul_of_pos_right (ps.length+1) (by omega : 0 < N)
-  have pg := Segment.page_bounds (p+3) size 19
   obtain ⟨u,go,input,count,src,first,depth,save,fr⟩ := start.openMatch_spec
     weights.addr gap lo low (p := p) (by omega) (by omega : ps.length+1 < 2^w) (by omega)
   have keys : OutputsSlice u.mem j (Network.vertices enumV A) := by
@@ -74,7 +72,7 @@ theorem ProposalStart.matching (start : ProposalStart s a pool A.card N j z d ps
     (by omega : p+3+Segment.space size ≤ 2^w)
   rw [Rat.cast_add,Rat.cast_one,roundTolerance_eq] at run
   refine ⟨t,(go.within.seq (run.seq finish)).mono (by omega),nil,unit,dest,pitch,number,out,
-    Algebraic.Record.keepSlice flow (fun i hi _ => rest i (by omega)),?_⟩
+    flow.keep (fun i hi => rest i (by omega)),?_⟩
   exact fun i away hx => (rest i away).trans ((safe i (by omega)).trans (fr i (by omega)))
 
 end GraphAlgorithms.Congestion.Network.Regional

@@ -49,14 +49,17 @@ def Implements (code : Block) (a : Cells) (A : Vec n →ₗ[ℝ] Vec m) (cost : 
     ∃ t, ExecWithin w code s t (cost x) ∧ Writes w code s u m ∧
       Holds t u (A x) ∧ Preserves s t ∧ Outside s t u m
 
+theorem of_keep (h : Keep s t) : Preserves s t :=
+  fun i hi => h i ((show ∀ j : Reg, Live j → Protected j by decide +kernel) i hi)
+
 theorem identity (n : ℕ) : Implements (copy 5) [] (LinearMap.id : Vec n →ₗ[ℝ] Vec n)
     (fun _ => 7*n+3) := by
   intro w p q u s x h sp _ vec
   obtain ⟨ha,hx,room⟩ := sp
-  obtain ⟨t,run,confined,out,_,frame⟩ := copy_spec (z := fun i => .inr (x i))
+  obtain ⟨t,run,confined,out,regs,frame⟩ := copy_spec (z := fun i => .inr (x i))
     h.toBounds h.dest h.source (by decide) (by omega : n < 2^w)
     room.le (by omega) (.inl hx) vec (fun _ => rfl)
-  exact ⟨_,run.within.mono (by dsimp; omega),confined,out,preserves run.within (by decide),frame⟩
+  exact ⟨_,run.within.mono (by dsimp; omega),confined,out,of_keep regs,frame⟩
 
 def diag : Block := .seq (.op (.alu .wordAdd 7 ![7,1])) (diagonal 7)
 

@@ -60,9 +60,8 @@ def HasTrimArcs (G : Network V E) (b : ℕ) : GameMemory V :=
 theorem prepareTrimArcs (space : bound (top+N+N) N b+roundRegs.length+3*N ≤ endAt) :
     TrimPrep G order b q a w 252 endAt (Resupplied G b) (HasTrimArcs G b) (buildTrimArcs b) := by
   intro ps l x xs ys y d rounds h data _
-  have le : l.limit ≤ bound (top+N+N) N b := by rw [h.layoutEq]; exact fits_level _ h.level
-  have size := card_le_univ x.vertices
-  have fit : l.supply+3*x.vertices.card ≤ endAt := by unfold Layout.supply; omega
+  have size := Nat.mul_le_mul_left 3 (card_le_univ x.vertices)
+  have fit := (Nat.add_le_add h.supply_le size).trans space
   have sub : G.pruned ps b x.vertices (x.vertices \ y.active) ⊆ x.vertices := by
     rw [pruned_eq]
     exact union_subset sdiff_subset inter_subset_right

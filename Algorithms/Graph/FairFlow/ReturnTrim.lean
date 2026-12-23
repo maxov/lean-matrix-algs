@@ -61,9 +61,7 @@ theorem returnTrim_spec (space : bound (top+N+N) N b+roundRegs.length+N ≤ endA
   have le := h.toCall.bounds.2.2.2.bounds
   have low : l.limit ≤ l.supply := Nat.le_add_right ..
   have tmp : l.tmp = l.mask+N := rfl
-  have size := card_le_univ x.vertices
-  have below : l.limit ≤ bound (top+N+N) N b := by rw [h.layoutEq]; exact fits_level _ h.level
-  have fit : l.supply+x.vertices.card ≤ endAt := by unfold Layout.supply; omega
+  have fit := (Nat.add_le_add h.supply_le (card_le_univ x.vertices)).trans space
   let R := G.pruned ps b x.vertices (x.vertices \ y.active)
   let S := (G.candidate b ps (x.vertices \ R) (trimCaps G (last id ps) x.vertices R b) nn).1
   obtain ⟨v,go,fr,out,keep⟩ := h.withTrim (game := expandCut)

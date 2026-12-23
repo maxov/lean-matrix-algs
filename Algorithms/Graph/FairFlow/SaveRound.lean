@@ -50,10 +50,8 @@ theorem RoundFrame.retain (h : live i s)
     h.active.retain ?_ (fun j _ hj => mem j (by omega)),
     ⟨(k 15 (by decide)).trans h.weighed.depth,(k 11 (by decide)).trans h.weighed.zero,
       (k 8 (by decide)).trans h.weighed.parent⟩⟩
-  intro j hj
-  simp at hj
-  rcases hj with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  all_goals first | exact k _ (by decide) | exact fr _ (by decide)
+  have kept := List.forall_mem_append.mpr ⟨k,fr⟩
+  exact fun j hj => kept j (List.subset_def.mp (by decide +kernel) hj)
 
 theorem RoundFrame.recover {prog : Block} (h : live i s) (go : ExecWithin w prog s t H)
     (saved : savedRound.map t.regs = savedRound.map s.regs)

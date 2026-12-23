@@ -59,8 +59,7 @@ theorem Extracts.transfersWith {P : Background V}
   obtain ⟨input,ptr,caps⟩ := ready
   obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := input.state.1.stored
   rw [show k = j from Sum.inl.inj (addr.symm.trans input.ptr)] at eq
-  have fit := room l x.vertices ls (by rw [fr.layoutEq]; exact fits_level _ fr.level)
-    (len.trans i.isLt.le)
+  have fit := room l x.vertices ls fr.limit_le (len.trans i.isLt.le)
   rw [eq] at fit
   obtain ⟨v,go,frame,base,out,side,keep⟩ := fr.matchProposal g i.isLt.le ptr
     ⟨caps.1,table _ _ caps.2⟩ input.lo

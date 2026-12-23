@@ -84,7 +84,7 @@ theorem from_rows (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
   let H := Work.roundedNetwork G.src G.dst cert
   have input : H.Input (Work.hierarchyDepth n) := by
     simpa only [List.length_finRange] using Work.rounded_input (graph G loopfree) (by simpa using hn) cert
-  obtain ⟨base,ps,rows,len,_,approx,_⟩ := ok
+  obtain ⟨base,ps,rows,len,approx⟩ := ok.rows
   let ls := List.finRange ps.length
   let owner := numbered ps
   have size : Fintype.card (Fin n) = (vs).length := by simp

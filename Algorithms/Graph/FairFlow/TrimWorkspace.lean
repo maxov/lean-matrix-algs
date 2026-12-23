@@ -22,6 +22,10 @@ variable {A : Finset V} {y : Position V} {r : ℕ}
 
 def Layout.supply (l : Layout n) := l.limit+roundRegs.length
 
+theorem Call.supply_le (h : Call G order q a w endAt ps l x s) :
+    l.supply ≤ bound (top+N+N) N b+roundRegs.length :=
+  Nat.add_le_add_right h.limit_le _
+
 def trimWorkspace (body : Block) : Block :=
   .seq (.op (.alu .wordAdd 22 ![18,3])) (useWorkspace body)
 

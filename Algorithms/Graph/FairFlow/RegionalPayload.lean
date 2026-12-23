@@ -16,7 +16,6 @@ local notation "m" => arcCount G U c nn
 local notation "size" => rowPitch U.card m ps.length
 
 local notation "answer" => candidate G b ps U c nn
-local notation "ord" => Equiv.symm (Fintype.equivFin E)
 
 def slots : Fin 6 ↪ Fin 11 := ⟨![7,8,4,5,9,10],by
   intro i j
@@ -32,8 +31,7 @@ theorem fromPayload_spec {a : ℚ} (pos : 0 < b) (depth : ps.length ≤ b)
         (setupTime U.card ps.length+1+10*G.scheduledFee b ps U c a) ∧
       t.mem (p+24+59) = .inr 1 ∧
       OutputsSlice t.mem (Segment.page p size 17) (flags U (leaves answer.1)) ∧
-      OutputsSlice t.mem (Segment.page p size 19)
-        ((edges G ord (regionOrder U) c nn).map (fun i => .inr (answer.2 i))) ∧
+      FlowAt G U c nn answer.2 p size t.mem ∧
       (∀ j, j < p ∨ p+Segment.space size ≤ j → t.mem j = s.mem j) ∧
       t.regs 0 = .inl p ∧ t.regs 1 = .inl 1 ∧ t.regs 2 = .inl U.card ∧
       t.regs 3 = .inl m ∧ t.regs 6 = .inl size := by

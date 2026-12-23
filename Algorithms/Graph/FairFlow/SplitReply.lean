@@ -67,8 +67,7 @@ theorem SplitReplies.live {P : Background V} (h : SplitReplies G order b q a w H
   obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := state.1.stored
   have kj : k = j := Sum.inl.inj (addr.symm.trans ptr)
   rw [kj] at eq
-  have fit := room l x.vertices ls (by rw [frame.layoutEq]; exact fits_level _ frame.level)
-    (len.trans r.isLt.le)
+  have fit := room l x.vertices ls frame.limit_le (len.trans r.isLt.le)
   rw [eq] at fit
   obtain ⟨v,go,ready,base,out,safe⟩ := frame.split r.isLt _ _ legal.subset stop ptr lo fit state.2 weights proj
   have input : MatchInput G endAt ps l x.vertices r.val y j ε d.mem :=

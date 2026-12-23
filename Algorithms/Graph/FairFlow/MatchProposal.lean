@@ -40,8 +40,7 @@ def MatchOutput (G : Network V E) (b : ℕ) (ps : List (V → V)) (A W L : Finse
         let size := rowPitch A.card k ps.length
         s.regs 6 = .inl size ∧ s.regs 23 = .inl k ∧
           OutputsSlice s.mem d (flags A (leaves z.1)) ∧
-          OutputsSlice s.mem (Segment.page (p+3) size 19)
-            ((edges G (Fintype.equivFin E).symm (regionOrder A) c nn).map (fun e => .inr (z.2 e)))
+          FlowAt G A c nn z.2 (p+3) size s.mem
 
 theorem RoundFrame.matchProposal (h : live i s) (g : G.Input b) (lt : i ≤ T)
     (ptr : s.regs 22 = .inl (j+x.vertices.card))

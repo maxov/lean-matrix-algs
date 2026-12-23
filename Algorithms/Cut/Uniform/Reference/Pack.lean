@@ -53,12 +53,10 @@ theorem pack_spec {t : ℝ} (hn : 2 ≤ n) {s : Data real 25} {a : ℕ} (ok : H.
     ∃ u, ExecWithin w (pack H a) s u (setupTime N M (K)) ∧
       real.validMove w (u.regs 8) = true ∧ (∃ ps, Packed G H w t a ps (u.regs 8,u)) ∧
       ∀ j, a ≤ j → j < a+n+COO.width m+m → u.mem j = s.mem j := by
-  obtain ⟨_,ps,rows,len,_,approx,_⟩ := ok
+  obtain ⟨_,ps,rows,len,approx⟩ := ok.rows
   have low : Owners.table M ≤ B := by
-    unfold Owners.table Owners.fields Congestion.Network.hierarchyBase
-      Congestion.Network.Traversal.rowsAt Congestion.Network.Incidences.limit
-      Congestion.Network.Traversal.directory Congestion.Network.tableStart
-      Congestion.Network.signBase COO.width COO.height COO.weights COO.columns
+    apply le_trans _ H.before_hierarchy
+    unfold Owners.table Owners.fields COO.width COO.height COO.weights
     omega
   have reserve : Owners.ceiling N M ps.length ≤ scratch H := by rw [len]; exact le_max_right ..
   have space : Space N M ps.length B (scratch H) (a+n) w := by

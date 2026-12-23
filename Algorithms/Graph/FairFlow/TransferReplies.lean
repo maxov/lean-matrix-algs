@@ -65,7 +65,7 @@ theorem TransferReplies.layers
   obtain ⟨act,update⟩ := game_candidate h.ok.2.1 g legal.subset stop ε nn
   obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := data.1.state.1.stored
   rw [show k = j from Sum.inl.inj (addr.symm.trans data.1.ptr)] at eq
-  obtain ⟨space,room⟩ := fit l x.vertices ls (by rw [fr.layoutEq]; exact fits_level _ fr.level)
+  obtain ⟨space,room⟩ := fit l x.vertices ls fr.limit_le
     (len.trans_lt i.isLt) _ (update.size.trans (G.induced_size x.vertices))
   rw [eq] at space
   have lo := data.1.lo
