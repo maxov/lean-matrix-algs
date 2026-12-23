@@ -23,10 +23,21 @@ def body : Flat.Block 32 :=
   .seq (onlineScores d.arena d.n d.m d.count d.K 2)
     (finalStage d.scores d.m d.requested d.K)
 
+open RAMLib.Parameters (Word Context)
+
+theorem uniform_of_words {α : Type} {p : ℕ} {E : Context α p} {f : α → Dimensions}
+    (hn : Word E (fun x => (f x).n)) (hm : Word E (fun x => (f x).m))
+    (hk : Word E (fun x => (f x).K)) (hy : Word E (fun x => (f x).Y)) :
+    Parameters.Uniform E (fun x => (f x).body) := by
+  have r := probes_word hm hk
+  have a := batchEnd_word hn hm r
+  have q := firstTicket_word a hm
+  exact .seq (.cpu (schedule_template hm r))
+    (.seq (onlineScores_uniform q hn hm r hk (.const 2))
+      (finalStage_uniform a hm (draws_word hn hm hk hy) hk))
+
 theorem uniform : Parameters.Uniform bank body :=
-  .seq (.cpu schedule_template)
-    (.seq (onlineScores_uniform arena_word args.1 args.2.1 count_word args.2.2.1 (.const 2))
-      final_uniform)
+  uniform_of_words (f := id) args.1 args.2.1 args.2.2.1 args.2.2.2
 
 def fuel (W : ℝ) :=
   9 + (onlineScoresCost d.n d.m d.count d.K 2 W (1/2) + (stageTime d.m d.requested d.K+1))
@@ -49,6 +60,36 @@ theorem Space.small {d : Dimensions} (space : d.Space w W) :
   have := Nat.two_pow_pos u
   omega
 
+theorem body_spec {pc H T : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
+    {s : BatchState} (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConnected)
+    (hn : 1 < d.n) (hk : 0 < d.K) (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ d.Y)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) {two : 2^1 < 2^w}
+    (placed : Placed (Source.coin w two) prog pc d.body) (timed : v.deadline = true)
+    (cells : Cslib.GenericRAM.OutputsSlice s.mem 0 (Edges.graphEnc.encode ⟨d.n,d.m,G⟩))
+    (done : ∀ t (B : Graph d.n d.requested), Sampled G B → G.Sparsifies B d.requested ε →
+      Algebraic.slice 21 Edges.graphEnc w ⟨d.n,d.requested,B⟩ t →
+      t.regs 21 = .inl (output d.m d.requested d.arena) →
+      Bound (step (Source.coin w two) prog) v (pc+d.body.size,t) H T 0) :
+    Bound (step (Source.coin w two) prog) v (pc,s) H
+      (9 + (onlineScoresCost d.n d.m d.count d.K 2 W (1/2) + (stageTime d.m d.requested d.K+T)))
+      (7/d.K) := by
+  obtain ⟨u,allocation⟩ := space.budget
+  obtain ⟨_,fit,cap,arenaFit⟩ := space.small
+  obtain ⟨y,init,data⟩ := schedule_spec G cells cap allocation.rows
+  have solve := onlineScores_spec (H := H) (T := stageTime d.m d.requested d.K+T)
+    (test := v) allocation (by norm_num : (0:ℝ) < 1/2) ratio space.roots arenaFit
+    placed.right.left data timed
+    (fun z σ => finiteDraws G (table G z 2 (1/2) σ) d.requested d.K ε) (by
+      intro z σ s src
+      have gap : COO.width d.m < batchEnd d.n d.m d.count := by
+        unfold batchEnd batchBase tapeBase
+        omega
+      refine finalStage_spec (ε := ε) placed.right.right src timed gap fit space.radix space.room ?_
+      intro t B sampled good out addr
+      simpa only [body,Flat.Block.size,Nat.add_assoc] using! done t B sampled good out addr)
+  have run := (Bound.cpu placed.left init.within solve).deadline timed
+  exact run.mono le_rfl le_rfl (sparsify_bits h hn hk he small inv)
+
 theorem reference (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConnected)
     (hn : 1 < d.n) (hk : 0 < d.K) (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ d.Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (two : 2^1 < 2^w) :
@@ -57,18 +98,11 @@ theorem reference (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConne
   let S := Source.coin w two
   let J := Trial.check d.body 21 (Answer G d.requested w ε) 0
   have placed : Placed S J.code 0 d.body := Placed.top _ _ space.code
-  obtain ⟨u,allocation⟩ := space.budget
-  obtain ⟨_,fit,cap,arenaFit⟩ := space.small
-  obtain ⟨y,init,data⟩ := schedule_spec G d.K d.Y cap allocation.rows
-  have solve := onlineScores_spec (H := d.fuel W) (T := stageTime d.m d.requested d.K+1)
-    (test := J.score) allocation (by norm_num : (0:ℝ) < 1/2) ratio space.roots arenaFit
-    placed.right.left data rfl
-    (fun z σ => finiteDraws G (table G z 2 (1/2) σ) d.requested d.K ε) (by
-      intro z σ s src
-      have gap : COO.width d.m < batchEnd d.n d.m d.count := by
-        unfold batchEnd batchBase tapeBase
-        omega
-      refine finalStage_spec (ε := ε) placed.right.right src rfl gap fit space.radix space.room ?_
+  obtain ⟨cells,_⟩ := MatrixAlgorithms.split (l := Edges.graphEnc.encode ⟨d.n,d.m,G⟩)
+    (r := [.inl d.K,.inl d.Y]) (initial_slice (request G d.K d.Y))
+  have run := d.body_spec (H := d.fuel W) (T := 1) (v := J.score)
+    (s := initialState 32 (request G d.K d.Y)) G space h hn hk he small inv ratio
+    placed rfl cells (by
       intro t B sampled good out _
       obtain ⟨p,addr,valid,room,cells,_⟩ := out
       rw [graph_length] at room
@@ -79,8 +113,7 @@ theorem reference (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConne
       have stop := Trial.success (s := S) (a := d.body) (out := 21) (x := t)
         (P := Answer G d.requested w ε) (H := d.fuel W) space.code move result (le_refl _)
       simpa only [body,Flat.Block.size,Nat.add_assoc,zero_add] using! stop)
-  have run := (Bound.cpu placed.left init.within solve).deadline rfl
-  exact (run.le (d.fuel W) le_rfl (fun _ => le_rfl)).trans (sparsify_bits h hn hk he small inv)
+  exact run.le (d.fuel W) le_rfl (fun _ => le_rfl)
 
 end Dimensions
 end GraphAlgorithms.Graph.Sparsification.Machine

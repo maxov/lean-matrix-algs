@@ -42,17 +42,18 @@ def schedule (m r : ℕ) : BatchCode :=
   .seq (.op (.const 4 (.word (COO.width m)))) <| .seq (.op (.const 13 (.rational (1/2)))) <|
   .seq (.op (.const 14 (.word r))) <| .seq (storeAt 13 10 4 0) (storeAt 14 10 4 1)
 
-theorem schedule_template :
-    Template Dimensions.bank (fun d => schedule d.m d.count) := by
-  have hm := Dimensions.args.2.1
-  have hr := Dimensions.count_word
-  have pos : Word Dimensions.bank (fun d => COO.width d.m) := by
+theorem schedule_template {α : Type} {p : ℕ} {E : Context α p} {M R : α → ℕ}
+    (hm : Word E M) (hr : Word E R) :
+    Template E (fun d => schedule (M d) (R d)) := by
+  have pos : Word E (fun d => COO.width (M d)) := by
     unfold COO.width COO.height COO.weights COO.columns
     parameter_arith
   exact .seq (.op _) (.seq (.op _) (.seq (.word _ pos) (.seq (.op _) (.seq (.word _ hr) (.fixed _)))))
 
-theorem schedule_spec (G : Graph n m) (K Y : ℕ) (room : COO.width m+2 < 2^w) (rows : r < 2^w) :
-    ∃ t, Exec w (schedule m r) (initialState 32 (request G K Y)) t 9 ∧
+theorem schedule_spec (G : Graph n m) {s : BatchState}
+    (data : OutputsSlice s.mem 0 (Edges.graphEnc.encode ⟨n,m,G⟩))
+    (room : COO.width m+2 < 2^w) (rows : r < 2^w) :
+    ∃ t, Exec w (schedule m r) s t 9 ∧
       OutputsSlice t.mem 0 (batchInput G (1/2) r) := by
   refine ⟨_,thenDo 8 (exec_word (Nat.two_pow_pos w)) <|
     thenDo 7 (exec_word (by omega : 1 < 2^w)) <|
@@ -61,15 +62,12 @@ theorem schedule_spec (G : Graph n m) (K Y : ℕ) (room : COO.width m+2 < 2^w) (
     (exec_storeFieldAt (a := COO.width m) (i := 0) rfl rfl (by omega) (by decide)
       (x := (((1/2 : ℚ)):ℝ)) rfl).seq
     (exec_storeWordAt (a := COO.width m) (i := 1) rfl rfl (by omega) (by decide) rfl rows),?_⟩
-  obtain ⟨data,_⟩ := MatrixAlgorithms.split (l := Edges.graphEnc.encode ⟨n,m,G⟩)
-    (r := [.inl K,.inl Y]) (initial_slice (request G K Y))
   apply joinSlices (l := Edges.unitEnc.encode (⟨n,m,G⟩,1/2)) (r := [Sum.inl (β := ℝ) r])
   · apply joinSlices (l := Edges.graphEnc.encode ⟨n,m,G⟩) (r := [Sum.inr (α := ℕ) (1/2)])
     · refine Record.keepSlice data ?_
       intro j _ hj
       rw [zero_add,graph_length] at hj
       simp [Data.write,Data.set,show j ≠ COO.width m by omega,show j ≠ COO.width m+1 by omega]
-      rfl
     rw [graph_length,zero_add,outputsSlice_cons]
     exact ⟨by norm_num [Data.write,Data.set],fun i hi => by simp at hi⟩
   rw [unit_length,zero_add,outputsSlice_cons]
