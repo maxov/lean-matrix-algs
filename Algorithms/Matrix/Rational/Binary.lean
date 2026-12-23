@@ -1,6 +1,7 @@
 import CslibFrontier.Algorithms.LinearAlgebra.RowMatrix
 import CslibFrontier.Computability.PolyTime.LinearAlgebra.RationalElimination
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Rat.Sum
+import CslibFrontier.Foundations.Data.List.Lookup
 import CslibFrontier.Tactic.PolyTime
 
 /-!
@@ -26,6 +27,14 @@ def dot (x y : List ℚ) := rowDot x y
 def mulVec (A : RatTable) (v : List ℚ) : List ℚ :=
   rowsMulVec A.numRows A.numCols A.rows v
 
+/-- Multiply a row vector by a table, using the declared dimensions. -/
+def vecMul (v : List ℚ) (A : RatTable) : List ℚ :=
+  mulVec (RowTable.tabulate A.numCols A.numRows fun i j => A.entry j i) v
+
+/-- Subtract a scaled vector, retaining the length of the left input. -/
+def subScaled (x : List ℚ) (s : ℚ) (v : List ℚ) : List ℚ :=
+  (List.range x.length).map fun i => x.getD i 0 - s * v.getD i 0
+
 /-- Update a scaled table by a scaled outer product. -/
 def rankOne (A : RatTable) (s t : ℚ) (v w : List ℚ) : RatTable :=
   RowTable.tabulate A.numRows A.numCols fun i j =>
@@ -44,16 +53,38 @@ def rankOne (A : RatTable) (s t : ℚ) (v w : List ℚ) : RatTable :=
   rw [List.take_of_length_le (by simp)]
   exact dot_ofFn _ _
 
-@[simp] theorem rankOne_ofMatrix (A : Matrix (Fin m) (Fin n) ℚ)
-    (s t : ℚ) (v : Fin m → ℚ) (w : Fin n → ℚ) :
-    rankOne (RowTable.ofMatrix A) s t (List.ofFn v) (List.ofFn w) =
-      RowTable.ofMatrix (s • A + t • Matrix.vecMulVec v w) := by
+/-- A computation on natural indices can be specified directly on finite indices. -/
+theorem tabulate_ofMatrix (g : ℕ → ℕ → ℚ) (A : Matrix (Fin m) (Fin n) ℚ)
+    (h : ∀ i j, g i.val j.val = A i j) :
+    RowTable.tabulate m n g = RowTable.ofMatrix A := by
   apply RowTable.eq_of_wellFormed_of_entry_eq (RowTable.wellFormed_tabulate _ _ _)
     (RowTable.wellFormed_ofMatrix _) rfl rfl
   intro i hi j hj
   change i < m at hi
   change j < n at hj
-  simp [hi, hj, List.getD_eq_getElem?_getD, Matrix.vecMulVec]
+  rw [RowTable.entry_tabulate_of_lt _ hi hj, RowTable.entry_ofMatrix_of_lt _ hi hj]
+  exact h ⟨i,hi⟩ ⟨j,hj⟩
+
+@[simp] theorem vecMul_ofMatrix (v : Fin m → ℚ) (A : Matrix (Fin m) (Fin n) ℚ) :
+    vecMul (List.ofFn v) (RowTable.ofMatrix A) = List.ofFn (v ᵥ* A) := by
+  unfold vecMul
+  rw [RowTable.numCols_ofMatrix, RowTable.numRows_ofMatrix, tabulate_ofMatrix _ Aᵀ, mulVec_ofMatrix, Matrix.mulVec_transpose]
+  exact fun i j => RowTable.entry_ofMatrix_of_lt _ j.isLt i.isLt
+
+@[simp] theorem subScaled_ofFn (x : Fin n → ℚ) (s : ℚ) (v : Fin n → ℚ) :
+    subScaled (List.ofFn x) s (List.ofFn v) = List.ofFn (x - s • v) := by
+  rw [subScaled, List.length_ofFn, List.map_range_eq_ofFn]
+  congr 1
+  ext i
+  simp [List.getD_eq_getElem?_getD]
+
+@[simp] theorem rankOne_ofMatrix (A : Matrix (Fin m) (Fin n) ℚ)
+    (s t : ℚ) (v : Fin m → ℚ) (w : Fin n → ℚ) :
+    rankOne (RowTable.ofMatrix A) s t (List.ofFn v) (List.ofFn w) =
+      RowTable.ofMatrix (s • A + t • Matrix.vecMulVec v w) := by
+  apply tabulate_ofMatrix
+  intro i j
+  simp [List.getD_eq_getElem?_getD, Matrix.vecMulVec]
 
 section Complexity
 
@@ -102,6 +133,19 @@ private theorem mulVec_eq_map (A : RatTable) (v : List ℚ) :
     ComputableInPolyTime (fun a => mulVec (A a) (v a)) enc (encList encRat) := by
   simp only [mulVec_eq_map]
   polytime
+
+@[fun_prop] theorem vecMul_polyTime {v : α → List ℚ} {A : α → RatTable}
+    (hv : ComputableInPolyTime v enc (encList encRat))
+    (hA : ComputableInPolyTime A enc RatTable.enc) :
+    ComputableInPolyTime (fun a => vecMul (v a) (A a)) enc (encList encRat) := by
+  polytime [vecMul, RowTable.tabulate]
+
+@[fun_prop] theorem subScaled_polyTime {x : α → List ℚ} {s : α → ℚ} {v : α → List ℚ}
+    (hx : ComputableInPolyTime x enc (encList encRat))
+    (hs : ComputableInPolyTime s enc encRat)
+    (hv : ComputableInPolyTime v enc (encList encRat)) :
+    ComputableInPolyTime (fun a => subScaled (x a) (s a) (v a)) enc (encList encRat) := by
+  polytime [subScaled]
 
 @[fun_prop] theorem rankOne_polyTime {A : α → RatTable} {s t : α → ℚ} {v w : α → List ℚ}
     (hA : ComputableInPolyTime A enc RatTable.enc)
