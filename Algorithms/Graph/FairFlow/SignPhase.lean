@@ -36,6 +36,13 @@ theorem WithScale.keep {z y : Data 25} {before : ℕ → ℕ ⊕ ℝ} (h : G.Wit
     exact out
   exact fun i j r v => (congrFun mem _).trans (data i j r v)
 
+/-- The first header cell holds the scale used by the dispatch code. -/
+private theorem WithScale.header {z : Data 25} {before : ℕ → ℕ ⊕ ℝ} (h : G.WithScale before z) :
+    z.regs 14 = .inl (COO.height M-1) ∧ z.mem (COO.height M-1) = .inl B := by
+  have cells := h.2.1
+  rw [preparedCells_eq] at cells
+  exact ⟨h.2.2.2.1.graph,(GenericRAM.outputsSlice_cons.mp cells).1⟩
+
 theorem WithScale.build {z : Data 25} {before : ℕ → ℕ ⊕ ℝ} (h : G.WithScale before z)
     (room : G.approximatorLimit < 2^w) :
     ∃ u, GenericRAM.ExecWithin w (finishUsing G.approximatorCode) z u
@@ -74,11 +81,7 @@ theorem signPhase_spec {pre : MatrixAlgorithms.Block} {δ : ℝ}
       exact le_add_of_nonneg_right nn
     have raw : G.WithScale a.mem z := data.output (wide := wide) (Fintype.equivFin V) _
       (.inl count,view (localReg 1) z) ⟨rfl,by simpa [src,signSource,L] using hz.restrict⟩ ok
-    have ptr : z.regs 14 = .inl (COO.height M-1) := raw.2.2.2.1.graph
-    have stored : z.mem (COO.height M-1) = .inl B := by
-      have arr := raw.2.1
-      rw [preparedCells_eq] at arr
-      exact (GenericRAM.outputsSlice_cons.mp arr).1
+    obtain ⟨ptr,stored⟩ := raw.header
     have small : B < 2^w := by
       have := (input_space (b := B) (n := N) (m := M)
         (Fintype.card_le_of_injective _ (Subtype.val_injective (p := (· ∈ live G.cap))))

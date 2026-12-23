@@ -72,7 +72,10 @@ theorem correct (hn : 2 ≤ n) (edges : ∀ e, G.src e ≠ G.dst e)
     (H := clock n m) (T := selectTime H) (score := goalScore)
     ready data.zero data.rounded (required_fit n m le).1 place rfl
     (by positivity : 0 ≤ 3*((n:ℝ)^5)⁻¹)
-    (fun z => select_spec edges hn pos conn data (clock n m) le)
+    (by
+      intro z
+      rw [zero_add]
+      exact select_spec edges hn pos conn data (clock n m) le)
   have bound := run.le (clock n m) le_rfl (fun _ => time_le hn density input)
   rw [failureScore_cost] at bound
   exact bound.trans (setup_risk hn H)

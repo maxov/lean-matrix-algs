@@ -56,7 +56,8 @@ theorem deadline_le {H : Congestion.Network (Fin n) (Fin m)} (hn : 2 ≤ n)
 section
 open RAMLib RAMLib.Online Cslib
 open GraphAlgorithms.Congestion.Network (start25)
-variable {G} {t : ℝ} {F : Side ℝ (List.finRange n)} {cert : Clipping.Certificate (List.finRange n) (List.finRange m) G.src G.dst G.weight t F}
+variable {G} {t : ℝ} {F : Side ℝ (List.finRange n)}
+    {cert : Clipping.Certificate (List.finRange n) (List.finRange m) G.src G.dst G.weight t F}
     {edges : ∀ e, G.src e ≠ G.dst e} {hn : 2 ≤ n} {conn : Network.Connected (List.finRange m) G.src G.dst}
 local notation "net" => roundedNetwork G.src G.dst cert
 
