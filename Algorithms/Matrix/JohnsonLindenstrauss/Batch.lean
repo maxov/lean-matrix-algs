@@ -141,6 +141,17 @@ theorem generated (A : Dense.Mat m n) (hw : width m n k ≤ w) {t : Words.State}
   unfold fuel
   omega
 
+theorem input_fits (A : Dense.Mat m n) (hw : width m n k ≤ w) :
+    InputFits w (front A k) := by
+  have cap := (space_of_width hw).2
+  unfold last base at cap
+  refine ⟨(front_length A k).trans (by unfold base; omega),?_⟩
+  intro x hx
+  rw [front,List.mem_append,List.mem_singleton] at hx
+  rcases hx with hx|rfl
+  · exact (Dense.table_fits A (by omega : m < 2^w) (by omega) (by omega)).2 _ hx
+  exact decide_eq_true (by omega : k < 2^w)
+
 /-- One call, one source tape, one contiguous result for the whole cloud.
 Read squared distances by dividing the squared differences by k. -/
 theorem project_all (A : Dense.Mat m n) {ε δ : ℝ}
@@ -152,13 +163,7 @@ theorem project_all (A : Dense.Mat m n) {ε δ : ℝ}
         out = Dense.tableEnc.encode ⟨m,k,Y⟩ ∧ Accurate A Y ε) := by
   have cap := (space_of_width hw).2
   unfold last base at cap
-  constructor
-  · refine ⟨(front_length A k).trans (by unfold base; omega),?_⟩
-    intro x hx
-    rw [front,List.mem_append,List.mem_singleton] at hx
-    rcases hx with hx|rfl
-    · exact (Dense.table_fits A (by omega : m < 2^w) (by omega) (by omega)).2 _ hx
-    exact decide_eq_true (by omega : k < 2^w)
+  refine ⟨input_fits A hw,?_⟩
   refine Words.Client.verify _ _
     (by change base m n+n*k < 2^w; unfold base; omega)
     (by change 2^1 < 2^w; omega)

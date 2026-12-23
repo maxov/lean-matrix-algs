@@ -54,6 +54,15 @@ The fixed consumer computes its own offsets. The program needs logarithmic
 address width, including the product counter mkn. [Tests](../../Tests/Matrix/JohnsonLindenstrauss.lean)
 cover a zero-dimensional vector and an entire batch using 448 bits.
 
+[JL.Batch.Fixed.project_all](JohnsonLindenstrauss/Fixed.lean) starts with
+only the table and k. One fixed 24-register online program computes the
+buffer address and length, generates the signs in place, multiplies and
+returns the projected table. Its budget T is 20mkn+4mk+25nk+67
+instructions, including the private source calls and final halt. Every
+clock uses at most nk fair-bit queries. The checked peak bound is T+9
+changed cells across both memories. The law holds for the entire table,
+with zero additional timeout loss.
+
 ## Vector operations
 
 | Function | Input in memory | Result | Instructions including halt |

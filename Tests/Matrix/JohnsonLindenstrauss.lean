@@ -1,4 +1,4 @@
-import Algorithms.Matrix.JohnsonLindenstrauss.Batch
+import Algorithms.Matrix.JohnsonLindenstrauss.Fixed
 
 open MatrixAlgorithms.JL SC
 
@@ -34,23 +34,31 @@ example (t : Words.State) (h : Words.Written 2 0 1 (Words.start 2 0 1) t) :
     simp [List.ofFn_succ,project]
   simpa only [eq, client, consumerTime] using! run
 
+private theorem enough : rows (2^2) (1/2) (1/10) ≤ 224 := by
+  have h : Real.log 80 ≤ 7 := by
+    rw [Real.log_le_iff_le_exp (by norm_num), show (7:ℝ) = ↑(7:ℕ)*1 by norm_num,
+      Real.exp_natCast_mul]
+    exact le_trans (by norm_num : (80:ℝ) ≤ 2^7)
+      (pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp 1]) _)
+  rw [rows,max_le_iff]
+  refine ⟨by decide, Nat.ceil_le.mpr ?_⟩
+  norm_num
+  linarith
+
 -- Two rows of length two share 448 independent signs. The result
 -- occupies two rows of length 224, including for coincident points.
 example (A : Dense.Mat 2 2) :
     (Batch.client A 224).Guarantee .word 128 26935 448 (1/10)
       (fun out => ∃ Y : Dense.Mat 2 224,
         out = Dense.tableEnc.encode ⟨2,224,Y⟩ ∧ Batch.Accurate A Y (1/2)) := by
-  have hr : rows (2^2) (1/2) (1/10) ≤ 224 := by
-    have h : Real.log 80 ≤ 7 := by
-      rw [Real.log_le_iff_le_exp (by norm_num), show (7:ℝ) = ↑(7:ℕ)*1 by norm_num,
-        Real.exp_natCast_mul]
-      exact le_trans (by norm_num : (80:ℝ) ≤ 2^7)
-        (pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp 1]) _)
-    rw [rows,max_le_iff]
-    refine ⟨by decide, Nat.ceil_le.mpr ?_⟩
-    norm_num
-    linarith
-  exact (Batch.project_all A (by norm_num) (by norm_num) (by norm_num) hr
+  exact (Batch.project_all A (by norm_num) (by norm_num) (by norm_num) enough
     (by decide : Batch.width 2 2 224 ≤ 128)).2
+
+-- All argument registers, buffer addresses and counters now come from the
+-- input. The same 448 fair bits are generated one request at a time.
+example (A : Dense.Mat 2 2) :
+    Batch.Fixed.Verified Batch.Fixed.list (Batch.front A 224) 128 30979 A 224 (1/2) (1/10) :=
+  Batch.Fixed.project_all A (by norm_num) (by norm_num) (by norm_num) enough
+    (by decide : Batch.width 2 2 224 ≤ 128)
 
 end Tests.GeneratedProjection
