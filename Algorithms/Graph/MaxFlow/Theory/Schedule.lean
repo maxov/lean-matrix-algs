@@ -12,6 +12,7 @@ variable {V E I : Type} [DecidableEq V] [Fintype V] [Fintype E] [Fintype I] [Dec
 def stages (b Y : ℕ) := 6*(b+Y.log2+4)
 def precision (b Y : ℕ) := (4*stages b Y+6)*Y
 def iterations (b X Y : ℕ) := 6*X*precision b Y
+def lengthScale (b Y : ℕ) := iterations b (2^56*b^7) Y
 
 theorem precision_bits (b Y : ℕ) : precision b Y ≤ 2^((b+Y.log2+7)+(Y.log2+1)) := by
   rw [pow_add]

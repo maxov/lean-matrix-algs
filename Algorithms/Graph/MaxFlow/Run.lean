@@ -18,8 +18,6 @@ local notation "M" => Fintype.card E
 local notation "D₀" => LevelOrder.records N A (B+1)
 local notation "K" => qualityBound B (confidence B B)
 
-def lengthScale (b Y : ℕ) := iterations b (2^56*b^7) Y
-
 def saveBase := max G.reserved (max (COO.width M+67)
     (max (G.hierarchyBase+(B+1)*N) (MatrixAlgorithms.Workspace.Expanded.limit (stride D₀) A N M)))
 
