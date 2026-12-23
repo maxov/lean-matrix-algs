@@ -32,7 +32,7 @@ example : ∃ (r : ℕ) (code : Online.Flat.Program r),
   obtain ⟨r,code,D,i,literals,ok⟩ := automatic
   refine ⟨r,code,?_⟩
   intro n G
-  obtain ⟨T,good,_,small,_,budget,bypass⟩ := ok G (1/2) (1/8) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨T,good,_,small,_,budget,_,bypass⟩ := ok G (1/2) (1/8) (by norm_num) (by norm_num) (by norm_num)
   rw [Nat.eq_zero_of_le_zero small] at good
   unfold Machine.Budget at budget
   rw [(bypass (Nat.eq_zero_of_le_zero small)).2] at budget

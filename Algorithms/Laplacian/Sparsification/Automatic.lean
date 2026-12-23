@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Sparsification.AllGraphs
+import Algorithms.Laplacian.Sparsification.Capped
 import Algorithms.Laplacian.Resistance.Automatic
 
 /-! Read a graph and the two real error tolerances. Both rounded parameters,
@@ -39,10 +39,11 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
       let W := scale G d.Y
       let w := Parameters.width (expanded d).size D
       ∃ T, Request.CheckedOn code w T (input G ε δ) (Result G (count n m ε δ) w ε) δ ∧
-        T+9 ≤ cost 7 ε δ + literals * Parameters.time d.size i + 165000002000 * overhead d W ∧
+        T+9 ≤ cost 7 ε δ + literals * Parameters.time d.size i +
+          165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G)) ∧
         count n m ε δ ≤ m ∧
         (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 ∧
-        Budget code w (input G ε δ) (bits d) ∧
+        Budget code w (input G ε δ) (bits d) ∧ bits d ≤ bitCap n m d.K ∧
         (count n m ε δ = m → T = cost 7 ε δ + 6 + literals * Parameters.time d.size i ∧
           bits d = 0) := by
   obtain ⟨i,literals,P,comp,queries⟩ := Request.Driver.compileMetered metered
@@ -61,10 +62,12 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
     (fuel d W) he hd hn cap hk hy src.fit wide pc two risk
   have budget : Budget ((build P 7).program (P.out 21)) w (input G ε δ) (bits d) :=
     fun a => queries d w a wide src (P.out 21) (setup_spec G P.room 7 he hd hn cap hk hy) pc
-  refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,budget,?_⟩
-  · have limit := total_fuel d W
+  refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,budget,bits_le d,?_⟩
+  · have limit : fuel d W + 25 ≤
+        165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G)) := capped_fuel d G
     change Request.Driver.cachedTime d i literals (fuel d W) (cost 7 ε δ) + 9 ≤
-      cost 7 ε δ + literals * Parameters.time d.size i + 165000002000 * overhead d W
+      cost 7 ε δ + literals * Parameters.time d.size i +
+          165000002000 * min (overhead d W) (workCap n m d.K (Request.spread G))
     unfold Request.Driver.cachedTime
     omega
   intro equal
