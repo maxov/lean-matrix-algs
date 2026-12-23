@@ -3,7 +3,6 @@ import Algorithms.Laplacian.Factor.Storage.Rows.Plain
 import Algorithms.Laplacian.Factor.Storage.Rows.Step
 import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Random
-import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Results
 import Algorithms.Laplacian.Sampling.Clique.Work
 import Algorithms.Laplacian.Sampling.Quantile.Random
@@ -15,8 +14,8 @@ import Algorithms.Laplacian.Solve.Refinement.LocalSolve
 import Algorithms.Laplacian.Solve.Smoothing.Work
 import Algorithms.Laplacian.Solve.Solver.Projection
 import Algorithms.Laplacian.Solve.Solver.ShiftedLaplacian
+import Algorithms.Laplacian.Sparsification.Width
 import Algorithms.Laplacian.Theory
-import Algorithms.Laplacian.Variants.Grid.Parameters
 import Algorithms.Laplacian.Variants.Grid.Public
 import Algorithms.Laplacian.Variants.Grid.Restore
 

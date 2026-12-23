@@ -64,6 +64,9 @@ def finalStage (a m k K : ℕ) : Flat.Block 32 :=
 def stageTime (m k K : ℕ) :=
   9*m + k*(10*Nat.clog 2 m + 16*drawBits m k K + 60) + 71
 
+def Sampled (G : Graph n m) (B : Graph n k) :=
+  ∃ (p : Vec m) (nn : ∀ e, 0 ≤ p e) (x : Fin k → Fin m), B = sample G p nn x
+
 open Flat in
 theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
     {v : Score (Exit 32)} {ε : ℝ} {two : 2^1 < 2^w}
@@ -71,7 +74,7 @@ theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
     (src : Scored G A a w s) (timed : v.deadline = true)
     (gap : COO.width m < a) (fit : n < 2^w) (wide : 2^drawBits m k K < 2^w)
     (room : bound a m k < 2^w)
-    (done : ∀ t (B : Graph n k), G.Sparsifies B k ε →
+    (done : ∀ t (B : Graph n k), Sampled G B → G.Sparsifies B k ε →
       slice 21 Edges.graphEnc w ⟨n,k,B⟩ t →
       Bound (step (Source.coin w two) program) v (pc+(finalStage a m k K).size,t) H T 0) :
     Bound (step (Source.coin w two) program) v (pc,s) H (stageTime m k K + T)
@@ -86,7 +89,7 @@ theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
         obtain ⟨pos,hm,ok⟩ := hx
         obtain ⟨t,go,res⟩ := consume_spec src written gap fit wide room hm pos
         refine (Bound.cpu place.right go ?_).deadline timed
-        simpa only [finalStage,Flat.Block.size,Nat.add_assoc] using done t _ ok res
+        simpa only [finalStage,Flat.Block.size,Nat.add_assoc] using done t _ ⟨_,_,_,rfl⟩ ok res
       rw [Random.miss,ite_eq_right hx]
       exact Bound.late timed)
   apply (run.deadline timed).mono le_rfl _ le_rfl

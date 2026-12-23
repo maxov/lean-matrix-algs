@@ -1,4 +1,4 @@
-import Algorithms.Solvers.BoxSimplex.Theory.Convergence
+import Algorithms.Solvers.BoxSimplex.Theory.Arithmetic
 import Algorithms.Solvers.Chebyshev.Theory.Factor
 import Algorithms.Solvers.Chebyshev.Theory.Momentum
 import Algorithms.Solvers.Chebyshev.Theory.Recursive

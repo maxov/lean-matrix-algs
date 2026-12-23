@@ -499,9 +499,14 @@ It reads the raw graph arrays, the two terminal indices and ε.
 The deadline includes setup and restoration of the original edge order.
 
 A separate [box-simplex reduction](../Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
-uses bisection with a saddle-point oracle. Its conclusion depends on
-the oracle accuracy and the supplied congestion controls. The online
-program above uses the verified fair solver.
+uses bisection. The [accelerated arithmetic solver](../Algorithms/Graph/MaxFlow/Theory/Accelerated.lean)
+discharges the saddle-point oracle with 1024 T Y (⌊log₂ d⌋+1) iterations
+per threshold, where d is the number of signed tests and T bounds four
+times the distortion. [One hierarchy](../Algorithms/Graph/MaxFlow/Theory/Simultaneous.lean)
+works for all pairs and tolerances with failure probability at most 2⁻ᵇ.
+The [sparse representation](../Algorithms/Graph/MaxFlow/Theory/SparseGame.lean)
+uses four records per edge and hierarchy level. The full RAM bound above
+uses the fair solver. The accelerated implementation is in progress.
 
 ## Independent reference construction
 

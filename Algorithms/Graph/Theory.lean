@@ -10,8 +10,9 @@ import Algorithms.Graph.Energy.Theory
 import Algorithms.Graph.Examples.Theory.Overlap
 import Algorithms.Graph.Examples.Theory.PathLoads
 import Algorithms.Graph.FairFlow.Theory
-import Algorithms.Graph.MaxFlow.Theory.Bisection
 import Algorithms.Graph.MaxFlow.Theory.QueryRate
+import Algorithms.Graph.MaxFlow.Theory.Simultaneous
+import Algorithms.Graph.MaxFlow.Theory.SparseGame
 import Algorithms.Graph.MaxFlow.Theory.Spread
 import Algorithms.Graph.Sweep.Theory.First
 

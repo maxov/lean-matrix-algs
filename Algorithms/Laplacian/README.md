@@ -138,8 +138,18 @@ halts. Its consumer reads k and 2ᵇ from the prefix. The source starts with
 the buffer address, k and b. The [boundary test](../../Tests/Laplacian/Tickets.lean)
 checks skipped plateaus at zero and at an exact internal breakpoint.
 
-The complete resistance and sparsification guarantees concern finite
-probability laws. They include a random elimination and inexact solves. The full RAM cost remains open.
+[Machine.verified](Sparsification/Width.lean) runs a fixed fair-bit program
+on the graph followed by K and Y. For n > 1 and connected positive support,
+0 < ε ≤ 1/2, 1/ε ≤ Y and K > 0, it returns
+48 (1 + ⌈log₂ m⌉ + ⌈log₂ K⌉) (n−1) Y² reweighted records with
+relative spectral error ε. Failure, fault and timeout together have
+probability at most 7/K. The [contract](Sparsification/Fixed.lean)
+includes the initial reads, compiled arithmetic, all three random tapes,
+output and halt. For deadline T, every execution uses at most ⌊T/10⌋
+one-bit queries and T+9 changed cells. The width is logarithmic in the
+sum of n, m, K, Y and the root refinement count. The weight spread enters
+the analysis only. See the [public regression](../../Tests/Laplacian/FixedSample.lean).
+
 [Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization
 and the dyadic lower roots through halt. It calls the [Numerics array
 kernel](../Numerics/Approximation/RelativeMap.lean). If W bounds the
