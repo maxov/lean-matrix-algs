@@ -111,5 +111,41 @@ theorem compile (h : Metered E R a N) :
   apply (finished _ _).queryLimit
   simp [Flat.Block.size,Nat.add_assoc]
 
+/-- A deterministic test can eliminate the entire sampling budget
+when the input dimensions select the bypass. -/
+theorem gated {fromArgs : α → CPU r} (t : Cond real r) (go : α → Bool)
+    (init : Template E fromArgs)
+    (testOK : ∀ x w, R x w → ∀ u, ∃ v n,
+      Exec w (fromArgs x) u v n ∧ t.eval w v = some (go x))
+    (body : Metered E R a N) :
+    Metered E R (fun x => .seq (.cpu (fromArgs x)) (.branch t (a x) (.cpu .skip)))
+      (fun x => if go x then N x else 0) := by
+  refine Plan.combine init.cache body
+    (fun le u v => .seq (.cpu u) (.branch (test (initial le) t) v (.cpu .skip))) ?_
+  intro q le x s P u v safe pre run
+  have tests := Match.tests le P s t
+  refine ⟨Flat.Sim.seq (Flat.Refinement.online pre)
+    (.branch tests run.1 .skip),?_⟩
+  intro w wide eq ready pc T prog y place start done
+  subst s
+  obtain ⟨z,n,ex,yes⟩ := testOK x w ready (view (initial le) y)
+  obtain ⟨j,⟨_,_,move⟩,rel⟩ := Flat.Refinement.exec pre le_rfl ⟨rfl,start⟩ ex
+  have flag := (tests _ _ rel).trans yes
+  apply QueryLimit.chain (place.left.cpu move)
+  cases e : go x with
+  | true =>
+    simp only [e,↓reduceIte]
+    rw [e] at flag
+    refine QueryLimit.next (place.right.take flag)
+      (run.2 w wide rfl ready place.right.yes rel.bank ?_)
+    intro k hk
+    simpa only [Flat.Block.size,← Nat.add_assoc,Nat.add_right_comm _ 2] using done k hk
+  | false =>
+    rw [e] at flag
+    simp only [e,Bool.false_eq_true,↓reduceIte,Nat.zero_add]
+    exact QueryLimit.next (place.right.skip flag)
+      (QueryLimit.next place.right.past (by
+        simpa only [Flat.Block.size,Nat.add_assoc] using done j rel.bank))
+
 end Metered
 end RAMLib.Parameters
