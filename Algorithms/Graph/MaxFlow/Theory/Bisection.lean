@@ -122,18 +122,12 @@ theorem width_le (ratio : G.Ratio L) (pos : 0 < ε) (inv : 1/ε ≤ Y)
   rw [calls,pow_succ,pow_add,div_le_iff₀ (by positivity)]
   linarith only [vol,slack]
 
-/-- The initial graph is the compact solver graph. The bisection needs
-L + ⌊log₂ Y⌋ + 2 game calls at additive accuracy ε/(12K). The oracle
-need only answer requests at most the total capacity. -/
-theorem search_approx (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
-    (wide : 4*K ≤ T) (pos : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y)
-    (oracle : ∀ q, 0 ≤ q → q ≤ (∑ e, G.cap e) → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) :
-    let z := search G C s t ε T L query (calls L Y)
+omit [DecidableEq E] [Fintype V] in
+theorem Invariant.approx {z : Bracket V E} (cert : Invariant G s t ε (calls L Y) z)
+    (ratio : G.Ratio L) (pos : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y) :
     let value := z.threshold/(1+ε/2)
     Separates s t z.side ∧ G.ApproxMax s t ε value z.current ∧ G.cut z.side ≤ (1+ε)*value := by
-  intro z value
-  have cert : Invariant G s t ε (calls L Y) z :=
-    search_spec ne ctrl hk ratio wide pos hi oracle _
+  intro value
   obtain ⟨sep,nn,bd,net,width⟩ := cert
   have vn : 0 ≤ value := div_nonneg nn (by positivity)
   have enough : G.cut z.side ≤ (1+ε)*value := by
@@ -148,5 +142,19 @@ theorem search_approx (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (rat
     have slack := mul_nonneg positive.le (mul_nonneg pos.le (sub_nonneg.mpr hi))
     linarith only [bound,slack]
   exact ⟨sep,⟨vn,bd,net,fun _ h => (value_le_cut sep h).trans enough⟩,enough⟩
+
+/-- The initial graph is the compact solver graph. The bisection needs
+L + ⌊log₂ Y⌋ + 2 game calls at additive accuracy ε/(12K). The oracle
+need only answer requests at most the total capacity. -/
+theorem search_approx (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
+    (wide : 4*K ≤ T) (pos : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y)
+    (oracle : ∀ q, 0 ≤ q → q ≤ (∑ e, G.cap e) → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) :
+    let z := search G C s t ε T L query (calls L Y)
+    let value := z.threshold/(1+ε/2)
+    Separates s t z.side ∧ G.ApproxMax s t ε value z.current ∧ G.cut z.side ≤ (1+ε)*value := by
+  intro z value
+  have cert : Invariant G s t ε (calls L Y) z :=
+    search_spec ne ctrl hk ratio wide pos hi oracle _
+  exact cert.approx ratio pos hi inv
 
 end GraphAlgorithms.Congestion.Network.MaxFlow.BoxSimplex

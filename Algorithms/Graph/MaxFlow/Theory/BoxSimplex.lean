@@ -104,14 +104,14 @@ theorem flow_bounded (h : Box x) : G.Bounded (flow G x) 1 := by
   exact mul_le_of_le_one_right (G.nonneg _) (h e)
 
 omit [Fintype V] in
-theorem Saddle.scores (gap : Saddle G C s t q x y η)
-    (low : payoff G C s t q (response G (price G C q y)) y ≤ 0) :
+theorem Saddle.scores {p : V → ℝ} (gap : Saddle G C s t q x y η)
+    (low : payoff G C s t q (response G p) y ≤ 0) :
     ∀ j, score G C s t q x j ≤ η := by
   classical
   intro j
   let pure := fun i : I × Bool => if i = j then (1:ℝ) else 0
   have ok : Simplex pure := ⟨fun _ => by unfold pure; split <;> norm_num,by simp [pure]⟩
-  have bd := gap.2.2 _ pure (response_box G (price G C q y)) ok
+  have bd := gap.2.2 _ pure (response_box G p) ok
   have eq : payoff G C s t q x pure = score G C s t q x j := by simp [payoff,pure,ite_mul]
   rw [eq] at bd
   linarith

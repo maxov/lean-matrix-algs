@@ -33,7 +33,47 @@ theorem residual (hq : 0 ≤ q) (small : η < 1) (hx : Box x)
   rw [scale,ite_eq_right pos.ne',div_le_iff₀ (by positivity)] at a b
   exact abs_le.mpr ⟨by linarith,by linarith⟩
 
+/-- A candidate lower endpoint. Only the last accepted flow needs
+an actual routing of its residual. -/
+def Candidate (G : Network V E) (s t : V) (q ε : ℝ) (f : E → ℝ) :=
+  G.Bounded f 1 ∧ G.Routes (G.net f - pair s t q) (ε/3)
+
+omit [Fintype I] in
+theorem candidate (ctrl : G.Controls C K) (hk : 1 ≤ K) (hq : 0 ≤ q)
+    (pos : 0 < ε) (hi : ε ≤ 1) (box : Box x)
+    (scores : ∀ j, score G C s t q x j ≤ ε/(6*K)) :
+    Candidate G s t q ε (flow G x) := by
+  have kp : 0 < K := zero_lt_one.trans_le hk
+  have small : ε/(6*K) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+  have pass := residual hq small box scores
+  have bal : ∑ v, (G.net (flow G x) - pair s t q) v = 0 := by
+    simp [sum_sub_distrib,pair_sum]
+  have routable := ctrl.route bal pass (by positivity)
+  rw [show 2*(ε/(6*K))*K = ε/3 by field_simp; ring] at routable
+  exact ⟨flow_bounded box,routable⟩
+
 variable [DecidableEq E] {T L : ℕ}
+
+def finish (G : Network V E) (C : I → Finset V) (s t : V) (q ε : ℝ)
+    (T L : ℕ) (f : E → ℝ) :=
+  corrected f (G.repairFlow C T L (G.net f - pair s t q) (ε/3)) ε
+
+theorem Candidate.finish_spec {f : E → ℝ} (h : Candidate G s t q ε f)
+    (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
+    (wide : 4*K ≤ T) (pos : 0 < ε) :
+    let out := finish G C s t q ε T L f
+    G.Bounded out 1 ∧ G.net out = pair s t (q/(1+ε)) := by
+  have ht : 0 < T := by exact_mod_cast (show 0 < (T:ℝ) by linarith)
+  obtain ⟨net,cap⟩ := ctrl.repair ht wide ratio (by positivity) h.2
+  rw [show 3*(ε/3) = ε by ring] at cap
+  refine ⟨h.1.corrected cap pos.le,?_⟩
+  have sub (f j : E → ℝ) : G.net (f-j) = G.net f - G.net j := by
+    ext; simp [Network.net,mul_sub,sum_sub_distrib]
+  change G.net (fun i => (1+ε)⁻¹ * (f - G.repairFlow C T L
+    (G.net f - pair s t q) (ε/3)) i) = _
+  rw [net_smul,sub,net,sub_sub_cancel]
+  ext v
+  simp [pair,mul_sub,mul_ite,div_eq_inv_mul]
 
 def recover (G : Network V E) (C : I → Finset V) (s t : V) (q ε : ℝ)
     (T L : ℕ) (x : E → ℝ) (y : I × Bool → ℝ) : Finset V ⊕ (E → ℝ) :=
@@ -63,23 +103,6 @@ theorem recover_spec (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
     have low : payoff G C s t q (response G p) y ≤ 0 := by
       rw [dual_value]
       exact sub_nonpos.mpr (not_lt.mp cheap)
-    have kp : 0 < K := zero_lt_one.trans_le hk
-    have small : ε/(6*K) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
-    have pass := residual hq small gap.1 (gap.scores low)
-    have bal : ∑ v, (G.net (flow G x) - pair s t q) v = 0 := by
-      simp [sum_sub_distrib,pair_sum]
-    have routable := ctrl.route bal pass (by positivity)
-    rw [show 2*(ε/(6*K))*K = ε/3 by field_simp; ring] at routable
-    have ht : 0 < T := by exact_mod_cast (show 0 < (T:ℝ) by linarith)
-    obtain ⟨net,cap⟩ := ctrl.repair ht wide ratio (by positivity) routable
-    rw [show 3*(ε/3) = ε by ring] at cap
-    refine ⟨(flow_bounded gap.1).corrected cap pos.le,?_⟩
-    have sub (f j : E → ℝ) : G.net (f-j) = G.net f - G.net j := by
-      ext; simp [Network.net,mul_sub,sum_sub_distrib]
-    change G.net (fun i => (1+ε)⁻¹ * (flow G x - G.repairFlow C T L
-      (G.net (flow G x) - pair s t q) (ε/3)) i) = _
-    rw [net_smul,sub,net,sub_sub_cancel]
-    ext v
-    simp [pair,mul_sub,mul_ite,div_eq_inv_mul]
+    exact (candidate ctrl hk hq pos hi gap.1 (gap.scores low)).finish_spec ctrl hk ratio wide pos
 
 end GraphAlgorithms.Congestion.Network.MaxFlow.BoxSimplex
