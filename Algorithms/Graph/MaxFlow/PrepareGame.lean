@@ -32,7 +32,7 @@ private theorem child_spec {r d : ℕ} (h : Workspace.Ready w a x) (fit : Compac
   have valid : RAMLib.Algebraic.Record.Valid w (child a b r d z T L Y) := by
     intro v hv
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hv
-    exact register_valid (by omega : 64+32*b < 2^w) (fit.valid h _) i
+    exact register_valid (by omega : 64+32*b < 2^w) (fit.valid h.fit _) i
   let f := Registers.initial (by decide : 7 ≤ 24+64)
   obtain ⟨m,go,out,rest⟩ := RAMLib.Algebraic.copyAt_spec (s := view f x)
     (z := (child a b r d z T L Y).get) (p := base a 8) (q := q)

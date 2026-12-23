@@ -39,15 +39,14 @@ structure Fit (a b r c z : ℕ) : Prop where
   cols : c < b
   size : COO.height z < b
 
-theorem Fit.valid {r c z m : ℕ} (h : Fit a b r c z) (ok : Workspace.Ready w a x)
+theorem Fit.valid {r c z m : ℕ} (h : Fit a b r c z) (ok : 64+32*a < 2^w)
     (n : ℕ) (j : ℕ) (_ : 34 ≤ j) (_ : j < 64) :
     admissible w (args a r c z m n j) = true := by
   obtain ⟨nested,rows,cols,size⟩ := h
-  have := ok.fit
   have : z < b := by unfold COO.height at size; omega
-  have := ok.room 6
-  have := ok.room 7
-  have := ok.room 21
+  have : base a 6 = 64+6*a := rfl
+  have : base a 7 = 64+7*a := rfl
+  have : base a 21 = 64+21*a := rfl
   unfold args
   split <;> first | rfl | exact decide_eq_true (by omega)
 
@@ -128,7 +127,7 @@ theorem Source.solve (h : Source G ps T L Y w a b x)
       ∀ j, base a 1 ≤ j → e.mem j = x.mem j := by
   intro p
   have inner : Nested.Inner w a b x 8 (args a R D Z P N) :=
-    ⟨h.ready,h.fit.nested,h.bank,h.fit.valid h.ready _⟩
+    ⟨h.ready,h.fit.nested,h.bank,h.fit.valid h.ready.fit _⟩
   let post (mem : ℕ → Cell) := ∃ e : Machine, e.mem = mem ∧ Output ps b e ⟨p.1,p.2⟩
   obtain ⟨e,go,⟨v,eq,out⟩,regs,frame⟩ := inner.call_spec (body := .seq prepare program)
     (n := setupTime R D Z+time R D Z P N) (B := setupTime R D Z+space R D Z P b) post (by
