@@ -51,15 +51,10 @@ theorem finish_turn {y : Exit 25}
         (Numerical.Board.parameter_eq H.autoBits)) place rfl (le_refl (0:ℝ)) (by
       intro z rated key
       have ret := rated.choose_spec.2.2.1
-      have ok : TurnComplete G cert edges hn conn (z.2.regs 8,z.2) := by
-        rw [← ret,Prod.mk.eta]
-        exact ⟨loss,⟨ps,len,approx,budget,cap,sol,probe,lay,lo,guarantee,⟨input.ne,rated⟩⟩,risk⟩
-      have stop := (withTurn H).halt (s := source H) (x := z.2) 8 fit
-        (by rw [← ret,key]; exact valid)
-      have last := Bound.halt (v := score) (H := firstTurnTime H) stop (le_refl (0:ℝ))
-        (by simp [score,failureScore,Score.timed,Random.miss,ok])
+      have ok : TurnComplete G cert edges hn conn z :=
+        ⟨loss,⟨ps,len,approx,budget,cap,sol,probe,lay,lo,guarantee,⟨input.ne,rated⟩⟩,risk⟩
       rw [len]
-      simpa only [score,failureScore,Score.timed,Score.pay,mul_zero,add_zero] using! last)
+      exact (withTurn H).finish 8 fit ok ret (by rw [key]; exact valid))
   rw [len,add_zero, show Numerical.Board.turnRisk N = Numerical.Board.turnRisk n by rw [Fintype.card_fin]] at run
   exact run
 

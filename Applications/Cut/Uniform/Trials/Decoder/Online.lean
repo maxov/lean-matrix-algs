@@ -29,8 +29,6 @@ theorem batch_spec (place : Placed (Source.coin v wide) prog pc (batch a p n m r
       Bound (Flat.step (Source.coin v wide) prog) score (pc+(batch a p n m r).size,t) H T (f z)) :
     Bound (Flat.step (Source.coin v wide) prog) score (pc,s) H
       (batchTime (Source.coin v wide) n m r+T) ((probes n m r).mean f) := by
-  have free (i j) : score.pay i j = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
   have run := WordTable.generate_spec (x := s) (H := H) (v := score) (T := 10*cost n m r+2+T)
     place.left (by omega) (by omega) (fun x => f (read m r (layout n r x))) (by
       intro x u drawn
@@ -40,14 +38,13 @@ theorem batch_spec (place : Placed (Source.coin v wide) prog pc (batch a p n m r
         ⟨out,fun j hj => (fr j hj).trans (drawn.frame j (by omega)),
           fun j hj => (regs j (fun i => hj (Registers.initial
             (show 6 ≤ 9 by decide) i))).trans (drawn.regs j hj)⟩
-      rw [← zero_add (f _),← free (10*cost n m r+2) 0]
-      apply Bound.cpu place.right go
+      refine (Bound.cpu place.right go ?_).deadline timed
       simpa only [batch,Flat.Block.size,Nat.add_assoc] using done _ _ ok)
   have law : Random.mean (fun x => f (read m r (layout n r x))) = (probes n m r).mean f :=
     Random.mean_equiv (layout n r) (g := fun z => f (read m r z)) (fun _ => rfl)
-  rw [free,zero_add,law] at run
+  rw [law] at run
   rw [batchTime,Nat.add_assoc]
-  exact run
+  exact run.deadline timed
 
 theorem batchTime_le (wide : 2^1 < 2^v) (n m r : ℕ) :
     batchTime (Source.coin v wide) n m r ≤ 10*total n m r := by

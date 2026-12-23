@@ -66,8 +66,6 @@ theorem signPhase_spec {pre : MatrixAlgorithms.Block} {δ : ℝ}
   obtain ⟨u,go,eq,_⟩ := invokeWithin (x := start25 xs) (Nat.le_add_right 24 1) (run.seq init)
   change view (localReg 1) u = d at eq
   subst d
-  have free (i j : ℕ) : score.pay i j = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
   let L := signLayout B (Fintype.equivFin V)
   let f := fun t => Random.miss (G.Certificate R t) + δ
   have fill := Buffer.fill_spec (v := score) (H := H) (T := 1+T) L ready.lift place.left.right f (by
@@ -94,15 +92,13 @@ theorem signPhase_spec {pre : MatrixAlgorithms.Block} {δ : ℝ}
     let y := z.set 24 (.inl B)
     have read := RAMLib.Algebraic.exec_read (dst := 24) ptr stored low (decide_eq_true small)
     have post : G.WithScale a.mem y := raw.keep rfl (fun i _ h => by simp [y,GenericRAM.Data.set,h])
-    have last := Bound.cpu place.right read.within (done y post rfl)
-    rw [free,zero_add] at last
+    have last := (Bound.cpu place.right read.within (done y post rfl)).deadline timed
     unfold f Random.miss
     split
     case isFalse => contradiction
     rw [zero_add]
     simpa only [src,signPhase,Buffer.after,Flat.Block.size,Nat.add_assoc] using last)
-  have all := Bound.cpu place.left.left go fill
-  rw [free,free,zero_add,zero_add] at all
+  have all := (Bound.cpu place.left.left go (fill.deadline timed)).deadline timed
   apply all.mono le_rfl
   · change U+(71*M+4*B+117)+(15*count+2+(1+T)) ≤ U+((71*M+4*B+117)+(15*count+3))+T
     omega

@@ -23,9 +23,8 @@ def score (p : Trial r) := Score.timed p.loss p.bound
 theorem success {H : ℕ} (fit : a.size < 2^s.width)
     (valid : real.validMove s.width (x.regs out) = true) (good : P (x.regs out,x)) (nn : 0 ≤ δ) :
     Bound (step s (a.program out)) (check a out P δ).score (a.size,x) H 1 δ := by
-  have h := Bound.halt (v := (check a out P δ).score) (H := H)
-    (a.halt out fit valid) nn (by simp [score,Score.timed,check,good])
-  simpa only [score,Score.timed,Score.pay,mul_zero,add_zero,zero_add] using h
+  exact (Bound.halt (v := (check a out P δ).score) (H := H)
+    (a.halt out fit valid) nn (by simp [score,Score.timed,check,good])).deadline rfl
 
 theorem continue_check {u : ℕ} (fit : a.size < 2^s.width)
     (next : 0 < t → real.validMove s.width (x.regs out) = true →
@@ -45,17 +44,19 @@ theorem continue_check {u : ℕ} (fit : a.size < 2^s.width)
     simp [check,step,head,GenericRAM.step,fit,erase,valid]
   rw [Trial.fault _ bad]; apply le_one
 
+theorem score_zero (a : Block r) (out : Fin r) (P : Exit r → Prop) :
+    (check a out P 0).score = failureScore P := by
+  have e : (check a out P 0).loss = (fun z => Random.miss (P z)) := by
+    funext z; simp [check,Random.miss]
+  unfold score failureScore
+  congr 1
+
 theorem check_zero (s : Source) (a : Block r) (out : Fin r) (P : Exit r → Prop)
     (t : ℕ) (x : State r) :
     (check a out P 0).risk s t x = (run (step s (a.program out)) t x).expectReal
       (fun a => a.result.elim 1 (fun y => Random.miss (P y))) := by
   rw [← failureScore_cost]
-  have eq : (check a out P 0).score = failureScore P := by
-    have e : (check a out P 0).loss = (fun z => Random.miss (P z)) := by
-      funext z; simp [check,Random.miss]
-    unfold score failureScore
-    congr 1
-  exact congrArg (fun v : Score (Exit r) => v.cost (step s (a.program out)) t x) eq
+  exact congrArg (fun v : Score (Exit r) => v.cost (step s (a.program out)) t x) (score_zero a out P)
 
 end Trial
 end RAMLib.Online.Flat

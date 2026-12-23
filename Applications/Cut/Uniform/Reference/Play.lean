@@ -29,16 +29,13 @@ theorem Loaded.play (h : Loaded p w y b) (cond : b.Conditions onlineExponent)
     Bound (Flat.step (Source.coin w wide) prog) score (pc,y.2) H
       (playTime (Source.coin w wide) n m k+T) (3*((n:ℝ)^5)⁻¹+δ) := by
   obtain ⟨s,start,ready⟩ := h.countdown cond param
-  have free (j : ℕ) : score.pay j 0 = 0 := by simp [Score.pay,(score.limited timed).1]
   have run := ready.run (H := H) (T := compareTime n m+T) param place.right.left timed nn (by
     intro a z pos ok
     obtain ⟨t,cmp,j,key,fit,data⟩ := pos.compare
     have last := done (t.regs 8,t) ⟨j,_,key,rfl,fit,data,ok⟩
-    rw [← zero_add δ,← free (compareTime n m)]
-    apply Bound.cpu place.right.right cmp
+    refine (Bound.cpu place.right.right cmp ?_).deadline timed
     simpa only [Board.play,Flat.Block.size,Nat.add_assoc] using last)
-  have cpu := Bound.cpu place.left start run
-  rw [free,zero_add] at cpu
+  have cpu := (Bound.cpu place.left start run).deadline timed
   have cap : b.turns ≤ 5*(bits n^onlineExponent)^3 := cond.cap
   have risk : (b.turns:ℝ)*turnRisk n ≤ 3*((n:ℝ)^5)⁻¹ :=
     Numerical.budget b.hn (by decide : 1 ≤ onlineExponent) cap 5

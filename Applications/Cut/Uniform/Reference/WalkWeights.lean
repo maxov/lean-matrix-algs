@@ -106,7 +106,6 @@ theorem Pending.continue_walk {pc H T : ℕ} {prog : Program 25} {score : Score 
   obtain ⟨u,run,eq,ready⟩ := rated.weights
   have after := done u ready (eq.trans key)
   simp only [startWalk,Flat.Block.size,← Nat.add_assoc] at after
-  have joined := Bound.cpu place.right run after
-  simpa only [Score.pay,(score.limited timed).1,(score.limited timed).2.1,mul_zero,zero_add] using joined
+  exact (Bound.cpu place.right run after).deadline timed
 
 end UniformCut.RAM.Numerical.Board

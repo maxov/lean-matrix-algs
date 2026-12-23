@@ -24,27 +24,24 @@ theorem Bound.adaptiveLoop (place : Placed s p pc (.loop test body))
     (done : ∀ i b z, I i b z → active b = false →
       Bound (step s p) v (pc+(Block.loop test body).size,z) H T δ) :
     Bound (step s p) v (pc,x) H (n*(k+2)+2+T) (n*ε+δ) := by
-  have free (t : ℕ) : v.pay t 0 = 0 := by simp [Score.pay,(v.limited timed).1]
   induction n generalizing a x with
   | zero =>
     have no := stop _ _ start
     have h := Bound.chain (place.exit ((guard _ _ _ start).trans (congrArg some no))) (done _ _ _ start no)
-    simpa only [free,Nat.cast_zero,Nat.zero_mul,Nat.zero_add,zero_mul,zero_add] using h
+    simpa only [Nat.cast_zero,Nat.zero_mul,Nat.zero_add,zero_mul,zero_add] using h.deadline timed
   | succ n ih =>
     cases yes : active a with
     | false =>
       have h := Bound.chain (place.exit ((guard _ _ _ start).trans (congrArg some yes))) (done _ _ _ start yes)
-      rw [free,zero_add] at h
-      exact h.mono le_rfl (by omega) (le_add_of_nonneg_left (mul_nonneg (Nat.cast_nonneg _) risk))
+      exact (h.deadline timed).mono le_rfl (by omega) (le_add_of_nonneg_left (mul_nonneg (Nat.cast_nonneg _) risk))
     | true =>
       have h := Bound.next (place.enter ((guard _ _ _ start).trans (congrArg some yes)))
         (update n a x start yes (1+(n*(k+2)+2+T)) (n*ε+δ)
           (add_nonneg (mul_nonneg (Nat.cast_nonneg _) risk) tail) (by
             intro c y next
-            simpa only [free,zero_add] using Bound.next place.back (ih next)))
-      rw [free,zero_add] at h
+            exact (Bound.next place.back (ih next)).deadline timed))
       rw [Nat.cast_succ,add_mul (n:ℝ),one_mul,add_comm ((n:ℝ)*ε),add_assoc ε]
-      exact h.mono le_rfl (by rw [Nat.succ_mul]; omega) le_rfl
+      exact (h.deadline timed).mono le_rfl (by rw [Nat.succ_mul]; omega) le_rfl
 
 end
 end RAMLib.Online

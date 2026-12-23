@@ -24,10 +24,7 @@ theorem Pending.first_walk (h : Pending p w y b σ)
   apply h.prepare_turn place.left timed nn
   rintro z ⟨a,sample,ok⟩ key
   obtain ⟨t,run,ret,result⟩ := sample.power ok
-  have free : score.pay (powerTime n m) 0 = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
-  rw [← zero_add δ,← free]
-  apply Bound.cpu place.right run
+  refine (Bound.cpu place.right run ?_).deadline timed
   simpa only [firstWalk,Flat.Block.size,Nat.add_assoc] using! done t ⟨a,result⟩ (ret.trans key)
 
 theorem walkTime_le (hn : 2 ≤ n) (density : m ≤ n^2) :

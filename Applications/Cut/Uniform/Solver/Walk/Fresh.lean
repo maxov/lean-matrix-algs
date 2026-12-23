@@ -57,10 +57,7 @@ theorem fresh_spec (G : GraphAlgorithms.Graph n m)
         unfold endAt probesAt at hj
         exact (batch.frame j (by omega)).trans (table.frame j (by omega))
       simpa only [fresh,Flat.Block.size,Nat.add_assoc] using done _ _ _ result)
-  have zero (i j) : score.pay i j = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
-  rw [zero,zero_add] at run
   rw [freshTime,Nat.add_assoc]
-  exact run
+  exact run.deadline timed
 
 end UniformCut.RAM.Walk

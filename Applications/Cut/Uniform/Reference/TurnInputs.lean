@@ -85,10 +85,7 @@ theorem Pending.generate_spec (h : Pending p w y b σ)
         (key.trans ((finished.regs 8 (.inr (.inl rfl))).trans h.ret.symm)))
       simpa only [generate,Flat.Block.size,Nat.add_assoc] using
         done _ (r.regs 8,r) (ready.sampled h.held.fit mat batch) ret)
-  have free : score.pay (17*m+10) 0 = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
-  rw [← zero_add (g t),← free]
-  apply Bound.cpu place.left.right go
+  refine (Bound.cpu place.left.right go ?_).deadline timed
   simpa only [startWalk,Flat.Block.size,Nat.add_assoc] using! rest
 
 end UniformCut.RAM.Numerical.Board

@@ -20,10 +20,14 @@ def totalTime (H : Net) :=
 theorem algorithm_fit (H : Net) : (algorithm H).size < 2^(source H).width :=
   (width_spec H).2.2.2
 
-def Answer (w : ℕ) (y : Exit 25) :=
+/-- A returned cut is independent of the size of the register bank.
+The pointer, the stored side and the approximation all refer to one exit. -/
+def ReturnedCut {r : ℕ} (w : ℕ) (y : Exit r) : Prop :=
   ∃ (j : ℕ) (S : Finset (Fin n)), y.1 = .inl j ∧ j+n ≤ 2^w ∧
     (∀ i, y.2.mem (j+(Fintype.equivFin (Fin n) i).val) = .inr (Cut.indicator S i)) ∧
     Approximation G S
+
+def Answer (w : ℕ) (y : Exit 25) := ReturnedCut G w y
 
 theorem answer {w : ℕ} {z : Exit 25}
     (out : Numerical.Board.Solution G.network.indexed w z)
@@ -79,8 +83,6 @@ theorem finish_game {y : Exit 25} (good : Output G cert edges hn conn y) :
     Bound (step (source H) prog) (failureScore (Answer G (width H))) ((code H).size,y.2)
       (totalTime H) (Numerical.Board.playTime (source H) N M (H.autoBits+1)+1) (3*((n:ℝ)^5)⁻¹) := by
   let H := roundedNetwork G.src G.dst cert
-  let prog := (algorithm H).program 8
-  let score := failureScore (Answer G (width H))
   have fit := algorithm_fit H
   have place := (Placed.top (s := source H) (algorithm H) 8 fit).right
   rw [zero_add] at place
@@ -88,9 +90,6 @@ theorem finish_game {y : Exit 25} (good : Output G cert edges hn conn y) :
   have wide : 2^1 < 2^width H := (source H).fits
   apply playAt G cert edges hn conn (wide := wide) result rfl place
   intro z ok ret key
-  have stop := (algorithm H).halt (s := source H) (x := z.2) 8 fit (by rw [← ret]; exact key)
-  have last := Bound.halt (v := score) (H := totalTime H) stop (le_refl (0:ℝ))
-    (by rw [← ret,Prod.mk.eta]; simp [score,failureScore,Score.timed,Random.miss,ok])
-  simpa only [score,failureScore,Score.timed,Score.pay,mul_zero,add_zero] using! last
+  exact (algorithm H).finish 8 fit ok ret key
 
 end UniformCut.RAM.Hierarchy

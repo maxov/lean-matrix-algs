@@ -36,9 +36,7 @@ theorem Playing.run (h : Playing p w b N a s) (param : (parameter k : ℝ) = b.K
     apply pending.turn param place.body.left timed hd
     intro y advanced key
     obtain ⟨a',t,go,ok⟩ := advanced.resume hz.safe pending.wide (key.trans hz.idx) hz.fit
-    have free : score.pay (repriceTime n m k+4) 0 = 0 := by simp [Score.pay,(score.limited timed).1]
-    rw [← zero_add d,← free]
-    apply Bound.cpu place.body.right go
+    refine (Bound.cpu place.body.right go ?_).deadline timed
     simpa only [Flat.Block.size,Nat.add_assoc] using cont a' t ok
   intro i a z hz stop
   have no : a.labels = [] := by simpa using stop

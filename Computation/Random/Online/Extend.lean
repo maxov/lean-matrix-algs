@@ -1,5 +1,6 @@
 module
 public import Computation.Random.Online.Quiet
+public import Computation.Random.Online.Contract
 public import Foundations.Probability.Uniform
 
 /-! Replace the final halt of an online block by a continuation.
@@ -66,6 +67,17 @@ theorem failureScore_cost {α σ : Type} (P : α → Prop) (f : σ → Action s 
   congr 1
   funext a
   simp [failureScore,Score.timed,Score.eval,Score.pay]
+
+/-- A successful exit points to the actual return register and can be
+moved at the current width. Charge the final halt even on success. -/
+theorem Block.finish (a : Block r) (out : Fin r) {P : Exit r → Prop} {z : Exit r}
+    (fit : a.size < 2^s.width) (good : P z) (ret : z.1 = z.2.regs out)
+    (valid : real.validMove s.width z.1 = true) :
+    Bound (step s (a.program out)) (failureScore P) (a.size,z.2) H 1 0 := by
+  have stop := a.halt (s := s) (x := z.2) out fit (by rw [← ret]; exact valid)
+  refine (Bound.halt (v := failureScore P) stop (le_refl (0:ℝ)) ?_).deadline rfl
+  rw [← ret,Prod.mk.eta]
+  simp [failureScore,Score.timed,miss,good]
 
 theorem Placed.extend (place : Placed s p 0 a) (out : Fin r)
     (P : Exit r → Prop) {v : Score (Exit r)} (timed : v.deadline = true)

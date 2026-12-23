@@ -70,8 +70,6 @@ theorem call_spec (place : Placed (Source.coin v wide) prog pc (call a h n m k))
       (time (Source.coin v wide) n m k p+T) ((Sampler.binary.law G d pos k).mean f) := by
   let sample := Discrete.tickets G d pos (logCopies_pos n k) (k := k)
     (R := Discrete.alphabet n m (copies) k)
-  have free (j q) : score.pay j q = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
   have run := Machine.Stream.draw_spec (score := score) (H := H) (T := solveTime n m k p+T)
     place.left input hn hw room (fun t => f (sample t)) (by
       intro t x data keep regs
@@ -79,12 +77,10 @@ theorem call_spec (place : Placed (Source.coin v wide) prog pc (call a h n m k))
       · obtain ⟨fast,y,good⟩ := valid _ ok
         obtain ⟨z,cpu,ret⟩ := supplied (a := a) (words := t) pos hn hw room
           data keep regs fast good
-        rw [← zero_add (f (sample t)),← free (solveTime n m k p) 0]
-        apply Bound.cpu place.right cpu
+        refine (Bound.cpu place.right cpu ?_).deadline timed
         simpa only [call,Flat.Block.size,Nat.add_assoc] using done _ _ _ ok good ret
       · exact (Bound.late timed).mono le_rfl le_rfl (miss _ ok))
-  rw [free,zero_add] at run
   rw [time,Nat.add_assoc]
-  exact run
+  exact run.deadline timed
 
 end UniformCut.RAM.Solve

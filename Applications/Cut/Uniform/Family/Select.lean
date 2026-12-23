@@ -38,15 +38,11 @@ theorem select_spec (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
   have tail := Hierarchy.playAt G cert edges hn conn (wide := wide n m) (clock := clock)
     (score := goalScore) (T := j+1) result rfl body.right (by
       intro x answer ret valid
-      have stop := (code).halt (s := src) (x := x.2) 8 fit (by rw [← ret]; exact valid)
-      have last := Bound.halt (v := goalScore) (H := clock) stop (le_refl (0:ℝ))
-        (by rw [← ret,Prod.mk.eta]; simp [failureScore,Score.timed,Random.miss,answer])
-      have back := Bound.chain (leave x.2) last
-      simpa only [branch,Flat.Block.size,Nat.add_assoc,failureScore,Score.timed,Score.pay,
-        mul_zero,zero_add,add_zero] using! back)
-  have all := Bound.chain enter (Bound.cpu body.left run tail)
-  have free (i : ℕ) : (goalScore).pay i 0 = 0 := by simp [failureScore,Score.pay,Score.timed]
-  rw [free,free,zero_add,zero_add] at all
+      have last := (code).finish (s := src) (H := clock) 8 fit answer ret valid
+      have back := (Bound.chain (leave x.2) last).deadline rfl
+      simpa only [branch,Flat.Block.size,Nat.add_assoc] using! back)
+  have branchRun := (Bound.cpu body.left run tail).deadline rfl
+  have all := (Bound.chain enter branchRun).deadline rfl
   apply all.mono le_rfl _ le_rfl
   change i+(installTime H+(Numerical.Board.playTime (src) N M (H.autoBits+1)+(j+1))) ≤ _
   unfold selectTime

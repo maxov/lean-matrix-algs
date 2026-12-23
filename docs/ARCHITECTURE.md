@@ -87,8 +87,31 @@ lake build Tests.Graph.MatchingRound Examples.Congestion \
   Applications.Cut.Uniform.Fixed.Verified
 ```
 
+## 2. Three UniformCut executions
+
+Timing and risk have different addition rules. In deadline mode a CPU
+step uses time and adds zero failure mass. A typical proof used to expand
+`Score.pay`, rewrite two zeros and apply `Bound.cpu`. It now reads
+`refine (Bound.cpu place.right run ?_).deadline timed`. The same rule
+works for the graph sign sampler, an adaptive loop and the numerical
+solver. The time requirement stays on the theorem. Expected cost still
+uses the full price.
+
+[Block.finish](../Computation/Random/Online/Extend.lean) checks the actual
+return register, validates its move, transports the answer and charges one
+halt. The reference, size-indexed and fixed programs share the end of the
+proof. The [fixed program](../Applications/Cut/Uniform/Fixed/Reference.lean)
+still pays for installing its input and running the game. The return
+predicate is independent of the number of registers. Neither new rule
+replaces a Frontier primitive. Both operate on the local online score.
+
+**Verification.** Full build, dependency audit and compiled import check
+passed. The baseline comparison passed for all 31,271 types and 10,949
+definition bodies after explicitly referencing Lean's on-demand
+`TurnComplete.congr_simp` in the comparison client. The changed proof
+no longer causes Lean to generate that lemma during the library build.
+
 ## Next
 
-Consolidate deadline reasoning shared by sampling, solver calls and the three
-UniformCut executions. Keep the instruction clock independent of the risk
-calculation. Check the actual returned mask across register banks.
+Check how these choices work for clients with different lifetimes, starting
+with a Laplacian solver that reuses a random factor on every correction.

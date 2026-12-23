@@ -63,9 +63,7 @@ theorem iterations_spec (edges : ∀ e, G.src e ≠ G.dst e)
         have next : I (i+1) (step G α p j w (i,d) ticket) a :=
           ⟨rfl,saved.update out,by rw [ite_eq_right (by omega)]; exact out.vector⟩
         simpa only [iteration,Flat.Block.size,Nat.add_assoc] using cont ticket a ok next)
-    have cpu := Bound.cpu part.left go run
-    rw [show score.pay (21*m+34*n+77) 0 = 0 by simp [Score.pay,(score.limited timed).1],
-      zero_add] at cpu
+    have cpu := (Bound.cpu part.left go run).deadline timed
     exact cpu.mono le_rfl (by unfold per; omega) le_rfl
   · intro t z _ last
     by_cases ok : Sound G α p j w t

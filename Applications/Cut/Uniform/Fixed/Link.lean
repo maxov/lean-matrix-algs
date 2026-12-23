@@ -17,9 +17,7 @@ variable {n m k : ℕ}
 
 /-- The result is the address of the actual side mask in memory. -/
 def Answer (G : GraphAlgorithms.Graph n m) (w : ℕ) (y : Exit r) :=
-  ∃ (j : ℕ) (S : Finset (Fin n)), y.1 = .inl j ∧ j+n ≤ 2^w ∧
-    (∀ i, y.2.mem (j+(Fintype.equivFin (Fin n) i).val) = .inr (Cut.indicator S i)) ∧
-    Approximation G S
+  Hierarchy.ReturnedCut G w y
 
 namespace Program
 variable (P : Program r) (d : Dimensions) (G : GraphAlgorithms.Graph d.n d.m)

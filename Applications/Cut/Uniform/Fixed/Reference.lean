@@ -68,23 +68,17 @@ theorem solving (edges : ∀ e, G.src e ≠ G.dst e) (pos : ∀ e, 0 < G.weight 
     (Trial.check (after n m (B)) 8 (Hierarchy.Answer G w) 0).risk (src) (fuel) (0,z) ≤ allowance n := by
   let code := after n m (B)
   have fit : code.size < 2^w := room.last
-  let trial := Trial.check code 8 (Hierarchy.Answer G w) 0
   have place := Placed.top (s := src) code 8 fit
   have base := base_le ⟨n,m,B,hn',density,le⟩
   obtain ⟨u,run,loss,result⟩ := Family.installAt_spec edges hn' pos conn data base
     room.saved room.scale room.tickets le room.price state
   have rest := Hierarchy.playAt G cert edges hn' conn (wide := wide) (clock := fuel)
-    (score := trial.score) (T := 1) result rfl place.right (by
+    (score := failureScore (Hierarchy.Answer G w)) (T := 1) result rfl place.right (by
       intro v answer ret valid
-      have eq : (v.2.regs 8,v.2) = v := by rw [← ret,Prod.mk.eta]
-      have stop := Trial.success (s := src) (a := code) (out := 8) (P := Hierarchy.Answer G w)
-        (H := fuel) (x := v.2) fit (by rw [← ret]; exact valid) (by rw [eq]; exact answer)
-        (le_refl (0:ℝ))
       rw [zero_add]
-      exact stop)
-  have bound := Bound.cpu place.left run rest
-  have free (i : ℕ) : trial.score.pay i 0 = 0 := by simp [Trial.score,Score.timed,Score.pay]
-  rw [free,zero_add] at bound
+      exact code.finish 8 fit answer ret valid)
+  have bound := (Bound.cpu place.left run rest).deadline rfl
+  rw [← Trial.score_zero code 8 (Hierarchy.Answer G w)] at bound
   refine bound.le (fuel) le_rfl (fun _ => ?_)
   apply le_trans _ total
   have same : Numerical.Board.playTime (src) N M (B+1) =

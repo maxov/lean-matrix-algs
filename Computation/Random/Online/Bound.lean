@@ -24,6 +24,13 @@ theorem mono (h : Bound step v x H T A) (clock : K ≤ H) (need : T ≤ U) (pric
     Bound step v x K U B :=
   ⟨h.nonneg.trans price,fun t ht d => (h.le t (ht.trans clock) (fun e => need.trans (d e))).trans price⟩
 
+/-- For a deadline test the instruction and draw costs are already in
+the clock. They contribute zero to the failure probability. The time
+requirement stays unchanged, including the time spent sampling. -/
+theorem deadline {q : ℕ} (h : Bound step v x H T (v.pay n q + A))
+    (timed : v.deadline = true) : Bound step v x H T A := by
+  simpa only [Score.pay,(v.limited timed).1,(v.limited timed).2.1,mul_zero,zero_add] using h
+
 theorem relax (h : Bound step v x H T A) (d : v.deadline = false) :
     Bound step v x H U A :=
   ⟨h.nonneg,fun t ht _ => h.le t ht (by simp [d])⟩

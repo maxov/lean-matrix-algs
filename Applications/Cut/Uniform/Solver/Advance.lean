@@ -62,10 +62,7 @@ theorem advance_spec (edges : ∀ e, G.src e ≠ G.dst e)
   have ready : Updated s t w (h+n+n) h (step G α p j w (r,x) u).2 := by
     simp only [step,eq,Option.getD_some]
     exact updated
-  have pay : score.pay (feedbackTime n (solverBits p j)) 0 = 0 := by
-    simp [Score.pay,(score.limited timed).1]
-  rw [← zero_add (f u),← pay]
-  apply Bound.cpu place.right go.within
+  refine (Bound.cpu place.right go.within ?_).deadline timed
   simpa only [advance,Flat.Block.size,Nat.add_assoc] using done u t ok ready
 
 end UniformCut.RAM.RateLoop

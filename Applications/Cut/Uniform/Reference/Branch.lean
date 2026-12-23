@@ -87,10 +87,7 @@ theorem Pending.turn (h : Pending p w y b σ) (param : (parameter k : ℝ) = b.K
   apply h.first_walk place.left timed nn
   rintro z ⟨a,walked⟩ key
   obtain ⟨t,run,next,ret,dec⟩ := walked.branch param
-  have free : score.pay (branchTime n m k) 0 = 0 := by
-    simp [Score.pay,(score.limited timed).1,(score.limited timed).2.1]
-  rw [← zero_add δ,← free]
-  apply Bound.cpu place.right run
+  refine (Bound.cpu place.right run ?_).deadline timed
   simpa only [Board.turn,Flat.Block.size,Nat.add_assoc] using!
     done (t.regs 8,t) ⟨a,walked.ok,next,rfl,dec⟩ (ret.trans key)
 

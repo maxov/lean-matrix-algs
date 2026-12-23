@@ -1,6 +1,7 @@
 module
 public import Computation.Random.Online.Continuation
 public import Computation.Random.Online.Event
+public import Computation.Random.Online.Extend
 
 /-! One deadline for preparation, sampling and deterministic processing.
 A failed sample may fault or time out. Its entire probability is already
@@ -22,7 +23,7 @@ theorem pipeline_event {α : Type} [Fintype α] (L : Words.Layout n s.bits α)
         real.validMove s.width (u.regs out) = true ∧ R (u.regs out,u)) :
     (run (step s ((pipeline c a d).program out)) (deadline s U n T) (0,x)).expectReal
       (fun a => a.result.elim 1 (fun z => miss (R z))) ≤ mean (fun t => miss (P t)) := by
-  let v := Score.timed (fun z => miss (R z)) (by intro z; unfold miss; split <;> simp)
+  let v := failureScore R
   let B := deadline s U n T
   have place := (Placed.top (s := s) (pipeline c a d) out fit).right
   rw [zero_add] at place
@@ -30,19 +31,15 @@ theorem pipeline_event {α : Type} [Fintype α] (L : Words.Layout n s.bits α)
       Bound (step s ((pipeline c a d).program out)) v ((after c a).size,z) B (T+1)
         (miss (P (L t))) := by
     by_cases good : P (L t)
-    · obtain ⟨u,⟨j,le,run⟩,valid,post⟩ := ok t z hz good
-      have stop := (pipeline c a d).halt out fit valid
-      have last := Bound.halt (H := B) (v := v) stop (le_refl (0:ℝ))
-        (by simp [v,Score.timed,miss,post])
-      apply (Bound.chain (place.cpu run) last).mono le_rfl (Nat.add_le_add_right le _)
-      simp [v,Score.timed,Score.pay,miss,good]
+    · obtain ⟨u,run,valid,post⟩ := ok t z hz good
+      have last := (pipeline c a d).finish (s := s) (H := B) out fit post rfl valid
+      rw [show miss (P (L t)) = 0 by simp [miss,good]]
+      exact (Bound.cpu place run last).deadline rfl
     simp only [miss,good,ite_false]
     exact Bound.late rfl
-  have b := (after_bound L exec h fit (fun t => miss (P t)) check).le B le_rfl (fun _ => le_rfl)
-  have e : v.eval = fun a => a.result.elim 1 (fun z => miss (R z)) := by
-    funext a; simp [v,Score.timed,Score.eval,Score.pay]
-  rw [Score.cost,e] at b
-  simpa only [v,Score.pay,Score.timed,mul_zero,add_zero,zero_add] using b
+  have b := (after_bound L exec h fit (fun t => miss (P t)) check).deadline rfl
+  rw [← failureScore_cost]
+  exact b.le B le_rfl (fun _ => le_rfl)
 
 theorem pipeline_coins {α : Type} [Fintype α] {w : ℕ} {wide : 2^1 < 2^w} {ε : ℝ}
     (L : Words.Layout n 1 α) (exec : GenericRAM.ExecWithin w c x y U)
