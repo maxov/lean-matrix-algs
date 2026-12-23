@@ -2,7 +2,7 @@ import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Resistance.Theory.Leverage
-import Algorithms.Laplacian.Resistance.Automatic
+import Algorithms.Laplacian.Resistance.Peak
 import Mathlib.Tactic.FinCases
 
 /-! Oppositely oriented parallel unit edges and a zero-weight self-loop.
@@ -174,6 +174,28 @@ example :
     (by decide : 2 < 2^10) (by decide) (by rw [k]; decide) (by rw [y]; decide)
   simp only [dims,cost,k,y,ek,ey] at run
   exact run
+
+open Request.Tolerances Online in
+/-- The width and workspace budget can be fixed before choosing the
+weights, even when their ratio is unbounded. The deadline can vary. -/
+example :
+    ∃ (r : ℕ) (le : 32 ≤ r) (prog : Flat.Program r) (w B : ℕ),
+      ∀ (G : Graph 2 3) (h : G.PositiveConnected),
+        let d := dims 2 3 5 (1/4) (1/100)
+        let xs := input G (1/4) (1/100)
+        ∃ T, Request.CheckedOn prog w T xs
+          (fun x => Resident.Ready le h d.count w (1/4) x.2) (1/100) ∧
+          (∀ two : 2^1 < 2^w, Workspace (Source.coin w two) prog
+            (0,Request.initialState r xs) T B) ∧ Request.BitBudget prog w xs d := by
+  obtain ⟨i,L,le,prog,k,ok⟩ := peak
+  let d := dims 2 3 5 (1/4) (1/100)
+  let l := Elim.levels (3+2) d.K
+  let base := cost 5 (1/4) (1/100) + 21 + (12+L)*Parameters.time d.size i
+  let bound := base + 82000000000 * ((3+2+1)*l^4*d.Y^2*(l+Nat.clog 2 d.Y))
+  refine ⟨_,le,prog,Parameters.width d.size k,bound,?_⟩
+  intro G h
+  obtain ⟨T,checked,_,space,_,bits⟩ := ok G h (1/4) (1/100) (by norm_num) (by norm_num)
+  exact ⟨T,checked.mono (fun _ result => result.2) le_rfl,space,bits⟩
 
 /-- A direct call on a resident answer table returns the exact half-ohm
 value. It preserves even the scale cell and needs no transient storage. -/
