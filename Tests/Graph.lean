@@ -1,3 +1,4 @@
+import Tests.Graph.BoxSimplex
 import Tests.Graph.Choose
 import Tests.Graph.Edges
 import Tests.Graph.Electrical
@@ -9,6 +10,7 @@ import Tests.Graph.Congestion
 import Tests.Graph.Queries
 import Tests.Graph.FairFlow
 import Tests.Graph.MatchingRound
+import Tests.Graph.MaxFlow
 import Tests.Graph.Forest
 import Tests.Graph.Sequence
 import Tests.Graph.Trimming

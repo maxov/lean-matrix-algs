@@ -37,7 +37,7 @@ run_cmd do
     (dst == `Computation && src != `Foundations) ||
     (#[`Algorithms.Streams, `Algorithms.Structures].contains dst &&
       #[`Algorithms.Matrix, `Algorithms.Graph].contains src) ||
-    (dst == `Algorithms.Numerics && #[`Applications.Discrepancy, `Applications.Cut].contains src) ||
+    (dst == `Algorithms.Numerics && #[`Algorithms.Laplacian, `Applications.Discrepancy, `Applications.Cut].contains src) ||
     (dst == `Algorithms.Matrix && #[`Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
       `Applications.Discrepancy, `Applications.Cut].contains src) ||
     (src == `Algorithms.Laplacian && #[`Algorithms.Graph, `Algorithms.Solvers].contains dst) ||

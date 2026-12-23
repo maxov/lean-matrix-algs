@@ -4,6 +4,7 @@ import Algorithms.Matrix.DotProduct.Theory
 import Algorithms.Matrix.Elimination.Theory.GaussJordan
 import Algorithms.Matrix.Elimination.Theory.Rank
 import Algorithms.Matrix.Freivalds.Theory
+import Algorithms.Matrix.JohnsonLindenstrauss.Theory
 import Algorithms.Matrix.Operator.Theory.Normal
 import Algorithms.Matrix.Order.Theory.Cost
 import Algorithms.Matrix.Order.Theory.Cutoff

@@ -1,3 +1,5 @@
+import Algorithms.Solvers.Chebyshev.Accuracy
+import Algorithms.Solvers.Chebyshev.Work
 import Algorithms.Solvers.Factorization.Work
 import Algorithms.Solvers.Preconditioning.Space
 import Algorithms.Solvers.ProjectedGradient.Work

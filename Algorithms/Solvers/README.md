@@ -10,10 +10,47 @@ for just the mathematics, and [the iteration client](../../Tests/Solvers/Iterati
 |---|---|
 | Repeated queries | [Plans](Richardson/) uses [stored plans](../Matrix/Operator/Plans.lean) with a runtime count. [Dense](Richardson/Dense/) specializes the loop to one dense representation. |
 | Control buffer reuse | [Preconditioned](Preconditioning/) uses the stronger write guarantee of operator families. |
+| Accelerate a solve | [Chebyshev](Chebyshev/) uses two stored operators, a spectral interval and a relative tolerance. |
 | Use a supplied factor | [Factor](Factorization/) applies a sequence of sparse edits. |
 | Optimize on a box | [Projected](ProjectedGradient/) computes a step count from an accuracy request. |
 
 [Mathematics](../Matrix/Theory.lean) · [Tests](../../Tests/Solvers/) · [Project index](../../docs/TOPICS.md)
+
+## Preconditioned Chebyshev iteration
+
+[Problem.solve_approx](Chebyshev/Accuracy.lean) solves Ax = b to relative
+energy tolerance ε > 0. Supply the initial x, the two stored operators A
+and B, and spectral bounds 0 < m ≤ M. B applies the inverse preconditioner.
+The [hypotheses](Chebyshev/Theory/Spectrum.lean) require A positive
+semidefinite, A and ABA symmetric, and mA ≤ ABA ≤ MA in quadratic form.
+For every solution z, the returned error in the A-seminorm is at most
+ε times the initial error. Singular consistent systems are included.
+
+The [convergence proof](Chebyshev/Theory.lean) gives at most
+k = ⌈√(M/m) log(2/ε) / 2⌉₊ calls to each operator. The [stopping test](Chebyshev/Theory/Stopping.lean)
+compares (M−m)ⁱ with εaᵢ, where a₀ = 1, a₁ = M+m and
+aᵢ₊₂ = 2(M+m)aᵢ₊₁ − (M−m)²aᵢ. The weights stay positive even when M = m.
+The loop needs no logarithms, square roots or iteration counter.
+
+One 33-register exact-real program per pair of operator families handles
+all dimensions and tolerances. If T bounds the combined cost of the two
+operator calls on each executed iteration, the budget through halt is
+4n+43+k(T+32n+45) instructions. At every prefix at most 40n+85+T memory
+cells have changed relative to the encoded input. The address width is
+logarithmic in the encoded extent and program size, independent of ε.
+[Work](Chebyshev/Work.lean) also supports a supplied iteration count.
+[Tests](../../Tests/Solvers/ChebyshevRAM.lean) exercise the tolerance test.
+
+### A zero denominator in the printed recurrence
+
+The P-Chebyshev pseudocode in [Koutis, Miller and Peng, §9, p. 15](https://arxiv.org/pdf/1003.2958v3#page=15)
+uses α₁ = 2/d with d = (M+m)/2 and c = (M−m)/2. Take A = diag(1/8,3/8),
+B = I and the tight interval [1/8,3/8]. Then α₁ = 8 and
+β₂ = (cα₁/2)² = 1/4, so d−β₂ vanishes. This concerns the printed
+recurrence. The [checked example](../../Tests/Solvers/ChebyshevKMP.lean)
+also runs the normalized recurrence above, whose first correction uses
+1/d. From zero with b = (1,0), the successive first coordinates are 4
+and 48/7.
 
 ## Richardson iteration
 

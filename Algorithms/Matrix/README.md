@@ -17,9 +17,26 @@ For focused imports, see the [topic index](../../docs/TOPICS.md#vectors-and-orde
 | Compose and query | [Operator](Operator/) contains [leaf families](Operator/Family.lean), [plans](Operator/Plans.lean) and a persistent [service](Operator/Service.lean). The [internal modules](Operator/Internal/) implement register and stack conventions. |
 | Solve a system | [Elimination](Elimination/) has inverse, solve, rank and batches. [Rational](Rational/) transports the relevant kernels to ℚ. |
 | Iterate | Choose [iteration on plans](../Solvers/Richardson/) or the [dedicated dense solver](../Solvers/Richardson/Dense/). [Preconditioned](../Solvers/Preconditioning/) controls buffer reuse, [Factor](../Solvers/Factorization/) uses supplied sparse factors, and [Projected](../Solvers/ProjectedGradient/) solves a box-constrained problem. |
+| Reduce dimension | [Johnson–Lindenstrauss](JohnsonLindenstrauss/) gives a simultaneous sign projection bound and a dense projection kernel. |
 | Check a product | [Freivalds](Freivalds/) moves from [pure soundness](Freivalds/Theory.lean) to a [supplied tape](Freivalds/Law.lean) and a [paid bit generator](Freivalds/Supply.lean). |
 
 [Mathematics](Theory.lean) · [Public root](../Matrix.lean) · [Tests](../../Tests/Matrix/) · [Project index](../../docs/TOPICS.md)
+
+## Random sign projections
+
+[JL.simultaneous_le](JohnsonLindenstrauss/Theory.lean) bounds the failure
+probability by δ for q fixed vectors using one table of independent signs
+with at least max(1, ⌈8 log(2q/δ)/ε²⌉) rows, for 0 < ε ≤ 1 and δ > 0.
+The estimate is on squared norms. For distances, use
+`JL.pairwise` on differences. Divide the projected squared norm by the
+row count to avoid storing a square-root normalization.
+
+[JL.project_run](JohnsonLindenstrauss/Execution.lean) takes an encoded
+k by n sign matrix of field values and one vector. It returns the
+unnormalized projections in at most k(9n+11)+16 instructions including
+halt. `project_family` uses the same randomness across calls. The
+encoded table is supplied to these programs. Generating its kn random
+bits and converting them to field entries are separate costs.
 
 ## Vector operations
 

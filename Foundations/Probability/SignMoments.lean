@@ -17,6 +17,18 @@ namespace SC
 open Finset
 variable {I : Type} [Fintype I] [DecidableEq I]
 
+omit [DecidableEq I] in
+theorem proj_bound (x : I → ℝ) (ε : I → Bool) :
+    (proj x ε)^2 ≤ (Fintype.card I : ℝ) * energy x := by
+  have eq (i) : (sg (ε i))^2 = 1 := by cases h : ε i <;> norm_num [sg]
+  simpa only [proj,energy,eq,sum_const,card_univ,nsmul_eq_mul,mul_one] using
+    sum_mul_sq_le_sq_mul_sq univ (fun i => sg (ε i)) x
+
+omit [DecidableEq I] in
+theorem proj_diff (x y : I → ℝ) (ε : I → Bool) :
+    proj x ε - proj y ε = proj (x-y) ε := by
+  simp [proj,mul_sub,sum_sub_distrib]
+
 private theorem flip_av (i : I) (f : (I → Bool) → ℝ) :
     av (fun ε => (f ε + f (toggle {i} ε)) / 2) = av f := by
   unfold av RAMLib.Random.mean

@@ -15,25 +15,25 @@ flowchart LR
     Matrix --> Solvers
     Matrix --> Graph
     Graph --> Laplacian
+    Numerics --> Laplacian
     Solvers --> Laplacian
     Matrix --> Discrepancy
     Numerics --> Discrepancy
     Common --> Cut
     Laplacian --> Cut
-    Numerics --> Cut
 ```
 
 | Subject guide | Modules | Direct prerequisites |
 |---|---:|---|
-| [Foundations](../Foundations/README.md) | 80 | None |
+| [Foundations](../Foundations/README.md) | 81 | None |
 | [Computation](../Computation/README.md) | 255 | Foundations |
 | [Algorithms.Streams](../Algorithms/Streams/README.md) | 7 | Computation |
 | [Algorithms.Structures](../Algorithms/Structures/README.md) | 91 | Foundations, Computation |
-| [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 10 | Foundations, Computation |
-| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 315 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
-| [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 32 | Computation, Algorithms.Matrix |
-| [Algorithms.Graph](../Algorithms/Graph/README.md) | 689 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix |
-| [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 287 | Foundations, Computation, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
+| [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 12 | Foundations, Computation |
+| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 317 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
+| [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 50 | Computation, Algorithms.Matrix |
+| [Algorithms.Graph](../Algorithms/Graph/README.md) | 708 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix |
+| [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 304 | Foundations, Computation, Algorithms.Numerics, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
 | [Algorithms.Cut.Common](../Algorithms/Cut/Common/README.md) | 4 | None |
 | [Applications.Discrepancy](../Applications/Discrepancy/README.md) | 206 | Computation, Algorithms.Numerics, Algorithms.Matrix |
 | [Applications.Cut](../Applications/Cut/README.md) | 454 | Foundations, Computation, Algorithms.Numerics, Algorithms.Matrix, Algorithms.Graph, Algorithms.Laplacian, Algorithms.Cut.Common |

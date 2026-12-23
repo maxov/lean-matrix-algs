@@ -8,3 +8,4 @@ import Tests.Laplacian.Row
 import Tests.Laplacian.Sampling
 import Tests.Laplacian.Smoothing
 import Tests.Laplacian.Solver
+import Tests.Laplacian.Sparsification

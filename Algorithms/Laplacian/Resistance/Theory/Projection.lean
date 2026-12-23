@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Resistance.Theory.Basic
-import Algorithms.Graph.Congestion.Theory.Distortion
+import Foundations.Probability.SignMoments
 import Algorithms.Graph.Basic.Theory.Approximation
 
 /-!
@@ -66,7 +66,7 @@ theorem gradient_energy_ge {c : ℝ} (lower : ∀ e, c * G.weight e ≤ a e ^ 2)
 over all signs, even with loops, parallel edges and zero conductances. -/
 theorem signed_energy_le (upper : ∀ e, a e ^ 2 ≤ G.weight e)
     (sol : G.lap *ᵥ x = signed G a σ) : G.energy x ≤ m := by
-  have bound := Congestion.proj_bound (gradient G a x) σ
+  have bound := SC.proj_bound (gradient G a x) σ
   rw [Fintype.card_fin, ← signed_dot, ← sol] at bound
   have h : G.energy x ^ 2 ≤ (m : ℝ) * G.energy x :=
     bound.trans (mul_le_mul_of_nonneg_left (gradient_energy_le upper x) (Nat.cast_nonneg _))

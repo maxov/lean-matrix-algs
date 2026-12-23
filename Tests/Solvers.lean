@@ -1,4 +1,7 @@
 import Tests.Solvers.Box
+import Tests.Solvers.Chebyshev
+import Tests.Solvers.ChebyshevKMP
+import Tests.Solvers.ChebyshevRAM
 import Tests.Solvers.Convergence
 import Tests.Solvers.Dense
 import Tests.Solvers.Factor

@@ -42,7 +42,7 @@ the independent numbered result. For matrix inputs see the
 
 Read the [Results](Results/) statements first. To work backwards from a
 theorem, follow the first line of its proof to the relevant setup or
-execution contract. For a forward reading order use these five steps.
+execution contract. For a forward reading order use these six steps.
 
 1. [Schur](Schur/) explains elimination of one vertex. [Elimination](Elimination/)
    replaces the fill clique with samples. [Concentration](Concentration/)
@@ -63,6 +63,8 @@ execution contract. For a forward reading order use these five steps.
    [supplied tickets](Variants/Tickets/Radix/Connected.lean) and
    [positive shifts](Variants/Shifted/). Check which input and randomness
    each variant assumes before comparing prices.
+6. [Resistance](Resistance/) builds signed demands and estimates pair resistances.
+   [Sparsification](Sparsification/) samples and reweights edges using the same table.
 
 ## Reading the cost
 
@@ -91,6 +93,39 @@ For preparation time P and query time Q, [Solver.refinement](Solve/Solver/Work.l
 ## Sparse refinement
 
 [Supplied factors](Solve/Refinement/SparseCost.lean) and [degree preconditioning](Solve/Refinement/LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](Solve/Shift.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [Applications.Cut.Uniform](../../Applications/Cut/Uniform/Solver/Sparse.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../../docs/history/SPARSE_SOLVER.md) gives the full budgets through halt.
+
+## Resistance queries and spectral sparsification
+
+[Resistance.estimate_all](Resistance/Theory/Driver.lean) takes a graph
+connected by its positive-weight edges, 0 < ε ≤ 1, an integer K > 0 and
+an integer Y ≥ 1/ε. With failure probability at most 2/K, one table
+answers **all** vertex pairs to relative error ε. Average the squared
+differences between the two columns and divide by the original scale.
+For ℓ(q,K) = 1 + ⌈log₂ q⌉ + ⌈log₂ K⌉ the table uses 128 ℓ(n²,K) Y² rows.
+Each row solves a signed incidence demand. [Factor reuse](Solve/Theory/Accelerated.lean)
+charges the factor failure only once. The doubled diagonal gives a
+preconditioned interval [1/3,1]. For p bits of relative accuracy, each
+row uses ⌈9(p+1)/17⌉ Chebyshev iterations.
+
+[Sparsification.sparsify](Sparsification/Theory/Driver.lean) specializes
+the sketch to 512 ℓ(m,K) rows, sufficient for half-relative estimates on
+edges. For n > 1 and 0 < ε ≤ 1/2, it returns k = 48 ℓ(m,K)(n−1)Y² records
+by sampling with replacement. The [edge weights](Sparsification/Theory/Sampling.lean)
+are wₑ/(k μₑ) in the original units, where μₑ is proportional to estimated
+leverage. With failure probability at most 3/K, the energy of **every**
+vector is preserved within factors 1±ε. This follows the sampling method
+of [Spielman and Srivastava](https://arxiv.org/abs/0803.0929).
+[The finite grid](Sparsification/Theory/Grid.lean) uses ⌈log₂(2mkK)⌉
+independent bits per edge draw and gives a total bound of 4/K. Missing
+scores count as failure. See [regressions](../../Tests/Laplacian/Sparsification.lean).
+
+These are finite-law guarantees. They include a random elimination
+and the resulting inexact solves. The full RAM cost remains open.
+[Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization
+and the dyadic lower roots through halt. It calls the [Numerics array
+kernel](../Numerics/Approximation/RelativeMap.lean). If W bounds the
+ratio of positive weights and b = ⌈log₂⌈32W/ε⌉⌉, it takes at most
+m(13b+63)+52 instructions, with all writes below address 4m+6.
 
 ## Sparsification and elimination
 

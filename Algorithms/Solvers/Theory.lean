@@ -1,4 +1,6 @@
-import Algorithms.Solvers.Factorization.Theory
+import Algorithms.Solvers.Chebyshev.Theory.Factor
+import Algorithms.Solvers.Chebyshev.Theory.Momentum
+import Algorithms.Solvers.Chebyshev.Theory.Stopping
 import Algorithms.Solvers.ProjectedGradient.Theory
 import Algorithms.Solvers.Richardson.Theory
 

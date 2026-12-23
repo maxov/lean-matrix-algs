@@ -460,6 +460,34 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 * [Input.nearly_linear](../Algorithms/Graph/Congestion/Work.lean) specializes the construction to a fee of at most C(bXY)ᵖ per augmented record, for integral upper bounds X on quality and Y on inverse accuracy. Take H ≤ Dbᑫ. With probability at least 1 − 2⁻ᵇ the all-demand bound and a charged execution hold together, with cost at most 2⁵⁶(C·2^(168p) + D + 1) b^(max(17p,q,1)+6) (n+2m). For m ≤ n² and capacities in [1,W], b is logarithmic in nW. The n term accounts for isolated vertices.
 * In §6, [Residual.finish](../Algorithms/Graph/Congestion/Theory/Maximum.lean) corrects a feasible flow with a small divergence error and rescales it. A separating cut certifies its approximation relative to every feasible flow. [Input.maximum_flow](../Algorithms/Graph/Congestion/Theory/Reduction.lean) composes the sampled family with the external solver contract used by the paper. [Input.metered_flow](../Algorithms/Graph/Congestion/Work.lean) charges the actual hierarchy trace and the solver together. The time and output guarantees depend on the solver contract. The unconditional [finish_flow](../Algorithms/Graph/Congestion/Theory/Reduction.lean) is an existence theorem.
 
+## Approximate maximum flow
+
+[MaxFlow.verified](../Algorithms/Graph/MaxFlow/Run.lean) assembles the
+hierarchy and solves for distinct terminals with 0 < ε ≤ 1 and integer
+Y ≥ 1/ε. A successful run returns a validation bit, a separating cut and
+a feasible flow on every original edge. The cut capacity is at most
+(1+ε) times the flow value, including when the optimum is zero.
+There is no external solver premise. Timeout, machine fault and incorrect
+output together have probability at most 2⁻ᵇ.
+
+For a positive-edge count a, [MaxFlow.bounded](../Algorithms/Graph/MaxFlow/QueryBound.lean)
+bounds the expected number of one-bit queries by 6193152 b⁴ n. The
+instruction deadline plus nine, also a conservative workspace bound, is
+at most
+
+    2^560 b^51 (n+2m+1) + 2^147 b^16 (b+⌊log₂ Y⌋+4)^3 Y² ((b+1)n+a) + 4m.
+
+This splits the cost of building the hierarchy from the ε-dependent solve.
+The [word width](../Algorithms/Graph/MaxFlow/Width.lean) is O(log(n+m+2ᵇ)).
+The 88-register program in this statement specializes to n,m,a,b.
+Its input includes the raw graph and a 67-cell request. Creating that
+request is outside this particular bound.
+
+A separate [box-simplex reduction](../Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
+uses bisection with a saddle-point oracle. Its conclusion depends on
+the oracle accuracy and the supplied congestion controls. The online
+program above uses the verified fair solver.
+
 ## Independent reference construction
 
 [Optimize](../Algorithms/Graph/Congestion/Theory/Optimize.lean) gives a second way to produce the step hypotheses. Choose b positive with four times total capacity below 2ᵇ. For each candidate partition Q following P, use the sum of the two boundary degree functions as vertex weights. Minimize twice b times Q's total boundary degree plus the sum over its parts of a [dyadic penalty](../Algorithms/Graph/Congestion/Theory/Potential.lean) on their weights. The penalty adds the excess above each power of two from 1 through 2ᵇ⁻¹.

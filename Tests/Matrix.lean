@@ -4,6 +4,7 @@ import Tests.Matrix.Elimination.Gram
 import Tests.Matrix.Elimination.Inverse
 import Tests.Matrix.Freivalds
 import Tests.Matrix.FreivaldsSupply
+import Tests.Matrix.JohnsonLindenstrauss
 import Tests.Matrix.Operator.Composite
 import Tests.Matrix.Operator.Service
 import Tests.Matrix.Operator.Shared

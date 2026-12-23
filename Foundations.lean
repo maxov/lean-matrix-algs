@@ -1,7 +1,7 @@
 import Foundations.Approximation.Arctan
 import Foundations.Approximation.Gaussian
 import Foundations.Approximation.Logarithm
-import Foundations.Approximation.Root
+import Foundations.Approximation.RelativeRoot
 import Foundations.Arithmetic.Fraction
 import Foundations.Arithmetic.PowerBound
 import Foundations.Optimization
