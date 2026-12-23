@@ -45,6 +45,7 @@ theorem buildSolver_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.car
     (data : Resident G C o u v (stride N) s) :
     ∃ t, ExecWithin w buildSolver s t (G.buildCost C B) ∧
       Instance G C T L M w (stride N) u v δ t ∧ get t 44 = .inr c ∧
+      get t = get s ∧ Packed (stride N) t 1 (ownerCells C u o) ∧
       ∀ j, 64+32*stride N ≤ j → t.mem j = s.mem j := by
   have fee := G.buildTime_le C (b := B) (l := Fintype.card J+1) (by omega)
   obtain ⟨d,forest,raw,term,keep,input⟩ := prepareForest dim ready data ne regs
@@ -65,6 +66,8 @@ theorem buildSolver_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.car
   obtain ⟨h,factor⟩ := built.from_pages dim ok (keepForest raw stable)
     (stable.vector term (by decide) (by decide)) args tables.edges.graph matrix
   exact ⟨m,(forest.seq (scan.seq (pairs.seq prep))).mono fee,h,factor,
+    built.regs.trans (right.regs.trans (left.regs.trans (change.regs.trans keep.regs))),
+    built.keep 1 (by decide) tables.labels,
     fun j le => (built.stable.high j le).trans ((stable.high j le).trans (keep.high j le))⟩
 
 /-- Run directly on resident data, with no assumptions on page padding
@@ -78,7 +81,7 @@ theorem assemble_spec {c : ℝ} (dim : G.Dimensions C N) (depth : Fintype.card J
       (G.buildCost C B + (coreSpace G C (stride N)+outputTime G)) ∧
       RAMLib.Algebraic.slice 4 reportEnc w (result G u v c (G.fairSolve C u v T L M δ)) t ∧
       ∀ j, 64+32*stride N ≤ j → t.mem j = s.mem j := by
-  obtain ⟨m,prep,h,factor,keep⟩ := buildSolver_spec dim depth ne ready regs data
+  obtain ⟨m,prep,h,factor,_,_,keep⟩ := buildSolver_spec dim depth ne ready regs data
   obtain ⟨t,exec,out,high⟩ := fairBody_spec h ne hd factor
   exact ⟨t,exec.prepend prep,out,fun j le => (high j le).trans (keep j le)⟩
 

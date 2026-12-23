@@ -46,7 +46,7 @@ theorem restored_spec (dim : G.solverGraph.Dimensions C N) (depth : Fintype.card
       (A.buildCost C B + (coreTime A C T L M+outputTime A) + restoreFee G)
       (A.buildCost C B + (coreSpace A C (stride N)+outputTime A) + restoreFee G) ∧
       RAMLib.Algebraic.slice 4 reportEnc w (restoredResult G u v c (A.fairSolve C u v T L M δ)) t := by
-  obtain ⟨m,prep,h,factor,keep⟩ := buildSolver_spec dim depth ne ready regs data
+  obtain ⟨m,prep,h,factor,_,_,keep⟩ := buildSolver_spec dim depth ne ready regs data
   obtain ⟨z,run,g,ans,bit,high⟩ := checkAnswer_spec h ne hd factor
   obtain ⟨t,ret,out⟩ := Expanded.report_spec g.ready g.vertices g.edges bit ans.cutAt ans.flow
     (by decide) (Record.keepSlice extra (fun j le _ => (high j le).trans (keep j le))) fit

@@ -48,7 +48,7 @@ theorem segment_spec (f : Fin 6 ↪ Fin r) (dim : G.Dimensions C N)
       (∀ j, j < p ∨ p+Segment.space (stride N) ≤ j → t.mem j = s.mem j) ∧
       ∀ i, (∀ j, f j ≠ i) → t.regs i = s.regs i := by
   have valid := layoutArgs_valid dim (Segment.fit _) size T L M δ c
-  obtain ⟨d,build,inst,factor,_⟩ := buildSolver_spec dim depth ne
+  obtain ⟨d,build,inst,factor,_,_,_⟩ := buildSolver_spec dim depth ne
     (Segment.ready h.header valid) (Segment.header h.header) (h.resident dim size)
   obtain ⟨y,check,_,ans,bit,_⟩ := checkAnswer_spec inst ne hd factor
   have run := (build.seq check.within).mono
