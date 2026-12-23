@@ -97,7 +97,8 @@ theorem finish_spec (src : s.regs 20 = .inl a) (count : s.regs 21 = .inl k)
     let H := sample G (fun e => v e / ∑ j, v j) (fun e => div_nonneg (nn e) pos.le)
       (ticket hm v ∘ z)
     ∃ t, ExecWithin w finish s t (finishTime m k) ∧
-      slice 21 Edges.graphEnc w ⟨n,k,H⟩ t ∧ Outside s t (q+k) (m+1+k+COO.width k) := by
+      slice 21 Edges.graphEnc w ⟨n,k,H⟩ t ∧ t.regs 21 = .inl (output m k q) ∧
+      Outside s t (q+k) (m+1+k+COO.width k) := by
   unfold output at room
   obtain ⟨size,vals⟩ := vector_slice.mp scores
   obtain ⟨d,init,args,source,mem⟩ := start_spec src size count radix tape gap (by omega) wide
@@ -132,9 +133,9 @@ theorem finish_spec (src : s.regs 20 = .inl a) (count : s.regs 21 = .inl k)
     ((live _ (by decide) (by decide)).trans ((saved _ (by decide)).trans source))
     ((live _ (by decide) (by decide)).trans num) ((live _ (by decide) (by decide)).trans ids)
     sum pos ok sep (by omega) hn (by omega)
-  obtain ⟨t,write,result,other⟩ := emit_spec read head ptr room (fun i => div_nonneg (nn _) pos.le)
+  obtain ⟨t,write,result,addr,other⟩ := emit_spec read head ptr room (fun i => div_nonneg (nn _) pos.le)
   refine ⟨t,(init.within.seq (run.seq (layout.seq (prepare.seq write)).within)).mono ?_,
-    result,fun i hi => (other _ (by omega)).trans ((congrFun equal _).trans
+    result,addr,fun i hi => (other _ (by omega)).trans ((congrFun equal _).trans
       ((congrFun rest _).trans ((fr _ (by omega)).trans (congrFun mem _))))⟩
   unfold finishTime Quantile.Machine.drawTime
   apply le_of_eq

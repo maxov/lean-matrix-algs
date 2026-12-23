@@ -69,7 +69,7 @@ theorem reference (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConne
         unfold batchEnd batchBase tapeBase
         omega
       refine finalStage_spec (ε := ε) placed.right.right src rfl gap fit space.radix space.room ?_
-      intro t B sampled good out
+      intro t B sampled good out _
       obtain ⟨p,addr,valid,room,cells,_⟩ := out
       rw [graph_length] at room
       have move : real.validMove S.width (t.regs 21) = true := by

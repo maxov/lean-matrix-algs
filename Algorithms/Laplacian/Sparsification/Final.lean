@@ -28,7 +28,8 @@ theorem consume_spec {x : Tickets m k K} (src : Scored G A a w s)
     (gap : COO.width m < a) (fit : n < 2^w) (wide : 2^drawBits m k K < 2^w)
     (room : bound a m k < 2^w) (hm : 0 < m) (pos : 0 < ∑ e, score G.inUnits A e) :
     ∃ t, ExecWithin w (consume a m k K) z t (3+finishTime m k) ∧
-      slice 21 Edges.graphEnc w ⟨n,k,selected G A hm x⟩ t := by
+      slice 21 Edges.graphEnc w ⟨n,k,selected G A hm x⟩ t ∧
+      t.regs 21 = .inl (output m k (firstTicket a m)) := by
   let q := firstTicket a m
   let R := 2^drawBits m k K
   let u := ((z.set 21 (.inl k)).set 22 (.inl R)).set 23 (.inl q)
@@ -47,12 +48,12 @@ theorem consume_spec {x : Tickets m k K} (src : Scored G A a w s)
     intro j _ hj
     rw [vector_length] at hj
     exact written.frame j (.inl (by unfold firstTicket; omega))
-  obtain ⟨d,go,⟨ptr,addr,hp,end',cells,ok⟩,_⟩ := finish_spec (s := low u) (G := G)
+  obtain ⟨d,go,⟨ptr,addr,hp,end',cells,ok⟩,position,_⟩ := finish_spec (s := low u) (G := G)
     base (k := k) rfl (R := R) rfl (q := q) rfl graph scores x written.cells
     hm (score_nn _ _) pos gap le_rfl fit wide room
   obtain ⟨t,invoke,view,_⟩ := Registers.invokeWithin (x := u) (by decide : 24 ≤ 32) go
   subst d
-  refine ⟨t,?_,ptr,addr,hp,end',cells,ok⟩
+  refine ⟨t,?_,⟨ptr,addr,hp,end',cells,ok⟩,position⟩
   rw [show 3+finishTime m k = 1+(1+(1+finishTime m k)) by omega]
   exact (exec_word (by omega : k < 2^w)).within.seq <| (exec_word wide).within.seq <|
     (exec_word (by unfold q; omega : q < 2^w)).within.seq invoke
@@ -75,7 +76,7 @@ theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
     (gap : COO.width m < a) (fit : n < 2^w) (wide : 2^drawBits m k K < 2^w)
     (room : bound a m k < 2^w)
     (done : ∀ t (B : Graph n k), Sampled G B → G.Sparsifies B k ε →
-      slice 21 Edges.graphEnc w ⟨n,k,B⟩ t →
+      slice 21 Edges.graphEnc w ⟨n,k,B⟩ t → t.regs 21 = .inl (output m k (firstTicket a m)) →
       Bound (step (Source.coin w two) program) v (pc+(finalStage a m k K).size,t) H T 0) :
     Bound (step (Source.coin w two) program) v (pc,s) H (stageTime m k K + T)
       (finiteDraws G A k K ε) := by
@@ -87,9 +88,9 @@ theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
       by_cases hx : ValidDraws G A x ε
       · rw [Random.miss,ite_eq_left hx]
         obtain ⟨pos,hm,ok⟩ := hx
-        obtain ⟨t,go,res⟩ := consume_spec src written gap fit wide room hm pos
+        obtain ⟨t,go,res,addr⟩ := consume_spec src written gap fit wide room hm pos
         refine (Bound.cpu place.right go ?_).deadline timed
-        simpa only [finalStage,Flat.Block.size,Nat.add_assoc] using done t _ ⟨_,_,_,rfl⟩ ok res
+        simpa only [finalStage,Flat.Block.size,Nat.add_assoc] using done t _ ⟨_,_,_,rfl⟩ ok res addr
       rw [Random.miss,ite_eq_right hx]
       exact Bound.late timed)
   apply (run.deadline timed).mono le_rfl _ le_rfl
