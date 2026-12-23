@@ -59,8 +59,8 @@ only the table and k. One fixed 24-register online program computes the
 buffer address and length, generates the signs in place, multiplies and
 returns the projected table. Its budget T is 20mkn+4mk+25nk+67
 instructions, including the private source calls and final halt. Every
-clock uses at most nk fair-bit queries. The checked peak bound is T+9
-changed cells across both memories. The law holds for the entire table,
+clock uses at most nk fair-bit queries. The peak is at most nk+mk+15
+changed cells across both memories, including every transient write. The law holds for the entire table,
 with zero additional timeout loss.
 
 [JL.Batch.Automatic.project_all](JohnsonLindenstrauss/Automatic.lean) takes the

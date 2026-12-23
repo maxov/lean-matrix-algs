@@ -53,7 +53,7 @@ theorem prepare_spec (zero : s.regs 0 = .inl 0) (input : OutputsSlice s.mem 0 (f
     (hm : m < 2^w) (hn : n < 2^w) (hk : k < 2^w) (room : last m n k < 2^w)
     (fit : m*k*n < 2^w) :
     ∃ t, Exec w prepare s t (10+(6+(1+(n*k*10+2)))) ∧
-      Dense.Product.ready w (task A σ) t := by
+      Dense.Product.ready w (task A σ) t ∧ Writes w prepare s (3+m*n) (3+n*k) := by
   obtain ⟨d,go,bounds,ptr,rows,cols,unit,z,fst,eq⟩ := locate_spec zero input hn hk room
   unfold last base at room
   obtain ⟨u,put,out,reg,mem⟩ := Dense.writeHeader_spec bounds ptr rows cols hn hk (by omega)
@@ -61,10 +61,18 @@ theorem prepare_spec (zero : s.regs 0 = .inl 0) (input : OutputsSlice s.mem 0 (f
     intro i j
     exact (mem _ (.inr (by unfold base; omega))).trans ((congrFun eq _).trans (bits i j))
   have h : Bounds u (n*k) := ⟨(reg _ (by decide)).trans bounds.one,(reg _ (by decide)).trans bounds.len⟩
-  obtain ⟨t,conv,_,data,keep,rest⟩ := convertSigns_spec h out.base
+  obtain ⟨t,conv,writes,data,keep,rest⟩ := convertSigns_spec h out.base
     ((reg 16 (by decide)).trans unit) tape (by omega : 1 < 2^w) (by omega)
-  refine ⟨t,go.seq (put.seq conv),(keep _ (by decide)).trans ((reg _ (by decide)).trans z),
-    ?_,hm,hn,hk,room,fit⟩
+  refine ⟨t,go.seq (put.seq conv),⟨(keep _ (by decide)).trans ((reg _ (by decide)).trans z),
+    ?_,hm,hn,hk,room,fit⟩,?_⟩
+  swap
+  · have wr := Dense.writeHeader_writes bounds ptr rows cols hn hk
+      (by omega : 3+m*n+3+n*k < 2^w)
+    refine AtOps.seq go.within (WritesIn.read (by decide))
+      ((WritesIn.seq put.within wr writes).mono ?_)
+    intro i hi
+    simp only [Set.mem_union,Set.mem_Ico] at hi ⊢
+    omega
   change OutputsSlice t.mem 0 (Dense.tableEnc.encode ⟨m,n,A⟩ ++ Dense.tableEnc.encode ⟨n,k,matrix σ⟩)
   apply joinSlices
   · intro i hi
@@ -131,7 +139,7 @@ theorem generated (A : Dense.Mat m n) (hw : width m n k ≤ w) {t : Words.State}
       (Dense.tableEnc.encode ⟨m,k,A * matrix σ⟩) j ∧ j ≤ c.fuel := by
   obtain ⟨wide,cap⟩ := space_of_width hw
   have pc : program.size < 2^8 := by decide
-  obtain ⟨d,start,ready⟩ := prepare_spec (s := Words.shared (front A k) t)
+  obtain ⟨d,start,ready,_⟩ := prepare_spec (s := Words.shared (front A k) t)
     rfl (Words.front_slice _ _) (sign_at (front_length A k) written)
     (by omega : m < 2^w) (by omega) (by omega) (by omega) (by omega)
   obtain ⟨u,⟨j,le,run⟩,out,_⟩ := Dense.Product.compute ready

@@ -105,7 +105,7 @@ theorem choose_spec (zero : s.regs 0 = .inl 0)
     (cells : OutputsSlice s.mem 0 (input A ε δ)) (hm : m < 2^w)
     (room : 3+m*n+1 < 2^w) (fit : K < 2^w) :
     ∃ t, ExecWithin w choose s t (4*J+22) ∧ t.regs 0 = .inl 0 ∧
-      OutputsSlice t.mem 0 (front A K) := by
+      OutputsSlice t.mem 0 (front A K) ∧ WritesIn w choose s ↑(Fixed.scratch m n K) := by
   obtain ⟨d,go,h⟩ := start_spec zero cells hm room
   let I (i u : ℕ) (_ : Unit) (s : D) := Active A ε δ i s ∧ K < 2^u
   obtain ⟨t,run,⟨last,_⟩,_⟩ := Realizes.foldRange (c := test) (body := advance) (m := J)
@@ -122,7 +122,13 @@ theorem choose_spec (zero : s.regs 0 = .inl 0)
     (by simp [real,model,address,last.ptr,show 3+m*n < 2^w by omega])
     (by simp [real,model,admissible,val,fit])
   rw [val] at put
-  refine ⟨_,(go.within.seq (run.seq put.within)).mono ?_,last.zero,?_⟩
+  refine ⟨_,(go.within.seq (run.seq put.within)).mono ?_,last.zero,?_,?_⟩
+  rotate_left 2
+  · refine AtOps.seq go.within (WritesIn.read (by decide))
+      (AtOps.seq run (WritesIn.read (by decide)) (WritesIn.store (a := 3+m*n) ?_ ?_))
+    · simp [real,model,address,last.ptr,show 3+m*n < 2^w by omega]
+    simp only [Fixed.scratch,Finset.mem_coe,Finset.mem_Ico,Batch.last,base]
+    omega
   · simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
     omega
   unfold front
@@ -166,7 +172,7 @@ theorem exact (A : Dense.Mat m n) (hw : width m n K ≤ w) :
   have wide : 2^1 < 2^w := by omega
   have size : code.size < 2^w :=
     lt_of_lt_of_le (by decide : code.size < 2^8) (Nat.pow_le_pow_right (by decide) pc)
-  obtain ⟨a,first,zero,ready⟩ := choose_spec he small hd (s := initial (input A ε δ))
+  obtain ⟨a,first,zero,ready,writes⟩ := choose_spec he small hd (s := initial (input A ε δ))
     rfl (initial_slice _) (by omega : m < 2^w) (by omega) (by omega)
   obtain ⟨b,go,h⟩ := Fixed.setup_spec (wide := wide) hw zero ready
   have budget : time m n K =
@@ -175,8 +181,8 @@ theorem exact (A : Dense.Mat m n) (hw : width m n K ≤ w) :
     unfold Buffer.deadline count
     omega
   rw [budget]
-  exact h.verify hw (input_fits A hw) (first.seq go.within) size he small hd
-    (rows_le (m^2) he small hd)
+  exact h.verify hw (input_fits A hw) (first.seq go.within)
+    (AtOps.seq first writes (WritesIn.read (by decide))) size he small hd (rows_le (m^2) he small hd)
 
 /-- Take a dense point cloud with ε and δ as exact fields. The returned
 table carries its actual dimension k in the header. The width may be

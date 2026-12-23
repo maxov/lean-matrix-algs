@@ -1,5 +1,6 @@
 import Algorithms.Matrix.RowMajor.ProductKernel
 import Algorithms.Matrix.RowMajor.Output
+import Computation.RAM.AccessSet
 
 /-! Rectangular matrix multiplication on two consecutive row-major tables.
 The output is another table and no input cell is overwritten. -/
@@ -81,7 +82,8 @@ theorem setup_spec (zero : s.regs 0 = .inl 0) (left : Stored s 0 a.toTable)
     (hk : a.k < 2^w) (room : a.dest+3+a.m*a.k < 2^w) (fit : a.m*a.k*a.n < 2^w) :
     ∃ d, Exec w setup s d 25 ∧ Pointers d 3 a.base (a.dest+3) a.m a.n a.k ∧
       d.regs 13 = .inl (a.dest+3) ∧ d.regs 14 = .inl (a.m*a.k) ∧ d.regs 16 = .inl a.dest ∧
-      Output d a.dest a.m a.k ∧ Outside s d a.dest 3 := by
+      Output d a.dest a.m a.k ∧ Outside s d a.dest 3 ∧
+      Writes w setup s a.dest 3 := by
   obtain ⟨d,start,h,mem⟩ := locate_spec zero left right hm hn hk room
   obtain ⟨e,header,out,keep,rest⟩ := writeHeader_spec h.toBounds h.out h.rows h.cols hm hk room
   have z := (keep 0 (by decide)).trans h.zero
@@ -96,7 +98,10 @@ theorem setup_spec (zero : s.regs 0 = .inl 0) (left : Stored s 0 a.toTable)
     ⟨⟨(keep 1 (by decide)).trans h.one,rfl⟩,out.base,(keep 5 (by decide)).trans h.left,
       (keep 6 (by decide)).trans h.right,(keep 12 (by decide)).trans h.inner,rfl⟩,
     rfl,rfl,(keep 16 (by decide)).trans h.ret,
-    ⟨out.rows,out.cols,out.len,out.base⟩,fun i hi => (rest i hi).trans (congrFun mem i)⟩
+    ⟨out.rows,out.cols,out.len,out.base⟩,fun i hi => (rest i hi).trans (congrFun mem i),?_⟩
+  exact AtOps.seq start.within (WritesIn.read (by decide))
+    (AtOps.seq header.within (writeHeader_writes h.toBounds h.out h.rows h.cols hm hk room)
+      (WritesIn.read (by decide)))
 
 def program : Block := .seq setup (zeroScatter term)
 
@@ -109,26 +114,36 @@ def ready : Rep real 24 Product := fun w a s =>
 
 def cost (a : Product) := 4*(a.m*a.k) + a.m*a.k*a.n*20 + 32
 
-theorem compute (h : ready w a s) :
+theorem compute_writes (h : ready w a s) :
     ∃ t, ExecWithin w program s t a.cost ∧ slice 16 tableEnc w (mul a) t ∧
-      Outside s t a.dest (3+a.m*a.k) := by
+      Outside s t a.dest (3+a.m*a.k) ∧ Writes w program s a.dest (3+a.m*a.k) := by
   obtain ⟨zero,stored,hm,hn,hk,room,fit⟩ := h
   obtain ⟨first,second⟩ := MatrixAlgorithms.split (l := tableEnc.encode a.toTable)
     (r := tableEnc.encode a.right) stored
   rw [table_length,zero_add] at second
   have left := table_slice.mp first
   have right := table_slice.mp second
-  obtain ⟨d,start,ptr,cur,len,ret,header,rest⟩ :=
+  obtain ⟨d,start,ptr,cur,len,ret,header,rest,hw⟩ :=
     setup_spec zero left right hm hn hk room fit
   have endB : a.dest = a.base+a.n*a.k := rfl
   have beginB : a.base = 3+a.m*a.n+3 := rfl
-  obtain ⟨t,run,_,out,_,frame⟩ := product_spec (A := a.A) (B := a.B) ptr cur len
+  obtain ⟨t,run,wr,out,_,frame⟩ := product_spec (A := a.A) (B := a.B) ptr cur len
     (fun i => (rest _ (by omega)).trans (left.data i))
     (fun i => (rest _ (by omega)).trans (right.data i))
     hm (by omega) (by omega) hn hk room fit
-  exact ⟨t,(start.within.seq run.within).mono (by unfold cost; omega),
-    header.finish (B := a.A*a.B) ((frame.reg 16 (by decide)).trans ret) room hm hk rest out
-      (fun i hi => frame.mem _ (by simp; omega))⟩
+  have output := header.finish (B := a.A*a.B) ((frame.reg 16 (by decide)).trans ret) room hm hk rest out
+    (fun i hi => frame.mem _ (by simp; omega))
+  refine ⟨t,(start.within.seq run.within).mono (by unfold cost; omega),
+    output.1,output.2,(WritesIn.seq start.within hw wr).mono ?_⟩
+  intro i hi
+  simp only [Set.mem_union, Set.mem_Ico] at *
+  omega
+
+theorem compute (h : ready w a s) :
+    ∃ t, ExecWithin w program s t a.cost ∧ slice 16 tableEnc w (mul a) t ∧
+      Outside s t a.dest (3+a.m*a.k) := by
+  obtain ⟨t,run,out,rest,_⟩ := compute_writes h
+  exact ⟨t,run,out,rest⟩
 
 theorem time : Realizes program ready (slice 16 tableEnc) mul cost
     (fun s t => ∃ a, OutputsSlice s.mem 0 (productEnc.encode a) ∧

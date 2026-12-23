@@ -1,6 +1,6 @@
 import Algorithms.Matrix.JohnsonLindenstrauss.Batch
 import Computation.Random.Online.Pack
-import Computation.Random.Online.Pipeline
+import Computation.Random.Online.Footprint
 import Computation.Random.Online.Requests
 import Computation.Parameters.Online
 
@@ -70,9 +70,10 @@ theorem setup_spec (hw : width m n k ≤ w) (zero : s.regs 0 = .inl 0)
     omega
   exact fun i hi => (congrFun mem _).trans (input i hi)
 
-
 def Output (w : ℕ) (Y : Dense.Mat m k) (e : Flat.Exit 24) :=
   e.1 = e.2.regs 16 ∧ slice 16 Dense.tableEnc w ⟨m,k,Y⟩ e.2
+
+def scratch (m n k : ℕ) := Finset.Ico (3+m*n) (last m n k)
 
 /-- The suffix computes and returns the product for every possible table. -/
 theorem Ready.process (h : Ready w wide A k s) (hw : width m n k ≤ w)
@@ -80,7 +81,8 @@ theorem Ready.process (h : Ready w wide A k s) (hw : width m n k ≤ w)
     (hz : Buffer.Prefix (Source.coin w wide) slots (base m n) s (n*k) t d) :
     ∃ u, ExecWithin w Batch.program d u (suffixTime m n k) ∧
       real.validMove w (u.regs 16) = true ∧
-      Output w (A * matrix (signLayout n k t)) (u.regs 16,u) := by
+      Output w (A * matrix (signLayout n k t)) (u.regs 16,u) ∧
+      WritesIn w Batch.program d ↑(scratch m n k) := by
   have keep : d.regs 0 = .inl 0 :=
     (hz.reg 0 (by decide) (by decide) (by decide)).trans h.zero
   have data : OutputsSlice d.mem 0 (front A k) := by
@@ -94,17 +96,22 @@ theorem Ready.process (h : Ready w wide A k s) (hw : width m n k ≤ w)
       change _ = base m n+(j.val+k*i.val)
       ring, hz.cells a a.isLt,signLayout_toNat]
   have cap := (space_of_width hw).2
-  obtain ⟨a,init,ready⟩ := prepare_spec keep data bits (by omega : m < 2^w)
+  obtain ⟨a,init,ready,first⟩ := prepare_spec keep data bits (by omega : m < 2^w)
     (by omega) (by omega) (by omega) (by omega)
-  obtain ⟨u,run,out,_⟩ := Dense.Product.compute ready
-  refine ⟨_,(init.within.seq run).mono ?_,?_,rfl,out⟩
+  obtain ⟨u,run,out,_,second⟩ := Dense.Product.compute_writes ready
+  refine ⟨_,(init.within.seq run).mono ?_,?_,⟨rfl,out⟩,?_⟩
   · change _ + (4*(m*k)+m*k*n*20+32) ≤ suffixTime m n k
     unfold suffixTime
     omega
-  obtain ⟨p,eq,fit,_⟩ := out
-  rw [eq]
-  exact decide_eq_true fit
-
+  · obtain ⟨p,eq,fit,_⟩ := out
+    rw [eq]
+    exact decide_eq_true fit
+  apply (WritesIn.seq init.within first second).mono
+  intro i hi
+  change i ∈ Set.Ico (3+m*n) (3+m*n+(3+n*k)) ∪
+    Set.Ico (base m n+n*k) (base m n+n*k+(3+m*k)) at hi
+  simp only [scratch,last,base,Set.mem_union,Set.mem_Ico,Finset.mem_coe,Finset.mem_Ico] at hi ⊢
+  omega
 
 variable {pre : Block} {U : ℕ}
 
@@ -127,7 +134,7 @@ theorem Ready.contract (h : Ready w wide A k d) (hw : width m n k ≤ w)
   have use := Buffer.after_bound (v := v) (H := H) (T := T+1) (out := 16) (d := Batch.program)
     (signLayout n k) exec h.args fit (fun σ => v.pay T 0 + (v.pay 1 0 + f σ)) (by
       intro t z hz
-      obtain ⟨u,run,valid,output⟩ := h.process hw t hz
+      obtain ⟨u,run,valid,output,_⟩ := h.process hw t hz
       apply Bound.cpu place run
       have stop := (fromSetup pre).halt (s := src) 16 fit valid
       exact Bound.halt stop (nn _) (ok _ _ output))
@@ -135,7 +142,6 @@ theorem Ready.contract (h : Ready w wide A k d) (hw : width m n k ≤ w)
     ← add_assoc (v.pay _ _),← Score.pay_add,← add_assoc (v.pay _ _),← Score.pay_add] at use
   unfold Buffer.deadline
   simpa only [fromSetup, T, zero_mul,add_zero,Nat.add_assoc,add_comm (Random.mean f)] using use
-
 
 def AccurateOutput (w : ℕ) (A : Dense.Mat m n) (k : ℕ) (ε : ℝ) (e : Flat.Exit 24) :=
   ∃ Y : Dense.Mat m k, Output w Y e ∧ Accurate A Y ε
@@ -151,7 +157,7 @@ def Verified (prog : Flat.Program 24) (xs : Cells) (w T : ℕ) (A : Dense.Mat m 
     let z := Online.run (Flat.step src prog) T start
     ProductLaw src prog start.2 A k T ∧
     Online.QueryLimit (Flat.step src prog) start (n*k) ∧
-    Workspace src prog start T (T+9) ∧
+    (∀ clock, Workspace src prog start clock (n*k+m*k+15)) ∧
     Cslib.OracleComp.QueriesSatisfy (· = 1) z ∧
     (Meter.record z 0).expectReal (fun a => (a.2:ℝ)) ≤ ↑(n*k : ℕ) ∧
     z.expectReal (fun a => a.result.elim 1 (fun y => Random.miss (AccurateOutput w A k ε y))) ≤ δ
@@ -160,7 +166,7 @@ variable {ε δ : ℝ}
 
 theorem Ready.verify {xs : Cells} (h : Ready w wide A k d) (hw : width m n k ≤ w)
     (input : InputFits w xs) (exec : ExecWithin w pre (initial xs) d U)
-    (fit : (fromSetup pre).size < 2^w)
+    (writes : WritesIn w pre (initial xs) ↑(scratch m n k)) (fit : (fromSetup pre).size < 2^w)
     (he : 0 < ε) (small : ε ≤ 1) (hd : 0 < δ) (hk : rows (m^2) ε δ ≤ k) :
     Verified ((fromSetup pre).program 16) xs w
       (Buffer.deadline (Source.coin w wide) U (n*k) (suffixTime m n k)) A k ε δ := by
@@ -175,7 +181,21 @@ theorem Ready.verify {xs : Cells} (h : Ready w wide A k d) (hw : width m n k ≤
   have risk := Batch.law A he small hd hk
   have bound := Contract.coins law (fun σ => Accurate A (A * matrix σ) ε)
     (AccurateOutput w A k ε) risk (fun _ _ out acc => ⟨_,out,acc⟩)
-  exact bound
+  refine ⟨?_,bound.2⟩
+  intro clock
+  have size : n*k+m*k+15 = (scratch m n k).card + (Source.coin w wide).cost := by
+    change n*k+m*k+15 = (scratch m n k).card + 9
+    simp only [scratch, Nat.card_Ico, last, base]
+    omega
+  rw [size]
+  apply Buffer.pipeline_workspace (d := Batch.program) (T := suffixTime m n k)
+    (scratch m n k) exec writes h.args _ fit
+  · intro t z hz
+    obtain ⟨u,run,valid,_,wr⟩ := h.process hw t hz
+    exact ⟨u,run,wr,valid⟩
+  intro i hi
+  simp only [scratch,Finset.mem_Ico,last,base]
+  omega
 
 /-- Fixed-code projection with one shared sign matrix. The input is a dense
 table immediately followed by the target dimension k. -/
@@ -189,6 +209,6 @@ theorem project_all (A : Dense.Mat m n)
     omega
   obtain ⟨s,go,h⟩ := setup_spec (wide := wide) (s := initial (front A k)) hw rfl (initial_slice _)
   rw [time_eq (wide := wide)]
-  exact h.verify hw (input_fits A hw) go.within (fits hw) he small hd hk
+  exact h.verify hw (input_fits A hw) go.within (WritesIn.read (by decide)) (fits hw) he small hd hk
 
 end MatrixAlgorithms.JL.Batch.Fixed
