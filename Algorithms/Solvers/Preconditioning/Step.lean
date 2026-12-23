@@ -100,9 +100,14 @@ def Calls (w : ℕ) (x : Vec z.n) (s t : D) : Prop :=
     ExecWithin w (applyB B) e f (4+B.cost z.d (z.b - A.action z.a x)) ∧
     ExecWithin w (updateX buf.curReg) f t (11*z.n+6)
 
-theorem calls {x : Vec z.n} (start : live A B z buf i w x s) :
-    ∃ t, Calls A B z buf w x s t ∧ live A B z buf i w (step A B z x) t ∧
-      Changes z buf s t := by
+/-- Shared part of a Richardson or Chebyshev update. Keep the current
+iterate available alongside the computed preconditioned residual. -/
+theorem residual_calls {x : Vec z.n} (start : live A B z buf i w x s) :
+    ∃ d e f, ExecWithin w (applyA A buf.curReg buf.imgReg) s d (4+A.cost z.a x) ∧
+      ExecWithin w (difference buf.imgReg) d e (10*z.n+6) ∧
+      ExecWithin w (applyB B) e f (4+B.cost z.d (z.b - A.action z.a x)) ∧
+      live A B z buf i w x f ∧ Holds f buf.correction (B.action z.d (z.b - A.action z.a x)) ∧
+      Changes z buf s f := by
   obtain ⟨h,hx⟩ := start
   have off := h.sep
   unfold Separated at off
@@ -122,9 +127,15 @@ theorem calls {x : Vec z.n} (start : live A B z buf i w x s) :
   have hf := he.keep keepB frB
   have current : Holds f (buf.out+1) x := fun j =>
     (restB _ (by omega)).trans ((restD _ (by omega)).trans ((restA _ (by omega)).trans (hx j)))
+  exact ⟨d,e,f,runA,sub,runB,⟨hf,current⟩,c,frA.trans (frD.trans frB)⟩
+
+theorem calls {x : Vec z.n} (start : live A B z buf i w x s) :
+    ∃ t, Calls A B z buf w x s t ∧ live A B z buf i w (step A B z x) t ∧
+      Changes z buf s t := by
+  obtain ⟨d,e,f,runA,sub,runB,⟨hf,current⟩,c,fr⟩ := residual_calls A B z buf start
   obtain ⟨t,last,out,k,rest⟩ := updateX_spec hf current c
   have final : Changes z buf f t := writes_frame rest (.inl rfl)
-  exact ⟨t,⟨d,e,f,runA,sub,runB,last⟩,⟨hf.keep k final,out⟩,frA.trans (frD.trans (frB.trans final))⟩
+  exact ⟨t,⟨d,e,f,runA,sub,runB,last⟩,⟨hf.keep k final,out⟩,fr.trans final⟩
 
 theorem Calls.exec {x : Vec z.n} (sites : Calls A B z buf w x s t) :
     ExecWithin w (iteration A B buf.curReg buf.imgReg) s t (work A B z x) := by
