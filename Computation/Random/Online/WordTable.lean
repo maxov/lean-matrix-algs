@@ -119,6 +119,25 @@ structure Written (a : Fin 9 ↪ Fin r) (p : ℕ) (t : Words.Buffer n b) (x z : 
   frame : ∀ j, j < p ∨ p+n ≤ j → z.mem j = x.mem j
   regs : ∀ j, (∀ i, a i ≠ j) → z.regs j = x.regs j
 
+theorem args_spec (wide : 2^1 < 2^w) (room : p+n < 2^w) (fit : 2^b < 2^w) :
+    ∃ y, GenericRAM.Exec w (args a p n b) x y 5 ∧ Input w a p n b y ∧
+    y.mem = x.mem ∧ ∀ j, (∀ i, a i ≠ j) → y.regs j = x.regs j := by
+  refine ⟨_,thenDo 4 (exec_word (Nat.two_pow_pos w)) <|
+    thenDo 3 (exec_word (by omega : n < 2^w)) <| thenDo 2 (exec_word (by omega : p < 2^w)) <|
+    thenDo 1 (exec_word (by omega : 1 < 2^w)) (exec_word (Nat.lt_two_pow_self.trans fit)),
+    ⟨room,fit,?_,?_,?_,?_,?_⟩,rfl,?_⟩
+  all_goals try solve | simp [GenericRAM.Data.set]
+  intro j hj
+  simp [GenericRAM.Data.set,(hj 0).symm,(hj 1).symm,(hj 2).symm,(hj 3).symm,(hj 8).symm]
+
+theorem written_of_prefix {y : Data r}
+    {t : Words.Buffer n b} (hz : Prefix a p y n t z)
+    (mem : y.mem = x.mem) (regs : ∀ j, (∀ i, a i ≠ j) → y.regs j = x.regs j) :
+    Written a p t x z :=
+  ⟨fun i => hz.cells i i.isLt,fun j hj => (hz.frame j hj).trans (congrFun mem j),
+    fun j hj => (hz.reg j (hj 0).symm (hj 4).symm (hj 5).symm (hj 6).symm
+      (hj 7).symm).trans (regs j hj)⟩
+
 theorem generate_spec {wide : 2^1 < 2^w}
     (place : Placed (Source.coin w wide) program pc (generate a p n b))
     (room : p+n < 2^w) (fit : 2^b < 2^w)
@@ -126,23 +145,10 @@ theorem generate_spec {wide : 2^1 < 2^w}
       Bound (step (Source.coin w wide) program) v (pc+(generate a p n b).size,z) H T (f t)) :
     Bound (step (Source.coin w wide) program) v (pc,x) H (5+time (Source.coin w wide) n b+T)
       (v.pay (5+time (Source.coin w wide) n b) (b*n) + mean f) := by
-  have init : ∃ y, GenericRAM.Exec w (args a p n b) x y 5 ∧ Input w a p n b y ∧
-      y.mem = x.mem ∧ ∀ j, (∀ i, a i ≠ j) → y.regs j = x.regs j := by
-    refine ⟨_,thenDo 4 (exec_word (Nat.two_pow_pos w)) <|
-      thenDo 3 (exec_word (by omega : n < 2^w)) <| thenDo 2 (exec_word (by omega : p < 2^w)) <|
-      thenDo 1 (exec_word (by omega : 1 < 2^w)) (exec_word (Nat.lt_two_pow_self.trans fit)),
-      ⟨room,fit,?_,?_,?_,?_,?_⟩,rfl,?_⟩
-    all_goals try solve | simp [GenericRAM.Data.set]
-    intro j hj
-    simp [GenericRAM.Data.set,(hj 0).symm,(hj 1).symm,(hj 2).symm,(hj 3).symm,(hj 8).symm]
-  obtain ⟨y,go,input,mem,regs⟩ := init
+  obtain ⟨y,go,input,mem,regs⟩ := args_spec (a := a) (x := x) wide room fit
   have run := fill_spec (H := H) (v := v) (T := T) input place.right f (by
     intro t z hz
-    have result : Written a p t x z :=
-      ⟨fun i => hz.cells i i.isLt,fun j hj => (hz.frame j hj).trans (congrFun mem j),
-        fun j hj => (hz.reg j (hj 0).symm (hj 4).symm (hj 5).symm (hj 6).symm
-          (hj 7).symm).trans (regs j hj)⟩
-    simpa only [generate,Block.size,Nat.add_assoc] using done t z result)
+    simpa only [generate,Block.size,Nat.add_assoc] using done t z (written_of_prefix hz mem regs))
   refine (Bound.cpu place.left go.within run).mono le_rfl (by omega) ?_
   rw [← add_assoc,← Score.pay_add,zero_add]
 

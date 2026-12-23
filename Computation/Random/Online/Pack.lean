@@ -93,6 +93,17 @@ theorem tick_spec (one : x.regs (a 3) = .inl 1) (fit : 2^b < 2^w)
 
 def time (s : Source) (b : ℕ) := 3 + batchTime s 4 b
 
+theorem reset_spec (wide : 2^1 < 2^w) :
+    ∃ d, GenericRAM.Exec w (reset a) x d 3 ∧ Prefix a x 0 (fun _ : Fin b => 0) d := by
+  refine ⟨_,thenDo 2 (exec_word (Nat.two_pow_pos w)) <|
+    thenDo 1 (exec_word (by omega : 1 < 2^w)) (exec_word (Nat.two_pow_pos w)),
+    ⟨?_,rfl⟩,Nat.zero_le _,fun _ _ => rfl,?_,?_,?_⟩
+  · intro j h4 _ h6 h7
+    simp [GenericRAM.Data.set,h4,h6,h7]
+  · simp [GenericRAM.Data.set]
+  · simp [GenericRAM.Data.set]
+  · simp [GenericRAM.Data.set]
+
 theorem sample_spec {wide : 2^1 < 2^w}
     (place : Placed (Source.coin w wide) p pc (sample a))
     (one : x.regs (a 3) = .inl 1) (len : x.regs (a 8) = .inl b) (fit : 2^b < 2^w)
@@ -101,16 +112,7 @@ theorem sample_spec {wide : 2^1 < 2^w}
       Bound (step (Source.coin w wide) p) v (pc+(sample a).size,y) H T (g u)) :
     Bound (step (Source.coin w wide) p) v (pc,x) H (time (Source.coin w wide) b+T)
       (v.pay (time (Source.coin w wide) b) b + mean g) := by
-  have init : ∃ d, GenericRAM.Exec w (reset a) x d 3 ∧ Prefix a x 0 (fun _ : Fin b => 0) d := by
-    refine ⟨_,thenDo 2 (exec_word (Nat.two_pow_pos w)) <|
-      thenDo 1 (exec_word (by omega : 1 < 2^w)) (exec_word (Nat.two_pow_pos w)),
-      ⟨?_,rfl⟩,Nat.zero_le _,fun _ _ => rfl,?_,?_,?_⟩
-    · intro j h4 _ h6 h7
-      simp [GenericRAM.Data.set,h4,h6,h7]
-    · simp [GenericRAM.Data.set]
-    · simp [GenericRAM.Data.set]
-    · simp [GenericRAM.Data.set]
-  obtain ⟨d,resetRun,h⟩ := init
+  obtain ⟨d,resetRun,h⟩ := reset_spec (w := w) (a := a) (b := b) (x := x) wide
   have work := Bound.batch (H := H) (v := v) (k := 4) (T := T)
     place.right (Prefix (b := b) a x) (fun _ => 0) h (by
       intro i t z hz
