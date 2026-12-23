@@ -32,7 +32,7 @@ def Correct (code : Flat.Program r) (w T : ℕ) (G : Graph n m) (K Y : ℕ) (ε 
   Resistance.Request.Checked code w T G K Y (Answer G (draws n m K Y) w ε) (7/K)
 
 theorem Driver.correct (P : Driver r) (compiled : P.Compiled i)
-    (d : Dimensions) (G : Graph d.n d.m) (space : d.Space w W)
+    (d : Dimensions) (G : Graph d.n d.m) (space : d.Space w)
     (wide : width d.size i ≤ w) (fit : P.code.size < 2^w) (h : G.PositiveConnected)
     (hn : 1 < d.n) (hk : 0 < d.K) (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ d.Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) :

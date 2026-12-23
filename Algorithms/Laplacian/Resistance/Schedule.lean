@@ -74,8 +74,7 @@ def fuel (W : ℝ) := 12+(onlineCost d.n d.m d.count d.K d.Y W d.tolerance+18)
 open Online Online.Flat in
 theorem reference (G : Graph d.n d.m) (h : G.PositiveConnected) (hk : 0 < d.K)
     (hy : 0 < d.Y) {W : ℝ} (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    {u : ℕ} (space : Allocation d.n d.m d.count d.K d.Y (batchEnd d.n d.m d.count) u w)
-    (prec : prepareBits W d.tolerance + 1 < 2^w) (fit : d.Y < 2^w)
+    {u : ℕ} (space : Allocation d.n d.m d.count d.K d.Y (batchEnd d.n d.m d.count) u w) (fit : d.Y < 2^w)
     (code : d.build.size < 2^w) (two : 2^1 < 2^w) :
     (Trial.check d.build 23 (returned h d.count w d.tolerance) 0).risk (Source.coin w two)
       (d.fuel W) (0,initialState 32 (request G d.K d.Y)) ≤ 5/d.K := by
@@ -93,7 +92,7 @@ theorem reference (G : Graph d.n d.m) (h : G.PositiveConnected) (hk : 0 < d.K)
   rw [Trial.path _ (place.left.cpu run) (by unfold fuel; omega),Trial.check_zero]
   unfold fuel
   rw [Nat.add_sub_cancel_left]
-  exact allPairs_suffix (c := d.build) h hk he small inv ratio space prec rfl code two
+  exact allPairs_suffix (c := d.build) h hk he small inv ratio space rfl code two
     place.right (by simp only [build,Flat.Block.size,zero_add]) data
 
 end GraphAlgorithms.Graph.Resistance.Request.Dimensions

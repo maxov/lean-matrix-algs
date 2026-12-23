@@ -101,15 +101,14 @@ def prepare : Block :=
 
 def prepareBits (W ε : ℝ) := Nat.clog 2 ⌈32*W/ε⌉₊
 
-def prepareCost (m : ℕ) (W ε : ℝ) := m * (13 * prepareBits W ε + 63) + 51
+def prepareCost (m : ℕ) (W ε : ℝ) := m * (9 * prepareBits W ε + 52) + 51
 
 /-- The prefix may be followed by other live data. No initialization of
 the extra space used by the coefficient vector is required. -/
 theorem prepare_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 (Edges.unitEnc.encode (⟨n,m,G⟩,ε)))
-    (hn : n < 2^w) (room : COO.width m+2+m < 2^w)
-    (precision : prepareBits W ε + 1 < 2^w) :
+    (hn : n < 2^w) (room : COO.width m+2+m < 2^w) :
     ∃ t, ExecWithin w prepare s t (prepareCost m W ε) ∧
       slice 0 preparedEnc w (prepared G ε) t ∧ t.regs 0 = .inl 0 ∧
       Writes w prepare s (COO.weights m) (2*m+3) ∧ Outside s t (COO.weights m) (2*m+3) := by
@@ -126,7 +125,7 @@ theorem prepare_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeig
     (rest _ (by unfold COO.width COO.height; omega)).trans
       ((congrFun mem _).trans (h.values j))
   obtain ⟨t,roots,rootWrite,_,out,keep⟩ := Root.relativeMap_spec ready cells
-    G.inUnits.nonneg (coefficient_bits he ratio) precision len
+    G.inUnits.nonneg (coefficient_bits he ratio) len
     (by unfold COO.width COO.height at room; omega) room.le
     (.inr (by unfold COO.width COO.height; omega))
   have clear := exec_word (s := t) (dst := 0) (Nat.two_pow_pos w)
@@ -171,7 +170,7 @@ theorem prepare_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeig
 /-- Uniform invocation from the ordinary initialized state, including the halt.
 The entire input and every store fit in the 4m+6 cells of the result. -/
 theorem prepare_run (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hw : Cslib.WordRAM.logWidth 8 (n+m+prepareBits W ε) ≤ w) :
+    (hw : Cslib.WordRAM.logWidth 8 (n+m) ≤ w) :
     let input := Edges.unitEnc.encode (⟨n,m,G⟩,ε)
     InputFits w input ∧
     WritesIn w prepare (initial input) (Set.Iio (4*m+6)) ∧
@@ -182,7 +181,7 @@ theorem prepare_run (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeigh
     unfold COO.width COO.height COO.weights COO.columns
     omega
   obtain ⟨_,⟨k,hk,run⟩,result,_,writes,_⟩ := prepare_spec he ratio
-    (s := initial (Edges.unitEnc.encode (⟨n,m,G⟩,ε))) rfl (initial_slice _) (by omega) room (by omega)
+    (s := initial (Edges.unitEnc.encode (⟨n,m,G⟩,ε))) rfl (initial_slice _) (by omega) room
   have pc : prepare.size < 2^8 := by decide
   refine ⟨⟨?_,?_⟩,WritesIn.mono writes ?_,_,result.halt run
     (pc.trans_le (Nat.pow_le_pow_right (by decide) wide)),Nat.add_le_add_right hk _⟩

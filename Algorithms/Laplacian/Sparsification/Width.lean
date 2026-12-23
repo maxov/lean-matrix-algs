@@ -51,52 +51,41 @@ private theorem poly : Polynomial size required := by
   exact (((((((code_poly.add k.poly).add y.poly).add high).add count_word.poly).add
     countFits.poly).add radix).add top.poly)
 
-theorem space_of_required (hw : d.required < 2^w) (roots : prepareBits W (1/2)+1 < 2^w) :
-    d.Space w W := by
+theorem space_of_required (hw : d.required < 2^w) :
+    d.Space w := by
   unfold required at hw
   have pos := Nat.two_pow_pos d.localWidth
   have lead := Nat.two_pow_pos (drawBits d.m d.requested d.K)
   refine ⟨by omega,by omega,by omega,⟨d.localWidth,?_,?_,by omega,by omega,by omega⟩,
-    roots,by omega,by omega⟩
+    by omega,by omega⟩
   · exact Incidence.Machine.Stream.wide_of_levels le_rfl
   unfold arena firstTicket scores
   omega
 
-/-- The precision term measures the number of root refinements.
-It is a cost parameter only. -/
-def scale (W : ℝ) := d.size + (prepareBits W (1/2)+1)
-
 theorem rooms_with (length i : ℕ) {extra : Dimensions → ℕ}
     (size : Polynomial Dimensions.size extra) :
-    ∃ D, ∀ (d : Dimensions) (W : ℝ),
-      let w := width (d.scale W) D
-      width d.size i ≤ w ∧ length < 2^w ∧ extra d < 2^w ∧ d.Space w W := by
+    ∃ D, ∀ d : Dimensions,
+      let w := width d.size D
+      width d.size i ≤ w ∧ length < 2^w ∧ extra d < 2^w ∧ d.Space w := by
   obtain ⟨c,cap⟩ := Parameters.fits (poly.add size)
   refine ⟨c+i+1+(length.log2+1),?_⟩
-  intro d W
+  intro d
   let D := c+i+1+(length.log2+1)
-  let w := width (d.scale W) D
-  have mono : d.size.log2 ≤ (d.scale W).log2 := by
-    simp only [Nat.log2_eq_log_two]
-    exact Nat.log_monotone (Nat.le_add_right ..)
-  have room (k : ℕ) (h : k ≤ D) : width d.size k ≤ w := by
-    exact Nat.mul_le_mul h (Nat.succ_le_succ mono)
-  have small : (d.scale W).log2+1 ≤ w := Nat.le_mul_of_pos_left _ (by unfold D; omega)
+  let w := width d.size D
+  have room (k : ℕ) (h : k ≤ D) : width d.size k ≤ w := Parameters.width_mono h
   have pc : length.log2+1 ≤ w :=
     (show length.log2+1 ≤ D by unfold D; omega).trans (Nat.le_mul_of_pos_right _ (by omega))
   have enough : d.required + extra d < 2^w := cap d w (room c (by unfold D; omega))
-  refine ⟨room i (by unfold D; omega),Nat.lt_log2_self.trans_le
+  exact ⟨room i (by unfold D; omega),Nat.lt_log2_self.trans_le
     (Nat.pow_le_pow_right (by decide) pc),(Nat.le_add_left ..).trans_lt enough,
-    space_of_required d ((Nat.le_add_right ..).trans_lt enough) ?_⟩
-  exact (Nat.le_add_left _ d.size).trans_lt
-    (Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) small))
+    space_of_required d ((Nat.le_add_right ..).trans_lt enough)⟩
 
 theorem rooms (P : Driver r) (i : ℕ) :
-    ∃ D, ∀ (d : Dimensions) (W : ℝ),
-      let w := width (d.scale W) D
-      width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w W := by
+    ∃ D, ∀ d : Dimensions,
+      let w := width d.size D
+      width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w := by
   obtain ⟨D,ok⟩ := rooms_with P.code.size i (Polynomial.const 0)
-  exact ⟨D,fun d W => ⟨(ok d W).1,(ok d W).2.1,(ok d W).2.2.2⟩⟩
+  exact ⟨D,fun d => ⟨(ok d).1,(ok d).2.1,(ok d).2.2.2⟩⟩
 
 end Dimensions
 
@@ -109,13 +98,13 @@ theorem verified : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), G.PositiveConnected → 1 < n →
       0 < K → 0 < ε → ε ≤ 1/2 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
-      Correct code (width (d.scale (spread G)) D) (Driver.clock d i (spread G)) G K Y ε := by
+      Correct code (width d.size D) (Driver.clock d i (spread G)) G K Y ε := by
   obtain ⟨r,i,P,compiled⟩ := Driver.compile
   obtain ⟨D,space⟩ := Dimensions.rooms P i
   refine ⟨r,P.list,D,i,?_⟩
   intro n m K Y G ε connected hn hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
-  obtain ⟨s,pc,fit⟩ := space d (spread G)
+  obtain ⟨s,pc,fit⟩ := space d
   exact P.correct compiled d G fit s pc connected hn hk he small inv (spread_bound G)
 
 end GraphAlgorithms.Graph.Sparsification.Machine

@@ -23,7 +23,7 @@ private def update : Code real 24 :=
 def relativeMap : Code real 24 :=
   .seq (.op (.const 10 (.word 0))) (.loop (belowLength 10 11) update)
 
-def mapCost (n b : ℕ) := n * (13*b+42) + 3
+def mapCost (n b : ℕ) := n * (9*b+31) + 3
 
 /-- The five caller registers are preserved across the entire pass. -/
 structure MapInput (n p q : ℕ) (δ : ℝ) (s : Data real 24) : Prop where
@@ -35,8 +35,8 @@ structure MapInput (n p q : ℕ) (δ : ℝ) (s : Data real 24) : Prop where
 
 private theorem loadRoot_spec (a : MapInput n p q δ s)
     {i : ℕ} {v : ℝ} (idx : s.regs 10 = .inl i) (room : p+i < 2^w)
-    (cell : s.mem (p+i) = .inr v) (nn : 0 ≤ v) (cap : bits δ v ≤ b) (fit : b+1 < 2^w) :
-    ∃ t, ExecWithin w loadRoot s t (13*b+37) ∧ t.regs 0 = .inr (relative δ v) ∧
+    (cell : s.mem (p+i) = .inr v) (nn : 0 ≤ v) (cap : bits δ v ≤ b) :
+    ∃ t, ExecWithin w loadRoot s t (9*b+26) ∧ t.regs 0 = .inr (relative δ v) ∧
       t.regs 10 = .inl i ∧ MapInput n p q δ t ∧ t.mem = s.mem := by
   let d := ((s.set 16 (.inl (p+i))).set 0 (.inr v)).set 1 (.inr δ)
   have load := exec_loadFieldAt (dst := 0) (tmp := 16) a.source idx room cell
@@ -44,7 +44,7 @@ private theorem loadRoot_spec (a : MapInput n p q δ s)
     (a := 15) (b := 1) (u := δ) a.tolerance
   obtain ⟨z,run,val,mem⟩ := relative_spec
     (s := Registers.view (Registers.initial (by decide : 10 ≤ 24)) d)
-    (δ := δ) nn rfl rfl (by omega : bits δ v + 1 < 2^w)
+    (δ := δ) nn rfl rfl w
   obtain ⟨t,call,eq,keep⟩ := Registers.invoke (x := d) (by decide : 10 ≤ 24) run
   exact ⟨_,(load.seq (cp.seq call)).within.mono (by unfold relativeCost; omega),
     (congrArg (fun y => y.regs 0) eq).trans val, (keep 10 (by decide)).trans idx,
@@ -54,7 +54,7 @@ private theorem loadRoot_spec (a : MapInput n p q δ s)
 
 theorem relativeMap_spec (a : MapInput n p q δ s)
     (input : ∀ j, s.mem (p+j.val) = .inr (x j)) (nn : ∀ j, 0 ≤ x j)
-    (cap : ∀ j, bits δ (x j) ≤ b) (precision : b+1 < 2^w)
+    (cap : ∀ j, bits δ (x j) ≤ b)
     (len : n < 2^w) (src : p+n ≤ 2^w) (dst : q+n ≤ 2^w) (sep : q ≤ p ∨ p+n ≤ q) :
     ∃ t, ExecWithin w relativeMap s t (mapCost n b) ∧
       WritesIn w relativeMap s (Set.Ico q (q+n)) ∧ MapInput n p q δ t ∧
@@ -67,13 +67,13 @@ theorem relativeMap_spec (a : MapInput n p q δ s)
   have start : I 0 (s.set 10 (.inl 0)) :=
     ⟨⟨a.length,a.one,a.source,a.target,a.tolerance⟩,rfl,fun _ h => by omega,fun _ _ => rfl⟩
   have step (i d) (h : I i d) (hi : i < n) :
-      ∃ e, ExecWithin w update d e (13*b+40) ∧
+      ∃ e, ExecWithin w update d e (9*b+29) ∧
         WritesIn w update d (Set.Ico q (q+n)) ∧ I (i+1) e := by
     let j : Fin n := ⟨i,hi⟩
     obtain ⟨ready,idx,done,rest⟩ := h
     have cell : d.mem (p+i) = .inr (x j) := (rest _ (by omega)).trans (input j)
     obtain ⟨t,run,val,index,next,mem⟩ := loadRoot_spec ready idx (by omega : p+i < 2^w)
-      cell (nn j) (cap j) precision
+      cell (nn j) (cap j)
     let z := (t.set 16 (.inl (q+i))).write (q+i) (.inr (relative δ (x j)))
     have store := exec_storeFieldAt (tmp := 16) next.target index (by omega : q+i < 2^w)
       (by decide : (0 : Fin 24) ≠ 16) val
@@ -96,7 +96,7 @@ theorem relativeMap_spec (a : MapInput n p q δ s)
   obtain ⟨t,pass,writes,ready,_,all,rest⟩ := scanWithWrites 10 11 len I
     (fun _ _ h => ⟨h.2.1,h.1.length⟩) start step
   have init := exec_word (s := s) (dst := 10) (Nat.two_pow_pos w)
-  exact ⟨_,(init.within.seq pass).mono (by unfold mapCost; rw [show 13*b+40+2 = 13*b+42 by omega]; omega),
+  exact ⟨_,(init.within.seq pass).mono (by unfold mapCost; rw [show 9*b+29+2 = 9*b+31 by omega]; omega),
     AtOps.seq init.within (WritesIn.read rfl) writes,ready,fun j => all j j.isLt,rest⟩
 
 end RAMLib.Approximation.Root

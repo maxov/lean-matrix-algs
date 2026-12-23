@@ -42,16 +42,15 @@ theorem uniform : Parameters.Uniform bank body :=
 def fuel (W : ℝ) :=
   9 + (onlineScoresCost d.n d.m d.count d.K 2 W (1/2) + (stageTime d.m d.requested d.K+1))
 
-structure Space (w : ℕ) (W : ℝ) : Prop where
+structure Space (w : ℕ) : Prop where
   code : d.body.size < 2^w
   confidence : d.K < 2^w
   accuracy : d.Y < 2^w
   budget : ∃ u, Allocation d.n d.m d.count d.K 2 d.arena u w
-  roots : prepareBits W (1/2) + 1 < 2^w
   radix : 2^drawBits d.m d.requested d.K < 2^w
   room : bound d.scores d.m d.requested < 2^w
 
-theorem Space.small {d : Dimensions} (space : d.Space w W) :
+theorem Space.small {d : Dimensions} (space : d.Space w) :
     2^1 < 2^w ∧ d.n < 2^w ∧ COO.width d.m + 2 < 2^w ∧ d.arena < 2^w := by
   obtain ⟨u,allocation⟩ := space.budget
   have limit := allocation.large
@@ -61,7 +60,7 @@ theorem Space.small {d : Dimensions} (space : d.Space w W) :
   omega
 
 theorem body_spec {pc H T : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
-    {s : BatchState} (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConnected)
+    {s : BatchState} (G : Graph d.n d.m) (space : d.Space w) (h : G.PositiveConnected)
     (hn : 1 < d.n) (hk : 0 < d.K) (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ d.Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) {two : 2^1 < 2^w}
     (placed : Placed (Source.coin w two) prog pc d.body) (timed : v.deadline = true)
@@ -77,7 +76,7 @@ theorem body_spec {pc H T : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
   obtain ⟨_,fit,cap,arenaFit⟩ := space.small
   obtain ⟨y,init,data⟩ := schedule_spec G cells cap allocation.rows
   have solve := onlineScores_spec (H := H) (T := stageTime d.m d.requested d.K+T)
-    (test := v) allocation (by norm_num : (0:ℝ) < 1/2) ratio space.roots arenaFit
+    (test := v) allocation (by norm_num : (0:ℝ) < 1/2) ratio arenaFit
     placed.right.left data timed
     (fun z σ => finiteDraws G (table G z 2 (1/2) σ) d.requested d.K ε) (by
       intro z σ s src
@@ -90,7 +89,7 @@ theorem body_spec {pc H T : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
   have run := (Bound.cpu placed.left init.within solve).deadline timed
   exact run.mono le_rfl le_rfl (sparsify_bits h hn hk he small inv)
 
-theorem reference (G : Graph d.n d.m) (space : d.Space w W) (h : G.PositiveConnected)
+theorem reference (G : Graph d.n d.m) (space : d.Space w) (h : G.PositiveConnected)
     (hn : 1 < d.n) (hk : 0 < d.K) (he : 0 < ε) (small : ε ≤ 1/2) (inv : 1/ε ≤ d.Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (two : 2^1 < 2^w) :
     (Trial.check d.body 21 (Answer G d.requested w ε) 0).risk (Source.coin w two) (d.fuel W)

@@ -51,11 +51,24 @@ example : SC.proj (feature connected 0 1) (signs 0) = 0 ∧
   rw [← projection connected _ _ (solve 0), ← projection connected _ _ (solve 1)]
   norm_num [solutions]
 
+/-- The relative-root block can perform more refinements than the
+data words can count. The guard uses a field power throughout. -/
+example {s : Data real 10} (x : s.regs 0 = .inr 1)
+    (tol : s.regs 1 = .inr (1/65536)) :
+    ∃ t, Exec (M := real) 3 Root.relativeCode s t 185 ∧
+      t.regs 0 = .inr (Root.relative (1/65536) 1) ∧ t.mem = s.mem := by
+  have count : Root.bits (1/65536) 1 = 18 := by
+    norm_num [Root.bits,Root.normalized]
+    decide
+  have run := Root.relative_spec (by norm_num) x tol 3
+  rw [Root.relativeCost,count] at run
+  exact run
+
 /-- The zero entry takes the checked division path. Only the three output
 cells are writable, including on intermediate states. -/
 example (s : Data real 24) (input : Root.MapInput 3 0 3 (1/16) s)
     (values : ∀ j : Fin 3, s.mem j.val = .inr (pair.weight j)) :
-    ∃ t, ExecWithin (M := real) 8 Root.relativeMap s t 363 ∧
+    ∃ t, ExecWithin (M := real) 8 Root.relativeMap s t 258 ∧
       WritesIn (M := real) 8 Root.relativeMap s (Set.Ico 3 6) ∧
       (∀ j : Fin 3, t.mem j.val = s.mem j.val) ∧ t.mem 5 = .inr 0 ∧
       ∀ j : Fin 3, ∃ a : ℝ, t.mem (3+j.val) = .inr a ∧
@@ -65,8 +78,8 @@ example (s : Data real 24) (input : Root.MapInput 3 0 3 (1/16) s)
     · fin_cases j <;> norm_num [pair]
     · norm_num
       decide
-  obtain ⟨t,run,writes,_,out,keep⟩ := Root.relativeMap_spec input
-    (fun j => by simpa using values j) pair.nonneg cap (by decide : 6+1 < 2^8)
+  obtain ⟨t,run,writes,_,out,keep⟩ := Root.relativeMap_spec (w := 8) input
+    (fun j => by simpa using values j) pair.nonneg cap
     (by decide) (by decide) (by decide) (by decide)
   refine ⟨t,run,writes,fun j => keep _ (.inl j.isLt),?_,fun j =>
     ⟨_,out j,Root.relative_lower (by norm_num) (pair.nonneg j),Root.relative_upper _ (pair.nonneg j)⟩⟩
@@ -84,7 +97,7 @@ example (u : ℝ) (hu : 0 < u) :
     let input := Edges.unitEnc.encode (⟨2,3,G⟩,1/2)
     InputFits 32 input ∧ WritesIn (M := real) 32 prepare (initial input) (Set.Iio 18) ∧
     ∃ k, ExecutesSlice (M := real) 32 (prepare.program 0) ⟨0,initial input⟩
-      (preparedEnc.encode (prepared G (1/2))) k ∧ k ≤ 475 := by
+      (preparedEnc.encode (prepared G (1/2))) k ∧ k ≤ 370 := by
   have unit : (scaled u hu).unitWeight = u := by
     simp [unitWeight, scaled, List.ofFn_succ, MatrixAlgorithms.Order.unitFactor,
       MatrixAlgorithms.Order.minNonzero, hu.ne']
@@ -95,15 +108,15 @@ example (u : ℝ) (hu : 0 < u) :
     norm_num [prepareBits]
     decide
   have run := prepare_run (by norm_num : (0 : ℝ) < 1/2) ratio
-    (by rw [bits]; decide : Cslib.WordRAM.logWidth 8 (2+3+prepareBits 1 (1/2)) ≤ 32)
+    (by decide : Cslib.WordRAM.logWidth 8 (2+3) ≤ 32)
   unfold prepareCost at run
   rw [bits] at run
   exact run
 
 /-- The source draws six bits. Even with cancellation, both demand rows
-sum to zero and the whole run takes at most 861 instructions. -/
+sum to zero and the whole run takes at most 756 instructions. -/
 example :
-    (batchClient pair 2 1 (1/2)).Guarantee .word 56 861 6 0
+    (batchClient pair 2 1 (1/2)).Guarantee .word 56 756 6 0
       (fun output => ∃ A, output = Dense.tableEnc.encode ⟨2,2,A⟩ ∧
         ∀ i, ∑ j, A i j = 0) := by
   have unit : pair.unitWeight = 1 := by
@@ -118,8 +131,8 @@ example :
   let ok := fun A : Dense.Mat 2 2 => ∀ i, ∑ j, A i j = 0
   have all (σ : Fin 2 → Fin 3 → Bool) : ok (demands pair (1/2) σ) :=
     fun i => signed_sum pair.inUnits (coefficients pair (1/2)) (σ i)
-  have hw : batchWidth 2 3 2 1 (1/2) ≤ 56 := by
-    rw [batchWidth,bits]
+  have hw : batchWidth 2 3 2 ≤ 56 := by
+    rw [batchWidth]
     decide
   have run := batch_guarantee (by norm_num : (0 : ℝ) < 1/2) ratio hw ok
     (δ := 0) (by simp only [Random.miss,all,ite_true,Random.mean_const,le_refl])

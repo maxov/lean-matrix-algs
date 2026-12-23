@@ -37,7 +37,7 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     ∀ {n m : ℕ} (G : Graph n m) (ε δ : ℝ), 0 < ε → ε ≤ 1 → 0 < δ →
       let d := dims n m 7 ε δ
       let W := scale G d.Y
-      let w := Parameters.width ((expanded d).scale W) D
+      let w := Parameters.width (expanded d).size D
       ∃ T, Request.CheckedOn code w T (input G ε δ) (Result G (count n m ε δ) w ε) δ ∧
         T+9 ≤ cost 7 ε δ + Parameters.time d.size i * (165000002000 * overhead d W) ∧
         count n m ε δ ≤ m ∧
@@ -49,7 +49,7 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
   intro n m G ε δ he small hd
   let d := dims n m 7 ε δ
   let W := scale G d.Y
-  let w := Parameters.width ((expanded d).scale W) D
+  let w := Parameters.width (expanded d).size D
   obtain ⟨hn,hk,hy,cap,src,wide,pc,two,run⟩ := ref (K := d.K) (Y := d.Y) G ε
     (round_pos _) he small (Request.Tolerances.lower _)
   have risk : (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk

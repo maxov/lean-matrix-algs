@@ -35,7 +35,7 @@ theorem allPairs_uniform {α : Type} {p : ℕ} {E : Parameters.Context α p}
 theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (space : Allocation n m r K Y (batchEnd n m r) w v) (prec : prepareBits W ε + 1 < 2^v)
+    (space : Allocation n m r K Y (batchEnd n m r) w v)
     (count : r = rows (n^2) K Y) (fit : c.size < 2^v) (wide : 2^1 < 2^v)
     (place : Placed (Source.coin v wide) (c.program 23) pc (allPairs n m r K Y))
     (last : pc+(allPairs n m r K Y).size = c.size)
@@ -54,7 +54,7 @@ theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.Positi
   let src := Source.coin v wide
   have check : Bound (step src (c.program 23)) (failureScore P) (pc,x) B B
       (bounded G.inUnits K (failure h K Y ε)) := by
-    refine online_spec (T := 18) space he ratio prec place.left data rfl f ?_
+    refine online_spec (T := 18) space he ratio place.left data rfl f ?_
     intro z σ a solved
     have big := space.large
     have pos := Nat.two_pow_pos w
@@ -81,13 +81,13 @@ theorem allPairs_suffix {pc : ℕ} {c : Block 32} {x : BatchState} (h : G.Positi
 theorem allPairs_event (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (space : Allocation n m r K Y (batchEnd n m r) w v) (prec : prepareBits W ε + 1 < 2^v)
+    (space : Allocation n m r K Y (batchEnd n m r) w v)
     (count : r = rows (n^2) K Y) (fit : (allPairs n m r K Y).size < 2^v) (wide : 2^1 < 2^v) :
     let prog := (allPairs n m r K Y).program 23
     let fuel := onlineCost n m r K Y W ε + 18
     (Online.run (step (Source.coin v wide) prog) fuel (start G ε r)).expectReal
       (fun z => z.result.elim 1 (fun a => Random.miss (returned h r v ε a))) ≤ 5 / K := by
-  refine allPairs_suffix (pc := 0) (x := (start G ε r).2) h hk he small inv ratio space prec count
+  refine allPairs_suffix (pc := 0) (x := (start G ε r).2) h hk he small inv ratio space count
     fit wide (Placed.top _ _ fit) (zero_add _) ?_
   exact GenericRAM.State.outputsSlice_initList (M := real) (r := 32) (.inl 0) _ rfl
 

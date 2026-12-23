@@ -60,11 +60,11 @@ def fuel (W : ℝ) :=
     4 + (extendTime d.n d.m + ((expanded d).fuel W + (31*(expanded d).requested+32)))
   else 6
 
-structure Space (w : ℕ) (W : ℝ) : Prop where
+structure Space (w : ℕ) : Prop where
   fit : (program d).size < 2^w
   wide : factor d.n d.m d.Y < 2^w
   room : start d.m + COO.width (d.m+d.n) < 2^w
-  inner : (expanded d).Space w W
+  inner : (expanded d).Space w
   limit : last d < 2^w
 
 private theorem project_call {s : BatchState} {B : Graph (n+1) k}
@@ -92,7 +92,7 @@ private theorem unchanged {s : BatchState} (he : 0 < ε)
     G.sparsifies_of_exact (fun _ => rfl) le_rfl he.le⟩
 
 private theorem positive_spec {pc H : ℕ} {prog : Flat.Program 32} {v : Score (Exit 32)}
-    {s : BatchState} (G : Graph d.n d.m) (space : Space d w W)
+    {s : BatchState} (G : Graph d.n d.m) (space : Space d w)
     (hn : 0 < d.n) (hk : 0 < d.K) (hy : 0 < d.Y)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ d.Y)
     (ratio : ∀ e, (augment G d.Y).weight e ≤ W * (augment G d.Y).unitWeight)
@@ -125,7 +125,7 @@ private theorem positive_spec {pc H : ℕ} {prog : Flat.Program 32} {v : Score (
   unfold Dimensions.fuel a
   omega
 
-theorem reference (G : Graph d.n d.m) (space : Space d w W)
+theorem reference (G : Graph d.n d.m) (space : Space d w)
     (hk : 0 < d.K) (hy : 0 < d.Y) (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ d.Y)
     (ratio : 0 < d.n → ∀ e, (augment G d.Y).weight e ≤ W * (augment G d.Y).unitWeight)
     (two : 2^1 < 2^w) :

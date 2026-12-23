@@ -22,7 +22,7 @@ def onlineScoresCost (n m r K Y : ℕ) (W ε : ℝ) :=
   onlineCost n m r K Y W ε + (m*(12*r+21)+23)
 
 theorem online_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
-    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (prec : prepareBits W ε + 1 < 2^v)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (place : Placed (Source.coin v wide) prog pc (online h n m r K Y))
     (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (batchInput G ε r))
     (timed : test.deadline = true)
@@ -36,12 +36,12 @@ theorem online_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
   intro x a graph tape ok
   apply signs_spec space place.right.left graph tape timed
   intro σ b data loaded rows
-  obtain ⟨t,run,out,_⟩ := process_spec space he ratio prec data loaded rows ok
+  obtain ⟨t,run,out,_⟩ := process_spec space he ratio data loaded rows ok
   refine Bound.deadline (Bound.cpu place.right.right run ?_) timed
   simpa only [online,Block.size,Nat.add_assoc] using done _ σ t out
 
 theorem onlineScores_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
-    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (prec : prepareBits W ε + 1 < 2^v)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (room : batchEnd n m r+1+m < 2^v)
     (place : Placed (Source.coin v wide) prog pc (onlineScores h n m r K Y))
     (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (batchInput G ε r))
@@ -53,7 +53,7 @@ theorem onlineScores_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
     Bound (step (Source.coin v wide) prog) test (pc,s) H (onlineScoresCost n m r K Y W ε+T)
       (bounded G.inUnits K (fun z => Random.mean (f z))) := by
   rw [onlineScoresCost,Nat.add_assoc]
-  apply online_spec space he ratio prec place.left input timed f
+  apply online_spec space he ratio place.left input timed f
   intro z σ a h
   have cap := space.large
   have pos := Nat.two_pow_pos w

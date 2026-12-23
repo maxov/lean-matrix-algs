@@ -109,8 +109,7 @@ halt are included. The normalized graph is still readable on return. -/
 theorem batch_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (zero : s.regs 0 = .inl 0) (data : OutputsSlice s.mem 0 (batchInput G ε r))
     (tape : ∀ i : Fin r, BitRow s (tapeBase m+i.val*m) (σ i))
-    (len : r < 2^w) (hn : n < 2^w) (room : batchEnd n m r < 2^w)
-    (precision : prepareBits W ε + 1 < 2^w) :
+    (len : r < 2^w) (hn : n < 2^w) (room : batchEnd n m r < 2^w) :
     ∃ t, ExecWithin w batch s t (batchCost n m r W ε) ∧
       WritesIn w batch s (Set.Iio (batchEnd n m r)) ∧
       slice 23 Dense.tableEnc w (batchResult G ε σ) t ∧
@@ -120,7 +119,7 @@ theorem batch_spec (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight
   unfold batchEnd batchBase tapeBase at capacity
   obtain ⟨a,read,z,count,src,same⟩ := readRows_spec zero data len (by omega)
   obtain ⟨b,prep,⟨p,addr,_,_,input,_⟩,zero',prepStores,unchanged⟩ :=
-    prepare_spec he ratio z src hn (by omega) precision
+    prepare_spec he ratio z src hn (by omega)
   rw [zero', Sum.inl.injEq] at addr
   subst p
   obtain ⟨c,position,h,mem⟩ := layout_spec zero'

@@ -11,7 +11,7 @@ edges and loops. A quarter relative error costs at most one percent risk. -/
 example : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
     ∀ {n m : ℕ} (G : Graph n m), G.PositiveConnected → 1 < n →
       let d : Dimensions := ⟨n,m,700,4⟩
-      Correct code (Parameters.width (d.scale (spread G)) D) (Driver.clock d i (spread G))
+      Correct code (Parameters.width d.size D) (Driver.clock d i (spread G))
         G 700 4 (1/4) := by
   obtain ⟨r,code,D,i,ok⟩ := verified
   refine ⟨r,code,D,i,?_⟩

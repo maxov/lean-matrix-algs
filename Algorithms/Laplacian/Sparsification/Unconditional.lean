@@ -27,8 +27,8 @@ private theorem extra_poly : Growth.Polynomial Dimensions.size extra := by
   unfold factor Augmentation.start bound output firstTicket COO.width COO.height COO.weights COO.columns
   parameter_arith
 
-private theorem space {d : Dimensions} (inner : (expanded d).Space w W)
-    (hw : extra (expanded d) < 2^w) : Space d w W := by
+private theorem space {d : Dimensions} (inner : (expanded d).Space w)
+    (hw : extra (expanded d) < 2^w) : Space d w := by
   have fit := program_size d
   have weight : factor d.n d.m d.Y ≤ factor (expanded d).n (expanded d).m (expanded d).Y := by
     simp only [factor,expanded]
@@ -52,7 +52,7 @@ theorem sized_reference (length i : ℕ) : ∃ D,
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      let w := Parameters.width ((expanded d).scale W) D
+      let w := Parameters.width (expanded d).size D
       n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ (program d).size < 2^w ∧
       Parameters.width d.size i ≤ w ∧ length < 2^w ∧ ∃ two : 2^1 < 2^w,
         (Trial.check (program d) 21 (Result G (outputCount d) w ε) 0).risk
@@ -62,9 +62,9 @@ theorem sized_reference (length i : ℕ) : ∃ D,
   intro n m K Y G ε hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
   let W := scale G Y
-  let w := Parameters.width ((expanded d).scale W) D
-  obtain ⟨wide,pc,hw,inner⟩ := rooms (expanded d) W
-  have sp : Space d w W := space inner hw
+  let w := Parameters.width (expanded d).size D
+  obtain ⟨wide,pc,hw,inner⟩ := rooms (expanded d)
+  have sp : Space d w := space inner hw
   have enough : Parameters.width d.size i ≤ w := by
     apply le_trans _ wide
     have h : d.size ≤ (expanded d).size := by
@@ -93,7 +93,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      Correct code (Parameters.width ((expanded d).scale W) D) (Request.Driver.clock d i (fuel d W))
+      Correct code (Parameters.width (expanded d).size D) (Request.Driver.clock d i (fuel d W))
         G K Y ε := by
   obtain ⟨r,i,P,compiled⟩ := Request.Driver.compile uniform
   obtain ⟨D,ref⟩ := sized_reference P.code.size i
@@ -101,7 +101,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
   intro n m K Y G ε hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
   let W := scale G Y
-  let w := Parameters.width ((expanded d).scale W) D
+  let w := Parameters.width (expanded d).size D
   obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk he small inv
   exact Request.Driver.correct P d G 21 (Result G (outputCount d) w ε) (fuel d W)
     compiled hn key acc cap src enough pc two proof

@@ -89,7 +89,7 @@ setup, and the failure bound covers all pairs simultaneously. -/
 theorem near_linear : ∃ (k : ℕ) (le : 32 ≤ k) (prog : Online.Flat.Program k) (D i : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (h : G.PositiveConnected), 0 < K → 0 < Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
-      let w := Parameters.width (d.scale (spread G)) D
+      let w := Parameters.width d.size D
       ∃ T, Checked prog w T G K Y
         (fun x => x.1 = x.2.regs (bank le 23) ∧ Ready le h d.count w d.tolerance x.2) (5/K) ∧
         T+9 ≤ Parameters.time d.size i * (83000000000 * workload n m K Y (spread G)) ∧

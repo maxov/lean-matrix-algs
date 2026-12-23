@@ -25,8 +25,8 @@ theorem signLayout_at {t : Words.State} (G : Graph n m) (ε : ℝ)
     omega
   exact sign_at gap h i
 
-def batchWidth (n m r : ℕ) (W ε : ℝ) :=
-  Cslib.WordRAM.logWidth 8 (n+m+r+r*(n+m)+prepareBits W ε+64)
+def batchWidth (n m r : ℕ) :=
+  Cslib.WordRAM.logWidth 8 (n+m+r+r*(n+m)+64)
 
 def batchClient (G : Graph n m) (r : ℕ) (W ε : ℝ) : Words.Client 24 where
   front := batchInput G ε r
@@ -36,16 +36,16 @@ def batchClient (G : Graph n m) (r : ℕ) (W ε : ℝ) : Words.Client 24 where
   count := r*m
   bits := 1
 
-private theorem capacity (hw : batchWidth n m r W ε ≤ w) :
-    2^10 ≤ 2^w ∧ n < 2^w ∧ r < 2^w ∧ batchEnd n m r < 2^w ∧ prepareBits W ε+1 < 2^w := by
+private theorem capacity (hw : batchWidth n m r ≤ w) :
+    2^10 ≤ 2^w ∧ n < 2^w ∧ r < 2^w ∧ batchEnd n m r < 2^w := by
   have cap := (space_of_width hw).2
   rw [Nat.mul_add r] at cap
   unfold batchEnd batchBase tapeBase COO.width COO.height COO.weights COO.columns
   omega
 
-theorem batch_fits (G : Graph n m) (hw : batchWidth n m r W ε ≤ w) :
+theorem batch_fits (G : Graph n m) (hw : batchWidth n m r ≤ w) :
     InputFits w (batchInput G ε r) := by
-  obtain ⟨_,hn,hr,room,_⟩ := capacity hw
+  obtain ⟨_,hn,hr,room⟩ := capacity hw
   unfold batchEnd batchBase tapeBase at room
   refine ⟨by rw [batch_length]; omega,?_⟩
   intro x hx
@@ -61,30 +61,30 @@ theorem batch_fits (G : Graph n m) (hw : batchWidth n m r W ε ≤ w) :
 the program halts within the same budget. It uses just the prepared graph,
 the bit tape and the returned matrix. -/
 theorem batch_run (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hw : batchWidth n m r W ε ≤ w) {t : Words.State}
+    (hw : batchWidth n m r ≤ w) {t : Words.State}
     (h : Words.Written (tapeBase m) (r*m) 1 (Words.start (tapeBase m) (r*m) 1) t) :
     let c := batchClient G r W ε
     let σ := signLayout r m (Words.words (tapeBase m) (r*m) 1 t)
     WritesIn w batch (c.entry t).data (Set.Iio (batchEnd n m r)) ∧
     ∃ k, ExecutesSlice w c.program (c.entry t)
       (Dense.tableEnc.encode (batchResult G ε σ)) k ∧ k ≤ c.fuel := by
-  obtain ⟨wide,hn,hr,room,precision⟩ := capacity hw
+  obtain ⟨wide,hn,hr,room⟩ := capacity hw
   obtain ⟨_,⟨k,hk,run⟩,writes,result,_⟩ := batch_spec he ratio
     (s := Words.shared (batchInput G ε r) t) rfl (Words.front_slice _ _)
-    (signLayout_at G ε h) hr hn room precision
+    (signLayout_at G ε h) hr hn room
   have pc : batch.size < 2^10 := by decide
   exact ⟨writes,_,result.halt run (pc.trans_le wide),Nat.add_le_add_right hk 1⟩
 
 /-- Transfer any event on the computed dense table to the actual random
 execution. The total charge includes word generation and both halts. -/
 theorem batch_guarantee (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hw : batchWidth n m r W ε ≤ w) (ok : Dense.Mat r n → Prop)
+    (hw : batchWidth n m r ≤ w) (ok : Dense.Mat r n → Prop)
     (law : Random.mean (fun σ : Fin r → Fin m → Bool =>
       Random.miss (ok (demands G ε σ))) ≤ δ) :
     (batchClient G r W ε).Guarantee .word w
       (6*(r*m)+3 + (batchCost n m r W ε+1)) (r*m) δ
       (fun output => ∃ A, output = Dense.tableEnc.encode ⟨r,n,A⟩ ∧ ok A) := by
-  obtain ⟨wide,_,_,room,_⟩ := capacity hw
+  obtain ⟨wide,_,_,room⟩ := capacity hw
   unfold batchEnd batchBase at room
   refine Words.Client.verify _ _
     (by change tapeBase m+r*m < 2^w; omega)

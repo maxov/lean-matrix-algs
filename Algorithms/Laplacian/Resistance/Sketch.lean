@@ -54,7 +54,7 @@ structure Supplied (G : Graph n m) (F : Raw n n) (d : ℕ) (ε : ℝ)
 
 private theorem stage_spec (h : Supplied G F d ε σ q s)
     (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hr : r < 2^w) (fit : 9*(d+1)+16 < 2^w) (precision : prepareBits W ε + 1 < 2^w)
+    (hr : r < 2^w) (fit : 9*(d+1)+16 < 2^w)
     (room : endFactor q n F.ops.length + 1 + 4*n < 2^w) :
     let p := batchBase m r
     let u := endFactor q n F.ops.length
@@ -70,7 +70,7 @@ private theorem stage_spec (h : Supplied G F d ε σ q s)
   have keep : Exec w save s a 2 := thenDo 1 (exec_copy h.addr (by omega))
     (exec_copy (n := d) (by exact h.prec) (by omega))
   obtain ⟨v,run,writes,⟨p,ptr,_,_,mat,_⟩,ret,zero,prepared⟩ := batch_spec (s := low a)
-    he ratio h.zero h.data h.tape hr (by omega) (by omega) precision
+    he ratio h.zero h.data h.tape hr (by omega) (by omega)
   rw [ret,Sum.inl.injEq] at ptr
   subst p
   obtain ⟨b,call,eq,saved⟩ := Registers.invokeWithin (x := a) (by decide : 24 ≤ 32) run
@@ -107,14 +107,14 @@ def sketchScoresCost (n m r z Y : ℕ) (W ε : ℝ) :=
 theorem sketch_spec (rep : Incidence.Machine.Represents z F)
     (h : Supplied G F (bits m Y) ε σ q s)
     (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hr : r < 2^w) (fit : 9*(bits m Y+1)+16 < 2^w) (precision : prepareBits W ε + 1 < 2^w)
+    (hr : r < 2^w) (fit : 9*(bits m Y+1)+16 < 2^w)
     (room : endFactor q n F.ops.length + 1 + 4*n < 2^w) :
     ∃ t, ExecWithin w sketch s t (sketchCost n m r z.draws Y W ε) ∧
       Solved G (potentials G z Y ε σ) (batchBase m r) t ∧
       ∀ j, batchEnd n m r ≤ j →
         (j < endFactor q n F.ops.length ∨ endFactor q n F.ops.length+(1+4*n) ≤ j) →
         t.mem j = s.mem j := by
-  obtain ⟨a,start,call,graph,factor,rhs,space,rest⟩ := stage_spec h he ratio hr fit precision room
+  obtain ⟨a,start,call,graph,factor,rhs,space,rest⟩ := stage_spec h he ratio hr fit room
   obtain ⟨t,run,out,frame⟩ := solve_spec rep call graph factor rhs
     (by unfold batchBase tapeBase; omega) space
   exact ⟨_,start.seq run,out,fun j hj hu => (frame j (.inr hj) hu).trans (rest j hj)⟩
@@ -122,14 +122,14 @@ theorem sketch_spec (rep : Incidence.Machine.Represents z F)
 theorem sketchScores_spec (rep : Incidence.Machine.Represents z F)
     (h : Supplied G F (bits m Y) ε σ q s)
     (he : 0 < ε) (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (hr : r < 2^w) (fit : 9*(bits m Y+1)+16 < 2^w) (precision : prepareBits W ε + 1 < 2^w)
+    (hr : r < 2^w) (fit : 9*(bits m Y+1)+16 < 2^w)
     (room : endFactor q n F.ops.length + 1 + 4*n < 2^w) (last : batchEnd n m r+1+m < 2^w) :
     ∃ t, ExecWithin w sketchScores s t (sketchScoresCost n m r z.draws Y W ε) ∧
       Scored G (potentials G z Y ε σ) (batchEnd n m r) w t ∧
       ∀ j, batchEnd n m r+(m+1) ≤ j →
         (j < endFactor q n F.ops.length ∨ endFactor q n F.ops.length+(1+4*n) ≤ j) →
         t.mem j = s.mem j := by
-  obtain ⟨a,start,call,graph,factor,rhs,space,rest⟩ := stage_spec h he ratio hr fit precision room
+  obtain ⟨a,start,call,graph,factor,rhs,space,rest⟩ := stage_spec h he ratio hr fit room
   obtain ⟨t,run,out,frame⟩ := solveScores_spec rep call graph factor rhs
     (by unfold batchBase tapeBase; omega) space last
   refine ⟨_,(start.seq run).mono ?_,out,fun j hj hu =>

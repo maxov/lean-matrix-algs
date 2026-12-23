@@ -19,7 +19,7 @@ def work (n m r K Y : ℕ) (W ε : ℝ) :=
   1+(batchCost n m r W ε+(installCost n m K+tableCost n m r (limit n m K) (bits m Y)))
 
 theorem process_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
-    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (prec : prepareBits W ε + 1 < 2^v)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (input : OutputsSlice s.mem 0 (batchInput G ε r))
     (tape : Loaded h x s) (signs : ∀ i, BitRow (low s) (tapeBase m+i.val*m) (σ i))
     (ok : fast n m K (sampled G.inUnits K x)) :
@@ -32,7 +32,7 @@ theorem process_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
   let a := s.set 0 (.inl 0)
   have zero := exec_word (s := s) (dst := 0) (Nat.two_pow_pos v)
   obtain ⟨b,batchRun,writes,⟨p,ptr,_,_,values,_⟩,base,_,prep⟩ := batch_spec (s := low a)
-    he ratio rfl input signs space.rows (by omega) (by omega) prec
+    he ratio rfl input signs space.rows (by omega) (by omega)
   rw [base,Sum.inl.injEq] at ptr
   subst p
   obtain ⟨c,call,eq,_⟩ := Registers.invokeWithin (x := a) (by decide : 24 ≤ 32) batchRun
@@ -69,14 +69,14 @@ def processScores (h n m K Y : ℕ) : BatchCode := .seq (process h n m K Y) coll
 def scoreWork (n m r K Y : ℕ) (W ε : ℝ) := work n m r K Y W ε + (m*(12*r+21)+23)
 
 theorem processScores_spec (space : Allocation n m r K Y h w v) (he : 0 < ε)
-    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight) (prec : prepareBits W ε + 1 < 2^v)
+    (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
     (input : OutputsSlice s.mem 0 (batchInput G ε r))
     (tape : Loaded h x s) (signs : ∀ i, BitRow (low s) (tapeBase m+i.val*m) (σ i))
     (ok : fast n m K (sampled G.inUnits K x)) (room : batchEnd n m r+1+m < 2^v) :
     ∃ t, ExecWithin v (processScores h n m K Y) s t (scoreWork n m r K Y W ε) ∧
       Scored G (potentials G (sampled G.inUnits K x).1 Y ε σ) (batchEnd n m r) v t ∧
       ∀ j, batchEnd n m r+(m+1) ≤ j → j < h → t.mem j = s.mem j := by
-  obtain ⟨a,run,solve,frame⟩ := process_spec space he ratio prec input tape signs ok
+  obtain ⟨a,run,solve,frame⟩ := process_spec space he ratio input tape signs ok
   obtain ⟨t,read,out,keep⟩ := collectScores_spec solve (by have := space.large; have := Nat.two_pow_pos w; omega)
     space.rows (by unfold batchBase tapeBase; omega) room
   exact ⟨_,run.seq read,out,fun j low high =>

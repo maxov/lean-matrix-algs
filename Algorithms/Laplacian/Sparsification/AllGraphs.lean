@@ -55,7 +55,7 @@ theorem near_linear : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      ∃ T, Correct code (Parameters.width ((expanded d).scale W) D) T G K Y ε ∧
+      ∃ T, Correct code (Parameters.width (expanded d).size D) T G K Y ε ∧
         T+9 ≤ Parameters.time d.size i * (165000002000 * overhead d W) ∧
         outputCount d = min m (192*levels (m+n) K*n*Y^2) := by
   obtain ⟨r,code,D,i,ok⟩ := verified

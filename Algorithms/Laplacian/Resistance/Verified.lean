@@ -74,8 +74,8 @@ applies to every possible clock, even beyond the accuracy deadline. -/
 theorem allPairs_run (h : G.PositiveConnected) (hk : 0 < K)
     (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)
     (ratio : ∀ e, G.weight e ≤ W * G.unitWeight)
-    (count : r = rows (n^2) K Y) (hw : width n m r K Y (batchEnd n m r) W ε ≤ v) :
-    let src := Source.coin v (allocation le_rfl hw).2.2.2
+    (count : r = rows (n^2) K Y) (hw : width n m r K Y (batchEnd n m r) ≤ v) :
+    let src := Source.coin v (allocation le_rfl hw).2.2
     let prog := (allPairs n m r K Y).program 23
     let fuel := onlineCost n m r K Y W ε + 18
     let x := start G ε r
@@ -87,11 +87,11 @@ theorem allPairs_run (h : G.PositiveConnected) (hk : 0 < K)
       bitCount n m r K ≤ 700000*(cubic n m K*levels (m+n) K)+r*m ∧
       run.expectReal (fun z => z.result.elim 1 (fun a => Random.miss (returned h r v ε a))) ≤
         5 / K := by
-  obtain ⟨space,prec,_,wide⟩ := allocation le_rfl hw
+  obtain ⟨space,_,wide⟩ := allocation le_rfl hw
   have large : 20 ≤ v := by unfold width factorWidth at hw; omega
   have fit := (allPairs_size n m r K Y).trans_le (Nat.pow_le_pow_right (by decide) large)
   exact ⟨fits_of_allocation G space,fit,onlineCost_le ..,workspace _ _ _ _,allowed (s := Source.coin v wide) _ _ _,
     (fun z hz => (within _ _ _ z hz).1),allPairs_limit G space fit wide,bitCount_le ..,
-    allPairs_event h hk he small inv ratio space prec count fit wide⟩
+    allPairs_event h hk he small inv ratio space count fit wide⟩
 
 end GraphAlgorithms.Graph.Resistance

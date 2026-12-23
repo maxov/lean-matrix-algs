@@ -12,16 +12,16 @@ variable {n m r K Y h v : ℕ} {W ε : ℝ}
 
 def factorWidth (n m K : ℕ) := 12*(42*levels (m+n) K+2)
 
-def width (n m r K Y h : ℕ) (W ε : ℝ) :=
+def width (n m r K Y h : ℕ) :=
   max (factorWidth n m K)
-    (Cslib.WordRAM.logWidth 8 (n+m+r+bits m Y+h+prepareBits W ε+2)) + 1
+    (Cslib.WordRAM.logWidth 8 (n+m+r+bits m Y+h+2)) + 1
 
-theorem allocation (gap : batchEnd n m r ≤ h) (hw : width n m r K Y h W ε ≤ v) :
+theorem allocation (gap : batchEnd n m r ≤ h) (hw : width n m r K Y h ≤ v) :
     Allocation n m r K Y h (factorWidth n m K) v ∧
-      prepareBits W ε + 1 < 2^v ∧ batchEnd n m r+1+m < 2^v ∧ 2^1 < 2^v := by
+      batchEnd n m r+1+m < 2^v ∧ 2^1 < 2^v := by
   let u := v-1
   have high : factorWidth n m K ≤ u := by unfold u width at *; omega
-  have low : Cslib.WordRAM.logWidth 8 (n+m+r+bits m Y+h+prepareBits W ε+2) ≤ u := by
+  have low : Cslib.WordRAM.logWidth 8 (n+m+r+bits m Y+h+2) ≤ u := by
     unfold u width at *
     omega
   have hw' : factorRoom n m K (factorWidth n m K) :=
@@ -33,7 +33,7 @@ theorem allocation (gap : batchEnd n m r ≤ h) (hw : width n m r K Y h W ε ≤
   have unit : 2^1 < 2^v := by rw [half]; omega
   rw [half] at unit
   exact ⟨⟨hw',gap,by rw [half]; omega,by rw [half]; omega,by rw [half]; omega⟩,
-    by rw [half]; omega,by rw [half]; omega,by rw [half]; exact unit⟩
+    by rw [half]; omega,by rw [half]; exact unit⟩
 
 def cubic (n m K : ℕ) := (m+n+1)*levels (m+n) K^3
 
@@ -133,7 +133,7 @@ theorem onlineScoresCost_le (n m r K Y : ℕ) (W ε : ℝ) :
   unfold onlineScoresCost onlineCost work drawCost batchCost prepareCost
   rw [show m*(12*r+21) = 12*(r*m)+21*m by ring,
     show r*(4*n+36*m+36) = 4*(r*n)+36*(r*m)+36*r by ring,
-    show m*(13*prepareBits W ε+63) = 13*(m*prepareBits W ε)+63*m by ring]
+    show m*(9*prepareBits W ε+52) = 9*(m*prepareBits W ε)+52*m by ring]
   omega
 
 theorem onlineCost_le (n m r K Y : ℕ) (W ε : ℝ) :

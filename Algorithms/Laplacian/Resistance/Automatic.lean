@@ -53,7 +53,7 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
     ∀ {n m : ℕ} (G : Graph n m) (h : G.PositiveConnected) (ε δ : ℝ),
       0 < ε → 0 < δ →
       let d := dims n m 5 ε δ
-      let w := Parameters.width (d.scale (spread G)) k
+      let w := Parameters.width d.size k
       ∃ T, CheckedOn prog w T (input G ε δ)
         (fun x => x.1 = x.2.regs (Resident.bank le 23) ∧ Resident.Ready le h d.count w ε x.2) δ ∧
         T+9 ≤ cost 5 ε δ + Parameters.time d.size i *
@@ -66,18 +66,18 @@ theorem verified : ∃ (r : ℕ) (le : 32 ≤ r) (prog : Program r) (k i : ℕ),
   refine ⟨r,D.enough,(build D 5).program (D.out 23),k,i,?_⟩
   intro n m G h ε δ he hd
   let d := dims n m 5 ε δ
-  let w := Parameters.width (d.scale (spread G)) k
-  obtain ⟨wide,pc,fit,hw,small⟩ := room d (spread G)
-  obtain ⟨space,prec,_,two⟩ := allocation le_rfl hw
+  let w := Parameters.width d.size k
+  obtain ⟨wide,pc,fit,hw,small⟩ := room d
+  obtain ⟨space,_,two⟩ := allocation le_rfl hw
   have cap := space.large
   have pos := Nat.two_pow_pos (factorWidth d.n d.m d.K)
   unfold batchEnd batchBase tapeBase at cap
-  unfold Dimensions.size at small
+  change d.n+d.m+d.K+d.Y < 2^Parameters.width d.size k at small
   have hn : d.n < 2^w := by unfold w; omega
   have hy : d.Y < 2^w := by unfold w; omega
   have hk : d.K < 2^w := by unfold w; omega
   have fit' : COO.width d.m+2 < 2^w := by unfold w; omega
-  have ref := d.reference G h (round_pos _) (round_pos _) (spread_bound G) space prec hy fit two
+  have ref := d.reference G h (round_pos _) (round_pos _) (spread_bound G) space hy fit two
   have risk : (Trial.check d.build 23 (returned h d.count w d.tolerance) 0).risk
       (Source.coin w two) (d.fuel (spread G)) (0,initialState 32 (request G d.K d.Y)) ≤
       ((5:ℕ):ℝ)/d.K := by simpa using ref

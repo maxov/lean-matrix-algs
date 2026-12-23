@@ -109,7 +109,7 @@ theorem near_linear : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), G.PositiveConnected → 1 < n →
       0 < K → 0 < ε → ε ≤ 1/2 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
-      ∃ T, Correct code (Parameters.width (d.scale (spread G)) D) T G K Y ε ∧
+      ∃ T, Correct code (Parameters.width d.size D) T G K Y ε ∧
         T+9 ≤ Parameters.time d.size i * (165000000000 * workload n m K Y (spread G)) ∧
         draws n m K Y ≤ 48*levels (m+n) K*n*Y^2 := by
   obtain ⟨r,code,D,i,ok⟩ := verified

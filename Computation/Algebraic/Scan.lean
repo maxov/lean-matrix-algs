@@ -62,6 +62,34 @@ theorem belowLength_eval {w i m : ℕ} {idx len : Fin r} {s : Data (model K less
     (belowLength idx len).eval w s = some (decide (i < m)) :=
   wordLt_eval (le.trans_lt fit) fit hi hm
 
+/-- Count successful tests in the proof even when the machine stores
+the loop position implicitly, for instance as a field power. -/
+theorem iterateExact {w lo m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
+    (test : Cond (model K less) r) (le : lo ≤ m)
+    (I : ℕ → Data (model K less) r → Prop)
+    (guard : ∀ i d, I i d → i ≤ m → test.eval w d = some (decide (i < m)))
+    (start : I lo s)
+    (step : ∀ i d, I i d → i < m → ∃ e, Exec w body d e b ∧ I (i + 1) e) :
+    ∃ t, Exec w (.loop test body) s t ((m-lo) * (b + 2) + 2) ∧ I m t := by
+  suffices ∀ i j, i+j = m → ∀ d, I i d →
+      ∃ t, Exec w (.loop test body) d t (j*(b+2)+2) ∧ I m t from
+    this lo (m-lo) (Nat.add_sub_of_le le) s start
+  intro i j
+  induction j generalizing i with
+  | zero =>
+    intro he d hd
+    rw [Nat.add_zero] at he
+    subst i
+    rw [zero_mul,zero_add]
+    exact ⟨d,.loop_exit ((guard m d hd le_rfl).trans (by simp)),hd⟩
+  | succ j ih =>
+    intro he d hd
+    have lt : i < m := by omega
+    obtain ⟨e,run,next⟩ := step i d hd lt
+    obtain ⟨t,loop,done⟩ := ih (i+1) (by omega) e next
+    rw [show (j+1)*(b+2)+2 = b+(j*(b+2)+2)+2 by rw [Nat.succ_mul]; omega]
+    exact ⟨t,.loop_iter ((guard i d hd lt.le).trans (by simp [lt])) run loop,done⟩
+
 /-- Exact cost for a fixed-cost scan, e.g. a straight-line element update.
 The two extra exit instructions are charged even when the range is empty. -/
 theorem scanFromExact {w lo m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
@@ -71,26 +99,8 @@ theorem scanFromExact {w lo m b : ℕ} {body : Code (model K less) r} {s : Data 
     (start : I lo s)
     (step : ∀ i d, I i d → i < m → ∃ e, Exec w body d e b ∧ I (i + 1) e) :
     ∃ t, Exec w (.loop (belowLength idx len) body) s t ((m-lo) * (b + 2) + 2) ∧ I m t := by
-  suffices ∀ i j, i+j = m → ∀ d, I i d →
-      ∃ t, Exec w (.loop (belowLength idx len) body) d t (j*(b+2)+2) ∧ I m t from
-    this lo (m-lo) (Nat.add_sub_of_le le) s start
-  intro i j
-  induction j generalizing i with
-  | zero =>
-    intro he d hd
-    rw [Nat.add_zero] at he
-    subst i
-    obtain ⟨hi,hm⟩ := header m d hd
-    rw [zero_mul,zero_add]
-    exact ⟨d,.loop_exit ((belowLength_eval fit le_rfl hi hm).trans (by simp)),hd⟩
-  | succ j ih =>
-    intro he d hd
-    obtain ⟨hi,hm⟩ := header i d hd
-    have lt : i < m := by omega
-    obtain ⟨e,run,next⟩ := step i d hd lt
-    obtain ⟨t,loop,done⟩ := ih (i+1) (by omega) e next
-    rw [show (j+1)*(b+2)+2 = b+(j*(b+2)+2)+2 by rw [Nat.succ_mul]; omega]
-    exact ⟨t,.loop_iter ((belowLength_eval fit lt.le hi hm).trans (by simp [lt])) run loop,done⟩
+  exact iterateExact _ le I (fun i d inv h =>
+    belowLength_eval fit h (header i d inv).1 (header i d inv).2) start step
 
 theorem scanExact {w m b : ℕ} {body : Code (model K less) r} {s : Data (model K less) r}
     (idx len : Fin r) (fit : m < 2 ^ w)
