@@ -89,16 +89,7 @@ theorem rooms (P : Driver r) (i : ℕ) :
 
 end Dimensions
 
-/-- Largest normalized weight, with a floor of one for edgeless inputs. -/
-def spread {n m : ℕ} (G : Graph n m) : ℕ :=
-  max 1 (Finset.univ.sup (fun e => ⌈G.weight e / G.unitWeight⌉₊))
-
-theorem spread_bound {n m : ℕ} (G : Graph n m) (e) :
-    G.weight e ≤ spread G * G.unitWeight := by
-  apply (div_le_iff₀ G.unitWeight_pos).mp
-  refine (Nat.le_ceil _).trans (Nat.cast_le.mpr ?_)
-  exact (Finset.le_sup (f := fun i => ⌈G.weight i / G.unitWeight⌉₊)
-    (Finset.mem_univ e)).trans (le_max_right ..)
+export Resistance.Request (spread spread_bound)
 
 /-- One program for all graph sizes, confidence levels, weights and
 target accuracies. No spectral bounds, supplied factor or solve schedule

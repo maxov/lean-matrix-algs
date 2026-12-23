@@ -11,6 +11,17 @@ open RAMLib.Parameters (Linked time one_le_time)
 open Cslib.GenericRAM.Algebraic
 variable {n m r w i : ℕ} {family : Dimensions → Flat.Block 32}
 
+/-- Maximum normalized edge weight rounded up, with a floor of one. -/
+def spread (G : Graph n m) : ℕ :=
+  max 1 (Finset.univ.sup (fun e => ⌈G.weight e / G.unitWeight⌉₊))
+
+theorem spread_bound (G : Graph n m) (e) :
+    G.weight e ≤ spread G * G.unitWeight := by
+  apply (div_le_iff₀ G.unitWeight_pos).mp
+  refine (Nat.le_ceil _).trans (Nat.cast_le.mpr ?_)
+  exact (Finset.le_sup (f := fun i => ⌈G.weight i / G.unitWeight⌉₊)
+    (Finset.mem_univ e)).trans (le_max_right ..)
+
 /-- The low register bank and shared memory implement the abstract exit. -/
 def observe (le : 32 ≤ r) (P : Exit 32 → Prop) (x : Exit r) :=
   P (x.1,Registers.view (Registers.initial le) x.2)
@@ -19,8 +30,8 @@ def execute (code : Program r) (wide : 2^1 < 2^w) (T : ℕ)
     (G : Graph n m) (K Y : ℕ) :=
   Online.run (step (Source.coin w wide) code) T (0,initialState r (request G K Y))
 
-def Correct (le : 32 ≤ r) (code : Program r) (w T : ℕ)
-    (G : Graph n m) (K Y : ℕ) (P : Exit 32 → Prop) (δ : ℝ) :=
+def Checked (code : Program r) (w T : ℕ)
+    (G : Graph n m) (K Y : ℕ) (P : Exit r → Prop) (δ : ℝ) :=
   ∃ wide : 2^1 < 2^w,
     code.length ≤ 2^w ∧ InputFits w (request G K Y) ∧
     Workspace (Source.coin w wide) code (0,initialState r (request G K Y)) T (T+9) ∧
@@ -28,7 +39,11 @@ def Correct (le : 32 ≤ r) (code : Program r) (w T : ℕ)
     (∀ z ∈ (Meter.record (execute code wide T G K Y) 0).support, z.2 ≤ T/10) ∧
     (∀ z ∈ (execute code wide T G K Y).support, z.time ≤ T) ∧
     (execute code wide T G K Y).expectReal (fun a => a.result.elim 1
-      (fun y => Random.miss (observe le P y))) ≤ δ
+      (fun y => Random.miss (P y))) ≤ δ
+
+def Correct (le : 32 ≤ r) (code : Program r) (w T : ℕ)
+    (G : Graph n m) (K Y : ℕ) (P : Exit 32 → Prop) (δ : ℝ) :=
+  Checked code w T G K Y (observe le P) δ
 
 structure Driver (r : ℕ) where
   room : 56 ≤ r

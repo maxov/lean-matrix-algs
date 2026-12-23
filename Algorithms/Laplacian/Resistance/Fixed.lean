@@ -9,17 +9,6 @@ namespace GraphAlgorithms.Graph.Resistance.Request
 open MatrixAlgorithms RAMLib RAMLib.Growth Elim
 variable {n m r i : ℕ}
 
-/-- Maximum normalized edge weight rounded up, with a floor of one. -/
-def spread (G : Graph n m) : ℕ :=
-  max 1 (Finset.univ.sup (fun e => ⌈G.weight e / G.unitWeight⌉₊))
-
-theorem spread_bound (G : Graph n m) (e) :
-    G.weight e ≤ spread G * G.unitWeight := by
-  apply (div_le_iff₀ G.unitWeight_pos).mp
-  refine (Nat.le_ceil _).trans (Nat.cast_le.mpr ?_)
-  exact (Finset.le_sup (f := fun i => ⌈G.weight i / G.unitWeight⌉₊)
-    (Finset.mem_univ e)).trans (le_max_right ..)
-
 namespace Dimensions
 variable (d : Dimensions) (W : ℝ)
 
