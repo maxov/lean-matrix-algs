@@ -36,9 +36,27 @@ def search (k : ℕ) : Bracket V E :=
 
 variable {G C s t ε T L query} {K : ℝ} {Y : ℕ}
 
+/-- The threshold stays in range regardless of the answers. This bounds
+the exponential arguments on every reachable adaptive query. -/
+theorem threshold_le (k : ℕ) :
+    (search G C s t ε T L query k).threshold ≤ ∑ e, G.cap e := by
+  induction k with
+  | zero => exact sum_nonneg fun i _ => G.nonneg i
+  | succ k ih =>
+    rw [search,Function.iterate_succ_apply']
+    let z := search G C s t ε T L query k
+    change z.threshold ≤ _ at ih
+    change (update G C s t ε T L query z).threshold ≤ _
+    unfold update
+    dsimp only
+    split
+    · exact ih
+    · dsimp only
+      linarith [G.cut_total z.side]
+
 theorem search_spec (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
     (wide : 4*K ≤ T) (pos : 0 < ε) (hi : ε ≤ 1)
-    (oracle : ∀ q, 0 ≤ q → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) (k : ℕ) :
+    (oracle : ∀ q, 0 ≤ q → q ≤ (∑ e, G.cap e) → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) (k : ℕ) :
     Invariant G s t ε k (search G C s t ε T L query k) := by
   induction k with
   | zero =>
@@ -51,7 +69,8 @@ theorem search_spec (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio
     obtain ⟨sep,nn,bd,net,budget⟩ := ih
     let q := (z.threshold + G.cut z.side)/2
     have nonneg : 0 ≤ q := div_nonneg (add_nonneg nn (G.cut_nonneg _)) (by norm_num)
-    have gap := oracle q nonneg
+    have total : z.threshold ≤ ∑ e, G.cap e := threshold_le _
+    have gap := oracle q nonneg (by unfold q; linarith [G.cut_total z.side])
     rw [show ε/(12*K) = ε/2/(6*K) by rw [div_div]; ring] at gap
     have result := recover_spec ctrl hk ratio wide nonneg (by positivity) (by linarith) gap
     rw [search,Function.iterate_succ_apply']
@@ -77,9 +96,8 @@ theorem search_spec (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio
     linarith
 
 omit [DecidableEq E] [Fintype V] in
-theorem width_le (ratio : G.Ratio L) (pos : 0 < ε) (inv : 1/ε ≤ Y)
-    (S : Finset V) (nz : 0 < G.cut S) :
-    (∑ e, G.cap e)/2^(calls L Y) ≤ (ε/4)*G.cut S := by
+theorem volume_le (ratio : G.Ratio L) (S : Finset V) (nz : 0 < G.cut S) :
+    2 * (∑ e, G.cap e) ≤ 2^L * G.cut S := by
   have crossing : ∃ e, G.cross S e ≠ 0 := by
     by_contra! h
     simp [cut,h] at nz
@@ -91,7 +109,13 @@ theorem width_le (ratio : G.Ratio L) (pos : 0 < ε) (inv : 1/ε ≤ Y)
       rcases G.cross_cases S e with h|h|h <;> simp_all
     rw [eq,one_mul] at a
     exact a
-  have vol := (ratio e).trans (mul_le_mul_of_nonneg_left edge (by positivity))
+  exact (ratio e).trans (mul_le_mul_of_nonneg_left edge (by positivity))
+
+omit [DecidableEq E] [Fintype V] in
+theorem width_le (ratio : G.Ratio L) (pos : 0 < ε) (inv : 1/ε ≤ Y)
+    (S : Finset V) (nz : 0 < G.cut S) :
+    (∑ e, G.cap e)/2^(calls L Y) ≤ (ε/4)*G.cut S := by
+  have vol := volume_le ratio S nz
   have p : (Y:ℝ) ≤ 2^(Y.log2+1) := by exact_mod_cast (Nat.lt_log2_self (n := Y)).le
   have step := (div_le_iff₀ pos).mp (inv.trans p)
   have slack := mul_le_mul_of_nonneg_left step (by positivity : 0 ≤ (2:ℝ)^L * G.cut S)
@@ -100,10 +124,10 @@ theorem width_le (ratio : G.Ratio L) (pos : 0 < ε) (inv : 1/ε ≤ Y)
 
 /-- The initial graph is the compact solver graph. The bisection needs
 L + ⌊log₂ Y⌋ + 2 game calls at additive accuracy ε/(12K). The oracle
-hypothesis is separate from the unconditional online fair-flow result. -/
+need only answer requests at most the total capacity. -/
 theorem search_approx (ne : s ≠ t) (ctrl : G.Controls C K) (hk : 1 ≤ K) (ratio : G.Ratio L)
     (wide : 4*K ≤ T) (pos : 0 < ε) (hi : ε ≤ 1) (inv : 1/ε ≤ Y)
-    (oracle : ∀ q, 0 ≤ q → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) :
+    (oracle : ∀ q, 0 ≤ q → q ≤ (∑ e, G.cap e) → Saddle G C s t q (query q).1 (query q).2 (ε/(12*K))) :
     let z := search G C s t ε T L query (calls L Y)
     let value := z.threshold/(1+ε/2)
     Separates s t z.side ∧ G.ApproxMax s t ε value z.current ∧ G.cut z.side ≤ (1+ε)*value := by
