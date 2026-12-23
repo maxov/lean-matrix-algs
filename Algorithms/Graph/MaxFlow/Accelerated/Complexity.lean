@@ -28,12 +28,24 @@ private theorem table_bound (lo : b+1 ≤ L) (np : 0 < n) :
   omega
 
 def deadline (i n m k L y : ℕ) :=
-  2^562*(n+m+1)*L^(i+51) + 2^92*(n+k)*L^(i+9)*(L+y.log2+4)^2*y
+  L^i + (2^562*(n+m+1)*L^51 + 2^92*(n+k)*L^9*(L+y.log2+4)^2*y)
+
+/-- Compare the two instruction bounds after removing each program's
+own additive compilation and graph costs. The ratio law is about their
+accuracy-dependent bounds, without a claim about realized running times. -/
+theorem accuracy_improvement (i j n m k L y : ℕ) :
+    let setup := fun e : ℕ => L^e + 2^562*(n+m+1)*L^51
+    (deadline i n m k L y - setup i) * (2^55*L^8*(L+y.log2+4)*y) =
+      Fixed.work j n m k L y - setup j := by
+  intro setup
+  unfold setup deadline Fixed.work
+  rw [← Nat.add_assoc,← Nat.add_assoc (L^j),Nat.add_sub_cancel_left,Nat.add_sub_cancel_left]
+  ring
 
 set_option exponentiation.threshold 1024 in
 theorem deadline_bound {ε : ℝ} {i a : ℕ} (lo : b+1 ≤ L) (hi : a ≤ L)
     (hn : n ≤ 2^b) (hk : k ≤ m) (np : 0 < n) (bp : 0 < b) (eq : y = Setup.inverse ε) :
-    a^i * (2^560*b^51*(n+2*m+1) + extra n m k b y + work n k b y) ≤
+    a^i + (2^560*b^51*(n+2*m+1) + extra n m k b y + work n k b y) ≤
       deadline i n m k L y := by
   let H := L+y.log2+4
   let U := L^51*(n+m+1)
@@ -62,12 +74,11 @@ theorem deadline_bound {ε : ℝ} {i a : ℕ} (lo : b+1 ≤ L) (hi : a ≤ L)
     rw [Nat.add_mul]
     exact Nat.add_le_add recover search.le
   calc
-    _ ≤ L^i * (2^562*U + 2^92*V) := by
-      apply Nat.mul_le_mul (Nat.pow_le_pow_left hi _)
+    _ ≤ L^i + (2^562*U + 2^92*V) := by
+      apply Nat.add_le_add (Nat.pow_le_pow_left hi _)
       omega
     _ = _ := by
       unfold deadline U V H
-      rw [pow_add,pow_add]
       ring
 
 /-- For each network there is a common width for all choices of terminals

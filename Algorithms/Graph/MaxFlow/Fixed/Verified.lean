@@ -11,7 +11,7 @@ and its setup. Sampling uses one bit per draw, with a worst-case query bound.
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
 open MatrixAlgorithms RAMLib RAMLib.Online RAMLib.Online.Flat
-open RAMLib.Parameters (width time one_le_time)
+open RAMLib.Parameters (width time)
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : Network V E) {r : ℕ}
 local notation "N" => Fintype.card V
@@ -61,17 +61,14 @@ private theorem uncompiled (ε : ℝ) :
 theorem clock_bound (i : ℕ) (ε : ℝ) (pos : 0 < N) :
     let Y := Setup.inverse ε
     clock i N M A B ε + 9 ≤
-      time (S) i * (2^560*B^51*(N+2*M+1) + queryRate B Y * ((B+1)*N+A) + 4*M + 30) := by
+      time (S) i + (2^560*B^51*(N+2*M+1) + queryRate B Y * ((B+1)*N+A) + 4*M + 30) := by
   let U := collectTime M B + 15*signCount B N+12
-  have le : U ≤ time (S) i * U := Nat.le_mul_of_pos_left _ one_le_time
   have bound := clock_polylog G pos (Setup.inverse_pos ε)
   have eq := uncompiled G ε
   have charge : U+solveTime N M A B ε ≤
       2^560*B^51*(N+2*M+1) + queryRate B (Setup.inverse ε) * ((B+1)*N+A) + 4*M + 30 := by
     unfold U
     omega
-  apply le_trans _ (Nat.mul_le_mul_left _ charge)
-  rw [Nat.mul_add]
   unfold clock U at *
   omega
 
@@ -90,7 +87,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     let T := clock i n m k b ε
     Correct code (D*(size.log2+1)) T G u v ε ∧
     1/ε ≤ y ∧ (y : ℝ) < 2/ε ∧
-    T+9 ≤ (size.log2+2)^i * (2^560*b^51*(n+2*m+1) + queryRate b y * ((b+1)*n+k) + 4*m + 30) ∧
+    T+9 ≤ (size.log2+2)^i + (2^560*b^51*(n+2*m+1) + queryRate b y * ((b+1)*n+k) + 4*m + 30) ∧
     signCount b n ≤ 6193152*b^4*n := by
   obtain ⟨r,i,P,compiled⟩ := Driver.exists_compiled
   obtain ⟨D,fit⟩ := P.resources i

@@ -8,7 +8,7 @@ feasible full flow and a cut certifying the approximation in original units. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.MaxFlow.BoxSimplex.Accelerated
 open MatrixAlgorithms RAMLib RAMLib.Online
-open Parameters (time one_le_time width_mono)
+open Parameters (time width_mono)
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : Network V E) {r : ℕ}
 local notation "N" => Fintype.card V
@@ -18,7 +18,7 @@ local notation "M" => Fintype.card E
 local notation "S" => N+M+2^B
 
 def clock (i n m k b : ℕ) (ε : ℝ) :=
-  Fixed.collectTime m b + (15*signCount b n+2 + (time (n+m+2^b) i * solveTime n m k b ε+1))
+  Fixed.collectTime m b + (15*signCount b n+2 + (time (n+m+2^b) i + solveTime n m k b ε+1))
 
 def extra (n m k b y : ℕ) :=
   32+(4*y.log2+407)+stageTime n k (b+1)+pageTime n k (b+1)+138+(48+7*n+19*k+4*m)
@@ -28,7 +28,7 @@ def Correct (code : Flat.Program r) (w T : ℕ) (G : Network V E) (u v : V) (ε 
 
 theorem clock_bound (i : ℕ) (ε : ℝ) :
     let y := Setup.inverse ε
-    clock i N M A B ε + 9 ≤ time (S) i *
+    clock i N M A B ε + 9 ≤ time (S) i +
       (2^560*B^51*(N+2*M+1) + extra N M A B y + work N A B y) := by
   have log : (Setup.inverse ε).log2 = Setup.exponent ε := by
     simp only [Setup.inverse,Nat.log2_eq_log_two,Nat.log_pow Nat.one_lt_two]
@@ -39,9 +39,6 @@ theorem clock_bound (i : ℕ) (ε : ℝ) :
     simp only [U,Fixed.collectTime,solveTime,finishTime,configCost,extra,approxTime,
       inputTime,log] at base ⊢
     omega
-  have le : U ≤ time (S) i * U := Nat.le_mul_of_pos_left _ one_le_time
-  apply le_trans _ (Nat.mul_le_mul_left _ charge)
-  rw [Nat.mul_add]
   unfold clock U at *
   omega
 
@@ -57,7 +54,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     let T := clock i n m k b ε
     Correct code (D*(size.log2+1)) T G s t ε ∧
     1/ε ≤ y ∧ (y : ℝ) < 2/ε ∧
-    T+9 ≤ (size.log2+2)^i * (2^560*b^51*(n+2*m+1) + extra n m k b y + work n k b y) ∧
+    T+9 ≤ (size.log2+2)^i + (2^560*b^51*(n+2*m+1) + extra n m k b y + work n k b y) ∧
     signCount b n ≤ 6193152*b^4*n := by
   obtain ⟨r,i,P,compiled⟩ := Fixed.Driver.exists_compiled_for Compile.template
   obtain ⟨j,address⟩ := Compile.space

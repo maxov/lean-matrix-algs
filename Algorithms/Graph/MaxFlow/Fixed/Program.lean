@@ -1,5 +1,6 @@
 import Algorithms.Graph.MaxFlow.Fixed.Template
 import Computation.Random.Online.Requests
+import Computation.Parameters.Cache.CPU
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -12,7 +13,7 @@ The compiler leaves the sign sampler unchanged.
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
 open MatrixAlgorithms RAMLib RAMLib.Registers RAMLib.Online RAMLib.Online.Flat Cslib
-open RAMLib.Parameters (Linked Loaded time width one_le_time)
+open RAMLib.Parameters (Linked Loaded time width CachedCPU)
 open GenericRAM.Algebraic
 variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : Network V E} {w r i : ℕ} {u v : V} {ε : ℝ}
@@ -26,7 +27,7 @@ structure Driver (r : ℕ) where
   tail : CPU r
 
 def clock (i n m k b : ℕ) (ε : ℝ) :=
-  collectTime m b + (15*signCount b n+2 + (time (n+m+2^b) i * solveTime n m k b ε+1))
+  collectTime m b + (15*signCount b n+2 + (time (n+m+2^b) i + solveTime n m k b ε+1))
 
 def start (r : ℕ) (xs : Cells) : Data r :=
   (GenericRAM.State.initList (M := real) (.inl 0) xs).data
@@ -65,14 +66,14 @@ def list := P.code.program P.out
 
 def CompiledFor (program : Dimensions → CPU 88) (i : ℕ) :=
   ∀ (d : Dimensions) (s : Source), width d.size i ≤ s.width →
-    Flat.Refinement s (Linked Dimensions.bank d P.solverRoom) (time d.size i) (program d) P.tail
+    CachedCPU s (Linked Dimensions.bank d P.solverRoom) (time d.size i) (program d) P.tail
 
 def Compiled := P.CompiledFor Dimensions.program
 
 theorem exists_compiled_for {program : Dimensions → CPU 88}
     (h : Parameters.Template Dimensions.bank program) :
     ∃ r i, ∃ P : Driver r, P.CompiledFor program i := by
-  obtain ⟨i,h⟩ := h.compile
+  obtain ⟨i,h⟩ := h.costed
   obtain ⟨c,hc⟩ := h (93+i) (by omega)
   exact ⟨_,i,⟨by omega,c⟩,hc⟩
 
@@ -127,7 +128,7 @@ theorem correctFor {program : Dimensions → CPU 88} {goal : Exit 88 → Prop} {
       ∃ t, GenericRAM.ExecWithin w (program (dimensions G np)) s t duration ∧
         real.validMove w (t.regs 4) = true ∧ goal (t.regs 4,t)) :
     CorrectFor P.list w
-      (collectTime EdgesN B + (15*signCount B N+2 + (time (N+EdgesN+2^B) i * duration+1)))
+      (collectTime EdgesN B + (15*signCount B N+2 + (time (N+EdgesN+2^B) i + duration+1)))
       G u v ε (fun y => goal (y.1,view P.solver y.2)) := by
   have wide : 2^1 < 2^w := (inputSource B N EdgesN).fits.trans_le
     (Nat.pow_le_pow_right (by decide) width0)
@@ -140,7 +141,7 @@ theorem correctFor {program : Dimensions → CPU 88} {goal : Exit 88 → Prop} {
   subst a
   have valid : P.list.length ≤ 2^w := by
     simpa [list,Flat.Block.program] using Nat.succ_le_of_lt fit
-  let T := time (N+EdgesN+2^B) i * duration
+  let T := time (N+EdgesN+2^B) i + duration
   have budget := Buffer.pipeline_budget (d := P.tail) prep ready.lift.lift fit P.out
     (collectTime EdgesN B + (15*signCount B N+2 + (T+1)))
   rw [show (signSource w wide).calls = 1 from rfl,one_mul] at budget
@@ -154,7 +155,7 @@ theorem correctFor {program : Dimensions → CPU 88} {goal : Exit 88 → Prop} {
       simpa [signSource] using hz.restrict.restrict⟩ ok
   obtain ⟨d,go,ret,ans⟩ := solve (s := view P.solver z) raw rfl input
   have sim := compiled (dimensions G np) (signSource w wide) large
-  obtain ⟨e,last,link⟩ := sim.within one_le_time (y := z) ⟨rfl,args⟩ go
+  obtain ⟨e,last,link⟩ := sim.within (y := z) ⟨rfl,args⟩ go
   rw [← link.data] at ret ans
   exact ⟨e,last,ret,ans⟩
 

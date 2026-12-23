@@ -13,10 +13,10 @@ namespace GraphAlgorithms.Congestion.Network.MaxFlow.Fixed
 open RAMLib.Online
 
 def work (i n m k L y : ℕ) :=
-  2^562*(n+m+1)*L^(i+51) + 2^147*(n+k)*L^(i+17)*(L+y.log2+4)^3*y^2
+  L^i + (2^562*(n+m+1)*L^51 + 2^147*(n+k)*L^17*(L+y.log2+4)^3*y^2)
 
 private theorem work_bound {i n m k b L y s : ℕ} (lo : b+1 ≤ L) (hi : s ≤ L) :
-    s^i * (2^560*b^51*(n+2*m+1) + queryRate b y * ((b+1)*n+k) + 4*m + 30) ≤
+    s^i + (2^560*b^51*(n+2*m+1) + queryRate b y * ((b+1)*n+k) + 4*m + 30) ≤
       work i n m k L y := by
   have lp : 0 < L := by omega
   have table : (b+1)*n+k ≤ L*(n+k) := by
@@ -36,12 +36,11 @@ private theorem work_bound {i n m k b L y s : ℕ} (lo : b+1 ≤ L) (hi : s ≤ 
     unfold queryRate
     gcongr <;> omega
   calc
-    _ ≤ L^i * (2^562*L^51*(n+m+1) + 2^147*L^16*(L+y.log2+4)^3*y^2*(L*(n+k))) := by
-      apply Nat.mul_le_mul (Nat.pow_le_pow_left hi _)
+    _ ≤ L^i + (2^562*L^51*(n+m+1) + 2^147*L^16*(L+y.log2+4)^3*y^2*(L*(n+k))) := by
+      apply Nat.add_le_add (Nat.pow_le_pow_left hi _)
       omega
     _ = _ := by
       unfold work
-      rw [pow_add,pow_add]
       generalize 2^562 = c
       ring
 
