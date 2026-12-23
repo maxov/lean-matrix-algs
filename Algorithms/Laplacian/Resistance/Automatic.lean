@@ -9,6 +9,22 @@ namespace GraphAlgorithms.Graph.Resistance.Request.Tolerances
 open MatrixAlgorithms RAMLib Elim Online Online.Flat
 variable {n m r i w c : ℕ} {G : Graph n m} {ε δ : ℝ}
 
+/-- Direct query-cost and storage parameter in terms of the requested
+field tolerances. The logarithm depends only on the number of vertex
+pairs and the inverse failure probability. -/
+theorem count_bound (n m : ℕ) (he : 0 < ε) (small : ε ≤ 1) (δ : ℝ) :
+    ((dims n m 5 ε δ).count : ℝ) ≤
+      512 * ((1 + Nat.clog 2 (n^2) + exponent (5/δ) : ℕ) : ℝ) / ε^2 := by
+  let d := dims n m 5 ε δ
+  have y : (d.Y : ℝ) ≤ 2*(1/ε) := (upper ((one_le_div he).mpr small)).le
+  have l : levels (n^2) d.K = 1 + Nat.clog 2 (n^2) + exponent (5/δ) := by
+    simp [levels,d,dims,round,Nat.clog_pow]
+  change ((128 * levels (n^2) d.K * d.Y^2 : ℕ) : ℝ) ≤ _
+  rw [← l,Nat.cast_mul,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat]
+  calc
+    _ ≤ 128 * (levels (n^2) d.K : ℝ) * (2*(1/ε))^2 := by gcongr
+    _ = _ := by ring
+
 theorem rounded {x : ℝ} (hd : 0 < δ) : x / round (x/δ) ≤ δ := by
   have pos : (0:ℝ) < round (x/δ) := by exact_mod_cast round_pos _
   rw [div_le_iff₀ pos,mul_comm]

@@ -70,6 +70,25 @@ theorem of_returned {le : 32 ≤ k} {h : G.PositiveConnected} {x : Online.Flat.E
   obtain ⟨p,ptr,lo,hi,data,valid⟩ := src
   exact ⟨pos,A,⟨p,ptr,lo,hi,data,valid⟩,good⟩
 
+/-- After preprocessing, the caller may reuse every cell outside the
+matrix and its scale. The only register that must survive is the pointer. -/
+theorem Ready.retain {le : 32 ≤ k} {h : G.PositiveConnected} {a : Data real k}
+    (ok : Ready le h r w ε a) :
+    ∃ p, a.regs (bank le 23) = .inl p ∧ p+(r*n+4) ≤ 2^w ∧
+      ∀ b : Data real k, b.regs (bank le 23) = .inl p →
+        (∀ j, p ≤ j → j < p+(r*n+4) → b.mem j = a.mem j) → Ready le h r w ε b := by
+  obtain ⟨pos,A,⟨p,ptr,lo,hi,data,valid⟩,good⟩ := ok
+  have size : (answerEnc.encode (answer G A)).length = r*n+4 := by
+    change (Dense.tableEnc.encode ⟨r,n,A⟩ ++ [Sum.inr (α := ℕ) G.unitWeight]).length = _
+    rw [List.length_append,Dense.table_length,List.length_singleton]
+    dsimp
+    omega
+  refine ⟨p,ptr,by rwa [size] at hi,fun b reg keep =>
+    ⟨pos,A,⟨p,reg,lo,hi,?_,valid⟩,good⟩⟩
+  apply Record.keepSlice data
+  rw [size]
+  exact keep
+
 /-- A read-only call through halt in the original bank. The same postcondition
 permits any subsequent query with no new statistical failure event. -/
 theorem run {le : 32 ≤ k} {h : G.PositiveConnected} {a : Data real k}
