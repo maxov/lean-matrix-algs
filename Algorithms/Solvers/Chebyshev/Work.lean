@@ -9,6 +9,23 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic Operato
 
 variable {F G : Shape} (A : Family F) (B : Family G) (z : Input F G) {w : ℕ}
 
+def test : Cond real 29 := belowLength 17 16
+def program : Program := .seq setup (.loop test (body A B))
+
+private theorem test_eval {i : ℕ} {s : Machine} (hi : i ≤ z.k) (h : LiveState A B z i w s) :
+    test.eval w s = some (decide (i < z.k)) :=
+  belowLength_eval h.fixed.fits hi h.fixed.idx h.fixed.count
+
+def budget := charge A B z z.k (4*z.n+34) 42
+def answer := List.ofFn (iterate A B z z.k)
+def peak (n T : ℕ) := storage n (4*n+34) 42 T
+
+theorem envelope {T : ℕ} (bound : ∀ i < z.k, cost A B z i ≤ T) :
+    budget A B z ≤ 4*z.n+37+z.k*(T+32*z.n+44) :=
+  charge_le (setup := 4*z.n+34) (overhead := 42) A B z bound
+
+attribute [local irreducible] enc
+
 /-- Any width covering the last program label, the three scratch vectors
 and the iteration count suffices for the encoded request. -/
 theorem solve_run (pc : (program A B).size < 2^w) (room : limit A B z < 2^w)
@@ -19,20 +36,17 @@ theorem solve_run (pc : (program A B).size < 2^w) (room : limit A B z < 2^w)
     ∀ T, (∀ i < z.k, cost A B z i ≤ T) → ∀ fuel,
       Clock.Space w ((program A B).program 0) fuel (.initList (.inl 0) ((enc A B).encode z))
         (peak z.n T) := by
-  let s := State.initList (M := real) (r := 29) (.inl 0) ((enc A B).encode z)
-  obtain ⟨a,ex,start,_⟩ := setup_spec A B z (s := s.data) rfl
-    (State.outputsSlice_initList (M := real) (r := 29) (.inl 0) _ rfl) room count
-  obtain ⟨t,⟨n,le,run⟩,last,_⟩ := loop_spec A B z start
-  have zero : t.regs 0 = .inl 0 := last.fixed.zero
-  have out : slice 0 vectorEnc w (answer A B z) t :=
-    vectorResult (x := iterate A B z z.k) zero
-      (by unfold limit at room; omega) last.fixed.len last.vector
-  have full : Exec w (program A B) s.data t (4*z.n+34+n) := ex.seq run
-  refine ⟨⟨_,out.halt full pc,by unfold budget; omega⟩,?_⟩
-  intro T bound
-  have mem := Clock.Local.seq ex (loop_peak A B z start bound run)
-  exact mem.finish full 0 (fun j hj => decide_eq_true (hj.trans_lt pc))
-    (by rw [zero]; exact decide_eq_true (Nat.two_pow_pos w))
+  let startState := State.initList (M := real) (r := 29) (.inl 0) ((enc A B).encode z)
+  obtain ⟨a,ex,start,_⟩ := setup_spec A B z (s := startState.data) rfl
+    (State.outputsSlice_initList (M := real) (r := 29) (.inl 0) ((enc A B).encode z) rfl) room count
+  have result := run_checked A B z (k := z.k) (setup := 4*z.n+34) (overhead := 42)
+    ((enc A B).encode z) setup (body A B) test (LiveState A B z)
+    pc ⟨a,ex,start⟩ (fun _ _ _ => test_eval A B z)
+    (fun _ _ _ => body_spec A B z)
+    (fun t last => ⟨last.fixed.zero,
+      vectorResult (x := iterate A B z z.k) (s := t) (ret := 0) (p := 0)
+        last.fixed.zero (by unfold limit at room; omega) last.fixed.len last.vector⟩)
+  exact result
 
 def width := Cslib.WordRAM.logWidth 8 (extent A B z + (program A B).size)
 

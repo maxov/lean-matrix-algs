@@ -60,12 +60,16 @@ variable (A : Family F) (B : Family G) (z : Input F G)
 def iterate (i : ℕ) := solve (A.action z.a) (B.action z.d) z.b z.x z.lower z.upper i
 def direction (i : ℕ) := delta (A.action z.a) (B.action z.d) z.b z.x z.lower z.upper i
 
-structure LiveState (i w : ℕ) (s : Machine) : Prop where
-  fixed : Preconditioned.Fixed A B z.problem (buffers A B z) w i (view s)
+/-- The mathematical index can advance independently of the word counter.
+The tolerance-driven loop leaves that counter at zero. -/
+structure Snapshot (i counter w : ℕ) (s : Machine) : Prop where
+  fixed : Preconditioned.Fixed A B z.problem (buffers A B z) w counter (view s)
   room : limit A B z < 2^w
   weights : Weights z.lower z.upper i s
   vector : Holds (view s) 1 (iterate A B z i)
   momentum : Holds (view s) (extent A B z + z.n + z.n) (direction A B z i)
+
+abbrev LiveState (i : ℕ) := Snapshot A B z i i
 
 /-- At loop boundaries only the output and three temporary vectors may differ. -/
 def writable : Set ℕ := Set.Ico 1 (1+z.n) ∪ Set.Ico (extent A B z) (limit A B z)
@@ -79,7 +83,8 @@ def setup : Program :=
 theorem setup_spec {s : Machine} {w : ℕ} (zero : s.regs 0 = .inl 0)
     (stored : OutputsSlice s.mem 0 ((enc A B).encode z))
     (room : limit A B z < 2^w) (fits : z.k < 2^w) :
-    ∃ t, Exec w setup s t (4*z.n+34) ∧ LiveState A B z 0 w t ∧ Changes A B z s t := by
+    ∃ t, Exec w setup s t (4*z.n+34) ∧ LiveState A B z 0 w t ∧
+      Outside (view s) (view t) (extent A B z + z.n + z.n) z.n := by
   rw [layout] at stored
   obtain ⟨data,upper⟩ := MatrixAlgorithms.split (s := view s) stored
   rw [zero_add,Preconditioned.length,outputsSlice_cons] at upper
@@ -102,8 +107,7 @@ theorem setup_spec {s : Machine} {w : ℕ} (zero : s.regs 0 = .inl 0)
   change view t = f at id
   subst f
   rw [show 4*z.n+34 = 20+(9+(4*z.n+5)) by omega]
-  refine ⟨t,first.seq (init.seq last),⟨he.retain kept ?_,room,h0.keep save,?_,?_⟩,
-    ⟨by simp,?_⟩⟩
+  refine ⟨t,first.seq (init.seq last),⟨he.retain kept ?_,room,h0.keep save,?_,?_⟩,?_⟩
   · intro j hj
     change _ ∧ j < extent A B z at hj
     exact rest _ (by omega)
@@ -112,7 +116,6 @@ theorem setup_spec {s : Machine} {w : ℕ} (zero : s.regs 0 = .inl 0)
   · rw [direction,delta_zero]
     exact v
   intro j hj
-  simp [writable,limit] at hj
-  exact (rest j (by omega)).trans ((congrFun em _).trans (congrFun mem _))
+  exact (rest j hj).trans ((congrFun em _).trans (congrFun mem _))
 
 end MatrixAlgorithms.Chebyshev.RAM

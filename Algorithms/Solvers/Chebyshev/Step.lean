@@ -8,7 +8,7 @@ open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 open Kernel Operator Momentum
 
 variable {F G : Shape} (A : Family F) (B : Family G) (z : Input F G)
-  {w i : ℕ} {s : Machine}
+  {w i counter : ℕ} {s : Machine}
 
 def query : Program :=
   lift (.seq (Preconditioned.applyA A 1 21)
@@ -20,9 +20,9 @@ def cost (i : ℕ) :=
 
 def residual (i : ℕ) := B.action z.d (z.b - A.action z.a (iterate A B z i))
 
-theorem query_spec (h : LiveState A B z i w s) :
+theorem query_spec (h : Snapshot A B z i counter w s) :
     ∃ t, ExecWithin w (query A B) s t (cost A B z i + 10*z.n + 14) ∧
-      LiveState A B z i w t ∧ Holds (view t) (extent A B z + z.n) (residual A B z i) ∧
+      Snapshot A B z i counter w t ∧ Holds (view t) (extent A B z + z.n) (residual A B z i) ∧
       Changes A B z s t := by
   obtain ⟨a,b,f,ra,rd,rb,⟨hf,x⟩,c,fr⟩ := Preconditioned.residual_calls A B z.problem
     (buffers A B z) (x := iterate A B z i) ⟨h.fixed,h.vector⟩
@@ -49,10 +49,10 @@ theorem query_spec (h : LiveState A B z i w s) :
 
 def advanceVector : Program := .seq normalize (lift move)
 
-theorem advanceVector_spec (h : LiveState A B z i w s)
+theorem advanceVector_spec (h : Snapshot A B z i counter w s)
     (r : Holds (view s) (extent A B z + z.n) (residual A B z i)) :
     ∃ t, ExecWithin w advanceVector s t (22*z.n+27) ∧
-      Preconditioned.Fixed A B z.problem (buffers A B z) w i (view t) ∧
+      Preconditioned.Fixed A B z.problem (buffers A B z) w counter (view t) ∧
       Weights z.lower z.upper (i+1) t ∧
       Holds (view t) 1 (iterate A B z (i+1)) ∧
       Holds (view t) (extent A B z + z.n + z.n) (direction A B z (i+1)) ∧
@@ -88,19 +88,27 @@ theorem advanceVector_spec (h : LiveState A B z i w s)
   simp [writable,limit] at hj
   exact (fr j (by omega) (by omega)).trans (congrFun mem j)
 
+def update : Program := .seq (query A B) advanceVector
+
+theorem update_spec (h : Snapshot A B z i counter w s) :
+    ∃ t, ExecWithin w (update A B) s t (cost A B z i + 32*z.n+41) ∧
+      Snapshot A B z (i+1) counter w t ∧ Changes A B z s t := by
+  obtain ⟨a,first,ha,r,fa⟩ := query_spec A B z h
+  obtain ⟨t,last,ht,coeff,x,v,ft⟩ := advanceVector_spec A B z ha r
+  exact ⟨t,(first.seq last).mono (by omega),⟨ht,h.room,coeff,x,v⟩,fa.trans ft⟩
+
 def body : Program :=
-  .seq (query A B) <| .seq advanceVector (.op (.alu .wordAdd 17 ![17,1]))
+  .seq (update A B) (.op (.alu .wordAdd 17 ![17,1]))
 
 theorem body_spec (hi : i < z.k) (h : LiveState A B z i w s) :
     ∃ t, ExecWithin w (body A B) s t (cost A B z i + 32*z.n+42) ∧
       LiveState A B z (i+1) w t ∧ Changes A B z s t := by
-  obtain ⟨a,first,ha,r,fa⟩ := query_spec A B z h
-  obtain ⟨t,last,ht,coeff,x,v,ft⟩ := advanceVector_spec A B z ha r
+  obtain ⟨t,last,⟨ht,_,coeff,x,v⟩,ft⟩ := update_spec A B z h
   have inc : Exec (M := real) (r := 29) w (.op (.alu .wordAdd 17 ![17,1])) t (t.set 17 (.inl (i+1))) 1 :=
     exec_wordAdd (a := 17) (b := 1) ht.idx ht.one (Nat.lt_of_le_of_lt hi ht.fits)
-  refine ⟨_,(first.seq (last.seq inc.within)).mono (by omega),
+  refine ⟨_,(last.seq inc.within).mono (by omega),
     ⟨?_,h.room,⟨coeff.center,coeff.spread,coeff.prev,coeff.curr,coeff.next⟩,x,v⟩,
-    ⟨by simp,(fa.trans ft).mem⟩⟩
+    ⟨by simp,ft.mem⟩⟩
   exact ⟨⟨⟨ht.zero,ht.one,ht.rows⟩,ht.rate,ht.count,rfl,ht.mat,ht.precond,ht.rhs,
     ht.cur,ht.img,ht.res,ht.corr⟩,ht.len,ht.right,ht.data,ht.aux,ht.room,ht.fits,
     ht.sep,ht.saveCur,ht.saveImg⟩
