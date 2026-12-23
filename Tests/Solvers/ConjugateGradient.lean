@@ -51,6 +51,6 @@ example (v x : Vector ℚ 2) :
     congr 2
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
-  exact ConjugateGradient.Rational.exact_solution spectral hs hb x (hs v).symm
+  exact ConjugateGradient.Rational.exact_solution (admissible_of_spectrum spectral) hs hb x (hs v).symm
 
 end Tests.ConjugateGradient

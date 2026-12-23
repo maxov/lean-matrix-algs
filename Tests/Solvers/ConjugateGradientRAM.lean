@@ -1,4 +1,4 @@
-import Algorithms.Solvers.ConjugateGradient.Work
+import Algorithms.Solvers.ConjugateGradient.Sparse
 
 /-! The second pass has zero residual. Both checked divisions still
 execute safely and the scalar answer remains exactly three. -/
@@ -33,7 +33,7 @@ private theorem output : answer diagonal unit scalar = [3] := by
     funext i
     rw [Matrix.mulVec_diagonal]
     norm_num
-  have eq := exact_solution spectral sol scalar.x (by decide : scalar.n ≤ scalar.k)
+  have eq := exact_solution (admissible_of_spectrum spectral) sol scalar.x (by decide : scalar.n ≤ scalar.k)
   let x : Vec 1 := (current diagonal unit scalar scalar.k).x
   change (Matrix.diagonal (fun _ : Fin 1 => (4:ℝ))).mulVec x = fun _ => 12 at eq
   have val := congrFun eq 0
@@ -54,5 +54,24 @@ example :
     intro i _; exact le_rfl
   rw [output] at run
   exact ⟨⟨j,run,time.trans (envelope diagonal unit scalar fees)⟩,space _ fees⟩
+
+private def repeated : COO 2 2 2 := ⟨fun _ => 0, fun _ => 0, fun _ => 1⟩
+
+-- The sparse interface needs no spectral endpoints or upper bound on
+-- the condition number. The matrix has a nontrivial nullspace.
+open scoped Matrix in
+example {w : ℕ} (hw : Cslib.WordRAM.logWidth 8 5 ≤ w) :
+    let z := RAM.sparse repeated 0 ![4,0]
+    InputFits w ((enc triples unit).encode z) ∧
+    ∃ (v : Vec 2) (j : ℕ), ExecutesSlice (M := real) w ((program triples unit).program 0)
+      (.initList (.inl 0) ((enc triples unit).encode z)) (vectorEnc.encode (List.ofFn v)) j ∧
+      j ≤ 587 ∧ repeated.matrix *ᵥ v = ![4,0] := by
+  obtain ⟨fit,v,j,run,cost,_,answer⟩ := sparse_exact repeated 0 ![4,0] hw
+  refine ⟨fit,v,j,run,cost,answer repeated.matrix_swap.symm ?_ ⟨![2,7],?_⟩⟩
+  · intro y
+    simp [dotProduct,COO.mul_apply,repeated]
+    nlinarith [sq_nonneg (y 0)]
+  funext i
+  fin_cases i <;> norm_num [COO.mul_apply,repeated,Fin.sum_univ_two]
 
 end Tests.ConjugateGradientRAM

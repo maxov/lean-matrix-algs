@@ -35,6 +35,30 @@ theorem split {p v : Vec n} (hv : v ∈ extend S p) :
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
   exact ⟨u, hu, c, eq.symm⟩
 
+/-- Exact conjugate gradient needs no spectral interval. The preconditioner
+only needs a symmetric pairing on im A that detects nonzero residuals. -/
+structure Admissible : Prop where
+  symm : ∀ x y, dotProduct (A x) y = dotProduct (A y) x
+  nonneg : ∀ x, 0 ≤ energy A x
+  precond : ∀ x y, dotProduct (A x) (B (A y)) = dotProduct (A y) (B (A x))
+  detects : ∀ x, dotProduct (A x) (B (A x)) = 0 → A x = 0
+
+theorem admissible_of_spectrum {A B : Vec n →ₗ[ℝ] Vec n} {m M : ℝ}
+    (h : Spectrum A B m M) : Admissible A B := by
+  refine ⟨h.symm, h.nonneg, h.precond, ?_⟩
+  intro x eq
+  have bound : m * energy A x ≤ 0 := (h.bounds x).1.trans_eq eq
+  have null : energy A x = 0 :=
+    (le_of_mul_le_mul_left (bound.trans_eq (mul_zero m).symm) h.positive).antisymm
+      (h.nonneg _)
+  apply dotProduct_self_eq_zero.mp
+  rw [h.symm x]
+  exact orthogonal_of_energy_zero h.symm h.nonneg null _
+
+theorem identity_admissible (symm : ∀ x y, dotProduct (A x) y = dotProduct (A y) x)
+    (nonneg : ∀ x, 0 ≤ energy A x) : Admissible A LinearMap.id :=
+  ⟨symm, nonneg, fun _ _ => dotProduct_comm _ _, fun _ => dotProduct_self_eq_zero.mp⟩
+
 structure Invariant (z : Vec n) : Prop where
   residual : A (z - s.x) = s.r
   orth : ∀ u ∈ S, dotProduct s.r u = 0
@@ -43,8 +67,8 @@ structure Invariant (z : Vec n) : Prop where
   image : ∀ u ∈ S, B (A u) ∈ extend S (direction B s)
 
 namespace Invariant
-variable {A B s S} {m M : ℝ} {z : Vec n}
-  (h : Spectrum A B m M) (i : Invariant A B s S z)
+variable {A B s S} {z : Vec n}
+  (h : Admissible A B) (i : Invariant A B s S z)
 
 local notation "P₀" => direction B s
 local notation "G₀" => gain B s
@@ -74,14 +98,10 @@ include h
 theorem gain_zero : G₀ = 0 ↔ s.r = 0 := by
   constructor
   · intro hg
-    have bound : m * energy A (z - s.x) ≤ 0 :=
-      (h.bounds (z - s.x)).1.trans_eq (by rw [i.residual]; exact hg)
-    have null : energy A (z - s.x) = 0 :=
-      (le_of_mul_le_mul_left (bound.trans_eq (mul_zero m).symm) h.positive).antisymm
-        (h.nonneg _)
-    apply dotProduct_self_eq_zero.mp
-    rw [← i.residual, h.symm (z - s.x)]
-    exact orthogonal_of_energy_zero h.symm h.nonneg null _
+    rw [← i.residual]
+    apply h.detects
+    rw [i.residual]
+    exact hg
   · intro hr
     simp [gain, hr]
 

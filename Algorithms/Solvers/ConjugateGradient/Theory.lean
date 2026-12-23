@@ -44,7 +44,7 @@ include h sol
 theorem compare (k : ℕ) :
     energy A ((iterate dotProduct A B b x k).x - z) ≤
       energy A (solve A B b x m M k - z) :=
-  optimal h sol x k (chebyshev_mem A B b x m M k)
+  optimal (admissible_of_spectrum h) sol x k (chebyshev_mem A B b x m M k)
 
 theorem convergence (k : ℕ) :
     energy A ((iterate dotProduct A B b x k).x - z) ≤

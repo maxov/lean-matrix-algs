@@ -111,6 +111,17 @@ The [assembled regression](../../Tests/Solvers/ConjugateGradientRAM.lean)
 continues after the residual vanishes, returns 3 and bounds every prefix
 by 202 changed cells at eight bits.
 
+For [sparse exact solving](ConjugateGradient/Sparse.lean), start with a
+coordinate list of m entries and choose the identity preconditioner.
+`RAM.sparse_exact` covers any consistent symmetric positive semidefinite
+system without spectral bounds. In n iterations it charges at most
+21n+16m+55+n(62n+16m+73) instructions, including each identity copy.
+Peak changed cells are at most 87n+32m+125 and the width is logarithmic in
+n+m+1. The run and resource bounds hold even on inconsistent systems.
+In general the exact termination theorem requires only that the pairing
+induced by B on the image of A is symmetric and rᵀBr is nonzero there
+for every nonzero r.
+
 ## Richardson iteration
 
 For the mathematical estimate alone use [`Algorithms.Solvers.Richardson.Theory`](Richardson/Theory.lean). The [diagonal example](../../Tests/Solvers/Convergence.lean) derives a geometric rate with no machine hypotheses.

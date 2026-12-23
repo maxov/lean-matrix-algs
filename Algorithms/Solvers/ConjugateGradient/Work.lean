@@ -96,6 +96,6 @@ theorem solve_correct (hw : width A B z ≤ w) (fit : z.k < 2^w)
   obtain ⟨pc,room⟩ := space A B z hw
   obtain ⟨⟨j,run,time⟩,mem⟩ := solve_run A B z pc room fit
   exact ⟨(current A B z z.k).x,j,run,time.trans (envelope A B z bound),mem T bound,
-    fun _ sol => ⟨exact_of_rank h sol z.x,fun _ pos count => accuracy z.x h sol pos count⟩⟩
+    fun _ sol => ⟨exact_of_rank (admissible_of_spectrum h) sol z.x,fun _ pos count => accuracy z.x h sol pos count⟩⟩
 
 end MatrixAlgorithms.ConjugateGradient.RAM

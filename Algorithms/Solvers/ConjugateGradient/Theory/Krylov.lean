@@ -34,7 +34,7 @@ theorem image_mem {k : ℕ} {v : Vec n} (hv : v ∈ krylov A B r k) :
   rw [krylov]
   exact included _ _ (Submodule.mem_sup_right ⟨v,hv,rfl⟩)
 
-variable {A B} {b x z : Vec n} {s : State ℝ (Vec n)} {m M : ℝ}
+variable {A B} {b x z : Vec n} {s : State ℝ (Vec n)}
 
 private theorem next_space {k : ℕ} (sol : A z = b)
     (i : Invariant A B s (krylov A B (b - A x) k) z)
@@ -62,7 +62,7 @@ private theorem next_space {k : ℕ} (sol : A z = b)
     have hp : direction B s ∈ U := by simpa using U.add_mem hc hr
     exact sup_le (increasing _ _ _ _) (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hp))
 
-variable (h : Spectrum A B m M) (sol : A z = b)
+variable (h : Admissible A B) (sol : A z = b)
 include h sol
 
 theorem valid (x : Vec n) (k : ℕ) :

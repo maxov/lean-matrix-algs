@@ -26,8 +26,8 @@ theorem iterate_embed
   | zero => simp [iterate_zero, embedState, embed_sub, hf]
   | succ k ih => rw [iterate_succ, iterate_succ, step_embed hf hg, ih]
 
-theorem exact_solution {A B : Vec n →ₗ[ℝ] Vec n} {m M : ℝ} {z : Vec n} {b : Vector ℚ n}
-    (h : Chebyshev.Spectrum A B m M)
+theorem exact_solution {A B : Vec n →ₗ[ℝ] Vec n} {z : Vec n} {b : Vector ℚ n}
+    (h : Admissible A B)
     (hf : ∀ y, embed (f y) = A (embed y)) (hg : ∀ y, embed (g y) = B (embed y))
     (x : Vector ℚ n) (sol : A z = embed b) :
     f (iterate dot f g b x n).x = b := by
