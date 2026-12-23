@@ -7,9 +7,9 @@ namespace GraphAlgorithms.Congestion.Network.Compiler
 open MatrixAlgorithms RAMLib RAMLib.Parameters RAMLib.Algebraic Traversal Regional
 variable {α : Type} {l : ℕ} {C : Context α l} {n m b : α → ℕ}
 local notation "V" => (fun x => Fin (n x))
-local notation "U" => (fun x => (Finset.univ : Finset (Fin (m x))))
+variable {U : ∀ x, Finset (Fin (m x))}
 namespace Params
-variable (a : Params C n m b)
+variable (a : Params C n m b U)
 include a
 variable {p o q dst : α → ℕ}
 

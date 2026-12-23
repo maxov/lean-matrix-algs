@@ -8,7 +8,7 @@ namespace GraphAlgorithms.Congestion.Network.Compiler
 open MatrixAlgorithms RAMLib RAMLib.Parameters RAMLib.Algebraic Traversal Regional
 variable {α : Type} {l : ℕ} {C : Context α l} {n m b : α → ℕ}
 local notation "V" => (fun x => Fin (n x))
-local notation "U" => (fun x => (Finset.univ : Finset (Fin (m x))))
+variable {U : ∀ x, Finset (Fin (m x))}
 variable {p r : α → ℕ}
 
 theorem fromTables_code {game : α → CPU 24} (hr : Word C r)
@@ -49,7 +49,7 @@ theorem trim_code (hr : Word C r) (hb : Word C b) :
     solveTrim,runPrune,openPrune,pruneRatio,depth]
   parameter_code <;> parameter_arith
 
-theorem Params.builder_code (a : Params C n m b) :
+theorem Params.builder_code (a : Params C n m b U) :
     Template C (fun x => builder (V x) (U x) (b x)) := by
   have extraction := a.extraction_code
   have matchCall := match_code a.matching_word a.prune_word a.scale

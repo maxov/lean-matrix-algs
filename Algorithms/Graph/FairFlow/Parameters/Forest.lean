@@ -7,11 +7,11 @@ namespace GraphAlgorithms.Congestion.Network.Compiler
 open MatrixAlgorithms RAMLib RAMLib.Parameters RAMLib.Algebraic Traversal Regional
 variable {α : Type} {l : ℕ} {C : Context α l} {n m b : α → ℕ}
 local notation "V" => (fun x => Fin (n x))
-local notation "U" => (fun x => (Finset.univ : Finset (Fin (m x))))
+variable {U : ∀ x, Finset (Fin (m x))}
 open Extractor RAMLib.Sequence RAMLib.Algebraic.PathLookup
 
 namespace Params
-variable (a : Params C n m b)
+variable (a : Params C n m b U)
 include a
 
 theorem path : Word C (fun x => pathWidth (V x)) := by
@@ -22,7 +22,7 @@ theorem path : Word C (fun x => pathWidth (V x)) := by
 local macro "expand_forest" : tactic => `(tactic|
   simp only [initialLayout,Extractor.layout,Extractor.span,PathNode.limit,
     PathStore.endLinks,Layout.buffer,PathLookup.capacity,Sequence.splitCost,Sequence.Split.levelCost,PathNode.arena,
-    Fintype.card_coe,Finset.card_univ,Fintype.card_fin])
+    Fintype.card_fin])
 
 theorem scratch : Word C (fun x => (initialLayout (V x) (↥(U x))).scratch) := by
   have hn := a.vertices

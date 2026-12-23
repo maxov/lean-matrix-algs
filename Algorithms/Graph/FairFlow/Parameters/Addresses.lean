@@ -2,22 +2,23 @@ import Algorithms.Graph.FairFlow.Compiler
 import Computation.Parameters.Exchange
 
 /-! At a positive vertex count, the hierarchy layout can be computed
-from the two dimensions and the measured scale. -/
+from the dimensions, retained edge count and measured scale. -/
 noncomputable section
 namespace GraphAlgorithms.Congestion.Network.Compiler
 open MatrixAlgorithms RAMLib RAMLib.Parameters RAMLib.Algebraic Traversal Regional
 variable {α : Type} {l : ℕ} {C : Context α l} {n m b : α → ℕ}
 local notation "V" => (fun x => Fin (n x))
-local notation "U" => (fun x => (Finset.univ : Finset (Fin (m x))))
+variable {U : ∀ x, Finset (Fin (m x))}
 
-structure Params (C : Context α l) (n m b : α → ℕ) : Prop where
+structure Params (C : Context α l) (n m b : α → ℕ) (U : ∀ x, Finset (Fin (m x))) : Prop where
   vertices : Word C n
-  edges : Word C m
+  input : Word C m
+  edges : Word C (fun x => Fintype.card ↥(U x))
   scale : Word C b
   positive : ∀ x, 0 < n x
 
 namespace Params
-variable (a : Params C n m b)
+variable (a : Params C n m b U)
 include a
 
 theorem rounds : Word C (fun x => gameRounds (b x) (confidence (b x) (b x))) := by
@@ -26,7 +27,7 @@ theorem rounds : Word C (fun x => gameRounds (b x) (confidence (b x) (b x))) := 
   parameter_arith
 
 theorem width : Word C (fun x => 2^(Extractor.width (V x) (↥(U x)))) := by
-  simp only [Extractor.width,Fintype.card_coe,Finset.card_univ,Fintype.card_fin]
+  simp only [Extractor.width,Fintype.card_fin]
   have w := a.vertices.add a.edges
   exact (((Word.const 2).mul ((Word.const 1).add w.log2)).add (.const 18)).pow_two
     ((((Growth.Logarithmic.const 1).add w.poly.log).mul 2).add (.const 18))
@@ -36,8 +37,9 @@ theorem rows_word : Word C (fun x => rows (V x) (U x) (b x)) := by
   have hm := a.edges
   have hb := a.scale
   have rg := a.rounds
+  have hi := a.input
   simp only [rows,table,rowsAt,Incidences.limit,directory,signBase,signCount,depth,
-    Fintype.card_coe,Finset.card_univ,Fintype.card_fin,COO.width,COO.height,COO.weights,COO.columns]
+    Fintype.card_fin,COO.width,COO.height,COO.weights,COO.columns]
   parameter_arith
 
 theorem proposal_word : Word C (fun x => proposal (V x) (U x) (b x)) := by
@@ -45,7 +47,7 @@ theorem proposal_word : Word C (fun x => proposal (V x) (U x) (b x)) := by
   have hm := a.edges
   have hb := a.scale
   simp only [proposal,proposalSpace,rowPitch,LevelOrder.pitch,LevelOrder.records,Balance.stride,
-    Fintype.card_coe,Finset.card_univ,Fintype.card_fin]
+    Fintype.card_fin]
   parameter_arith
 
 theorem arena_word {g : α → ℕ} (hg : Word C g) :
@@ -56,14 +58,14 @@ theorem arena_word {g : α → ℕ} (hg : Word C g) :
   have rows := a.rows_word
   have rg := a.rounds
   simp only [arena,history,sideSpace,finishLimit,Traversal.bound,depth,
-    Fintype.card_coe,Finset.card_univ,Fintype.card_fin]
+    Fintype.card_fin]
   parameter_arith
 
 theorem transfer_word {g : α → ℕ} (hg : Word C g) :
     Word C (fun x => transfer (V x) (U x) (g x)) := by
   have hn := a.vertices
   have hm := a.edges
-  simp only [transfer,Fintype.card_coe,Finset.card_univ,Fintype.card_fin]
+  simp only [transfer,Fintype.card_fin]
   parameter_arith
 
 theorem matching_word : Word C (fun x => matching (V x) (U x) (b x)) :=
@@ -75,7 +77,7 @@ theorem prune_word : Word C (fun x => prune (V x) (U x) (b x)) := by
   have hm := a.edges
   have hb := a.scale
   have hw := a.width
-  simp only [forestSpace,forestRate,Fintype.card_coe,Finset.card_univ,Fintype.card_fin]
+  simp only [forestSpace,forestRate,Fintype.card_fin]
   parameter_arith
 
 theorem limit_word : Word C (fun x => limit (V x) (U x) (b x)) := by

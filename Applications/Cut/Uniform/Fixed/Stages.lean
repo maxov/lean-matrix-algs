@@ -42,8 +42,10 @@ theorem hn : Word full Dimensions.n := Word.arg 1 Dimensions.n_poly
 theorem hm : Word full Dimensions.m := Word.arg 0 Dimensions.m_poly
 theorem hb : Word full Dimensions.b := Word.arg 2 Dimensions.b_poly
 
-theorem hierarchy : Compiler.Params full Dimensions.n Dimensions.m Dimensions.b :=
-  ⟨hn,hm,hb,fun d => lt_of_lt_of_le (by decide : 0 < 2) d.hn⟩
+theorem hierarchy : Compiler.Params full Dimensions.n Dimensions.m Dimensions.b
+    (fun _ => Finset.univ) :=
+  ⟨hn,hm,by simpa only [Fintype.card_coe,Finset.card_univ,Fintype.card_fin] using hm,
+    hb,fun d => lt_of_lt_of_le (by decide : 0 < 2) d.hn⟩
 
 theorem controller : Inputs full Dimensions.n Dimensions.m (fun d => d.b+1)
     (fun d => offset d.n) := ⟨hn,hm,hb.succ,offset_word hn⟩
