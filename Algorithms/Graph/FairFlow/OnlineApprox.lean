@@ -24,13 +24,18 @@ def approxTime (G : Network V E) (R : ℕ) :=
   inputTime G.autoBits (Fintype.card V) (Fintype.card E) +
     finishCost (Fintype.card V) (Fintype.card ↥(live G.cap)) G.autoBits R
 
-def ApproxOutput (G : Network V E) (y : Exit 25) :=
-  let n := Fintype.card V
-  let b := G.autoBits
-  let k := qualityBound b (confidence b b)
+/-- The program returned the address of these partition rows. A client
+can state its own property of the very list stored at that address. -/
+def ReturnsRows (G : Network V E) (y : Exit 25) (P : List (V → V) → Prop) :=
   y.1 = .inl G.hierarchyBase ∧ ∃ ps : List (V → V),
     GenericRAM.OutputsSlice y.2.mem G.hierarchyBase (ps.flatMap (Refinement.row (Fintype.equivFin V))) ∧
-    ps.length = b+1 ∧ memberships Finset.univ ps = (b+1)*n ∧
+    ps.length = G.autoBits+1 ∧ P ps
+
+def ApproxOutput (G : Network V E) (y : Exit 25) :=
+  let b := G.autoBits
+  let k := qualityBound b (confidence b b)
+  G.ReturnsRows y fun ps =>
+    memberships Finset.univ ps = (b+1)*Fintype.card V ∧
     G.Approximates ps k ∧ k ≤ 2^56*(b:ℝ)^7 ∧ G.Evaluates ps k (fairWidth b)
 
 section
@@ -46,6 +51,16 @@ theorem ApproxOutput.rows (h : G.ApproxOutput y) :
       G.Approximates ps (qualityBound G.autoBits (confidence G.autoBits G.autoBits)) := by
   obtain ⟨base,ps,rows,len,_,approx,_⟩ := h
   exact ⟨base,ps,rows,len,approx⟩
+
+omit [DecidableEq E] in
+/-- Choose a continuation after seeing the partitions. The last implication
+retains the link to this exit without exposing addresses to the client. -/
+theorem ApproxOutput.withRows (h : G.ApproxOutput y) :
+    ∃ ps : List (V → V), ps.length = G.autoBits+1 ∧
+      G.Approximates ps (qualityBound G.autoBits (confidence G.autoBits G.autoBits)) ∧
+      ∀ {P : List (V → V) → Prop}, P ps → G.ReturnsRows y P := by
+  obtain ⟨base,ps,rows,len,approx⟩ := h.rows
+  exact ⟨ps,len,approx,fun {_} claim => ⟨base,ps,rows,len,claim⟩⟩
 
 omit [DecidableEq V] [DecidableEq E] in
 /-- The hierarchy starts at least two cells beyond the encoded matrix width. -/

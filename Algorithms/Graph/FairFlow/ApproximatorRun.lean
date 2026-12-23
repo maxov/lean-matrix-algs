@@ -22,4 +22,22 @@ theorem approximator_risk :
       ≤ 1/2^G.autoBits :=
   G.verified_approximator.1.2.2.2.2
 
+/-- One success event for all subsequent uses of the same rows. A property
+can quantify over arbitrarily many demands, including ones chosen after the run. -/
+theorem approximator_returns (P : List (V → V) → Prop)
+    (prove : let b := G.autoBits
+      let k := qualityBound b (confidence b b)
+      ∀ ps : List (V → V), ps.length = b+1 → G.Approximates ps k → k ≤ 2^56*(b:ℝ)^7 →
+        G.Evaluates ps k (fairWidth b) → P ps) :
+    G.approximatorRun.expectReal (fun a =>
+      a.result.elim 1 (fun y => Random.miss (G.ReturnsRows y P))) ≤ 1/2^G.autoBits := by
+  refine (continuation_risk G.approximator_risk (fun y => Random.miss (G.ReturnsRows y P))
+    (le_refl (0:ℝ)) ?_ ?_).trans_eq (add_zero _)
+  · intro y
+    unfold Random.miss
+    split <;> simp
+  rintro y ⟨base,ps,rows,len,_,approx,quality,queries⟩
+  have result : G.ReturnsRows y P := ⟨base,ps,rows,len,prove ps len approx quality queries⟩
+  simp [Random.miss,result]
+
 end GraphAlgorithms.Congestion.Network

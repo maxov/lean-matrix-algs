@@ -63,10 +63,7 @@ def NumericalRows (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
     (conn : Network.Connected es G.src G.dst) {t : ℝ} {F : Side ℝ vs}
     (cert : Clipping.Certificate vs es G.src G.dst G.weight t F) (y : Exit 25) (loss : ℝ) :=
   let H := roundedNetwork G.src G.dst cert
-  y.1 = .inl H.hierarchyBase ∧ ∃ ps : List (Fin n → Fin n),
-    Cslib.GenericRAM.OutputsSlice y.2.mem H.hierarchyBase
-      (ps.flatMap (Congestion.Refinement.row (Fintype.equivFin (Fin n)))) ∧
-    ps.length = H.autoBits+1 ∧
+  H.ReturnsRows y fun ps =>
     NumericalLayout G edges hn conn cert ps loss
 
 theorem numerical_layout (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
@@ -108,9 +105,10 @@ theorem numerical_rows (edges : ∀ e, G.src e ≠ G.dst e) (hn : 2 ≤ n)
     {t : ℝ} {F : Side ℝ vs} (cert : Clipping.Certificate vs es G.src G.dst G.weight t F)
     (y : Exit 25) (ok : (roundedNetwork G.src G.dst cert).ApproxOutput y) :
     ∃ loss, NumericalRows G edges hn conn cert y loss ∧ loss ≤ 3*((n:ℝ)^5)⁻¹ := by
-  obtain ⟨base,ps,rows,len,approx⟩ := ok.rows
+  obtain ⟨ps,len,approx,report⟩ := ok.withRows
   obtain ⟨loss,h,bound⟩ := numerical_layout G edges hn conn pos cert ps len approx
-  exact ⟨loss,⟨base,ps,rows,len,h⟩,bound⟩
+  refine ⟨loss,report ?_,bound⟩
+  exact h
 
 theorem setup_risk (hn : 2 ≤ n) (H : Congestion.Network (Fin n) (Fin m)) :
     1/2^H.autoBits + 3*((n:ℝ)^5)⁻¹ ≤ ((n:ℝ)^3)⁻¹ := by

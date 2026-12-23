@@ -38,10 +38,7 @@ def FromRows (loopfree : ∀ e, G.src e ≠ G.dst e) (t : ℝ) (F : Side ℝ vs)
   let K := 2 * qualityBound b (confidence b b)
   let d := onlineExponent
   let r := Work.precision (vs).length d c
-  y.1 = .inl H.hierarchyBase ∧ ∃ ps : List (Fin n → Fin n),
-    Cslib.GenericRAM.OutputsSlice y.2.mem H.hierarchyBase
-      (ps.flatMap (Congestion.Refinement.row (Fintype.equivFin (Fin n)))) ∧
-    ps.length = b+1 ∧
+  H.ReturnsRows y fun ps =>
     let q := countTests ps
     let is := List.finRange q
     let ls := List.finRange ps.length
@@ -89,7 +86,7 @@ theorem from_rows (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
       finiteRisk G F c out ≤ ((n:ℝ)^c)⁻¹ + 1 / 2^(bits n*c) := by
   let H := Work.roundedNetwork G.src G.dst cert
   have input := rounded_depth G hn loopfree cert
-  obtain ⟨base,ps,rows,len,approx⟩ := ok.rows
+  obtain ⟨ps,len,approx,report⟩ := ok.withRows
   let ls := List.finRange ps.length
   let owner := numbered ps
   have size : Fintype.card (Fin n) = (vs).length := by simp
@@ -109,7 +106,7 @@ theorem from_rows (hn : 2 ≤ n) (loopfree : ∀ e, G.src e ≠ G.dst e)
   let out : ControllerOutput n := fun z =>
     B.output (MatchTurn.experiment (Fin n) (vs).length onlineExponent c (Work.tolerance r))
       (limit es is K) start (Tape.rounded vs (72*r) (Tape.accuracy vs es (Work.tolerance r)) z)
-  refine ⟨out,⟨base,ps,rows,len,paid,cap,
+  refine ⟨out,report ⟨paid,cap,
     PricedState.schedule G loopfree _ _ _ _ t hn conn cert lay (by decide) cap c,?_,i,B,bu,bk,?_⟩,?_⟩
   · intro w wide
     obtain ⟨j,exec,bound⟩ := Owners.build G.src G.dst ls owner G.weight wide

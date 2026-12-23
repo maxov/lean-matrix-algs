@@ -6,6 +6,19 @@ Start with [Network.verified_approximator](../Algorithms/Graph/FairFlow/Verified
 
 **Input and guarantee.** The [general theorem](../Algorithms/Graph/FairFlow/VerifiedApproximator.lean) takes a finite undirected network with nonnegative real capacities. It allows loops, parallel edges, disconnected components and isolated vertices. Drop zero-capacity edges and take μ to be the smallest remaining capacity, or 1 if none remain. Let b be one plus the base-two integer logarithm of 4n³ + ⌈2∑ₑ cₑ/μ⌉, using zero for the integer logarithm of zero. With a uniform sign tape, failure probability is at most 2⁻ᵇ. A single successful family works for all demands on the original graph with approximation factor at most 2⁵⁶ b⁷. [sampled_evaluates](../Algorithms/Graph/FairFlow/Apply.lean) includes both sparse products at address width 2b+10.
 
+**Using one result for several demands.** The [batch example](../Examples/Congestion.lean)
+proves that if every demand passes at its proposed nonnegative threshold,
+flows exist with total absolute load on each edge at most its capacity
+times 2⁵⁶ b⁷ times the sum of the thresholds. The batch may be chosen
+after the rows are returned. The [success event](../Algorithms/Graph/FairFlow/ApproximatorRun.lean)
+applies to all batches, so there is no factor for the number of queries in
+the failure probability. Each forward product costs at most 20(b+1)n + 25
+instructions from its own encoded coordinate table and vector through halt.
+Encoding that input, testing the resulting inequalities and constructing
+flows are outside this product bound. For an application that actually
+reads the stored rows during execution, see the
+[UniformCut workflow](../Applications/README.md#from-an-input-graph-to-a-cut).
+
 **Execution model.** [Network.same_approximator](../Algorithms/Graph/FairFlow/ApproximatorShape.lean) proves that the vertex count n, original edge count m, live edge count and b determine the entire program, word width and deadline. The [25-register algebraic RAM](../Algorithms/Graph/FairFlow/OnlineApprox.lean) starts from the original arrays, uses exact real operations and requests one uniform bit at a time. It computes the fair flows, extracts the shipments and writes the refined partitions. The failure bound includes faults, missed deadlines and incorrect results. The caller supplies no solver, extraction procedure or cost hypothesis. The [instruction deadline](../Algorithms/Graph/FairFlow/ApproximatorCost.lean) is at most 2⁵⁶⁰ b⁵¹(n + 2m + 1). The [expected number of bit requests](../Algorithms/Graph/FairFlow/Bits.lean) is at most 6,193,152 b⁴n, counting unsuccessful runs too.
 
 [**Computing the unit**](../Algorithms/Graph/FairFlow/Units.lean) takes three length-prefixed arrays of endpoints and weights followed by n. The [RAM scan](../Algorithms/Graph/Incidence/Unit.lean) scales the weights in place and appends μ in at most 21m + 28 instructions through halt. The output keeps the original slots, including all zeros.
