@@ -18,18 +18,25 @@ abbrev Changes : D → D → Prop := Frame Set.univ (writable z buf)
 
 variable {A B z buf} {s t : D} {w i p : ℕ}
 
-theorem Fixed.keep (h : Fixed A B z buf w i s) (k : Preserves s t)
-    (fr : Changes z buf s t) : Fixed A B z buf w i t := by
+/-- Persistent inputs precede the image. Additional scratch may follow
+the correction, for instance a displacement for accelerated iteration. -/
+theorem Fixed.retain (h : Fixed A B z buf w i s) (k : Preserves s t)
+    (fr : ∀ j, (j ≤ buf.out ∨ buf.out+1+z.n ≤ j) ∧ j < buf.image → t.mem j = s.mem j) :
+    Fixed A B z buf w i t := by
   have := h.sep
   unfold Separated at this
   refine ⟨⟨h.toHeader.keep k,(k 15 (by decide)).trans h.rate,(k 16 (by decide)).trans h.count,
     (k 17 (by decide)).trans h.idx,(k 18 (by decide)).trans h.mat,
     (k 19 (by decide)).trans h.precond,(k 20 (by decide)).trans h.rhs,
     (k _ h.saveCur.1).trans h.cur,(k _ h.saveImg.1).trans h.img,(k 22 (by decide)).trans h.res,
-    (k 23 (by decide)).trans h.corr⟩,(fr.mem _ ?_).trans h.len,
-    fun j => (fr.mem _ ?_).trans (h.right j),keepSlice h.data (fun j hj => fr.mem _ ?_),
-    keepSlice h.aux (fun j hj => fr.mem _ ?_),h.room,h.fits,h.sep,h.saveCur,h.saveImg⟩ <;>
-    simp [writable] <;> omega
+    (k 23 (by decide)).trans h.corr⟩,(fr _ ?_).trans h.len,
+    fun j => (fr _ ?_).trans (h.right j),keepSlice h.data (fun j hj => fr _ ?_),
+    keepSlice h.aux (fun j hj => fr _ ?_),h.room,h.fits,h.sep,h.saveCur,h.saveImg⟩ <;>
+    omega
+
+theorem Fixed.keep (h : Fixed A B z buf w i s) (k : Preserves s t)
+    (fr : Changes z buf s t) : Fixed A B z buf w i t :=
+  h.retain k fun _ hj => fr.mem _ (by simp [writable]; omega)
 
 theorem writes_frame (rest : Outside s t p z.n)
     (ok : p = buf.out+1 ∨ (buf.image ≤ p ∧ p ≤ buf.correction)) :
