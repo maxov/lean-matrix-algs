@@ -462,6 +462,20 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 
 ## Approximate maximum flow
 
+[MaxFlow.Fixed.verified](../Algorithms/Graph/MaxFlow/Fixed/Verified.lean)
+gives **one online real-RAM program** for all graph sizes, capacities,
+terminal pairs and tolerances. The raw input consists of the original
+edge arrays, terminals and one real tolerance. A preliminary scan measures
+the graph parameters. On **every** execution, including timeout and fault,
+the program uses at most 6193152 b⁴ n one-bit queries. Its deadline T
+satisfies the bound below with 30 added inside the parentheses and a
+compiler multiplier (⌊log₂(n+m+2ᵇ)⌋+2)ⁱ for one absolute i. The width is
+D(⌊log₂(n+m+2ᵇ)⌋+1) for an absolute D. The workspace bound T+9 counts
+changes relative to the input and includes sampler scratch. The common
+error probability 2⁻ᵇ covers all faults and timeouts as well as bad outputs.
+
+### Cost before fixed-program compilation
+
 [MaxFlow.verified](../Algorithms/Graph/MaxFlow/Run.lean) assembles the
 hierarchy and solves for distinct terminals with 0 < ε ≤ 1. The
 [setup](../Algorithms/Graph/MaxFlow/Request.lean) computes the dyadic

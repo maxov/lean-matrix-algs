@@ -1,5 +1,7 @@
 import Algorithms.Solvers.Chebyshev.Theory.Factor
 import Algorithms.Solvers.Chebyshev.Theory.Momentum
+import Algorithms.Solvers.Chebyshev.Theory.Recursive
+import Algorithms.Solvers.ConjugateGradient.Theory.Rational
 import Algorithms.Solvers.ProjectedGradient.Theory
 import Algorithms.Solvers.Richardson.Theory
 

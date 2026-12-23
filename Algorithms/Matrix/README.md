@@ -38,6 +38,22 @@ halt. `project_family` uses the same randomness across calls. The
 encoded table is supplied to these programs. Generating its kn random
 bits and converting them to field entries are separate costs.
 
+[JL.project_random](JohnsonLindenstrauss/Generated.lean) fills the
+coefficient buffer with kn fair bits and converts it in place. It projects
+one length-n vector in at most 30kn+4k+27 instructions and leaves both
+the input and coefficient table in memory.
+
+[JL.Batch.project_all](JohnsonLindenstrauss/Batch.lean) reads m points as
+rows and a requested output dimension k. Choose k ≥ `JL.rows (m^2) ε δ`.
+One run returns an m by k table. Except with probability at most δ, for
+every pair the squared row distance divided by k agrees with the input
+squared distance to relative error ε. The budget is 20mkn+4mk+16nk+55
+instructions and nk one-bit queries, including both halts on the shared
+word-buffer model. The source starts with its base and count metadata.
+The fixed consumer computes its own offsets. The program needs logarithmic
+address width, including the product counter mkn. [Tests](../../Tests/Matrix/JohnsonLindenstrauss.lean)
+cover a zero-dimensional vector and an entire batch using 448 bits.
+
 ## Vector operations
 
 | Function | Input in memory | Result | Instructions including halt |

@@ -1,4 +1,5 @@
 import Algorithms.Matrix.Core.Theory.Pseudoinverse
+import Algorithms.Matrix.Core.Theory.RationalVector
 import Algorithms.Matrix.Dense.Theory
 import Algorithms.Matrix.DotProduct.Theory
 import Algorithms.Matrix.Elimination.Theory.GaussJordan

@@ -1,6 +1,5 @@
 import Algorithms.Laplacian.Resistance.Batch
-import Computation.Random.Sampling.Words.Layout
-import Mathlib.Tactic.FinCases
+import Algorithms.Matrix.RowMajor.Signs
 
 /-!
 # Random demand tables on the shared-buffer model
@@ -16,27 +15,15 @@ open MatrixAlgorithms RAMLib RAMLib.Algebraic
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 variable {n m r w : ℕ} {G : Graph n m} {ε W δ : ℝ}
 
-def signLayout (r m : ℕ) : Words.Layout (r*m) 1 (Fin r → Fin m → Bool) :=
-  Words.Layout.rows r (Words.Layout.bits (Equiv.refl (Fin m)))
-
 theorem signLayout_at {t : Words.State} (G : Graph n m) (ε : ℝ)
     (h : Words.Written (tapeBase m) (r*m) 1 (Words.start (tapeBase m) (r*m) 1) t)
     (i : Fin r) :
     BitRow (Words.shared (batchInput G ε r) t) (tapeBase m+i.val*m)
       (signLayout r m (Words.words (tapeBase m) (r*m) 1 t) i) := by
-  intro e
   have gap : (batchInput G ε r).length ≤ tapeBase m := by
     rw [batch_length,tapeBase]
     omega
-  let j := finProdFinEquiv (i,e)
-  have eq : tapeBase m+i.val*m+e.val = tapeBase m+j.val := by
-    change _ = tapeBase m+(e.val+m*i.val)
-    ring
-  rw [eq,Words.buffer_at gap h j]
-  change Sum.inl (β := ℝ) (Words.words (tapeBase m) (r*m) 1 t j).val =
-    .inl (finTwoEquiv (Words.words (tapeBase m) (r*m) 1 t j)).toNat
-  generalize Words.words (tapeBase m) (r*m) 1 t j = u
-  fin_cases u <;> rfl
+  exact sign_at gap h i
 
 def batchWidth (n m r : ℕ) (W ε : ℝ) :=
   Cslib.WordRAM.logWidth 8 (n+m+r+r*(n+m)+prepareBits W ε+64)

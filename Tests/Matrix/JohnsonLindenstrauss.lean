@@ -1,4 +1,4 @@
-import Algorithms.Matrix.JohnsonLindenstrauss.Execution
+import Algorithms.Matrix.JohnsonLindenstrauss.Batch
 
 open MatrixAlgorithms.JL SC
 
@@ -19,3 +19,38 @@ example {Q I : Type} [Fintype Q] [Fintype I] [DecidableEq I] (x : Q → I → �
       |energy (embed ω (x i) - embed ω (x j)) - energy (x i - x j)| ≤
         1/3 * energy (x i - x j)) ≤ 1/100 :=
   pairwise x (by norm_num) (by norm_num) (by norm_num) le_rfl
+
+namespace Tests.GeneratedProjection
+open MatrixAlgorithms MatrixAlgorithms.JL RAMLib
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+
+-- No coordinates and no coin calls. The result is a single zero entry.
+example (t : Words.State) (h : Words.Written 2 0 1 (Words.start 2 0 1) t) :
+    let c := client 1 (0 : Vec 0)
+    ExecutesSlice (M := real) 32 c.program (c.entry t) (vectorEnc.encode [0]) 28 := by
+  have bits : width 1 0 ≤ 32 := by decide
+  have run := (generated (0 : Vec 0) bits h).2
+  have eq (σ : Fin 1 → Fin 0 → Bool) : List.ofFn (project σ (0 : Vec 0)) = [0] := by
+    simp [List.ofFn_succ,project]
+  simpa only [eq, client, consumerTime] using! run
+
+-- Two rows of length two share 448 independent signs. The result
+-- occupies two rows of length 224, including for coincident points.
+example (A : Dense.Mat 2 2) :
+    (Batch.client A 224).Guarantee .word 128 26935 448 (1/10)
+      (fun out => ∃ Y : Dense.Mat 2 224,
+        out = Dense.tableEnc.encode ⟨2,224,Y⟩ ∧ Batch.Accurate A Y (1/2)) := by
+  have hr : rows (2^2) (1/2) (1/10) ≤ 224 := by
+    have h : Real.log 80 ≤ 7 := by
+      rw [Real.log_le_iff_le_exp (by norm_num), show (7:ℝ) = ↑(7:ℕ)*1 by norm_num,
+        Real.exp_natCast_mul]
+      exact le_trans (by norm_num : (80:ℝ) ≤ 2^7)
+        (pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp 1]) _)
+    rw [rows,max_le_iff]
+    refine ⟨by decide, Nat.ceil_le.mpr ?_⟩
+    norm_num
+    linarith
+  exact (Batch.project_all A (by norm_num) (by norm_num) (by norm_num) hr
+    (by decide : Batch.width 2 2 224 ≤ 128)).2
+
+end Tests.GeneratedProjection

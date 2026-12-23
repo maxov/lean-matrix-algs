@@ -37,6 +37,7 @@ import Computation.Random.Online.Dispatch
 import Computation.Random.Online.Expectation
 import Computation.Random.Online.Pipeline
 import Computation.Random.Online.Rejection
+import Computation.Random.Online.Requests
 import Computation.Random.Online.Risk
 import Computation.Random.Online.Simulation.Terminal
 import Computation.Random.Online.View

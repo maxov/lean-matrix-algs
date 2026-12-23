@@ -125,8 +125,12 @@ to fair-bit tapes at every stage. Including factor draw and scan overruns,
 gives 7/K. The [signed demand program](Resistance/Random.lean) generates
 rm bits and returns r rows of signed demands on the shared-buffer RAM.
 
-These are finite-law guarantees for the complete algorithms. They include a random elimination
-and the resulting inexact solves. The full RAM cost remains open.
+With a supplied r by n solution table, [query_run](Resistance/Query.lean)
+charges 12r+26 instructions for one rescaled pair. [scores_run](Resistance/Scores.lean)
+charges m(12r+21)+35 to produce all m scores.
+
+The complete resistance and sparsification guarantees concern finite
+probability laws. They include a random elimination and inexact solves. The full RAM cost remains open.
 [Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization
 and the dyadic lower roots through halt. It calls the [Numerics array
 kernel](../Numerics/Approximation/RelativeMap.lean). If W bounds the

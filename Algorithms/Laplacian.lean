@@ -1,7 +1,9 @@
 import Algorithms.Laplacian.Elimination.SamplingWork
 import Algorithms.Laplacian.Factor.Storage.Rows.Plain
 import Algorithms.Laplacian.Factor.Storage.Rows.Step
+import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Random
+import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Results
 import Algorithms.Laplacian.Sampling.Clique.Work
 import Algorithms.Laplacian.Schur.Coalesce.Work
