@@ -58,39 +58,56 @@ def plan (n : ℕ) : Plan n :=
 termination_by n
 decreasing_by omega
 
-theorem valid (A : Mat n ℚ) (h : Network (real A)) :
-    Chain.Valid ((plan n).view A) (real A) (lower n) (upper n) := by
+/-- The mathematical chain for arbitrary real networks, using precisely
+the same orders and tolerance tests as the executable rational plan. -/
+noncomputable def chain {n : ℕ} (A : Mat n) : Chain n :=
+  if h : n < 2 then .direct A (List.finRange n)
+  else
+    let B := Spokes.trim A ⟨0,by omega⟩
+    let S := Partial.reduced B (order n) (keep n)
+    .nested B (order n) (keep n) (chain S) (lower (n/2)) (upper (n/2)) (inner (n/2)).index
+termination_by n
+decreasing_by omega
+
+theorem view_eq_chain (A : Mat n ℚ) : (plan n).view A = chain (real A) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    rw [plan]
+    rw [plan,chain]
+    split
+    · rfl
+    next h =>
+      dsimp only [Plan.view]
+      rw [ih (n/2) (by omega),level_real,Spokes.real_trim]
+      rfl
+
+theorem valid_chain (A : Mat n) (h : Network A) :
+    Chain.Valid (chain A) A (lower n) (upper n) := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rw [chain]
     split
     · next done =>
-      simpa [lower,upper,done] using Plan.direct_valid A h
+      simpa [lower,upper,done] using Chain.Valid.direct h
         (show Complete (List.finRange n) from List.mem_finRange)
     next more =>
       let r : Fin n := ⟨0,by omega⟩
-      let F := fun B : Mat n ℚ => Spokes.trim B r
-      have reduced : Network (real (F A)) := by
-        rw [show F A = Spokes.trim A r from rfl,Spokes.real_trim]
-        exact Spokes.network r h
-      let S := (level (F A) (order n) (keep n)).matrix
-      have hs : Network (real S) := by
-        unfold S
-        rw [level_real]
-        exact Partial.network _ _ reduced
-      have child := ih (n/2) (by omega) S hs
-      have sym (x y : Vec n) : dotProduct (real A *ᵥ x) y = dotProduct (real A *ᵥ y) x := by
-        have eq : (real A)ᵀ = real A := Matrix.ext fun i j => h.symm j i
+      have reduced := Spokes.network r h
+      have hs := Partial.network (order n) (keep n) reduced
+      have child := ih (n/2) (by omega) _ hs
+      have sym (x y : Vec n) : dotProduct (A *ᵥ x) y = dotProduct (A *ᵥ y) x := by
+        have eq : Aᵀ = A := Matrix.ext fun i j => h.symm j i
         rw [dotProduct_comm,dotProduct_mulVec,← mulVec_transpose,eq]
-      have v := Plan.nested_valid (A := A) (model := F) (l := order n) (e := keep n)
-        (t := inner (n/2)) (child := plan (n/2)) reduced zero_lt_one
-        (by norm_num : (1:ℝ) ≤ 2) (by norm_num [inner,goal]) sym (by
-          intro x
-          rw [one_mul,show F A = Spokes.trim A r from rfl,Spokes.real_trim]
-          exact Spokes.compare r h x) child
-      norm_num [lower,upper,more,inner,goal] at v ⊢
+      have v := Chain.Valid.nested (l := order n) (e := keep n) reduced zero_lt_one
+        (by norm_num : (1:ℝ) ≤ 2) (inner (n/2)).tolerance (by norm_num [inner,goal])
+        sym (fun x => by rw [one_mul]; exact Spokes.compare r h x) child
+        (inner (n/2)).positive (inner (n/2)).ordered
+      norm_num [lower,upper,more,inner,goal,Target.index] at v ⊢
       exact v
 
+theorem valid (A : Mat n ℚ) (h : Network (real A)) :
+    Chain.Valid ((plan n).view A) (real A) (lower n) (upper n) := by
+  rw [view_eq_chain]
+  exact valid_chain _ h
 
 /-- One unit per matrix entry and per elementary edit. -/
 def price {n : ℕ} (_ : Mat n) := n^2
