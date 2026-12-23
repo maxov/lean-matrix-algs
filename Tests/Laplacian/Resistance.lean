@@ -1,3 +1,5 @@
+import Algorithms.Laplacian.Resistance.Query
+import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Resistance.Theory.Leverage
 import Mathlib.Tactic.FinCases
@@ -122,6 +124,32 @@ example :
     (δ := 0) (by simp only [Random.miss,all,ite_true,Random.mean_const,le_refl])
   unfold batchCost prepareCost at run
   rw [bits] at run
+  exact run
+
+private def potentials : Dense.Mat 2 2 := Matrix.of solutions
+
+example :
+    let input := queryInput pair potentials 0 1
+    ∃ k, ExecutesSlice (M := real) 32 (queryProgram.program 17) ⟨0,initial input⟩
+      (encReal.encode (1/2)) k ∧ k ≤ 50 := by
+  have run := (query_run pair potentials 0 1 (by decide : Cslib.WordRAM.logWidth 8 (2+2+2*2) ≤ 32)).2.2
+  have answer : estimate potentials 0 1 / pair.unitWeight = 1/2 := by
+    norm_num [estimate,potentials,solutions,Fin.sum_univ_two,unitWeight,pair,List.ofFn_succ,
+      MatrixAlgorithms.Order.unitFactor, MatrixAlgorithms.Order.minNonzero]
+  rw [answer] at run
+  exact run
+
+example :
+    let input := scoreInput pair potentials
+    ∃ k, ExecutesSlice (M := real) 32 (scoresProgram.program 20) ⟨0,initial input⟩
+      (vectorEnc.encode (List.ofFn ![1/2,1/2,0])) k ∧ k ≤ 170 := by
+  have run := (scores_run pair potentials
+    (by decide : Cslib.WordRAM.logWidth 8 (2+3+2+2*2) ≤ 32)).2.2
+  have result : (fun e => pair.weight e * estimate potentials (pair.src e) (pair.dst e)) =
+      ![1/2,1/2,0] := by
+    funext i
+    fin_cases i <;> norm_num [estimate,potentials,solutions,Fin.sum_univ_two,pair]
+  rw [result] at run
   exact run
 
 end GraphAlgorithms.Graph.Resistance.Checks
