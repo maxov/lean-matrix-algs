@@ -14,14 +14,20 @@ open Matrix MatrixAlgorithms.SparseFactor MatrixAlgorithms.SparseFactor.Rational
 open MatrixAlgorithms.RationalVector
 variable {n k : ℕ} (A : Mat n ℚ) (l : List (Fin n))
 
-/-- Materialize all entries even when the input is an unevaluated expression. -/
-def store : Mat n ℚ :=
-  let rows := Vector.ofFn (fun i => Vector.ofFn (A i))
-  Matrix.of fun i j => rows[i.val][j.val]
+/-- Materialize all entries even when the input is an unevaluated expression.
+The result type must be an array. Returning a function can cause Lean to
+eta-expand the definition and rebuild the table on each entry access. -/
+structure Table (n : ℕ) where
+  rows : Vector (Vector ℚ n) n
 
-theorem store_eq : store A = A := by
+def store : Table n := ⟨Vector.ofFn (fun i => Vector.ofFn (A i))⟩
+
+def Table.matrix (t : Table n) : Mat n ℚ :=
+  Matrix.of fun i j => t.rows[i.val][j.val]
+
+theorem store_eq : (store A).matrix = A := by
   ext i j
-  simp [store]
+  simp [store,Table.matrix]
 
 noncomputable def real : Mat n := A.map (Rat.castHom ℝ)
 
@@ -45,8 +51,10 @@ theorem edits_real (i : Fin n) :
   simp only [edits,List.map_filterMap,record_real]
 
 private structure Accumulator (n : ℕ) where
-  matrix : Mat n ℚ
+  data : Table n
   rev : List (Edit n ℚ)
+
+private def Accumulator.matrix (a : Accumulator n) := a.data.matrix
 
 private def step (s : Accumulator n) (i : Fin n) : Accumulator n :=
   ⟨store (separate s.matrix i), (edits s.matrix i).reverse ++ s.rev⟩
@@ -59,11 +67,11 @@ private noncomputable def Accumulator.view (a : Accumulator n) : State n :=
 private theorem step_view (s : Accumulator n) (i : Fin n) :
     (step s i).view = advance s.view i := by
   simp only [step,Accumulator.view,advance,store_eq,separate_real,List.reverse_append,
-    List.reverse_reverse,List.map_append,edits_real]
+    List.reverse_reverse,List.map_append,edits_real,Accumulator.matrix]
 
 private theorem accumulated : (accumulate A l).view = build (real A) l := by
   induction l using List.reverseRecOn with
-  | nil => simp [accumulate,Accumulator.view,build,store_eq]
+  | nil => simp [accumulate,Accumulator.view,build,store_eq,Accumulator.matrix]
   | append_singleton l i ih =>
     rw [build_append,← ih]
     simp [accumulate,step_view]
@@ -84,10 +92,12 @@ theorem terminal_embed (v : Vector ℚ n) :
 /-- A prepared level stores k by k query coefficients, sparse triangular
 passes, and lookup tables in both directions for the surviving vertices. -/
 structure Level (n k : ℕ) where
-  matrix : Mat k ℚ
+  data : Table k
   passes : Prepared n
   gather : Vector (Fin n) k
   scatter : Vector (Option (Fin k)) n
+
+def Level.matrix (s : Level n k) : Mat k ℚ := s.data.matrix
 
 variable (e : Fin k ≃ {i : Fin n // i ∉ l})
 
@@ -99,7 +109,7 @@ def level : Level n k :=
 
 theorem level_real : real (level A l e).matrix = Partial.reduced (real A) l e := by
   rw [Partial.reduced,← accumulated]
-  simp only [level,store_eq]
+  simp only [Level.matrix,level,store_eq]
   rfl
 
 def Level.restrict (s : Level n k) (v : Vector ℚ n) : Vector ℚ k :=

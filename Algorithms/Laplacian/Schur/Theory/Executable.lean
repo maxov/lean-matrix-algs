@@ -71,7 +71,7 @@ theorem Plan.query_embed (p : Plan n) (A : Mat n ℚ) (b : Vector ℚ n) :
 
 /-- Prepare one chain, then use it for all outer iterations. -/
 def Plan.solve (p : Plan n) (A : Mat n ℚ) (t : Target) (b x : Vector ℚ n) :=
-  t.iterate (product (store A)) (p.prepare A).query b x
+  t.iterate (product (store A).matrix) (p.prepare A).query b x
 
 theorem Plan.approximate (p : Plan n) (A : Mat n ℚ) (t : Target)
     (valid : Chain.Valid (p.view A) (real A) t.m t.M)
