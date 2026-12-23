@@ -34,7 +34,7 @@ example : ∃ (r : ℕ) (code : Online.Flat.Program r),
   intro n G
   obtain ⟨T,good,_,small,_,budget,bypass⟩ := ok G (1/2) (1/8) (by norm_num) (by norm_num) (by norm_num)
   rw [Nat.eq_zero_of_le_zero small] at good
-  unfold Budget at budget
+  unfold Machine.Budget at budget
   rw [(bypass (Nat.eq_zero_of_le_zero small)).2] at budget
   exact ⟨_,T,good,budget⟩
 

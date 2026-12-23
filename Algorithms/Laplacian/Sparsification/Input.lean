@@ -31,10 +31,6 @@ theorem requested_word : Word bank requested :=
 theorem scores_word : Word bank scores := batchEnd_word args.1 args.2.1 count_word
 theorem arena_word : Word bank arena := firstTicket_word scores_word args.2.1
 
-theorem final_uniform : Parameters.Uniform bank
-    (fun d => finalStage d.scores d.m d.requested d.K) :=
-  finalStage_uniform scores_word args.2.1 requested_word args.2.2.1
-
 end Dimensions
 
 def schedule (m r : ℕ) : BatchCode :=

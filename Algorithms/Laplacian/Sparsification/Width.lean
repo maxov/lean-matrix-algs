@@ -7,7 +7,8 @@ noncomputable section
 namespace GraphAlgorithms.Graph.Sparsification.Machine
 open MatrixAlgorithms RAMLib RAMLib.Growth
 open RAMLib.Parameters (width time Word)
-open GraphAlgorithms.Elim GraphAlgorithms.Elim.Accelerated Resistance
+open GraphAlgorithms.Elim GraphAlgorithms.Elim.Accelerated
+open Resistance hiding width
 variable {i r w : ℕ} {W : ℝ}
 
 namespace Dimensions
@@ -94,17 +95,29 @@ export Resistance.Request (spread spread_bound)
 /-- One program for all graph sizes, confidence levels, weights and
 target accuracies. No spectral bounds, supplied factor or solve schedule
 occur in the request. -/
-theorem verified : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
+theorem verified : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i literals : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), G.PositiveConnected → 1 < n →
       0 < K → 0 < ε → ε ≤ 1/2 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
-      Correct code (width d.size D) (Driver.clock d i (spread G)) G K Y ε := by
-  obtain ⟨r,i,P,compiled⟩ := Driver.compile
+      let w := width d.size D
+      Correct code w (Request.Driver.cachedTime d i literals (d.fuel (spread G)) 15) G K Y ε ∧
+      Budget code w (request G K Y) d.coins := by
+  obtain ⟨vn,em,hk,hy⟩ := Dimensions.args
+  have plan := Dimensions.metered (f := id) (R := Dimensions.Space)
+    vn em hk hy (fun _ _ s => s)
+  obtain ⟨i,literals,P,compiled,queries⟩ := Request.Driver.compileMetered plan
   obtain ⟨D,space⟩ := Dimensions.rooms P i
-  refine ⟨r,P.list,D,i,?_⟩
+  refine ⟨_,P.list 21,D,i,literals,?_⟩
   intro n m K Y G ε connected hn hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
+  let w := width d.size D
   obtain ⟨s,pc,fit⟩ := space d
-  exact P.correct compiled d G fit s pc connected hn hk he small inv (spread_bound G)
+  obtain ⟨two,vertices,cap,_⟩ := fit.small
+  have ref := d.reference G fit connected hn hk he small inv (spread_bound G) two
+  refine ⟨P.correctCached d G 21 (Answer G d.requested w ε) (d.fuel (spread G))
+    compiled vertices fit.confidence fit.accuracy cap fit.code s pc two ref,?_⟩
+  intro wide
+  exact queries d w wide s fit (P.out 21)
+    (measure_spec d G P.room vertices fit.confidence fit.accuracy cap) pc
 
 end GraphAlgorithms.Graph.Sparsification.Machine

@@ -56,7 +56,7 @@ theorem near_linear : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ)
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
       ∃ T, Correct code (Parameters.width (expanded d).size D) T G K Y ε ∧
-        Budget code (Parameters.width (expanded d).size D) (request G K Y) d ∧
+        Budget code (Parameters.width (expanded d).size D) (request G K Y) (bits d) ∧
         T+9 ≤ literals * time d.size i + 165000002000 * overhead d W ∧
         outputCount d = min m (192*levels (m+n) K*n*Y^2) := by
   obtain ⟨r,code,D,i,literals,ok⟩ := verified

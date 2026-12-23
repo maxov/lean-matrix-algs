@@ -100,7 +100,7 @@ theorem finalStage_spec {pc H T : ℕ} {program : Flat.Program 32}
   ring
 
 open RAMLib.Parameters
-variable {α : Type} {p : ℕ} {E : Context α p} {N M U P J Y : α → ℕ}
+variable {α : Type} {p : ℕ} {E : Context α p} {N M U P Y : α → ℕ}
 
 theorem probes_word (hm : Word E M) (hk : Word E P) :
     Word E (fun x => probes (M x) (P x)) := by
@@ -116,16 +116,5 @@ theorem firstTicket_word (ha : Word E U) (hm : Word E M) :
     Word E (fun x => firstTicket (U x) (M x)) := by
   unfold firstTicket
   parameter_arith
-
-theorem finalStage_uniform (ha : Word E U) (hm : Word E M) (hj : Word E J) (hk : Word E P) :
-    Parameters.Uniform E (fun x => finalStage (U x) (M x) (J x) (P x)) := by
-  have size : Word E (fun x => 2*M x*J x*P x) := by parameter_arith
-  have prec : Word E (fun x => drawBits (M x) (J x) (P x)) := by
-    unfold drawBits
-    parameter_arith
-  have base := firstTicket_word ha hm
-  have radix := prec.pow_two size.poly.clog
-  exact .seq (.generate _ base hj prec)
-    (.cpu (.seq (.word _ hj) (.seq (.word _ radix) (.seq (.word _ base) (.fixed _)))))
 
 end GraphAlgorithms.Graph.Sparsification.Machine

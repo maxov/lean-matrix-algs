@@ -1,4 +1,4 @@
-import Algorithms.Laplacian.Sparsification.Program
+import Algorithms.Laplacian.Sparsification.Metered
 import Algorithms.Laplacian.Sparsification.Extend
 import Algorithms.Laplacian.Sparsification.Project
 
@@ -57,6 +57,37 @@ structure Space (w : ℕ) : Prop where
   room : start d.m + COO.width (d.m+d.n) < 2^w
   inner : (expanded d).Space w
   limit : last d < 2^w
+
+open RAMLib.Parameters (Metered)
+
+def bits (d : Dimensions) :=
+  if (expanded d).requested < d.m then (expanded d).coins else 0
+
+theorem metered : Metered Dimensions.bank Space program bits := by
+  obtain ⟨hn,hm,hk,hy⟩ := Dimensions.args
+  have middle := Dimensions.metered (f := expanded) (R := Space)
+    (hn.add (.const 1)) (hm.add hn) hk ((Parameters.Word.const 2).mul hy)
+    (fun _ _ space => space.inner)
+  have pos : Metered Dimensions.bank Space positive (fun x => (expanded x).coins) :=
+    ((Metered.cpu (.rename (Registers.initial (by decide : 24 ≤ 32)) extend_template)).seq
+      (middle.seq (.cpu (.fixed (Registers.rename (Registers.initial (by decide : 24 ≤ 32))
+        projection))))).congr (fun _ => Nat.zero_add _)
+  have count := draws_word (hn.add (.const 1)) (hm.add hn) hk ((Parameters.Word.const 2).mul hy)
+  have init : Parameters.Template Dimensions.bank setup :=
+    .seq (.op _) (.seq (.word _ hm) (.word _ count))
+  refine (Metered.gated (Algebraic.belowLength 3 2)
+    (fun d => decide ((expanded d).requested < d.m)) init ?_ pos).congr
+      (fun d => by simp only [bits,decide_eq_true_eq])
+  intro d w space s
+  have cap := space.room
+  have end' := space.limit
+  unfold Augmentation.start COO.width COO.height COO.weights COO.columns at cap
+  unfold last COO.width COO.height COO.weights COO.columns at end'
+  have fm : d.m < 2^w := by omega
+  have fc : (expanded d).requested < 2^w := by omega
+  let z := ((s.set 21 (.inl 0)).set 2 (.inl d.m)).set 3 (.inl (expanded d).requested)
+  exact ⟨z,3,(Algebraic.exec_word (Nat.two_pow_pos _)).seq
+    ((Algebraic.exec_word fm).seq (Algebraic.exec_word fc)),Algebraic.wordLt_eval fc fm rfl rfl⟩
 
 private theorem project_call {s : BatchState} {B : Graph (n+1) k}
     (hn : 0 < n) (fit : n+1 < 2^w) (he : 0 < ε) (small : ε ≤ 1) (inv : 1/ε ≤ Y)

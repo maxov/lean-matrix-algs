@@ -42,7 +42,7 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
         T+9 ≤ cost 7 ε δ + literals * Parameters.time d.size i + 165000002000 * overhead d W ∧
         count n m ε δ ≤ m ∧
         (count n m ε δ : ℝ) ≤ 768 * (levels (m+n) d.K : ℝ) * n / ε^2 ∧
-        Budget code w (input G ε δ) d ∧
+        Budget code w (input G ε δ) (bits d) ∧
         (count n m ε δ = m → T = cost 7 ε δ + 6 + literals * Parameters.time d.size i ∧
           bits d = 0) := by
   obtain ⟨i,literals,P,comp,queries⟩ := Request.Driver.compileMetered metered
@@ -59,7 +59,7 @@ theorem automatic : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
       ((7:ℕ):ℝ)/d.K := by simpa using! run
   have ready := from_reference_cached (c := 7) P comp G 21 (Result G (outputCount d) w ε)
     (fuel d W) he hd hn cap hk hy src.fit wide pc two risk
-  have budget : Budget ((build P 7).program (P.out 21)) w (input G ε δ) d :=
+  have budget : Budget ((build P 7).program (P.out 21)) w (input G ε δ) (bits d) :=
     fun a => queries d w a wide src (P.out 21) (setup_spec G P.room 7 he hd hn cap hk hy) pc
   refine ⟨_,ready,?_,min_le_left ..,count_bound n m he small δ,budget,?_⟩
   · have limit := total_fuel d W

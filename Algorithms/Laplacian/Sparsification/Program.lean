@@ -23,22 +23,6 @@ def body : Flat.Block 32 :=
   .seq (onlineScores d.arena d.n d.m d.count d.K 2)
     (finalStage d.scores d.m d.requested d.K)
 
-open RAMLib.Parameters (Word Context)
-
-theorem uniform_of_words {α : Type} {p : ℕ} {E : Context α p} {f : α → Dimensions}
-    (hn : Word E (fun x => (f x).n)) (hm : Word E (fun x => (f x).m))
-    (hk : Word E (fun x => (f x).K)) (hy : Word E (fun x => (f x).Y)) :
-    Parameters.Uniform E (fun x => (f x).body) := by
-  have r := probes_word hm hk
-  have a := batchEnd_word hn hm r
-  have q := firstTicket_word a hm
-  exact .seq (.cpu (schedule_template hm r))
-    (.seq (onlineScores_uniform q hn hm r hk (.const 2))
-      (finalStage_uniform a hm (draws_word hn hm hk hy) hk))
-
-theorem uniform : Parameters.Uniform bank body :=
-  uniform_of_words (f := id) args.1 args.2.1 args.2.2.1 args.2.2.2
-
 def fuel (W : ℝ) :=
   9 + (onlineScoresCost d.n d.m d.count d.K 2 W (1/2) + (stageTime d.m d.requested d.K+1))
 

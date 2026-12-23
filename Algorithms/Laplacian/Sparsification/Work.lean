@@ -40,6 +40,12 @@ theorem ticket_bits (n m K Y : ℕ) :
   rw [show 2*2^l = 2^(1+l) by rw [pow_add,pow_one],← pow_add,← pow_add] at high
   exact high.trans (Nat.pow_le_pow_right (by decide) (by change _ ≤ 11*l+_; omega))
 
+theorem Dimensions.coins_le (d : Dimensions) :
+    let L := levels (d.m+d.n) d.K
+    d.coins ≤ 700000*(cubic d.n d.m d.K * L) + d.count*d.m +
+      (11*L + 2*Nat.clog 2 d.Y)*d.requested :=
+  Nat.add_le_add (bitCount_le ..) (Nat.mul_le_mul_right _ (ticket_bits ..))
+
 private theorem preprocess (n m K : ℕ) (W : ℝ) :
     onlineScoresCost n m (probes m K) K 2 W (1/2) ≤
       164000000000 * ((m+n+1)*levels (m+n) K^5 + m*prepareBits W (1/2)) := by
@@ -94,27 +100,27 @@ theorem fuel_bound (d : Dimensions) (W : ℝ) :
   unfold l at *
   omega
 
-theorem clock_bound (i : ℕ) (d : Dimensions) (W : ℝ) :
-    Driver.clock d i W + 9 ≤
-      Parameters.time d.size i * (165000000000 * workload d.n d.m d.K d.Y W) := by
-  apply le_trans _ (Nat.mul_le_mul_left _ (fuel_bound d W))
-  have h := Parameters.one_le_time (n := d.size) (k := i)
-  unfold Driver.clock
-  rw [Nat.mul_add]
+theorem clock_bound (i literals : ℕ) (d : Dimensions) (W : ℝ) :
+    Request.Driver.cachedTime d i literals (d.fuel W) 15 + 9 ≤
+      literals * Parameters.time d.size i + 165000000000 * workload d.n d.m d.K d.Y W := by
+  have h := fuel_bound d W
+  unfold Request.Driver.cachedTime Dimensions.size
   omega
 
 /-- Uniform near-linear work. Accuracy Y contributes quadratically only
 to the sampled output term and logarithmically to parameter arithmetic. -/
-theorem near_linear : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
+theorem near_linear : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i literals : ℕ),
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), G.PositiveConnected → 1 < n →
       0 < K → 0 < ε → ε ≤ 1/2 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       ∃ T, Correct code (Parameters.width d.size D) T G K Y ε ∧
-        T+9 ≤ Parameters.time d.size i * (165000000000 * workload n m K Y (spread G)) ∧
+        Budget code (Parameters.width d.size D) (request G K Y) d.coins ∧
+        T+9 ≤ literals * Parameters.time d.size i + 165000000000 * workload n m K Y (spread G) ∧
         draws n m K Y ≤ 48*levels (m+n) K*n*Y^2 := by
-  obtain ⟨r,code,D,i,ok⟩ := verified
-  refine ⟨r,code,D,i,?_⟩
+  obtain ⟨r,code,D,i,literals,ok⟩ := verified
+  refine ⟨r,code,D,i,literals,?_⟩
   intro n m K Y G ε h hn hk he small inv
-  exact ⟨_,ok G ε h hn hk he small inv,clock_bound i ⟨n,m,K,Y⟩ _,sample_count ..⟩
+  obtain ⟨good,budget⟩ := ok G ε h hn hk he small inv
+  exact ⟨_,good,budget,clock_bound i literals ⟨n,m,K,Y⟩ _,sample_count ..⟩
 
 end GraphAlgorithms.Graph.Sparsification.Machine

@@ -8,13 +8,13 @@ open Machine RAMLib
 
 /-- One fixed instruction list for arbitrary connected support, parallel
 edges and loops. A quarter relative error costs at most one percent risk. -/
-example : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i : ℕ),
+example : ∃ (r : ℕ) (code : Online.Flat.Program r) (D i literals : ℕ),
     ∀ {n m : ℕ} (G : Graph n m), G.PositiveConnected → 1 < n →
       let d : Dimensions := ⟨n,m,700,4⟩
-      Correct code (Parameters.width d.size D) (Driver.clock d i (spread G))
-        G 700 4 (1/4) := by
-  obtain ⟨r,code,D,i,ok⟩ := verified
-  refine ⟨r,code,D,i,?_⟩
+      Correct code (Parameters.width d.size D) (Resistance.Request.Driver.cachedTime d i literals (d.fuel (spread G)) 15)
+        G 700 4 (1/4) ∧ Budget code (Parameters.width d.size D) (request G 700 4) d.coins := by
+  obtain ⟨r,code,D,i,literals,ok⟩ := verified
+  refine ⟨r,code,D,i,literals,?_⟩
   intro n m G conn hn
   exact ok G _ conn hn (by decide) (by norm_num) (by norm_num) (by norm_num)
 

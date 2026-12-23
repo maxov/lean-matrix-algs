@@ -1,4 +1,5 @@
-import Algorithms.Laplacian.Sparsification.Metered
+import Algorithms.Laplacian.Sparsification.General
+import Algorithms.Laplacian.Sparsification.Work
 
 /-! Compile the general sparsifier once for all graphs. The size parameters
 are obtained from memory. The spread enters only the deadline. -/
@@ -85,11 +86,6 @@ theorem sized_reference (length i : ℕ) : ∃ D,
   exact ⟨Nat.lt_of_succ_lt sp.inner.small.2.1,sp.inner.confidence,acc,cap,sp,enough,pc,two,
     reference d G sp hk hy he small inv ratio two⟩
 
-/-- A bound for every execution prefix, independent of the time limit. -/
-def Budget (code : Flat.Program r) (w : ℕ) (xs : Cells) (d : Dimensions) :=
-  ∀ two : 2^1 < 2^w, QueryLimit (step (Source.coin w two) code)
-    (0,initialState r xs) (bits d)
-
 /-- A single instruction list for every finite graph. The intensity of
 the anchor star is computed internally and no connectivity test is needed. -/
 theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
@@ -98,7 +94,7 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i literals : ℕ),
       let W := scale G Y
       let w := Parameters.width (expanded d).size D
       Correct code w (Request.Driver.cachedTime d i literals (fuel d W) 15) G K Y ε ∧
-      Budget code w (request G K Y) d := by
+      Budget code w (request G K Y) (bits d) := by
   obtain ⟨i,literals,P,compiled,queries⟩ := Request.Driver.compileMetered metered
   obtain ⟨D,ref⟩ := sized_reference P.code.size i
   refine ⟨_,P.list 21,D,i,literals,?_⟩
