@@ -124,18 +124,18 @@ private theorem store {i j : Reg} {a b : ℕ} (addr : s.regs i = .inl a)
   rw [← val]
   exact Exec.store (by simp [real,model,address,addr,fit]) (by simp [real,model,admissible,val,valid])
 
-private def read (c : ℕ) : Block :=
+def readParameters (c : ℕ) : Block :=
   .seq (load c) <| .seq (compute 4 2) <| .seq (compute 5 3) <|
   .seq (.op (.load 1 14)) <| .seq (.op (.store 12 2)) (.op (.store 6 3))
 
 def cost (c : ℕ) (ε δ : ℝ) := 8*(exponent (c/δ)+exponent (1/ε))+37
 
-private theorem read_spec (c : ℕ) (G : Graph n m) (he : 0 < ε) (hd : 0 < δ)
+theorem readParameters_spec (c : ℕ) (G : Graph n m) (he : 0 < ε) (hd : 0 < δ)
     (zero : s.regs 0 = .inl 0) (mem : s.mem = (initialState 32 (input G ε δ)).mem)
     (hn : n < 2^w) (cap : COO.width m+2 < 2^w)
     (hk : round (c/δ) < 2^w) (hy : round (1/ε) < 2^w) :
     let d := dims n m c ε δ
-    ∃ t, Exec w (read c) s t (cost c ε δ) ∧
+    ∃ t, Exec w (readParameters c) s t (cost c ε δ) ∧
       t.mem = (initialState 32 (request G d.K d.Y)).mem ∧
       ∀ i : Fin 4, t.regs (Registers.initial (by decide : 4 ≤ 24) i) =
         .inl (Dimensions.bank.args d i) := by
@@ -166,7 +166,7 @@ private theorem read_spec (c : ℕ) (G : Graph n m) (he : 0 < ε) (hd : 0 < δ)
   · exact kval
   exact out
 
-def setup (le : 56 ≤ r) (c : ℕ) := Registers.rename (bankSlots le) (read c)
+def setup (le : 56 ≤ r) (c : ℕ) := Registers.rename (bankSlots le) (readParameters c)
 
 theorem setup_spec (G : Graph n m) (le : 56 ≤ r) (c : ℕ) (he : 0 < ε) (hd : 0 < δ)
     (hn : n < 2^w) (cap : COO.width m+2 < 2^w)
@@ -175,7 +175,7 @@ theorem setup_spec (G : Graph n m) (le : 56 ≤ r) (c : ℕ) (he : 0 < ε) (hd :
     ∃ t, Exec w (setup le c) (initialState r (input G ε δ)) t (cost c ε δ) ∧
       Parameters.Linked Dimensions.bank d (by omega : 32 ≤ r)
         (initialState 32 (request G d.K d.Y)) t := by
-  exact loadBank (dims n m c ε δ) le (reader := read c)
-    (fun _ zero mem => read_spec c G he hd zero mem hn cap hk hy)
+  exact loadBank (dims n m c ε δ) le (reader := readParameters c)
+    (fun _ zero mem => readParameters_spec c G he hd zero mem hn cap hk hy)
 
 end GraphAlgorithms.Graph.Resistance.Request.Tolerances
