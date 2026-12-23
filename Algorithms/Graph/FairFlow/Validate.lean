@@ -45,29 +45,32 @@ def scoreAnswer : Workspace.Program :=
   .seq (subTo 59 38 57) <| .seq (addTo 59 59 55) <|
     .seq (addTo 59 59 56) (addTo 59 59 58)
 
-theorem scoreAnswer_spec (one : get s 38 = .inr 1)
-    (load : get s 55 = .inr (G.loadError f)) (cross : get s 56 = .inr (G.acrossError c S f))
+theorem scoreAnswer_spec {penalty : ℝ} (one : get s 38 = .inr 1)
+    (load : get s 55 = .inr (G.loadError f)) (cross : get s 56 = .inr (penalty))
     (sep : get s 57 = .inr (polarity u v S)) (mass : get s 58 = .inr (G.massError u v S f)) :
     ∃ t, Exec w scoreAnswer s t 4 ∧ Band a s t 59 59 20 ∧
-      get t 59 = .inr (G.validationScore u v c S f) := by
+      get t 59 = .inr (G.scoreWith u v S f penalty) := by
   have a₁ := subTo_spec w 59 one sep
   have e := ((Before.refl (a := a) s 20).band 59 59).set le_rfl le_rfl (1-polarity u v S)
   have a₂ := addTo_spec w 59 (get_put ..) ((e.regs _ (by decide)).trans load)
   have l := e.set le_rfl le_rfl (1-polarity u v S+G.loadError f)
   have a₃ := addTo_spec w 59 (get_put ..) ((l.regs _ (by decide)).trans cross)
-  have k := l.set le_rfl le_rfl (1-polarity u v S+G.loadError f+G.acrossError c S f)
+  have k := l.set le_rfl le_rfl (1-polarity u v S+G.loadError f+penalty)
   have a₄ := addTo_spec w 59 (get_put ..) ((k.regs _ (by decide)).trans mass)
   exact ⟨_,a₁.seq (a₂.seq (a₃.seq a₄)),k.set le_rfl le_rfl _,get_put ..⟩
 
-def validate : Workspace.Program :=
-  .seq edgeCheck <| .seq vertexCheck <| .seq scoreAnswer
+def validateWith (check : Workspace.Program) : Workspace.Program :=
+  .seq check <| .seq vertexCheck <| .seq scoreAnswer
     (.branch (.test .eq ![saved 24 59,saved 24 37]) (moveTo 59 38) (moveTo 59 37))
 
-theorem validate_spec (h : Inputs G C T w a s) (ans : Answer G a u v S f s)
-    (factor : get s 44 = .inr c) :
-    ∃ t, ExecWithin w validate s t (validationTime G) ∧
-      Band a s t 55 59 20 ∧ get t 59 = .inr (if G.accepts u v c S f then 1 else 0) := by
-  obtain ⟨m,edges,e,load,cross⟩ := edgeCheck_spec h ans factor
+theorem validateWith_spec {check : Workspace.Program} {penalty : ℝ} {ok : Bool}
+    (h : Inputs G C T w a s) (ans : Answer G a u v S f s)
+    (criterion : G.scoreWith u v S f penalty = 0 ↔ ok = true)
+    (testEdges : ∃ t, ExecWithin w check s t (42+47*Fintype.card E) ∧ Band a s t 55 56 20 ∧
+      get t 55 = .inr (G.loadError f) ∧ get t 56 = .inr penalty) :
+    ∃ t, ExecWithin w (validateWith check) s t (validationTime G) ∧
+      Band a s t 55 59 20 ∧ get t 59 = .inr (if ok then 1 else 0) := by
+  obtain ⟨m,edges,e,load,cross⟩ := testEdges
   obtain ⟨z,verts,l,sep,mass⟩ := vertexCheck_spec (h.band e (by decide) (by decide)) (ans.keep e)
   have fr := (e.relax le_rfl (by decide : (56:Slot) ≤ 58) le_rfl).trans
     (l.relax (by decide) le_rfl le_rfl)
@@ -75,21 +78,29 @@ theorem validate_spec (h : Inputs G C T w a s) (ans : Answer G a u v S f s)
     ((l.regs _ (by decide)).trans load) ((l.regs _ (by decide)).trans cross) sep mass
   have prev := (fr.relax le_rfl (by decide) le_rfl).trans (k.relax (by decide) le_rfl le_rfl)
   have test := eq_eval (s := d) (a := saved 24 59) (b := saved 24 37)
-    (x := G.validationScore u v c S f) (y := 0) w val ((prev.regs _ (by decide)).trans h.zero)
-  by_cases ok : G.accepts u v c S f = true
-  · have yes := test.trans (show some (decide (G.validationScore u v c S f = 0)) = some true by
-      simp [validationScore_zero,ok])
+    (x := G.scoreWith u v S f penalty) (y := 0) w val ((prev.regs _ (by decide)).trans h.zero)
+  by_cases yesBit : ok = true
+  · have yes := test.trans (show some (decide (G.scoreWith u v S f penalty = 0)) = some true by
+      simp [criterion,yesBit])
     have run := moveTo_spec w 59 ((prev.regs _ (by decide)).trans h.one)
-    rw [ite_eq_left ok]
+    rw [ite_eq_left yesBit]
     exact ⟨_,(edges.seq (verts.seq (score.within.seq
       (Cslib.Program.ExecWithin.branch_pos yes run.within)))).mono (by unfold validationTime; omega),
       prev.set (by decide) le_rfl _,get_put ..⟩
-  have no := test.trans (show some (decide (G.validationScore u v c S f = 0)) = some false by
-    simp [validationScore_zero,ok])
+  have no := test.trans (show some (decide (G.scoreWith u v S f penalty = 0)) = some false by
+    simp [criterion,yesBit])
   have run := moveTo_spec w 59 ((prev.regs _ (by decide)).trans h.zero)
-  rw [ite_eq_right ok]
+  rw [ite_eq_right yesBit]
   exact ⟨_,(edges.seq (verts.seq (score.within.seq
     (Cslib.Program.ExecWithin.branch_neg no run.within)))).mono (by unfold validationTime; omega),
     prev.set (by decide) le_rfl _,get_put ..⟩
+
+def validate := validateWith edgeCheck
+
+theorem validate_spec (h : Inputs G C T w a s) (ans : Answer G a u v S f s)
+    (factor : get s 44 = .inr c) :
+    ∃ t, ExecWithin w validate s t (validationTime G) ∧
+      Band a s t 55 59 20 ∧ get t 59 = .inr (if G.accepts u v c S f then 1 else 0) := by
+  exact validateWith_spec h ans (G.validationScore_zero u v c S f) (edgeCheck_spec h ans factor)
 
 end GraphAlgorithms.Congestion.Network.Balance
