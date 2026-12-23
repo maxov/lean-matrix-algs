@@ -97,8 +97,19 @@ uses [shared vector operations](../Matrix/Core/Theory/RationalVector.lean).
 The [tests](../../Tests/Solvers/ConjugateGradient.lean) include a
 preconditioner that is self-adjoint only on the matrix image. For k passes,
 `runWith_queries` counts k+1 matrix queries and k preconditioner queries.
-The initial matrix query forms the residual even at k = 0. This theorem
-does not price vector instructions or array allocation.
+The initial matrix query forms the residual even at k = 0.
+
+The [RAM program](ConjugateGradient/Work.lean) takes the same input as
+preconditioned Richardson with a fixed zero in the rate slot. It uses 24
+registers and three temporary vectors. Two checked divisions implement the
+total quotients. If the initial matrix query costs U and the two queries
+together cost at most T per pass, `RAM.solve_correct` proves the same
+guarantees through halt in U+17n+40+k(T+51n+55) instructions. Peak changed
+cells are at most U+T+72n+92. The word width is logarithmic in the encoded
+length for a count fitting in one word. In particular k = n fits.
+The [assembled regression](../../Tests/Solvers/ConjugateGradientRAM.lean)
+continues after the residual vanishes, returns 3 and bounds every prefix
+by 202 changed cells at eight bits.
 
 ## Richardson iteration
 
