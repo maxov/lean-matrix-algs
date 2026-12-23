@@ -41,7 +41,7 @@ theorem turn_spec (h : Inputs G C T w a s) (demand : Stored a s 5 (COO.flatten d
     ∃ t, ExecWithin w turn s t (turnTime G C) ∧
       Vectors a t (Weights.update (rate T) y (G.readout C (d-G.net f))) (blend i g f) ∧
       Before a s t 20 := by
-  obtain ⟨u,run,ans,first⟩ := respond_spec h v.weights
+  obtain ⟨u,run,_,ans,first⟩ := respond_spec h v.weights
   obtain ⟨e,prod,payoff,second⟩ := score_spec (h.before first (by decide))
     (first.vector demand (by decide)) ans
   have prev := first.trans (second.shrink (by decide))

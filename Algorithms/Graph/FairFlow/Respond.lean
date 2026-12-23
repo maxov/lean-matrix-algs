@@ -15,6 +15,7 @@ def respond : Workspace.Program :=
 
 theorem respond_spec (h : Inputs G C T w a s) (wt : Stored a s 20 (signedVector y)) :
     ∃ t, ExecWithin w respond s t (responseTime G C) ∧
+      Stored a t 22 (COO.flatten (G.prices C y)) ∧
       Stored a t 23 (COO.flatten (G.downhill (G.prices C y))) ∧ Before a s t 22 := by
   have price := G.balance_prices C y
   obtain ⟨u,run,out,first⟩ := h.testsAt.adjoint (k := 22)
@@ -25,7 +26,8 @@ theorem respond_spec (h : Inputs G C T w a s) (wt : Stored a s 20 (signedVector 
   have z := g.before (second.before le_rfl) (by decide)
   obtain ⟨t,pass,res,third⟩ := zip_spec (k := 23) (v := COO.flatten (G.downhill (G.prices C y)))
     (flipBelow_spec 0 _) z.ready z.edges z.capacities p z.zero z.zero rfl
-  refine ⟨_,(run.seq (prod.seq pass)).mono ?_,res,
+  refine ⟨_,(run.seq (prod.seq pass)).mono ?_,
+    third.vector (second.vector out (by decide)) (by decide),res,
     ((first.before le_rfl).thenWrite second (by decide)).thenWrite third (by decide)⟩
   rw [responseTime,balance_size]
   omega
