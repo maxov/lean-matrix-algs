@@ -108,7 +108,7 @@ section
 variable {A} {ops : List (Edit n)} {d : Vec n}
 
 /-- Writing y = D⁻¹ B r, the correction is Bᵀ y. -/
-private theorem pairing (h : Compatible ops d A) (e u : Vec n) :
+theorem Compatible.pairing (h : Compatible ops d A) (e u : Vec n) :
     dotProduct (A *ᵥ e) (run (transposed ops) u) =
       ∑ i, d i * (divide d (run ops (A *ᵥ e)) i * u i) := by
   rw [← adjoint]
@@ -119,19 +119,30 @@ private theorem pairing (h : Compatible ops d A) (e u : Vec n) :
   · simp [hz,h.zero e i hz]
   field_simp
 
-/-- One damped Richardson step. Completing squares avoids diagonalization. -/
-theorem Compatible.contraction (good : Compatible ops d A) (symm : Aᵀ = A) (e : Vec n) :
-    quad A (e - run (transposed ops) (divide d (run ops (A *ᵥ e)))) ≤ (2/3 : ℝ) * quad A e := by
+theorem Compatible.nonneg (good : Compatible ops d A) (x : Vec n) : 0 ≤ quad A x := by
+  obtain ⟨u,rfl⟩ := onto (transposed ops) x
+  have h := (good.bounds u).2
+  have nn : 0 ≤ diagEnergy d u := sum_nonneg fun i _ =>
+    mul_nonneg (good.nn i) (sq_nonneg _)
+  linarith
+
+/-- Completing squares gives both the spectral interval for the preconditioned
+operator and the energy contraction for a single Richardson step. -/
+theorem Compatible.correction_bounds (good : Compatible ops d A) (symm : Aᵀ = A) (e : Vec n) :
+    let z := run (transposed ops) (divide d (run ops (A *ᵥ e)))
+    (1/3 : ℝ) * quad A e ≤ dotProduct (A *ᵥ e) z ∧
+    dotProduct (A *ᵥ e) z ≤ quad A e ∧
+    quad A (e-z) ≤ (2/3 : ℝ) * quad A e := by
   let r := A *ᵥ e
   let y := divide d (run ops r)
   let z := run (transposed ops) y
   obtain ⟨u,hu⟩ := onto (transposed ops) e
   have ez : dotProduct r z = diagEnergy d y := by
-    simpa only [z,diagEnergy,sq,y] using pairing good e y
+    simpa only [z,diagEnergy,sq,y] using good.pairing e y
   have eu : dotProduct r (run (transposed ops) u) = quad A e := by
     rw [hu, dotProduct_comm]; rfl
   have bound : 6 * quad A e ≤ diagEnergy d u + 9 * diagEnergy d y := by
-    rw [← eu, pairing good]
+    rw [← eu, good.pairing]
     unfold diagEnergy
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_le_sum
@@ -149,8 +160,17 @@ theorem Compatible.contraction (good : Compatible ops d A) (symm : Aᵀ = A) (e 
       dotProduct_comm z (A *ᵥ e)]
     change _ - (dotProduct r z - _) = _
     ring
-  change quad A (e-z) ≤ _
-  linarith only [ez,bound,low,high,expand]
+  change (1/3 : ℝ) * quad A e ≤ dotProduct r z ∧ dotProduct r z ≤ quad A e ∧
+    quad A (e-z) ≤ (2/3 : ℝ) * quad A e
+  refine ⟨?_, ?_, ?_⟩
+  · linarith only [ez,bound,high]
+  · linarith only [ez,low,expand,good.nonneg (e-z)]
+  · linarith only [ez,bound,low,high,expand]
+
+/-- One damped Richardson step. -/
+theorem Compatible.contraction (good : Compatible ops d A) (symm : Aᵀ = A) (e : Vec n) :
+    quad A (e - run (transposed ops) (divide d (run ops (A *ᵥ e)))) ≤ (2/3 : ℝ) * quad A e :=
+  (good.correction_bounds symm e).2.2
 
 /-- Four iterations per binary digit of relative energy norm accuracy. -/
 theorem Compatible.accuracy (good : Compatible ops d A) (symm : Aᵀ = A)
@@ -165,12 +185,8 @@ theorem Compatible.accuracy (good : Compatible ops d A) (symm : Aᵀ = A)
     | succ k ih =>
       rw [next, sub_right_comm, ← sol, ← mulVec_sub, pow_succ', mul_assoc]
       exact (good.contraction symm _).trans (mul_le_mul_of_nonneg_left ih (by norm_num))
-  obtain ⟨u,rfl⟩ := onto (transposed ops) x
-  have h := (good.bounds u).2
-  have nn : 0 ≤ diagEnergy d u := sum_nonneg fun i _ =>
-    mul_nonneg (good.nn i) (sq_nonneg _)
   apply (decay _).trans
-  apply mul_le_mul_of_nonneg_right _ (by linarith)
+  apply mul_le_mul_of_nonneg_right _ (good.nonneg x)
   rw [← pow_mul, mul_comm p 2, pow_mul, pow_mul]
   exact pow_le_pow_left₀ (by norm_num) (by norm_num) p
 

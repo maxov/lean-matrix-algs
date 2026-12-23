@@ -1,4 +1,4 @@
-import Algorithms.Solvers.Chebyshev.Theory
+import Algorithms.Solvers.Chebyshev.Theory.Factor
 
 /-! Test executable iteration and its spectral contract. -/
 namespace Tests.Chebyshev
@@ -35,5 +35,14 @@ example {n : ℕ} {A B : Vec n →ₗ[ℝ] Vec n} {m : ℝ}
   apply le_antisymm
   · simpa [ratio, div_self hp.ne'] using h.convergence (z := z) x rfl 1
   · exact h.nonneg _
+
+-- Nine calls to each operator suffice for sixteen bits with the same factor
+-- certificate used by the Richardson solver.
+open Matrix SparseFactor in
+example {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {F : Factor n}
+    (good : Good F A) (symm : Aᵀ = A) (z : Vec n) :
+    Real.sqrt (quad A (solve A.mulVecLin (correct F) (A *ᵥ z) 0 (1 / 3 : ℝ) 1 9 - z)) ≤
+      (1 / 2 : ℝ)^16 * Real.sqrt (quad A (0 - z)) :=
+  good.compatible.accelerated symm 0 (z := z) rfl (by decide : 9 * (16 + 1) ≤ 17 * 9)
 
 end Tests.Chebyshev
