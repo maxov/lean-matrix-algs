@@ -2,8 +2,6 @@ module
 public import Computation.Record.Build
 public import Computation.Algebraic.Literal
 public import Computation.Algebraic.Winner
-public import Computation.Parameters.Template
-public import Computation.Parameters.Word
 
 /-! Store a fixed-format record containing word literals, rational literals
 and live register values. The first two registers are scratch. The
@@ -11,7 +9,7 @@ remaining registers survive, so several records can share computed fields. -/
 @[expose] public section
 noncomputable section
 namespace RAMLib.Algebraic.Record
-open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Parameters
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
 
 inductive Source (r : ℕ) where
   | word (n : ℕ)
@@ -19,21 +17,21 @@ inductive Source (r : ℕ) where
   | reg (i : Fin r)
 
 namespace Source
-variable {r n w p : ℕ} {s : State (r+2)}
+variable {r n w p : ℕ} {s : Data real (r+2)}
 
-def bank (s : State (r+2)) (i : Fin r) := s.regs (i.addNat 2)
+def bank (s : Data real (r+2)) (i : Fin r) := s.regs (i.addNat 2)
 
-def val (s : State (r+2)) : Source r → Cell
+def val (s : Data real (r+2)) : Source r → ℕ ⊕ ℝ
   | .word m => .inl m
   | .rational q => .inr q
   | .reg i => bank s i
 
-def fetch : Source r → CPU (r+2)
+def fetch : Source r → Code real (r+2)
   | .word m => .op (.const 1 (.word m))
   | .rational q => .op (.const 1 (.rational q))
   | .reg i => .op (.copy 1 (i.addNat 2))
 
-def write (p : ℕ) : List (Source r) → CPU (r+2)
+def write (p : ℕ) : List (Source r) → Code real (r+2)
   | [] => .skip
   | z::zs => .seq (fetch z) <| .seq (.op (.const 0 (.word p))) <|
     .seq (.op (.store 0 1)) (write (p+1) zs)
@@ -100,18 +98,6 @@ theorem emit_spec (f : Fin n → Source r) (fit : p+n < 2^w)
   rw [List.map_ofFn] at out
   rw [List.length_ofFn] at ex frame
   exact ⟨_,ex,out.slice,reg,frame⟩
-
-theorem template {α : Type} {k : ℕ} {C : Context α k} {addr : α → ℕ}
-    {f : α → Fin n → Source r} (hp : Word C addr)
-    (src : ∀ i, Template C (fun x => fetch (f x i))) :
-    Template C (fun x => emit (addr x) (f x)) := by
-  induction n generalizing addr with
-  | zero => simp only [emit,List.ofFn_zero,write]; exact .skip
-  | succ n ih =>
-    simp only [emit,List.ofFn_succ,write]
-    exact .seq (src 0) (.seq (.word 0 hp) (.seq (.op _)
-      (ih (addr := fun x => addr x+1) (f := fun x i => f x i.succ)
-        (hp.add (.const 1)) (fun i => src i.succ))))
 
 end Source
 end RAMLib.Algebraic.Record

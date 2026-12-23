@@ -462,17 +462,46 @@ The solver adapts the deficit argument of [Li, Nanongkai, Panigrahi and Saranura
 
 ## Approximate maximum flow
 
-[MaxFlow.Fixed.verified](../Algorithms/Graph/MaxFlow/Fixed/Verified.lean)
-gives **one online real-RAM program** for all graph sizes, capacities,
-terminal pairs and tolerances. The raw input consists of the original
-edge arrays, terminals and one real tolerance. A preliminary scan measures
-the graph parameters. On **every** execution, including timeout and fault,
-the program uses at most 6193152 b⁴ n one-bit queries. Its deadline T
-satisfies the bound below with 30 added inside the parentheses and a
-compiler multiplier (⌊log₂(n+m+2ᵇ)⌋+2)ⁱ for one absolute i. The width is
-D(⌊log₂(n+m+2ᵇ)⌋+1) for an absolute D. The workspace bound T+9 counts
-changes relative to the input and includes sampler scratch. The common
-error probability 2⁻ᵇ covers all faults and timeouts as well as bad outputs.
+[Accelerated.near_linear](../Algorithms/Graph/MaxFlow/Accelerated/Complexity.lean)
+proves a **single online real-RAM program** for approximate maximum flow.
+It reads the original edge arrays, two distinct terminal indices and a real
+tolerance 0 < ε ≤ 1. A successful run returns a separating cut S and a
+flow f on every original edge, in input order and original capacity units.
+The [certificate](../Algorithms/Graph/MaxFlow/Accelerated/Solver.lean)
+includes capacity feasibility and exact flow conservation. If q is the
+flow value, every feasible value is at most (1+ε)q and the cut capacity
+is at most (1+ε)q. This includes the case of optimum zero.
+
+Write n and m for the numbers of vertices and edges, and k for the number
+of positive-capacity edges. The input scan normalizes by the smallest
+positive capacity, with unit scale when all capacities vanish. The [scale
+parameter b](../Algorithms/Graph/FairFlow/Theory/Normalize.lean) is the bit
+length of 4n³ plus the ceiling of twice the total normalized capacity.
+Let W be the maximum normalized capacity rounded up, or zero when k = 0.
+Set L = 3(⌊log₂(n+m+W+2)⌋+1)+6. The program computes a power of two
+1/ε ≤ Y < 2/ε and uses field registers for accuracy-dependent counters.
+Write H = L + ⌊log₂ Y⌋ + 4.
+
+The instruction deadline T through halt and peak changed cells including
+sampler scratch satisfy T+9 ≤ setup + solve, with setup bounded by
+Lⁱ + 2⁵⁶²(n+m+1)L⁵¹ for a program-specific constant i. The [original
+solver](../Algorithms/Graph/MaxFlow/Fixed/Complexity.lean) uses fair flow.
+The accelerated solver uses a box-simplex game. The formal comparison
+concerns the two upper bounds after setup.
+
+| Program | Solve bound |
+|---|---|
+| Fair flow | 2¹⁴⁷(n+k)L¹⁷ H³ Y² |
+| Accelerated | 2⁹²(n+k)L⁹ H² Y |
+
+For each program the word width is at most D L for a fixed D, independently
+of accuracy. [Both](../Algorithms/Graph/MaxFlow/Fixed/Verified.lean)
+[programs](../Algorithms/Graph/MaxFlow/Accelerated/Verified.lean) use at
+most 6193152 b⁴ n one-bit queries on every execution up to the deadline.
+Fault, timeout and incorrect output together have probability at most 2⁻ᵇ.
+One sampled hierarchy supports every adaptive query. The accelerated
+certificate concerns the aggregate cut gap. It makes no per-edge fairness
+claim.
 
 ### Cost before fixed-program compilation
 
@@ -498,15 +527,17 @@ The 88-register program in this statement specializes to n,m,a,b.
 It reads the raw graph arrays, the two terminal indices and ε.
 The deadline includes setup and restoration of the original edge order.
 
-A separate [box-simplex reduction](../Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
+The [box-simplex reduction](../Algorithms/Graph/MaxFlow/Theory/Bisection.lean)
 uses bisection. The [accelerated arithmetic solver](../Algorithms/Graph/MaxFlow/Theory/Accelerated.lean)
 discharges the saddle-point oracle with 1024 T Y (⌊log₂ d⌋+1) iterations
 per threshold, where d is the number of signed tests and T bounds four
 times the distortion. [One hierarchy](../Algorithms/Graph/MaxFlow/Theory/Simultaneous.lean)
 works for all pairs and tolerances with failure probability at most 2⁻ᵇ.
 The [sparse representation](../Algorithms/Graph/MaxFlow/Theory/SparseGame.lean)
-uses four records per edge and hierarchy level. The full RAM bound above
-uses the fair solver. The accelerated implementation is in progress.
+uses four records per edge and hierarchy level. The [resident
+search](../Algorithms/Graph/MaxFlow/Search.lean) reuses this representation
+and repairs the last feasible endpoint once. [Regression tests](../Tests/Graph/MaxFlow.lean)
+exercise both program contracts.
 
 ## Independent reference construction
 

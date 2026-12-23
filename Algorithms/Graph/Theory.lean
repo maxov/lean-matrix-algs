@@ -11,6 +11,7 @@ import Algorithms.Graph.Energy.Theory
 import Algorithms.Graph.Examples.Theory.Overlap
 import Algorithms.Graph.Examples.Theory.PathLoads
 import Algorithms.Graph.FairFlow.Theory
+import Algorithms.Graph.MaxFlow.Theory.Certificate
 import Algorithms.Graph.MaxFlow.Theory.Deferred
 import Algorithms.Graph.MaxFlow.Theory.Entries
 import Algorithms.Graph.MaxFlow.Theory.QueryRate

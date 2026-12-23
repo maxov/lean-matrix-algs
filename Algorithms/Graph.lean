@@ -9,9 +9,7 @@ import Algorithms.Graph.FairFlow
 import Algorithms.Graph.Incidence.Assemble
 import Algorithms.Graph.Incidence.DegreeAt
 import Algorithms.Graph.Incidence.Encode
-import Algorithms.Graph.MaxFlow.BuildOperators
-import Algorithms.Graph.MaxFlow.Fixed.Complexity
-import Algorithms.Graph.MaxFlow.Recovery
+import Algorithms.Graph.MaxFlow.Accelerated.Complexity
 import Algorithms.Graph.Queries.Run
 import Algorithms.Graph.Sweep.Parameters
 import Algorithms.Graph.Sweep.Work

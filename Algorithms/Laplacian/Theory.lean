@@ -9,6 +9,7 @@ import Algorithms.Laplacian.Elimination.Theory.Parameters
 import Algorithms.Laplacian.Sampling.Quantile.Theory.Realize
 import Algorithms.Laplacian.Sampling.Quantile.Theory.TicketLaw
 import Algorithms.Laplacian.Schur.Coalesce.Theory.Size
+import Algorithms.Laplacian.Schur.Theory.Materialize
 import Algorithms.Laplacian.Schur.Theory.Packed
 import Algorithms.Laplacian.Schur.Theory.Preparation
 import Algorithms.Laplacian.Schur.Theory.Sparse

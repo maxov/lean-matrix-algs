@@ -1,6 +1,7 @@
 module
 
 public import Computation.Record.Bookmark
+public import Computation.Record.Constants
 public import Computation.Record.FieldAt
 public import Computation.Record.Header
 public import Computation.Record.Index

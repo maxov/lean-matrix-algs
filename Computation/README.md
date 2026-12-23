@@ -80,6 +80,27 @@ Import [Computation.Parameters](Parameters.lean). A [context](Parameters/Eval.le
 * For programs that draw fresh bits, combine the [Uniform rules](Parameters/Online.lean). [Uniform.sequence](Parameters/Counter.lean) evaluates a logarithmically bounded repetition count once. Its body has access to the loop index. The [counter regression](../Tests/Foundations/Parameters.lean) includes zero iterations.
 * The [simulation](Random/Online/Simulation/) transfers a deadline failure bound after accounting for initialization and per-step costs. The [cut program](../Applications/Cut/Uniform/Fixed/Program.lean) uses two compiled blocks with different argument banks.
 
+For literals that depend only on the initial arguments, cache their values
+in a fixed number of extra registers. A read then takes one instruction,
+even inside nested loops. The cache costs one polylogarithmic initialization
+per invocation. Choose the rule by the type of the continuation.
+
+| Continuation | Rule and client |
+|---|---|
+| Deterministic block with a known execution bound | [Template.costed](Parameters/Cache/CPU.lean) adds setup to the source bound. The [flow driver](../Algorithms/Graph/MaxFlow/Fixed/Program.lean) uses it after sampling the hierarchy signs. |
+| Online block with draws, branches or loops | [Cached.costed](Parameters/Cache/Online.lean) produces one fixed block and separates the literal count from the exponent in its time bound. |
+| CPU stages and sampled word tables with a bit budget | [Metered.compile](Parameters/Cache/Metered.lean) also bounds every execution prefix. [Sparsification](../Algorithms/Laplacian/Sparsification/Metered.lean) composes three tables. |
+
+For a metered program, state the word-width preconditions as a predicate
+on the input parameters and width. Prove that each table fits memory and
+its radix fits a word. A table of n words of b bits contributes bn
+requests. Use `Metered.seq` to add contributions and `Metered.gated`
+when a deterministic parameter test bypasses a sampler. The bit proof
+uses [register preservation](Random/Online/Between.lean) along arbitrary
+prefixes, so it continues to apply if a solve later faults or times out.
+The separate simulation proves the success probability at the chosen
+deadline.
+
 ## Scalar routines
 
 [Algebraic.Order](Algebraic/Order.lean) proves that `takeMin` and `takeMax` each cost two instructions over a linearly ordered field with a total comparison. The branch either copies the new value or jumps over the copy. Both paths preserve memory and all other registers. The same operations work for the rational model and Frontier’s exact-real RAM.

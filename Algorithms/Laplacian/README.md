@@ -148,8 +148,17 @@ The program rounds 7/δ and 1/ε up to powers of two K and Y, with a
 minimum of one. With L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉ the output has
 min(m, 192 n L Y²) records, at most 768 n L / ε².
 When m ≤ 192 n L Y², it returns the original input slice. The deadline
-then consists of tolerance conversion and seven times the compiler's
-polylogarithmic overhead. See the [two branches](../../Tests/Laplacian/GeneralSample.lean).
+then consists of tolerance conversion, a one-time polylogarithmic
+parameter setup and six further instructions. This branch draws zero
+bits at every clock. See the [two branches](../../Tests/Laplacian/GeneralSample.lean).
+
+The [bit bound](Sparsification/Metered.lean) also covers prefixes that
+end in a fault or extend beyond the success deadline. For the expanded
+graph let a = n+1, b = m+n, k be the sampled record count and r be the
+number of projection rows. The three terms count the factor tickets,
+rb signs and k tickets of ⌈log₂(2bkK)⌉ bits each. The same factor is
+reused across all rows. See [the table bounds](Sparsification/Work.lean)
+and [the compiler](../../Computation/Parameters/Cache/Metered.lean).
 
 The [integer-input version](Sparsification/AllGraphs.lean) uses the same
 clock analysis with K and Y supplied directly. Its input and output work
@@ -163,9 +172,10 @@ K and Y and constructs a table for all pairs on connected positive support.
 For positive K and Y the joint relative error is 1/Y with failure at most
 5/K, including failure to finish. Write L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉
 and W for the ceiling of the positive weight spread, with a floor of one.
-Preprocessing uses at most 256 L Y² rows. Up to a fixed polylogarithmic
-factor in n+m+K+Y, work and changed space are bounded by
-(m+n+1)L⁴ Y²(L+⌈log₂ Y⌉) + m⌈log₂(32WY)⌉.
+Preprocessing uses at most 256 L Y² rows. Besides one polylogarithmic
+setup in n+m+K+Y, work and changed space are bounded by a constant times
+(m+n+1)L⁴ Y²(L+⌈log₂ Y⌉) + m⌈log₂(32WY)⌉. The [compiler](Resistance/QueryCompiler.lean)
+charges only factor tickets and rm signs against the bit budget at any clock.
 [Resident.run](Resistance/Resident.lean) takes a vertex pair in registers.
 With r rows it returns the estimate in at most 12r+20 instructions, with
 no new randomness or writes to memory. The table can serve further pairs
@@ -184,9 +194,12 @@ sum of n, m, K and Y. Root refinement depends on the weight spread
 only in the instruction count. See the [public regression](../../Tests/Laplacian/FixedSample.lean).
 
 [Machine.near_linear](Sparsification/Work.lean) bounds the connected
-program's clock and changed space by a fixed polylogarithmic factor in
-n+m+K+Y times (m+n+1)L⁵ + m⌈log₂(64W)⌉ + n L Y²(L+⌈log₂ Y⌉).
-Only the vertex term pays the quadratic accuracy cost.
+program's clock and changed space by a single polylogarithmic setup in
+n+m+K+Y plus 165000000000 times
+(m+n+1)L⁵ + m⌈log₂(64W)⌉ + n L Y²(L+⌈log₂ Y⌉).
+Only the vertex term pays the quadratic accuracy cost. At every clock,
+[Dimensions.coins_le](Sparsification/Work.lean) bounds the three tables
+of fair bits independently of the weight spread and compiler overhead.
 
 [Augmentation.project_sample](Sparsification/Theory/Augmentation.lean)
 allows disconnected support. Add an anchor with a low-weight edge to each
