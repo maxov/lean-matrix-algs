@@ -86,7 +86,7 @@ theorem accuracy (hε : 0 < ε) {k : ℕ} (hk : steps m M ε ≤ k) :
 
 end Spectrum
 
-open Rational in
+open Rational RationalVector in
 /-- The same error theorem for the executable rational array implementation. -/
 theorem Rational.accuracy {n : ℕ} {A B : Vec n →ₗ[ℝ] Vec n}
     {f g : Vector ℚ n → Vector ℚ n} {b : Vector ℚ n} {z : Vec n} {m M : ℚ}

@@ -6,8 +6,8 @@ namespace Tests.Chebyshev
 open MatrixAlgorithms MatrixAlgorithms.Chebyshev
 
 -- The preconditioned matrix is diag(1,3), and the solution is [1,1].
-private def a := Chebyshev.Rational.product (!![2, 0; 0, 3])
-private def b := Chebyshev.Rational.product (!![1 / 2, 0; 0, 1])
+private def a := RationalVector.product (!![2, 0; 0, 3])
+private def b := RationalVector.product (!![1 / 2, 0; 0, 1])
 
 #guard solve a b #v[2, 3] #v[4, 7] (1 : ℚ) 3 0 == #v[4, 7]
 #guard solve a b #v[2, 3] #v[0, 0] (1 : ℚ) 3 1 == #v[1 / 2, 3 / 2]
@@ -17,17 +17,17 @@ private def b := Chebyshev.Rational.product (!![1 / 2, 0; 0, 1])
   #v[2, 3] #v[0, 0] (1 : ℚ) 3 2 (0 : ℕ × ℕ) == (#v[6 / 7, 6 / 7], (2, 2))
 
 -- Zero width and nontrivial kernel. The null coordinate remains unchanged.
-#guard solve (Chebyshev.Rational.product (!![2, 0; 0, 0])) b #v[2, 0] #v[4, 7] (1 : ℚ) 1 5 ==
+#guard solve (RationalVector.product (!![2, 0; 0, 0])) b #v[2, 0] #v[4, 7] (1 : ℚ) 1 5 ==
   #v[1, 7]
 
 example {n : ℕ} (x : Vector ℚ n) (k : ℕ) (A B : Matrix (Fin n) (Fin n) ℚ) :
-    Chebyshev.Rational.embed
-      (solve (Chebyshev.Rational.product A) (Chebyshev.Rational.product B)
+    RationalVector.embed
+      (solve (RationalVector.product A) (RationalVector.product B)
         x x (1 : ℚ) 3 k) =
       solve (A.map (Rat.castHom ℝ)).mulVecLin (B.map (Rat.castHom ℝ)).mulVecLin
-        (Chebyshev.Rational.embed x) (Chebyshev.Rational.embed x) (1 : ℝ) 3 k := by
-  simpa using Chebyshev.Rational.solve_embed (Chebyshev.Rational.product_embed A)
-    (Chebyshev.Rational.product_embed B) x x 1 3 k
+        (RationalVector.embed x) (RationalVector.embed x) (1 : ℝ) 3 k := by
+  simpa using Chebyshev.Rational.solve_embed (RationalVector.product_embed A)
+    (RationalVector.product_embed B) x x 1 3 k
 
 example {n : ℕ} {A B : Vec n →ₗ[ℝ] Vec n} {m : ℝ}
     (h : Spectrum A B m m) (x z : Vec n) :
@@ -58,8 +58,8 @@ example {n : ℕ} {A B C : Vec n →ₗ[ℝ] Vec n} {m M : ℝ}
   convert ref.transfer (l := 1) (u := 2) (by norm_num) (by norm_num) symm
     (by simpa using comparison) using 1 <;> norm_num
 
-private def inner := Chebyshev.Rational.product (!![2, 0; 0, 0])
-private def outer := Chebyshev.Rational.product (!![3, 0; 0, 0])
+private def inner := RationalVector.product (!![2, 0; 0, 0])
+private def outer := RationalVector.product (!![3, 0; 0, 0])
 
 #guard solveWith (fun y s => (outer y, s + (1, 0, 0)))
     (fun v s => solveWith (fun y t => (inner y, t + (0, 1, 0)))

@@ -33,6 +33,21 @@ theorem energy_smul (a : ℝ) (x : Vec n) : energy A (a • x) = a ^ 2 * energy 
   simp only [energy, map_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   ring
 
+/-- Zero energy for a positive semidefinite form implies orthogonality to
+every image vector, including for a singular operator. -/
+theorem orthogonal_of_energy_zero {A : Vec n →ₗ[ℝ] Vec n}
+    (symm : ∀ x y, dotProduct (A x) y = dotProduct (A y) x)
+    (nonneg : ∀ x, 0 ≤ energy A x) {z : Vec n} (eq : energy A z = 0) (x : Vec n) :
+    dotProduct (A x) z = 0 := by
+  by_contra hn
+  let t := (energy A x + 1) / dotProduct (A x) z
+  have id : t * dotProduct (A x) z = energy A x + 1 := div_mul_cancel₀ _ hn
+  have p := nonneg (x - t • z)
+  simp only [energy, map_sub, map_smul, sub_dotProduct, smul_dotProduct, dotProduct_sub,
+    dotProduct_smul, smul_eq_mul, symm z x] at p id eq
+  rw [eq, mul_zero, sub_zero, id] at p
+  linarith [show 0 ≤ dotProduct (A x) x from nonneg x]
+
 /-- The shifted operator has spectrum in [−(M−m), M−m] in A-energy. -/
 def shift : Vec n →ₗ[ℝ] Vec n := (M + m) • LinearMap.id - (2 : ℝ) • B.comp A
 

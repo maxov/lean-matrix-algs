@@ -17,7 +17,7 @@ example :
 
 -- The normalized iteration uses 1/d on the first correction and a
 -- nonzero denominator 2(M+m)² − (M−m)² on the second.
-private def diagonal := Chebyshev.Rational.product (!![1/8, 0; 0, 3/8])
+private def diagonal := RationalVector.product (!![1/8, 0; 0, 3/8])
 #guard weight ((1:ℚ)/8) (3/8) 2 == 7/16
 #guard solve diagonal id #v[1, 0] #v[0, 0] ((1:ℚ)/8) (3/8) 1 == #v[4, 0]
 #guard solve diagonal id #v[1, 0] #v[0, 0] ((1:ℚ)/8) (3/8) 2 == #v[48/7, 0]

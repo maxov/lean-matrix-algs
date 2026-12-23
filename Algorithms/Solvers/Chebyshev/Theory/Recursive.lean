@@ -106,15 +106,7 @@ private theorem reachable {C : Vec n →ₗ[ℝ] Vec n} {u : ℝ}
     LinearMap.range A ⊔ LinearMap.ker A by rw [total]; trivial)
   have az := LinearMap.mem_ker.mp hz
   have cz : energy C z = 0 := (upper z).trans_eq (by simp [energy, az]) |>.antisymm (nonneg z)
-  have orth : dotProduct (C x) z = 0 := by
-    by_contra hn
-    let t := (energy C x + 1) / dotProduct (C x) z
-    have id : t * dotProduct (C x) z = energy C x + 1 := div_mul_cancel₀ _ hn
-    have p := nonneg (x - t • z)
-    simp only [energy, map_sub, map_smul, sub_dotProduct, smul_dotProduct, dotProduct_sub,
-      dotProduct_smul, smul_eq_mul, symm z x] at p id cz
-    rw [cz, mul_zero, sub_zero, id] at p
-    linarith [show 0 ≤ dotProduct (C x) x from nonneg x]
+  have orth := orthogonal_of_energy_zero symm nonneg cz x
   rw [← ex, add_dotProduct, h.symm y, az, zero_dotProduct, zero_add,
     dotProduct_self_eq_zero] at orth
   exact ⟨y, by simpa [orth] using ex⟩
