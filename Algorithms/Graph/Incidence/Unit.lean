@@ -1,3 +1,4 @@
+import Algorithms.Graph.Basic.Theory.Units
 import Algorithms.Graph.Incidence.Degree
 import Algorithms.Matrix.Vector.Nonzero
 import Algorithms.Matrix.Workspace.Payload
@@ -11,20 +12,6 @@ open MatrixAlgorithms MatrixAlgorithms.Order MatrixAlgorithms.Kernel
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic
 
 variable {n m w : ℕ} {s : D}
-
-def Graph.unitWeight (G : Graph n m) := unitFactor (List.ofFn G.weight)
-
-theorem Graph.unitWeight_pos (G : Graph n m) : 0 < G.unitWeight := by
-  apply unitFactor_pos
-  intro x hx
-  obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
-  exact G.nonneg i
-
-def Graph.inUnits (G : Graph n m) : Graph n m where
-  src := G.src
-  dst := G.dst
-  weight i := G.weight i / G.unitWeight
-  nonneg i := div_nonneg (G.nonneg i) G.unitWeight_pos.le
 
 namespace Edges
 

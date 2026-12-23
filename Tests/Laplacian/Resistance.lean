@@ -1,0 +1,75 @@
+import Algorithms.Laplacian.Resistance.Theory.Units
+import Algorithms.Laplacian.Resistance.Theory.Leverage
+import Algorithms.Numerics.Approximation.RelativeMap
+import Mathlib.Tactic.FinCases
+
+/-! Oppositely oriented parallel unit edges and a zero-weight self-loop.
+One sign row cancels and one reinforces. Averaging the two squared voltage
+drops returns the exact resistance. -/
+noncomputable section
+namespace GraphAlgorithms.Graph.Resistance.Checks
+open Matrix MatrixAlgorithms RAMLib RAMLib.Approximation
+open Cslib.GenericRAM Cslib.GenericRAM.Algebraic
+
+private def pair : Graph 2 3 :=
+  ⟨![0,1,1],![1,0,1],![1,1,0],fun i => by fin_cases i <;> norm_num⟩
+
+private theorem connected : pair.PositiveConnected := by
+  let R := fun x y => ∃ e, pair.src e = x ∧ pair.dst e = y ∧ 0 < pair.weight e
+  have edge : Relation.EqvGen R 0 1 := .rel _ _ ⟨0,rfl,rfl,by norm_num [pair]⟩
+  intro i j
+  fin_cases i <;> fin_cases j
+  · exact .refl _
+  · exact edge
+  · exact .symm _ _ edge
+  · exact .refl _
+
+private def signs : Fin 2 → Fin 3 → Bool :=
+  ![![true,true,true], ![true,false,true]]
+
+private def solutions : Fin 2 → Vec 2 := ![![0,0], ![1,0]]
+
+private theorem solve (i : Fin 2) : pair.lap *ᵥ solutions i = demand pair (signs i) := by
+  rw [lap_apply, demand, signed, transpose_apply, transpose_apply]
+  ext j
+  fin_cases i <;> fin_cases j <;> norm_num (config := {decide := true})
+    [gather, flux, pair, Fin.sum_univ_three, solutions, signs, SC.sg, roots]
+
+example : estimate solutions 0 1 = value connected 0 1 := by
+  have eq : pair.lap *ᵥ ![1/2,0] = unit 0 1 := by
+    rw [lap_apply, transpose_apply]
+    ext i
+    fin_cases i <;> norm_num (config := {decide := true})
+      [pair, gather, flux, Fin.sum_univ_three, unit, Pi.single_apply]
+  rw [value_of_solution connected _ _ eq]
+  norm_num [estimate, solutions, Fin.sum_univ_two]
+
+example : SC.proj (feature connected 0 1) (signs 0) = 0 ∧
+    SC.proj (feature connected 0 1) (signs 1) = 1 := by
+  rw [← projection connected _ _ (solve 0), ← projection connected _ _ (solve 1)]
+  norm_num [solutions]
+
+/-- The zero entry takes the checked division path. Only the three output
+cells are writable, including on intermediate states. -/
+example (s : Data real 17) (input : Root.MapInput 3 0 3 (1/16) s)
+    (values : ∀ j : Fin 3, s.mem j.val = .inr (pair.weight j)) :
+    ∃ t, ExecWithin (M := real) 8 Root.relativeMap s t 363 ∧
+      WritesIn (M := real) 8 Root.relativeMap s (Set.Ico 3 6) ∧
+      (∀ j : Fin 3, t.mem j.val = s.mem j.val) ∧ t.mem 5 = .inr 0 ∧
+      ∀ j : Fin 3, ∃ a : ℝ, t.mem (3+j.val) = .inr a ∧
+        (1-1/16) * pair.weight j ≤ a^2 ∧ a^2 ≤ pair.weight j := by
+  have cap (j : Fin 3) : Root.bits (1/16) (pair.weight j) ≤ 6 := by
+    refine (Root.bits_le (W := 1) (by norm_num) (pair.nonneg j) ?_).trans ?_
+    · fin_cases j <;> norm_num [pair]
+    · norm_num
+      decide
+  obtain ⟨t,run,writes,_,out,keep⟩ := Root.relativeMap_spec input
+    (fun j => by simpa using values j) pair.nonneg cap (by decide : 6+1 < 2^8)
+    (by decide) (by decide) (by decide) (by decide)
+  refine ⟨t,run,writes,fun j => keep _ (.inl j.isLt),?_,fun j =>
+    ⟨_,out j,Root.relative_lower (by norm_num) (pair.nonneg j),Root.relative_upper _ (pair.nonneg j)⟩⟩
+  have zero : Root.relative (1/16) 0 = 0 :=
+    sq_eq_zero_iff.mp (le_antisymm (Root.relative_upper _ le_rfl) (sq_nonneg _))
+  exact (out 2).trans (congrArg Sum.inr zero)
+
+end GraphAlgorithms.Graph.Resistance.Checks
