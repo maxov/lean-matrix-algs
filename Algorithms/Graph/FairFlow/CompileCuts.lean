@@ -24,11 +24,9 @@ theorem cut_trims {w : ℕ}
     CompactTrims G.solverGraph G.solverOrder B G.tableStart dir w (479+F) (G.pruneBase extra)
       (WithTests G.solverGraph (G.pruneBase extra) w (Pruned G.solverGraph B))
       (trimWithCut B finish) := by
-  have space := prune_space (G := G) extra
   rw [show 479+F = 410+(F+69) by omega]
-  refine arc_trims (G := G) (extra := extra) (CompactTrims.prependStep (returnTrim_spec ?_) cut)
-  change bound (G.hierarchyBase+N) N B+roundRegs.length+N ≤ _
-  omega
+  exact arc_trims (G := G) (extra := extra)
+    ((returnTrim_spec (G.prune_workspace extra).cut).prependStep cut)
 
 theorem compile_cuts
     (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir

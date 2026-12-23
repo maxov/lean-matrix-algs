@@ -37,6 +37,23 @@ theorem prune_space (extra : ℕ) :
   unfold pruneBase approxSpace splitSpace historySpace sideSpace finishLimit
   omega
 
+/-- Successive phases reuse the same space after the regional buffers.
+These are alternative high-water marks, never additive reservations. -/
+structure PruneWorkspace (base n limit : ℕ) : Prop where
+  tables : base+3 ≤ limit
+  history : base+11+n ≤ limit
+  cut : base+roundRegs.length+n ≤ limit
+  survivors : base+roundRegs.length+n+n ≤ limit
+  arcs : base+roundRegs.length+3*n ≤ limit
+  tests : base+roundRegs.length+4*n+n ≤ limit
+
+omit [DecidableEq E] [DecidableEq V] in
+theorem prune_workspace (G : Network V E) (extra : ℕ) :
+    PruneWorkspace (bound (G.hierarchyBase+N) N G.autoBits) N (G.pruneBase extra) := by
+  have := prune_space (G := G) extra
+  have : 11 ≤ roundRegs.length := by decide
+  constructor <;> omega
+
 theorem prune_mask {w : ℕ} {P : Background V}
     (stable : StableAbove P (G.pruneBase extra))
     (table : ∀ ps mem, P ps mem → TestTables G.solverGraph ps (G.pruneBase extra) w mem)
@@ -50,15 +67,10 @@ theorem prune_mask {w : ℕ} {P : Background V}
       (G.pruneBase extra) (spokeGame B game (pruneFinish B (G.pruneBase extra) finish))
       (fun ps l x d => Call G.solverGraph G.solverOrder G.tableStart dir w
         (G.pruneBase extra) ps l x d ∧ P ps d.mem) := by
-  have space := prune_space (G := G) extra
-  have replies := ((reply.spokes stable).live stable G.solver_input
-    (split_room (G := G))).guarded stable
-  have sizes : 11 ≤ roundRegs.length := by decide
-  have rest := trim.pruned (by
-    change bound (G.hierarchyBase+N) N B+roundRegs.length+4*N+N ≤ _
-    omega)
-  apply MaskFor.of_replies (H := splitPrice B+(91+H)+76) (F := finishPrice B F)
-    stable replies _ (by change bound (G.hierarchyBase+N) N B+11+N ≤ _; omega)
+  have space := G.prune_workspace extra
+  have updates := reply.updates stable G.solver_input (split_room (G := G))
+  have rest := trim.pruned space.tests
+  refine MaskFor.of_updates stable updates ?_ space.history
   intro ps l x xs ys y d rounds fr data
   exact rest ps l x xs ys y d fr ⟨data.1,table _ _ data.2⟩
 
@@ -71,7 +83,6 @@ theorem compile_prune
       (WithTests G.solverGraph (G.pruneBase extra) (G.pruneWidth game finish extra)
         (Pruned G.solverGraph B)) finish) :
     G.CompiledUsing (G.pruneCode game finish extra) (pruneRate B H F) (G.pruneLimit extra) := by
-  have space := prune_space (G := G) extra
   have fit : finishLimit G.hierarchyBase N B ≤ G.pruneLimit extra := by
     unfold pruneLimit testLimit pruneBase approxSpace
     omega
@@ -83,7 +94,6 @@ theorem compile_prune
     intro ps l d A u xs ys s x h
     exact prune_mask tables_stable (fun _ _ h => h) reply trim ps l d A u xs ys s
       ⟨h.1,h.2 h.1.vertices.2⟩
-  have sizes : 3 ≤ roundRegs.length := by decide
-  exact run.buildRows (by change bound (G.hierarchyBase+N) N B+3 ≤ _; omega) room
+  exact run.buildRows (G.prune_workspace extra).tables room
 
 end GraphAlgorithms.Congestion.Network

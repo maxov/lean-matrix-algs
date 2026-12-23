@@ -36,7 +36,7 @@ theorem TrimPrep.frame {R : Background V}
     TrimPrep G order b q a w F endAt (WithBackground R P) (WithBackground R Q) prep := by
   intro ps l x xs ys y d rounds fr data legal
   obtain ⟨t,go,out,ready,safe⟩ := step ps l x xs ys y d fr data.1 legal
-  exact ⟨t,go,out,⟨ready,stable ps _ _ data.2 (fun j hj => safe j (.inr hj))⟩,safe⟩
+  exact ⟨t,go,out,⟨ready,stable.keep data.2 safe⟩,safe⟩
 
 theorem Trims.prepend (h : Trims G order b q a w H endAt Q game)
     (step : TrimPrep G order b q a w F endAt P Q prep) :
@@ -44,7 +44,6 @@ theorem Trims.prepend (h : Trims G order b q a w H endAt Q game)
   intro ps l x xs ys y d rounds fr data legal
   obtain ⟨t,run,ready,next,safe⟩ := step ps l x xs ys y d fr data legal
   obtain ⟨u,go,active,wt,ptr,mask,keep⟩ := h ps l x xs ys y t ready next legal
-  exact ⟨u,(run.seq go).mono (by rw [Nat.add_mul]),active,wt,ptr,mask,
-    fun i hi => (keep i hi).trans (safe i hi)⟩
+  exact ⟨u,(run.seq go).mono (by rw [Nat.add_mul]),active,wt,ptr,mask,safe.trans keep⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -77,7 +77,6 @@ theorem MatchingReplies.prepend (h : MatchingReplies G order b q a w H endAt Q g
   intro ps l x xs ys r y j ε d fr legal stop ready
   obtain ⟨v,go,f,data,keep⟩ := step ps l x xs ys r y j ε d fr legal stop ready
   obtain ⟨u,run,after,state,mem⟩ := h ps l x xs ys r y j ε v f legal stop data
-  exact ⟨u,(go.seq run).mono (by rw [Nat.add_mul]),after,state,
-    fun k hk => (mem k hk).trans (keep k hk)⟩
+  exact ⟨u,(go.seq run).mono (by rw [Nat.add_mul]),after,state,keep.trans mem⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

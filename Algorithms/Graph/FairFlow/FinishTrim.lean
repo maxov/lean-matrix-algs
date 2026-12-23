@@ -42,8 +42,7 @@ theorem CompactTrims.prependStep {P Q : GameMemory V} {prep : Block} {F : ℕ}
   intro ps l x xs ys y d rounds frame data legal
   obtain ⟨v,go,f,ready,keep⟩ := step ps l x xs ys y d frame data legal
   obtain ⟨u,r,run,act,wt,size,ptr,lo,hi,values,safe⟩ := h ps l x xs ys y v f ready legal
-  exact ⟨u,r,(go.seq run).mono (by rw [Nat.add_mul]),act,wt,size,ptr,lo,hi,values,
-    fun j hj => (safe j hj).trans (keep j hj)⟩
+  exact ⟨u,r,(go.seq run).mono (by rw [Nat.add_mul]),act,wt,size,ptr,lo,hi,values,keep.trans safe⟩
 
 theorem CompactTrims.prepend {P Q : GameMemory V} {prep : Block} {F : ℕ}
     (h : CompactTrims G order b q a w H endAt Q game)

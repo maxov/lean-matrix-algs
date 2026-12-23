@@ -45,6 +45,19 @@ theorem MatchingReplies.spokes {B : Background V}
     ⟨next,base,⟨pick,caps⟩,stable ps _ _ extra (fun i hi => safe i (by omega))⟩,
     fun i hi => safe i (by omega)⟩
 
+/-- Turn a matching kernel into the policy update on a projected draw.
+The mass guard skips a stopped position. Only live positions select a side,
+write the star capacities and record a new layer. -/
+theorem MatchingReplies.updates {B : Background V}
+    (reply : MatchingReplies G order b q a w H endAt (MatchWith B (HasCaps G b)) game)
+    (stable : StableAbove B endAt) (input : G.Input b)
+    (room : SideRoom G b (top+N+N) endAt) :
+    RoundStep G order b q a w (replyPrice b (splitPrice b+(91+H)+76)) endAt
+      (WithBackground B (represented G endAt))
+      (.seq project (guardReply (.seq chooseSide (.seq (writeCaps b) game)))) := by
+  have split := (reply.spokes stable).live stable input room
+  exact (split.guarded stable).updates stable
+
 end GraphAlgorithms.Congestion.Network.Traversal
 
 namespace GraphAlgorithms.Congestion.Network

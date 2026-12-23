@@ -20,6 +20,10 @@ def ForestTables (G : Network V E) (r b w : ℕ) : Background V :=
   fun ps mem => TestTables G ps r w mem ∧ Reserved G (testLimit r b N) w mem
 
 omit [DecidableEq E] in
+theorem ForestTables.tests (ps : List (V → V)) (mem : ℕ → ℕ ⊕ ℝ)
+    (h : ForestTables G endAt b w ps mem) : TestTables G ps endAt w mem := h.1
+
+omit [DecidableEq E] in
 theorem forest_stable (room : tableEnd+(initialLayout V E).scratch < 2^w) :
     StableAbove (ForestTables G endAt b w) endAt := by
   have high : endAt ≤ tableEnd :=

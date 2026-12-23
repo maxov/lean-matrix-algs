@@ -70,10 +70,10 @@ theorem Replies.updates {P : Background V} (reply : Replies G order b q a w H en
   rintro ps l x xs ys r y d fr ⟨st,extra⟩ legal ε signs
   obtain ⟨t,run,ready,vec,stored,low,safe⟩ := st.1.replay fr ε signs
   have flags' := flags_keep st.2 low
-  have bg := stable ps _ t.mem extra (fun j hj => safe j (.inr hj))
+  have bg := stable.keep extra safe
   obtain ⟨z,last,out,next,keep⟩ := reply ps l x xs ys r y t ready bg ⟨stored,flags'⟩ legal ε vec
   refine ⟨z,(run.seq last).mono ?_,out,
-    ⟨next,stable ps _ _ bg (fun j hj => keep j (.inr hj))⟩,fun j hj => (keep j hj).trans (safe j hj)⟩
+    ⟨next,stable.keep bg keep⟩,safe.trans keep⟩
   rw [replyPrice,Nat.add_mul _ H,Nat.add_mul (T*75) 47,Nat.mul_assoc T]
   apply Nat.add_le_add_right
   apply Nat.add_le_add
@@ -86,21 +86,30 @@ def withLayers (game finish : Block) :=
 def layerPrice (b H F : ℕ) :=
   20+(11+(gameRounds b (confidence b b)*(replyPrice b H+15)+2+F))
 
-theorem MaskFor.of_replies {P : Background V} (stable : StableAbove P endAt)
-    (reply : Replies G order b q a w H endAt game P)
+theorem MaskFor.of_updates {P : Background V} (stable : StableAbove P endAt)
+    (updates : RoundStep G order b q a w (replyPrice b H) endAt
+      (WithBackground P (represented G endAt)) (.seq project game))
     (trim : Trims G order b q a w F endAt (WithBackground P (represented G endAt)) finish)
     (room : bound (top+N+N) N b+11+N ≤ endAt) :
     MaskFor G b w (layerPrice b H F) endAt (withLayers game finish)
       (fun ps l x d => Call G order q a w endAt ps l x d ∧ P ps d.mem) := by
   apply MaskFor.of_located
-  apply ((reply.updates stable).run trim).prepend
+  apply (updates.run trim).prepend
   rintro ps l x xs ys s ⟨h,extra⟩ act wt
   have fr : RoundFrame G order q a w endAt ps l x xs ys 0 s :=
     ⟨h.toCall,h.toPositioned,act,wt⟩
   have fit : l.layers+x.vertices.card ≤ endAt :=
     (Nat.add_le_add (Nat.add_le_add_right fr.limit_le 11) (card_le_univ _)).trans room
   obtain ⟨t,go,out,stored,safe⟩ := fr.beginGame_spec fit
-  exact ⟨t,go,⟨⟨out.toCall,out.toPositioned⟩,stored,stable ps _ _ extra (fun j hj => safe j (.inr hj))⟩,out.active,out.weighed,safe⟩
+  exact ⟨t,go,⟨⟨out.toCall,out.toPositioned⟩,stored,stable.keep extra safe⟩,out.active,out.weighed,safe⟩
+
+theorem MaskFor.of_replies {P : Background V} (stable : StableAbove P endAt)
+    (reply : Replies G order b q a w H endAt game P)
+    (trim : Trims G order b q a w F endAt (WithBackground P (represented G endAt)) finish)
+    (room : bound (top+N+N) N b+11+N ≤ endAt) :
+    MaskFor G b w (layerPrice b H F) endAt (withLayers game finish)
+      (fun ps l x d => Call G order q a w endAt ps l x d ∧ P ps d.mem) :=
+  MaskFor.of_updates stable (reply.updates stable) trim room
 
 theorem LocalMask.of_replies (reply : Replies G order b q a w H endAt game)
     (trim : Trims G order b q a w F endAt (represented G endAt) finish)

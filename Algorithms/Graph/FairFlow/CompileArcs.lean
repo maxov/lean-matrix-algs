@@ -23,18 +23,10 @@ theorem arc_trims {w : ℕ}
     CompactTrims G.solverGraph G.solverOrder B G.tableStart dir w (410+F) (G.pruneBase extra)
       (WithTests G.solverGraph (G.pruneBase extra) w (Pruned G.solverGraph B))
       (trimWithArcs B finish) := by
-  have space := prune_space (G := G) extra
+  have space := G.prune_workspace extra
   rw [show 410+F = 158+(252+F) by omega]
-  apply CompactTrims.prependStep (P := WithTests G.solverGraph (G.pruneBase extra) w
-    (Pruned G.solverGraph B)) (Q := WithTests G.solverGraph (G.pruneBase extra) w
-    (Resupplied G.solverGraph B))
-  · apply trim.prependStep
-    exact (prepareTrimArcs (by
-      change bound (G.hierarchyBase+N) N B+roundRegs.length+3*N ≤ _
-      omega)).frame tables_stable
-  exact (prepareSurvivors (by
-    change bound (G.hierarchyBase+N) N B+roundRegs.length+N+N ≤ _
-    omega)).frame tables_stable
+  have arcs := trim.prependStep ((prepareTrimArcs space.arcs).frame tables_stable)
+  exact arcs.prependStep ((prepareSurvivors space.survivors).frame tables_stable)
 
 theorem compile_arcs
     (reply : MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir

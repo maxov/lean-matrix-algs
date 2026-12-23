@@ -64,9 +64,7 @@ theorem StoredLayers.append {u : D}
     (old : ∀ k, l.layers ≤ k → k < j → u.mem k = s.mem k) :
     ∃ t, Exec w closeLayer u t 4 ∧ live i t ∧
       represented G endAt ps l x.vertices (i+1) y' t.mem ∧ Preserved l endAt u t := by
-  obtain ⟨ls,k,hist,len,ptr,eq,data,_⟩ := stored.stored
-  have kj : k = j := Sum.inl.inj (ptr.symm.trans addr)
-  rw [kj] at eq
+  obtain ⟨ls,hist,len,eq,data,_⟩ := stored.atCursor addr
   obtain ⟨flags',op,step,block,next,room⟩ := out
   let record := COO.Chain.record (operator x.vertices) op
   obtain ⟨t,run,fr,hd,keep⟩ := h.closeLayer (by omega) (by omega) next

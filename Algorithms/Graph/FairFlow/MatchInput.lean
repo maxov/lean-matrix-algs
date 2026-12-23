@@ -38,9 +38,8 @@ theorem MatchInput.keep {mem other : ℕ → ℕ ⊕ ℝ}
     (h : MatchInput G endAt ps l A i y j ε mem)
     (same : ∀ u, u < j+A.card → other u = mem u) :
     MatchInput G endAt ps l A i y j ε other := by
-  obtain ⟨⟨⟨⟨ls,k,hist,len,addr,eq,data,space⟩⟩,act⟩,ptr,lo,fit,weights,keys⟩ := h
-  have kj : k = j := Sum.inl.inj (addr.symm.trans ptr)
-  rw [kj] at eq space
+  obtain ⟨⟨stored,act⟩,ptr,lo,fit,weights,keys⟩ := h
+  obtain ⟨ls,hist,len,eq,data,space⟩ := stored.atCursor ptr
   have low : l.tmp+A.card ≤ l.limit := Nat.add_le_add_left (card_le_univ _) _
   have hd : l.header = l.limit+savedRound.length := rfl
   have layer : l.layers = l.header+1 := rfl

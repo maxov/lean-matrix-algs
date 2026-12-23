@@ -40,6 +40,17 @@ local notation "play" => transferGame dst game writer
 local notation "trim" => trimWithCut B finish
 local notation "width" => G.pruneWidth play trim size
 
+/-- Record a solver reply as one sparse update. The factor of two
+bounds the vertices plus transfers in units of the regional charge.
+Closing the layer commits its new history cursor. -/
+theorem record_transfers {w : ℕ} {P : MatchMemory V}
+    (reply : TransferReplies G.solverGraph G.solverOrder B G.tableStart dir
+      w H dst limit P game)
+    (write : LayerWriter V w D dst limit writer) :
+    MatchingReplies G.solverGraph G.solverOrder B G.tableStart dir
+      w (H+(2*D+76)+4) limit P play :=
+  (reply.layers (transfer_room (G := G)) write).replies
+
 theorem compile_transfers
     (reply : TransferReplies G.solverGraph G.solverOrder B G.tableStart dir
       width H dst limit (Traversal.TableCaps G.solverGraph B limit width) game)
@@ -49,6 +60,6 @@ theorem compile_transfers
       (TrimCut G.solverGraph B) finish) :
     G.CompiledUsing (G.pruneCode play trim size)
       (pruneRate B (H+(2*D+76)+4) (479+F)) (G.pruneLimit size) :=
-  compile_cuts (reply.layers (transfer_room (G := G)) write).replies cut
+  compile_cuts (record_transfers reply write) cut
 
 end GraphAlgorithms.Congestion.Network

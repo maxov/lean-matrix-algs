@@ -42,6 +42,6 @@ theorem ProducesLayers.replies (h : ProducesLayers G order b q a w H endAt P gam
   obtain ⟨u,go,fr,out,old,safe⟩ := h ps l x xs ys r y j ε d frame legal stop data
   obtain ⟨t,run,f,state,keep⟩ := data.1.state.1.append data.1.ptr fr out old
   exact ⟨t,(go.seq run.within).mono (by rw [Nat.add_mul,regionCharge]; omega),
-    f,state,fun i hi => (keep i hi).trans (safe i hi)⟩
+    f,state,safe.trans keep⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -59,12 +59,8 @@ theorem TransferReplies.layers
   let _ : FairRoutine V E := computedRoutine b
   intro ps l x xs ys i y j ε d h legal stop data
   obtain ⟨v,run,fr,⟨nn,cut,transfers⟩,same⟩ := reply ps l x xs ys i y j ε d h legal stop data
-  have bp := Nat.zero_lt_of_lt h.level
-  have g : G.Game (last id ps) x.vertices (conductance b) T :=
-    ⟨h.positive,(parameters bp K).1,by exact_mod_cast gameRounds_ge bp K⟩
-  obtain ⟨act,update⟩ := game_candidate h.ok.2.1 g legal.subset stop ε nn
-  obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := data.1.state.1.stored
-  rw [show k = j from Sum.inl.inj (addr.symm.trans data.1.ptr)] at eq
+  obtain ⟨act,update⟩ := game_candidate h.ok.2.1 h.toCall.gameParams legal.subset stop ε nn
+  obtain ⟨ls,_,len,eq,_,_⟩ := data.1.state.1.atCursor data.1.ptr
   obtain ⟨space,room⟩ := fit l x.vertices ls fr.limit_le
     (len.trans_lt i.isLt) _ (update.size.trans (G.induced_size x.vertices))
   rw [eq] at space

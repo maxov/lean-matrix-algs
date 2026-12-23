@@ -58,7 +58,7 @@ theorem Params.builder_code (a : Params C n m b) :
   have base := a.arena_word (.const 0)
   simp only [builder,withForest]
   refine .seq (a.reserve a.limit_word) (fromTables_code a.prune_word ?_)
-  unfold spokeGame splitGame regionalGame withLayers playGame guardReply transferGame extractMatch
+  unfold spokeGame splitGame regionalGame withLayers playGame playRound guardReply transferGame extractMatch
     matchProposal newLayer useWorkspace Record.withSaved
   parameter_code
 

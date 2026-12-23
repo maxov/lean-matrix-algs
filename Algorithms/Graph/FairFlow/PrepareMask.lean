@@ -26,8 +26,7 @@ theorem MaskFor.prepend {F : ℕ} {prep : Block}
   intro ps l d A u xs ys s x h act wt
   obtain ⟨t,go,h',act',wt',fr⟩ := run ps l x xs ys s h act wt
   obtain ⟨z,rest,out,meas,mark,safe⟩ := body ps l d A u xs ys t h' act' wt'
-  exact ⟨z,(go.seq rest).mono (by rw [Nat.add_mul]),out,meas,mark,
-    fun i hi => (safe i hi).trans (fr i hi)⟩
+  exact ⟨z,(go.seq rest).mono (by rw [Nat.add_mul]),out,meas,mark,fr.trans safe⟩
 
 theorem Call.keep (h : Call G order q a w endAt ps l x s)
     (mem : t.mem = s.mem) : Call G order q a w endAt ps l x t := by
@@ -43,6 +42,13 @@ abbrev Background (V : Type) := List (V → V) → (ℕ → ℕ ⊕ ℝ) → Pro
 
 def StableAbove (P : Background V) (r : ℕ) :=
   ∀ ps mem other, P ps mem → (∀ i, r ≤ i → other i = mem i) → P ps other
+
+omit [DecidableEq V] in
+/-- Reuse a read-only resource such as the test tables or the forest
+after any regional call, regardless of its internal layout. -/
+theorem StableAbove.keep {P : Background V} (stable : StableAbove P endAt)
+    (old : P ps s.mem) (safe : Preserved l endAt s t) : P ps t.mem :=
+  stable ps _ _ old (fun j hj => safe j (.inr hj))
 
 theorem MaskFor.of_located {P : Background V}
     (body : MaskFor G b w H endAt game (fun ps l x d =>

@@ -25,6 +25,18 @@ theorem match_space :
   unfold matchBase pruneBase approxSpace splitSpace regionalSpace transferSpace
   omega
 
+/-- The matching call and shipment extraction share a buffer. A caller
+can retain additional read-only data alongside the pruning tables. -/
+theorem match_transfers {w : ℕ} {P : Background V}
+    (stable : StableAbove P limit)
+    (table : ∀ ps mem, P ps mem → TestTables G.solverGraph ps limit w mem)
+    (extract : Extracts G.solverGraph B G.tableStart dir w H dst G.matchBase limit game P) :
+    TransferReplies G.solverGraph G.solverOrder B G.tableStart dir w (matchRate B+H) dst limit
+      (MatchWith P (HasCaps G.solverGraph B)) (extractMatch G.matchBase limit B game) := by
+  have space := match_space (G := G) (extra := extra)
+  exact extract.transfersWith stable table G.solver_input
+    (split_room (G := G) (extra := 0)) (by omega) (by omega)
+
 local notation "play" => transferGame dst (extractMatch G.matchBase limit B game) COO.Diffusion.run
 local notation "post" => trimWithCut B (trimProposal limit B)
 local notation "width" => G.pruneWidth play post size
@@ -33,8 +45,7 @@ theorem compile_matching
     (extract : Extracts G.solverGraph B G.tableStart dir width H dst G.matchBase limit game) :
     G.CompiledUsing (G.pruneCode play post size)
       (pruneRate B (matchRate B+H+274) (479+trimRate B)) (G.pruneLimit size) := by
-  have space := match_space (G := G) (extra := extra)
   apply compile_regional
-  exact extract.transfers G.solver_input (split_room (G := G) (extra := 0)) (by omega) (by omega)
+  exact match_transfers tables_stable (fun _ _ h => h) extract
 
 end GraphAlgorithms.Congestion.Network

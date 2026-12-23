@@ -26,15 +26,21 @@ def approximatorLimit := G.forestLimit scratchSize
 
 def approximatorRate (b : ℕ) := forestPrice b (extractionRate b)
 
+/-- The same extractor serves every matching call. Its reusable forest
+and the level tables are part of the live background. -/
+theorem extraction_spec {w : ℕ} (room : G.approximatorLimit < 2^w) :
+    let limit := G.pruneBase (G.regionalSpace scratchSize)
+    Extracts G.solverGraph B G.tableStart (directory G.tableStart B N) w (extractionRate B)
+      (G.pruneBase 0) G.matchBase limit G.extractionCode (ForestTables G.solverGraph limit B w) := by
+  have space := match_space (G := G) (extra := scratchSize)
+  exact runExtraction G.solver_input space.1.le le_rfl space.2.le room
+
 /-- A live caller may use a larger address space than the standalone
 compiler, for example to keep other inputs above the forest. -/
 theorem approximator_rows {w : ℕ} (room : G.approximatorLimit < 2^w) :
     BuildRows G.solverGraph G.solverOrder B G.tableStart (directory G.tableStart B N) w
       (approximatorRate B) G.approximatorLimit G.approximatorCode := by
-  have space := match_space (G := G) (extra := scratchSize)
-  apply forest_rows (G := G) (extra := scratchSize) (game := G.extractionCode)
-    (H := extractionRate B) room
-  exact runExtraction G.solver_input space.1.le le_rfl space.2.le room
+  exact forest_rows (G := G) (extra := scratchSize) room (G.extraction_spec room)
 
 /-- No solver, mask implementation or regional price is assumed. The
 error bound counts faults, deadline misses and incorrect outputs together. -/

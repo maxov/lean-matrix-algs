@@ -67,9 +67,8 @@ theorem LiveReplies.guarded {P : Background V} (reply : LiveReplies G order b q 
     have := card_le_univ x.vertices
     exact same i (by omega)
   obtain ⟨u,⟨k,cost,run⟩,after,next,rest⟩ :=
-    reply ps l x xs ys r y t frame (stable ps _ _ extra (fun k hk => safe k (.inr hk)))
+    reply ps l x xs ys r y t frame (stable.keep extra safe)
       stored legal stop amount j atPtr le fit weights ε current
-  exact ⟨u,(go.seq ⟨k+1,by omega,.branch_pos yes run⟩).mono budget,after,next,
-    fun i h => (rest i h).trans (safe i h)⟩
+  exact ⟨u,(go.seq ⟨k+1,by omega,.branch_pos yes run⟩).mono budget,after,next,safe.trans rest⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

@@ -59,7 +59,7 @@ theorem solveTrim_size : (solveTrim n b).size = (solveTrim 0 0).size := by
 theorem builder_size :
     (builder (Fin n) (Finset.univ : Finset (Fin m)) b).size =
     (builder (Fin 0) (Finset.univ : Finset (Fin 0)) 0).size := by
-  simp only [builder,withForest,tables_size,spokeGame,splitGame,regionalGame,withLayers,playGame,
+  simp only [builder,withForest,tables_size,spokeGame,splitGame,regionalGame,withLayers,playGame,playRound,
     guardReply,transferGame,extractMatch,extraction_size,pruneFinish,solveTrim_size,buildTrimArcs_size,
     runPrune_size,newLayer_size,solveMatch_size,writeCaps_size,trimWithCut,trimWithArcs,
     trimGame,trimProposal,trimWorkspace,matchProposal,useWorkspace,Record.withSaved,

@@ -57,10 +57,7 @@ theorem Extracts.transfersWith {P : Background V}
   intro ps l x xs ys i y j ε d fr legal _ ready
   let L := gameSide y.active (G.rootWeight (last id ps) x.vertices) (projection y.rows ε)
   obtain ⟨input,ptr,caps⟩ := ready
-  obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := input.state.1.stored
-  rw [show k = j from Sum.inl.inj (addr.symm.trans input.ptr)] at eq
-  have fit := room l x.vertices ls fr.limit_le (len.trans i.isLt.le)
-  rw [eq] at fit
+  have fit := room.atCursor fr i.isLt input.state.1 input.ptr
   obtain ⟨v,go,frame,base,out,side,keep⟩ := fr.matchProposal g i.isLt.le ptr
     ⟨caps.1,table _ _ caps.2⟩ input.lo
     (fit.trans sep) space

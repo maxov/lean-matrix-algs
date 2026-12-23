@@ -20,6 +20,16 @@ def Reached (G : Network V E) (ps : List (V → V)) (x : Region V b k)
 def Preserved (l : Layout n) (endAt : ℕ) (s t : D) :=
   ∀ j, j < l.base ∨ endAt ≤ j → t.mem j = s.mem j
 
+/-- Consecutive regional calls may reuse the workspace while preserving
+the outer traversal and any objects above the workspace. -/
+theorem Preserved.trans {u : D} (h : Preserved l endAt s t) (g : Preserved l endAt t u) :
+    Preserved l endAt s u :=
+  fun j hj => (g j hj).trans (h j hj)
+
+theorem Preserved.afterRegs {u : D} (h : Preserved l endAt s t) (mem : u.mem = t.mem) :
+    Preserved l endAt s u :=
+  fun j hj => (congrFun mem j).trans (h j hj)
+
 structure Active (l : Layout n) (e : V ≃ Fin n) (a : Region V b k)
     (xs : List (Region V b k)) (ys : List (V × List V)) (s : D) : Prop where
   data : Buffers l e (a::xs) ys s
@@ -118,10 +128,10 @@ theorem controller_spec (h : Prepares G ps l e x w H endAt s body)
       simp at hj
       rcases hj with rfl|rfl|rfl|rfl|rfl|rfl <;> decide
     obtain ⟨u,first,ready,ans,keep⟩ := h.step room live.fits ⟨i,reached⟩ act vals.1
-      (fun j hj => (congrFun fr.mem_eq j).trans (before j hj))
+      (before.afterRegs fr.mem_eq)
     have next := G.walk_step ps b k (s := (a::xs,ys)) live.fits
     obtain ⟨z,last,out,rest⟩ := dispatch_spec room ready.data ready.tail ready.len ans next
-    refine ⟨z,first.seq last,out,⟨i+1,?_⟩,fun j hj => (rest j (by omega)).trans (keep j hj)⟩
+    refine ⟨z,first.seq last,out,⟨i+1,?_⟩,keep.trans (fun j hj => rest j (hj.imp_right limit.trans))⟩
     rw [Function.iterate_succ_apply',reached]
     rfl) init
   dsimp only at loop

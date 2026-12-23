@@ -23,14 +23,41 @@ local notation "strategy" => G.policy ps b (confidence b b) x.vertices
 local notation "price" => G.regionCharge b (confidence b b) x
 local notation "live" => RoundFrame G order q a w endAt ps l x xs ys
 
+def playRound (game : Block) : Block :=
+  .seq roundSigns (.seq game advanceDraw)
+
 def playGame (game : Block) : Block :=
-  .loop (belowLength 0 21) (.seq roundSigns (.seq game advanceDraw))
+  .loop (belowLength 0 21) (playRound game)
 
 omit [FairRoutine V E] in
 theorem Call.gameParams (h : Call G order q a w endAt ps l x s) :
     G.Game (last id ps) x.vertices (conductance b) T := by
   have pos := Nat.zero_lt_of_lt h.level
   exact ⟨h.positive,(parameters pos K).1,by exact_mod_cast gameRounds_ge pos K⟩
+
+/-- One iteration takes its signs from the already sampled tape. Both a
+live match and a stopped game consume one draw. The cursor advances only
+after the new position has been recorded. The loop test is charged separately. -/
+theorem RoundFrame.turn (r : Fin T) {y : Position V} (h : live r.val s)
+    (stored : I r.val y s.mem)
+    (legal : G.Legal (last id ps) x.vertices (conductance b) T r.val y)
+    (scratch : ∀ u, I r.val y s.mem → Kernel.Outside s u l.tmp x.vertices.card → I r.val y u.mem)
+    (respond : ∀ d, live r.val d → I r.val y d.mem →
+      let ε := x.draws ⟨0,h.remaining⟩ r
+      OutputsSlice d.mem l.tmp (column x.vertices (projection initial ε)) →
+      ∃ u, ExecWithin w game d u (H*price) ∧ live r.val u ∧
+        I (r.val+1) (strategy y ε) u.mem ∧ Preserved l endAt d u) :
+    let next := strategy y (x.draws ⟨0,h.remaining⟩ r)
+    ∃ t, ExecWithin w (playRound game) s t ((11+H)*price+2) ∧ live (r.val+1) t ∧
+      I (r.val+1) next t.mem ∧ G.Legal (last id ps) x.vertices (conductance b) T (r.val+1) next ∧
+      Preserved l endAt s t := by
+  obtain ⟨d,read,signs,ready,away,saved⟩ := h.read r
+  obtain ⟨u,run,after,next,rest⟩ := respond d ready (scratch d stored away) signs
+  obtain ⟨t,advance,last,mem⟩ := after.advance r.isLt
+  have g := h.toCall.gameParams
+  refine ⟨t,(read.seq (run.seq advance.within)).mono ?_,last,by rw [mem]; exact next,
+    (g.transition ps).stable g r.val y legal _,(saved.trans rest).afterRegs mem⟩
+  rw [Nat.add_mul,Nat.add_assoc]
 
 theorem RoundFrame.play (h : live 0 s) (init : I 0 (.start x.vertices) s.mem)
     (scratch : ∀ i y (d u : D), I i y d.mem → Kernel.Outside d u l.tmp x.vertices.card → I i y u.mem)
@@ -46,20 +73,12 @@ theorem RoundFrame.play (h : live 0 s) (init : I 0 (.start x.vertices) s.mem)
       Preserved l endAt s t := by
   let P (i : ℕ) (y : Position V) (d : D) := live i d ∧ I i y d.mem ∧
     G.Legal (last id ps) x.vertices (conductance b) T i y ∧ Preserved l endAt s d
-  have g := h.toCall.gameParams
-  have start : P 0 (.start x.vertices) s := ⟨h,init,g.start,fun _ _ => rfl⟩
-  obtain ⟨t,go,out,stored,legal,safe⟩ := playIndexed (w := w) (c := belowLength 0 21)
-    (body := .seq roundSigns (.seq game advanceDraw)) (b := (11+H)*price+2) strategy
-    (x.draws ⟨0,h.remaining⟩) P (fun _ _ _ _ fr => fr.1.guard) (by
-      rintro r y d ⟨fr,st,legal,keep⟩
-      obtain ⟨v,read,vec,ready,away,saved⟩ := fr.read r
-      obtain ⟨u,run,after,next,rest⟩ := step r y v ready (scratch _ _ d v st away) legal vec
-      obtain ⟨z,advance,last,mem⟩ := after.advance r.isLt
-      have ok := (g.transition ps).stable g r.val y legal (x.draws ⟨0,h.remaining⟩ r)
-      refine ⟨z,(read.seq (run.seq advance.within)).mono ?_,last,by rw [mem]; exact next,ok,
-        fun j hj => (congrFun mem j).trans ((rest j hj).trans ((saved j hj).trans (keep j hj)))⟩
-      rw [Nat.add_mul]
-      omega) start
-  exact ⟨t,go,out,stored,legal,safe⟩
+  refine playIndexed (w := w) (c := belowLength 0 21) (body := playRound game)
+    (b := (11+H)*price+2) strategy (x.draws ⟨0,h.remaining⟩) P
+    (fun _ _ _ _ fr => fr.1.guard) ?_ ⟨h,init,h.toCall.gameParams.start,fun _ _ => rfl⟩
+  rintro r y d ⟨fr,st,legal,keep⟩
+  obtain ⟨u,go,after,next,ok,safe⟩ := fr.turn (I := I) (H := H) (game := game) r st legal
+    (scratch _ _ d) (fun v ready data => step r y v ready data legal)
+  exact ⟨u,go,after,next,ok,keep.trans safe⟩
 
 end GraphAlgorithms.Congestion.Network.Traversal

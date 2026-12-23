@@ -81,8 +81,8 @@ theorem RoundStep.runWith {P : Background V} (stable : StableAbove P endAt)
     init (updates.scratch ps l A)
     (fun r y v f st ok => updates.step ps l x xs ys r y v f st ok _)
   obtain ⟨z,last,ready,price,base,mask,keep⟩ := trim ps l x xs ys _ t out
-    ⟨inv,stable ps _ _ extra (fun j hj => safe j (.inr hj))⟩ legal
-  refine ⟨z,(run.seq last).mono ?_,ready,price,⟨base,mask⟩,fun j hj => (keep j hj).trans (safe j hj)⟩
+    ⟨inv,stable.keep extra safe⟩ legal
+  refine ⟨z,(run.seq last).mono ?_,ready,price,⟨base,mask⟩,safe.trans keep⟩
   have pos : 1 ≤ G.regionCharge b K x := Nat.succ_pos _
   rw [Nat.add_mul _ F,Nat.add_mul (T*(H+15)),Nat.mul_assoc T]
   apply Nat.add_le_add_right

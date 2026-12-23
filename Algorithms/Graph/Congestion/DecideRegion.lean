@@ -54,7 +54,7 @@ theorem decideRegion_spec (wt : Weighs G ps l e x w F endAt s extra weigh)
     obtain ⟨t,last,out,ans,mem⟩ := decide_split h fit positive.ne' measured divided
     obtain ⟨cost,bound,exec⟩ := run.seq last
     change cost ≤ H*G.regionCharge b k a+7 at bound
-    refine ⟨t,?_,out,ans,fun j hj => (congrFun mem j).trans (ok j hj)⟩
+    refine ⟨t,?_,out,ans,ok.afterRegs mem⟩
     apply Cslib.Program.ExecWithin.mono _ le
     exact load.seq ⟨cost+1,by omega,.branch_pos (test.trans (congrArg some (decide_eq_true positive))) exec⟩
   have z := le_antisymm (not_lt.mp positive) (G.weight_nonneg (last id ps) A)

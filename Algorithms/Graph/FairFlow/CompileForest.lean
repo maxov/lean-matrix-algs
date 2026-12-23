@@ -43,21 +43,14 @@ theorem forest_rows {w : ℕ} (room : G.forestLimit extra < 2^w)
       (ForestTables G.solverGraph limit B w)) :
     BuildRows G.solverGraph G.solverOrder B G.tableStart dir w (forestPrice B H)
       (G.forestLimit extra) (G.forestCode game extra) := by
-  have space := match_space (G := G) (extra := extra)
-  have bound' := prune_space (G := G) size
   have stable : StableAbove (ForestTables G.solverGraph limit B w) limit := forest_stable room
-  have transfers := extract.transfersWith stable (fun _ _ h => h.1) G.solver_input
-    (split_room (G := G) (extra := 0)) (by omega) (by omega)
-  have reply := (transfers.layers
-    (transfer_room (G := G) (extra := proposalSpace N M B+extra))
-    (layerWriter (V := V) w dst limit)).replies
+  have transfers := match_transfers stable ForestTables.tests extract
+  have reply := record_transfers (G := G) (extra := proposalSpace N M B+extra)
+    transfers (layerWriter (V := V) w dst limit)
   have trim := cut_trims (G := G) (w := w) (extra := size)
     (trimProposal_spec G.solver_input (regional_space (G := G)))
-  have mask := prune_mask (G := G) (extra := size) stable (fun _ _ h => h.1) reply trim
-  have sizes : 3 ≤ roundRegs.length := by decide
-  exact mask.forest G.solver_input (by
-    change bound (G.hierarchyBase+N) N B+3 ≤ _
-    omega) room
+  have mask := prune_mask (G := G) (extra := size) stable ForestTables.tests reply trim
+  exact mask.forest G.solver_input (G.prune_workspace size).tables room
 
 local notation "width" => G.forestWidth game extra
 

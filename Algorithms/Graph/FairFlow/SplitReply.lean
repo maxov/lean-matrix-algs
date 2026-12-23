@@ -58,17 +58,23 @@ def SideRoom (G : Network V E) (b start endAt : ℕ) :=
     l.limit ≤ bound start (Fintype.card V) b → ls.length ≤ gameRounds b (confidence b b) →
     l.layers+(COO.Chain.cells (operator A) ls).length+A.card+sideSpace A.card ≤ endAt
 
+/-- Any current history leaves room for the split, including when the
+caller reserved a smaller limit for it than for the rest of the game. -/
+theorem SideRoom.atCursor {dst j : ℕ} (room : SideRoom G b (top+N+N) dst)
+    (frame : live i s) (lt : i < T)
+    (stored : StoredLayers G l x.vertices y i endAt s.mem) (ptr : s.mem l.header = .inl j) :
+    j+x.vertices.card+sideSpace x.vertices.card ≤ dst := by
+  obtain ⟨ls,_,len,eq,_,_⟩ := stored.atCursor ptr
+  rw [← eq]
+  exact room l x.vertices ls frame.limit_le (len.trans lt.le)
+
 theorem SplitReplies.live {P : Background V} (h : SplitReplies G order b q a w H endAt game P)
     (stable : StableAbove P endAt) (g : G.Input b)
     (room : SideRoom G b (top+N+N) endAt) :
     LiveReplies G order b q a w (splitPrice b+H) endAt (.seq chooseSide game) P := by
   let _ : FairRoutine V E := computedRoutine b
   intro ps l x xs ys r y d frame extra state legal stop _ j ptr lo _ weights ε proj
-  obtain ⟨ls,k,_,len,addr,eq,_,_⟩ := state.1.stored
-  have kj : k = j := Sum.inl.inj (addr.symm.trans ptr)
-  rw [kj] at eq
-  have fit := room l x.vertices ls frame.limit_le (len.trans r.isLt.le)
-  rw [eq] at fit
+  have fit := room.atCursor frame r.isLt state.1 ptr
   obtain ⟨v,go,ready,base,out,safe⟩ := frame.split r.isLt _ _ legal.subset stop ptr lo fit state.2 weights proj
   have input : MatchInput G endAt ps l x.vertices r.val y j ε d.mem :=
     ⟨state,ptr,lo,fit,weights,proj⟩

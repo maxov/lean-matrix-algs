@@ -51,6 +51,17 @@ structure StoredLayers (G : Network V E) (l : Layout (Fintype.card V)) (A : Fins
     mem l.header = .inl r ∧ l.layers+(COO.Chain.cells (operator A) ls).length = r ∧
     OutputsSlice mem l.layers (COO.Chain.cells (operator A) ls) ∧ r+A.card ≤ endAt
 
+omit [DecidableEq E] in
+/-- Recover the history at the caller's cursor. The header determines the
+end unambiguously, even when stopped rounds appended no layer. -/
+theorem StoredLayers.atCursor {mem : ℕ → ℕ ⊕ ℝ}
+    (h : StoredLayers G l A y i endAt mem) (ptr : mem l.header = .inl r) :
+    ∃ ls : G.Stack A, G.LayerHistory A y ls ∧ ls.length ≤ i ∧
+      l.layers+(COO.Chain.cells (operator A) ls).length = r ∧
+      OutputsSlice mem l.layers (COO.Chain.cells (operator A) ls) ∧ r+A.card ≤ endAt := by
+  obtain ⟨ls,j,hist,len,addr,eq,data,space⟩ := h.stored
+  cases Sum.inl.inj (addr.symm.trans ptr)
+  exact ⟨ls,hist,len,eq,data,space⟩
 
 theorem StoredLayers.replay (hist : StoredLayers G l x.vertices y i endAt s.mem)
     (h : live i s) (ε : V → Bool)
