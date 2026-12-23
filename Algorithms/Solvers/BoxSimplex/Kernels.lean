@@ -4,7 +4,7 @@ import Algorithms.Matrix.Vector.Scalar
 
 /-! Workspace kernels for both players. The box update has equal cost
 on the two faces and in the interior. Reweighting can reuse the input
-page, and its scale word and all other saved arguments survive. -/
+page, and its precision and all other saved arguments survive. -/
 noncomputable section
 namespace RAMLib.BoxSimplex.Kernels
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic RAMLib.Registers
@@ -65,10 +65,10 @@ def response : Scalar minimize where
 
 def scale (p q : Slot) (i : Page) : Workspace.Program :=
   invokeWith [(1,p),(11,q),(12,33),(13,slot i)]
-    (Registers.rename (Registers.initial (by decide : 15 ≤ 24)) Factor.unary.map)
+    (Registers.rename (Registers.initial (by decide : 15 ≤ 24)) Factor.map)
 
 theorem scale_spec {w a m n : ℕ} {s : Machine} {p q : Slot} {i : Page} {x : Vec n}
-    (h : Ready w a s) (precision : get s p = .inl m) (len : get s q = .inl n)
+    (h : Ready w a s) (precision : get s p = .inr m) (len : get s q = .inl n)
     (v : Stored a s i x) :
     ∃ t, ExecWithin w (scale p q i) s t (n*(8*m+17)+7) ∧
       Stored a t i (fun j => factor m (x j)) ∧ Changed a s t i := by
@@ -77,16 +77,12 @@ theorem scale_spec {w a m n : ℕ} {s : Machine} {p q : Slot} {i : Page} {x : Ve
   intro d mem setup
   simp only [List.map_cons,List.map_nil,List.cons.injEq,h.one,h.ptr,precision,len] at setup
   obtain ⟨lim,size,one,ptr,_⟩ := setup
-  have fit : m < 2^w := by
-    have k : real.validMove w (get s p) = true := h.valid p
-    rw [precision] at k
-    exact of_decide_eq_true k
   have := h.room i
   have := h.fit
   have := v.size
-  obtain ⟨e,go,_,out,_,rest⟩ := Factor.map_spec
+  obtain ⟨e,go,_,out,_,rest⟩ := Factor.map_spec (w := w)
     (s := view (Registers.initial (by decide : 15 ≤ 24)) d)
-    lim size one ptr (by omega : 1 < 2^w) fit (by omega) (by omega) x
+    lim size one ptr (by omega) (by omega) x
     (fun j => (congrFun mem _).trans (v.data j))
   obtain ⟨t,run,eq,_⟩ := Registers.invoke (x := d) (by decide : 15 ≤ 24) go
   have same := congrArg Data.mem eq

@@ -22,7 +22,7 @@ local notation "P" => RAMLib.BoxSimplex.squarings L N
 def args (a r c z m n : ℕ) : ℕ → Cell
   | 34 => .inl r
   | 35 => .inl c
-  | 36 => .inl m
+  | 36 => .inr m
   | 37 => .inr n
   | 38 => .inr 1
   | 39 => .inr 0
@@ -33,17 +33,16 @@ def args (a r c z m n : ℕ) : ℕ → Cell
   | 44 => .inl z
   | _ => .inl 0
 
-structure Fit (w a b r c z m : ℕ) : Prop where
+structure Fit (a b r c z : ℕ) : Prop where
   nested : 32*b ≤ a
   rows : r < b
   cols : c < b
   size : COO.height z < b
-  count : m < 2^w
 
-theorem Fit.valid {r c z m : ℕ} (h : Fit w a b r c z m) (ok : Workspace.Ready w a x)
+theorem Fit.valid {r c z m : ℕ} (h : Fit a b r c z) (ok : Workspace.Ready w a x)
     (n : ℕ) (j : ℕ) (_ : 34 ≤ j) (_ : j < 64) :
     admissible w (args a r c z m n j) = true := by
-  obtain ⟨nested,rows,cols,size,count⟩ := h
+  obtain ⟨nested,rows,cols,size⟩ := h
   have := ok.fit
   have : z < b := by unfold COO.height at size; omega
   have := ok.room 6
@@ -54,8 +53,7 @@ theorem Fit.valid {r c z m : ℕ} (h : Fit w a b r c z m) (ok : Workspace.Ready 
 
 structure Source (G : Network V E) (ps : List (V → V)) (T L Y w a b : ℕ) (x : Machine) : Prop where
   ready : Workspace.Ready w a x
-  fit : Fit w a b (Fintype.card E) (Fintype.card (Signed ps)) (Fintype.card (BoxSimplex.Slot E ps))
-    (RAMLib.BoxSimplex.squarings L (iterations T Y (Fintype.card (Signed ps))))
+  fit : Fit a b (Fintype.card E) (Fintype.card (Signed ps)) (Fintype.card (BoxSimplex.Slot E ps))
   first : SparsePage a x 6 (orderedTable G ps false)
   second : SparsePage a x 7 (orderedTable G ps true)
   bank : Packed a x 8 (List.ofFn (registers b (args a (Fintype.card E) (Fintype.card (Signed ps))
@@ -78,7 +76,7 @@ theorem Source.prepare_spec (h : Source G ps T L Y w a b x)
   have row : get d 34 = .inl R := by rw [reg]; rfl
   have col : get d 35 = .inl D := by rw [reg]; rfl
   have zero : get d 39 = .inr 0 := by rw [reg]; rfl
-  obtain ⟨nested,rows,cols,size,_⟩ := h.fit
+  obtain ⟨nested,rows,cols,size⟩ := h.fit
   have far (i : Page) (hi : 1 ≤ i) : 64+32*b ≤ base a i := by
     apply le_trans _ (base_mono a hi)
     simp [base,nested]

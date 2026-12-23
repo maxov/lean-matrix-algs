@@ -1,8 +1,7 @@
 import Algorithms.Solvers.BoxSimplex.Init
 
-/-! Run the saddle solver on resident sparse operators. Only the
-precision count needs to fit a word. The iteration counter and the
-number of iterations are kept in field registers. -/
+/-! Run the saddle solver on resident sparse operators. Precision,
+the iteration counter and the number of iterations are kept in field registers. -/
 noncomputable section
 namespace RAMLib.BoxSimplex.Pages
 open Cslib.GenericRAM MatrixAlgorithms MatrixAlgorithms.Workspace

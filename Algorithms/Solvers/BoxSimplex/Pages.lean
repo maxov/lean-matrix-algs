@@ -100,7 +100,7 @@ structure Resident (A : X → Y → ℝ) (m n z w a : ℕ) (s : Machine) : Prop 
   ready : Ready w a s
   rows : get s 34 = .inl (Fintype.card X)
   cols : get s 35 = .inl (Fintype.card Y)
-  precision : get s 36 = .inl m
+  precision : get s 36 = .inr m
   count : get s 37 = .inr n
   one : get s 38 = .inr 1
   matrices : ∀ ab, ∃ M : COO (Fintype.card X) (Fintype.card Y) z,

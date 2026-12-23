@@ -23,7 +23,7 @@ structure Query (x : Machine) : Prop where
   ready : Workspace.Ready w a x
   rows : get x 34 = .inl R
   cols : get x 35 = .inl D
-  precision : get x 36 = .inl P
+  precision : get x 36 = .inr P
   count : get x 37 = .inr N
   one : get x 38 = .inr 1
   zero : get x 39 = .inr 0
