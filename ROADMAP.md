@@ -1,79 +1,84 @@
 # Verified algorithm research
 
-Work locally on `codex/verified-research-dec23` from `f5ddb11`. Read the
-[architecture](docs/ARCHITECTURE.md), [workflow](CONTRIBUTING.md) and
-relevant library guides before resuming. The supervisor owns interfaces,
-mathematical review, resource bounds, sampling proofs and full integration.
-Keep the lanes in separate local worktrees.
+Integration lives on `codex/verified-research-dec23` from `f5ddb11`. Start with
+[architecture](docs/ARCHITECTURE.md), [workflow](CONTRIBUTING.md) and the
+[topic index](docs/TOPICS.md). The theorems count exact-real RAM instructions.
+Word bounds cover discrete data and addresses. Real arithmetic is exact.
+Randomized guarantees count faults and missed deadlines as failures.
+Use 0 < ε ≤ 1 for the graph and projection results and 0 < δ < 1 for
+nonvacuous user-selected failure budgets.
 
-## Priorities and owners
+## Results and dependencies
 
-1. **Accelerated solves** in `/tmp/lma-r23-spectral`,
-   `codex/research-spectral`. [Chebyshev](Algorithms/Solvers/README.md#preconditioned-chebyshev-iteration)
-   has a singular energy theorem, executable rational arrays and a uniform
-   exact-real RAM with logarithmic width, peak and time through halt.
-   At most ⌈√κ log(2/ε)/2⌉₊ steps suffice. The guide documents a zero
-   denominator in [Koutis–Miller–Peng §9](https://arxiv.org/pdf/1003.2958v3#page=15).
-   Conjugate gradient proves Krylov optimality and termination by rank.
-   Its sparse RAM solves consistent symmetric PSD systems in n passes.
-   [Recursive halving](Algorithms/Laplacian/Schur/Theory/Preparation.lean)
-   constructs a rational chain with a sharp factor-two comparison, cubic
-   preparation and at most 6n² reads and edits per iteration. The [RAM
-   forward pass](Algorithms/Laplacian/Schur/Machine/Stack.lean) costs at
-   most 96n³+2 instructions. Spectral owns reverse materialization and
-   the final graph-to-solution program.
-2. **Approximate maximum flow** in `/tmp/lma-r23-routing`,
-   `codex/research-routing-setup`. The [fixed program](docs/CONGESTION.md#approximate-maximum-flow)
-   takes the graph, two terminals and a tolerance. It builds the hierarchy
-   and outputs a full flow with a separating cut, including optimum zero.
-   The first solver costs near-linear work at fixed accuracy and polynomial
-   capacity spread, with quadratic dependence on inverse accuracy up to logs.
-   [Box-simplex search](Algorithms/Graph/MaxFlow/Search.lean) shares one
-   hierarchy across adaptive queries and repairs the last feasible flow.
-   The [game proof](Algorithms/Solvers/BoxSimplex/Theory/Oracle.lean)
-   documents the discrepancy in [Algorithms 3 and 4](https://arxiv.org/pdf/2303.15627v2#page=15).
-   The [accelerated RAM](Algorithms/Graph/MaxFlow/Accelerated/Complexity.lean)
-   now includes the full input and output and charges the setup once. Its
-   solve bound is linear in inverse accuracy up to two logarithmic factors.
-   The separating cut certifies the aggregate gap. Routing owns peak space.
-3. **Random projections and sparsification** in `/tmp/lma-r23-sketch`,
-   `codex/research-sketch-cache`. [JL](Algorithms/Matrix/README.md#random-sign-projections)
-   computes k from ε and δ. All distances hold jointly, with at most nk
-   fair bits and nk+mk+15 changed cells. The [resistance table](Algorithms/Laplacian/Resistance/Automatic.lean)
-   reuses one sampled factor on connected support. Queries read the stored
-   rows with zero writes. [Spielman–Srivastava](https://arxiv.org/abs/0803.0929)
-   gives the sampling target. [General.automatic](Algorithms/Laplacian/Sparsification/Automatic.lean)
-   accepts all graphs, ε and δ. An anchor and provenance-preserving projection
-   handle disconnected support. Simultaneous energy error is at most ε except
-   with probability δ. Output size is bounded by m and 768 n L / ε². Returning
-   the input costs zero random bits. Both programs pay parameter costs once.
-   Time includes logarithmic weight spread for root approximation. Word width
-   is independent of spread. Sketch owns tighter peak space bounds. The supervisor owns the [shared sampling compiler](Computation/Parameters/Cache/Metered.lean).
+1. **Accelerated solves.** [Chebyshev](Algorithms/Solvers/README.md#preconditioned-chebyshev-iteration)
+   takes stored operators A and B with mA ≤ ABA ≤ MA, m > 0, A symmetric
+   PSD and ABA symmetric. At most ⌈√(M/m) log(2/ε)/2⌉₊ passes suffice for
+   relative energy error ε, including singular consistent systems. The guide
+   documents a zero denominator in [Koutis–Miller–Peng §9](https://arxiv.org/pdf/1003.2958v3#page=15).
+   [Conjugate gradient](Algorithms/Solvers/README.md#preconditioned-conjugate-gradient)
+   proves Krylov optimality and termination by rank. Its sparse program solves
+   consistent symmetric PSD systems in n passes. The [recursive solver](Algorithms/Laplacian/Schur/Machine/Solve.lean)
+   constructs its own preconditioner for dense network matrices. Halving and
+   materialization take cubic time. Outer work takes at most ⌈log(2/ε)⌉₊
+   quadratic passes. Peak space is quadratic at every prefix.
+2. **Approximate maximum flow.** [Both programs](docs/CONGESTION.md#approximate-maximum-flow)
+   read the undirected graph, two distinct terminals and ε. They build the
+   congestion hierarchy, repair a feasible flow and return all original edge
+   values and a separating cut of capacity at most (1+ε) times the flow value.
+   This includes optimum zero. The [accelerated solve](Algorithms/Graph/MaxFlow/Accelerated/Complexity.lean)
+   replaces quadratic inverse accuracy by linear up to logs after common graph
+   costs. Its certificate concerns the aggregate gap. The [game proof](Algorithms/Solvers/BoxSimplex/Theory/Oracle.lean)
+   resolves the differing auxiliary updates in [Jambulapati–Tian Algorithms 3 and 4](https://arxiv.org/pdf/2303.15627v2#page=15).
+   [Peak space](Algorithms/Graph/MaxFlow/Accelerated/Space.lean) is bounded by
+   the deadline plus one and by a polynomial in graph size and capacity spread.
+3. **Randomized linear algebra.** [JL](Algorithms/Matrix/README.md#random-sign-projections)
+   computes k from ε and δ, projects m points in dimension n and preserves all
+   squared distances after scaling. It uses at most nk bits and nk+mk+15
+   changed cells. The [resistance sketch](Algorithms/Laplacian/Resistance/Peak.lean)
+   reuses one factor on connected positive support. Each [pair query](Algorithms/Laplacian/Resistance/Resident.lean)
+   takes at most 12r+20 instructions for r rows, with no writes or new bits.
+   The [Spielman–Srivastava](https://arxiv.org/abs/0803.0929) sampling program
+   [General.automatic](Algorithms/Laplacian/Sparsification/Automatic.lean)
+   handles disconnected and empty inputs by augmentation and projection.
+   Except with probability δ, every energy has relative error at most ε.
+   Output contains at most min(m, 768 n L/ε²) records for the [logarithmic
+   factor L](Algorithms/Laplacian/README.md#resistance-queries-and-spectral-sparsification).
+   [Clipping](Algorithms/Laplacian/Sparsification/Clip.lean) forces exact return
+   whenever it changes ε. For 0 < ε ≤ 1 one bound covers all accuracies.
+   Time and peak space are nearly linear for polynomial weight spread,
+   with an explicit logarithmic spread term. Width and bits omit spread.
 
-## Integration and resumption
+## Owners and resumption
 
-- Reused `/tmp/lma-{chebyshev,flow,jl}` on `codex/chebyshev-iteration`
-  through `4142a98`, `codex/end-to-end-flow` through `4c7c826` and
-  `codex/jl-reduction` through `6a93b24`. The independent quadratic
-  form variant `fdf7f22` overlaps with resistance estimates and is deferred.
-- Full build, audits and kernel replay passed for `c974697` (2,647 modules),
-  `60426b7` (2,669), `6ea1d2a` (2,698), `b00b881` (2,736),
-  `1bf30d9` (2,764), `f608d24` (2,782) and `7a452fe` (2,791). The last
-  milestone fixes repeated matrix construction in Schur preparation.
-- Stage 9 through `e502fe9` includes the three-stage sampling budget,
-  forward Schur stack and both graph-only flow solvers. Full build and
-  audits passed after moving record compilation into Parameters. Check
-  kernel replay before acceptance. The next stage should include the
-  accuracy-independent sampling caps `0c249b9` from `/tmp/lma-r23-meter`,
-  `codex/research-sampling-queries`, and subsequent solver commits.
-  Skip duplicate cherry-picks. Refresh roots, test and topic imports,
-  and the import map. Run `bash scripts/verify.sh` on integration.
-- Require one program with correctness through halt, preparation, allocation,
-  copying, output, instruction count, width, peak space, randomness and joint
-  failure probability. Report supplied inputs and conditional reductions.
+All three parallel assignments and cross-reviews finished. The supervisor
+integrated selected commits and owns the shared [parameter compiler](Computation/Parameters/Cache/Metered.lean),
+address safety, resource bounds and final verification. Resume from integration.
+Avoid replaying commits from the source branches.
+The [dependency audit](Audit.lean) allows Laplacian to reuse Numerics for
+relative roots and Graph.MaxFlow to specialize Solvers.BoxSimplex.
+
+| Assignment | Worktree under /tmp | Branch under codex/ |
+|---|---|---|
+| Recovered Chebyshev, flow and JL | lma-chebyshev, lma-flow, lma-jl | chebyshev-iteration, end-to-end-flow, jl-reduction |
+| Spectral, halving and setup | lma-r23-spectral | research-spectral |
+| Routing, acceleration and space | lma-r23-routing | research-routing-setup |
+| Sketches, root preparation and clipping | lma-r23-sketch | research-sketch-cache |
+| Supervisor, recursive solve and sampling | lma-r23-cost, lma-r23-meter | research-resource-review, research-sampling-queries |
+
+The recovered work runs through `4142a98`, `4c7c826` and `6a93b24`. The
+overlapping quadratic form variant `fdf7f22` was deferred. Full verification
+passed through `8b01e5c` (2,819 modules). Integration `75e7d5e` adds the
+recursive solve and tighter space and sampling bounds. Its full build
+passed 12,979 jobs, the audit covered 64,849 declarations and the fresh
+kernel replay passed all 2,838 modules. The guides checked 579 focused imports.
+Refresh roots and the import map after edits. Check affected clients and run
+`bash scripts/verify.sh` for the full build, audits and kernel replay.
 
 ## Prioritized follow-up
 
-1. Hutchinson from finite sign moments, then Hutch++ with a paid projection.
+1. Hutchinson from finite sign moments, then Hutch++ with a charged projection.
 2. Deterministic spectral sparsification using the shared spectral estimates.
 3. Polynomial-time SDP solving to remove NonuniformCut's solver assumption.
+4. Improve the accuracy-independent flow space bound to nearly linear. Replace
+   dense recursive materialization with a sparse chain and account for nested
+   workspace. Generic nesting currently has an operator-query estimate.
