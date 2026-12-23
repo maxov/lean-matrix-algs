@@ -62,12 +62,14 @@ def direction (i : ℕ) := delta (A.action z.a) (B.action z.d) z.b z.x z.lower z
 
 /-- The mathematical index can advance independently of the word counter.
 The tolerance-driven loop leaves that counter at zero. -/
-structure Snapshot (i counter w : ℕ) (s : Machine) : Prop where
-  fixed : Preconditioned.Fixed A B z.problem (buffers A B z) w counter (view s)
-  room : limit A B z < 2^w
+structure StateAt (buf : Preconditioned.Buffers) (i counter w : ℕ) (s : Machine) : Prop where
+  fixed : Preconditioned.Fixed A B z.problem buf w counter (view s)
+  room : buf.image + 3*z.n < 2^w
   weights : Weights z.lower z.upper i s
-  vector : Holds (view s) 1 (iterate A B z i)
-  momentum : Holds (view s) (extent A B z + z.n + z.n) (direction A B z i)
+  vector : Holds (view s) (buf.out+1) (iterate A B z i)
+  momentum : Holds (view s) (buf.image + z.n + z.n) (direction A B z i)
+
+abbrev Snapshot := StateAt A B z (buffers A B z)
 
 abbrev LiveState (i : ℕ) := Snapshot A B z i i
 
@@ -112,7 +114,7 @@ theorem setup_spec {s : Machine} {w : ℕ} (zero : s.regs 0 = .inl 0)
     change _ ∧ j < extent A B z at hj
     exact rest _ (by omega)
   · intro j
-    exact (rest _ (by omega)).trans ((congrFun em _).trans (xa j))
+    exact (rest (1+j.val) (by omega)).trans ((congrFun em _).trans (xa j))
   · rw [direction,delta_zero]
     exact v
   intro j hj

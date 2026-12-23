@@ -62,17 +62,18 @@ private def locate : Block :=
   .seq (.op (.alu .wordAdd 4 ![23,14])) <| .seq (.op (.copy 5 23)) <|
   .op (.copy 2 14)
 
-def move : Block :=
+def moveAt (current : Reg) : Block :=
   .seq locate <| .seq mix <| .seq (.op (.copy 5 4)) <|
-  .seq (.op (.copy 4 1)) Kernel.add
+  .seq (.op (.copy 4 current)) Kernel.add
 
-theorem move_spec (h : Header s n) (ptr : s.regs 23 = .inl p)
+theorem moveAt_spec {q : ℕ} {current : Reg} (h : Header s n) (ptr : s.regs 23 = .inl p)
     (momentum : s.regs 6 = .inr β) (rate : s.regs 7 = .inr α)
-    (before : 1+n ≤ p) (room : p+n+n < 2^w) (cur : Holds s 1 x)
+    (cursor : s.regs current = .inl q) (live : Live current)
+    (before : q+n ≤ p) (room : p+n+n < 2^w) (cur : Holds s q x)
     (old : Holds s (p+n) v) (corr : Holds s p r) :
-    ∃ t, ExecWithin w move s t (22*n+11) ∧ Preserves s t ∧
-      Holds t 1 (x + (β • v + α • r)) ∧ Holds t (p+n) (β • v + α • r) ∧
-      ∀ j, (j < 1 ∨ 1+n ≤ j) → j < p+n ∨ p+n+n ≤ j → t.mem j = s.mem j := by
+    ∃ t, ExecWithin w (moveAt current) s t (22*n+11) ∧ Preserves s t ∧
+      Holds t q (x + (β • v + α • r)) ∧ Holds t (p+n) (β • v + α • r) ∧
+      ∀ j, (j < q ∨ q+n ≤ j) → j < p+n ∨ p+n+n ≤ j → t.mem j = s.mem j := by
   let a := ((s.set 4 (.inl (p+n))).set 5 (.inl p)).set 2 (.inl n)
   have setup : Exec w locate s a 3 := by
     unfold locate
@@ -81,18 +82,32 @@ theorem move_spec (h : Header s n) (ptr : s.regs 23 = .inl p)
         (exec_copy (n := n) (by exact h.rows) (by omega))
   obtain ⟨t,go,_,out,k,rest⟩ := mix_spec (s := a) (n := n) ⟨h.one,rfl⟩ rfl rfl
     momentum rate room old corr
-  let u := (t.set 5 (.inl (p+n))).set 4 (.inl 1)
+  let u := (t.set 5 (.inl (p+n))).set 4 (.inl q)
   have first := exec_copy (dst := 5) ((k 4 (by decide)).trans (rfl : a.regs 4 = .inl (p+n)))
     (by omega : p+n < 2^w)
   have one := (k 1 (by decide)).trans (show a.regs 1 = .inl 1 from h.one)
-  have second := exec_copy (s := t.set 5 (.inl (p+n))) (a := 1) (n := 1) (dst := 4)
-    one (by omega : 1 < 2^w)
-  obtain ⟨z,run,_,sum,_,fr⟩ := add_spec (s := u) (n := n) (p := 1) (q := p+n) (x := x)
+  have stable := (by decide : ∀ j : Reg, Live j → j ≠ 5) current live
+  have addr := ((Preconditioned.saveRegs k) current live).trans
+    ((preserves setup.within rfl current live).trans cursor)
+  have second := exec_copy (s := t.set 5 (.inl (p+n))) (a := current) (n := q) (dst := 4)
+    ((Function.update_of_ne stable _ _).trans addr) (by omega : q < 2^w)
+  obtain ⟨z,run,_,sum,_,fr⟩ := add_spec (s := u) (n := n) (p := q) (q := p+n) (x := x)
     ⟨one,(k 2 (by decide)).trans rfl⟩ rfl rfl (by omega : n < 2^w)
     (by omega) room.le (by omega) (fun j => (rest _ (by omega)).trans (cur j)) out
-  have full : ExecWithin w move s z (22*n+11) := by
+  have full : ExecWithin w (moveAt current) s z (22*n+11) := by
     exact (setup.seq (go.seq (first.seq (second.seq run)))).within.mono (by omega)
   exact ⟨z,full,preserves full rfl,sum,fun j => (fr _ (by omega)).trans (out j),
     fun j hj hj' => (fr _ hj).trans (rest _ hj')⟩
+
+def move : Block := moveAt 1
+
+theorem move_spec (h : Header s n) (ptr : s.regs 23 = .inl p)
+    (momentum : s.regs 6 = .inr β) (rate : s.regs 7 = .inr α)
+    (before : 1+n ≤ p) (room : p+n+n < 2^w) (cur : Holds s 1 x)
+    (old : Holds s (p+n) v) (corr : Holds s p r) :
+    ∃ t, ExecWithin w move s t (22*n+11) ∧ Preserves s t ∧
+      Holds t 1 (x + (β • v + α • r)) ∧ Holds t (p+n) (β • v + α • r) ∧
+      ∀ j, (j < 1 ∨ 1+n ≤ j) → j < p+n ∨ p+n+n ≤ j → t.mem j = s.mem j :=
+  moveAt_spec h ptr momentum rate h.one (by decide) before room cur old corr
 
 end MatrixAlgorithms.Chebyshev.RAM
