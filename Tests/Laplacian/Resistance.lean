@@ -3,6 +3,7 @@ import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Resistance.Random
 import Algorithms.Laplacian.Resistance.Theory.Leverage
+import Algorithms.Laplacian.Resistance.Automatic
 import Mathlib.Tactic.FinCases
 
 /-! Oppositely oriented parallel unit edges and a zero-weight self-loop.
@@ -139,6 +140,58 @@ example :
       MatrixAlgorithms.Order.unitFactor, MatrixAlgorithms.Order.minNonzero]
   rw [answer] at run
   exact run
+
+open Request.Tolerances in
+/-- Quarter relative error and one percent failure give Y = 4 and K = 512.
+The 125 steps include all field arithmetic and the in-place conversion. -/
+example :
+    ∃ t, Exec (M := real) 10 (setup (le_refl 56) 5)
+      (Request.initialState 56 (input pair (1/4) (1/100))) t 125 ∧
+      Parameters.Linked Request.Dimensions.bank ⟨2,3,512,4⟩ (by decide : 32 ≤ 56)
+        (Request.initialState 32 (Request.request pair 512 4)) t := by
+  have ek : exponent ((5:ℕ)/(1/100)) = 9 := by norm_num [exponent]; decide
+  have ey : exponent (1/(1/4)) = 2 := by norm_num [exponent]; decide
+  have k : Request.Tolerances.round ((5:ℕ)/(1/100)) = 512 := by
+    rw [Request.Tolerances.round,ek]
+    decide
+  have y : Request.Tolerances.round (1/(1/4)) = 4 := by
+    rw [Request.Tolerances.round,ey]
+    decide
+  have run := setup_spec pair (le_refl 56) 5
+    (by norm_num : (0:ℝ) < 1/4) (by norm_num : (0:ℝ) < 1/100)
+    (by decide : 2 < 2^10) (by decide) (by rw [k]; decide) (by rw [y]; decide)
+  simp only [dims,cost,k,y,ek,ey] at run
+  exact run
+
+/-- A direct call on a resident answer table returns the exact half-ohm
+value. It preserves even the scale cell and needs no transient storage. -/
+example :
+    let xs := answerEnc.encode (answer pair potentials)
+    let x := ((initial xs).set 14 (.inl 0)).set 15 (.inl 1)
+    let p := Resident.query.program 11
+    (∀ fuel, Clock.Space (M := real) 8 p fuel ⟨0,x⟩ 0) ∧
+    ∃ j ≤ 44, Executes (M := real) 8 p ⟨0,x⟩ (.inr (1/2)) j := by
+  intro xs x p
+  have valid : Algebraic.slice 23 answerEnc 8 (answer pair potentials) x := by
+    refine ⟨0,rfl,by decide,?_,initial_slice _,?_⟩
+    · change 0+(Dense.tableEnc.encode ⟨2,2,potentials⟩ ++ [Sum.inr (α := ℕ) pair.unitWeight]).length ≤ 2^8
+      rw [List.length_append,Dense.table_length]
+      decide
+    intro u hu
+    change u ∈ Dense.tableEnc.encode ⟨2,2,potentials⟩ ++ [Sum.inr (α := ℕ) pair.unitWeight] at hu
+    rcases List.mem_append.mp hu with h|h
+    · exact (Dense.table_fits potentials (by decide : 2 < 2^8) (by decide) (by decide)).2 u h
+    obtain rfl := List.mem_singleton.mp h
+    rfl
+  obtain ⟨t,⟨j,le,go⟩,z,_⟩ := Resident.query_spec (u := 0) (v := 1) valid rfl rfl
+  have val : estimate potentials 0 1 / pair.unitWeight = 1/2 := by
+    norm_num [estimate,potentials,solutions,Fin.sum_univ_two,unitWeight,pair,List.ofFn_succ,
+      MatrixAlgorithms.Order.unitFactor,MatrixAlgorithms.Order.minNonzero]
+  have pc (i) (hi : i ≤ Resident.query.size) : real.validPC 8 i = true :=
+    decide_eq_true (hi.trans_lt (by decide : Resident.query.size < 2^8))
+  have stop := Exec.executes (M := real) go 11 pc (by rw [z]; rfl)
+  rw [z,val] at stop
+  exact ⟨readOnly.space (by decide : readOnly Resident.query) _ _ 11,j+1,by omega,stop⟩
 
 example :
     let input := scoreInput pair potentials

@@ -88,18 +88,21 @@ def bankSlots (le : 56 ≤ r) : Fin 24 ↪ Fin r :=
 
 def measure (le : 56 ≤ r) := Registers.rename (bankSlots le) read
 
-theorem measure_spec (d : Dimensions) (G : Graph d.n d.m) (le : 56 ≤ r)
-    (hn : d.n < 2^w) (hk : d.K < 2^w) (hy : d.Y < 2^w) (room : COO.width d.m+2 < 2^w) :
-    let xs := request G d.K d.Y
-    ∃ t, Exec w (measure le) (initialState r xs) t 15 ∧
-      Linked Dimensions.bank d (by omega : 32 ≤ r) (initialState 32 xs) t := by
-  let x := initialState r (request G d.K d.Y)
+/-- Run a parameter reader in the high registers. It may also convert
+the input cells for the initialized program in the low register bank. -/
+theorem loadBank {reader : Block} {T : ℕ} {xs ys : Cells} (d : Dimensions) (le : 56 ≤ r)
+    (go : ∀ s : D, s.regs 0 = .inl 0 → s.mem = (initialState 32 xs).mem →
+      ∃ t, Exec w reader s t T ∧ t.mem = (initialState 32 ys).mem ∧
+        ∀ i : Fin 4, t.regs (Registers.initial (by decide : 4 ≤ 24) i) =
+          .inl (Dimensions.bank.args d i)) :
+    ∃ t, Exec w (Registers.rename (bankSlots le) reader) (initialState r xs) t T ∧
+      Linked Dimensions.bank d (by omega : 32 ≤ r) (initialState 32 ys) t := by
+  let x := initialState r xs
   let a := bankSlots le
-  obtain ⟨u,run,mem,words⟩ := read_spec (s := Registers.view a x) rfl
-    (G := G) (initial_slice _) hn hk hy room
+  obtain ⟨u,run,mem,words⟩ := go (Registers.view a x) rfl rfl
   refine ⟨_,Registers.exec a run,?_,?_⟩
   · have eq : (Registers.merge a x u).regs ∘ Registers.initial (by omega : 32 ≤ r) =
-        (initialState 32 (request G d.K d.Y)).regs := by
+        (initialState 32 ys).regs := by
       funext j
       exact Registers.other a x u _ (fun i bad => by
         have : 32+i.val = j.val := congrArg Fin.val bad
@@ -111,5 +114,16 @@ theorem measure_spec (d : Dimensions) (G : Graph d.n d.m) (le : 56 ≤ r)
   let t := Registers.initial (by decide : 4 ≤ 24) i
   rw [show j = a t from Fin.ext hj,Registers.read]
   exact words i
+
+theorem measure_spec (d : Dimensions) (G : Graph d.n d.m) (le : 56 ≤ r)
+    (hn : d.n < 2^w) (hk : d.K < 2^w) (hy : d.Y < 2^w) (room : COO.width d.m+2 < 2^w) :
+    let xs := request G d.K d.Y
+    ∃ t, Exec w (measure le) (initialState r xs) t 15 ∧
+      Linked Dimensions.bank d (by omega : 32 ≤ r) (initialState 32 xs) t := by
+  apply loadBank d le (reader := read)
+  intro s zero mem
+  obtain ⟨t,run,eq,words⟩ := read_spec (G := G) (K := d.K) (Y := d.Y)
+    zero (by rw [mem]; exact initial_slice _) hn hk hy room
+  exact ⟨t,run,eq.trans mem,words⟩
 
 end GraphAlgorithms.Graph.Resistance.Request

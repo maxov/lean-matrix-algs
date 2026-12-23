@@ -74,6 +74,15 @@ theorem clock_bound (i : ℕ) (d : Dimensions) (W : ℕ) (hy : 0 < d.Y) :
   rw [Nat.mul_left_comm a]
   omega
 
+theorem usable {k r w : ℕ} {le : 32 ≤ k} {G : Graph n m} {h : G.PositiveConnected}
+    {ε η : ℝ} (enough : 128 ≤ r) (small : ε ≤ η) (x : Online.Flat.Exit k)
+    (valid : observe le (returned h r w ε) x) :
+    x.1 = x.2.regs (bank le 23) ∧ Ready le h r w η x.2 := by
+  obtain ⟨_,A,table,ok⟩ := of_returned enough valid
+  obtain ⟨_,eq,_⟩ := valid
+  exact ⟨eq,enough,A,table,fun u v =>
+    (ok u v).trans (mul_le_mul_of_nonneg_right small (value_nonneg h u v))⟩
+
 /-- One fixed preprocessor, reusable with the fixed read-only query
 program in `Resident.run`. Its time, workspace and bit usage include
 setup, and the failure bound covers all pairs simultaneously. -/
@@ -90,22 +99,7 @@ theorem near_linear : ∃ (k : ℕ) (le : 32 ≤ k) (prog : Online.Flat.Program 
   intro n m K Y G h hk hy
   let d : Dimensions := ⟨n,m,K,Y⟩
   have bounds := count_bounds n m K hy
-  obtain ⟨wide,size,fit,space,bits,calls,time,event⟩ := run G h hk hy
-  refine ⟨_,⟨wide,size,fit,space,bits,calls,time,?_⟩,clock_bound i d (spread G) hy,bounds.2⟩
-  refine (Cslib.ProbComp.expectReal_mono_on_support ?_).trans event
-  intro z _
-  cases z.result with
-  | none => exact le_rfl
-  | some x =>
-    have ok : ∀ w, observe le (returned h d.count w d.tolerance) x →
-        x.1 = x.2.regs (bank le 23) ∧ Ready le h d.count w d.tolerance x.2 := by
-      intro w valid
-      have ready := of_returned bounds.1 valid
-      obtain ⟨_,eq,_⟩ := valid
-      exact ⟨eq,ready⟩
-    simp only [Option.elim_some,Random.miss]
-    split_ifs <;> norm_num
-    rename_i bad valid
-    exact bad (ok _ valid)
+  exact ⟨_,CheckedOn.mono (run G h hk hy) (usable bounds.1 le_rfl) le_rfl,
+    clock_bound i d (spread G) hy,bounds.2⟩
 
 end GraphAlgorithms.Graph.Resistance.Resident

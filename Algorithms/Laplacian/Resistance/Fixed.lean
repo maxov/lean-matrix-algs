@@ -44,13 +44,13 @@ private theorem logarithmic : Logarithmic measureSize (fun x => x.1.required x.2
   simpa only [required,width,factorWidth,Cslib.WordRAM.logWidth,Nat.log2_eq_log_two] using
     (high.max low).add (.const 1)
 
-theorem rooms (D : Driver r) (i : ℕ) :
+theorem rooms_for (pcSize : ℕ) (i : ℕ) :
     ∃ k, ∀ (d : Dimensions) (W : ℝ),
       let w := Parameters.width (d.scale W) k
-      Parameters.width d.size i ≤ w ∧ D.code.size < 2^w ∧ d.build.size < 2^w ∧
+      Parameters.width d.size i ≤ w ∧ pcSize < 2^w ∧ d.build.size < 2^w ∧
       d.required W ≤ w ∧ d.size < 2^w := by
   obtain ⟨c,cap⟩ := logarithmic
-  let k := c+i+21+(D.code.size.log2+1)
+  let k := c+i+21+(pcSize.log2+1)
   refine ⟨k,?_⟩
   intro d W
   let w := Parameters.width (d.scale W) k
@@ -62,13 +62,19 @@ theorem rooms (D : Driver r) (i : ℕ) :
     change 12+(allPairs d.n d.m d.count d.K d.Y).size < 2^21
     have := allPairs_size d.n d.m d.count d.K d.Y
     omega
-  have pc : D.code.size.log2+1 ≤ w := (show _ ≤ k by unfold k; omega).trans one
+  have pc : pcSize.log2+1 ≤ w := (show _ ≤ k by unfold k; omega).trans one
   have large : (d.scale W).log2+1 ≤ w := Nat.le_mul_of_pos_left _ (by unfold k; omega)
   exact ⟨Nat.mul_le_mul (show i ≤ k by unfold k; omega) (Nat.succ_le_succ mono),
     Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) pc),
     code.trans_le (Nat.pow_le_pow_right (by decide) ((show 21 ≤ k by unfold k; omega).trans one)),
     (cap (d,W)).trans (Parameters.width_mono (show c ≤ k by unfold k; omega)),
     Nat.lt_log2_self.trans_le (Nat.pow_le_pow_right (by decide) ((Nat.succ_le_succ mono).trans large))⟩
+
+theorem rooms (D : Driver r) (i : ℕ) :
+    ∃ k, ∀ (d : Dimensions) (W : ℝ),
+      let w := Parameters.width (d.scale W) k
+      Parameters.width d.size i ≤ w ∧ D.code.size < 2^w ∧ d.build.size < 2^w ∧
+      d.required W ≤ w ∧ d.size < 2^w := rooms_for D.code.size i
 
 /-- All setup, source and execution overheads charged to a polylogarithmic
 multiple of the near-linear family bound. -/
