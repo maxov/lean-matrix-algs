@@ -29,20 +29,9 @@ omit [DecidableEq V] in
 theorem logarithms (hn : 2 ≤ vs.length) :
     1 / 2 ≤ ell vs ∧ ell vs ≤ 2 * count ℝ vs ∧
     1 ≤ 2 * factor vs ∧ 2 * factor vs ≤ 12 * count ℝ vs := by
-  have n : (2:ℝ) ≤ vs.length := by exact_mod_cast hn
-  have hp : 0 < 2 * (vs.length : ℝ) := by linarith
-  have lo := Real.one_sub_inv_le_log_of_pos hp
-  have hi := Real.log_le_sub_one_of_pos hp
-  have inv : (2 * (vs.length:ℝ))⁻¹ ≤ (1:ℝ)/2 := by
-    rw [inv_le_iff_one_le_mul₀ hp]
-    linarith
-  have b : 1/2 ≤ ell vs := by unfold ell; linarith
-  have rt := Real.sq_sqrt (show 0 ≤ ell vs by linarith)
+  obtain ⟨lo,hi,_,top⟩ := entropy_bounds vs (by omega)
   rw [count,count_list]
-  refine ⟨b, by unfold ell; linarith, (bounds vs hn).2, ?_⟩
-  unfold factor
-  change ell vs ≤ _ at hi
-  nlinarith [sq_nonneg (2 * (vs.length:ℝ) - 1)]
+  exact ⟨lo,hi,(bounds vs hn).2,top⟩
 
 /-- The clipped boundary of any incumbent is within polynomial multiples of
     every clipped edge capacity, in both directions. -/

@@ -160,6 +160,33 @@ def Success (vs : List V) (es : List E) (src dst : E → V) (u : E → ℝ)
     (F : Side ℝ vs) (out : Option (Side ℝ vs)) : Prop :=
   ∃ Z, out = some Z ∧ Accurate vs es src dst u (Clipping.choose vs es src dst u Z F)
 
+/-- A timed trace may start from any minimizing test. -/
+theorem safe_run_of_best (G : Graph vs es src dst) (n : 2 ≤ vs.length)
+    (conn : Network.Connected es src dst) (hu : ∀ e, 0 < u e)
+    {t : ℝ} {F : Side ℝ vs} (cert : Clipping.Certificate vs es src dst u t F)
+    (is : List I) (test : I → Side ℝ vs) (K : ℝ)
+    (i : I) (best : ∀ j, value vs es (Clipping.clip vs es t u) src dst (test i) ≤
+      value vs es (Clipping.clip vs es t u) src dst (test j))
+    (allI : ∀ i, i ∈ is) (hK : 1 ≤ K)
+    (cov : ∀ S : Side ℝ vs, Covers vs (Start.cut vs es (Clipping.clip vs es t u) src dst S)
+      (fun i => Start.cut vs es (Clipping.clip vs es t u) src dst (test i)) K) :
+    ∀ (ok : ℕ → Prop) out,
+        Execution G (Clipping.clip vs es t u) is test K i ok out →
+        (∀ a, a < limit es is K → ok a) → Success vs es src dst u F out := by
+  have all := (single_game_of_best vs es src dst _ is test K G n conn
+    (Clipping.positive cert) hK i best allI cov).2
+  intro good o run events
+  have cp := Clipping.positive cert
+  have start := fun Y => Start.comparison G conn cp test K _ hK
+    (value_pos G conn cp (test i)).le best Y (cov Y)
+  have bd : K < (2:ℝ) ^ fuel K :=
+    Nat.find_spec (pow_unbounded_of_one_lt K (show (1:ℝ) < 2 by norm_num))
+  unfold Execution at run
+  obtain ⟨m,Z,eq,run'⟩ := complete run n conn cp events (fuel K)
+    (by rw [List.length_finRange]; unfold limit; omega)
+    (fun Y => (start Y).trans_lt (mul_lt_mul_of_pos_right bd (value_pos G conn cp Y)))
+  exact ⟨Z,eq,original G n conn hu cert Z (all m Z run').2.2⟩
+
 /-- A fully quantified call limit and an output bound on the original input.
     Sweeps can choose any qualifying threshold, and errors in the linear
     solves can depend arbitrarily on observations made so far. -/
@@ -175,18 +202,7 @@ theorem safe_run (G : Graph vs es src dst) (n : 2 ≤ vs.length)
       ∀ (ok : ℕ → Prop) out,
         Execution G (Clipping.clip vs es t u) is test K i ok out →
         (∀ a, a < limit es is K → ok a) → Success vs es src dst u F out := by
-  obtain ⟨i,best,_,all⟩ := from_cover G n conn hu cert is test K ne allI hK cov
-  refine ⟨i,best,?_⟩
-  intro good o run events
-  have cp := Clipping.positive cert
-  have start := fun Y => Start.comparison G conn cp test K _ hK
-    (value_pos G conn cp (test i)).le best Y (cov Y)
-  have bd : K < (2:ℝ) ^ fuel K :=
-    Nat.find_spec (pow_unbounded_of_one_lt K (show (1:ℝ) < 2 by norm_num))
-  unfold Execution at run
-  obtain ⟨m,Z,eq,run'⟩ := complete run n conn cp events (fuel K)
-    (by rw [List.length_finRange]; unfold limit; omega)
-    (fun Y => (start Y).trans_lt (mul_lt_mul_of_pos_right bd (value_pos G conn cp Y)))
-  exact ⟨Z,eq,(all m Z run').2.2⟩
+  obtain ⟨i,best,_⟩ := Start.initial G conn (Clipping.positive cert) is test K ne allI hK cov
+  exact ⟨i,best,safe_run_of_best G n conn hu cert is test K i best allI hK cov⟩
 
 end UniformCut.Observed

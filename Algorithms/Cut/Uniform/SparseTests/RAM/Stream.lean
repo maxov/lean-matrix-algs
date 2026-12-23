@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Sparse.Encoding
-import Algorithms.Machine.Memory.Scratch
+import Algorithms.Matrix.Indexed.Reduce
 import Algorithms.Cut.Uniform.SparseTests.Scatter
 
 /-! Read a sparse test stream in its original order, with the edge tests
@@ -64,19 +64,15 @@ theorem Ready.move (h : Ready a o w s)
     fun i => (rest _ (by unfold dest; omega)).trans (h.c i),
     fun i => (rest _ (by unfold dest cols rows; omega)).trans (h.u i),h.fit⟩
 
-def fetch : Block := .seq (loadAt 9 10 7 3) <| .seq (loadAt 8 10 5 3) (loadAt 8 10 12 8)
+abbrev fetch := gatherEntry
 
 theorem fetch_spec (h : Ready a o w s) (i : Fin z) (idx : s.regs 3 = .inl i.val) :
     ∃ t, Exec w fetch s t 6 ∧ t.regs 9 = .inl (a.row i).val ∧
       t.regs 8 = .inr (a.u (a.col i)) := by
   have fit := h.fit
   unfold dest cols rows at fit
-  refine ⟨_,thenDo 4 (exec_loadWordAt h.row idx (by unfold rows; omega)
-      (by omega) (h.r i)) <|
-    thenDo 2 (exec_loadWordAt (a := cols o m z) (i := i.val) (by exact h.col)
-      (by exact idx) (by unfold cols rows; omega) (by omega) (h.c i))
-      (exec_loadFieldAt (a := o+1+1) (i := (a.col i).val) (by exact h.base)
-        rfl (by omega) (h.u _)),rfl,rfl⟩
+  exact gatherEntry_spec i idx h.row h.col h.base (by unfold rows; omega)
+    (by unfold cols rows; omega) (by omega) (by omega) h.r h.c h.u
 
 theorem capacity_spec (h : Ready a o w s) (cur : s.regs 13 = .inl (dest o m z))
     (out : s.regs 4 = .inl (dest o m z)) :
@@ -84,23 +80,12 @@ theorem capacity_spec (h : Ready a o w s) (cur : s.regs 13 = .inl (dest o m z))
       Holds t (dest o m z) a.cap ∧ Ready a o w t ∧
       (∀ j, j < dest o m z → t.mem j = s.mem j) := by
   have room := h.fit
-  obtain ⟨t,run,_,cap,_,fr⟩ := zeroScatter_spec (result := a.cap) (b := z*13) (element := fetch)
-    cur h.tests h.one (by omega : dest o m z+n < 2^w) (by
-      intro d k mem zero
-      have h' : Ready a o w d := h.move (by
-        intro j hj ne _
-        have p := protected_ne hj
-        exact k _ (by simp; tauto)) (fun j hj => mem j (.inl hj))
-      apply Kernel.scatter_spec a.row (a.u ∘ a.col) 0 (b := 6) h'.toBounds
-        ((k 4 (by decide)).trans out) (by omega) (by omega) zero rfl
-      intro i e keep rest idx
-      obtain ⟨f,r,row,v⟩ := fetch_spec (h'.move (fun j hj _ _ => keep j hj)
-        (fun j hj => rest j (.inl hj))) i idx
-      have frame := Frame.scratch r.within {8,9,10} (by decide)
-      refine ⟨_,r,row,v,(frame.reg 3 (by decide)).trans idx,?_,frame.mem_eq⟩
-      intro j hj
-      obtain ⟨_,a,b,c,_⟩ := protected_ne hj
-      exact frame.reg j (by simp [a,b,c]))
+  have lanes : rows o m + z ≤ dest o m z := by unfold dest cols; omega
+  have lanes' : o+1+1+m ≤ dest o m z := by unfold dest cols rows; omega
+  have last : cols o m z + z = dest o m z := rfl
+  obtain ⟨t,run,_,cap,_,fr⟩ := gatherSum_spec (w := w) (m := m) h.toBounds out cur h.tests h.row h.col h.base
+    (by omega) (by omega) (by omega) (by omega) (by omega) (.inl lanes)
+    (.inl last.le) (.inl lanes') h.r h.c h.u
   have rest := fun j (hj : j < dest o m z) => fr.mem j (by simp; omega)
   refine ⟨_,run,cap,h.move ?_ rest,rest⟩
   intro j hj ne _

@@ -19,7 +19,9 @@ def result (l : Pairs m q) := (indices (ids l),indices (keys l))
 
 theorem pack_spec (h : Slots n m k q s) (data : Stored n k l s)
     (cap : l.length ≤ capacity m k) (space : Space n m k q w) :
-    ∃ t, Exec w pack s t (7*l.length+11) ∧ slice 18 outputEnc w (result l) t := by
+    ∃ t, Exec w pack s t (7*l.length+11) ∧ slice 18 outputEnc w (result l) t ∧
+      t.regs 18 = .inl (start n m k) ∧
+      ∀ j, j < start n m k ∨ limit n m k ≤ j → t.mem j = s.mem j := by
   let p := start n m k
   let c := columns n m k
   have sep : c = p+1+capacity m k+1 := rfl
@@ -52,7 +54,7 @@ theorem pack_spec (h : Slots n m k q s) (data : Stored n k l s)
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hv
     exact decide_eq_true ((a i).isLt.trans lt)
   rw [show 7*l.length+11 = 5+(2+((1+(l.length*7+2))+1)) by omega]
-  refine ⟨_,startup.seq run,p,(keep 18 (by decide) (by decide)).trans ret,by omega,?_,?_,?_⟩
+  refine ⟨_,startup.seq run,⟨p,(keep 18 (by decide) (by decide)).trans ret,by omega,?_,?_,?_⟩,(keep 18 (by decide) (by decide)).trans ret,?_⟩
   · change p+(indexEnc.encode (indices (ids l)) ++ indexEnc.encode (indices (keys l))).length ≤ _
     rw [List.length_append,index_length,index_length]
     omega
@@ -63,6 +65,9 @@ theorem pack_spec (h : Slots n m k q s) (data : Stored n k l s)
     exact index_slice.mpr ⟨num,cols⟩
   · intro v hv
     exact (List.mem_append.mp hv).elim (valid (ids l) bound v) (valid (keys l) (by omega) v)
+  intro j hj
+  change j < p ∨ c+capacity m k ≤ j at hj
+  exact (rest _ (by omega)).trans (mem _ (by omega))
 
 end
 end UniformCut.SparseTests.Owners

@@ -13,7 +13,7 @@ open Spectral CutCertificate Observed Voltages
 variable {V E : Type} [DecidableEq V] {vs : List V} {es : List E}
   {src dst : E → V} {G : Graph vs es src dst} {q J : ℕ} {τ ε : ℝ}
 
-private theorem shift_system (s : Plan G) (x : V → ℝ) (c : ℝ) (i : V) :
+theorem shift_system (s : Plan G) (x : V → ℝ) (c : ℝ) (i : V) :
     system vs es src dst s.x.w (fun j => x j + c) i = system vs es src dst s.x.w x i + c := by
   unfold system
   simp only [add_sub_add_right_eq_sub]
@@ -70,7 +70,7 @@ private theorem congr_total {f g : ℕ → ℝ} {xs : List ℕ}
     rw [total,total,same i List.mem_cons_self,ih (fun j hj => same j (List.mem_cons_of_mem _ hj))]
 
 omit [DecidableEq V] in
-private theorem congr_median {f g : ℕ → ℝ} {xs : List ℕ}
+theorem congr_median {f g : ℕ → ℝ} {xs : List ℕ}
     (same : ∀ i, i ∈ xs → f i = g i) (m : Sweep.Median xs g) : Sweep.Median xs f := by
   intro b
   have eq : total xs (Sweep.side b f 0) = total xs (Sweep.side b g 0) := by

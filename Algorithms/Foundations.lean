@@ -1,4 +1,7 @@
-import Algorithms.Foundations.Arithmetic.BitWidth
+import Algorithms.Foundations.Approximation.Arctan
+import Algorithms.Foundations.Approximation.Gaussian
+import Algorithms.Foundations.Approximation.Logarithm
+import Algorithms.Foundations.Approximation.Root
 import Algorithms.Foundations.Arithmetic.Fraction
 import Algorithms.Foundations.Arithmetic.PowerBound
 import Algorithms.Foundations.Optimization

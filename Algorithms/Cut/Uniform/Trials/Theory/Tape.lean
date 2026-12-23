@@ -340,20 +340,7 @@ theorem prepare (G : Graph vs es src dst) (n : 2 ≤ vs.length)
       B.js = tests es is ∧ B.q = Persistent.tests vs es src dst u test ∧
       B.u = u ∧ B.base = uniform es ∧ B.K = K := by
   let q := Persistent.tests vs es src dst u test
-  have law := fun i => Current.concrete_law es (Start.cut vs es u src dst (test i))
-    u src dst (fun e => (hu e).le) (Start.normal G conn hu (test i))
-  have qp : ∀ j e, 0 ≤ q j e := by
-    intro j e
-    cases j with
-    | inl a => simp only [q, Persistent.tests, Game.tests]; split <;> norm_num
-    | inr i => exact (law i).nonneg e
-  have qu : ∀ j, total es (q j) = 1 := by
-    intro j
-    cases j with
-    | inl a =>
-      have h := Game.point es (fun _ => (1:ℝ)) a G.ndE
-      simpa only [q, Persistent.tests, Game.tests, mul_one, ite_eq_left (G.allE a)] using h
-    | inr i => exact (law i).unit
+  obtain ⟨qp,qu⟩ := Persistent.test_laws G conn hu test
   have nonempty : vs ≠ [] := List.length_pos_iff.mp (by omega)
   obtain ⟨a,_⟩ := List.exists_mem_of_ne_nil vs nonempty
   obtain ⟨e,he,_⟩ := incident G conn n a

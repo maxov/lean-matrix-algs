@@ -40,7 +40,9 @@ theorem StoredApproximator.quality {tape : G.Sample}
   ⟨ok.certificate.refined.2.1,ok.certificate.refined.2.2.1,
     ok.certificate.applications.2.2.2.1,ok.certificate.refined.2.2.2⟩
 
-theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV H y)
+variable {before : ℕ → ℕ ⊕ ℝ}
+
+theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV H y before)
     (state : view (localReg 1) s = y.2)
     (run : BuildRows G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt code)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :
@@ -61,7 +63,7 @@ theorem RawOutput.approximatorUsing {code : Code real 25} (h : G.RawOutput enumV
     omega
   omega
 
-theorem RawOutput.approximator (h : G.RawOutput enumV H y)
+theorem RawOutput.approximator (h : G.RawOutput enumV H y before)
     (state : view (localReg 1) s = y.2)
     (run : LocalMask G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt game)
     (limit : finishLimit G.hierarchyBase N B ≤ endAt) (room : endAt < 2^w) :

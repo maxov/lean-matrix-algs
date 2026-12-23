@@ -19,6 +19,9 @@ def fromAddresses (p q dst a d : ℕ) : Block :=
   .seq (readAddresses p q a d) <| .seq decodeRecords <|
   .seq (.op (.const 3 (.word q))) <| .seq (.op (.const 4 (.word dst))) fromRecords
 
+theorem fromAddresses_size (p q dst a d : ℕ) :
+    (fromAddresses p q dst a d).size = (fromAddresses 0 0 0 0 0).size := by rfl
+
 theorem fromAddresses_spec {dst : ℕ} (one : s.regs 1 = .inl 1)
     (pos : 0 < d) (base : a < 2^w) (wide : d < 2^w)
     (rows : ∀ x ∈ xs, a+d*row x.1 < 2^w) (cols : ∀ x ∈ xs, a+d*col x.2.1 < 2^w)

@@ -65,9 +65,10 @@ theorem tape_measurable [Fintype V] [MeasurableSpace S] (vs : List V) (q : ℕ) 
   rw [eq]
   exact (measurable_of_countable _).comp m
 
-private theorem rounded_error (vs : List V) {ε : ℝ} (h : 0 < ε) (u : V → ℝ) :
+/-- The mesh leaves half the norm allowance for the numerical solve. -/
+theorem rounded_error_half (vs : List V) {ε : ℝ} (h : 0 < ε) (u : V → ℝ) :
     let r := fun i => (⌊u i / mesh vs ε⌋ : ℝ) * mesh vs ε - u i
-    dot vs r r ≤ ε^2 := by
+    dot vs r r ≤ (ε/2)^2 := by
   let δ := mesh vs ε
   have hp : 0 < δ := by unfold δ mesh; positivity
   have per (i : V) :
@@ -81,10 +82,15 @@ private theorem rounded_error (vs : List V) {ε : ℝ} (h : 0 < ε) (u : V → �
   rw [total_const,RealCut.count_list]
   have exactδ : δ * ((vs.length:ℝ)+1) = ε := div_mul_cancel₀ ε (by positivity)
   calc
-    δ^2 * (vs.length:ℝ) ≤ δ^2 * ((vs.length:ℝ)+1)^2 := by
+    δ^2 * (vs.length:ℝ) ≤ δ^2 * (((vs.length:ℝ)+1)/2)^2 := by
       apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-      nlinarith [show (0:ℝ) ≤ vs.length by positivity]
-    _ = ε^2 := by rw [←mul_pow, exactδ]
+      nlinarith [sq_nonneg ((vs.length:ℝ)-1)]
+    _ = (ε/2)^2 := by rw [←mul_pow,←mul_div_assoc,exactδ]
+
+private theorem rounded_error (vs : List V) {ε : ℝ} (h : 0 < ε) (u : V → ℝ) :
+    let r := fun i => (⌊u i / mesh vs ε⌋ : ℝ) * mesh vs ε - u i
+    dot vs r r ≤ ε^2 :=
+  (rounded_error_half vs h u).trans (by nlinarith [sq_nonneg ε])
 
 theorem normal (vs : List V) (q : ℕ) {ε : ℝ} (h : 0 < ε) (z : Draw V) :
     let r := fun i => (snap vs q ε z).1 i - z.1 i

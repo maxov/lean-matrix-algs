@@ -27,6 +27,39 @@ def Charged : (n : ℕ) → S → (Fin n → Ω) → ℕ → Prop
 variable {step run} {check : S → Ω → Prop} {I : ℕ → S → Prop}
   {s : S} {n i : ℕ} {t : Fin n → Ω}
 
+/-- Recover each check along a separately defined state sequence. -/
+theorem During.along (ok : During step check n s t) (state : ℕ → S) (init : state 0 = s)
+    (advance : ∀ j (h : j < n), state (j+1) = step (state j) (t ⟨j,h⟩)) :
+    ∀ j (h : j < n), check (state j) (t ⟨j,h⟩) := by
+  induction n generalizing s state with
+  | zero => exact fun j h => (Nat.not_lt_zero _ h).elim
+  | succ n ih =>
+    intro j h
+    cases j with
+    | zero => rw [init]; exact ok.1
+    | succ j =>
+      exact ih ok.2 (fun i => state (i+1)) (by rw [advance 0 (by omega),init]; rfl)
+        (fun i hi => advance (i+1) (by omega)) j (by omega)
+
+theorem play_along (state : ℕ → S) (init : state 0 = s)
+    (advance : ∀ j (h : j < n), state (j+1) = step (state j) (t ⟨j,h⟩)) :
+    play step n s t = state n := by
+  induction n generalizing s state with
+  | zero => exact init.symm
+  | succ n ih =>
+    rw [play,← init]
+    exact ih (fun i => state (i+1)) (advance 0 (by omega)) (fun i hi => advance (i+1) (by omega))
+
+theorem during_of_along (state : ℕ → S) (init : state 0 = s)
+    (advance : ∀ j (h : j < n), state (j+1) = step (state j) (t ⟨j,h⟩))
+    (ok : ∀ j (h : j < n), check (state j) (t ⟨j,h⟩)) : During step check n s t := by
+  induction n generalizing s state with
+  | zero => trivial
+  | succ n ih =>
+    rw [← init]
+    exact ⟨ok 0 (by omega),ih (fun i => state (i+1)) (advance 0 (by omega))
+      (fun i hi => advance (i+1) (by omega)) (fun i hi => ok (i+1) (by omega))⟩
+
 theorem During.mono {next : S → Ω → Prop}
     (ok : During step check n s t) (imp : ∀ s a, check s a → next s a) :
     During step next n s t := by

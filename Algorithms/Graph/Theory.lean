@@ -1,5 +1,6 @@
 import Algorithms.Graph.Basic.Theory.Approximation
 import Algorithms.Graph.Congestion.Theory
+import Algorithms.Graph.Connectivity.Theory.Indexed
 import Algorithms.Graph.DynamicForest.Theory
 import Algorithms.Graph.Electrical.Theory.Power.Basic
 import Algorithms.Graph.Electrical.Theory.Walk

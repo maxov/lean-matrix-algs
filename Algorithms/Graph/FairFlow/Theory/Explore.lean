@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Numbering
+import Algorithms.Graph.Connectivity.Theory.Adjacency
 import Algorithms.Graph.Congestion.Theory.Fair
 
 /-! A spanning forest by a stack of oriented edge records. Restart
@@ -8,9 +8,6 @@ noncomputable section
 namespace GraphAlgorithms.Congestion.Network
 open Finset RAMLib.Sequence
 variable {V E : Type} (G : Network V E)
-
-def parent (a : E × Bool) := if a.2 then G.src a.1 else G.dst a.1
-def child (a : E × Bool) := if a.2 then G.dst a.1 else G.src a.1
 
 def Closed (A : Finset V) :=
   ∀ a, G.parent a ∈ A → G.child a ∈ A
@@ -25,14 +22,6 @@ inductive Growth (G : Network V E) [Fintype V] : Finset V → List (E × Bool) �
       (rest : Growth G (insert (G.child a) A) L) : Growth G A (a::L)
 
 variable [Fintype V] [Fintype E]
-
-def adjacency := Buckets.group G.parent (pairedOrder E)
-
-theorem adjacency_spec : (∀ v a, a ∈ G.adjacency v ↔ G.parent a = v) ∧
-    ∑ v, (G.adjacency v).length = 2*Fintype.card E := by
-  classical
-  refine ⟨Buckets.group_complete (pairedOrder_nodup _) pairedOrder_mem _,?_⟩
-  simpa [adjacency,Buckets.length_group_complete (pairedOrder_nodup _) pairedOrder_mem,mul_comm] using sum_fiberwise univ G.parent (fun _ => (1:ℕ))
 
 variable (adj : V → List (E × Bool))
 

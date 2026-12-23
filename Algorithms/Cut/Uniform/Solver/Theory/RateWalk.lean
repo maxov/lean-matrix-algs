@@ -129,6 +129,47 @@ private theorem box_solve (G : Graph vs es src dst) (np : 0 < count ℝ vs)
 
 /-- The bound on the first power right side suffices for all failed
     iterates. The contraction estimate is applied after recentering. -/
+theorem power_miss_of_bounded (G : Graph vs es src dst) (np : 0 < count ℝ vs)
+    (mp : 0 < count ℝ es) (box : Box vs es x lam)
+    (g : ℕ → V → ℝ) (shift : ℕ → ℝ) (J : ℕ)
+    (center : ∀ i, i ≤ J → total vs (g i) = 0)
+    (size : dot vs (g 0) (g 0) ≤ B^2) (tol : 0 ≤ τ) (small : τ ≤ B)
+    (lo : 0 ≤ ε) (hi : ε ≤ walk_precision vs es B τ)
+    (solver : ∀ i, i < J → dot vs (g i) (g i) ≤ B^2 →
+      Approx vs es src dst (fun _ => 1) x.w (g i)
+      (fun j => g (i+1) j + shift i) ε)
+    (failed : ∀ i, i < J → 0 < dot vs (g (i+1)) (g (i+1)) →
+      ¬ form es src dst x.w (g (i+1)) (g (i+1)) ≤ dot vs (g (i+1)) (g (i+1))) :
+    (∀ i, i ≤ J → dot vs (g i) (g i) ≤ B^2) ∧
+    ∃ m : Observed.Miss vs es src dst x,
+      m.g = g ∧ m.shift = shift ∧ m.steps = J ∧ m.τ = τ := by
+  have nn := tol.trans small
+  have size' (i : ℕ) (h : i ≤ J) : dot vs (g i) (g i) ≤ B^2 := by
+    induction i with
+    | zero => exact size
+    | succ i ih =>
+      have prev := ih (by omega)
+      obtain ⟨r,raw,err,_⟩ := box_solve G np mp box (solver i h prev) prev nn tol lo hi
+      obtain ⟨eq,bd⟩ := recenter vs es src dst x.w G.ndV G.allV (g i) (g (i+1)) r (shift i) τ
+        (center i (by omega)) (center (i+1) h) raw err
+      have norm := Real.mul_self_sqrt (square_nonneg vs (g (i+1)))
+      have bound := contraction vs es src dst x.w G.ndV G.allV (g i) (g (i+1)) _
+        B _ τ nn (Real.sqrt_nonneg _) tol (by rwa [←sq]) norm.symm eq bd
+        (fun h' => failed i h h'.1 h'.2)
+      exact (Real.sqrt_le_iff.mp (show Real.sqrt (dot vs (g (i+1)) (g (i+1))) ≤ B by
+        linarith)).2
+  have shot := fun i (h : i < J) =>
+    box_solve G np mp box (solver i h (size' i h.le)) (size' i h.le) nn tol lo hi
+  let r := fun i => if h : i < J then Classical.choose (shot i h) else fun _ => 0
+  have raw (i) (h : i < J) : ∀ j,
+      system vs es src dst x.w (fun v => g (i+1) v + shift i) j = g i j + r i j := by
+    simp only [r,dite_eq_left h]
+    exact (Classical.choose_spec (shot i h)).1
+  have err (i) (h : i < J) : dot vs (r i) (r i) ≤ τ*τ := by
+    simp only [r,dite_eq_left h]
+    exact (Classical.choose_spec (shot i h)).2.1
+  exact ⟨size',⟨g,r,shift,τ,J,tol,center,raw,err,failed⟩,rfl,rfl,rfl,rfl⟩
+
 theorem power_miss (G : Graph vs es src dst) (np : 0 < count ℝ vs)
     (mp : 0 < count ℝ es) (box : Box vs es x lam)
     (g : ℕ → V → ℝ) (shift : ℕ → ℝ) (J : ℕ)
@@ -142,32 +183,8 @@ theorem power_miss (G : Graph vs es src dst) (np : 0 < count ℝ vs)
     (∀ i, i ≤ J → dot vs (g i) (g i) ≤ B^2) ∧
     ∃ m : Observed.Miss vs es src dst x,
       m.g = g ∧ m.shift = shift ∧ m.steps = J ∧ m.τ = τ := by
-  have nn := tol.trans small
-  have size' (i : ℕ) (h : i ≤ J) : dot vs (g i) (g i) ≤ B^2 := by
-    induction i with
-    | zero => exact size
-    | succ i ih =>
-      have prev := ih (by omega)
-      obtain ⟨r,raw,err,_⟩ := box_solve G np mp box (solver i h) prev nn tol lo hi
-      obtain ⟨eq,bd⟩ := recenter vs es src dst x.w G.ndV G.allV (g i) (g (i+1)) r (shift i) τ
-        (center i (by omega)) (center (i+1) h) raw err
-      have norm := Real.mul_self_sqrt (square_nonneg vs (g (i+1)))
-      have bound := contraction vs es src dst x.w G.ndV G.allV (g i) (g (i+1)) _
-        B _ τ nn (Real.sqrt_nonneg _) tol (by rwa [←sq]) norm.symm eq bd
-        (fun h' => failed i h h'.1 h'.2)
-      exact (Real.sqrt_le_iff.mp (show Real.sqrt (dot vs (g (i+1)) (g (i+1))) ≤ B by
-        linarith)).2
-  have shot := fun i (h : i < J) =>
-    box_solve G np mp box (solver i h) (size' i h.le) nn tol lo hi
-  let r := fun i => if h : i < J then Classical.choose (shot i h) else fun _ => 0
-  have raw (i) (h : i < J) : ∀ j,
-      system vs es src dst x.w (fun v => g (i+1) v + shift i) j = g i j + r i j := by
-    simp only [r,dite_eq_left h]
-    exact (Classical.choose_spec (shot i h)).1
-  have err (i) (h : i < J) : dot vs (r i) (r i) ≤ τ*τ := by
-    simp only [r,dite_eq_left h]
-    exact (Classical.choose_spec (shot i h)).2.1
-  exact ⟨size',⟨g,r,shift,τ,J,tol,center,raw,err,failed⟩,rfl,rfl,rfl,rfl⟩
+  exact power_miss_of_bounded G np mp box g shift J center size tol small lo hi
+    (fun i h _ => solver i h) failed
 
 /-- Probe input streams may be extended by zeros after the active list.
     The chosen medians satisfy the numerical batch interface. -/

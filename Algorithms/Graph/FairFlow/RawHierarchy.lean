@@ -20,7 +20,9 @@ local notation "Q" => G.tableStart
 def hierarchyBase (G : Network V E) :=
   rowsAt G.tableStart G.autoBits (Fintype.card V) (Fintype.card ↥(live G.cap))
 
-theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H y)
+variable {before : ℕ → ℕ ⊕ ℝ}
+
+theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H y before)
     (state : view (localReg 1) s = y.2)
     (run : BuildRows G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt code)
     (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :
@@ -41,7 +43,7 @@ theorem RawOutput.hierarchyUsing {code : Code real 25} (h : G.RawOutput enumV H 
   exact ⟨tape,cert,run.afterSampling cert.construction.1 ptr bits size len edges signs
     (by rw [tableStart,signBase_eq]; unfold edgeBase; omega) G.normalized_input.pos limit room⟩
 
-theorem RawOutput.hierarchy (h : G.RawOutput enumV H y)
+theorem RawOutput.hierarchy (h : G.RawOutput enumV H y before)
     (state : view (localReg 1) s = y.2)
     (run : LocalMask G.solverGraph G.solverOrder B Q (directory Q B N) w R endAt game)
     (limit : bound (G.hierarchyBase+N) N B ≤ endAt) (room : endAt < 2^w) :

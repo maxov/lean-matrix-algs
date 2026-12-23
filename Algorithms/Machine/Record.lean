@@ -3,9 +3,9 @@ module
 public import Algorithms.Machine.Record.Bookmark
 public import Algorithms.Machine.Record.Broadcast
 public import Algorithms.Machine.Record.FieldAt
-public import Algorithms.Machine.Record.Gather
 public import Algorithms.Machine.Record.Header
 public import Algorithms.Machine.Record.Index
+public import Algorithms.Machine.Record.Interleave
 public import Algorithms.Machine.Record.Prepend
 public import Algorithms.Machine.Record.Project
 public import Algorithms.Machine.Record.RepeatWriter

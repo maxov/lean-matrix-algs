@@ -15,9 +15,10 @@ def argmin : Block :=
   .seq (.op (.load 11 4)) <| .seq (.op (.const 8 (.word 0))) <|
     .seq (.op (.const 3 (.word 0))) (.loop (belowLength 3 2) chooseIndex)
 
-theorem argmin_spec (head : Bounds s n) (base : s.regs 4 = .inl p)
+theorem argmin_pair_spec (head : Bounds s n) (base : s.regs 4 = .inl p)
     (fit : n < 2^w) (room : p+n ≤ 2^w) (data : Holds s p x) (pos : 0 < n) :
-    ∃ t, Exec w argmin s t (9*n+5) ∧ t.regs 8 = .inl (Order.firstMin x pos).val := by
+    ∃ t, Exec w argmin s t (9*n+5) ∧ t.regs 8 = .inl (Order.firstMin x pos).val ∧
+      t.regs 11 = .inr (x (Order.firstMin x pos)) := by
   let z : Fin n := ⟨0,pos⟩
   let best i := ((Order.entries x).take i).foldl lower (z,x z)
   let I (i : ℕ) (d : D) := d.regs 1 = .inl 1 ∧ d.regs 2 = .inl n ∧ d.regs 3 = .inl i ∧
@@ -46,15 +47,22 @@ theorem argmin_spec (head : Bounds s n) (base : s.regs 4 = .inl p)
     have inc := exec_wordAdd (x := b) (a := 3) (b := 1) (dst := 3) (u := i) (v := 1)
       idx one (by omega : i+1 < 2^w)
     exact ⟨_,read.seq (choose.seq inc),one,len,rfl,src,keys,rfl,rfl⟩
-  obtain ⟨t,loop,_,_,_,_,_,key,_⟩ := scanExact 3 2 fit I
+  obtain ⟨t,loop,_,_,_,_,_,key,value⟩ := scanExact 3 2 fit I
     (fun _ _ h => ⟨h.2.2.1,h.2.1⟩) start step
   have load := exec_read (dst := 11) base (data z) (by omega : p < 2^w) rfl
   rw [show 9*n+5 = 1+(1+(1+(n*(7+2)+2))) by omega]
   refine ⟨t,load.seq ((exec_word (Nat.two_pow_pos w)).seq
     ((exec_word (Nat.two_pow_pos w)).seq loop)),?_⟩
-  unfold best at key
-  rw [List.take_of_length_le (by simp [Order.entries] : (Order.entries x).length ≤ n)] at key
-  exact key
+  unfold best at key value
+  rw [List.take_of_length_le (by simp [Order.entries] : (Order.entries x).length ≤ n)] at key value
+  rw [← Order.firstMin_value x pos]
+  exact ⟨key,value⟩
+
+theorem argmin_spec (head : Bounds s n) (base : s.regs 4 = .inl p)
+    (fit : n < 2^w) (room : p+n ≤ 2^w) (data : Holds s p x) (pos : 0 < n) :
+    ∃ t, Exec w argmin s t (9*n+5) ∧ t.regs 8 = .inl (Order.firstMin x pos).val := by
+  obtain ⟨t,run,key,_⟩ := argmin_pair_spec head base fit room data pos
+  exact ⟨t,run,key⟩
 
 end
 end MatrixAlgorithms.Kernel

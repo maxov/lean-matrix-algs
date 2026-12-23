@@ -1,3 +1,4 @@
+import Algorithms.Matrix.Vector.Cells
 import Algorithms.Matrix.Sparse.Diffusion.Source
 import Algorithms.Matrix.Indexed.GatherZip
 
@@ -10,11 +11,10 @@ variable {w n z q a p b : ℕ} {s t : D} {A : COO n n z} {d : Vec n}
 local notation "Inv" => Source w q a A d
 local notation "emit" => Record.Writer w (4 : Reg) (q+n) a Inv
 
-def fieldCells (x : Vec n) : Cells := List.ofFn fun i => .inr (x i)
+export MatrixAlgorithms (fieldCells)
 
-theorem fields {x : Vec n} (h : Holds s p x) : OutputsSlice s.mem p (fieldCells x) := by
-  intro i hi
-  simpa [fieldCells] using h ⟨i,by simpa [fieldCells] using hi⟩
+theorem fields {x : Vec n} (h : Holds s p x) : OutputsSlice s.mem p (fieldCells x) :=
+  h.cells
 
 def normalized (d : Vec n) (f : Fin z → Fin n) (v : Vec z) : Vec z :=
   fun i => v i / d (f i)

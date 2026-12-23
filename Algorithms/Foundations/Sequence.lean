@@ -3,11 +3,14 @@ module
 public import Algorithms.Foundations.Sequence.Adjust
 public import Algorithms.Foundations.Sequence.BlockLabels
 public import Algorithms.Foundations.Sequence.BucketSum
+public import Algorithms.Foundations.Sequence.Closure
+public import Algorithms.Foundations.Sequence.DisjointSets
 public import Algorithms.Foundations.Sequence.LastMatch
 public import Algorithms.Foundations.Sequence.Numbering
 public import Algorithms.Foundations.Sequence.Partition
 public import Algorithms.Foundations.Sequence.Permutation
 public import Algorithms.Foundations.Sequence.PrefixOrder
+public import Algorithms.Foundations.Sequence.Rank
 public import Algorithms.Foundations.Sequence.ScanBuckets
 public import Algorithms.Foundations.Sequence.SelectedIndices
 public import Algorithms.Foundations.Sequence.Singleton

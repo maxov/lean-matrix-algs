@@ -4,6 +4,7 @@ public import Algorithms.Foundations.Probability.Conditional
 public import Algorithms.Foundations.Probability.Continuation
 public import Algorithms.Foundations.Probability.Crossing
 public import Algorithms.Foundations.Probability.Modulo
+public import Algorithms.Foundations.Probability.Quantized
 public import Algorithms.Foundations.Probability.Rejection
 public import Algorithms.Foundations.Probability.SignMoments
 public import Algorithms.Foundations.Probability.Stream

@@ -108,7 +108,7 @@ def solverBits (p b : ℕ) := p * (92+b)
 def accuracy (p b : ℕ) := ((2:ℝ)^solverBits p b)⁻¹
 def absolute (p : ℕ) := ((2:ℝ)^(p*48))⁻¹
 
-theorem bit_bounds {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
+theorem bit_bounds_with_slack {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
     (hn : 2 ≤ vs.length) (mp : 0 < count ℝ es)
     (density : count ℝ es ≤ (count ℝ vs)^2) (room : Work.bits vs.length ≤ p)
     (bn : 0 ≤ B) (size : B ≤ (2:ℝ)^(p*b)) :
@@ -118,7 +118,7 @@ theorem bit_bounds {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
     0 < accuracy p b ∧ 0 < absolute p ∧
       2 * absolute p ≤ ((2:ℝ)^(7*p+3))⁻¹ ∧
       2 * absolute p ≤ (probeDen n m)⁻¹ ∧
-      accuracy p b ≤ SDD.tolerance es 1 q⁻¹ (aMax n m) 1 (q / (2*iters vs)) ∧
+      2 * accuracy p b ≤ SDD.tolerance es 1 q⁻¹ (aMax n m) 1 (q / (2*iters vs)) ∧
       accuracy p b ≤ SDD.tolerance es 1 1 (wMax n m) B (absolute p) := by
   let n := count ℝ vs
   let m := count ℝ es
@@ -154,14 +154,14 @@ theorem bit_bounds {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
     exact_mod_cast ((Work.rate_calls vs).trans room).trans (Nat.lt_two_pow_self (n := p)).le
   have itp : 0 < (iters vs:ℝ) := by
     exact_mod_cast (show 0 < iters vs by unfold iters; omega)
-  have rt : (R^48)⁻¹ ≤ (8*m)⁻¹ / (2*iters vs) := by
+  have rt : (R^47)⁻¹ ≤ (8*m)⁻¹ / (2*iters vs) := by
     rw [div_eq_mul_inv,← mul_inv]
     apply (inv_le_inv₀ (by positivity) (by positivity)).mpr
     calc
       _ ≤ R^5 * (R * R) := mul_le_mul q5 (mul_le_mul hR it itp.le rp.le)
         (by positivity) (by positivity)
       _ = R^7 := by ring
-      _ ≤ R^48 := pow_le_pow_right₀ r1 (by decide)
+      _ ≤ R^47 := pow_le_pow_right₀ r1 (by decide)
   have an : 0 ≤ aMax n m := by unfold aMax cMax spread; positivity
   have wn : 0 ≤ wMax n m := by unfold wMax; positivity
   have id : accuracy p b = (R^(48+(44+b)))⁻¹ := by
@@ -183,10 +183,29 @@ theorem bit_bounds {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
       (pow_le_pow_right₀ (by norm_num) (by omega))
   · exact half.trans ((inv_le_inv₀ (by positivity) pr).mpr p47)
   · rw [id, inv_inv]
-    exact sdd es hR len (by positivity) q5 an a36 zero_le_one one rt
+    refine le_trans ?_ (sdd es hR len (by positivity) q5 an a36 zero_le_one one rt)
+    rw [show 48+(44+b) = 47+(44+b)+1 by omega,pow_succ,mul_inv]
+    calc
+      _ ≤ R * ((R^(47+(44+b)))⁻¹ * R⁻¹) := by gcongr
+      _ = _ := by field_simp
   · rw [id,ab]
     exact sdd es hR len zero_le_one (one_le_pow₀ r1) wn w36 bn
       (by rw [pow_mul] at size; exact size) le_rfl
+
+theorem bit_bounds {vs : List V} {es : List E} {p b : ℕ} {B : ℝ}
+    (hn : 2 ≤ vs.length) (mp : 0 < count ℝ es)
+    (density : count ℝ es ≤ (count ℝ vs)^2) (room : Work.bits vs.length ≤ p)
+    (bn : 0 ≤ B) (size : B ≤ (2:ℝ)^(p*b)) :
+    let n := count ℝ vs
+    let m := count ℝ es
+    let q := (8*m)⁻¹
+    0 < accuracy p b ∧ 0 < absolute p ∧
+      2 * absolute p ≤ ((2:ℝ)^(7*p+3))⁻¹ ∧
+      2 * absolute p ≤ (probeDen n m)⁻¹ ∧
+      accuracy p b ≤ SDD.tolerance es 1 q⁻¹ (aMax n m) 1 (q / (2*iters vs)) ∧
+      accuracy p b ≤ SDD.tolerance es 1 1 (wMax n m) B (absolute p) := by
+  obtain ⟨a,c,d,e,f,g⟩ := bit_bounds_with_slack (b := b) hn mp density room bn size
+  exact ⟨a,c,d,e,le_trans (by linarith only [a] : accuracy p b ≤ 2 * accuracy p b) f,g⟩
 
 variable {J : Type} [DecidableEq V] {vs : List V} {es : List E}
   {src dst : E → V} {u : E → ℝ} {t : ℝ} {F X : Side ℝ vs}

@@ -28,7 +28,7 @@ theorem push_spec (h : Slots n m k q s) (old : Stored n k l s) (j : Fin m ⊕ Fi
     (row : s.regs 11 = .inl (finSumFinEquiv j).val) (edge : s.regs 15 = .inl e.val)
     (cap : l.length < capacity m k) (space : Space n m k q w) :
     ∃ t, Exec w push s t 5 ∧ Stored n k (l++[(j,e)]) t ∧
-      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k → t.mem i = s.mem i) := by
+      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k ∨ limit n m k ≤ i → t.mem i = s.mem i) := by
   let a := start n m k+1
   let b := columns n m k
   have bound := space.tests
@@ -75,6 +75,7 @@ theorem push_spec (h : Slots n m k q s) (old : Stored n k l s) (j : Fin m ⊕ Fi
     simp [u,d,Data.set,Data.write,hi.1,hi.2.2]
   · intro i hi
     have ha : a = start n m k+1 := rfl
+    have hb : limit n m k = b+capacity m k := rfl
     simp [u,d,Data.set,Data.write,show i ≠ a+l.length by omega,show i ≠ b+l.length by omega]
 
 end

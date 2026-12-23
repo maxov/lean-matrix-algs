@@ -10,7 +10,13 @@ subjects. The [theory audit](../../Audit.lean) checks the entire import closure.
 |---|---|---|
 | Will the loop stop, and what does it charge? | [Recursion](Recursion/) and the [decreasing rank](Recursion/TailRec.lean) | [Lift the fold to a program](../Machine/Program/Recursion.lean) |
 | What happens if a trial is repeated? | [Probability](Probability/), [conditioning](Probability/Conditional.lean) and [rejection](Probability/Rejection.lean) | [Online expectation](../Machine/Randomness/Online/Expectation.lean) |
+| How do we draw from a law chosen by the current state? | [Adaptive laws](Probability/Adaptive.lean) and [trajectory checks](Probability/Trajectory.lean) | [Adaptive solver schedule](../Cut/Uniform/Solver/Schedule.lean) |
+| How can a finite tape represent a continuous source? | [Finite observations](Probability/Observation.lean) | [Rounded walk inputs](../Cut/Uniform/Trials/Theory/Finite.lean) |
+| How can independent coordinates be sampled efficiently? | [Product observations](Probability/ProductObservation.lean), [inverse sampling](Probability/InverseCDF.lean) and [quantization](Probability/Quantized.lean) | [Scalar search](../Machine/Randomness/Sampling/Inverse/Search.lean) |
+| How accurately can field operations evaluate a CDF? | [Approximation](Approximation/) covers [integrated series](Approximation/Primitive.lean), [arctangent](Approximation/Arctan.lean) and [Gaussian integrals](Approximation/Gaussian.lean) | [Compiled CDFs](../Machine/Approximation/CDF.lean) |
 | How do we handle a stopping certificate? | [Optimization](Optimization/) covers multiplicative weights and early termination. | [Fair flows](../Graph/FairFlow/) |
+| How can we maintain disjoint sets? | [Union by size](Sequence/DisjointSets.lean) bounds parent depth by the logarithm of component size. | [Forest operations](../Machine/Traversal/UnionFind.lean) |
+| How can a scan number selected elements? | [Prefix counts](Sequence/Rank.lean) give a bijection in any physical order. | [Rank scan](../Machine/Traversal/Rank.lean) |
 | How can we update an ordered path? | [Sequence](Sequence/) covers weighted trees, indices and traversal. | [Machine operations](../Machine/Sequence/) |
 | How many bits can a fraction need? | [Arithmetic](Arithmetic/) and [fraction growth](Arithmetic/Fraction.lean) | [Division examples](../../Tests/Bits/Fractions.lean) |
 

@@ -48,6 +48,13 @@ theorem adjoint (ops : List (Edit n)) (x y : Vec n) :
     rw [ih, Edit.adjoint]
     simp [transposed, run]
 
+theorem transpose_action {u v : List (Edit n)}
+    (same : run u = run v) :
+    run (transposed u) = run (transposed v) := by
+  funext x i
+  have eq := congrArg (fun f : Vec n → Vec n => dotProduct (f (Pi.single i 1)) x) same
+  simpa only [adjoint,single_dotProduct,one_mul] using eq
+
 structure Factor (n : ℕ) where
   ops : List (Edit n)
   pivot : Vec n

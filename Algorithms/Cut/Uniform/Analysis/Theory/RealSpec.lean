@@ -1,17 +1,13 @@
 /-
   Specialize the standard-library theorem to the ordinary real numbers.
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Real.Sqrt
+import Algorithms.Cut.Uniform.Analysis.Theory.Parameters
 import Algorithms.Cut.Uniform.Reference.Theory.Deterministic
 noncomputable section
 namespace UniformCut.RealCut
 open CutCertificate Sides Scale
 
 variable {V E I T : Type}
-
-def ell (vs : List V) : ℝ := Real.log (2 * (vs.length : ℝ))
-def factor (vs : List V) : ℝ := 3 * Real.sqrt (ell vs)
 
 theorem logLaws : Weights.LogLaws Real.log :=
   ⟨fun h k => Real.log_mul h.ne' k.ne', Real.log_le_sub_one_of_pos⟩
@@ -30,27 +26,13 @@ theorem count_list (xs : List V) :
 
 theorem bounds (vs : List V) (hn : 2 ≤ vs.length) :
     Parameters vs (factor vs) (ell vs) Real.log ∧ 1 ≤ 2 * factor vs := by
-  have n2 : (2:ℝ) ≤ (vs.length:ℝ) := by exact_mod_cast hn
-  have np : (0:ℝ) < vs.length := by linarith
-  have nz : 0 < 2*(vs.length:ℝ) := by linarith
-  have lb : (1:ℝ)/2 ≤ ell vs := by
-    have h := Real.one_sub_inv_le_log_of_pos nz
-    have aux : (2*(vs.length:ℝ))⁻¹ ≤ (1:ℝ)/2 := by
-      rw [inv_le_iff_one_le_mul₀ nz]
-      linarith
-    unfold ell
-    linarith
-  have pos : 0 < ell vs := by linarith
-  have sq := Real.sq_sqrt pos.le
-  have rt := Real.sqrt_nonneg (ell vs)
-  have a : 1 ≤ 2 * factor vs := by unfold factor; nlinarith
-  refine ⟨⟨logLaws, roots, ?_, pos, growth, ?_, ?_, ?_⟩, a⟩
+  have np : (0:ℝ) < vs.length := by exact_mod_cast (show 0 < vs.length by omega)
+  obtain ⟨lo,_,log,_⟩ := entropy_bounds vs (by omega)
+  obtain ⟨a,b,_⟩ := scale_bounds (Nat.succ_pos vs.length.log2)
+  change 1 ≤ 2 * factor vs at a
+  refine ⟨⟨logLaws,roots,?_,by linarith,growth,?_,by linarith,b⟩,a⟩
   · rwa [count_list]
-  · rw [count_list]
-    exact Real.log_le_log np (by linarith)
-  · linarith
-  · unfold factor
-    nlinarith
+  · rwa [count_list]
 
 /-- The double exponential eventually dominates the number of vertices. -/
 theorem iter_exists (vs : List V) :
@@ -61,7 +43,7 @@ theorem iter_exists (vs : List V) :
 def iters (vs : List V) := max 1 (Nat.find (iter_exists vs))
 def tests (es : List E) (is : List I) : List (E ⊕ I) :=
   es.map Sum.inl ++ is.map Sum.inr
-def rounds (js : List T) (K : ℝ) : ℕ := ⌈K * K * Real.log (2 * (js.length:ℝ))⌉₊
+def rounds (js : List T) (K : ℝ) : ℕ := ⌈K * K * Nat.clog 2 (2 * js.length)⌉₊
 def uniform (es : List E) : E → ℝ := fun _ => (es.length : ℝ)⁻¹
 
 theorem schedule (vs : List V) (es : List E) (is : List I) (K : ℝ)
@@ -74,6 +56,9 @@ theorem schedule (vs : List V) (es : List E) (is : List I) (K : ℝ)
   have pos : (1:ℝ) ≤ ((tests es is).length:ℝ) := by exact_mod_cast len
   have wk := Real.log_pos (show (1:ℝ) < 2*((tests es is).length:ℝ) by linarith)
   have npos : 0 < ((tests es is).length:ℝ) := by linarith
+  have est : Real.log (2*((tests es is).length:ℝ)) ≤ Nat.clog 2 (2*(tests es is).length) := by
+    simpa only [Nat.cast_mul,Nat.cast_ofNat] using RAMLib.Approximation.log_le_clog
+      (show 0 < 2*(tests es is).length by omega)
   have hk : 0 < K := by linarith
   refine ⟨List.nodup_finRange _, List.mem_finRange, List.length_pos_iff.mp len,
     ?_, ?_, ?_, fun _ => inv_pos.mpr m, ?_, ?_⟩
@@ -82,10 +67,10 @@ theorem schedule (vs : List V) (es : List E) (is : List I) (K : ℝ)
     | inl e => exact List.mem_append_left _ (List.mem_map.mpr ⟨e,allE e,rfl⟩)
     | inr i => exact List.mem_append_right _ (List.mem_map.mpr ⟨i,allI i,rfl⟩)
   · rw [count_list, List.length_finRange]
-    exact lt_of_lt_of_le (mul_pos (mul_pos hk hk) wk) (Nat.le_ceil _)
+    exact lt_of_lt_of_le (mul_pos (mul_pos hk hk) (wk.trans_le est)) (Nat.le_ceil _)
   · rw [count_list, count_list, List.length_finRange]
     exact le_trans (mul_le_mul_of_nonneg_left
-      (Real.log_le_log npos (show ((tests es is).length:ℝ) ≤ 2 * _ by linarith))
+      ((Real.log_le_log npos (show ((tests es is).length:ℝ) ≤ 2 * _ by linarith)).trans est)
       (mul_pos hk hk).le) (Nat.le_ceil _)
   · unfold uniform
     rw [total_const, count_list]
@@ -146,6 +131,9 @@ theorem uniform_sparsest_cut (vs : List V) (es : List E) (src dst : E → V)
   have sch := schedule vs es is K someE g.allE allI hK
   have bud : K < (2:ℝ) ^ fuel K :=
     Nat.find_spec (pow_unbounded_of_one_lt K (show (1:ℝ) < 2 by norm_num))
-  exact deterministic g par conn (incident g conn n) sch hu hA hK is test ne allI cover _ bud
+  obtain ⟨i,best,run,ok⟩ :=
+    deterministic g par conn (incident g conn n) sch hu hA hK is test ne allI cover _ bud
+  exact ⟨i,best,run,fun m Y h Z => (ok m Y h Z).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (factor_le vs (by omega)) (by norm_num)) (value_pos g conn hu Z).le)⟩
 
 end UniformCut.RealCut

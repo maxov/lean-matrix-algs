@@ -32,30 +32,39 @@ def forestWidth (G : Network V E) (game : Block) (extra : ℕ) :=
 def forestPrice (b H : ℕ) :=
   pruneRate b (matchRate b+H+274) (479+trimRate b)+installRate b
 
-local notation "width" => G.forestWidth game extra
+omit [DecidableEq E] [DecidableEq V] in
+theorem forest_limit :
+    finishLimit G.hierarchyBase N B ≤ G.forestLimit extra := by
+  unfold forestLimit pruneLimit testLimit pruneBase approxSpace
+  omega
 
-theorem compile_forest
-    (extract : Extracts G.solverGraph B G.tableStart dir width H dst G.matchBase limit game
-      (ForestTables G.solverGraph limit B width)) :
-    G.CompiledUsing (G.forestCode game extra) (forestPrice B H) (G.forestLimit extra) := by
+theorem forest_rows {w : ℕ} (room : G.forestLimit extra < 2^w)
+    (extract : Extracts G.solverGraph B G.tableStart dir w H dst G.matchBase limit game
+      (ForestTables G.solverGraph limit B w)) :
+    BuildRows G.solverGraph G.solverOrder B G.tableStart dir w (forestPrice B H)
+      (G.forestLimit extra) (G.forestCode game extra) := by
   have space := match_space (G := G) (extra := extra)
   have bound' := prune_space (G := G) size
-  apply compile_using (by
-    unfold forestLimit pruneLimit testLimit pruneBase approxSpace
-    omega)
-  intro room
-  have stable : StableAbove (ForestTables G.solverGraph limit B width) limit := forest_stable room
+  have stable : StableAbove (ForestTables G.solverGraph limit B w) limit := forest_stable room
   have transfers := extract.transfersWith stable (fun _ _ h => h.1) G.solver_input
     (split_room (G := G) (extra := 0)) (by omega) (by omega)
   have reply := (transfers.layers
     (transfer_room (G := G) (extra := proposalSpace N M B+extra))
-    (layerWriter (V := V) width dst limit)).replies
-  have trim := cut_trims (G := G) (w := width) (extra := size)
+    (layerWriter (V := V) w dst limit)).replies
+  have trim := cut_trims (G := G) (w := w) (extra := size)
     (trimProposal_spec G.solver_input (regional_space (G := G)))
   have mask := prune_mask (G := G) (extra := size) stable (fun _ _ h => h.1) reply trim
   have sizes : 3 ≤ roundRegs.length := by decide
   exact mask.forest G.solver_input (by
     change bound (G.hierarchyBase+N) N B+3 ≤ _
     omega) room
+
+local notation "width" => G.forestWidth game extra
+
+theorem compile_forest
+    (extract : Extracts G.solverGraph B G.tableStart dir width H dst G.matchBase limit game
+      (ForestTables G.solverGraph limit B width)) :
+    G.CompiledUsing (G.forestCode game extra) (forestPrice B H) (G.forestLimit extra) :=
+  compile_using forest_limit (fun room => forest_rows room extract)
 
 end GraphAlgorithms.Congestion.Network

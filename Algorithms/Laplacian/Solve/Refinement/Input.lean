@@ -53,6 +53,13 @@ theorem answer_eq (F : Factor a.n) :
     answer a F.raw = SparseFactor.iterate F a.A a.b (4*a.bits) :=
   factor_iterate Edges.shiftedLap (task a F.raw) a.A F rfl rfl rfl rfl _
 
+theorem answer_congr {F H : Raw a.n a.n}
+    (same : SparseFactor.run F.ops = SparseFactor.run H.ops) (pivots : F.pivot = H.pivot) :
+    answer a F = answer a H := by
+  have eq : family.action F = family.action H := action_congr same pivots
+  unfold answer Preconditioned.iterate
+  simp only [task, eq]
+
 def stepCost (n m z : ℕ) := 58*n+38*m+34*z+77
 
 theorem loop_bound (F : Raw a.n a.n) :

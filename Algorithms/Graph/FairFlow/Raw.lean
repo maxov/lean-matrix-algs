@@ -38,6 +38,12 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq E]
 
 def rawCells := Edges.graphEnc.encode ⟨_,_,G.indexed⟩
 
+omit [DecidableEq E] in
+theorem rawCells_length : G.rawCells.length = COO.width (Fintype.card E) := by
+  change (G.indexed.cells ++ [Sum.inl (β := ℝ) (Fintype.card V)]).length = _
+  rw [List.length_append,Graph.cells,COO.triples_length]
+  rfl
+
 def preparedCells := Edges.preparedEnc.encode (G.autoBits,Fintype.card V,G.unitCap,
   indices G.liveIndex,(G.normalized.indexedBy G.liveOrder).coords.triples)
 
@@ -63,11 +69,45 @@ structure SignPointers (p q len : ℕ) (s : D) : Prop where
 
 variable [DecidableEq V]
 
-structure Prepared (s : D) : Prop where
+structure Prepared (s : D)
+    (before : ℕ → ℕ ⊕ ℝ := (MatrixAlgorithms.initial G.rawCells).mem) : Prop where
   ptr : SignPointers (COO.height (Fintype.card E)-1) G.tableStart
     (signCount G.autoBits (Fintype.card V)) s
   cells : GenericRAM.OutputsSlice s.mem (COO.height (Fintype.card E)-1) G.preparedCells
-  rest : ∀ i, G.tableStart ≤ i → s.mem i = (MatrixAlgorithms.initial G.rawCells).mem i
+  rest : ∀ i, G.tableStart ≤ i → s.mem i = before i
+
+omit [DecidableEq V] in
+/-- Normalize and locate the sign buffer in the caller's live memory. -/
+theorem prepare_from (src : Source) (x : D)
+    (zero : x.regs 0 = .inl 0) (stored : GenericRAM.OutputsSlice x.mem 0 G.rawCells)
+    (width : inputWidth G.autoBits (Fintype.card V) (Fintype.card E) ≤ src.width) :
+    let b := G.autoBits
+    let n := Fintype.card V
+    let m := Fintype.card E
+    GenericRAM.Algebraic.InputFits src.width G.rawCells ∧
+      (Buffer.after prepareSigns signSlots).size < 2^src.width ∧
+      ∃ d, GenericRAM.ExecWithin src.width prepareSigns x d
+          (71*m+4*b+117) ∧ Buffer.Input src signSlots G.tableStart (signCount b n) d ∧
+        G.Prepared d x.mem := by
+  let b := G.autoBits
+  let n := Fintype.card V
+  let m := Fintype.card E
+  have hk : Fintype.card ↥(live G.cap) ≤ m := Fintype.card_le_of_injective _ Subtype.val_injective
+  have fit := G.normalized_input.sign_fit
+  rw [WordRAM.Fits,zero_add] at fit
+  obtain ⟨hn,hb,wide,room,size⟩ := input_space hk fit
+  have le : 2^inputWidth b n m ≤ 2^src.width := Nat.pow_le_pow_right (by decide) width
+  obtain ⟨d,run,addr,ready,arr,rest⟩ := prepareSigns_spec (src := src) (s := x) G.live_selection
+    zero stored (hn.trans_le le) (hb.trans_le le) (wide.trans_le le) G.indexed_bits
+    (room.trans_le le)
+  have start := Edges.graph_fits G.indexed (hn.trans_le le)
+    (by
+      apply le_trans _ le
+      change COO.width m ≤ 2^inputWidth G.autoBits (Fintype.card V) m
+      unfold signBase at room
+      omega)
+  exact ⟨start,size.trans_le le,d,run,ready,⟨addr,ready.base,ready.len,ready.one⟩,
+    by rw [G.preparedCells_eq]; exact arr,rest⟩
 
 omit [DecidableEq V] in
 theorem prepare_input (src : Source)
@@ -79,27 +119,8 @@ theorem prepare_input (src : Source)
       (Buffer.after prepareSigns signSlots).size < 2^src.width ∧
       ∃ d, GenericRAM.ExecWithin src.width prepareSigns (MatrixAlgorithms.initial G.rawCells) d
           (71*m+4*b+117) ∧ Buffer.Input src signSlots G.tableStart (signCount b n) d ∧
-        G.Prepared d := by
-  let b := G.autoBits
-  let n := Fintype.card V
-  let m := Fintype.card E
-  let x := MatrixAlgorithms.initial G.rawCells
-  have hk : Fintype.card ↥(live G.cap) ≤ m := Fintype.card_le_of_injective _ Subtype.val_injective
-  have fit := G.normalized_input.sign_fit
-  rw [WordRAM.Fits,zero_add] at fit
-  obtain ⟨hn,hb,wide,room,size⟩ := input_space hk fit
-  have le : 2^inputWidth b n m ≤ 2^src.width := Nat.pow_le_pow_right (by decide) width
-  obtain ⟨d,run,addr,ready,arr,rest⟩ := prepareSigns_spec (src := src) (s := x) G.live_selection
-    rfl (initial_slice _) (hn.trans_le le) (hb.trans_le le) (wide.trans_le le) G.indexed_bits
-    (room.trans_le le)
-  have start := Edges.graph_fits G.indexed (hn.trans_le le)
-    (by
-      apply le_trans _ le
-      change COO.width m ≤ 2^inputWidth G.autoBits (Fintype.card V) m
-      unfold signBase at room
-      omega)
-  exact ⟨start,size.trans_le le,d,run,ready,⟨addr,ready.base,ready.len,ready.one⟩,
-    by rw [G.preparedCells_eq]; exact arr,rest⟩
+        G.Prepared d :=
+  G.prepare_from src _ rfl (initial_slice _) width
 
 theorem input_contract (e : V ≃ Fin (Fintype.card V)) :
     let b := G.autoBits
@@ -128,19 +149,20 @@ theorem input_contract (e : V ≃ Fin (Fintype.card V)) :
   exact c
 
 
-def RawOutput (e : V ≃ Fin (Fintype.card V)) (H : ℕ) (y : Exit 24) :=
+def RawOutput (e : V ≃ Fin (Fintype.card V)) (H : ℕ) (y : Exit 24)
+    (before : ℕ → ℕ ⊕ ℝ := (MatrixAlgorithms.initial G.rawCells).mem) :=
   let n := signCount G.autoBits (Fintype.card V)
   y.1 = .inl n ∧
   GenericRAM.OutputsSlice y.2.mem (COO.height (Fintype.card E)-1) G.preparedCells ∧
-  (∀ u, G.tableStart+n ≤ u → y.2.mem u = (MatrixAlgorithms.initial G.rawCells).mem u) ∧
+  (∀ u, G.tableStart+n ≤ u → y.2.mem u = before u) ∧
   SignPointers (COO.height (Fintype.card E)-1) G.tableStart n y.2 ∧
   ∃ t : G.Sample, G.Certificate H t ∧ ∀ i j r v,
     y.2.mem (G.tableStart+(signAddr e i j r v).val) = .inl (t i j r v).toNat
 
 theorem Prepared.output {G : Network V E} {w H : ℕ} {wide : 2^1 < 2^w} {d : D}
-    (h₀ : G.Prepared d) (e : V ≃ Fin (Fintype.card V)) (t : G.Sample) (y : Exit 24)
+    {before : ℕ → ℕ ⊕ ℝ} (h₀ : G.Prepared d before) (e : V ≃ Fin (Fintype.card V)) (t : G.Sample) (y : Exit 24)
     (sample : Buffer.Output ⟨.word,w,1,wide⟩ signSlots G.tableStart d (signLayout G.autoBits e) t y)
-    (ok : G.Certificate H t) : G.RawOutput e H y := by
+    (ok : G.Certificate H t) : G.RawOutput e H y before := by
   obtain ⟨ptr,arr,keep⟩ := h₀
   obtain ⟨out,h⟩ := sample
   refine ⟨out,?_,fun u hu => (h.frame u (.inr hu)).trans (keep u (by omega)),

@@ -54,7 +54,8 @@ theorem select_spec (h : Slots n m k q s) (g : DataAt src dst f s)
     (level : s.regs 21 = .inl j.val) (cap : l.length+2 ≤ capacity m k)
     (space : Space n m k q w) :
     ∃ t, ExecWithin w select s t 29 ∧ Stored n k (l++atLevel src dst f e j) t ∧
-      Slots n m k q t ∧ DataAt src dst f t ∧ t.regs 3 = s.regs 3 := by
+      Slots n m k q t ∧ DataAt src dst f t ∧ t.regs 3 = s.regs 3 ∧
+      ∀ i, limit n m k ≤ i → t.mem i = s.mem i := by
   have wide := space.tests
   have ne (i : Reg) (hi : Live i) : Fixed i := by
     unfold Fixed
@@ -70,7 +71,8 @@ theorem select_spec (h : Slots n m k q s) (g : DataAt src dst f s)
     obtain ⟨t,run,out,keep,rest⟩ := push_spec (s := u) (e := e) d (old.keep rfl rfl)
       (.inl e) rfl edge (by omega) space
     exact ⟨_,⟨7,by decide,.branch_pos (test.trans (by simp)) (move.seq run)⟩,out,
-      d.keep (fun i hi => keep _ (ne i hi)),g.keep rest,keep 3 (by decide)⟩
+      d.keep (fun i hi => keep _ (ne i hi)),g.keep (fun i hi => rest i (.inl hi)),
+      keep 3 (by decide),fun i hi => rest i (.inr hi)⟩
   | succ j =>
     obtain ⟨d,get,x,y⟩ := lookup_spec h g j edge level space
     have fr := Frame.scratch get.within {8,9,10,20} (by decide)
@@ -81,8 +83,9 @@ theorem select_spec (h : Slots n m k q s) (g : DataAt src dst f s)
       (old.keep (fr.reg 16 (by decide)) fr.mem_eq) ((fr.reg 15 (by decide)).trans edge) x y cap space
     exact ⟨_,.branch_neg (test.trans (by simp)) (get.within.seq run),out,
       hd.keep (fun i hi => keep _ (ne i hi)),
-      g.keep (fun i hi => (rest _ hi).trans (fr.mem _ (by simp))),
-      (keep 3 (by decide)).trans (fr.reg 3 (by decide))⟩
+      g.keep (fun i hi => (rest _ (.inl hi)).trans (fr.mem _ (by simp))),
+      (keep 3 (by decide)).trans (fr.reg 3 (by decide)),
+      fun i hi => (rest _ (.inr hi)).trans (fr.mem _ (by simp))⟩
 
 end
 end UniformCut.SparseTests.Owners

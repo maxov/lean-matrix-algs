@@ -13,7 +13,10 @@ open Refinement (cache)
 
 variable {w n m r d R B p k : ℕ} {s : D} {a : Refinement.Problem}
 
-def builder : Block := .seq prepare (.seq Radix.initializeRows (.seq loop Radix.pack))
+def buildFrom (prefixCode : Block) : Block :=
+  .seq prefixCode (.seq Radix.initializeRows (.seq loop Radix.pack))
+
+def builder : Block := buildFrom prepare
 
 def extra (n d : ℕ) := 46+(13+(43+13*(n+1)+46*d))+4*n
 
@@ -67,35 +70,42 @@ theorem buffer_fits (hw : Wide n m r p k w) :
   change base G b p r+(n+1+2*Discrete.limit n m r k) < 2^w
   omega
 
-theorem builder_spec {u : Words.State} (hr : 0 < r) (hw : Wide n m r p k w)
-    (written : Supplied G b p r k u)
-    (budget : (Discrete.run G hr (symbols G b p r k u)).1.draws ≤ Discrete.limit n m r k) :
-    let y := Discrete.run G hr (symbols G b p r k u)
-    let a := problem G b p
+/-- Both a singular problem and a loaded shifted problem use the same
+streaming elimination loop once their respective prefixes have run. -/
+theorem buildFrom_spec {shift : Vec n} (nn : ∀ i, 0 ≤ shift i)
+    (hr : 0 < r) (hw : Wide n m r p k w)
+    (ω : ℕ → Fin (Discrete.alphabet n m r k)) {prefixCode : Block} {start s : D}
+    (pre : ExecWithin w prefixCode start s
+      (prepTime n+(46+(13+(43+13*(n+1)+46*Discrete.limit n m r k)))))
+    (zero : s.regs 0 = .inl 0)
+    (data : OutputsSlice s.mem 0 (Refinement.enc.encode ⟨⟨⟨n,m,G,shift⟩,b⟩,p⟩))
+    (num : s.mem (cache ⟨⟨⟨n,m,G,shift⟩,b⟩,p⟩) = .inl r)
+    (tape : Source (layout ⟨⟨⟨n,m,G,shift⟩,b⟩,p⟩ r) ω (Discrete.limit n m r k) 0 s)
+    (budget : (Discrete.path ω Fin.succ (Elim.setupNonneg G shift nn r hr)).1.draws ≤
+      Discrete.limit n m r k) :
+    let y := Discrete.path ω Fin.succ (Elim.setupNonneg G shift nn r hr)
+    let a : Refinement.Problem := ⟨⟨⟨n,m,G,shift⟩,b⟩,p⟩
     ∃ t, ∃ F : Raw n n,
-      ExecWithin w builder (initial G b p r k u) t
+      ExecWithin w (buildFrom prefixCode) start t
         (Radix.allowance n m r + extra n (Discrete.limit n m r k) + 274*y.1.draws + 7*y.2 - 1) ∧
       Represents y.1 F ∧ slice 7 resultEnc w ⟨n,F⟩ t ∧
       OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
       OutputsSlice t.mem (cache a) (Refinement.packed a F) ∧ t.regs 0 = .inl 0 ∧
       F.ops.length ≤ (n+1)*((m+n)*r) := by
-  let a := problem G b p
+  let a : Refinement.Problem := ⟨⟨⟨n,m,G,shift⟩,b⟩,p⟩
   let x := layout a r
-  let y := Discrete.run G hr (symbols G b p r k u)
+  let y := Discrete.path ω Fin.succ (Elim.setupNonneg G shift nn r hr)
   let d := Discrete.limit n m r k
-  let A := Schur.grounded G 0 (fun _ => le_rfl)
+  let A := Schur.grounded G shift nn
   let L := Elim.split A r hr
   have cap : L.length ≤ (m+n)*r := split_size A r hr
-  obtain ⟨_,low,large,mul⟩ := width_limits hw
-  obtain ⟨wide,old,fit,square⟩ := Radix.space a r low
-  obtain ⟨s,pre,zero,data,num,tape⟩ := prepare_spec G b p
-    (B := Discrete.bits n m r k) (d := d) (t := u) written wide old fit (min_le_left _ _) large mul
+  obtain ⟨wide,old,fit,square⟩ := Radix.space a r (width_limits hw).2.1
   obtain ⟨v,init,h,mem⟩ := Radix.initialize_with (a := a)
-    (source := Source x (symbols G b p r k u) d 0) (fun _ => le_rfl) hr zero data num
+    (source := Source x ω d 0) nn hr zero data num
     (fun _ f => tape.keep f) wide old fit
   obtain ⟨g,j,run,head,out,sz,mg,pay⟩ := loop_spec h square (le_refl n) cap fit budget
   obtain ⟨t,F,pack,rep,stored,ret,z,rest⟩ := Radix.pack_spec (a := a) (r := r) head out sz fit
-  refine ⟨_,F,(pre.within.seq (init.seq (run.seq pack))).mono ?_,rep,result_slice ret stored ?_,
+  refine ⟨_,F,(pre.seq (init.seq (run.seq pack))).mono ?_,rep,result_slice ret stored ?_,
     keepSlice data ?_,stored,z,rep.length.trans sz⟩
   · have ph : potential L (Elim.active n) ≤ 2*L.length := handshake L _
     change j+credit (Elim.initial L) ≤ 19*potential L (Elim.active n)+loopTime n y.1 y.2 at pay
@@ -125,6 +135,26 @@ theorem builder_spec {u : Words.State} (hr : 0 < r) (hw : Wide n m r p k w)
   have fi : i < first x := by omega
   have pi : i < x.pool := by omega
   exact (rest i hi).trans ((mg i fi).trans (mem i pi))
+
+theorem builder_spec {u : Words.State} (hr : 0 < r) (hw : Wide n m r p k w)
+    (written : Supplied G b p r k u)
+    (budget : (Discrete.run G hr (symbols G b p r k u)).1.draws ≤ Discrete.limit n m r k) :
+    let y := Discrete.run G hr (symbols G b p r k u)
+    let a := problem G b p
+    ∃ t, ∃ F : Raw n n,
+      ExecWithin w builder (initial G b p r k u) t
+        (Radix.allowance n m r + extra n (Discrete.limit n m r k) + 274*y.1.draws + 7*y.2 - 1) ∧
+      Represents y.1 F ∧ slice 7 resultEnc w ⟨n,F⟩ t ∧
+      OutputsSlice t.mem 0 (Refinement.enc.encode a) ∧
+      OutputsSlice t.mem (cache a) (Refinement.packed a F) ∧ t.regs 0 = .inl 0 ∧
+      F.ops.length ≤ (n+1)*((m+n)*r) := by
+  obtain ⟨_,low,large,mul⟩ := width_limits hw
+  obtain ⟨wide,old,fit,_⟩ := Radix.space (problem G b p) r low
+  obtain ⟨s,pre,zero,data,num,tape⟩ := prepare_spec G b p
+    (B := Discrete.bits n m r k) (d := Discrete.limit n m r k) (t := u) written
+    wide old fit (min_le_left _ _) large mul
+  exact buildFrom_spec G b p (shift := 0) (fun _ => le_rfl) hr hw
+    (symbols G b p r k u) pre.within zero data num tape budget
 
 end
 end GraphAlgorithms.Elim.Incidence.Machine.Stream

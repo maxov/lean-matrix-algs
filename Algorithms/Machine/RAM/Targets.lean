@@ -56,3 +56,13 @@ theorem TargetsFrom.next {k : M.Config} {p : Program M r} {x y : State M r}
     simp only [Outcome.continue] at go <;> split at go <;> grind
 
 end RAMLib
+
+namespace RAMLib
+open Cslib.GenericRAM
+
+theorem assemble_no_halt {M : Model} {r : ℕ} (c : Code M r) (pc : ℕ) (out : Fin r) :
+    Instr.halt out ∉ c.assemble pc := by
+  induction c generalizing pc <;>
+    simp_all [Code.assemble,Cslib.Program.Code.assemble]
+
+end RAMLib

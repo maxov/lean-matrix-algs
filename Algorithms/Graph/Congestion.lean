@@ -5,6 +5,7 @@ import Algorithms.Graph.Congestion.EngineSeal
 import Algorithms.Graph.Congestion.GraphHierarchy
 import Algorithms.Graph.Congestion.Positive
 import Algorithms.Graph.Congestion.Prepare
+import Algorithms.Graph.Congestion.Quality
 import Algorithms.Graph.Congestion.RegionDraw
 import Algorithms.Graph.Congestion.Theory
 import Algorithms.Graph.Congestion.WeightColumn

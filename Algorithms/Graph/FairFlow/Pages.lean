@@ -32,7 +32,9 @@ theorem restoreCells_report (c : ℝ) (z : Finset V × (↥(live G.cap) → ℝ)
 
 variable {G} {e : V ≃ Fin (Fintype.card V)} {H : ℕ} {y : RAMLib.Online.Flat.Exit 24}
 
-theorem RawOutput.compact (h : G.RawOutput e H y) :
+variable {before : ℕ → ℕ ⊕ ℝ}
+
+theorem RawOutput.compact (h : G.RawOutput e H y before) :
     let p := COO.height (Fintype.card E)-1
     let k := Fintype.card ↥(live G.cap)
     y.2.mem p = .inl G.autoBits ∧ y.2.mem (p+1) = .inl (Fintype.card V) ∧
@@ -47,7 +49,7 @@ theorem RawOutput.compact (h : G.RawOutput e H y) :
   rw [index_length] at split
   exact ⟨cells.1,cells.2.1,cells.2.2.1,split⟩
 
-theorem RawOutput.pages (h : G.RawOutput e H y) :
+theorem RawOutput.pages (h : G.RawOutput e H y before) :
     let p := COO.height (Fintype.card E)-1+3
     let k := Fintype.card ↥(live G.cap)
     OutputsSlice y.2.mem p (indexEnc.encode (indices G.liveIndex)) ∧

@@ -6,6 +6,8 @@ import Algorithms.Matrix.Freivalds
 import Algorithms.Matrix.Indexed.AnchorLevel
 import Algorithms.Matrix.Indexed.BitGather
 import Algorithms.Matrix.Indexed.ChargeRows
+import Algorithms.Matrix.Indexed.ColumnCounts
+import Algorithms.Matrix.Indexed.Encode
 import Algorithms.Matrix.Indexed.FillWord
 import Algorithms.Matrix.Indexed.GroupPairs
 import Algorithms.Matrix.Indexed.GroupSum
@@ -14,8 +16,10 @@ import Algorithms.Matrix.Indexed.MarkCompact
 import Algorithms.Matrix.Indexed.MaskedCopy
 import Algorithms.Matrix.Indexed.OwnerTable
 import Algorithms.Matrix.Indexed.PackGroup
+import Algorithms.Matrix.Indexed.Reduce
 import Algorithms.Matrix.Indexed.Restore
 import Algorithms.Matrix.Indexed.RestrictScan
+import Algorithms.Matrix.Indexed.RowRanks
 import Algorithms.Matrix.Indexed.ScaledScatter
 import Algorithms.Matrix.Indexed.ScatterFlags
 import Algorithms.Matrix.Indexed.ScatterRanks
@@ -23,6 +27,7 @@ import Algorithms.Matrix.Indexed.SelectedScan
 import Algorithms.Matrix.Indexed.Stream
 import Algorithms.Matrix.Operator
 import Algorithms.Matrix.Order.MaskedSplit
+import Algorithms.Matrix.Order.MedianAt
 import Algorithms.Matrix.Order.MedianTail
 import Algorithms.Matrix.Order.SplitOrder
 import Algorithms.Matrix.Rational.Pair
@@ -31,6 +36,7 @@ import Algorithms.Matrix.RowMajor.Arithmetic
 import Algorithms.Matrix.RowMajor.Backfill
 import Algorithms.Matrix.RowMajor.SampleTrace
 import Algorithms.Matrix.RowMajor.Trace
+import Algorithms.Matrix.RowMajor.Transfer
 import Algorithms.Matrix.Sparse
 import Algorithms.Matrix.Theory
 import Algorithms.Matrix.Vector

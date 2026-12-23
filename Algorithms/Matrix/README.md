@@ -83,6 +83,10 @@ The [client tutorial](../../Tests/Matrix/Tutorial.lean) compiles (x − y)²y².
 | `List.sum` | List of n reals | One real at address zero | ≤ 6n + 9 |
 | `Extrema.minimum`, `Extrema.maximum` | Nonempty vector of length n | An extremal value at address zero | ≤ 7n + 2 |
 
+[ColumnCounts.spec](Indexed/ColumnCounts.lean) counts occurrences of one label in every column of a row-major table. The count takes $4n+13kn+7$ instructions on $k$ rows and $n$ columns.
+
+[Kernel.histogram_spec and Kernel.gatherSum_spec](Indexed/Reduce.lean) use resident arrays with independent base addresses. For $z$ entries and $n$ buckets, counting takes $4n+10z+7$ instructions. Summing values gathered by a second index array takes $4n+13z+7$. Both routines clear the destination and write only inside it.
+
 Each list has its own length word. [Indexed.GatherScatter](Indexed/GatherScatter.lean) proves both bounds in the number of requests, including repeated indices. Gather reads each index before overwriting it. The [kernel](Indexed/Kernel.lean) can also write to a separate destination. [Indexed.Scatter](Indexed/Scatter.lean) reads the **current** destination for each addition, so duplicates accumulate. The [checks](../../Tests/Matrix/Vector/Indexed.lean) include the case of a full 256-cell address space with no updates.
 
 [Vector.Total](Vector/Total.lean) and [Vector.Dot](Vector/Dot.lean) use the same read-only reduction loop. Its element block must preserve the accumulator in register 11. The program charges for evaluating an element, adding it, advancing the counter, the loop test and the back jump.

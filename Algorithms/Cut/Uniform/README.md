@@ -1,20 +1,33 @@
 # Uniform sparsest cut by pricing random walks
 
-The reference controller gives an $O(\sqrt{\log n})$ approximation under the graph assumptions below. Start with [RAM.reference](Reference/Policy.lean) for the repository's edge-list graphs or [Work.reference](Reference/Theory/Results.lean) for arbitrary finite vertex and edge types. The [measured controller](Complexity/Theory/Complete.lean) has a separate near-linear work bound conditional on efficient graph primitives.
+Start with [RAM.Family.verified](Family/Bounds.lean). For the edge-list graphs described below, Lean proves an $O(\sqrt{\log n})$ approximation with failure probability at most $n^{-3}$. The same [program](Family/Code.lean) and clock serve every eligible input of the given dimensions. The program reads the weighted edges, constructs a hierarchy, plays the adaptive game and returns a pointer to the winning mask. A timeout, a fault or a mask without the guarantee counts as failure.
 
 ```lean
-import Algorithms.Cut.Uniform.Reference.Policy
-import Algorithms.Cut.Uniform.Score.List
-import Algorithms.Cut.Uniform.Complexity.Theory.Complete
+import Algorithms.Cut.Uniform
 open UniformCut
 
-#check RAM.reference
-#check RAM.scoreList_work
-#check Work.measured
+#check RAM.Family.verified
+#check RAM.Family.correct
+#check RAM.Family.program_length
+#check RAM.Family.word_width
+#check RAM.Hierarchy.complete
+#check RAM.preprocess_run
+#check RAM.Hierarchy.build
+#check RAM.Hierarchy.numerical
+#check RAM.Hierarchy.firstTurn
+#check RAM.numerical
+#check RAM.Numerical.risk
+#check RAM.priced
+#check RAM.FromRows
+#check RAM.RateLoop.call
+#check RAM.PricedState.schedule
 ```
 
 | Question | Declaration | What Lean checks |
 |---|---|---|
+| Which output has the guarantee? | [RAM.Numerical.controller](Game/NumericalRisk.lean) | The output of [Numerical.step](Game/NumericalRun.lean) iterated to the turn cap. For a valid layout and routing family the probability of timeout or a bad cut is at most $3n^{-c}$. |
+| How do the actual partition rows enter the game? | [RAM.online](Reference/Online.lean) | A successful exit supplies the rows, sparse packing input and routing bound. Faults and timeouts count as failures. The theorem covers both the continuous and finite-bit reference laws. |
+| What does the checked solver buy us? | [RAM.RateLoop.call](Solver/RateCall.lean) | From legal mixed prices and scaling, the rate and walk solves certify the sweep and update branches with failure at most $(\mathrm{iters}+1)4/k$. |
 | Do we obtain an approximation without a routing oracle? | [Work.reference](Reference/Theory/Results.lean) | For each input graph and each natural $c$, one causal policy on all tapes has failure probability at most $n^{-c}$. It uses singleton cuts and at most $5n^{39}$ outer calls. |
 | How much does that policy cost? | [Work.reference_measured](Reference/Theory/SingleWork.lean) | Under polynomial prices for setup and each solve, a polynomial work bound holds on every tape. |
 | How does randomized preparation affect the final guarantee? | [RAM.generated](Reference/Generated.lean) | With b = 12 bits(n), the combined failure bound is 2⁻ᵇ + n⁻ᶜ. The controller uses the generated family on every preparation tape. On successful preparation, the same theorem supplies [construction traces](../../Graph/Congestion/Construction.lean) under the stated prices. |
@@ -109,7 +122,7 @@ $$
 
 The witness $U$ may depend on $d$ and $S$. This is `CutCertificate.Covers`. The proof of `Start.comparison` rescales the centered indicator to obtain the starting bound $H_0\le K\,\mathrm{OPT}$.
 
-With $A=3\sqrt{\log(2n)}$, set $C=(1+n^{-3})\,8528 A$. After clipping and comparison with the fallback cut in the original graph, `RealCut.Accurate` means that the returned cut $Z$ satisfies **simultaneously** for every nontrivial $S$
+Write $b=1+\lfloor\log_2 n\rfloor$. The [arithmetic parameters](Analysis/Theory/Parameters.lean) are $\ell=7b/10$ and $A=(\lfloor38\sqrt b\rfloor+1)/16$. Lean proves $\log n\le\ell$, $8\ell\le A^2$ and $A\le 3\sqrt{\log(2n)}$. Set $C=(1+n^{-3})\,8528 A$. After clipping and comparison with the fallback cut in the original graph, `RealCut.Accurate` means that the returned cut $Z$ satisfies **simultaneously** for every nontrivial $S$
 
 $$
 \phi(Z)\le C\phi(S),\qquad \sigma(Z)\le 2C\sigma(S).
@@ -122,7 +135,7 @@ The constants are loose. The noisy update gives capped score 258. The proof uses
 For a game parameter $K_g$, let $N$ count all tests, including the individual edge tests. A sweep halves the incumbent without resetting the weights or consuming an update. An update consumes one label. The cap in `Observed.limit` is
 
 $$
-L=\lceil K_g^2\log(2N)\rceil+\lfloor\log_2 K_g\rfloor.
+L=\lceil K_g^2\lceil\log_2(2N)\rceil\rceil+\lfloor\log_2 K_g\rfloor.
 $$
 
 1. **Fix the walk before sampling.** The Gaussian power test uses a centered unit direction witnessing a small gap. The Gaussian projection bound and Markov's inequality control a miss. For an edge, stability makes the measured drop a multiple of a standard Cauchy variable. The proof controls the two tails of the sample median separately. Edges may share probes.
@@ -153,12 +166,76 @@ The slower reference uses $K_g=1+2m^2n^7$. With setup and each solve charged at 
 
 [SparseTests/Union.lean](SparseTests/Theory/Union.lean) checks that one good family suffices in a union and that the level counts add. `Work.capped` uses exponent $c+2$ separately for the cut analysis, setup failure and exhausted solves, leaving total failure at most $n^{-c}$. It takes a fixed valid layout and routing guarantee. An implementation must also supply the stated setup and conditional trial bounds, a measurable failure event, causality and a valid trace when these components succeed. It need not provide a trace on aborted runs.
 
-## Scope and remaining obligations
+## From the online hierarchy to a cut
 
-- The reference construction is mathematical and uses classical choice, real arithmetic and exact solves on rounded inputs. It supplies its own policy and probability law. The project does not extract executable near-linear software.
-- [Work.generated](Reference/Theory/Generated.lean) supplies the fast theorem with a random hierarchy, with separate preparation and controller failure bounds. A second construction supplies the family from [Work.hierarchy](Reference/Theory/BottomUp.lean). The [setup bound](Reference/Theory/Setup.lean) charges randomized construction under explicit fair-flow, local processing and remaining setup prices. See the [paper and proof map](../../../docs/CONGESTION.md).
-- [Solver/RateWalk.lean](Solver/Theory/RateWalk.lean) and [Rounding/Precision.lean](Rounding/Theory/Precision.lean) turn relative energy guarantees into legal rates and residuals. For $p\ge b$ and right-hand side norm at most $2^{pj}$, the sufficient relative accuracy in the stated systems is $2^{-p(92+j)}$. [The sampled program](Solver/PaperSolve.lean) meets these tolerances on individual systems. The adaptive trace still needs a conditional sampling law, a timeout mechanism and composition with the other RAM kernels.
-- The model assumes unit-cost scalar operations and ideal real samples. Bounds on input codes and solver tolerances do not establish total bit complexity or provide a finite-bit sampler.
+1. [RAM.preprocess_run](Rounding/Run.lean) starts at the original weighted graph. A [descending Kruskal scan](../../Graph/Connectivity/Search.lean) finds the last successful union. A second scan uses only strictly heavier edges and writes the component of the first physical vertex as the fallback mask. This agrees with the [threshold certificate](Rounding/Theory/Bottleneck.lean), including ties. The [capacity pass](Rounding/Pass.lean) saves clipped capacities separately and replaces the working weights with rounded ones. Standalone preprocessing takes at most $15+512(n+m)\,\mathrm{bits}(n)$ instructions through halt.
+2. [RAM.Hierarchy.build](Reference/Hierarchy.lean) runs the preceding work, the [online hierarchy](../../Graph/FairFlow/Pipeline.lean), and [owner packing](Routing/PackRows.lean) on one memory. [Row histograms](../../Matrix/Indexed/RowHistogram.lean) count the occurrences of each label at each level. A [rank scan](../../Machine/Traversal/Rank.lean) numbers exactly the groups with counts strictly between zero and $n$. [Routing.Partitions.number_rows](Routing/OwnerRows.lean) proves agreement with the numbering used for routing. [Owners.choose_spec](SparseTests/Owners/Incumbent.lean) counts each side using the owner labels and sums its clipped boundary weights using the packed coordinates. It divides by the smaller side size and returns the first minimum in register 8. The machine keeps its expansion in register 19 and [recovers the indicator](SparseTests/Owners/Mask.lean) in the old score buffer. Registers 17 and 18 retain the test count and the coordinate pointer. [Pricing.first_spec](SparseTests/Pricing/First.lean) initializes a unit weight for every edge and test. It copies the weights, clipped capacities and coordinates into a private pricing region. The fallback mask, original graph, clipped capacities and unnormalized weights remain available. Register 3 points to the price vector.
+3. [Grid.sample](Trials/Theory/Finite.lean) replaces the rounded Gaussian and Cauchy tape by a fixed number of fair bits. For $L$ draws at precision $r$ the budget is $(54r+3)n(1+72r)L+a+1$ bits. The additional failure probability is at most $2^{-a}$. The [finite observation lemma](../../Foundations/Probability/Observation.lean) uses exact probabilities for the full buffer.
+4. [RAM.priced](Reference/Deadline.lean) takes $c=5$, $d=820$ and $a=5\,\mathrm{bits}(n)$. The reference failure bound plus an allowance of $n^{-5}$ for solver failures is at most $n^{-3}$. The exponent $d$ absorbs explicit constants in the work bounds, including [the deadline per solve](Reference/Deadline.lean). The reference engine still uses exact solves.
+
+## Numerical calls
+
+[RAM.Adaptive.solves](Solver/Adaptive.lean) gives an adaptive sequence of $Q$ legal requests a joint failure bound of $n^{-c}$ with $k=4Qn^c$. Each request selects its own elimination supply law. [RAM.runChecked](Solver/Clocked.lean) uses the [bounded interpreter](../../Machine/RAM/ClockSlice.lean) and [decodes the accepted vector](../../Laplacian/Solve/Refinement/Decode.lean). A fault, timeout or negative verdict returns no vector.
+
+[RAM.binary_checked](Solver/Stream.lean) runs the [fair-bit generator](../../Laplacian/Variants/Grid/Shifted.lean) followed by a [fixed 25-register program](../../Laplacian/Variants/Grid/Checked.lean). The consumer decodes the compact buffer, builds the factor, refines the solution and returns the vector and residual verdict. The $4/k$ failure bound covers spectral error, excess draws, excess scans and finite-grid rounding. [RAM.stream_eq](Solver/Stream.lean) identifies the decoded output with the indexed call on the same successful buffer. [RAM.stream_width and RAM.ticket_and_solve](Reference/Tickets.lean) give the width and time budgets at the cut algorithm's precision.
+
+[RAM.RateLoop.call](Solver/RateCall.lean) starts from the price, scaling and degree equations. The [occupation iteration](Solver/RateLoop.lean) takes rounded square roots of the returned vectors to form the next diagonal. The resulting rates fix the walk system. Its success guarantee holds simultaneously for all bounded right-hand sides, so one new supply suffices for the whole [power iteration and probe batch](Solver/WalkCall.lean). The proof covers both exact ticket bins and the finite binary grid. It covers every sweep hit and supplies miss and median certificates when all tests fail.
+
+[RAM.PricedState.turn](Solver/PricedState.lean) derives those equations from the live weights, incumbent and sparse price pass. [RAM.PricedState.schedule](Solver/Schedule.lean) applies this to the owner layout in `RAM.FromRows`. The bound $N(\mathrm{iters}+1)\le Q$ counts distinct random supplies. Each walk supply can be reused for multiple solves. The theorem bounds the risk of a failed numerical certificate at any turn by $n^{-c}$ for every adaptive state transition. The controller remains responsible for choosing the correct transition.
+
+[RAM.WalkCall.Branches.original](Solver/RoundedWalk.lean) handles the same rounded Gaussian and Cauchy inputs as the reference game. The grid contributes at most half the norm tolerance because $4n\le(n+1)^2$. The other half accommodates the checked solve. [Grid.transportMiss and Grid.transportBatch](Rounding/Theory/Transport.lean) transfer the certificates to the original draw while preserving the active median samples. The input norm bound follows from the existing oversized-draw test.
+
+## Arithmetic on the machine
+
+[Scales.spec](Rounding/Scales.lean) uses the vertex count to compute $\ell$ and $A$ in at most $200+15b$ instructions. [Counters](Rounding/Counters.lean) computes the label count, the first power of two strictly greater than $K_g$ by its exponent, and the number of rate solves. The real logarithm occurs in the analysis.
+
+For a solve at $s$ bits of relative accuracy, [RateLoop.next_occupation](Solver/Occupation.lean) uses $4s+1$ bisections per entry. It overwrites the checked vector with lower dyadic square roots. [SDD.rate_rounded](Solver/Theory/RateRounding.lean) proves that squaring those entries yields an effective answer with relative energy error at most $2\cdot 2^{-s}$. [The precision bound](Rounding/Theory/Precision.lean) leaves this margin. At the game precision $p$ with $s=105p$, the pass takes at most $4000np$ instructions.
+
+## Numerical controller
+
+[RAM.Numerical.decideTurn](Game/Numerical.lean) reads the rates and checked solver results. It uses the first successful power test for a sorted sweep or computes medians and updates the weights. After the last update the incumbent stays fixed. [Numerical.replay](Game/NumericalRun.lean) proves that an entire sequence of successful transitions gives an observed trace, including the explicit timeout outcome.
+
+Each turn draws the elimination supplies using the systems determined by the current state. The walk is fixed before a [fresh batch of independent coordinates](Trials/Theory/ProbeLaw.lean). The sampling error and the probability of an unsafe or oversized draw sum to at most $5/2^p$ at precision $p$. [Numerical.budget](Game/NumericalRisk.lean) combines this with the solve risk over all turns. [Numerical.risk](Game/NumericalRisk.lean) tests the actual returned side after comparison against the fallback.
+
+[RAM.probe_source](Reference/ProbeBudget.lean) generates $n(1+72p)$ words of $59p+5$ bits each. The [decoder](Trials/Decoder/Run.lean) replaces them in place with one Gaussian row followed by $72p$ Cauchy rows. Each coordinate takes $54p+3$ bisections. The [CDF formulas](../../Machine/Approximation/CDF.lean) evaluate integrated power series with an absolute error of at most $2^{-(59p+5)}$. Only the true CDF needs to be monotone. Both machines halt within a [combined budget](Trials/Decoder/Cost.lean) of $10^{11}np^4$ instructions. The equality of expectations holds for any continuation that reads the resulting draw.
+
+[RAM.numerical](Reference/Numerical.lean) charges one for a failed hierarchy and uses the numerical risk on each successful exit. It uses the finite binary solver law, $c=5$ and $d=820$. The overall bound follows from $1/(4n^3)+3/n^5\le 1/n^3$. [RAM.solverReservation_le](Reference/Numerical.lean) reserves the bit source and a full consumer deadline for every rate solve, power step and probe, including those skipped on early exits.
+
+[RAM.Hierarchy.numerical](Reference/PreparedGame.lean) uses the partitions that produced the packed coordinates. [Board.physical](Game/Physical.lean) indexes the graph, clipped weights, fallback and all tests in memory order. It transports both approximation bounds back to the original vertices. [Live.first](Reference/Physical.lean) proves that the returned index is exactly the starting test of this game, including on ties. The [selection pass](SparseTests/Owners/Opening.lean) takes $4m+30q+13z+10kn+45$ instructions for $k$ levels, $q$ tests and $z$ packed entries. Saving the score and materializing the mask add $4n+13kn+16$ instructions. The theorem counts a failed setup at full loss and bounds the setup deadline through halt by $(n+m)\,\mathrm{bits}(n)^{820}$. The exponent absorbs explicit constants. The deadline includes initialization, pricing, rate assembly and writing the first request. The program halts before sampling solver tickets.
+
+[Live.prices](Reference/Physical.lean) identifies the returned vector with the initial prices of the numerical game. On a later turn [Board.price](Game/Pricing.lean) takes the live weights of that turn. The [transfer](SparseTests/Pricing/Run.lean) and [private call](SparseTests/Pricing/Private.lean) together cost at most $7(m+q)+7m+14z+45+10(18(m+q)+13m+48z+70)+6$ instructions. This leaves every original weight available for the next update.
+
+[Board.Ready](Reference/RateInputs.lean) places the scaled capacities, rate weights and half-degrees above the pricing region. [Assembly.preserve_spec](Solver/Assembly/Preserve.lean) keeps the test index, price pointer, score and existing arrays available in at most $257+15b+45m+12n$ instructions. [Board.Loaded](Reference/FirstRequest.lean) additionally records the complete input of the first checked solve, with the precision and residual threshold used by the numerical game. This takes at most $21m+38n+85$ more instructions, including initialization of the occupation vector. The [four-vertex example](../../../Tests/Cut/Uniform/OwnerRows.lean) checks both budgets.
+
+[Assembly.request_spec](Solver/Assembly/Request.lean) handles any rate iteration. It replaces the occupation vector by its reciprocal and scales the degree vector to form the right-hand side. The [checked request writer](../../Laplacian/Variants/Grid/Request.lean) uses the [seven-register record writer](../../Machine/Record/Prefix.lean) to encode the graph, diagonal, right-hand side, precision, grid parameters and threshold. Its writes stop before the random pool.
+
+[RAM.Hierarchy.firstTurn](Reference/FirstTurn.lean) replaces the setup halt with the [rate loop](Solver/Iterations.lean) using [Placed.extend](../../Machine/Randomness/Online/Extend.lean). A [compact word table](../../Machine/Randomness/Online/WordTable.lean) supplies each checked solve directly from one-bit queries. Each new diagonal depends on the preceding rounded output. The [conditional tape rule](../../Machine/Randomness/Online/Tape.lean) accounts for that dependence. [Board.Rated](Reference/Rated.lean) identifies the final occupation vector in memory and preserves the incumbent, prices and graph arrays.
+
+The [loop budget](Reference/RateBudget.lean) is $(n+m)\,\mathrm{bits}(n)^{105}$ instructions. The [walk-weight pass](Reference/WalkWeights.lean) uses the [unsigned incidence kernel](../../Graph/Incidence/WeightedAt.lean) to multiply each edge weight by the sum of its endpoint occupations. The [joint sampler](Solver/Walk/Fresh.lean) draws the shared solver table before the independent probes. The [online decoder](Trials/Decoder/Online.lean) uses six of the nine sampling registers and 38 scratch cells. Including setup, sampling, power iteration, either branch and halt gives $(n+m)\,\mathrm{bits}(n)^{821}$. With probability at least $1-n^{-3}$ the program reaches that halt with a sound occupation vector, a solver supply valid for every bounded right-hand side and a safe probe batch. The [completed state](Reference/Branch.lean) agrees with the numerical game after one turn. [Pending.generate_spec](Reference/TurnInputs.lean) uses the same joint law as the numerical game. A timeout or fault counts as failure. The returned register still contains the initial index. Read the new cut from the incumbent mask.
+
+[Walk.call_spec](Solver/Walk/Call.lean) accepts a new bounded right-hand side, writes a checked request and [restores the solver’s private copy](../../Laplacian/Variants/Grid/Restore.lean) of the ticket table. This preserves the master copy, so every call agrees with the same numerical solve function. The call can be used by both the power iteration and the sketch loop.
+
+[Sampled.power](Reference/Power.lean) copies and centers the Gaussian row. Each [power step](Solver/Walk/Step.lean) solves the shifted system, reads back the rounded vector and centers it in place. The [stopping test](Solver/Walk/Test.lean) computes the energy and squared norm of this vector using [resident arrays](../../Graph/Incidence/Rayleigh.lean). It requires a positive norm and accepts equality. The [first-hit loop](Solver/Walk/Loop.lean) uses [scanUntil](../../Machine/Algebraic/FirstHit.lean) to certify the failed tests before each solve. Only these reached inputs need a norm bound. The [budget](Reference/PowerBudget.lean) charges all $6p$ possible iterations and preserves the original joint failure allowance.
+
+[Powered.sweep](Reference/Sweep.lean) uses scaled capacities and the first passing vector. The graph library [interleaves the edge columns](../../Graph/Energy/Encode.lean), [runs the ordered sweep](../../Graph/Sweep/Resident.lean) in the solver’s scratch region and copies its mask back. [Powered.choice](Reference/SweepChoice.lean) identifies the side with the numerical transition, including the tie rule.
+
+[Powered.fast](Reference/Update.lean) runs on a miss. The [probe loop](Solver/Walk/Batch.lean) reads each Cauchy row, reuses the walk solve function and stores one column of edge samples. [Upper medians](../../Matrix/Order/MedianAt.lean) feed the [weight update](SparseTests/Pricing/Update.lean). The [rational quality parameter](../../Graph/Congestion/Quality.lean) is exact. The number of tests is read at runtime. The [persistent state](Reference/Position.lean) records the cut, weights, packed tests, fallback and both capacity arrays. The [turn budget](Reference/BranchBudget.lean) charges the more expensive of the two branches.
+
+## From the first turn to the returned mask
+
+[Playing.run](Reference/Controller.lean) uses the [adaptive loop rule](../../Machine/Randomness/Online/AdaptiveLoop.lean). The [initial count](Reference/Countdown.lean) comes from the number of edges, the number of packed tests and the hierarchy quality. A sweep preserves the count. A weight update consumes one label. When labels remain, [Position.reprice](Reference/Reprice.lean) scores the current side, computes prices and assembles the next solver request. The trace theorem rules out exhausting the proof budget while labels remain.
+
+[Position.compare](Reference/Decide.lean) uses the [resident graph scorer](../../Graph/Cut/Resident.lean) twice with the original capacities. It retains the incumbent on ties. Register 8 returns the address of the selected mask. [Hierarchy.Answer](Reference/Answer.lean) relates its cells to a valid side in the input vertex order and gives both approximation bounds against every valid side.
+
+[Hierarchy.complete](Reference/Complete.lean) verifies a branch specialized to the capacity scale. The [sign phase](../../Graph/FairFlow/SignPhase.lean) reads that scale from the normalized graph. All clipped capacities are positive, so the [compiler](../../Graph/FairFlow/Compiler.lean) can use the full edge set. The [selector](../../Machine/Randomness/Online/Dispatch.lean) enters the matching branch. [Family.correct](Family/Run.lean) uses the common deadline $(n+m)\,\mathrm{bits}(n)^{2594}$ and at most nine extra workspace cells beyond the deadline bound. The exponents are conservative bounds in the exact-real RAM model.
+
+## Program length and word width
+
+[Family.verified](Family/Bounds.lean) puts the approximation, failure and resource guarantees together. Write $b=1+\lfloor\log_2 n\rfloor$. Two constants independent of the dimensions and edge weights bound the emitted program length by $C b^2$ instructions and the address width by $D b$ bits. The instruction count includes the halt. Field cells still store exact real numbers.
+
+The selector has $13b+1$ branches. Each [branch](Family/Sizes.lean) contains at most $b$ unrolled [rate calls](Family/PlaySize.lean). The hierarchy builder, adaptive turns, power iterations and probe batches use runtime loops. The [exchange compiler](../../Machine/Algebraic/Exchange/Size.lean) preserves instruction count when a memory region moves.
+
+The [hierarchy](Family/Storage.lean) and [numerical buffers](Family/Workspace.lean) use polynomial address ranges. The program reserves the maximum across the possible scales because only one branch runs. The [growth lemmas](../../Machine/RAM/Growth.lean) convert the resulting bound on the largest address into the word-width bound.
 
 ## Build and audit
 
@@ -173,7 +250,11 @@ lake env lean --run Replay.lean Cut
 
 The first command builds the uniform entry point and its dependencies. The default build includes all libraries needed by [Audit.lean](../../../Audit.lean). The audit checks source coverage and rejects transitive axioms outside `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](../../../Replay.lean) rechecks both cut variants and their local dependencies in a fresh kernel environment.
 
+[Preprocessing tests](../../../Tests/Cut/Uniform/Preprocess.lean) cover tied edges on a path and specialize the full program’s failure bound to $1/64$ on that graph. [Owner tests](../../../Tests/Cut/Uniform/OwnerRows.lean) exercise a full block, unused labels and repeated levels.
+
 [Tests.Cut.Uniform.Cuts](../../../Tests/Cut/Uniform/Cuts.lean) reuses the repository's path and parallel-edge examples to check list conversion, scores and the path's instruction budget.
+
+[The online regressions](../../../Tests/Cut/Uniform/Online.lean) check tied parallel edges, signed tape codes, the deadline and checked-vector decoding.
 
 ## A guide to the files
 

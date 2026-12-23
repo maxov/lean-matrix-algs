@@ -59,12 +59,5 @@ theorem raw_action (nn : ∀ i, 0 ≤ a.diag i) :
   · simp [weight,coeff,h]
   simp [weight,coeff,h,Ne.symm h,GraphAlgorithms.Schur.restrict,net.symm k.succ j.succ,neg_div]
 
-theorem transpose_action {u v : List (Edit n)}
-    (same : MatrixAlgorithms.SparseFactor.run u = MatrixAlgorithms.SparseFactor.run v) :
-    MatrixAlgorithms.SparseFactor.run (transposed u) = MatrixAlgorithms.SparseFactor.run (transposed v) := by
-  funext x i
-  have eq := congrArg (fun f : Vec n → Vec n => dotProduct (f (Pi.single i 1)) x) same
-  simpa only [adjoint,single_dotProduct,one_mul] using eq
-
 end
 end GraphAlgorithms.Elim.Incidence

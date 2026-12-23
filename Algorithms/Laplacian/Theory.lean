@@ -1,10 +1,10 @@
 import Algorithms.Laplacian.Concentration.Theory.DirectionalTrial
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Column
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Digit
-import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Trial
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Valid
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Joint
 import Algorithms.Laplacian.Elimination.Theory.Incidence.LowWork
+import Algorithms.Laplacian.Elimination.Theory.Incidence.Sampler
 import Algorithms.Laplacian.Elimination.Theory.Parameters
 import Algorithms.Laplacian.Sampling.Quantile.Theory.Realize
 import Algorithms.Laplacian.Sampling.Quantile.Theory.TicketLaw

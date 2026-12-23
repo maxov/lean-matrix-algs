@@ -1,4 +1,4 @@
-import Algorithms.Graph.Incidence.Layout
+import Algorithms.Graph.Incidence.Endpoints
 import Algorithms.Matrix.Operator.Application
 
 /-! Oriented differences and currents. The first endpoint stays in
@@ -10,12 +10,8 @@ open scoped Matrix
 noncomputable section
 variable {m n w r c v q p : ℕ} {G : Graph n m} {x : Vec n} {s : D}
 
-def difference (a b : Reg) : Block :=
-  .seq (loadAt 9 10 a 3) <| .seq (loadAt 8 10 12 9) <|
-  .seq (loadAt 11 10 b 3) <| .seq (loadAt 11 10 12 11) (.op (.alu .sub 8 ![8,11]))
-
-def current (a b : Reg) : Block :=
-  .seq (difference a b) (.seq (loadAt 11 10 6 3) (.op (.alu .mul 8 ![11,8])))
+def difference := combine .minus
+def current := weighted .minus
 
 theorem difference_spec {a b : Reg} {u t : Fin n} (i : Fin m)
     (left : s.regs a = .inl r) (right : s.regs b = .inl c) (safe : Protected b)
@@ -23,26 +19,8 @@ theorem difference_spec {a b : Reg} {u t : Fin n} (i : Fin m)
     (src : s.mem (r+i.val) = .inl u.val) (dst : s.mem (c+i.val) = .inl t.val)
     (data : Holds s q x) (hr : r+m ≤ 2^w) (hc : c+m ≤ 2^w) (hq : q+n ≤ 2^w) :
     ∃ e, Exec w (difference a b) s e 9 ∧ e.regs 9 = .inl u.val ∧
-      e.regs 8 = .inr (x u - x t) ∧ e.regs 3 = .inl i.val ∧ Keep s e ∧ e.mem = s.mem := by
-  have first := exec_loadWordAt (dst := 9) (tmp := 10) left idx
-    (by omega : r+i.val < 2^w) (by omega : u.val < 2^w) src
-  let d := (s.set 10 (.inl (r+i.val))).set 9 (.inl u.val)
-  have l := exec_loadFieldAt (s := d) (dst := 8) (tmp := 10) (base := 12) (index := 9)
-    (a := q) (i := u.val) (by exact vec) rfl (by omega : q+u.val < 2^w) (data u)
-  let e := (d.set 10 (.inl (q+u.val))).set 8 (.inr (x u))
-  obtain ⟨_,hb8,hb9,hb10,_⟩ := protected_ne safe
-  have second := exec_loadWordAt (s := e) (dst := 11) (tmp := 10) (base := b) (index := 3)
-    (a := c) (i := i.val) (by simp [e,d,Data.set,hb8,hb9,hb10,right]) (by exact idx)
-    (by omega : c+i.val < 2^w) (by omega : t.val < 2^w) dst
-  let f := (e.set 10 (.inl (c+i.val))).set 11 (.inl t.val)
-  have g := exec_loadFieldAt (s := f) (dst := 11) (tmp := 10) (base := 12) (index := 11)
-    (a := q) (i := t.val) (by exact vec) rfl (by omega : q+t.val < 2^w) (data t)
-  refine ⟨_,first.seq (l.seq (second.seq (g.seq
-    (exec_sub (dst := 8) (a := 8) (b := 11) (x := x u) (y := x t) rfl rfl)))),
-    rfl,rfl,idx,?_,rfl⟩
-  intro j hj
-  obtain ⟨_,h8,h9,h10,h11⟩ := protected_ne hj
-  simp [f,e,d,Data.set,h8,h9,h10,h11]
+      e.regs 8 = .inr (x u - x t) ∧ e.regs 3 = .inl i.val ∧ Keep s e ∧ e.mem = s.mem :=
+  combine_spec .minus i left right safe vec idx src dst data hr hc hq
 
 theorem current_spec {a b : Reg} {u t : Fin n} {l h : ℕ} (tab : Table G x w r c v q p s)
     (i : Fin m) (idx : s.regs 3 = .inl i.val)
@@ -51,17 +29,8 @@ theorem current_spec {a b : Reg} {u t : Fin n} {l h : ℕ} (tab : Table G x w r 
     (hl : l+m ≤ p) (hh : h+m ≤ p) :
     ∃ e, Exec w (current a b) s e 12 ∧ e.regs 9 = .inl u.val ∧
       e.regs 8 = .inr (G.weight i * (x u - x t)) ∧ e.regs 3 = .inl i.val ∧
-      Keep s e ∧ e.mem = s.mem := by
-  obtain ⟨d,run,key,val,counter,k,mem⟩ := difference_spec i left right safe tab.ptr.vec idx
-    src dst tab.data (hl.trans tab.fit.le) (hh.trans tab.fit.le) (tab.vector.trans tab.fit.le)
-  have weight := exec_loadFieldAt (dst := 11) (tmp := 10) ((k 6 (by decide)).trans tab.ptr.weights)
-    counter (by have := tab.weight; have := tab.fit; omega : v+i.val < 2^w)
-    ((congrFun mem _).trans (tab.edges.weight i))
-  refine ⟨_,run.seq (weight.seq (exec_mul (dst := 8) (a := 11) (b := 8)
-    (x := G.weight i) (y := x u - x t) rfl (by exact val))),key,rfl,counter,?_,mem⟩
-  intro j hj
-  obtain ⟨_,h8,_,h10,h11⟩ := protected_ne hj
-  simp [Data.set,h8,h10,h11,k j hj]
+      Keep s e ∧ e.mem = s.mem :=
+  weighted_spec .minus tab i idx left right safe src dst hl hh
 
 theorem incidence_spec (G : Graph n m) :
     Implements (.seq sparseSetup (update (difference 7 5))) G.cells G.incidence.mulVecLin

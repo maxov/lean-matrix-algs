@@ -26,6 +26,30 @@ def History (vs : List V) (es : List E) (src dst : E → V) (u : E → ℝ)
   Persistent.Run vs es src dst (tests es is) (Persistent.tests vs es src dst u test)
     u (uniform es) (factor vs) (ell vs) K (fun _ => 1) (List.finRange (rounds (tests es is) K))
 
+/-- Use a specified minimum as the incumbent. -/
+theorem single_game_of_best (vs : List V) (es : List E) (src dst : E → V)
+    (u : E → ℝ) (is : List I) (test : I → Side ℝ vs) (K : ℝ)
+    (g : Graph vs es src dst) (n : 2 ≤ vs.length) (conn : Network.Connected es src dst)
+    (hu : ∀ e, 0 < u e) (hK : 1 ≤ K)
+    (i : I) (best : ∀ j, value vs es u src dst (test i) ≤ value vs es u src dst (test j))
+    (allI : ∀ i, i ∈ is)
+    (cover : ∀ S : Side ℝ vs, Covers vs (Start.cut vs es u src dst S)
+        (fun i => Start.cut vs es u src dst (test i)) K) :
+    (∃ m Z, History vs es src dst u is test K (test i) m Z) ∧
+    ∀ m Z, History vs es src dst u is test K (test i) m Z →
+      m < fuel K ∧ (2:ℝ)^m ≤ K ∧
+        ∀ Y, value vs es u src dst Z ≤ 8528 * factor vs * value vs es u src dst Y := by
+  have someV : vs ≠ [] := List.length_pos_iff.mp (by omega)
+  obtain ⟨a,_⟩ := List.exists_mem_of_ne_nil vs someV
+  obtain ⟨e,he,_⟩ := incident g conn n a
+  have someE : es ≠ [] := List.ne_nil_of_mem he
+  obtain ⟨par,hA⟩ := bounds vs n
+  have sch := schedule vs es is K someE g.allE allI hK
+  have bud : K < (2:ℝ) ^ fuel K :=
+    Nat.find_spec (pow_unbounded_of_one_lt K (show (1:ℝ) < 2 by norm_num))
+  exact Persistent.persistent_of_best (test := test) g par conn (incident g conn n) sch hu hA hK
+    i best cover _ bud
+
 /-- The same weights are used on both sides of every change of scale.
     There is an accepting history and every accepting history is good. -/
 theorem single_game (vs : List V) (es : List E) (src dst : E → V)
@@ -40,16 +64,8 @@ theorem single_game (vs : List V) (es : List E) (src dst : E → V)
     ∀ m Z, History vs es src dst u is test K (test i) m Z →
       m < fuel K ∧ (2:ℝ)^m ≤ K ∧
         ∀ Y, value vs es u src dst Z ≤ 8528 * factor vs * value vs es u src dst Y := by
-  have someV : vs ≠ [] := List.length_pos_iff.mp (by omega)
-  obtain ⟨a,_⟩ := List.exists_mem_of_ne_nil vs someV
-  obtain ⟨e,he,_⟩ := incident g conn n a
-  have someE : es ≠ [] := List.ne_nil_of_mem he
-  obtain ⟨par,hA⟩ := bounds vs n
-  have sch := schedule vs es is K someE g.allE allI hK
-  have bud : K < (2:ℝ) ^ fuel K :=
-    Nat.find_spec (pow_unbounded_of_one_lt K (show (1:ℝ) < 2 by norm_num))
-  exact Persistent.persistent (test := test) g par conn (incident g conn n) sch hu hA hK
-    is ne allI cover _ bud
+  obtain ⟨i,best,_⟩ := Start.initial g conn hu is test K ne allI hK cover
+  exact ⟨i,best,single_game_of_best vs es src dst u is test K g n conn hu hK i best allI cover⟩
 
 /-- Give each unordered pair demand 1/n. -/
 def sparsity (vs : List V) (es : List E) (u : E → ℝ) (src dst : E → V)

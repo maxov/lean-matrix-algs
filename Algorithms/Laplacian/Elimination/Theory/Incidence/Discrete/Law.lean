@@ -89,18 +89,24 @@ theorem run_cap (x : ℕ → Fin R) : (run G hr x).1.draws ≤ (n+1)*((m+n)*r) :
   exact (path_cap x Fin.succ le).trans ((Nat.zero_add _).le.trans
     (Nat.mul_le_mul_right _ (Nat.le_succ n)))
 
-theorem compact (x : Fin (n+1+2*((n+1)*((m+n)*r))) → Fin R)
-    (ok : (run G hr (stream x)).1.draws ≤ drawLimit n m r k)
+theorem compact_path {s : Store (n+1)}
+    (x : Fin (n+1+2*((n+1)*((m+n)*r))) → Fin R)
+    (bound : (path (stream x) Fin.succ s).1.draws ≤ limit n m r k)
     (le : count n m r k ≤ n+1+2*((n+1)*((m+n)*r))) :
-    run G hr (stream x) = run G hr (stream (x ∘ Fin.castLE le)) := by
+    path (stream x) Fin.succ s = path (stream (x ∘ Fin.castLE le)) Fin.succ s := by
   have eq (i) (h : i < count n m r k) : stream x i = stream (x ∘ Fin.castLE le) i := by
     rw [stream_at _ (h.trans_le le),stream_at _ h]; rfl
   apply same
   · intro i hi; exact eq i (by unfold count; omega)
   intro i _ h
-  have bound : (run G hr (stream x)).1.draws ≤ limit n m r k := le_min (run_cap G hr _) ok
-  change i < n+1+2*(run G hr (stream x)).1.draws at h
+  change i < n+1+2*(path (stream x) Fin.succ s).1.draws at h
   exact eq i (by unfold count; omega)
+
+theorem compact (x : Fin (n+1+2*((n+1)*((m+n)*r))) → Fin R)
+    (ok : (run G hr (stream x)).1.draws ≤ drawLimit n m r k)
+    (le : count n m r k ≤ n+1+2*((n+1)*((m+n)*r))) :
+    run G hr (stream x) = run G hr (stream (x ∘ Fin.castLE le)) := by
+  exact compact_path x (le_min (run_cap G hr _) ok) le
 
 end
 end GraphAlgorithms.Elim.Incidence.Discrete

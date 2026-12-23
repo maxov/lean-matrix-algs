@@ -47,15 +47,12 @@ theorem test_bits {n m N P : ℕ} (size : N ≤ m + n*P) (density : m ≤ n^2)
     _ ≤ _ := Nat.pow_le_pow_right (by decide) (by omega)
 
 theorem round_bound {n : ℕ} (es : List E) (is : List I) {K : ℝ} {P : ℕ}
-    (hk : 1 ≤ K) (top : K ≤ P) (ne : is ≠ [])
+    (hk : 1 ≤ K) (top : K ≤ P) (_ne : is ≠ [])
     (size : (tests es is).length ≤ es.length + n*P) (density : es.length ≤ n^2)
     (b : bits n ≤ P) : rounds (tests es is) K ≤ 4*P^3 := by
   have bits' := test_bits size density b
-  have len : 0 < (tests es is).length := by
-    have := List.length_pos_iff.mpr ne
-    simp [tests]; omega
-  have log : Real.log (2*((tests es is).length:ℝ)) ≤ ((4*P:ℕ):ℝ) :=
-    log2_bound (by positivity) (by exact_mod_cast bits')
+  have log : (Nat.clog 2 (2*(tests es is).length):ℝ) ≤ ((4*P:ℕ):ℝ) := by
+    exact_mod_cast Nat.clog_le_of_le_pow bits'
   apply Nat.ceil_le.mpr
   have nn : 0 ≤ K := by linarith
   calc

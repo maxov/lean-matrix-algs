@@ -221,6 +221,14 @@ def tests (vs : List V) (es : List E) (src dst : E → V)
     (u : E → R) (test : I → Side R vs) :=
   Game.tests (fun i => Start.cut vs es u src dst (test i)) (Current.shares u src dst)
 
+theorem test_laws (g : Graph vs es src dst) (conn : Network.Connected es src dst)
+    (hu : ∀ e, 0 < u e) (test : I → Side R vs) :
+    let q := tests vs es src dst u test
+    (∀ j e, 0 ≤ q j e) ∧ (∀ j, total es (q j) = 1) :=
+  Game.test_laws es (fun i => Start.cut vs es u src dst (test i)) (Current.shares u src dst)
+    g.allE g.ndE (fun i => Current.concrete_law es _ u src dst
+      (fun e => Preorder.le_of_lt (hu e)) (Start.normal g conn hu (test i)))
+
 theorem weights_invariant (test : I → Side R vs) (s : R) (c : E → R)
     (eq : ∀ e, s*c e = u e) :
     Game.tests (fun i => liftCut s (Start.cut vs es u src dst (test i)))
@@ -267,6 +275,36 @@ theorem Run.stops (g : Graph vs es src dst) (par : Parameters vs A ell L)
     fun e => Preorder.le_of_lt (sch.bp e),sch.bu,fun t => (h t).1,fun t => (h t).2.1,
     fun t => (h t).2.2.1,fun t => (h t).2.2.2.1,tr⟩
 
+/-- The guarantee holds for every minimizing test, including ties. -/
+theorem persistent_of_best (g : Graph vs es src dst) (par : Parameters vs A ell L)
+    (conn : Network.Connected es src dst)
+    (incident : ∀ i, ∃ e, e ∈ es ∧ (src e = i ∨ dst e = i))
+    (sch : Schedule vs es ts checks K L base k)
+    (hu : ∀ e, 0 < u e) (ha : 1 ≤ 2*A) (hK : 1 ≤ K)
+    (i : I) (best : ∀ j, value vs es u src dst (test i) ≤ value vs es u src dst (test j))
+    (cover : ∀ S : Side R vs, Covers vs (Start.cut vs es u src dst S)
+      (fun i => Start.cut vs es u src dst (test i)) K)
+    (fuel : Nat) (budget : K < 2^fuel) :
+    (∃ n Z, Run vs es src dst checks (tests vs es src dst u test) u base A ell K
+        (fun _ => 1) ts (test i) n Z) ∧
+      ∀ n Z, Run vs es src dst checks (tests vs es src dst u test) u base A ell K
+        (fun _ => 1) ts (test i) n Z →
+        n < fuel ∧ (2:R)^n ≤ K ∧
+          ∀ Y, value vs es u src dst Z ≤ 8528 * A * value vs es u src dst Y := by
+  let q := tests vs es src dst u test
+  obtain ⟨qp,qu⟩ := test_laws g conn hu test
+  have start := fun S => Start.comparison g conn hu test K _ hK
+    (Preorder.le_of_lt (value_pos g conn hu (test i))) best S (cover S)
+  have decision := Scale.search_oracle g par conn incident sch hK hu ha test (test i) best cover
+  have pos := value_pos g conn hu
+  refine ⟨?_,?_⟩
+  · exact exists_run g par conn incident k sch.iters hu sch.nonempty sch.bp sch.bu qp qu
+      hK (fun _ => OrderedRing.zero_lt_one) ts fuel
+      (fun y => Preorder.lt_of_le_of_lt (start y) (OrderedRing.mul_lt_mul_of_pos_right budget (pos y)))
+  · intro m Y history
+    exact ⟨history.path.length_lt pos decision start budget,history.path.factor pos decision start,
+      decision.certify Y (history.monotone g conn hu par.apos) (history.stops g par conn hu sch)⟩
+
 /-- One persistent game, including its starting cut and total number of
     improvements. Existence and the guarantee on every accepting run are
     separate assertions. In particular, the final approximation bound
@@ -287,30 +325,7 @@ theorem persistent (g : Graph vs es src dst) (par : Parameters vs A ell L)
         (fun _ => 1) ts (test i) n Z →
         n < fuel ∧ (2:R)^n ≤ K ∧
           ∀ Y, value vs es u src dst Z ≤ 8528 * A * value vs es u src dst Y := by
-  let q := tests vs es src dst u test
-  have law := fun i => Current.concrete_law es (Start.cut vs es u src dst (test i))
-    u src dst (fun e => Preorder.le_of_lt (hu e)) (Start.normal g conn hu (test i))
-  have qp : ∀ j e, 0 ≤ q j e := by
-    intro j e
-    cases j with
-    | inl a => simp only [q, tests, Game.tests]; split <;> grind
-    | inr i => exact (law i).nonneg e
-  have qu : ∀ j, total es (q j) = 1 := by
-    intro j
-    cases j with
-    | inl a =>
-      have h := Game.point es (fun _ => (1:R)) a g.ndE
-      simpa only [q, tests, Game.tests, Semiring.mul_one, ite_eq_left (g.allE a)] using h
-    | inr i => exact (law i).unit
-  obtain ⟨i,best,start⟩ := Start.initial g conn hu is test K ne allI hK cover
-  have decision := Scale.search_oracle g par conn incident sch hK hu ha test (test i) best cover
-  have pos := value_pos g conn hu
-  refine ⟨i,best,?_,?_⟩
-  · exact exists_run g par conn incident k sch.iters hu sch.nonempty sch.bp sch.bu qp qu
-      hK (fun _ => OrderedRing.zero_lt_one) ts fuel
-      (fun y => Preorder.lt_of_le_of_lt (start y) (OrderedRing.mul_lt_mul_of_pos_right budget (pos y)))
-  · intro m Y history
-    exact ⟨history.path.length_lt pos decision start budget,history.path.factor pos decision start,
-      decision.certify Y (history.monotone g conn hu par.apos) (history.stops g par conn hu sch)⟩
+  obtain ⟨i,best,_⟩ := Start.initial g conn hu is test K ne allI hK cover
+  exact ⟨i,best,persistent_of_best g par conn incident sch hu ha hK i best cover fuel budget⟩
 
 end UniformCut.Persistent

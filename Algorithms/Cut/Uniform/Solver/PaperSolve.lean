@@ -11,17 +11,25 @@ variable {n m k p : ℕ} (G : GraphAlgorithms.Graph n m) {d : Vec n}
 def rateTarget (n m : ℕ) : ℝ :=
   (8 * (m:ℝ))⁻¹ / (2 * RealCut.iters (List.finRange n))
 
-private theorem precision_bounds (hn : 2 ≤ n) (hm : 0 < m) (density : m ≤ n^2)
+theorem precision_bounds_with_slack (hn : 2 ≤ n) (hm : 0 < m) (density : m ≤ n^2)
     (room : Work.bits n ≤ p) (j : ℕ) :
-    accuracy p j ≤ SDD.tolerance (List.finRange m) 1 (8*m) (aMax n m) 1 (rateTarget n m) ∧
+    2 * accuracy p j ≤ SDD.tolerance (List.finRange m) 1 (8*m) (aMax n m) 1 (rateTarget n m) ∧
     accuracy p j ≤ SDD.tolerance (List.finRange m) 1 1 (wMax n m) (2^(p*j)) (absolute p) := by
   have cnt (a : ℕ) : Sides.count ℝ (List.finRange a) = a := by
     simp [Sides.count,RealCut.count_list]
-  have h := Conditioning.bit_bounds (vs := List.finRange n) (es := List.finRange m)
+  have h := Conditioning.bit_bounds_with_slack (vs := List.finRange n) (es := List.finRange m)
     (p := p) (b := j) (B := (2:ℝ)^(p*j)) (by simpa using hn)
     (by rw [cnt]; positivity) (by rw [cnt,cnt]; exact_mod_cast density)
     (by simpa using room) (by positivity) le_rfl
   simpa only [cnt,inv_inv,rateTarget] using h.2.2.2.2
+
+theorem precision_bounds (hn : 2 ≤ n) (hm : 0 < m) (density : m ≤ n^2)
+    (room : Work.bits n ≤ p) (j : ℕ) :
+    accuracy p j ≤ SDD.tolerance (List.finRange m) 1 (8*m) (aMax n m) 1 (rateTarget n m) ∧
+    accuracy p j ≤ SDD.tolerance (List.finRange m) 1 1 (wMax n m) (2^(p*j)) (absolute p) := by
+  have h := precision_bounds_with_slack hn hm density room j
+  have pos : 0 < accuracy p j := by unfold accuracy; positivity
+  exact ⟨le_trans (by linarith only [pos] : accuracy p j ≤ 2 * accuracy p j) h.1,h.2⟩
 
 theorem rate_trial (B : Incidence.Bins) (edges : ∀ i, G.src i ≠ G.dst i)
     (hn : 2 ≤ n) (hm : 0 < m) (density : m ≤ n^2) (room : Work.bits n ≤ p)

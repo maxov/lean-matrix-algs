@@ -42,6 +42,14 @@ def divideLinear (d : Vec n) : Vec n →ₗ[ℝ] Vec n where
 def action (l : List (Edit n)) (d : Vec n) : Vec n →ₗ[ℝ] Vec n :=
   (runLinear (transposed l)).comp ((divideLinear d).comp (runLinear l))
 
+theorem action_congr {l l' : List (Edit n)} {d d' : Vec n}
+    (same : run l = run l') (pivots : d = d') : action l d = action l' d' := by
+  apply LinearMap.ext
+  intro x
+  change run (transposed l) (divide d (run l x)) =
+    run (transposed l') (divide d' (run l' x))
+  rw [transpose_action same, same, pivots]
+
 theorem action_correct (F : Factor n) (x : Vec n) : action F.ops F.pivot x = correct F x := rfl
 
 def cells (l : List (Edit n)) (d : Vec n) : Cells :=

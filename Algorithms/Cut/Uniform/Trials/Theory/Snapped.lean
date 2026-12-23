@@ -64,15 +64,7 @@ theorem uniform_error (G : Graph vs es src dst) (n : 2 ≤ vs.length)
   have nonempty : B.js ≠ [] := by rw [bj]; simp [tests,ne]
   have qu : ∀ j, total es (B.q j) = 1 := by
     rw [bq]
-    intro j
-    cases j with
-    | inl a =>
-      have h := Game.point es (fun _ => (1:ℝ)) a G.ndE
-      simpa only [Persistent.tests, Game.tests, mul_one, ite_eq_left (G.allE a)] using h
-    | inr i =>
-      have cp := Clipping.positive cert
-      exact (Current.concrete_law es (Start.cut vs es (Clipping.clip vs es t u) src dst (test i))
-        _ src dst (fun e => (cp e).le) (Start.normal G conn cp (test i))).unit
+    exact (Persistent.test_laws G conn (Clipping.positive cert) test).2
   intro c
   obtain ⟨prices,call⟩ := B.ready c
   rw [bu,bb] at call

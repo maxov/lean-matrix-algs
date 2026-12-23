@@ -96,18 +96,7 @@ theorem decide_scale (g : Graph vs es src dst) (par : Parameters vs A ell L)
   let share := Current.shares c src dst
   let q := Game.tests test share
   have law := fun i => Current.concrete_law es (test i) c src dst pos (si i)
-  have qp : ∀ j e, 0 ≤ q j e := by
-    intro j e
-    cases j with
-    | inl a => simp only [q, Game.tests]; split <;> grind
-    | inr i => exact (law i).nonneg e
-  have qu : ∀ j, total es (q j) = 1 := by
-    intro j
-    cases j with
-    | inl a =>
-      have h := Game.point es (fun _ => (1:R)) a g.ndE
-      simpa only [q, Game.tests, Semiring.mul_one, ite_eq_left (g.allE a)] using h
-    | inr i => exact (law i).unit
+  obtain ⟨qp,qu⟩ := Game.test_laws es test share g.allE g.ndE law
   rcases Adaptive.run vs es src dst c A ell K L ts js q base hK sch.nd sch.allT
       sch.nonempty sch.allJ sch.rounds sch.enough sch.bp sch.bu qp qu
       (oracle g par conn incident k sch.iters c hc) with found | ⟨p,lam,l,walk,game,same,legal,gaps⟩

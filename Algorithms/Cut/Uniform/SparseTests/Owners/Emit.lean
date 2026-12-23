@@ -21,7 +21,7 @@ theorem maybe_spec {r : Reg} (h : Slots n m k q s) (old : Stored n k l s)
     (edge : s.regs 15 = .inl e.val) (owner : s.regs r = .inl (code a).val)
     (cap : l.length < capacity m k) (space : Space n m k q w) :
     ∃ t, ExecWithin w (maybe r) s t 7 ∧ Stored n k (l++a.toList.map (send e)) t ∧
-      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k → t.mem i = s.mem i) := by
+      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k ∨ limit n m k ≤ i → t.mem i = s.mem i) := by
   have wide := space.tests
   have test := wordLt_eval (code_lt a space) (by omega : q < 2^w) owner h.tests
   cases a with
@@ -46,7 +46,7 @@ theorem both_spec (h : Slots n m k q s) (old : Stored n k l s)
     (y : s.regs 9 = .inl (code b).val) (cap : l.length+2 ≤ capacity m k)
     (space : Space n m k q w) :
     ∃ t, ExecWithin w both s t 16 ∧ Stored n k (l++(emit a b).map (send e)) t ∧
-      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k → t.mem i = s.mem i) := by
+      (∀ i, Fixed i → t.regs i = s.regs i) ∧ (∀ i, i < start n m k ∨ limit n m k ≤ i → t.mem i = s.mem i) := by
   have test : (Cond.test (M := real) .wordEq ![8,9]).eval w s = some (decide (a = b)) := by
     simp [Cond.eval,real,model,evalTest,admissible,Fin.forall_fin_two,x,y,
       code_lt a space,code_lt b space,← Fin.ext_iff,inject.eq_iff]

@@ -321,53 +321,67 @@ private theorem from_residual {a b : ℝ} (hr : r < k) (ha : 0 < a)
   rw [natR,natR] at err
   constructor <;> apply le_of_mul_le_mul_left _ hk <;> linarith
 
-/-- A single requested tolerance suffices at all rate iterations. The
-    diagonal bounds are proved inductively from the approximate outputs.
-    No a priori bound on the computed occupation vectors is assumed. -/
-theorem rate_trace (g : Graph vs es src dst)
-    (hq : 0 < q) (q1 : q ≤ 1) (floor : ∀ i, 2*q ≤ α i) (unit : total vs α = 1)
+/-- Coordinate bounds before the square root, including the lower
+bound needed for relative accuracy after rounding. -/
+theorem rate_box (g : Graph vs es src dst) (hr : r < k)
+    (hq : 0 < q) (floor : ∀ i, 2*q ≤ α i) (unit : total vs α = 1)
+    {d₀ : V → ℝ} (prev : ∀ i, q ≤ d₀ i ∧ d₀ i ≤ 1)
     (wn : 0 ≤ W) (hw : ∀ e, 0 ≤ w e ∧ w e ≤ W)
-    (h x : ℕ → V → ℝ) (init : h 0 = fun _ => 1)
-    (root : ∀ r, r < k → ∀ i, h (r+1) i = Real.sqrt (x r i))
-    (solver : ∀ r, r < k → Approx vs es src dst (fun i => (h r i)⁻¹) w (target k r α) (x r) ε)
+    (solver : Approx vs es src dst (fun i => (d₀ i)⁻¹) w (target k r α) y ε)
     (lo : 0 ≤ ε) (hi : ε ≤ tolerance es 1 q⁻¹ W 1 (q / (2*k))) :
-    (∀ r, r ≤ k → ∀ i, q ≤ h r i ∧ h r i ≤ 1) ∧
-    (∀ r, r < k → ∀ i, 0 < x r i) ∧
-    Rates.Trace vs (adj es src dst w) α k h (fun r i => (h r i)⁻¹ * x r i) := by
+    (∀ i, q*q ≤ y i) ∧ (∀ i, y i ≤ 1) := by
   have pos : ∀ i, 0 < α i := fun i => lt_of_lt_of_le (by positivity) (floor i)
   have top : ∀ i, α i ≤ 1 := fun i =>
     (CutCertificate.term_le_total vs α (fun j => (pos j).le) i (g.allV i)).trans_eq unit
   have nonneg : ∀ i j, 0 ≤ adj es src dst w i j :=
     (show Bounds (fun _ : V => 1) w 1 1 W from
        ⟨one_pos,one_pos,wn,fun _ => ⟨le_rfl,le_rfl⟩,hw⟩).nn es src dst
+  let d := fun i => (d₀ i)⁻¹
+  have hp (i) : 0 < d₀ i := hq.trans_le (prev i).1
+  have dp : ∀ i, 0 < d i := fun i => inv_pos.mpr (hp i)
+  have out := rate g hr hq floor unit prev wn hw solver lo hi
+  have bounded := fun i => from_residual hr (pos i) (out.2 i)
+  have lower : ∀ i, q*q ≤ y i := by
+    refine Rates.solve_mono vs _ d (fun _ => q*q) y g.allV nonneg dp ?_
+    intro i
+    rw [Rates.lap_const,add_zero]
+    refine le_trans ?_ (bounded i).1
+    apply le_trans _ (show q ≤ α i / 2 by linarith [floor i])
+    exact (inv_mul_le_iff₀ (hp i)).mpr (mul_le_mul_of_nonneg_right (prev i).1 hq.le)
+  have higher : ∀ i, y i ≤ 1 := by
+    refine Rates.solve_mono vs _ d y (fun _ => 1) g.allV nonneg dp ?_
+    intro i
+    rw [Rates.lap_const,add_zero,mul_one]
+    exact ((bounded i).2.trans (top i)).trans ((one_le_inv₀ (hp i)).mpr (prev i).2)
+  exact ⟨lower,higher⟩
+
+/-- A single requested tolerance suffices at all rate iterations. The
+    diagonal bounds are proved inductively from the approximate outputs.
+    No a priori bound on the computed occupation vectors is assumed. -/
+theorem rate_trace_of_bounded (g : Graph vs es src dst)
+    (hq : 0 < q) (q1 : q ≤ 1) (floor : ∀ i, 2*q ≤ α i) (unit : total vs α = 1)
+    (wn : 0 ≤ W) (hw : ∀ e, 0 ≤ w e ∧ w e ≤ W)
+    (h x : ℕ → V → ℝ) (init : h 0 = fun _ => 1)
+    (root : ∀ r, r < k → ∀ i, h (r+1) i = Real.sqrt (x r i))
+    (solver : ∀ r, r < k → (∀ i, q ≤ h r i ∧ h r i ≤ 1) →
+      Approx vs es src dst (fun i => (h r i)⁻¹) w (target k r α) (x r) ε)
+    (lo : 0 ≤ ε) (hi : ε ≤ tolerance es 1 q⁻¹ W 1 (q / (2*k))) :
+    (∀ r, r ≤ k → ∀ i, q ≤ h r i ∧ h r i ≤ 1) ∧
+    (∀ r, r < k → ∀ i, 0 < x r i) ∧
+    Rates.Trace vs (adj es src dst w) α k h (fun r i => (h r i)⁻¹ * x r i) := by
+  have pos : ∀ i, 0 < α i := fun i => lt_of_lt_of_le (by positivity) (floor i)
   have box (r) (hr : r ≤ k) : ∀ i, q ≤ h r i ∧ h r i ≤ 1 := by
     induction r with
     | zero => intro i; rw [init]; exact ⟨q1,le_rfl⟩
     | succ r ih =>
       have prev := ih (by omega)
-      let d := fun i => (h r i)⁻¹
-      have hp (i) : 0 < h r i := hq.trans_le (prev i).1
-      have dp : ∀ i, 0 < d i := fun i => inv_pos.mpr (hp i)
-      have out := rate g hr hq floor unit prev wn hw (solver r hr) lo hi
-      have bounded := fun i => from_residual hr (pos i) (out.2 i)
-      have lower : ∀ i, q*q ≤ x r i := by
-        refine Rates.solve_mono vs _ d (fun _ => q*q) (x r) g.allV nonneg dp ?_
-        intro i
-        rw [Rates.lap_const,add_zero]
-        refine le_trans ?_ (bounded i).1
-        apply le_trans _ (show q ≤ α i / 2 by linarith [floor i])
-        exact (inv_mul_le_iff₀ (hp i)).mpr (mul_le_mul_of_nonneg_right (prev i).1 hq.le)
-      have higher : ∀ i, x r i ≤ 1 := by
-        refine Rates.solve_mono vs _ d (x r) (fun _ => 1) g.allV nonneg dp ?_
-        intro i
-        rw [Rates.lap_const,add_zero,mul_one]
-        exact ((bounded i).2.trans (top i)).trans ((one_le_inv₀ (hp i)).mpr (prev i).2)
+      obtain ⟨lower,higher⟩ := rate_box g hr hq floor unit prev wn hw (solver r hr prev) lo hi
       intro i
       rw [root r hr i]
       constructor
-      · exact (Real.le_sqrt hq.le (out.1 i).le).mpr (by rw [sq]; exact lower i)
+      · exact (Real.le_sqrt hq.le ((mul_nonneg hq.le hq.le).trans (lower i))).mpr (by rw [sq]; exact lower i)
       · exact Real.sqrt_le_iff.mpr ⟨zero_le_one,by simpa using higher i⟩
-  have out := fun r (hr : r < k) => rate g hr hq floor unit (box r hr.le) wn hw (solver r hr) lo hi
+  have out := fun r (hr : r < k) => rate g hr hq floor unit (box r hr.le) wn hw (solver r hr (box r hr.le)) lo hi
   have eq (r) (hr : r < k) : Rates.sqv (h (r+1)) = x r := by
     funext i
     unfold Rates.sqv
@@ -383,5 +397,18 @@ theorem rate_trace (g : Graph vs es src dst)
     unfold Rates.effective
     rw [eq r hr]
     exact (out r hr).2 i
+
+theorem rate_trace (g : Graph vs es src dst)
+    (hq : 0 < q) (q1 : q ≤ 1) (floor : ∀ i, 2*q ≤ α i) (unit : total vs α = 1)
+    (wn : 0 ≤ W) (hw : ∀ e, 0 ≤ w e ∧ w e ≤ W)
+    (h x : ℕ → V → ℝ) (init : h 0 = fun _ => 1)
+    (root : ∀ r, r < k → ∀ i, h (r+1) i = Real.sqrt (x r i))
+    (solver : ∀ r, r < k → Approx vs es src dst (fun i => (h r i)⁻¹) w (target k r α) (x r) ε)
+    (lo : 0 ≤ ε) (hi : ε ≤ tolerance es 1 q⁻¹ W 1 (q / (2*k))) :
+    (∀ r, r ≤ k → ∀ i, q ≤ h r i ∧ h r i ≤ 1) ∧
+    (∀ r, r < k → ∀ i, 0 < x r i) ∧
+    Rates.Trace vs (adj es src dst w) α k h (fun r i => (h r i)⁻¹ * x r i) := by
+  exact rate_trace_of_bounded g hq q1 floor unit wn hw h x init root
+    (fun r hr _ => solver r hr) lo hi
 
 end UniformCut.SDD

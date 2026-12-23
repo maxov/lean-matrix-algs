@@ -55,6 +55,14 @@ theorem cdf (a : ℝ) (ha : 0 ≤ a) :
     integral_inv_one_add_sq, Real.arctan_neg]
   ring
 
+theorem lower_tail (x : ℝ) :
+    law.real (Set.Iio x) = 1/2 + Real.arctan x / Real.pi := by
+  have pos : 0 ≤ ∫ t in Set.Iio x, pdf t := integral_nonneg fun t => (pdf_pos t).le
+  rw [Measure.real,law_apply,ENNReal.toReal_ofReal pos,factor,integral_const_mul,
+    ← integral_Iic_eq_integral_Iio,integral_Iic_inv_one_add_sq]
+  field_simp
+  ring
+
 /-- Pass from expectation under the scalar law to an ordinary integral. -/
 theorem integral_law {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : ℝ → E) :
     (∫ x, f x ∂law) = ∫ x, pdf x • f x := by

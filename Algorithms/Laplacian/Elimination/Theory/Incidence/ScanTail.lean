@@ -1,3 +1,4 @@
+import Algorithms.Laplacian.Elimination.Theory.Incidence.Adaptive
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Scan
 
 /-! Exponential tail for the adaptive total number of skipped endpoints.
@@ -122,9 +123,9 @@ private theorem scan_mgf (inj : Function.Injective v) (hq : q ≤ n+1)
     refine (sum_le_sum (fun i _ => bound i)).trans_eq ?_
     rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,mul_comm]
 
-theorem scan_tail (G : Graph n m) (hr : 0 < r) (hk : 0 < k) :
-    lapTrial B G hr (fun u => failureIndicator
-      (lapScans G hr u ≤ 2*(lapOutcome G hr u).draws + 2*((m+n)*r+1)*levels n k)) ≤
+theorem scan_tail_from (initial : a.draws = 0) (size : a.edges.length ≤ M) (hk : 0 < k) :
+    average B Fin.succ (Nat.le_succ n) a size (fun u => failureIndicator
+      (scans u Fin.succ (Nat.le_succ n) a size ≤ 2*(follow u Fin.succ (Nat.le_succ n) a size).draws + 2*(M+1)*levels n k)) ≤
       1 / (k:ℝ) := by
   refine (scan_mgf B (Fin.succ_injective n) _ _ _ (-(levels n k:ℝ)) ?_).trans ?_
   · intro u
@@ -134,11 +135,11 @@ theorem scan_tail (G : Graph n m) (hr : 0 < r) (hk : 0 < k) :
     next h =>
       apply Real.one_le_exp_iff.mpr
       rw [add_comm,← sub_eq_add_neg,sub_nonneg]
-      change (levels n k:ℝ) ≤ ((lapScans G hr u:ℝ) -
-        2*((lapOutcome G hr u).draws - ((0:ℕ):ℝ))) / (2*(((m+n)*r:ℕ)+1:ℝ))
-      rw [le_div_iff₀ (by positivity),Nat.cast_zero]
-      have z : 2*((lapOutcome G hr u).draws:ℝ) +
-          2*((((m+n)*r:ℕ):ℝ)+1)*levels n k ≤ lapScans G hr u := by exact_mod_cast (not_le.mp h).le
+      change (levels n k:ℝ) ≤ ((scans u Fin.succ (Nat.le_succ n) a size:ℝ) -
+        2*((follow u Fin.succ (Nat.le_succ n) a size).draws - (a.draws:ℝ))) / (2*((M:ℕ)+1:ℝ))
+      rw [le_div_iff₀ (by positivity),initial,Nat.cast_zero]
+      have z : 2*((follow u Fin.succ (Nat.le_succ n) a size).draws:ℝ) +
+          2*(((M:ℕ):ℝ)+1)*levels n k ≤ scans u Fin.succ (Nat.le_succ n) a size := by exact_mod_cast (not_le.mp h).le
       linarith only [z]
   rw [Real.exp_neg,← one_div]
   have e := levels_exp 1 k
@@ -148,23 +149,38 @@ theorem scan_tail (G : Graph n m) (hr : 0 < r) (hk : 0 < k) :
     ((show (k:ℝ) ≤ 2*1*k by linarith [(Nat.cast_nonneg (α := ℝ) k)]).trans
       (e.trans (Real.exp_le_exp.mpr (by exact_mod_cast lk))))
 
-theorem average_add (hq : q ≤ n+1) (le : a.edges.length ≤ M)
-    (f g : Supply (n+1) M → ℝ) :
-    average B v hq a le (fun u => f u + g u) =
-      average B v hq a le f + average B v hq a le g := by
-  induction q generalizing a f g with
-  | zero => rfl
-  | succ q ih =>
-    rw [average,average,average,← add_div,← sum_add_distrib]
-    congr 1
-    apply sum_congr rfl
-    intro i _
-    rw [← sum_add_distrib]
-    apply sum_congr rfl
-    intro t _
-    rw [← mul_add]
-    congr 1
-    apply ih
+theorem scan_tail (G : Graph n m) (hr : 0 < r) (hk : 0 < k) :
+    lapTrial B G hr (fun u => failureIndicator
+      (lapScans G hr u ≤ 2*(lapOutcome G hr u).draws + 2*((m+n)*r+1)*levels n k)) ≤
+      1 / (k:ℝ) := by
+  exact scan_tail_from B rfl _ hk
+
+theorem joint_scans (initial : a.draws = 0) (size : a.edges.length ≤ (m+n)*r)
+    (hk : 0 < k) (P : Store (n+1) → Prop)
+    (joint : average B Fin.succ (Nat.le_succ n) a size (fun u => failureIndicator
+      (P (follow u Fin.succ (Nat.le_succ n) a size) ∧
+        (follow u Fin.succ (Nat.le_succ n) a size).draws ≤ drawLimit n m r k)) ≤ 2 / (k:ℝ))
+    (event : Supply (n+1) ((m+n)*r) → Prop)
+    (success : ∀ u, P (follow u Fin.succ (Nat.le_succ n) a size) →
+      (follow u Fin.succ (Nat.le_succ n) a size).draws ≤ drawLimit n m r k →
+      scans u Fin.succ (Nat.le_succ n) a size ≤ 3 * drawLimit n m r k → event u) :
+    average B Fin.succ (Nat.le_succ n) a size (fun u => failureIndicator (event u)) ≤ 3 / (k:ℝ) := by
+  have bound := add_le_add joint (scan_tail_from B initial size hk)
+  rw [← average_add] at bound
+  refine (average_mono B _ _ ?_).trans (bound.trans_eq (by ring))
+  intro t
+  have imp : (P (follow t Fin.succ (Nat.le_succ n) a size) ∧
+      (follow t Fin.succ (Nat.le_succ n) a size).draws ≤ drawLimit n m r k) → scans t Fin.succ (Nat.le_succ n) a size ≤ 2*(follow t Fin.succ (Nat.le_succ n) a size).draws +
+      2*((m+n)*r+1)*levels n k → event t := by
+    intro h le
+    apply success _ h.1 h.2
+    have late := h.2
+    unfold drawLimit at late ⊢
+    rw [mul_assoc 8] at late ⊢
+    rw [mul_assoc 2 _ (levels n k)] at le
+    omega
+  unfold failureIndicator
+  split_ifs <;> first | norm_num1; done | grind
 
 theorem lap_fast (G : Graph n m) (hr : 0 < r) {ε : ℝ} (he : 0 < ε) (half : ε ≤ 1/2)
     (hk : 0 < k) (copies : 16 * (4 * (levels n k : ℝ) / ε)^2 ≤ r)
@@ -176,22 +192,7 @@ theorem lap_fast (G : Graph n m) (hr : 0 < r) {ε : ℝ} (he : 0 < ε) (half : �
   let good (t : LapTape n m r) :=
     Spectral G ε (lapOutcome G hr t) ∧ (lapOutcome G hr t).draws ≤ drawLimit n m r k
   have joint := lap_joint B G hr he half hk copies good (fun _ h e => ⟨h,e⟩)
-  have bound := add_le_add joint (scan_tail B G hr hk)
-  unfold lapTrial at bound ⊢
-  rw [← average_add] at bound
-  refine (average_mono B _ _ ?_).trans (bound.trans_eq (by ring))
-  intro t
-  have imp : good t → lapScans G hr t ≤ 2*(lapOutcome G hr t).draws +
-      2*((m+n)*r+1)*levels n k → event t := by
-    intro h le
-    apply success _ h.1 h.2
-    have late := h.2
-    unfold drawLimit at late ⊢
-    rw [mul_assoc 8] at late ⊢
-    rw [mul_assoc 2 _ (levels n k)] at le
-    omega
-  unfold failureIndicator
-  split_ifs <;> first | norm_num1; done | grind
+  exact joint_scans B rfl _ hk (Spectral G ε) joint event success
 
 end
 end GraphAlgorithms.Elim.Incidence

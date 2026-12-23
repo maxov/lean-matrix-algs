@@ -11,6 +11,7 @@ import Algorithms.Graph.Congestion.Theory.Pricing
 import Algorithms.Graph.Congestion.Theory.Reduction
 import Algorithms.Graph.Congestion.Theory.Reindex
 import Algorithms.Graph.Congestion.Theory.Representatives
+import Algorithms.Graph.Congestion.Theory.Separation
 import Algorithms.Graph.Congestion.Theory.TrimIncidence
 import Algorithms.Graph.Congestion.Theory.Walk
 

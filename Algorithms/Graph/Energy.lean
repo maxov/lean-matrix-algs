@@ -1,3 +1,4 @@
+import Algorithms.Graph.Energy.Encode
 import Algorithms.Graph.Energy.Flow
 import Algorithms.Graph.Energy.Sum
 import Algorithms.Graph.Energy.Work

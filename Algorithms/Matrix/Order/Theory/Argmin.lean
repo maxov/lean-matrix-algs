@@ -35,6 +35,26 @@ theorem firstMin_map (pos : 0 < n) (f : Fin n → α) (key : α → ℝ) :
   rw [List.map_ofFn]
   exact eq
 
+theorem firstMin_value (x : Vec n) (pos : 0 < n) :
+    ((entries x).foldl lower (⟨0,pos⟩,x ⟨0,pos⟩)).2 = x (firstMin x pos) := by
+  suffices ∀ l : List (Fin n × ℝ), (∀ z ∈ l, z.2 = x z.1) → ∀ j,
+      (l.foldl lower (j,x j)).2 = x (l.foldl lower (j,x j)).1 by
+    apply this (entries x)
+    intro z hz
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hz
+    rfl
+  intro l
+  induction l with
+  | nil => intros; rfl
+  | cons z l ih =>
+    intro good j
+    have next := ih (fun v hv => good v (List.mem_cons_of_mem _ hv))
+    obtain ⟨i,y⟩ := z
+    have eq : y = x i := good _ List.mem_cons_self
+    subst y
+    rw [List.foldl_cons,lower]
+    split <;> apply next
+
 theorem firstMin_le (x : Vec n) (pos : 0 < n) (i : Fin n) : x (firstMin x pos) ≤ x i := by
   suffices ∀ (l : List (Fin n)) (j : Fin n),
       let z := (l.map (fun k => (k,x k))).foldl lower (j,x j)
@@ -57,6 +77,24 @@ theorem firstMin_le (x : Vec n) (pos : 0 < n) (i : Fin n) : x (firstMin x pos) �
       obtain ⟨a,b⟩ := ih k
       exact ⟨a.trans (le_of_not_ge gt),fun _ m => (List.mem_cons.mp m).elim
         (fun eq => eq ▸ a) (b _)⟩
+
+/-- Return the first minimum in the order of an arbitrary enumeration. -/
+def firstIn (l : List α) (key : α → ℝ) (ne : l ≠ []) : α :=
+  l.get (firstMin (key ∘ l.get) (List.length_pos_iff.mpr ne))
+
+theorem firstIn_le (l : List α) (key : α → ℝ) (ne : l ≠ []) {x : α} (hx : x ∈ l) :
+    key (firstIn l key ne) ≤ key x := by
+  obtain ⟨i,rfl⟩ := List.mem_iff_get.mp hx
+  exact firstMin_le (key ∘ l.get) _ i
+
+theorem firstIn_finRange (key : Vec n) (ne : List.finRange n ≠ []) (pos : 0 < n) :
+    firstIn (List.finRange n) key ne = firstMin key pos := by
+  unfold firstIn
+  rw [firstMin_map _ (List.finRange n).get key,List.ofFn_get]
+  have eq := firstMin_map pos id key
+  rw [show List.ofFn (id : Fin n → Fin n) = List.finRange n by
+    rfl] at eq
+  simpa [Function.comp_def] using eq.symm
 
 end
 end MatrixAlgorithms.Order

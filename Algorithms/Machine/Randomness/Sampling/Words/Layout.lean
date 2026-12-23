@@ -25,6 +25,16 @@ def rows (m : ℕ) (L : Layout n b α) : Layout (m*n) b (Fin m → α) :=
 theorem rows_apply (m : ℕ) (L : Layout n b α) (x : Buffer (m*n) b) (i : Fin m) :
     rows m L x i = L (fun j => x (finProdFinEquiv (i,j))) := rfl
 
+/-- Two adjacent buffers, with separately typed views and a common word width. -/
+def append {m : ℕ} {β : Type} (L : Layout n b α) (K : Layout m b β) :
+    Layout (n+m) b (α × β) :=
+  ((Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl _)).trans
+    (Equiv.sumArrowEquivProdArrow _ _ _)).trans (Equiv.prodCongr L K)
+
+theorem append_apply {m : ℕ} {β : Type} (L : Layout n b α) (K : Layout m b β)
+    (x : Buffer (n+m) b) :
+    append L K x = (L (fun i => x (Fin.castAdd m i)), K (fun j => x (Fin.natAdd n j))) := rfl
+
 theorem law [Fintype α] (L : Layout n b α) (s : Source)
     (fit : WordRAM.Fits w (p+n)) (wide : WordRAM.Fits w (2^b)) (f : α → ℝ) :
     (run s w p n b).expectReal (fun cfg => f (L (observe p n b cfg))) =

@@ -71,6 +71,26 @@ theorem point (es : List E) (f : E → R) (a : E) (nd : es.Nodup) :
       simp only [nd'.1, ite_true, ite_false, true_or, Semiring.one_mul, Semiring.add_zero]
     · simp only [h, false_or, ite_false, Semiring.zero_mul]; grind
 
+/-- Adding the individual edge tests to a family of cut laws preserves
+nonnegativity and unit mass for every test. -/
+theorem test_laws (es : List E) (test : I → Cut V R) (share : Cut V R → E → R)
+    {c : E → R} {div : (E → R) → V → R} (allE : ∀ e, e ∈ es) (nd : es.Nodup)
+    (law : ∀ i, Current.CutLaw es (test i) c (share (test i)) div) :
+    (∀ k e, 0 ≤ tests test share k e) ∧ (∀ k, total es (tests test share k) = 1) := by
+  have qpos : ∀ k e, 0 ≤ tests test share k e := by
+    intro k e
+    cases k with
+    | inl a => simp only [tests]; split <;> grind
+    | inr i => exact (law i).nonneg e
+  have qu : ∀ k, total es (tests test share k) = 1 := by
+    intro k
+    cases k with
+    | inl a =>
+      have h := point es (fun _ => (1:R)) a nd
+      simpa only [tests, Semiring.mul_one, ite_eq_left (allE a)] using h
+    | inr i => exact (law i).unit
+  exact ⟨qpos,qu⟩
+
 /-- Outer theorem. The oracle hypotheses refer only to individual calls. -/
 theorem bound (vs : List V) (ts : List T) (es : List E) (js : List (E ⊕ I))
     (target : Cut V R) (test : I → Cut V R) (K H A phi : R)
@@ -87,18 +107,7 @@ theorem bound (vs : List V) (ts : List T) (es : List E) (js : List (E ⊕ I))
     (small : ∀ t i, mag ((test i).eval (div (j t))) ≤ 1)
     (fast : ∀ t, H ≤ 16 * A * phi * target.eval (div (j t))) :
     H ≤ 8528 * A * phi := by
-  have qpos : ∀ k e, 0 ≤ tests test share k e := by
-    intro k e
-    cases k with
-    | inl a => simp only [tests]; split <;> grind
-    | inr i => exact (graph.testLaw i).nonneg e
-  have qu : ∀ k, total es (tests test share k) = 1 := by
-    intro k
-    cases k with
-    | inl a =>
-      have h := point es (fun _ => (1:R)) a nd
-      simpa only [tests, Semiring.mul_one, ite_eq_left (allE a)] using h
-    | inr i => exact (graph.testLaw i).unit
+  obtain ⟨qpos,qu⟩ := test_laws es test share allE nd graph.testLaw
   have reg := capped ts es js K L _ p base lam load r laws hK qpos qu run moment
   refine Current.result vs ts es target test K H A phi c share div j load run.rounds hK
     scale cover graph run.positive edge small fast (fun i => reg (.inr i)) ?_
