@@ -5,6 +5,7 @@ import Algorithms.Matrix.Sparse.Compress
 import Algorithms.Matrix.Sparse.Diffusion.Run
 import Algorithms.Matrix.Sparse.EmitLive
 import Algorithms.Matrix.Sparse.FromAddresses
+import Algorithms.Matrix.Sparse.Generate
 import Algorithms.Matrix.Sparse.MulVec
 import Algorithms.Matrix.Sparse.ReadEntry
 import Algorithms.Matrix.Sparse.Theory.NonnegativeStream

@@ -1,4 +1,5 @@
 import Tests.Laplacian.Accelerated
+import Tests.Laplacian.Augmentation
 import Tests.Laplacian.Builder
 import Tests.Laplacian.Coalesce
 import Tests.Laplacian.Discrete

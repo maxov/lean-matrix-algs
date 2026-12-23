@@ -138,6 +138,19 @@ halts. Its consumer reads k and 2ᵇ from the prefix. The source starts with
 the buffer address, k and b. The [boundary test](../../Tests/Laplacian/Tickets.lean)
 checks skipped plateaus at zero and at an exact internal breakpoint.
 
+[Resistance.Resident.near_linear](Resistance/NearLinear.lean) takes the graph,
+K and Y and constructs a table for all pairs on connected positive support.
+For positive K and Y the joint relative error is 1/Y with failure at most
+5/K, including failure to finish. Write L = 1 + ⌈log₂(m+n)⌉ + ⌈log₂ K⌉
+and W for the ceiling of the positive weight spread, with a floor of one.
+Preprocessing uses at most 256 L Y² rows. Up to a fixed polylogarithmic
+factor in n+m+K+Y, work and changed space are bounded by
+(m+n+1)L⁴ Y²(L+⌈log₂ Y⌉) + m⌈log₂(32WY)⌉.
+[Resident.run](Resistance/Resident.lean) takes a vertex pair in registers.
+With r rows it returns the estimate in at most 12r+20 instructions, with
+no new randomness or writes to memory. The table can serve further pairs
+on the same simultaneous success event.
+
 [Machine.verified](Sparsification/Width.lean) runs a fixed fair-bit program
 on the graph followed by K and Y. For n > 1 and connected positive support,
 0 < ε ≤ 1/2, 1/ε ≤ Y and K > 0, it returns
@@ -149,6 +162,21 @@ output and halt. For deadline T, every execution uses at most ⌊T/10⌋
 one-bit queries and T+9 changed cells. The width is logarithmic in the
 sum of n, m, K, Y and the root refinement count. The weight spread enters
 the analysis only. See the [public regression](../../Tests/Laplacian/FixedSample.lean).
+
+[Machine.near_linear](Sparsification/Work.lean) bounds the connected
+program's clock and changed space by a fixed polylogarithmic factor in
+n+m+K+Y times (m+n+1)L⁵ + m⌈log₂(64W)⌉ + n L Y²(L+⌈log₂ Y⌉).
+Only the vertex term pays the quadratic accuracy cost.
+
+[Augmentation.project_sample](Sparsification/Theory/Augmentation.lean)
+allows disconnected support. Add an anchor with a low-weight edge to each
+vertex, sample with half the tolerance, then set the sampled anchor weights
+to zero and lower the vertex indices. Spectral approximation alone does
+not guarantee that the remaining edges were present in the original graph.
+The [two-isolate regression](../../Tests/Laplacian/Augmentation.lean)
+shows why the proof retains sampling provenance. The deterministic
+[setup](Sparsification/Extend.lean) and [projection](Sparsification/Project.lean)
+take 13m+47(m+n)+76 and 31k+32 instructions respectively for k records.
 
 [Resistance.prepare_run](Resistance/Prepare.lean) verifies normalization
 and the dyadic lower roots through halt. It calls the [Numerics array

@@ -6,8 +6,10 @@ import Algorithms.Graph.Electrical.Power.Work
 import Algorithms.Graph.Electrical.Probe.Work
 import Algorithms.Graph.Energy
 import Algorithms.Graph.FairFlow
+import Algorithms.Graph.Incidence.Assemble
 import Algorithms.Graph.Incidence.DegreeAt
 import Algorithms.Graph.Incidence.Encode
+import Algorithms.Graph.MaxFlow.BuildOperators
 import Algorithms.Graph.MaxFlow.Fixed.Complexity
 import Algorithms.Graph.MaxFlow.Saddle
 import Algorithms.Graph.Queries.Run

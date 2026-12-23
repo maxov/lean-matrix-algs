@@ -1,3 +1,4 @@
+import Algorithms.Laplacian.Resistance.NearLinear
 import Algorithms.Laplacian.Resistance.Query
 import Algorithms.Laplacian.Resistance.Scores
 import Algorithms.Laplacian.Resistance.Random
@@ -151,5 +152,13 @@ example :
     fin_cases i <;> norm_num [estimate,potentials,solutions,Fin.sum_univ_two,pair]
   rw [result] at run
   exact run
+
+/-- Query the same resident table twice without copying it or drawing any more bits. -/
+example {k r w : ℕ} {le : 32 ≤ k} {s : Data real k}
+    (src : Resident.Ready le connected r w (1/4) s) :
+    ∃ t : Data real k, t.mem = s.mem ∧ Resident.Ready le connected r w (1/4) t := by
+  obtain ⟨_,u,_,_,_,_,_,_,first,_,next⟩ := Resident.run src 0 1
+  obtain ⟨_,t,_,_,_,_,_,_,second,_,again⟩ := Resident.run next 1 0
+  exact ⟨t,second.trans first,again⟩
 
 end GraphAlgorithms.Graph.Resistance.Checks
