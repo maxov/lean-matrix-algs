@@ -152,6 +152,19 @@ m(13b+63)+52 instructions, with all writes below address 4m+6.
 
 [Schur elimination](Schur/Machine/Work.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../../Applications/Cut/Uniform/Solver/Exact.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
 
+[Partial elimination](Schur/Theory/Partial.lean) lifts an approximate inverse on
+the surviving coordinates through the exact edits. The spectral interval is
+unchanged if it contains one. Zero and repeated pivots are allowed.
+[Recursive chains](Schur/Theory/Chain.lean) use this lift after a zero-start
+Chebyshev solve at each smaller dimension, with full elimination at the leaf.
+`Chain.Valid.approximate` gives relative energy-norm accuracy from local
+matrix comparisons. It counts products and elementary edits at every depth.
+When local budgets cover those charges and all child calls together consume
+at most half the parent budget, `Chain.Geometric.total` bounds the total by
+twice the root budget per outer iteration. This query model assumes a
+supplied chain and excludes preprocessing, vector operations and RAM costs.
+See the [singular two-vertex check](../../Tests/Laplacian/Recursive.lean).
+
 The [discrete solver](Variants/Grid/Public.lean) generates uniform random words or fair bits, verifies factor construction and refinement, and counts queries, time and peak storage. See the [framework guide](../../docs/DISCRETE_RANDOMNESS.md).
 
 For positive diagonal shifts, [Stream.checked_joint](Variants/Grid/Checked.lean) generates the compact stream and checks the final residual. [Stream.agreement](Variants/Grid/Agreement.lean) identifies the output with the indexed checked solver on the joint event for spectral accuracy, draws and scans. The [word and clock bounds](Variants/Grid/CheckedCost.lean) include the threshold load, decoding and final halt. The [source cost](Variants/Grid/Shifted.lean) is separate.
