@@ -12,21 +12,17 @@ open RAMLib.Online RAMLib.Online.Flat Cslib Cslib.GenericRAM.Algebraic
 variable {n m r w v K Y pc h T : ℕ} {G : Graph n m} {ε W : ℝ} {wide : 2^1 < 2^v}
     {prog : Program 32} {s : BatchState}
 
-theorem draws_limit (G : Graph n m) (space : Allocation n m r K Y h w v)
+theorem draws_limit (space : Allocation n m r K Y h w v)
     (place : Placed (Source.coin v wide) prog pc (online h n m r K Y))
     (done : ∀ t, QueryLimit (step (Source.coin v wide) prog)
       (pc+(tickets h n m K).size+(signs m r).size,t) T) :
     QueryLimit (step (Source.coin v wide) prog) (pc,s) (bitCount n m r K+T) := by
-  have slotsFit := pool_fit G space.factor
-  have big := space.large
-  have fit := (Machine.Stream.width_limits space.factor).2.2.1
-  have gap := space.gap
-  unfold batchEnd batchBase at gap
+  obtain ⟨room,fit⟩ := space.ticketSpace
   rw [bitCount,Nat.add_assoc]
-  refine WordTable.generate_limit place.left (by unfold poolStart; omega) (fit.trans (by omega)) ?_
+  refine WordTable.generate_limit place.left room fit ?_
   intro _ z _
   rw [← Nat.one_mul (r*m)]
-  exact WordTable.generate_limit place.right.left (by omega) wide (fun _ y _ => done y)
+  exact WordTable.generate_limit place.right.left space.signSpace.1 wide (fun _ y _ => done y)
 
 theorem quiet_pair {k : ℕ} (a b : Block k) (c d : CPU k) (out : Fin k) :
     Quiet (((a.seq (b.seq (.cpu c))).seq (.cpu d)).program out) (a.size+b.size) := by
@@ -47,7 +43,7 @@ theorem allPairs_limit (G : Graph n m) (space : Allocation n m r K Y (batchEnd n
       (start G ε r) (bitCount n m r K) := by
   have place := Placed.top (s := Source.coin v wide) (allPairs n m r K Y) 23 fit
   rw [← Nat.add_zero (bitCount n m r K)]
-  refine draws_limit G space place.left ?_
+  refine draws_limit space place.left ?_
   intro t
   exact (quiet_pair _ _ _ _ _).queryLimit (by simp)
 

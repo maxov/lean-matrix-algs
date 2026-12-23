@@ -76,7 +76,7 @@ theorem install_spec (space : Allocation n m r K Y h w v)
   refine ⟨_,F,q,init.seq (build.seq read.within),rep,pos,mem.symm ▸ stored,
     ⟨graphLen,le_rfl,.inr (by omega),by unfold endFactor; omega,by omega,space.rows,fit⟩,lo,?_⟩
   intro j hj
-  have pool := pool_fit G space.factor
+  have pool := pool_fit space.factor
   exact (congrFun mem _).trans ((fr j hj).trans (frame j (by unfold poolStart; omega)))
 
 end GraphAlgorithms.Graph.Resistance

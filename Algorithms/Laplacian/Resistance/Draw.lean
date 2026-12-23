@@ -36,6 +36,22 @@ private def decode (n m K : ℕ) : Tape n m K ≃
     Words.Buffer (Discrete.count n m (logCopies n K) K) (Discrete.bits n m (logCopies n K) K) :=
   Equiv.arrowCongr (Equiv.refl _) (Random.binary _)
 
+theorem Allocation.ticketSpace (space : Allocation n m r K Y h w v) :
+    poolStart h n m K + Discrete.count n m (logCopies n K) K < 2^v ∧
+    2^Discrete.bits n m (logCopies n K) K < 2^v := by
+  have slotsFit := pool_fit space.factor
+  have big := space.large
+  have fit := (Machine.Stream.width_limits space.factor).2.2.1
+  exact ⟨by unfold poolStart; omega,fit.trans (by omega)⟩
+
+theorem Allocation.signSpace (space : Allocation n m r K Y h w v) :
+    tapeBase m + r*m < 2^v ∧ 2^1 < 2^v := by
+  have gap := space.gap
+  have cap := space.large
+  have pos := Nat.two_pow_pos w
+  unfold batchEnd batchBase at gap
+  omega
+
 theorem tickets_spec (space : Allocation n m r K Y h w v)
     (place : Placed (Source.coin v wide) prog pc (tickets h n m K))
     (input : Cslib.GenericRAM.OutputsSlice s.mem 0 (batchInput G ε r))
@@ -54,9 +70,7 @@ theorem tickets_spec (space : Allocation n m r K Y h w v)
       f (sampled G.inUnits K (e.symm a)).1 else 1
   have eq : bounded G.inUnits K f = Random.mean g :=
     Random.mean_equiv e (by intro i; simp only [g,Equiv.symm_apply_apply])
-  have slotsFit := pool_fit G space.factor
-  have big := space.large
-  have fit := (Machine.Stream.width_limits space.factor).2.2.1
+  obtain ⟨room,fit⟩ := space.ticketSpace
   have gap := space.gap
   have sep : (batchInput G ε r).length ≤ poolStart h n m K := by
     rw [batch_length]
@@ -64,7 +78,7 @@ theorem tickets_spec (space : Allocation n m r K Y h w v)
     unfold poolStart
     omega
   rw [eq,ticketCost,← drawCost_eq wide]
-  refine Bound.deadline (WordTable.generate_spec place (by unfold poolStart; omega) (fit.trans (by omega)) g ?_) timed
+  refine Bound.deadline (WordTable.generate_spec place room fit g ?_) timed
   intro a t written
   dsimp only [g]
   split
@@ -88,13 +102,11 @@ theorem signs_spec (space : Allocation n m r K Y h w v)
     Bound (step (Source.coin v wide) prog) test (pc,s) H (drawCost (r*m) 1+T)
       (Random.mean f) := by
   have gap := space.gap
-  have cap := space.large
-  have pos := Nat.two_pow_pos w
   unfold batchEnd batchBase at gap
   have sep : (batchInput G ε r).length ≤ tapeBase m := by rw [batch_length,tapeBase]; omega
   rw [← Random.mean_equiv (signLayout r m) (f := fun t => f (signLayout r m t))
     (fun _ => rfl), ← drawCost_eq wide]
-  refine Bound.deadline (WordTable.generate_spec place (by omega) wide _ ?_) timed
+  refine Bound.deadline (WordTable.generate_spec place space.signSpace.1 wide _ ?_) timed
   intro a t written
   refine done (signLayout r m a) t (Record.keepSlice input
     (fun j _ hj => written.frame j (.inl (by omega))))

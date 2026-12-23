@@ -59,7 +59,7 @@ theorem factorSetup_spec (hw : factorRoom n m K w) (room : h+24+2^w ≤ 2^v)
   obtain ⟨_,space,large,_⟩ := Stream.width_limits hw
   obtain ⟨wide,_,_,_⟩ := Radix.space a r space
   have front := front_before G K
-  have bound := pool_fit G hw
+  have bound := pool_fit hw
   have fits : h+24+(factorInput G K).length < 2^v := by omega
   have hn : n < 2^v := by rw [factorInput_length] at fits; omega
   have endAt : Discrete.limit n m (logCopies n K) K < 2^v := by

@@ -40,9 +40,19 @@ theorem front_before (G : Graph n m) (K : ℕ) :
   simp only [Stream.poolOffset,Arena.pool,Arena.v,Arena.u]
   omega
 
-theorem pool_fit (G : Graph n m) (hw : factorRoom n m K w) :
-    Stream.poolOffset n m (logCopies n K) + Discrete.count n m (logCopies n K) K < 2^w :=
-  Stream.buffer_fits G 0 0 hw
+theorem pool_fit (hw : factorRoom n m K w) :
+    Stream.poolOffset n m (logCopies n K) + Discrete.count n m (logCopies n K) K < 2^w := by
+  let r := logCopies n K
+  have bound := Elimination.square_space (Stream.width_limits hw).2.1
+  have cap := min_le_left ((n+1)*((m+n)*r)) (drawLimit n m r K)
+  change Discrete.limit n m r K ≤ _ at cap
+  change 64*(volume n m r+1)^2 ≤ 2^w at bound
+  have le : volume n m r+1 ≤ (volume n m r+1)^2 := Nat.le_self_pow (by decide) _
+  change Stream.poolOffset n m r + Discrete.count n m r K < 2^w
+  simp only [Stream.poolOffset,Arena.pool,Arena.u,Arena.v,
+    COO.width,COO.height,COO.weights,COO.columns,Discrete.count]
+  unfold volume at *
+  omega
 
 private theorem compact_factor {s : D}
     (zero : s.regs 0 = .inl 0) (input : OutputsSlice s.mem 0 (factorInput G K))
