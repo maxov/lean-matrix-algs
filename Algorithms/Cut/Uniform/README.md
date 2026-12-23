@@ -1,11 +1,12 @@
 # Uniform sparsest cut by pricing random walks
 
-Start with [RAM.Family.verified](Family/Bounds.lean). For the edge-list graphs described below, Lean proves an $O(\sqrt{\log n})$ approximation with failure probability at most $n^{-3}$. The same [program](Family/Code.lean) and clock serve every eligible input of the given dimensions. The program reads the weighted edges, constructs a hierarchy, plays the adaptive game and returns a pointer to the winning mask. A timeout, a fault or a mask without the guarantee counts as failure.
+Start with [RAM.Family.verified_simple](Family/Bounds.lean). For the edge-list graphs described below, Lean proves an $O(\sqrt{\log n})$ approximation with failure probability at most $n^{-3}$. The same [program](Family/Code.lean) and clock serve every eligible input of the given dimensions. The program reads the weighted edges, constructs a hierarchy, plays the adaptive game and returns a pointer to the winning mask. A timeout, a fault or a mask without the guarantee counts as failure.
 
 ```lean
 import Algorithms.Cut.Uniform
 open UniformCut
 
+#check RAM.Family.verified_simple
 #check RAM.Family.verified
 #check RAM.Family.correct
 #check RAM.Family.program_length
@@ -112,7 +113,9 @@ $$
 
 Here $\sigma$ is the uniform sparsity with demand $1/n$ per unordered pair. Lean proves $\phi\le\sigma\le 2\phi$. Changing the common demand by a positive factor leaves approximation ratios unchanged.
 
-Assume $m\le n^2$. This holds for simple graphs. The code also permits parallel edges within the size bound. Preprocessing a general graph to these hypotheses is outside the theorem.
+For [Family.verified_simple](Family/Bounds.lean), assume [Graph.NoParallelEdges](../../Graph/Basic/Theory/Parallel.lean). Each unordered vertex pair occurs at most once, even if two edges have opposite orientations or different weights. Together with loop-freeness this gives $m\le\binom{n}{2}\le n^2$ automatically.
+
+For multigraphs, `Family.verified` accepts parallel edges under the explicit bound $m\le n^2$. Both theorems concern the same program. It does not merge duplicate edges.
 
 The comparison used by the game is equation (7) of the notes. For every target cut $S$ and every zero-sum scalar demand $d$, **some** test cut $U$ satisfies
 
@@ -231,7 +234,7 @@ The [loop budget](Reference/RateBudget.lean) is $(n+m)\,\mathrm{bits}(n)^{105}$ 
 
 ## Program length and word width
 
-[Family.verified](Family/Bounds.lean) puts the approximation, failure and resource guarantees together. Write $b=1+\lfloor\log_2 n\rfloor$. Two constants independent of the dimensions and edge weights bound the emitted program length by $C b^2$ instructions and the address width by $D b$ bits. The instruction count includes the halt. Field cells still store exact real numbers.
+[Family.verified_simple](Family/Bounds.lean) puts the approximation, failure and resource guarantees together. Write $b=1+\lfloor\log_2 n\rfloor$. Two constants independent of the dimensions and edge weights bound the emitted program length by $C b^2$ instructions and the address width by $D b$ bits. The instruction count includes the halt. Field cells still store exact real numbers.
 
 The selector has $13b+1$ branches. Each [branch](Family/Sizes.lean) contains at most $b$ unrolled [rate calls](Family/PlaySize.lean). The hierarchy builder, adaptive turns, power iterations and probe batches use runtime loops. The [exchange compiler](../../Machine/Algebraic/Exchange/Size.lean) preserves instruction count when a memory region moves.
 

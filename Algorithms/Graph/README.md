@@ -2,6 +2,8 @@
 
 `import Algorithms.Graph` provides the weighted graph definitions and verified programs on CSLib Frontier's exact-real RAM. The graph has n vertices and m stored edges. Each edge has two endpoints and a nonnegative real weight. Parallel edges count separately, loops contribute zero to energy, and the vertex vector includes isolated vertices.
 
+[Graph.NoParallelEdges](Basic/Theory/Parallel.lean) requires distinct unordered endpoint pairs. With loop-freeness, `NoParallelEdges.edge_count_le` gives the sharp bound of $\binom{n}{2}$ edges.
+
 See the [topic index](../../docs/TOPICS.md#graph-algorithms) for focused imports. [Core.Basic](Basic/Theory.lean), [Cut.Basic](Cut/Theory.lean) and [Energy.Basic](Energy/Theory.lean) contain the mathematical definitions. The [edge scan](Energy/Scan.lean) feeds the [energy and capacity API](Energy/Work.lean).
 
 | Mathematical function | Theorem | Instructions including halt |

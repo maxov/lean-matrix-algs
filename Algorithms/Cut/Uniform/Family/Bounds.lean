@@ -1,6 +1,8 @@
 import Algorithms.Cut.Uniform.Family.Sizes
 import Algorithms.Cut.Uniform.Family.Workspace
 import Algorithms.Cut.Uniform.Family.Run
+import Algorithms.Graph.Basic.Theory.Parallel
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-! Uniform resource bounds for the dimension-indexed algorithm.
 The constants are independent of both the graph and its capacities. -/
@@ -37,6 +39,7 @@ theorem program_length : ∃ C : ℕ, ∀ n m,
     RAMLib.Online.Flat.Block.length,Nat.succ_mul]
   exact Nat.add_le_add (h n m) (Nat.pow_pos (Nat.succ_pos _))
 
+/-- The size-bounded version also admits parallel edges. -/
 theorem verified : ∃ C D : ℕ, ∀ {n m : ℕ} (G : GraphAlgorithms.Graph n m), 2 ≤ n →
     (∀ e, G.src e ≠ G.dst e) → (∀ e, 0 < G.weight e) →
     (∀ S, Cut.Valid S → 0 < Cut.capacity G S) → m ≤ n^2 →
@@ -45,5 +48,14 @@ theorem verified : ∃ C D : ℕ, ∀ {n m : ℕ} (G : GraphAlgorithms.Graph n m
   obtain ⟨D,word⟩ := word_width
   exact ⟨C,D,fun G hn edges pos connected density =>
     ⟨size _ _,word _ _ hn density,correct G hn edges pos connected density⟩⟩
+
+/-- For simple weighted graphs the endpoint pairs supply the edge bound. -/
+theorem verified_simple : ∃ C D : ℕ, ∀ {n m : ℕ} (G : GraphAlgorithms.Graph n m), 2 ≤ n →
+    (∀ e, G.src e ≠ G.dst e) → G.NoParallelEdges → (∀ e, 0 < G.weight e) →
+    (∀ S, Cut.Valid S → 0 < Cut.capacity G S) →
+    ((program n m).program 8).length ≤ C*(bits n)^2 ∧ width n m ≤ D*bits n ∧ Correct G := by
+  obtain ⟨C,D,run⟩ := verified
+  exact ⟨C,D,fun G hn edges distinct pos connected =>
+    run G hn edges pos connected ((distinct.edge_count_le edges).trans (Nat.choose_le_pow _ _))⟩
 
 end UniformCut.RAM.Family

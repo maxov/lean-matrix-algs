@@ -11,8 +11,9 @@ import Algorithms.Cut.Uniform.Sweep.Work
 
 /-! Uniform sparsest cut by pricing random walks.
 
-* `UniformCut.RAM.Family.verified` combines the guarantee with logarithmic
-  address width and an O(log² n) bound on the emitted instruction count.
+* `UniformCut.RAM.Family.verified_simple` gives the guarantee for simple
+  weighted graphs with logarithmic address width and O(log² n) emitted instructions.
+  `UniformCut.RAM.Family.verified` also permits parallel edges when m ≤ n².
 * `UniformCut.RAM.Family.correct` verifies the dimension-indexed fair-bit
   program from input cells through the halt returning the cut mask.
 * `UniformCut.RAM.preprocess_run` verifies threshold selection and both

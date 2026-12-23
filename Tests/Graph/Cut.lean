@@ -1,4 +1,5 @@
 import Algorithms.Graph.Cut.Call
+import Algorithms.Graph.Basic.Theory.Parallel
 import Algorithms.Graph.Examples.Theory.Path
 
 namespace GraphAlgorithms.Cut.Checks
@@ -38,6 +39,12 @@ theorem endpoint : Cut.expansion path {0} = 1 := by
 and a zero-capacity edge to the remaining vertex has no effect. -/
 def parallel : Graph 3 4 :=
   ⟨![0,0,1,0], ![0,1,0,2], ![99,2,3,0], by intro i; fin_cases i <;> norm_num⟩
+
+example : ¬parallel.NoParallelEdges := by
+  intro h
+  apply (by decide : (1 : Fin 4) ≠ 2)
+  apply h
+  simp [parallel]
 
 theorem parallel_score : Cut.expansion parallel {0} = 5 := by
   rw [Cut.expansion, show Cut.balance ({0} : Finset (Fin 3)) = 1 by decide,

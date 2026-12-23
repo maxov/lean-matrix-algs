@@ -12,10 +12,10 @@ denominator of the cut score. The two interfaces have different hypotheses.
 | Compare capacity with the smaller side size | [Algorithms.Cut.Uniform.Theory](Uniform/Theory.lean) | [Algorithms.Cut.Uniform](Uniform.lean) · [Pricing walks and solver costs](Uniform/) |
 | Compare separated capacity with separated demand | [Algorithms.Cut.Nonuniform.Theory](Nonuniform/Theory.lean) | [Algorithms.Cut.Nonuniform](Nonuniform.lean) · [Rounding a supplied SDP point](Nonuniform/) |
 
-[RAM.Family.verified](Uniform/Family/Bounds.lean) verifies a fair-bit RAM
-program from weighted edges to a cut mask, with logarithmic address width
-and a quadratic bound in the vertex bit length on instruction count. Failure probability is at
-most n⁻³, including faults and timeouts. The
+[RAM.Family.verified_simple](Uniform/Family/Bounds.lean) verifies a fair-bit RAM
+program from a simple weighted graph to a cut mask. It uses logarithmic
+address width. The compiled program contains O(log² n) instructions. Failure probability is at most
+n⁻³, including faults and timeouts. The
 [uniform guide](Uniform/README.md) explains the input assumptions,
 approximation factors and execution bounds. The
 [nonuniform guide](Nonuniform/README.md) describes what the input point

@@ -49,9 +49,12 @@ example : (Family.execute path).expectReal (fun a =>
     1/64 := by
   have edges : ∀ e, path.src e ≠ path.dst e := by intro e; fin_cases e <;> decide
   have pos : ∀ e, 0 < path.weight e := fun _ => zero_lt_one
-  obtain ⟨_,_,verified⟩ := Family.verified
-  obtain ⟨_,_,ok⟩ := verified path (by decide) edges pos
-    ((connected_iff path edges pos).mp path_connected) (by decide)
+  have distinct : path.NoParallelEdges := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [path]
+  obtain ⟨_,_,verified⟩ := Family.verified_simple
+  obtain ⟨_,_,ok⟩ := verified path (by decide) edges distinct pos
+    ((connected_iff path edges pos).mp path_connected)
   apply ok.2.2.2.trans
   norm_num
 
