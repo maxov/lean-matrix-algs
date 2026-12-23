@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Batch.Work
+import Applications.Cut.Nonuniform.Batch.Work
 import Tests.Cut.Nonuniform.Examples
 
 namespace SC.BatchRAM

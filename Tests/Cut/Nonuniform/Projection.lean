@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Projection.Work
+import Applications.Cut.Nonuniform.Projection.Work
 
 namespace SC.Project
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

@@ -12,13 +12,30 @@ lake env lean --run scripts/Catalog.lean --tests Preconditioned two
 ```
 
 The first column gives the defining module. The second command searches only
-`Algorithms.Theory`. The last command includes tests and examples and
+`Theory`. The last command includes tests and examples and
 requires both substrings. For an import and namespace inventory,
 `lake env lean --run scripts/Catalog.lean --tsv > /tmp/catalog.tsv` emits
 direct dependencies and named constants. Use the [dependency map](docs/DEPENDENCIES.md)
 to select a public import, then inspect the full type with Lean's `#check`.
 
 ## Where to put a change
+
+Choose a directory by the guarantee a caller can use.
+
+* **Foundations** contains shared mathematics independent of execution.
+* **Computation** extends Frontier locally. Check the pinned execution,
+  encoding and control rules before adding a lemma. Keep the direction
+  from generic record operations to algorithms on records.
+* **Algorithms** owns mathematical data, representation laws, paid kernels
+  and reusable solvers. Publish action and cost lemmas so clients can
+  reason about a program without unfolding it.
+* **Applications** owns reduction-specific choices, accuracy budgets,
+  initialization and final guarantees.
+
+For instance, [the product solver](Examples/Composition.lean) uses the
+price of each linear map, including the cost of composition. It checks
+with the solver's implementation hidden. Use this technique to test if
+your API really insulates a caller from an implementation change.
 
 Find the topic in the [source maps](README.md#library-guides). Add a file
 under `Algorithms/Subject/Topic/` when it provides a distinct contract. Import the
@@ -29,7 +46,7 @@ specific dependencies you use. A typical new operation follows
 Reuse the existing files when the new theorem concerns the same operation.
 
 Place machine-independent proofs under a `Theory` component of the topic,
-such as `Algorithms/Matrix/Vector/Theory/`. Use `Algorithms/Foundations/` for
+such as `Algorithms/Matrix/Vector/Theory/`. Use `Foundations/` for
 shared mathematical prerequisites. Run `python3 scripts/roots.py` to expose
 new files through their subject and the independent theory import.
 See the [boundaries](docs/DEPENDENCIES.md) for allowed dependencies.
@@ -40,7 +57,7 @@ See the [boundaries](docs/DEPENDENCIES.md) for allowed dependencies.
 | Binary vector reduction | [Reduction example](Tests/Matrix/Vector/Reduction.lean) and [scalar compiler](Algorithms/Matrix/Vector/Scalar.lean) | State the summand and obtain a `Scalar` using `compile_scalar`. For an unsupported primitive, prove `Kernel.Binary` including its register frame. Use `sum_call`, `sum_run`, `sum_work`. |
 | Stored operator | [Families](Algorithms/Matrix/Operator/Family.lean) and [transpose](Algorithms/Matrix/Operator/Adjoint.lean) | Specify the shape, injective cell encoding, action, query price and one block. Prove `Implements` at arbitrary bases. Lift with `.plan`. |
 | Composite or solver | [Operator.Plans](Algorithms/Matrix/Operator/Plans.lean) and [correction example](Tests/Matrix/Tutorial.lean) | Compose certified plans. Prove action and price equations. Use `Solver.solve_time` or the sharper trajectory budget. Keep convergence hypotheses in the mathematical proof. |
-| New kernel | [Algebraic.Negation](Algorithms/Machine/Algebraic/Negation.lean), [routine API](Algorithms/Machine/Algebraic/Routine.lean) and [loop rules](Algorithms/Machine/RAM/Loop.lean) | Specify representations and effects before choosing instructions. Charge setup, copies, conversions and final output. |
+| New kernel | [Algebraic.Negation](Computation/Algebraic/Negation.lean), [routine API](Computation/Algebraic/Routine.lean) and [loop rules](Computation/RAM/Loop.lean) | Specify representations and effects before choosing instructions. Charge setup, copies, conversions and final output. |
 | Application | [COO](Algorithms/Solvers/Richardson/NormalWork.lean) or [incidence](Algorithms/Laplacian/Solve/Solver/ShiftedLaplacian.lean) instance | Put shared constructions in the lowest applicable library. State data assumptions, preparation and any conditional or probabilistic guarantees separately. |
 
 Prefer a file for a coherent concept. Keep a single definition with its
@@ -72,7 +89,7 @@ where they are relevant.
 * Before merging proofs, compare field, encoding, start state, allowed
   aliasing, returned registers, writes, width, cost and halt. Preserve
   existing public names with an alias and a dated deprecation when renaming.
-  If a module moves, update the [migration guide](docs/history/previous-MIGRATION.md) and
+  If a module moves, update the [migration guide](docs/MIGRATION.md) and
   [import table](docs/imports.tsv). Point every old path directly to the
   current module so the migration runs in one pass.
 
@@ -92,7 +109,7 @@ where they are relevant.
    memory outside the result. With room for labels, `mulVec_exact` adds the
    halt instruction to give exactly 4m + 16z + 25.
    `mulVec_time` specializes the block bound to initialized input.
-   `mulVec_run` applies [Realizes.executesSlice](Algorithms/Machine/Algebraic/Function.lean)
+   `mulVec_run` applies [Realizes.executesSlice](Computation/Algebraic/Function.lean)
    and includes halt. `mulVec_work` uses `workAt` to separate the address
    space from the amount of work.
 5. Compare the [live prefix](Tests/Matrix/Product/LiveProduct.lean),

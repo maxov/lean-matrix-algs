@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.PrefixOrder
+import Foundations.Sequence.PrefixOrder
 import Algorithms.Graph.Congestion.EngineExtent
 import Algorithms.Graph.FairFlow.RegionalStream
 

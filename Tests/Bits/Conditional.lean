@@ -1,4 +1,4 @@
-import Algorithms.Machine.Compilation.RAM.Conditional
+import Computation.Bits.Compilation.RAM.Conditional
 
 namespace BitComplexity.Wire.RAM
 open Cell

@@ -1,6 +1,6 @@
 import Algorithms.Graph.Energy.Encode
 import Algorithms.Graph.Sweep.FirstWork
-import Algorithms.Machine.Algebraic.Spill.Slice
+import Computation.Algebraic.Spill.Slice
 import Algorithms.Matrix.Vector.Readback
 
 /-! Run the ordered sweep from resident graph and score columns. The

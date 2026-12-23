@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Digit
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Batch
 import Algorithms.Matrix.Vector.Update
 import Mathlib.Algebra.Order.Floor.Semifield

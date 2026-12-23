@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Graph.Electrical.Probe.Solve
 
 namespace GraphAlgorithms.Electrical.Probe

@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Signing.Theory.Existence
+import Applications.Discrepancy.Signing.Theory.Existence
 
 open MatrixDiscrepancy
 open scoped Matrix.Norms.L2Operator

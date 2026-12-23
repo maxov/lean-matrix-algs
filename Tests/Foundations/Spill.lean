@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Algebraic.Spill.Invoke
+import Computation.Algebraic.Spill.Invoke
 
 /-! A large subroutine on a small register file. The load overwrites
 its own address register and touches the final source memory cell. -/

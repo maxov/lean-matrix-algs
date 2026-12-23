@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Indexed.Kernel
-import Algorithms.Machine.Algebraic.Literal
-import Algorithms.Machine.Memory.Protected
+import Computation.Algebraic.Literal
+import Computation.Memory.Protected
 
 /-! Evaluate both masked balance columns from the active flag,
 the cut, the split side and the root weight. -/

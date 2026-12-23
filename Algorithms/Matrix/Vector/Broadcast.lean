@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Scalar
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 
 /-! Apply a certified scalar expression to a vector and a fixed right
 operand. The source can be reused in place or copied to a fresh array. -/

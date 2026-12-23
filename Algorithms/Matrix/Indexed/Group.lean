@@ -1,5 +1,5 @@
-import Algorithms.Machine.RAM.AccessSet
-import Algorithms.Foundations.Sequence.LastMatch
+import Computation.RAM.AccessSet
+import Foundations.Sequence.LastMatch
 import Algorithms.Matrix.Indexed.Kernel
 
 /-! Two scans for grouping by a computed key. The first scan stores the

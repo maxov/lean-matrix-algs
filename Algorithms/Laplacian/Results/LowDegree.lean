@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Solve.Theory.Connected
 import Algorithms.Laplacian.Factor.LowDegree.Rates
-import Algorithms.Machine.Randomness.Online.Expectation
+import Computation.Random.Online.Expectation
 
 /-! Kyng–Sachdeva Appendix B for fresh random words and fair bits.
 Every supported output, including a fallback, satisfies the sparsity bound. -/

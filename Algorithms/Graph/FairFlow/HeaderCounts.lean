@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.HeaderTemplate
-import Algorithms.Foundations.Arithmetic.BitWidth
-import Algorithms.Machine.IntegerSearch.Clog
+import Foundations.Arithmetic.BitWidth
+import Computation.IntegerSearch.Clog
 
 /-! Compute the remaining layout parameters from the three runtime
 counts. Registers 9 and 10 become scratch for the record writer. -/

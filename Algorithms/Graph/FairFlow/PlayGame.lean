@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.RoundFrame
-import Algorithms.Machine.RAM.PlayIndexed
+import Computation.RAM.PlayIndexed
 
 /-! Run all matching rounds using the current draw. The game representation
 is free to keep sparse layers and the active vertex mask in memory. -/

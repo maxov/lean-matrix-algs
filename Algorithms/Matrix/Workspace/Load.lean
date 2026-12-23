@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Basic
+import Computation.Record.Basic
 import Algorithms.Matrix.Workspace.Memory
 
 /-! Load a header of page addresses, dimensions and field parameters. Only input pages have to be supplied. -/

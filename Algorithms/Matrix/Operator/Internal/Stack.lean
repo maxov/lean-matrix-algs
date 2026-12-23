@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Operator.Call
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-!
 # Nested operator calls

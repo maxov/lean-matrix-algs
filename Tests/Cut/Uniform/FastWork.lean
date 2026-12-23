@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.SparseTests.RAM.FastWork
+import Applications.Cut.Uniform.SparseTests.RAM.FastWork
 
 namespace UniformCut.SparseTests.RAM
 open MatrixAlgorithms Work CutCertificate

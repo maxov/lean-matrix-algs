@@ -1,6 +1,6 @@
 import Algorithms.Graph.Congestion.RepackRegion
 import Algorithms.Graph.Congestion.Theory.Walk
-import Algorithms.Machine.Traversal.Worklist
+import Algorithms.Structures.Traversal.Worklist
 
 /-! Two words describe each pending region. Vertices live separately,
 in the order in which the regions will be processed. Draws and vertex

@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Arithmetic
-import Algorithms.Machine.Rational.Block
+import Computation.Rational.Block
 
 /-! A rational dot product with arbitrary array locations for calls,
 and the standard two-vector input for complete executions. -/

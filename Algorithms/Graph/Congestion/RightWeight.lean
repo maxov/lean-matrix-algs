@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Weighs
-import Algorithms.Machine.Record.WithSaved
+import Computation.Record.WithSaved
 
 /-! Measure the right child before deciding whether it recurses. The
 temporary partition leaves the pending array untouched. The parent's

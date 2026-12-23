@@ -1,5 +1,5 @@
-import Algorithms.Foundations.Probability.Weighted
-import Algorithms.Foundations.Probability.Stream
+import Foundations.Probability.Weighted
+import Foundations.Probability.Stream
 import Algorithms.Laplacian.Elimination.Theory.Incidence.ScanTail
 
 /-! A word for the pivot and two words for each replacement edge.

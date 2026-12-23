@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Factor.Common.Output
-import Algorithms.Machine.Randomness.Online.Space
+import Computation.Random.Online.Space
 
 /-! A separate bounded RAM routine for timeout. Its input is the
 dimension and four zero words. Returning register 0 gives an empty edit

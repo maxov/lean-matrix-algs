@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.RoundWorkspace
 import Algorithms.Graph.FairFlow.BalanceRows
-import Algorithms.Machine.Record.Bookmark
+import Computation.Record.Bookmark
 
 /-! Record the boundary between the target and supply passes while
 keeping the previous boundary in register 20. -/

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.ScanBuckets
+import Foundations.Sequence.ScanBuckets
 import Algorithms.Graph.Congestion.Theory.IncidenceOrder
 
 /-! Read ordinary edges once in source order, including loops.

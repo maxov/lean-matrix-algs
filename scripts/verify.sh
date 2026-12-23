@@ -2,6 +2,7 @@
 # Run from the checkout root. Replay all local declarations together once.
 set -euo pipefail
 python3 scripts/roots.py --check
+python3 -m unittest discover -s scripts -p test_import_graph.py
 lake build
 lake env lean Audit.lean
 lake env lean --run scripts/Catalog.lean --tsv | python3 scripts/import_graph.py --check

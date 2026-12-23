@@ -1,4 +1,4 @@
-import Algorithms.Machine.RAM.Realization
+import Computation.RAM.Realization
 import Algorithms.Graph.Congestion.EngineTemplate
 
 /-! Convert physical end pointers to virtual offsets and fill the

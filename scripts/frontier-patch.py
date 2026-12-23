@@ -36,9 +36,9 @@ def candidate(target, base, extension, namespace):
 
 
 if __name__ == "__main__":
-    recursion = candidate("Program/TailRec", "Algorithms.Foundations.Recursion.TailRec",
-                          "Algorithms.Machine.Program.Recursion", "Cslib.Program")
-    frames = candidate("GenericRAM/Frame", "Algorithms.Machine.Memory.Frame",
-                       "Algorithms.Machine.Memory.Scratch", "Cslib.GenericRAM")
+    recursion = candidate("Program/TailRec", "Foundations.Recursion.TailRec",
+                          "Computation.Program.Recursion", "Cslib.Program")
+    frames = candidate("GenericRAM/Frame", "Computation.Memory.Frame",
+                       "Computation.Memory.Scratch", "Cslib.GenericRAM")
     print(recursion)
     print(frames)

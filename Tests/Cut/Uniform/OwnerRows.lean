@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Reference.BranchBudget
+import Applications.Cut.Uniform.Reference.BranchBudget
 import Algorithms.Graph.Incidence.WeightedAt
 import Algorithms.Graph.Examples.Theory.Path
 

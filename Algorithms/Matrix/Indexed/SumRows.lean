@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Indexed.SumBucket
 import Algorithms.Matrix.Indexed.Stable
-import Algorithms.Machine.Record.VariableFold
+import Computation.Record.VariableFold
 
 /-! Visit a list of vertices, accumulating each incidence with a
 different owner. The cost counts the actual lengths of their lists. -/

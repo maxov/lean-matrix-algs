@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Indexed.Compact
 
 /-! A gather and conditional move for group tests. A strict violation sets the flag, otherwise preserve it. -/

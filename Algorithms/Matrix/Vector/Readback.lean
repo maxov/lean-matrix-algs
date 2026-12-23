@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Transfer
+import Computation.Algebraic.Transfer
 import Algorithms.Matrix.Core.Memory
 
 /-! Copy the entries of a length-prefixed vector returned by pointer.

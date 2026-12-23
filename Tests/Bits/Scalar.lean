@@ -1,4 +1,4 @@
-import Algorithms.Machine.Compilation.RAM.TestCode
+import Computation.Bits.Compilation.RAM.TestCode
 
 /-! Fixed examples on the standard CSLib machine. -/
 namespace BitComplexity.Wire.RAM

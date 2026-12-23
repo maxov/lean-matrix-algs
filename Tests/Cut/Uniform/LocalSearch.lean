@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.LocalSearch.Work
+import Applications.Cut.Uniform.LocalSearch.Work
 
 open GraphAlgorithms GraphAlgorithms.Cut UniformCut.RAM.Improve
 

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Risk
+import Foundations.Probability.Risk
 import Algorithms.Graph.Congestion.Theory.Select
 
 /-! A finite-tape version of the recursion. Each call uses the

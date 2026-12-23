@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.SparseTests.Owners.Work
+import Applications.Cut.Uniform.SparseTests.Owners.Work
 
 namespace UniformCut.SparseTests.Owners
 open MatrixAlgorithms Cslib.GenericRAM Cslib.GenericRAM.Algebraic

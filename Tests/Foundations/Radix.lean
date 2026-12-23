@@ -1,5 +1,5 @@
 import Tests.Foundations.Discrete
-import Algorithms.Foundations.Probability.Continuation
+import Foundations.Probability.Continuation
 
 /-! Resolve a non-dyadic boundary with a second digit. Check the charge
 for an arbitrarily long continuation even when each retry costs 64. -/

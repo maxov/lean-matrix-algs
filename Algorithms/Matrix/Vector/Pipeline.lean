@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Reduction
-import Algorithms.Machine.Algebraic.Routine
+import Computation.Algebraic.Routine
 
 /-! Composable binary passes. Setup and output conversion occur once for
 the whole chain. Each pointwise pass updates x and preserves y. -/

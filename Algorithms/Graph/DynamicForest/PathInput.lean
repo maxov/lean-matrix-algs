@@ -1,4 +1,4 @@
-import Algorithms.Machine.Sequence.PathInput
+import Algorithms.Structures.Sequence.PathInput
 import Algorithms.Graph.DynamicForest.PathProgram
 
 /-! A forest can start with singleton preferred paths. Its parent array need not be empty. -/

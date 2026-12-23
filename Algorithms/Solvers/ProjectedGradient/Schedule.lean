@@ -1,7 +1,7 @@
 import Algorithms.Solvers.ProjectedGradient.Projection
 import Algorithms.Matrix.Vector.Reduction
 import Algorithms.Solvers.ProjectedGradient.StepCount
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-!
 # Computing the step size and iteration count

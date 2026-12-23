@@ -1,5 +1,5 @@
 import Algorithms.Matrix.RowMajor.Layout
-import Algorithms.Machine.Algebraic.Region
+import Computation.Algebraic.Region
 
 /-! Prepend the header of a table after its size has become known.
 The caller supplies three spare words immediately before the entries.

@@ -1,9 +1,9 @@
 module
 
-import Algorithms.Machine.IntegerSearch.FieldBits
-import Algorithms.Machine.Algebraic.Negation
-import Algorithms.Machine.Algebraic.Scan
-import Algorithms.Machine.RAM.Registers
+import Computation.IntegerSearch.FieldBits
+import Computation.Algebraic.Negation
+import Computation.Algebraic.Scan
+import Computation.RAM.Registers
 
 /-! Register framing, failure cases and loop tests. -/
 namespace RAMLib.Regression

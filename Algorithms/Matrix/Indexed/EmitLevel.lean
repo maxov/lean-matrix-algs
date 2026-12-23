@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.LevelRows
-import Algorithms.Machine.Algebraic.Vector
+import Computation.Algebraic.Vector
 
 /-! Write a row of shifted word indices and its trailing zero. The same
 writer installs a blank row by emitting a constant in every column. -/

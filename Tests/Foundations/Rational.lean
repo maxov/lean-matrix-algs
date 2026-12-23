@@ -1,6 +1,6 @@
 module
-import Algorithms.Machine.Rational.Transfer
-import Algorithms.Machine.Algebraic.Arithmetic
+import Computation.Rational.Transfer
+import Computation.Algebraic.Arithmetic
 
 /-! Raw field division faults at zero. The checked operation returns
 zero and raises its exception flag on both interpretations. -/

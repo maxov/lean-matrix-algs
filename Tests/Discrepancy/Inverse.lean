@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Gaussian.Inverse.Work
+import Applications.Discrepancy.Gaussian.Inverse.Work
 import Tests.Discrepancy.Rational
 
 namespace MatrixDiscrepancy.Gaussian.Exact.RAM.Double

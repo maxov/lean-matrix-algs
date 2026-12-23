@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.AddressPair
+import Computation.Algebraic.AddressPair
 import Algorithms.Matrix.Indexed.Kernel
 
 /-! Restrict a signed arc to the two surviving endpoints and write

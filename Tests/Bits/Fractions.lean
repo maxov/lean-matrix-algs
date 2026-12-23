@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Arithmetic.Fraction
+import Foundations.Arithmetic.Fraction
 
 open BitComplexity
 

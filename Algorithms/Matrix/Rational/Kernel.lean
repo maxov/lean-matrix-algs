@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Rational.Matrix
-import Algorithms.Machine.Algebraic.Region
-import Algorithms.Machine.Rational.Block
+import Computation.Algebraic.Region
+import Computation.Rational.Block
 
 /-! Rational dense kernels for calls within larger programs. The
 workspace, scalar registers and instruction counts follow from the

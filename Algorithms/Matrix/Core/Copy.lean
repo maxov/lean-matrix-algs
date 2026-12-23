@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Update
-import Algorithms.Machine.Algebraic.Transfer
+import Computation.Algebraic.Transfer
 
 /-! A forward copy of tagged cells. The same code copies indices, field
 entries and whole encoded objects, including their length headers. -/

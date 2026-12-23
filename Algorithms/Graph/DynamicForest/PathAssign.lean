@@ -1,5 +1,5 @@
 import Algorithms.Graph.DynamicForest.Theory.Assign
-import Algorithms.Machine.Sequence.PathReplace
+import Algorithms.Structures.Sequence.PathReplace
 import Algorithms.Graph.DynamicForest.PathDrain
 
 /-! Expose a root, install the outgoing weight at its isolated leaf and prepare the link request. -/

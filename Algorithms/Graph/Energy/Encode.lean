@@ -1,6 +1,6 @@
 import Algorithms.Graph.Energy.Scan
 import Algorithms.Matrix.Indexed.Encode
-import Algorithms.Machine.Record.Interleave
+import Algorithms.Streams.Interleave
 
 /-! Build the interleaved energy input from three edge columns and a
 vertex column. The writer leaves the cursor ready for additional fields. -/

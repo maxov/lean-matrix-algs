@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Order.Quantile
 
 /-! Price for fractional selection from negated priorities. If the budget exceeds the available mass, return zero without sorting. Empty vectors are allowed. -/

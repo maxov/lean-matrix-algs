@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Debit
+import Computation.Algebraic.Debit
 import Algorithms.Graph.Congestion.EngineSurvey
 
 /-! Debit source and sink in separate columns. The vertices may coincide. -/

@@ -1,30 +1,41 @@
 # Subject dependencies
 
-An arrow points from a prerequisite to its user. The diagram omits edges
-already implied by a longer path. The table lists every direct dependency
-and counts modules including each subject root.
+Arrows point from prerequisites to users. The diagram omits edges implied
+by longer paths. The table includes every direct dependency and counts
+each subject root.
 
 ```mermaid
 flowchart LR
-    Foundations --> Machine
-    Machine --> Matrix
+    Foundations --> Computation
+    Computation --> Streams
+    Computation --> Structures
+    Computation --> Numerics
+    Streams --> Matrix
+    Structures --> Matrix
     Matrix --> Solvers
     Matrix --> Graph
     Graph --> Laplacian
     Solvers --> Laplacian
     Matrix --> Discrepancy
+    Numerics --> Discrepancy
+    Common --> Cut
     Laplacian --> Cut
+    Numerics --> Cut
 ```
 
 | Subject guide | Modules | Direct prerequisites |
 |---|---:|---|
-| [Foundations](../Algorithms/Foundations/README.md) | 80 | None |
-| [Machine](../Algorithms/Machine/README.md) | 360 | Foundations |
-| [Matrix](../Algorithms/Matrix/README.md) | 314 | Foundations, Machine |
-| [Solvers](../Algorithms/Solvers/README.md) | 32 | Machine, Matrix |
-| [Graph](../Algorithms/Graph/README.md) | 680 | Foundations, Machine, Matrix |
-| [Laplacian](../Algorithms/Laplacian/README.md) | 286 | Foundations, Machine, Matrix, Solvers, Graph |
-| [Discrepancy](../Algorithms/Discrepancy/README.md) | 206 | Machine, Matrix |
-| [Cut](../Algorithms/Cut/README.md) | 458 | Foundations, Machine, Matrix, Graph, Laplacian |
+| [Foundations](../Foundations/README.md) | 80 | None |
+| [Computation](../Computation/README.md) | 255 | Foundations |
+| [Algorithms.Streams](../Algorithms/Streams/README.md) | 7 | Computation |
+| [Algorithms.Structures](../Algorithms/Structures/README.md) | 91 | Foundations, Computation |
+| [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 10 | Foundations, Computation |
+| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 314 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
+| [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 32 | Computation, Algorithms.Matrix |
+| [Algorithms.Graph](../Algorithms/Graph/README.md) | 680 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix |
+| [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 286 | Foundations, Computation, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
+| [Algorithms.Cut.Common](../Algorithms/Cut/Common/README.md) | 4 | None |
+| [Applications.Discrepancy](../Applications/Discrepancy/README.md) | 206 | Computation, Algorithms.Numerics, Algorithms.Matrix |
+| [Applications.Cut](../Applications/Cut/README.md) | 454 | Foundations, Computation, Algorithms.Numerics, Algorithms.Matrix, Algorithms.Graph, Algorithms.Laplacian, Algorithms.Cut.Common |
 
 [Independent mathematics](THEORY.md) · [Interfaces](DEPENDENCIES.md) · [Regenerate this page](NAVIGATION.md#regeneration)

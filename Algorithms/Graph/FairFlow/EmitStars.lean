@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.ScanSpokes
 import Algorithms.Graph.FairFlow.SpokesOn
-import Algorithms.Machine.Record.Writer
+import Computation.Record.Writer
 
 /-! Compose the three spoke writers using the shared stream
 cursor. The input columns can have either game or trim order. -/

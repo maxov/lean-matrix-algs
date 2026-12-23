@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Solver.CheckedTrial
+import Applications.Cut.Uniform.Solver.CheckedTrial
 import Tests.Cut.Uniform.Sparse
 
 /-! Unit shifts on a path with a degree-two middle vertex. This input

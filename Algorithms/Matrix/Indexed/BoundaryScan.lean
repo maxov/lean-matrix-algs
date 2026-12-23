@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.FixedFold
+import Computation.Record.FixedFold
 import Algorithms.Matrix.Indexed.Boundary
 
 /-! One level costs a single scan of weighted triples. Missing owners use key n and contribute only to the scratch cell. -/

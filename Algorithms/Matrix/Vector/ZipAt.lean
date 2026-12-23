@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Vector.Addresses
 import Algorithms.Matrix.Vector.Pointwise
 

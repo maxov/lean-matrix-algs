@@ -1,7 +1,7 @@
-import Algorithms.Machine.Traversal.BucketInsert
-import Algorithms.Machine.Record.Fold
-import Algorithms.Machine.Sequence.Overlay
-import Algorithms.Machine.Algebraic.Order
+import Algorithms.Structures.Traversal.BucketInsert
+import Computation.Record.Fold
+import Algorithms.Structures.Sequence.Overlay
+import Computation.Algebraic.Order
 import Algorithms.Graph.Congestion.EngineCost
 
 /-! Build an adjacency table by scattering the signed edge records. The sign selects the row and the vertex payload. -/

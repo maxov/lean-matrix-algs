@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.Stable
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! Gather bits at a list of keys and decode them to two field constants.
 The bit table need only be valid at the listed keys. -/

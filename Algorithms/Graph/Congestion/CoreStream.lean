@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.ScanOrder
+import Foundations.Sequence.ScanOrder
 import Algorithms.Graph.Congestion.Theory.MapVertices
 import Algorithms.Graph.Congestion.Theory.Reindex
 import Algorithms.Graph.Congestion.Theory.Core

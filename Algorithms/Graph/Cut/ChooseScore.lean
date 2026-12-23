@@ -1,5 +1,5 @@
 import Algorithms.Graph.Cut.Call
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Expansion with total division, retaining both candidate vectors
 and all registers from 12 up for the comparison. -/

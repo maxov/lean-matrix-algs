@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Writer
+import Computation.Record.Writer
 import Algorithms.Matrix.Indexed.OwnerStream
 import Algorithms.Matrix.Workspace.Owners
 

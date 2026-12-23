@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.BucketSum
+import Foundations.Sequence.BucketSum
 import Algorithms.Graph.Congestion.Theory.Incidences
 import Algorithms.Graph.Congestion.Theory.IncidenceOrder
 

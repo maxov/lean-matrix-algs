@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.SetSlice
+import Computation.Algebraic.SetSlice
 import Algorithms.Matrix.Indexed.Kernel
 import Algorithms.Matrix.Workspace.Output
 

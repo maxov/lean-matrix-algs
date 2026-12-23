@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Fixed.Verified
+import Applications.Cut.Uniform.Fixed.Verified
 
 /-! Regression for quantifier order and failure on the actual output.
 The same instructions and register bank must work at every dimension. -/

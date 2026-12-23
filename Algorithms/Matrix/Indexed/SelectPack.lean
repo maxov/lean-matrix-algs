@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.Select
-import Algorithms.Machine.Record.Prepend
+import Computation.Record.Prepend
 
 /-! Emit a length-prefixed array without knowing the number of surviving
 entries ahead of time. The returned cursor points just past the payload. -/

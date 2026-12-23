@@ -1,5 +1,5 @@
-import Algorithms.Machine.Algebraic.Credit
-import Algorithms.Machine.Record.Fold
+import Computation.Algebraic.Credit
+import Computation.Record.Fold
 import Algorithms.Matrix.Core.Memory
 
 /-! Move the full balance between two indices and record a weighted increment in a second vector. Source and destination may coincide. -/

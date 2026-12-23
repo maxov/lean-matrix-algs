@@ -1,7 +1,7 @@
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Trial
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Supply
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Shifted
-import Algorithms.Foundations.Probability.Observation
+import Foundations.Probability.Observation
 
 /-! A finite stream of uniform binary words for a shifted system.
 Only the final store and the draw count enter the success criterion.

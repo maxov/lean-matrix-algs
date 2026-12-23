@@ -1,6 +1,6 @@
-import Algorithms.Machine.Algebraic.Spill.Slice
+import Computation.Algebraic.Spill.Slice
 import Algorithms.Matrix.Order.RowMedian
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! Take upper medians of a resident row-major matrix. The output and
 tournament scratch follow the table, so lower addresses remain live. -/

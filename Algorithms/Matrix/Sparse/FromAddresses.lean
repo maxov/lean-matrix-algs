@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Sparse.DecodeRecords
 
 /-! Read a count followed by strided address pairs and field values.

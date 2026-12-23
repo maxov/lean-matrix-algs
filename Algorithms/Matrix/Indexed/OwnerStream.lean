@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Transform
+import Computation.Record.Transform
 import Algorithms.Matrix.Indexed.OwnerColumn
 
 /-! Emit one of the three sparse columns across all levels. Both

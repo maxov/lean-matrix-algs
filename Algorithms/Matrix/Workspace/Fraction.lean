@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Select
+import Computation.Algebraic.Select
 import Algorithms.Matrix.Workspace.Reduce
 
 /-! Strict and inclusive mass at a threshold, followed by a common fractional choice for ties. The key vector contains negated priorities. -/

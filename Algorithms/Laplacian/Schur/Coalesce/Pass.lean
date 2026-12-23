@@ -1,7 +1,7 @@
 import Algorithms.Laplacian.Schur.Coalesce.Theory.Size
 import Algorithms.Graph.Incidence.Layout
 import Algorithms.Matrix.RowMajor.ProductKernel
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 namespace GraphAlgorithms.Coalesce
 open MatrixAlgorithms MatrixAlgorithms.Kernel GraphAlgorithms.Elim

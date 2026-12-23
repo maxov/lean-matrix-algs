@@ -1,7 +1,7 @@
 import Algorithms.Matrix.Sparse.Theory.Layered
-import Algorithms.Machine.Algebraic.PairCredit
-import Algorithms.Machine.Memory.Scratch
-import Algorithms.Machine.Record.Fold
+import Computation.Algebraic.PairCredit
+import Computation.Memory.Scratch
+import Computation.Record.Fold
 import Algorithms.Matrix.Core.Memory
 
 /-! For each weighted edge read its two owners. Equal owners contribute nothing. The sentinel for missing owners has a separate scratch cell beyond the returned range. -/

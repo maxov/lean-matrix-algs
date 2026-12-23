@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Sequence.PathQuery
+import Algorithms.Structures.Sequence.PathQuery
 
 /-! Install a two-leaf tree and immediately locate its second leaf.
 Addresses one through eight hold the parent table. The log starts at

@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Prefix
-import Algorithms.Machine.RAM.Prefix
+import Computation.Record.Prefix
+import Computation.RAM.Prefix
 import Algorithms.Matrix.Indexed.GatherScatter
 import Algorithms.Matrix.Vector.Cells
 

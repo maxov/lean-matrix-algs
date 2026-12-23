@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Gaussian.Sampling.Work
+import Applications.Discrepancy.Gaussian.Sampling.Work
 import Tests.Discrepancy.Rational
 
 namespace MatrixDiscrepancy.Gaussian.Exact.RAM.Sampling

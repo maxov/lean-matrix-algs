@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Indexed.LevelScan
-import Algorithms.Machine.Algebraic.SetSlice
-import Algorithms.Machine.Memory.Scratch
+import Computation.Algebraic.SetSlice
+import Computation.Memory.Scratch
 
 /-! Insert a singleton before the ordinary partition levels. An
 arbitrary input index can be the unique member of the first row. -/

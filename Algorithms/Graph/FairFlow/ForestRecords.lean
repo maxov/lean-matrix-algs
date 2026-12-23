@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.ForestOrder
-import Algorithms.Foundations.Sequence.SelectedIndices
+import Foundations.Sequence.SelectedIndices
 
 /-! Scan each regional column in physical order. A retained edge uses
 its original slot even if earlier flow entries were zero. -/

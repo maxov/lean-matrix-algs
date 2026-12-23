@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.RestrictLevel
-import Algorithms.Machine.Record.Transform
+import Computation.Record.Transform
 
 /-! Restrict consecutive global label rows in one pass. The
 direct-address scratch table can be reused between rows. -/

@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Projection.Columns.Work
+import Applications.Discrepancy.Projection.Columns.Work
 
 namespace MatrixDiscrepancy.RationalProjector.RowSelect.RAM.Columns
 open Cslib.GenericRAM

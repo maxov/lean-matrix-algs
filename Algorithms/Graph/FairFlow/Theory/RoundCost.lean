@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Optimization.WeightCost
+import Foundations.Optimization.WeightCost
 import Algorithms.Graph.FairFlow.Theory.ProbeCost
 import Algorithms.Matrix.Order.Theory.Cost
 

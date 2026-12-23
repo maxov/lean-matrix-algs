@@ -1,7 +1,7 @@
-import Algorithms.Foundations.Sequence.SelectedIndices
-import Algorithms.Machine.Record.Gather
+import Foundations.Sequence.SelectedIndices
+import Algorithms.Streams.Gather
 import Algorithms.Matrix.Indexed.Kernel
-import Algorithms.Machine.Algebraic.Equality
+import Computation.Algebraic.Equality
 
 /-! Expand a sparse membership into a pair of adjacent rows. Skip
 row zero. The two copies share a column and a source row index. -/

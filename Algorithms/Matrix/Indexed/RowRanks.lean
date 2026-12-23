@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.RowHistogram
-import Algorithms.Machine.Traversal.Rank
+import Algorithms.Structures.Traversal.Rank
 
 /-! Number the occupied, non-full groups of all rows in one pass
 over their histograms. Gather the ranks back to each occurrence,

@@ -29,20 +29,25 @@ factorization gives a size bound on every output.
 
 ## Library guides
 
-Use `lake build Matrix` for a chapter and `import Algorithms.Matrix` in Lean.
-For just the mathematics use [Algorithms.Theory](docs/THEORY.md).
-Each chapter keeps its definitions and proofs beside the programs that use them.
+The four directories answer different questions. Keep the theorem about
+the mathematical result independent of execution whenever possible.
 
-| Chapter | What you can learn |
-|---|---|
-| 1 · [Foundations](Algorithms/Foundations/README.md) | Recursion, finite probability and arithmetic bounds |
-| 2 · [Machine](Algorithms/Machine/README.md) | RAM programs, frames, costs, randomness and tape compilation |
-| 3 · [Matrix](Algorithms/Matrix/README.md) | Vector reductions, representations, operators, elimination, [dot products](Algorithms/Matrix/DotProduct/README.md) and Freivalds |
-| 4 · [Solvers](Algorithms/Solvers/README.md) | Richardson iteration, preconditioning, sparse factors and projection |
-| 5 · [Graph](Algorithms/Graph/README.md) | Incidence, energy, electrical responses, capacities and sweeps |
-| 6 · [Laplacian](Algorithms/Laplacian/README.md) | Schur complements, sampled factorization, refinement and [randomized cost](docs/EXACT_RANDOMNESS.md) |
-| 7 · [Discrepancy](Algorithms/Discrepancy/README.md) | Signing, Gaussian analysis, projection and rounding |
-| 8 · [Cut](Algorithms/Cut/README.md) | [Uniform pricing walks](Algorithms/Cut/Uniform/README.md) and [nonuniform rounding](Algorithms/Cut/Nonuniform/README.md) |
+| Layer | What belongs here | Where to start |
+|---|---|---|
+| [Foundations](Foundations/README.md) | Shared pure mathematics | [Recursion](Foundations/Recursion/), [finite probability](Foundations/Probability/) and [arithmetic](Foundations/Arithmetic/) |
+| [Computation](Computation/README.md) | Local contracts for CSLib Frontier programs | [Representations](Computation/RAM/Realization.lean), [composition](Computation/RAM/Composition.lean) and [storage](Computation/Memory/) |
+| [Algorithms](Algorithms/README.md) | Reusable mathematical operations and their verified implementations | [Matrix](Algorithms/Matrix/README.md), [Solvers](Algorithms/Solvers/README.md), [Graph](Algorithms/Graph/README.md) and [Laplacian](Algorithms/Laplacian/README.md) |
+| [Applications](Applications/README.md) | End-to-end reductions, inputs and accuracy budgets | [Uniform cut](Applications/Cut/Uniform/README.md), [nonuniform cut](Applications/Cut/Nonuniform/README.md) and [discrepancy](Applications/Discrepancy/README.md) |
+
+Use `lake build Matrix` for a subject and `import Algorithms.Matrix` in Lean.
+Use [`import Theory`](docs/THEORY.md) for the machine-independent results.
+
+## Compose verified operations
+
+The [product solver](Examples/Composition.lean) runs Richardson iteration
+on a product of two operators. It uses the action and price of each plan
+and charges the cost of moving the intermediate result. The proof still
+checks when Lean cannot unfold the composition or solver implementation.
 
 [Worked examples](Examples/README.md) use focused public imports.
 [Tests](Tests/README.md) cover edge cases and regression proofs.

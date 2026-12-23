@@ -1,7 +1,7 @@
 import Algorithms.Matrix.Order.Theory.Median
 import Algorithms.Matrix.Order.Sort
 import Algorithms.Matrix.RowMajor.Layout
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! The upper median, including ties. An empty row yields zero. -/
 namespace MatrixAlgorithms.Tournament

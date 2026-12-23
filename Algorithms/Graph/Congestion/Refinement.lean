@@ -1,8 +1,8 @@
 import Algorithms.Matrix.Indexed.Identity
-import Algorithms.Machine.Algebraic.Checked
-import Algorithms.Machine.RAM.Counted
+import Computation.Algebraic.Checked
+import Computation.RAM.Counted
 import Algorithms.Graph.Congestion.Theory.Representatives
-import Algorithms.Machine.Record.ScanRight
+import Computation.Record.ScanRight
 import Algorithms.Matrix.Indexed.GroupPairs
 
 /-! Compute every suffix refinement in place. Adjacent label arrays

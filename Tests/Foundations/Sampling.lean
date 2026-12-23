@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Randomness.Sampling.Law
+import Computation.Random.Sampling.Law
 
 namespace RAMLib.Sampler
 open Cslib Cslib.GenericRAM Cslib.GenericRAM.Algebraic

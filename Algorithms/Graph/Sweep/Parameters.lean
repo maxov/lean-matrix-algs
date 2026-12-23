@@ -1,6 +1,6 @@
 import Algorithms.Graph.Sweep.Resident
 import Algorithms.Graph.Cut.Resident
-import Algorithms.Machine.Parameters.Calls
+import Computation.Parameters.Calls
 
 /-! Sweep and evaluation on resident columns with runtime addresses. -/
 noncomputable section

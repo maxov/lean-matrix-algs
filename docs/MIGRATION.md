@@ -1,4 +1,31 @@
-# Moving to subject imports
+# Moving to the four layers
+
+| Previous prefix | Current home |
+|---|---|
+| `Algorithms.Foundations` | `Foundations` |
+| `Algorithms.Machine` | `Computation` for generic contracts. See the exceptions below. |
+| `Algorithms.Machine.Randomness`, `.Compilation`, `.Turing` | `Computation.Random`, `Computation.Bits.Compilation`, `Computation.Bits.Turing` |
+| `Algorithms.Machine.Algebraic.Journal` and `.Exchange` | `Computation.Storage.Journal` and `Computation.Storage.Exchange` |
+| Sequence, Traversal and ColumnScatter | `Algorithms.Structures` |
+| Select, Gather, Interleave, Broadcast, Project and WordScatter | `Algorithms.Streams` |
+| Approximation and Denominator | `Algorithms.Numerics` |
+| `Algorithms.Discrepancy`, `Algorithms.Cut` | `Applications.Discrepancy`, `Applications.Cut`. Shared cut facts remain under `Algorithms.Cut.Common`. |
+| `Algorithms.Theory` | `Theory` |
+
+The old Machine and Record imports covered several layers. The migration
+tool expands each into the required imports. Prefer the focused module
+when only one operation is needed. Use `lake build Computation` for the
+generic library and `lake build Streams Structures Numerics` for the
+reusable algorithms moved out of Machine. Matrix memory clients that use
+replay should import `Computation.Memory.Footprint` explicitly.
+
+The regional solver now states its flow results using
+[`Regional.FlowAt`](../Algorithms/Graph/FairFlow/RegionalRun.lean).
+Its definition is the previous slice in live-edge order. Use
+`flow.keep` to carry the result across a write below the solver segment.
+The execution and pricing hypotheses are unchanged.
+
+## Earlier umbrella imports
 
 The module paths changed. Existing theorem and definition names remain
 available in their original namespaces. For instance, `COO.mulVec_run`
@@ -8,17 +35,17 @@ in the [Compatibility target](../lakefile.toml).
 
 | Existing umbrella | New imports to consider |
 |---|---|
-| `AlgorithmMath` | `Algorithms.Theory` or [a single subject's mathematics](THEORY.md) |
-| `RAMLib` | `Algorithms.Foundations`, `Algorithms.Machine` |
+| `AlgorithmMath` | `Theory` or [a single subject's mathematics](THEORY.md) |
+| `RAMLib` | `Foundations`, `Computation`, `Algorithms.Numerics.Denominator.Work` |
 | `MatrixKernels`, `MatrixAlgorithms` | `Algorithms.Matrix`, `Algorithms.Solvers` |
 | `LinearSolvers` | `Algorithms.Solvers` |
 | `GraphAlgorithms` | `Algorithms.Graph`, `Algorithms.Laplacian` |
-| `BitComplexity` | `Algorithms.Matrix.DotProduct`, `Algorithms.Foundations.Arithmetic.Fraction`, `Algorithms.Machine` |
-| `Discrepancy` | `Algorithms.Discrepancy` |
-| `SparsestCut`, `UniformCut`, `NonuniformCut` | `Algorithms.Cut`, `Algorithms.Cut.Uniform`, `Algorithms.Cut.Nonuniform` |
+| `BitComplexity` | `Algorithms.Matrix.DotProduct`, `Foundations.Arithmetic.Fraction`, `Computation` |
+| `Discrepancy` | `Applications.Discrepancy` |
+| `SparsestCut`, `UniformCut`, `NonuniformCut` | `Applications.Cut`, `Applications.Cut.Uniform`, `Applications.Cut.Nonuniform` |
 | `AlgorithmTests` | `Tests` |
 
-Use the [chapter name](../README.md#library-guides) for a Lake target.
+Use the [library list](../lakefile.toml) to find Lake targets.
 For example, `lake build Solvers` checks the linear solvers. The target
 `Theory` checks all machine-independent work.
 

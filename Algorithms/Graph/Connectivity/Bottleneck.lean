@@ -1,6 +1,6 @@
 import Algorithms.Graph.Connectivity.Search
 import Algorithms.Graph.Connectivity.Theory.Indexed
-import Algorithms.Machine.Traversal.Component
+import Algorithms.Structures.Traversal.Component
 
 /-! Read a network, return its bottleneck in register 20 and write
 the indicator of the strict component containing physical vertex zero.

@@ -1,5 +1,5 @@
-import Algorithms.Cut.Uniform.Rounding.Run
-import Algorithms.Cut.Uniform.Family.Bounds
+import Applications.Cut.Uniform.Rounding.Run
+import Applications.Cut.Uniform.Family.Bounds
 import Algorithms.Graph.Examples.Theory.Path
 
 /-! All three path edges have the same weight. The strict scan must

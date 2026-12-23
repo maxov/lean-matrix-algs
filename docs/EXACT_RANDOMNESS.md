@@ -47,7 +47,7 @@ and the register transfer per source invocation. The word width,
 source digit size and driver deadline are input-size parameters of the
 machine model. The program also computes the digit size and radix from
 the encoded data. The driver clocks the flat program, as in the
-[execution semantics](../Algorithms/Machine/Randomness/Online/Run.lean). A timeout can
+[execution semantics](../Computation/Random/Online/Run.lean). A timeout can
 produce an inaccurate answer and is charged in full. The zero fallback
 has its own five-word initial header. Space counts changed memory cells
 and fixed registers, with random access to uninitialized address gaps.
@@ -78,9 +78,9 @@ At each finite depth, the total unresolved probability bounds the error
 of filling unresolved leaves with any default. An exact computation and
 a bounded computation therefore need separate guarantees.
 
-[Radix](../Algorithms/Foundations/Probability/Radix.lean) proves
+[Radix](../Foundations/Probability/Radix.lean) proves
 prefix stability, the exact limiting law and an unresolved mass of at
-most 2d/D for d bins and D cells. [Continuation](../Algorithms/Foundations/Probability/Continuation.lean)
+most 2d/D for d bins and D cells. [Continuation](../Foundations/Probability/Continuation.lean)
 charges at most 4dC/D in expectation for further digits of any fixed
 radix at least two, when each retry costs at most C. The continuation
 can have a different payoff in every bin. The estimate is uniform in
@@ -89,32 +89,32 @@ a non-dyadic boundary and the price of repeated 8-bit draws.
 
 ## Clocked execution
 
-[Online.run](../Algorithms/Machine/Randomness/Online/Run.lean) advances one abstract state
+[Online.run](../Computation/Random/Online/Run.lean) advances one abstract state
 or calls the existing one-word Frontier generator through halt. Each
 request pays for the generator and a register transfer. The driver stops
 before starting an unaffordable request. A failed step consumes the rest
-of the clock. [Accounting](../Algorithms/Machine/Randomness/Online/Accounting.lean) bounds
+of the clock. [Accounting](../Computation/Random/Online/Accounting.lean) bounds
 the actual metered random calls on each path, including stopped paths.
 
-[AverageTime.terminates](../Algorithms/Machine/Randomness/Online/Limit.lean) proves almost-sure
+[AverageTime.terminates](../Computation/Random/Online/Limit.lean) proves almost-sure
 termination from a uniform expected time bound over these clocks. It also
 gives a cutoff estimate and an exact-law rule using complementary tests.
-[Bound](../Algorithms/Machine/Randomness/Online/Bound.lean) and [Refine](../Algorithms/Machine/Randomness/Online/Refine.lean)
+[Bound](../Computation/Random/Online/Bound.lean) and [Refine](../Computation/Random/Online/Refine.lean)
 let a continuation proof cover mean time, digit counts, terminal payoffs
 and missed deadlines. The deadline mode can charge an unresolved first
 word as a failure, while the cost proof follows arbitrarily many retries.
 
-[Flat](../Algorithms/Machine/Randomness/Online/Flat.lean) interleaves Frontier instructions
-with calls to the independent digit generator. [Assembly](../Algorithms/Machine/Randomness/Online/Assembly.lean)
+[Flat](../Computation/Random/Online/Flat.lean) interleaves Frontier instructions
+with calls to the independent digit generator. [Assembly](../Computation/Random/Online/Assembly.lean)
 embeds structured deterministic proofs at any program offset.
 
-[Contract](../Algorithms/Machine/Randomness/Online/Contract.lean) relates a concrete result to
+[Contract](../Computation/Random/Online/Contract.lean) relates a concrete result to
 a mathematical outcome. It yields almost-sure termination, exact limiting
 expectations, uniform bounds on the mean clock and metered queries, and
 a separate deadline theorem. Every completed output has a witness. A
 valid fallback therefore gives a total bounded implementation.
 
-[Uniform](../Algorithms/Machine/Randomness/Online/Uniform.lean) accepts the largest initial
+[Uniform](../Computation/Random/Online/Uniform.lean) accepts the largest initial
 segment of the digit range whose cardinality is divisible by the live
 range d. With R ≥ 2d it uses at most two digits in expectation and misses
 a one-attempt deadline with probability at most d/R. Its [regression](../Tests/Foundations/Online.lean)
@@ -128,9 +128,9 @@ actual machine value is the trace, including for signed entries.
 
 ## Weighted choice
 
-[Interval](../Algorithms/Machine/Randomness/Online/Interval.lean) compiles a locator into a
+[Interval](../Computation/Random/Online/Interval.lean) compiles a locator into a
 retry loop. It charges the first lookup according to the actual bin.
-[Weighted](../Algorithms/Machine/Randomness/Online/Weighted/Cost.lean) uses a cumulative
+[Weighted](../Computation/Random/Online/Weighted/Cost.lean) uses a cumulative
 array and its positive total. Zero weights are allowed. The flat program
 keeps the cell endpoints in field registers, reads independent digits
 and accepts exactly when the selected bin contains the whole cell.
@@ -141,16 +141,16 @@ most 2d/R. The same API accepts a faster first lookup. The test suite
 checks probability 1/3 with weights [2,0,1] on either source.
 
 [Indexed choice](../Algorithms/Laplacian/Sampling/Lookup.lean) shares
-the equal-mass table. [Stride.seek](../Algorithms/Machine/Algebraic/Stride.lean)
+the equal-mass table. [Stride.seek](../Computation/Algebraic/Stride.lean)
 probes at increasing distances and finishes with a linear search inside
 the last bracket. For a row of length d, the first lookup takes at most
 7 min(skips, 6(⌊√d⌋+1)) + 50 instructions. Under the ideal distribution
 the mean of this bound is at most 57. The retry bound above pays for
 linear scans on ambiguous cells.
 
-[Budget](../Algorithms/Machine/Randomness/Online/Budget.lean) shares one deadline across
-calls. [Tally](../Algorithms/Machine/Randomness/Online/Tally.lean) carries the work and
-sampling calls already paid on an ideal path. [Batch.verify](../Algorithms/Foundations/Probability/Batch.lean)
+[Budget](../Computation/Random/Online/Budget.lean) shares one deadline across
+calls. [Tally](../Computation/Random/Online/Tally.lean) carries the work and
+sampling calls already paid on an ideal path. [Batch.verify](../Foundations/Probability/Batch.lean)
 reduces a product-law proof to a single step and an exit condition.
 The step can update the price according to the value just selected.
 
@@ -193,7 +193,7 @@ also cover a [fallback program](../Algorithms/Laplacian/Execution/Fallback.lean)
 which writes a zero factor or vector in 4n+11 steps. Its entire activation
 probability counts against bounded accuracy.
 
-[Space](../Algorithms/Machine/Randomness/Online/Space.lean) bounds changed memory on every
+[Space](../Computation/Random/Online/Space.lean) bounds changed memory on every
 prefix, including a private word generator invoked from fixed scratch.
 With clock T the bound is T+C cells. The same module proves the metered
 query bound pathwise and the expected space envelope.
@@ -229,7 +229,7 @@ stale incidences from the stored row length. The
 [update](../Algorithms/Laplacian/Factor/LowDegree/Update.lean) visits each
 removed endpoint once. Each self-loop in the new batch decreases the
 live degree sum by two. A rejected proposal leaves the pool and all
-rows intact. The [rejection rule](../Algorithms/Machine/Randomness/Online/Rejection.lean)
+rows intact. The [rejection rule](../Computation/Random/Online/Rejection.lean)
 charges at most 2⁻ˡ additional deadline risk per pivot with an allowance
 of l proposals. The exact program keeps drawing until it accepts.
 
@@ -265,9 +265,9 @@ three field parameters with p, r and the radix. Register 22 contains
 the proved source bit count at the handoff. The source and RAM width
 are indexed by this input size schedule.
 
-[Count](../Algorithms/Machine/IntegerSearch/Count.lean) uses addition for upward
+[Count](../Computation/IntegerSearch/Count.lean) uses addition for upward
 rounding and doubling for logarithms. The solver needs a word for p
-even when 2ᵖ exceeds the address range. [Clog](../Algorithms/Machine/IntegerSearch/Clog.lean)
+even when 2ᵖ exceeds the address range. [Clog](../Computation/IntegerSearch/Clog.lean)
 computes integer logarithms and powers with checked word bounds.
 [Interpret](../Algorithms/Laplacian/Execution/Interpret.lean) identifies
 the unique matrix behind each emitted factor, including its triangular
@@ -279,7 +279,7 @@ energy guarantee to the Moore–Penrose solution.
 [The results module](../Algorithms/Laplacian/Results/KyngSachdeva.lean) collects theorem31,
 theorem11 and theorem12. [ResultBound](../Algorithms/Laplacian/Execution/Result.lean)
 packages the exact program, a bound for joint error or expiry, and
-the total bounded driver. [Expected](../Algorithms/Machine/Randomness/Online/Expectation.lean)
+the total bounded driver. [Expected](../Computation/Random/Online/Expectation.lean)
 includes convergence of the expected terminal cost on completed paths.
 The exact algorithm has no cutoff. The bounded driver runs to the
 proved deadline and substitutes a separately verified result on expiry.

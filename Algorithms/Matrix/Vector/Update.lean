@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Core.Memory
-import Algorithms.Machine.Algebraic.Tabulate
+import Computation.Algebraic.Tabulate
 
 /-! In-place vector updates. Registers 0, 1 and 2 hold zero, one and the length.
 Register 3 is the counter. Register 4 points to the output, and the element block

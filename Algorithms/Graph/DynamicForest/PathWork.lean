@@ -1,4 +1,4 @@
-import Algorithms.Machine.Traversal.Stack
+import Algorithms.Structures.Traversal.Stack
 import Algorithms.Graph.DynamicForest.Theory.Clean
 import Algorithms.Graph.DynamicForest.PathStream
 import Algorithms.Graph.DynamicForest.PathInspect

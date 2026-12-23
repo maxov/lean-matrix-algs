@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Laplacian.Factor.Storage.Setup.Copies
 import Algorithms.Graph.Incidence.Layout
 import Algorithms.Laplacian.Schur.Theory.Ground

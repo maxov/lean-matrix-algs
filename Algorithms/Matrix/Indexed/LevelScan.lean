@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.EmitLevel
-import Algorithms.Machine.Record.Fold
+import Computation.Record.Fold
 
 /-! Stream all levels into a packed owner table. The running offset
 advances by the number of vertices, even when a label is unused. -/

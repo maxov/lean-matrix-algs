@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Permutation
+import Foundations.Sequence.Permutation
 import Algorithms.Matrix.Sparse.Theory.Entries
 import Algorithms.Matrix.Sparse.Theory.Layered
 

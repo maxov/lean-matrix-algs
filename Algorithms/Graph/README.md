@@ -23,7 +23,7 @@ See the [topic index](../../docs/TOPICS.md#graph-algorithms) for focused imports
 
 [Flow energy](Energy/Flow.lean) uses the 24-register vector layout with two length-prefixed lists. The first contains resistances and the second contains signed flows. The [reduction](../Matrix/Vector/Dot.lean) reads each pair once. It accepts zero resistances and needs no graph endpoints. Only the final scalar store changes memory.
 
-The graph energy and cut programs share the 24-register file and tagged memory of the matrix kernels. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. The [list-input program](../Cut/Uniform/Score/List.lean) also pays for constructing the indicator.
+The graph energy and cut programs share the 24-register file and tagged memory of the matrix kernels. The input occupies 3m + n + 2 cells in order, starting at address zero. It contains m, the triples (source, destination, weight), n and the n vector values. The entire encoding must fit. For a cut, the vector is the supplied zero-one membership indicator. The [list-input program](../../Applications/Cut/Uniform/Score/List.lean) also pays for constructing the indicator.
 
 ## Source map
 
@@ -49,7 +49,7 @@ The graph energy and cut programs share the 24-register file and tagged memory o
 
 ## Reusing an implementation
 
-[The graph identity](Basic/Theory.lean) rewrites xᵀLx as a sum over edges. [The cut identity](Cut/Theory.lean) specializes the same expression to capacity. The [view rule](../Machine/Algebraic/Function.lean) then reuses the energy bound without changing the machine input or output.
+[The graph identity](Basic/Theory.lean) rewrites xᵀLx as a sum over edges. [The cut identity](Cut/Theory.lean) specializes the same expression to capacity. The [view rule](../../Computation/Algebraic/Function.lean) then reuses the energy bound without changing the machine input or output.
 
 ```lean
 import Algorithms.Graph.Energy.Work
@@ -63,13 +63,13 @@ example : RealComputableInO (fun a : Cut.Instance => a.graph.energy (Cut.indicat
 
 For a full score, [a second scan](Cut/Balance.lean) counts the selected vertices. [The final block](Cut/Score.lean) compares that count with its complement and proves the smaller size positive before dividing. `Cut.Instance.valid` excludes empty and full sides. `Cut.score_spec` permits writes only at addresses 0, 1 and 2, which receive capacity, balance encoded as a real and expansion. `Cut.score_run` includes assembly and halt. [The checks](../../Tests/Graph/Edges.lean) cover both comparison paths, parallel edges, a self-loop, an edgeless graph and rejection of improper cuts.
 
-[Algorithms.Cut.Uniform](../Cut/Uniform/Score/Theory/Basic.lean) uses the score theorem for its list-based objective. [Algorithms.Cut.Nonuniform](../Cut/Nonuniform/Score/Graph.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
+[Applications.Cut.Uniform](../../Applications/Cut/Uniform/Score/Theory/Basic.lean) uses the score theorem for its list-based objective. [Applications.Cut.Nonuniform](../../Applications/Cut/Nonuniform/Score/Graph.lean) uses the capacity theorem for a sparse ordered-pair cost. These bounds cover evaluating a supplied cut. Finding a cut requires a separate proof.
 
 [Energy of a sum](Energy/Sum.lean) takes two length-prefixed vectors and the stored graph. It builds the sum in scratch and applies the Laplacian to it. The final dot product uses the same result routine as the matrix scalar programs. Both vectors and all three graph arrays remain available for later calls.
 
 ## Calling energy with live data
 
-`energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../Cut/Nonuniform/Score/Graph.lean) uses this contract on both trivial and proper sides.
+`energyAt_spec` accepts any memory containing the encoded input at address zero. Supply a fitting destination in register 11. The routine sets up the two zero registers, scans the edges and writes the result in at most 17m + 13 instructions. It leaves all other cells unchanged, so a destination outside the input preserves it for later calls. The [nonuniform cut objective](../../Applications/Cut/Nonuniform/Score/Graph.lean) uses this contract on both trivial and proper sides.
 
 [`Cut.evaluate_keep`](Cut/Call.lean) uses register 11 for a destination after the membership vector. It writes the capacity, smaller side size and ratio in three consecutive cells, preserving the rest of memory. The call costs at most 17m + 6n + 30 instructions including initialization and a zero-denominator test. Empty and full sides return ratio zero. The standalone program above accepts proper sides, which have positive denominator, and uses the first three cells for output.
 
@@ -91,7 +91,7 @@ For shifted inversion via gradient descent, see [smoothing](../Laplacian/README.
 | [`work`](Sweep/Work.lean) from scores | ≤ 107n + 41m + 19n⌊log₂ n⌋ + 61 through halt | Membership vector |
 | [`scored_work`](Sweep/Work.lean) from scores | ≤ 120n + 58m + 19n⌊log₂ n⌋ + 98 through halt | Membership, capacity, balance and expansion |
 
-[Scoring](Sweep/Score.lean) pays to copy the winning indicator over the input scores, then calls the cut evaluator. On the [four-vertex path](../../Tests/Graph/Sweep.lean), sorting and sweeping take at most 764 instructions, or 904 with scoring. [Algorithms.Cut.Uniform](../Cut/Uniform/Sweep/Work.lean) derives a factor-two improvement for a qualifying low-energy iterate of a valid walk.
+[Scoring](Sweep/Score.lean) pays to copy the winning indicator over the input scores, then calls the cut evaluator. On the [four-vertex path](../../Tests/Graph/Sweep.lean), sorting and sweeping take at most 764 instructions, or 904 with scoring. [Applications.Cut.Uniform](../../Applications/Cut/Uniform/Sweep/Work.lean) derives a factor-two improvement for a qualifying low-energy iterate of a valid walk.
 
 ## Exact electrical responses
 

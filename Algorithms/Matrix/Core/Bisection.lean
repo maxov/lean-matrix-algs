@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Core.Memory
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import CslibFrontier.Algorithms.Lean.Query.BinarySearch
 
 /-! Bisection of real keys. The regular grid mode synthesizes key j+1 by a word

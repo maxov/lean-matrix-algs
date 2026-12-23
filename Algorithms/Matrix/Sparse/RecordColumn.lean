@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Project
-import Algorithms.Machine.Record.Writer
+import Algorithms.Streams.Project
+import Computation.Record.Writer
 import Algorithms.Matrix.Sparse.NumberedStream
 import Algorithms.Matrix.Vector.Update
 

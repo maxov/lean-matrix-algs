@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Compiler
-import Algorithms.Machine.Algebraic.Exchange.Size
+import Computation.Storage.Exchange.Size
 
 /-! The hierarchy builder changes literals and workspace addresses
 with the scale. Its instructions use runtime loops for graph data. -/

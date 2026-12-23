@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Protected
+import Computation.Memory.Protected
 import Algorithms.Matrix.Vector.Update
 import Algorithms.Matrix.Indexed.SumRows
 

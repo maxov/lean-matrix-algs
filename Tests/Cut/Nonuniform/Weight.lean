@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Weight.Work
+import Applications.Cut.Nonuniform.Weight.Work
 
 namespace SC.WeightRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

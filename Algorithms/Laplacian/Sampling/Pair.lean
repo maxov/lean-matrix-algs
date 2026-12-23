@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Sampling.Lookup
-import Algorithms.Machine.Randomness.Online.Tally
-import Algorithms.Foundations.Probability.Batch
+import Computation.Random.Online.Tally
+import Foundations.Probability.Batch
 
 /-! One weighted and one uniform endpoint. Write both indices into the
 two length-prefixed arrays consumed by the existing clique emitter. -/

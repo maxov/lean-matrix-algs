@@ -1,6 +1,6 @@
-import Algorithms.Machine.Record.Fold
+import Computation.Record.Fold
 import Algorithms.Matrix.Indexed.TestCursor
-import Algorithms.Machine.RAM.FoldList
+import Computation.RAM.FoldList
 
 /-! Run the selected-row test for a list of global tables, reusing the
 same local accumulator and the same direct-address scratch cells. -/

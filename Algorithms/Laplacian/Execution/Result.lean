@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Execution.Setup.Rates
-import Algorithms.Machine.Randomness.Online.Expectation
+import Computation.Random.Online.Expectation
 
 /-! Common result for the exact law and the bounded driver. The
 confidence exponent is δ and the internal per-call hazard is risk. -/

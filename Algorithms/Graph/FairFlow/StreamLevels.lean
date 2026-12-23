@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.BuildLevels
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Stream refined partitions into a separate owner page. The input
 header holds the number of transitions and a scratch pointer. Only

@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Freivalds.Work
-import Algorithms.Machine.Randomness.Sampling.Tape
+import Computation.Random.Sampling.Tape
 
 /-! The instruction budget, cursor and Boolean result are observations of
 one execution. For a false product, the expected budget is independent

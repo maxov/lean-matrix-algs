@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Graph.Congestion.Refinement
 import Algorithms.Matrix.Core.Copy
 

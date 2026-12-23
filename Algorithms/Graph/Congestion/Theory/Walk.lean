@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Recursion.Pending
+import Foundations.Recursion.Pending
 import Algorithms.Graph.Congestion.Theory.Schedule
 
 /-! Traverse a level using a stack of regions. Each child receives the

@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.RunLevel
-import Algorithms.Machine.Algebraic.Play
+import Computation.Algebraic.Play
 
 /-! Run all levels on a single register bank. The only per-tape
 premise concerns local decisions on prefixes and regions reached by

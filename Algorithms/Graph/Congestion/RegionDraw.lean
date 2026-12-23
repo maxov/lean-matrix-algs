@@ -1,6 +1,6 @@
-import Algorithms.Foundations.Probability.TapeSuffix
+import Foundations.Probability.TapeSuffix
 import Algorithms.Graph.Congestion.StartLevel
-import Algorithms.Foundations.Recursion.Pending
+import Foundations.Recursion.Pending
 
 /-! Every pending region carries the suffix determined by its remaining
 depth. This also holds after a sibling finishes or a branch stops early. -/

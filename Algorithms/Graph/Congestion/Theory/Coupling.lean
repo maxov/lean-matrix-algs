@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Theory.Median
-import Algorithms.Foundations.Probability.SignMoments
+import Foundations.Probability.SignMoments
 
 /-! Reversible couplings for simultaneous weighted averaging. -/
 noncomputable section

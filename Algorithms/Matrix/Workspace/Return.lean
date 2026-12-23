@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Checked
+import Computation.Algebraic.Checked
 import Algorithms.Matrix.Workspace.Fit
 
 /-! Expose a stored result as a length-prefixed vector, using the cell before the page for the length. -/

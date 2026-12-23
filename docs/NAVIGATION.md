@@ -32,8 +32,8 @@ also cover empty inputs.
   with [low-degree factorization](../Algorithms/Laplacian/Results/LowDegree.lean).
   Follow [the solve](../Algorithms/Laplacian/Results/Solver.lean) back to the
   [iteration](../Algorithms/Laplacian/Results/Iteration.lean) and the [execution contract](../Algorithms/Laplacian/Execution/Result.lean).
-* For applications, [uniform cut](../Algorithms/Cut/Uniform/README.md) distinguishes
-  prices supplied to a reduction from measured executions. [Nonuniform cut](../Algorithms/Cut/Nonuniform/README.md)
+* For applications, [uniform cut](../Applications/Cut/Uniform/README.md) distinguishes
+  prices supplied to a reduction from measured executions. [Nonuniform cut](../Applications/Cut/Nonuniform/README.md)
   starts from a supplied relaxation point.
 
 ## Find a declaration

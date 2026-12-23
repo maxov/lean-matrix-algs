@@ -1,7 +1,7 @@
 import Algorithms.Graph.Connectivity.Theory.Kruskal
 import Algorithms.Graph.Incidence.Reweight
-import Algorithms.Machine.Traversal.Union
-import Algorithms.Machine.Algebraic.Select
+import Algorithms.Structures.Traversal.Union
+import Computation.Algebraic.Select
 
 /-! Process one edge of the Kruskal scan. Register 19 holds the strict
 cutoff, and 20 records the last weight that changed the forest. -/

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Adjust
+import Foundations.Sequence.Adjust
 import Algorithms.Graph.DynamicForest.Theory.Expose
 
 /-! Represent the edges of the exposed path by their child endpoints.

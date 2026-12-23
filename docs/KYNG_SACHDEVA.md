@@ -135,7 +135,7 @@ and the theorem's logarithmic word width.
 ## Positive shifts
 
 Fix $A=L_w+\operatorname{diag}(d)$ on $n$ vertices and $m$ input edges.
-[SDD.Bounds](../Algorithms/Cut/Uniform/Solver/Theory/SDD.lean) requires
+[SDD.Bounds](../Applications/Cut/Uniform/Solver/Theory/SDD.lean) requires
 $0<L\le d_i\le D$ and $0\le w_e\le W$. The [graph type](../Algorithms/Graph/Basic/Theory.lean)
 allows parallel edges, loops and isolated vertices. No connectivity or
 degree domination hypothesis is needed for the sampled solve.
@@ -148,13 +148,13 @@ The program performs the splitting.
 
 * [log_builder](../Algorithms/Laplacian/Factor/Storage/Certified.lean) bounds the chance
   of failing to produce a good stored factor by $1/k$.
-* [near_trial](../Algorithms/Cut/Uniform/Solver/NearLinearTrial.lean) bounds the
+* [near_trial](../Applications/Cut/Uniform/Solver/NearLinearTrial.lean) bounds the
   chance of either excessive work or inaccurate output by $2/k$.
   On the same successful tape, **every** right-hand side $b$ and precision
   $p\in\mathbb N$ satisfy $\|y-x\|_A\le 2^{-p}\|x\|_A$ for $Ax=b$.
-  The [quantifiers](../Algorithms/Cut/Uniform/Solver/SampledTrial.lean) give a
+  The [quantifiers](../Applications/Cut/Uniform/Solver/SampledTrial.lean) give a
   separate execution and budget for each request. The matrix stays fixed.
-* [near_bigO and expected_near](../Algorithms/Cut/Uniform/Solver/NearLinearWork.lean)
+* [near_bigO and expected_near](../Applications/Cut/Uniform/Solver/NearLinearWork.lean)
   give $O((m+n+1)h^3(h+p))$ instructions for the checked budget and for
   expected executed work, including rejected runs. For $p=O(h)$ this is
   $O((m+n+1)h^4)$. The probability bound describes finishing within budget.
@@ -168,12 +168,12 @@ The program performs the splitting.
 | Elimination | Splitting preserves the Laplacian. On each path the edits diagonalize the perturbed system in quadratic form. Even for a plain graph there is a pathwise identity with an error term. | [Path.diagonal](../Algorithms/Laplacian/Elimination/Theory/Process.lean), [Trace.energy](../Algorithms/Laplacian/Schur/Theory/Error.lean) |
 | Grounding and factor | A new ground vertex represents the shifts and stays out of the pivot pool. Projecting away ground gives the factor for $A+E$. On the event $\lvert x^\top E x\rvert\le x^\top A x/2$ for every $x$, pivots are positive and doubling them gives $A\preceq H\preceq3A$. | [Ground](../Algorithms/Laplacian/Schur/Theory/Ground.lean), [Path.factor](../Algorithms/Laplacian/Elimination/Theory/SampledFactor.lean), [Good](../Algorithms/Solvers/Factorization/Theory.lean) |
 | Concentration | Splitting bounds edge leverage. A stopped trace-exponential argument proves the simultaneous spectral event at the stated copy count. The stopping rule is used only in the proof. | [Leverage](../Algorithms/Laplacian/Elimination/Theory/Leverage.lean), [spectral_tail](../Algorithms/Laplacian/Concentration/Theory/StoppedElimination.lean), [log_spectral](../Algorithms/Laplacian/Elimination/Theory/LogarithmicSplit.lean) |
-| Work and factor size | For $M=(m+n)r$, expected draws and edits are each at most $2M(1+c(n))$. Draws exceed $8(M+1)\ell$ with probability at most $1/k$. The joint theorem uses a union bound. | [expected_setup](../Algorithms/Laplacian/Elimination/Theory/Process.lean), [draws_tail](../Algorithms/Laplacian/Elimination/Theory/DrawTail.lean), [joint_failure](../Algorithms/Cut/Uniform/Solver/NearLinearTrial.lean) |
+| Work and factor size | For $M=(m+n)r$, expected draws and edits are each at most $2M(1+c(n))$. Draws exceed $8(M+1)\ell$ with probability at most $1/k$. The joint theorem uses a union bound. | [expected_setup](../Algorithms/Laplacian/Elimination/Theory/Process.lean), [draws_tail](../Algorithms/Laplacian/Elimination/Theory/DrawTail.lean), [joint_failure](../Applications/Cut/Uniform/Solver/NearLinearTrial.lean) |
 | Random inputs | The pivot and pair samplers implement their respective probability bins. A finite law on representative ticket arrays matches the mathematical elimination recurrence for every terminal statistic. | [PivotDraw](../Algorithms/Laplacian/Elimination/PivotDraw.lean), [Quantile law](../Algorithms/Laplacian/Sampling/Quantile/Law.lean), [trial_law](../Algorithms/Laplacian/Elimination/Theory/Incidence/Law.lean) |
 | RAM execution | The builder reads the graph and tickets, scans live and stale records and packs edits and pivots. The solver applies this factor and halts on every valid tape of sufficient word width. Accuracy depends on the spectral event. | [builder_spec](../Algorithms/Laplacian/Factor/Storage/Builder.lean), [measured](../Algorithms/Laplacian/Factor/Storage/Measured.lean), [solve_execute](../Algorithms/Laplacian/Variants/Shifted/Work.lean) |
-| Iteration | A good factor contracts squared energy error by at least a third per step. Starting at zero, $4p$ steps suffice. The stored factor survives a query. | [contraction and accuracy](../Algorithms/Solvers/Factorization/Theory.lean), [sparse_query and build_and_query](../Algorithms/Cut/Uniform/Solver/Sparse.lean) |
-| Residual check | The bit tests $\|Ay-b\|_2^2\le\tau^2$ on every tape. On loop-free graphs with $d_i\ge1$ and $\tau\ge0$, acceptance certifies $\|y-x\|_2\le\tau$ even on a bad tape. High-probability acceptance requires an RHS norm bound and sufficient precision. | [verdict](../Algorithms/Cut/Uniform/Solver/CheckedAlgorithm.lean), [accepted_error](../Algorithms/Cut/Uniform/Solver/CheckedTrial.lean), [checked_near_trial](../Algorithms/Cut/Uniform/Solver/NearLinearTrial.lean) |
-| Cut applications | The rate and stopped-walk precision schedules meet the checked trial hypotheses for individual eligible systems. | [rate_trial and walk_trial](../Algorithms/Cut/Uniform/Solver/PaperSolve.lean) |
+| Iteration | A good factor contracts squared energy error by at least a third per step. Starting at zero, $4p$ steps suffice. The stored factor survives a query. | [contraction and accuracy](../Algorithms/Solvers/Factorization/Theory.lean), [sparse_query and build_and_query](../Applications/Cut/Uniform/Solver/Sparse.lean) |
+| Residual check | The bit tests $\|Ay-b\|_2^2\le\tau^2$ on every tape. On loop-free graphs with $d_i\ge1$ and $\tau\ge0$, acceptance certifies $\|y-x\|_2\le\tau$ even on a bad tape. High-probability acceptance requires an RHS norm bound and sufficient precision. | [verdict](../Applications/Cut/Uniform/Solver/CheckedAlgorithm.lean), [accepted_error](../Applications/Cut/Uniform/Solver/CheckedTrial.lean), [checked_near_trial](../Applications/Cut/Uniform/Solver/NearLinearTrial.lean) |
+| Cut applications | The rate and stopped-walk precision schedules meet the checked trial hypotheses for individual eligible systems. | [rate_trial and walk_trial](../Applications/Cut/Uniform/Solver/PaperSolve.lean) |
 
 ## Expected construction time
 
@@ -223,9 +223,9 @@ They differ in how the ticket supplier writes edge tickets to memory.
   generates fresh digits as needed and pays for each source invocation.
   Both count sparse memory writes including initialization.
   Finite-precision arithmetic and end-to-end bit complexity remain open.
-* **Adaptive use.** [capped_solver](../Algorithms/Cut/Uniform/Solver/Theory/VerifySolve.lean),
-  [retry bounds](../Algorithms/Cut/Uniform/Trials/Theory/Retries.lean) and
-  [Work.capped](../Algorithms/Cut/Uniform/Complexity/Theory/Capped.lean) already
+* **Adaptive use.** [capped_solver](../Applications/Cut/Uniform/Solver/Theory/VerifySolve.lean),
+  [retry bounds](../Applications/Cut/Uniform/Trials/Theory/Retries.lean) and
+  [Work.capped](../Applications/Cut/Uniform/Complexity/Theory/Capped.lean) already
   prove conditional results. To apply them to the sampled RAM solver,
   supply the trial law conditional on reaching each attempt, implement
   interruption and retry, and compose accepted results with the adaptive

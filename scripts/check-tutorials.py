@@ -2,28 +2,33 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import os
 import re
 import subprocess
 import tomllib
 
 from migrate_imports import migrate, read_moves
+from roots import DIRECTORIES, SUBJECTS, production_files
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs/TOPICS.md"
-GUIDES = [*sorted(ROOT.glob("*.md")), *sorted((ROOT / "Algorithms").rglob("README.md")),
+GUIDES = [*sorted(ROOT.glob("*.md")),
+          *(p for d in DIRECTORIES for p in sorted((ROOT / d).rglob("README.md"))),
           ROOT / "Tests/README.md", ROOT / "Examples/README.md", *sorted(ROOT.glob("docs/*.md"))]
 with (ROOT / "lakefile.toml").open("rb") as config:
     PACKAGE = tomllib.load(config)
 LIBRARIES = [target["name"] for target in PACKAGE["lean_lib"]]
 NAMESPACES = {
-    "Algorithms.Foundations.Arithmetic.PowerBound": "RAMLib",
-    "Algorithms.Foundations.Arithmetic": "BitComplexity", "Algorithms.Foundations": "RAMLib",
-    "Algorithms.Machine.Compilation": "BitComplexity", "Algorithms.Machine.Turing": "BitComplexity",
-    "Algorithms.Machine": "RAMLib", "Algorithms.Matrix.DotProduct": "BitComplexity",
+    "Foundations.Arithmetic.PowerBound": "RAMLib",
+    "Foundations.Arithmetic": "BitComplexity", "Foundations": "RAMLib",
+    "Computation.Bits": "BitComplexity",
+    "Computation": "RAMLib", "Algorithms.Cut.Common": "UniformCut",
+    "Algorithms.Streams": "RAMLib", "Algorithms.Structures": "RAMLib",
+    "Algorithms.Numerics": "RAMLib", "Algorithms.Matrix.DotProduct": "BitComplexity",
     "Algorithms.Matrix": "MatrixAlgorithms", "Algorithms.Solvers": "MatrixAlgorithms",
     "Algorithms.Graph": "GraphAlgorithms", "Algorithms.Laplacian": "GraphAlgorithms",
-    "Algorithms.Discrepancy": "MatrixDiscrepancy", "Algorithms.Cut.Nonuniform": "SC",
-    "Algorithms.Cut": "UniformCut",
+    "Applications.Discrepancy": "MatrixDiscrepancy", "Applications.Cut.Nonuniform": "SC",
+    "Applications.Cut": "UniformCut",
 }
 
 
@@ -84,15 +89,19 @@ def public_examples():
     # Use separate environments so a missing re-export cannot be supplied
     # by another library. The compatibility imports have users too.
     examples = {
-        "Algorithms.Foundations": ["RAMLib.TailRec.amortized", "BitComplexity.Fraction.growth_bits"],
-        "Algorithms.Machine": ["RAMLib.Parameters.Uniform.sequence", "RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
+        "Foundations": ["RAMLib.TailRec.amortized", "BitComplexity.Fraction.growth_bits"],
+        "Computation": ["RAMLib.Parameters.Uniform.sequence", "RAMLib.Online.Contract", "RAMLib.Algebraic.Negation.opposite_work"],
+        "Algorithms.Streams": ["RAMLib.Algebraic.WordScatter.scatter_spec"],
+        "Algorithms.Structures": ["RAMLib.Algebraic.Discovery.Ready.walk"],
+        "Algorithms.Numerics": ["RAMLib.Algebraic.Denominator.work"],
+        "Algorithms.Cut.Common": ["UniformCut.CutCertificate.total_swap"],
         "Algorithms.Matrix": ["Matrix.Sparse.mulVec_work", "Matrix.Freivalds.random_bits"],
         "Algorithms.Solvers": ["MatrixAlgorithms.Solver.solve_work"],
         "Algorithms.Graph": ["GraphAlgorithms.Cut.capacity_work"],
         "Algorithms.Laplacian": ["Laplacian.solve", "Laplacian.LowDegree.factor_sparse"],
-        "Algorithms.Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
-        "Algorithms.Cut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
-        "Algorithms.Theory": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
+        "Applications.Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
+        "Applications.Cut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
+        "Theory": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
         "AlgorithmMath": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
         "RAMLib": ["RAMLib.Algebraic.Negation.opposite_work"],
         "MatrixKernels": ["MatrixAlgorithms.Operator.Plan.query_work",
@@ -115,7 +124,7 @@ def public_examples():
 
 
 def check_test_locations():
-    for path in (ROOT / "Algorithms").rglob("*.lean"):
+    for path in production_files():
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if re.match(r"^\s*(example|#guard|#eval|#check|#print|#reduce)\b", line):
                 yield f"{path.relative_to(ROOT)}:{number} belongs in Tests or Examples"
@@ -143,8 +152,10 @@ def check_source_maps():
     roots = [root for lib in PACKAGE["lean_lib"] if lib["name"] != "Compatibility"
              for root in lib["roots"]]
     compat = next(lib["roots"] for lib in PACKAGE["lean_lib"] if lib["name"] == "Compatibility")
+    if roots != [*SUBJECTS, "Theory", "Tests", "Examples"]:
+        yield "Align subject ownership with the default Lake targets"
     for library in roots:
-        if library == "Algorithms.Theory":
+        if library == "Theory":
             continue
         folder = ROOT.joinpath(*library.split("."))
         guide = folder / "README.md"
@@ -162,6 +173,10 @@ def check_source_maps():
         names = re.search(r"let (?:roots|libraries|libs) := #\[([^]]+)\]", source)
         if not names or re.findall(r"`([\w.]+)", names[1]) != roots:
             yield f"Align the library list in {tool} with lakefile.toml"
+        if tool == "Replay.lean":
+            targets = re.search(r"let targets := #\[([^]]+)\]", source)
+            if not targets or re.findall(r"`([\w.]+)", targets[1]) != LIBRARIES[:-1]:
+                yield "Align replay targets with lakefile.toml"
         if tool != "scripts/Catalog.lean":
             names = re.search(r"let compat := #\[([^]]+)\]", source)
             if not names or re.findall(r"`([\w.]+)", names[1]) != compat:
@@ -170,7 +185,11 @@ def check_source_maps():
 
 def main():
     errors = [*check_test_locations(), *check_migration(), *check_source_maps()]
-    snippets = []
+    # The old Record umbrella used Lean's module system. Its migrated public
+    # imports must still work in a module, including algorithm re-exports.
+    record = migrate("module\npublic import Algorithms.Machine.Record\n", read_moves())
+    snippets = [("Record public import", record + "#check RAMLib.Algebraic.Record.Packed\n"
+                 "#check RAMLib.Algebraic.Record.broadcast_spec\n")]
     for guide in GUIDES:
         source = guide.read_text()
         errors.extend(check_links(guide, source))
@@ -181,7 +200,7 @@ def main():
         raise ValueError("No Lean examples found")
     topics = list(topic_examples())
     public = list(public_examples())
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.getenv("GUIDE_JOBS", "4"))) as pool:
         for failure in pool.map(check_lean, [*snippets, *topics, *public]):
             if failure:
                 errors.append(failure)

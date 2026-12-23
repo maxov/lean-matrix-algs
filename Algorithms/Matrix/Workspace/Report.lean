@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Prepend
+import Computation.Record.Prepend
 import Algorithms.Matrix.Workspace.Copy
 import Algorithms.Matrix.Workspace.Return
 

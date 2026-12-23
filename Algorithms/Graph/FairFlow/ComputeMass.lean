@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.ActiveMass
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 
 /-! Compute current mass in the workspace following the last stored
 operator. The weight column remains available for the weighted split. -/

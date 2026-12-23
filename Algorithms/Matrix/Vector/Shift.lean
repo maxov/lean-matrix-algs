@@ -1,6 +1,6 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Vector.Scalar
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! Add a rational literal to the current scalar accumulator.
 The right operand remains live for subsequent operations. -/

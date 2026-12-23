@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Sparse.ChainStep
-import Algorithms.Machine.Record.VariableFold
+import Computation.Record.VariableFold
 
 /-! Apply a stream of square COO operators with variable numbers of
 entries. The matrix data follows the vector, with one temporary

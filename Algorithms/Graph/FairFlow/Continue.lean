@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.Raw
-import Algorithms.Machine.Randomness.Online.Pipeline
-import Algorithms.Machine.Randomness.Online.View
+import Computation.Random.Online.Pipeline
+import Computation.Random.Online.View
 
 /-! A single online program from raw graph cells through a deterministic
 postprocessing block. The block sees the sampler's exact exit state

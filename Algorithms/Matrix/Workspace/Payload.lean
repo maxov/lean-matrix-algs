@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Fold
+import Computation.Record.Fold
 import Algorithms.Matrix.Sparse.Encoding
 import Algorithms.Matrix.Vector.Pointwise
 import Algorithms.Matrix.Workspace.Output

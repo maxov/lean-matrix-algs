@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Joint
-import Algorithms.Machine.Randomness.Online.Tally
+import Computation.Random.Online.Tally
 
 /-! Lift a pathwise linear charge to the execution contract. Average
 cost uses the first moment. Only the deadline uses draw and scan tails. -/

@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Rounding.TrialTest
+import Applications.Discrepancy.Rounding.TrialTest
 
 namespace MatrixDiscrepancy.Algorithm.TrialTest
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib RAMLib.Algebraic

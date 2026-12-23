@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.ProjectionCall
 import Algorithms.Graph.FairFlow.MatchRegion
-import Algorithms.Machine.Algebraic.Allocation
+import Computation.Algebraic.Allocation
 
 /-! Initialize the game state. The compact active column starts with
 all ones. The first free matrix address is also the empty chain's end. -/

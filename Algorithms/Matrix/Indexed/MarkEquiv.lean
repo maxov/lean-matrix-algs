@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.MarkLevel
-import Algorithms.Foundations.Sequence.LastMatch
+import Foundations.Sequence.LastMatch
 
 /-! A group test only observes equality of keys and the capacity of
 each occupied group. Rows may be permuted and keys may be reassigned. -/

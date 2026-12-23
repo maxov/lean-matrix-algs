@@ -1,5 +1,5 @@
-import Algorithms.Machine.Algebraic.Transfer
-import Algorithms.Machine.Algebraic.Arithmetic
+import Computation.Algebraic.Transfer
+import Computation.Algebraic.Arithmetic
 import Algorithms.Matrix.RowMajor.Layout
 
 /-! Transfer a row to a contiguous vector or write a vector into a column

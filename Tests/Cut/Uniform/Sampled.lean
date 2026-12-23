@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Solver.Sampled
+import Applications.Cut.Uniform.Solver.Sampled
 
 /-! A complete solve without a spectral promise or a preloaded factor. -/
 namespace UniformCut.SampledChecks

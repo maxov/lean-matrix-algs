@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Indexed.Kernel
 import Algorithms.Matrix.Vector.Kernel
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Rescale a vector in place and scatter it into an uninitialized
 buffer. The index array is read-only. -/

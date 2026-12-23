@@ -1,7 +1,7 @@
 import Algorithms.Matrix.Indexed.Kernel
 import Algorithms.Matrix.RowMajor.Theory
-import Algorithms.Machine.Algebraic.Equality
-import Algorithms.Machine.Memory.Scratch
+import Computation.Algebraic.Equality
+import Computation.Memory.Scratch
 
 /-! Count occurrences of a given word in every column of a row-major
 label table. A single pass handles repeated occurrences and empty rows. -/

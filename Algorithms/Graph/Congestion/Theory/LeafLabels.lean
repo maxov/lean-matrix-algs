@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Theory.RegionOrder
-import Algorithms.Foundations.Sequence.BlockLabels
+import Foundations.Sequence.BlockLabels
 import Algorithms.Graph.Congestion.Theory.Trial
 
 /-! Emit one write per vertex when its recursive region is finalized.

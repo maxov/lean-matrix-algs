@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Order.Theory.Cutoff
 import Algorithms.Matrix.Order.Quantile
 

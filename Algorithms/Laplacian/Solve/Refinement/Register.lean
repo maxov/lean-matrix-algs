@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Solve.Refinement.Residual
-import Algorithms.Machine.RAM.Prefix
+import Computation.RAM.Prefix
 
 /-! Check an answer against a threshold saved in register 24.
 The dimension is read from the returned vector, so no solver scratch

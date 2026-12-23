@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Equality
+import Computation.Algebraic.Equality
 import Algorithms.Graph.Congestion.EngineQueue
 
 /-! A signed cancellation either pops the edge or decreases its recorded magnitude. No endpoint changes in the second case. -/

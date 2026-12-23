@@ -1,5 +1,5 @@
 import Tests.Cut.Nonuniform.Rounding
-import Algorithms.Cut.Nonuniform.Relaxation.Theory.Graph
+import Applications.Cut.Nonuniform.Relaxation.Theory.Graph
 
 /-!
 Run with `lake env lean NonuniformCut/Tests/Examples.lean`.

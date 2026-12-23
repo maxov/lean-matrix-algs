@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Variants.Shifted.Cost
-import Algorithms.Machine.Algebraic.Search
+import Computation.Algebraic.Search
 
 namespace GraphAlgorithms.Elim.Incidence.Machine
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic

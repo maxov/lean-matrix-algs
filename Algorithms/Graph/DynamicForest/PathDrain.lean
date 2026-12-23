@@ -1,5 +1,5 @@
 import Algorithms.Graph.DynamicForest.Theory.Drain
-import Algorithms.Machine.Sequence.PathEdges
+import Algorithms.Structures.Sequence.PathEdges
 import Algorithms.Graph.DynamicForest.PathEvent
 
 /-! Send at most the budget in register 40 along the path from the leaf in 18. The sentinel is excluded. -/

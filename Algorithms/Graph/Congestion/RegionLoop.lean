@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Protected
+import Computation.Memory.Protected
 import Algorithms.Graph.Congestion.RegionAction
 
 /-! A measured stack controller. Its only callback is the local

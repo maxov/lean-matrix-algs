@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.EngineEmptyImage
-import Algorithms.Machine.Record.RepeatWriter
+import Computation.Record.RepeatWriter
 
 /-! Encode the initial memory as runs of fixed register patterns.
 Cell zero is the header pointer, so the first run starts at offset one. -/

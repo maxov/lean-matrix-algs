@@ -1,6 +1,6 @@
 import Algorithms.Graph.Congestion.Refinement
 import Algorithms.Graph.Congestion.Theory.LeafLabels
-import Algorithms.Machine.Algebraic.WordScatter
+import Algorithms.Streams.WordScatter
 
 /-! Write a partition row from the records emitted by the terminal
 regions of a recursion. The row has exactly the encoding consumed by

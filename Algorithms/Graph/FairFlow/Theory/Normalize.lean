@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Suborder
+import Foundations.Sequence.Suborder
 import Algorithms.Graph.Congestion.Theory.Reindex
 import Algorithms.Graph.FairFlow.Theory.Generate
 import Mathlib.Algebra.Order.Floor.Ring

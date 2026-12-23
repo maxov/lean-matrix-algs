@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Sparse.ReadEntry
-import Algorithms.Machine.Record.Build
+import Computation.Record.Build
 import Algorithms.Matrix.Workspace.Output
 import Algorithms.Matrix.Workspace.Copy
 import Algorithms.Matrix.Sparse.Encoding

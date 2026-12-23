@@ -18,9 +18,9 @@ operation it exercises. No production library imports this library.
 | [Laplacian](Laplacian/) | [Online solver and pivot tests](Laplacian/Online.lean) |
 | [Graph](Graph/) | [Sparse products](Graph/Edges.lean) and [energy](Graph/Energy.lean) |
 | [Bits](Bits/) | [Fraction sizes](Bits/Fractions.lean) and [streaming](Bits/Streaming.lean) |
-| [Algorithms.Discrepancy](Discrepancy/) | [Signing](Discrepancy/Signing.lean) |
-| [Algorithms.Cut.Uniform](Cut/Uniform/) | [Local search](Cut/Uniform/LocalSearch.lean) |
-| [Algorithms.Cut.Nonuniform](Cut/Nonuniform/) | [Rounding](Cut/Nonuniform/Rounding.lean) |
+| [Applications.Discrepancy](Discrepancy/) | [Signing](Discrepancy/Signing.lean) |
+| [Applications.Cut.Uniform](Cut/Uniform/) | [Local search](Cut/Uniform/LocalSearch.lean) |
+| [Applications.Cut.Nonuniform](Cut/Nonuniform/) | [Rounding](Cut/Nonuniform/Rounding.lean) |
 
 Add a client to its subject root, for example [Matrix.lean](Matrix.lean).
 Keep reusable lemmas in their defining libraries. The

@@ -11,16 +11,24 @@ open Lean
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let roots := #[`Algorithms.Foundations, `Algorithms.Machine, `Algorithms.Matrix, `Algorithms.Solvers,
-    `Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Discrepancy, `Algorithms.Cut,
-    `Algorithms.Theory, `Tests, `Examples]
+  let roots := #[`Foundations, `Computation, `Algorithms.Streams,
+    `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
+    `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Theory, `Tests, `Examples]
   let compat := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers,
     `GraphAlgorithms, `BitComplexity, `Discrepancy, `SparsestCut,
     `MatrixAlgorithms, `UniformCut, `NonuniformCut, `AlgorithmTests]
+  let targets := #[`Foundations, `Computation, `Streams,
+    `Structures, `Numerics, `Matrix,
+    `Solvers, `Graph, `Laplacian,
+    `Common, `Discrepancy, `Cut,
+    `Theory, `Tests, `Examples]
   let target := args.headD "all"
   let imports := if target == "all" then roots ++ compat
     else if target == "Compatibility" then compat
-    else roots.filter (fun n => n == target.toName || n == Name.str `Algorithms target)
+    else (targets.zip roots).filterMap fun (name, root) =>
+      if name == target.toName || root == target.toName then some root else none
   unless args.length ≤ 1 && !imports.isEmpty do
     throw <| IO.userError "Expected a project library name"
   let source ← importModules (imports.map fun n => { module := n }) {}

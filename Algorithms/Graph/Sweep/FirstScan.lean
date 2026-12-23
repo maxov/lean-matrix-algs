@@ -1,5 +1,5 @@
 import Algorithms.Graph.Sweep.FirstGap
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 namespace GraphAlgorithms.Sweep
 open MatrixAlgorithms MatrixAlgorithms.Kernel Cslib.GenericRAM Cslib.GenericRAM.Algebraic

@@ -1,8 +1,8 @@
 import Algorithms.Graph.Congestion.Refinement
 import Algorithms.Graph.FairFlow.LevelOrder
 import Algorithms.Matrix.Indexed.LevelScan
-import Algorithms.Machine.Algebraic.Checked
-import Algorithms.Machine.RAM.Counted
+import Computation.Algebraic.Checked
+import Computation.RAM.Counted
 
 /-! A single pass from the generated partition arrays through refinement
 to the exact owner page required by the terminal-independent query. -/

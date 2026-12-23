@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Sampler
 import Algorithms.Laplacian.Variants.Grid.Bits
-import Algorithms.Machine.Randomness.Sampling.Words.Shared
+import Computation.Random.Sampling.Words.Shared
 
 /-! A fair-bit RAM producer for the compact shifted-system stream.
 The law concerns the indexed interpretation of the produced buffer.

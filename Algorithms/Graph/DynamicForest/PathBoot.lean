@@ -1,5 +1,5 @@
 import Algorithms.Graph.DynamicForest.PathInput
-import Algorithms.Machine.Record.Header
+import Computation.Record.Header
 import Algorithms.Graph.DynamicForest.PathBatch
 
 /-! Start from zero registers and a list of cells. The header precedes the requests and restores the first leaf. -/

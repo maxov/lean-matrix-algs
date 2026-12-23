@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Variants.Grid.CheckedCost
-import Algorithms.Machine.RAM.ClockSlice
+import Computation.RAM.ClockSlice
 
 /-! The compact stream and its indexed interpretation return identical
 checked slices on the joint event. This applies to every right-hand side

@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Gram.Work
+import Applications.Cut.Nonuniform.Gram.Work
 
 namespace SC.GramRAM
 open SC.Scores (Q)

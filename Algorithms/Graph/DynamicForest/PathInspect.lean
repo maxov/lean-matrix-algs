@@ -1,4 +1,4 @@
-import Algorithms.Machine.Sequence.PathZero
+import Algorithms.Structures.Sequence.PathZero
 import Algorithms.Graph.DynamicForest.PathDrain
 
 /-! Detect an exhausted edge and return the endpoints for a cut. With no such edge both pointers are null. -/

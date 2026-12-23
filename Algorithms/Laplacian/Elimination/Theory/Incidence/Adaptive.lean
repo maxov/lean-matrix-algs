@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Adaptive
+import Foundations.Probability.Adaptive
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Risk
 
 /-! Package the exact distribution on solver inputs for adaptive clients.

@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Variants.Grid.Build
 import Algorithms.Laplacian.Elimination.Theory.Incidence.Discrete.Valid
-import Algorithms.Machine.Randomness.Sampling.Words.Client
+import Computation.Random.Sampling.Words.Client
 
 /-! End-to-end randomized factor construction from integer words or bits.
 The clock charges every run. Timeout and buffer exhaustion are included

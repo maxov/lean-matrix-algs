@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Decay
+import Foundations.Probability.Decay
 import Algorithms.Graph.Congestion.Theory.Cluster
 
 /-! Explicit depth bound and construction of the recursive trace. -/

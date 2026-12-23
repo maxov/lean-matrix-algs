@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.IntegerSearch.Rounded
+import Computation.IntegerSearch.Rounded
 import Mathlib.Data.Rat.Floor
 
 /-! These numbers do not have to fit into six-bit words. -/

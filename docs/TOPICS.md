@@ -26,20 +26,20 @@ address. See [how to read a guarantee](DEPENDENCIES.md#reading-a-guarantee).
 
 ## Mathematics
 
-Use `Algorithms.Theory` or a subject import to work across topics without the machine models. The
+Use `Theory` or a subject import to work across topics without the machine models. The
 [audit](../Audit.lean) checks this property for the full import closure.
 Choose an individual module below for a smaller dependency tree.
 
 | Import | Try with `#check` | Scope |
 |---|---|---|
-| [Algorithms.Foundations](../Algorithms/Foundations.lean) | `TailRec.amortized`, `Tape.mean_le_two` | Termination, amortization and finite tape laws |
+| [Foundations](../Foundations.lean) | `TailRec.amortized`, `Tape.mean_le_two` | Termination, amortization and finite tape laws |
 | [Algorithms.Matrix.Theory](../Algorithms/Matrix/Theory.lean) | `COO.mul_apply`, `Freivalds.sound` | Products, elimination and verification |
 | [Algorithms.Solvers.Theory](../Algorithms/Solvers/Theory.lean) | `Richardson.convergence` | Iteration |
 | [Algorithms.Graph.Theory](../Algorithms/Graph/Theory.lean) | `Graph.energy_eq`, `Cut.energy_eq_capacity` | Graphs and electrical responses |
 | [Algorithms.Matrix.DotProduct.Theory](../Algorithms/Matrix/DotProduct/Theory.lean) | `IntegerDot.fits` | Signed arithmetic |
-| [Algorithms.Discrepancy.Theory](../Algorithms/Discrepancy/Theory.lean) | `signing_operatorNorm`, `Algorithm.Input.round_correct` | Signing, directions and search counts |
-| [Algorithms.Cut.Uniform.Theory](../Algorithms/Cut/Uniform/Theory.lean) | `RAM.Improve.correct`, `Work.measured` | Local search and conditional work estimates |
-| [Algorithms.Cut.Nonuniform.Theory](../Algorithms/Cut/Nonuniform/Theory.lean) | `graph_integrality_gap`, `rounding_reduction` | Relaxation, embedding and conditional rounding |
+| [Applications.Discrepancy.Theory](../Applications/Discrepancy/Theory.lean) | `signing_operatorNorm`, `Algorithm.Input.round_correct` | Signing, directions and search counts |
+| [Applications.Cut.Uniform.Theory](../Applications/Cut/Uniform/Theory.lean) | `RAM.Improve.correct`, `Work.measured` | Local search and conditional work estimates |
+| [Applications.Cut.Nonuniform.Theory](../Applications/Cut/Nonuniform/Theory.lean) | `graph_integrality_gap`, `rounding_reduction` | Relaxation, embedding and conditional rounding |
 
 ### Focused mathematics
 
@@ -47,17 +47,17 @@ Use the full import printed in the first column.
 
 | Import | Try with `#check` | Statement and hypotheses |
 |---|---|---|
-| [Algorithms.Foundations.Probability.Uniform](../Algorithms/Foundations/Probability/Uniform.lean) | `Random.Batch.verify_uniform` | Track an invariant on the prefix of an independent uniform batch. |
-| [Algorithms.Foundations.Arithmetic.PowerBound](../Algorithms/Foundations/Arithmetic/PowerBound.lean) | `PowerBound.subst`, `PowerBound.absorb` | Compose polynomial bounds and change the base. |
-| [Algorithms.Foundations.Sequence.Chains](../Algorithms/Foundations/Sequence/Chains.lean) | `Sequence.Buckets.linked_group` | Build linked lists per key from a sequence of distinct records. |
-| [Algorithms.Foundations.Sequence.Discovery](../Algorithms/Foundations/Sequence/Discovery.lean) | `Sequence.Search.Pending.prepend` | Compress pending depth-first search work by storing only list heads. |
-| [Algorithms.Foundations.Sequence.Suborder](../Algorithms/Foundations/Sequence/Suborder.lean) | `Sequence.suborder_scan` | Enumerate a subset in the order of an input scan. |
-| [Algorithms.Foundations.Sequence.Permutation](../Algorithms/Foundations/Sequence/Permutation.lean) | `Sequence.ofFn_permutation` | Identify a duplicate-free enumeration with a permutation of an indexed array. |
-| [Algorithms.Foundations.Sequence.LastMatch](../Algorithms/Foundations/Sequence/LastMatch.lean) | `Sequence.lastMatch_eq`, `Sequence.lastMatch_congr` | Name each nonempty fibre by its last array index, independently of the encoding of the keys. |
-| [Algorithms.Foundations.Sequence.BlockLabels](../Algorithms/Foundations/Sequence/BlockLabels.lean) | `Sequence.BlockLabels.Covers.join_eq` | Name blocks by leaf representatives and combine disjoint write lists. |
-| [Algorithms.Foundations.Recursion.Worklist](../Algorithms/Foundations/Recursion/Worklist.lean) | `Worklist.finish`, `Worklist.total` | Prove emitted lists and cumulative costs for depth-first traversal with a pending stack. |
-| [Algorithms.Foundations.Recursion.Pending](../Algorithms/Foundations/Recursion/Pending.lean) | `Worklist.stackInvariant`, `Worklist.pending` | Propagate properties to all frames still on the stack after any number of steps. |
-| [Algorithms.Foundations.Sequence.Table](../Algorithms/Foundations/Sequence/Table.lean) | `Sequence.Rope.Indexed.locate`, `Sequence.Rope.fuse_spec`, `Sequence.Rope.chop_spec` | Indexed balanced paths, lazy weight shifts and parent-table writes for distinct payloads. |
+| [Foundations.Probability.Uniform](../Foundations/Probability/Uniform.lean) | `Random.Batch.verify_uniform` | Track an invariant on the prefix of an independent uniform batch. |
+| [Foundations.Arithmetic.PowerBound](../Foundations/Arithmetic/PowerBound.lean) | `PowerBound.subst`, `PowerBound.absorb` | Compose polynomial bounds and change the base. |
+| [Foundations.Sequence.Chains](../Foundations/Sequence/Chains.lean) | `Sequence.Buckets.linked_group` | Build linked lists per key from a sequence of distinct records. |
+| [Foundations.Sequence.Discovery](../Foundations/Sequence/Discovery.lean) | `Sequence.Search.Pending.prepend` | Compress pending depth-first search work by storing only list heads. |
+| [Foundations.Sequence.Suborder](../Foundations/Sequence/Suborder.lean) | `Sequence.suborder_scan` | Enumerate a subset in the order of an input scan. |
+| [Foundations.Sequence.Permutation](../Foundations/Sequence/Permutation.lean) | `Sequence.ofFn_permutation` | Identify a duplicate-free enumeration with a permutation of an indexed array. |
+| [Foundations.Sequence.LastMatch](../Foundations/Sequence/LastMatch.lean) | `Sequence.lastMatch_eq`, `Sequence.lastMatch_congr` | Name each nonempty fibre by its last array index, independently of the encoding of the keys. |
+| [Foundations.Sequence.BlockLabels](../Foundations/Sequence/BlockLabels.lean) | `Sequence.BlockLabels.Covers.join_eq` | Name blocks by leaf representatives and combine disjoint write lists. |
+| [Foundations.Recursion.Worklist](../Foundations/Recursion/Worklist.lean) | `Worklist.finish`, `Worklist.total` | Prove emitted lists and cumulative costs for depth-first traversal with a pending stack. |
+| [Foundations.Recursion.Pending](../Foundations/Recursion/Pending.lean) | `Worklist.stackInvariant`, `Worklist.pending` | Propagate properties to all frames still on the stack after any number of steps. |
+| [Foundations.Sequence.Table](../Foundations/Sequence/Table.lean) | `Sequence.Rope.Indexed.locate`, `Sequence.Rope.fuse_spec`, `Sequence.Rope.chop_spec` | Indexed balanced paths, lazy weight shifts and parent-table writes for distinct payloads. |
 | [Algorithms.Matrix.Vector.Theory](../Algorithms/Matrix/Vector/Theory.lean) | `Vector.inner`, `Vector.squaredDistance_eq`, `Vector.weightedSquares` | Finite sums on two real vectors of common length, including zero. |
 | [Algorithms.Matrix.Dense.Theory](../Algorithms/Matrix/Dense/Theory.lean) | `Dense.mulVec_eq` | Rectangular product as a list of row dot products. |
 | [Algorithms.Matrix.Sparse.Theory.Stream](../Algorithms/Matrix/Sparse/Theory/Stream.lean) | `COO.ofStream_entry`, `COO.ofStream_mul` | Restrict a list of triples to local coordinates, adding repeated entries. |
@@ -83,9 +83,9 @@ Use the full import printed in the first column.
 | [Algorithms.Graph.Basic.Theory.Parallel](../Algorithms/Graph/Basic/Theory/Parallel.lean) | `Graph.NoParallelEdges`, `Graph.NoParallelEdges.edge_count_le` | Count distinct unordered endpoint pairs in loop-free graphs. |
 | [Algorithms.Graph.Cut.Theory](../Algorithms/Graph/Cut/Theory.lean) | `Cut.energy_eq_capacity`, `Cut.balance_pos` | Boundary weight from an indicator and the criterion for positive balance. |
 | [Algorithms.Graph.Energy.Theory](../Algorithms/Graph/Energy/Theory.lean) | `energy`, `EnergyInput.complete`, `Cut.membership` | The full sum of weighted squared edge differences equals the quadratic form. Use the indicator vector for a cut. |
-| [Algorithms.Cut.Uniform.LocalSearch.Theory.Minimum](../Algorithms/Cut/Uniform/LocalSearch/Theory/Minimum.lean) | `RAM.Improve.correct` | For a valid starting cut, no valid single flip improves the final score. |
-| [Algorithms.Cut.Nonuniform.Relaxation.Theory.Graph](../Algorithms/Cut/Nonuniform/Relaxation/Theory/Graph.lean) | `graph_integrality_gap` | Edge-list version of the nonuniform cut gap, with positive demand as in the theorem. |
-| [Algorithms.Discrepancy.Signing.Theory.Existence](../Algorithms/Discrepancy/Signing/Theory/Existence.lean) | `signing_operatorNorm` | Hermitian family of rank ≤ r, r ≥ 1, starting point in the cube. [Zero start](../Tests/Discrepancy/Signing.lean). |
+| [Applications.Cut.Uniform.LocalSearch.Theory.Minimum](../Applications/Cut/Uniform/LocalSearch/Theory/Minimum.lean) | `RAM.Improve.correct` | For a valid starting cut, no valid single flip improves the final score. |
+| [Applications.Cut.Nonuniform.Relaxation.Theory.Graph](../Applications/Cut/Nonuniform/Relaxation/Theory/Graph.lean) | `graph_integrality_gap` | Edge-list version of the nonuniform cut gap, with positive demand as in the theorem. |
+| [Applications.Discrepancy.Signing.Theory.Existence](../Applications/Discrepancy/Signing/Theory/Existence.lean) | `signing_operatorNorm` | Hermitian family of rank ≤ r, r ≥ 1, starting point in the cube. [Zero start](../Tests/Discrepancy/Signing.lean). |
 
 ## Vectors and order statistics
 
@@ -226,6 +226,7 @@ A receives the result Bx. Query prices may depend on the actual vector.
 
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
+| [Algorithms.Matrix.Operator.Call](../Algorithms/Matrix/Operator/Call.lean) | `Operator.twoQueries` | Apply the same square operator twice. Keep both answers and pay for the copy between calls. |
 | [Algorithms.Matrix.Operator.Family](../Algorithms/Matrix/Operator/Family.lean) | `Operator.Family.correct`, `Operator.unit`, `Operator.diagonal`, `Operator.rows`, `Operator.triples` | Stored leaves, m outputs. Block prices 7m+3, 10m+4, m(9n+11)+7 and 4m+16z+15 respectively. |
 | [Algorithms.Matrix.Operator.Application](../Algorithms/Matrix/Operator/Application.lean) | `Operator.Application.result`, `Operator.Application.run`, `Operator.Application.work` | One stored leaf with price M, pre-encoded input. Block M+10, through halt M+11 with fitting labels. [Graph queries](../Tests/Graph/Edges.lean). |
 | [Algorithms.Matrix.Operator.Service](../Algorithms/Matrix/Operator/Service.lean) | `Operator.Implements.query`, `Operator.Implements.query_writes`, `Operator.twoQueries` | Persistent storage. Live block adds 4 per query. To apply a square operator twice with a paid copy, add 7n+14 to the two prices. [Live neighbor](../Tests/Matrix/Operator/Service.lean). |
@@ -306,6 +307,7 @@ The [proof guide](CONGESTION.md) covers the compiled program, probability bound 
 
 | Module | Try with `#check` | Guarantee |
 |---|---|---|
+| [Algorithms.Graph.FairFlow.ApproximatorRun](../Algorithms/Graph/FairFlow/ApproximatorRun.lean) | `Congestion.Network.approximator_risk` | Bound failure on the actual online exit, including a timeout, fault or incorrect partition rows. |
 | [Algorithms.Graph.FairFlow.Compress](../Algorithms/Graph/FairFlow/Compress.lean) | `Congestion.Network.compact_run` | Identify the stable output with the normalized graph in the induced order. |
 | [Algorithms.Graph.FairFlow.Restore](../Algorithms/Graph/FairFlow/Restore.lean) | `Congestion.Network.restore_run` | Reinsert zeros in the original edge order and restore units in ≤ 4m + 19k + 31 instructions including halt. |
 | [Algorithms.Graph.FairFlow.Budget](../Algorithms/Graph/FairFlow/Budget.lean) | `Congestion.Network.setup_run` | Recover the exact parameter of the sampled theorem from the original edge arrays. |
@@ -484,93 +486,93 @@ Open `GraphAlgorithms` for the numbered results. For descriptive names see the [
 ## Sparsest cut
 
 For uniform cut open `UniformCut`. A local optimum and a probabilistic
-approximation are different conclusions. See the [uniform guide](../Algorithms/Cut/Uniform/README.md)
+approximation are different conclusions. See the [uniform guide](../Applications/Cut/Uniform/README.md)
 and [sparse solver notes](history/SPARSE_SOLVER.md) for the representations.
 
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
-| [Algorithms.Cut.Uniform.Score.List](../Algorithms/Cut/Uniform/Score/List.lean) | `RAM.scoreList_work` | Valid listed side on n vertices and m edges. Build membership and score in O(n+m+1). [Example](../Tests/Cut/Uniform/Cuts.lean). |
-| [Algorithms.Cut.Uniform.LocalSearch.PassWork](../Algorithms/Cut/Uniform/LocalSearch/PassWork.lean) | `RAM.Improve.call`, `RAM.Improve.run` | One in-place pass on a valid cut, 17m+6n+32+n(17m+6n+44). |
-| [Algorithms.Cut.Uniform.LocalSearch.Work](../Algorithms/Cut/Uniform/LocalSearch/Work.lean) | `RAM.Improve.correct`, `RAM.Improve.Search.run`, `RAM.Improve.Search.work` | Repeat to local optimality. For r improving passes and P=n(17m+6n+44)+4, pay 17m+6n+31+P+r(P+2). [Client](../Tests/Cut/Uniform/LocalSearch.lean). |
-| [Algorithms.Cut.Uniform.Reference.Theory.Generated](../Algorithms/Cut/Uniform/Reference/Theory/Generated.lean) | `Work.generated` | Randomized preparation and the fast controller. [Probability and quality bounds](CONGESTION.md#randomized-construction). |
-| [Algorithms.Cut.Uniform.Reference.Theory.BottomUp](../Algorithms/Cut/Uniform/Reference/Theory/BottomUp.lean) | `Work.bottomUp` | Polylogarithmic round bound from the graph hypotheses. Setup cost is conditional. [Examples](../Tests/Cut/Uniform/Congestion.lean). |
-| [Algorithms.Cut.Uniform.Reference.TurnInputs](../Algorithms/Cut/Uniform/Reference/TurnInputs.lean) | `RAM.Numerical.Board.Pending.generate_spec` | Connect adaptive solves, walk weights, solver tickets and independent probes to the numerical input law. |
-| [Algorithms.Cut.Uniform.Solver.Walk.Sketch](../Algorithms/Cut/Uniform/Solver/Walk/Sketch.lean) | `RAM.Walk.sketch_spec` | Compute the numerical game’s median vector from Cauchy rows and shared tickets. |
-| [Algorithms.Cut.Uniform.Solver.Walk.Loop](../Algorithms/Cut/Uniform/Solver/Walk/Loop.lean) | `RAM.Walk.powerLoop_spec` | Test centered rounded vectors in order using one solver table. |
-| [Algorithms.Cut.Uniform.Solver.Walk.Call](../Algorithms/Cut/Uniform/Solver/Walk/Call.lean) | `RAM.Walk.call_spec` | Run another checked walk solve while preserving the shared tickets. |
-| [Algorithms.Cut.Uniform.Trials.Decoder.Online](../Algorithms/Cut/Uniform/Trials/Decoder/Online.lean) | `Grid.Coordinates.Decoder.batch_spec` | Draw and decode a Gaussian row and the Cauchy rows in live memory. |
-| [Algorithms.Cut.Uniform.Reference.Power](../Algorithms/Cut/Uniform/Reference/Power.lean) | `RAM.Numerical.Board.Sampled.power` | Identify the first passing vector and keep all probes for the sketch branch. |
-| [Algorithms.Cut.Uniform.Reference.Branch](../Algorithms/Cut/Uniform/Reference/Branch.lean) | `RAM.Numerical.Board.Pending.turn` | Update the mask or the live weights according to the first-hit test. |
-| [Algorithms.Cut.Uniform.Fixed.Verified](../Algorithms/Cut/Uniform/Fixed/Verified.lean) | `RAM.Fixed.verified_simple`, `RAM.Fixed.verified`, `RAM.Fixed.Correct` | Verify a single fair-bit program with constant register count, logarithmic word width and nearly linear time and workspace across all dimensions. |
-| [Algorithms.Cut.Uniform.Family.Bounds](../Algorithms/Cut/Uniform/Family/Bounds.lean) | `RAM.Family.verified_simple`, `RAM.Family.verified`, `RAM.Family.program_length`, `RAM.Family.word_width` | Bound the dimension-indexed reference program by O(log² n) instructions including halt and logarithmic word width. |
-| [Algorithms.Cut.Uniform.Family.Run](../Algorithms/Cut/Uniform/Family/Run.lean) | `RAM.Family.correct`, `RAM.Family.time_le` | Run the dimension-indexed program on the original graph through the halt that returns the winning mask. |
-| [Algorithms.Cut.Uniform.Reference.Complete](../Algorithms/Cut/Uniform/Reference/Complete.lean) | `RAM.Hierarchy.complete` | Verify the complete game for the branch specialized to the measured hierarchy scale. |
-| [Algorithms.Cut.Uniform.Reference.Controller](../Algorithms/Cut/Uniform/Reference/Controller.lean) | `RAM.Numerical.Board.Playing.run` | Repeat the numerical game until the labels are exhausted, charging risk only for the turns reached. |
-| [Algorithms.Cut.Uniform.Reference.FirstTurn](../Algorithms/Cut/Uniform/Reference/FirstTurn.lean) | `RAM.Hierarchy.firstTurn`, `RAM.Hierarchy.firstTurnTime_le` | Run the original input through one complete numerical turn with one fair-bit source and one clock. |
-| [Algorithms.Cut.Uniform.Reference.Rated](../Algorithms/Cut/Uniform/Reference/Rated.lean) | `RAM.Numerical.Board.Pending.continue_rates` | Retain the priced board and the final occupation vector for a continuation. |
-| [Algorithms.Cut.Uniform.Solver.Iterations](../Algorithms/Cut/Uniform/Solver/Iterations.lean) | `RAM.RateLoop.iterations_spec` | Feed rounded outputs into successive checked requests in one region. |
-| [Algorithms.Cut.Uniform.Reference.PreparedGame](../Algorithms/Cut/Uniform/Reference/PreparedGame.lean) | `RAM.Hierarchy.numerical`, `RAM.Hierarchy.deadline_le` | Run from the original graph through preparation of the first checked solver request and apply the numerical guarantee to the same partitions. |
-| [Algorithms.Cut.Uniform.Reference.FirstRequest](../Algorithms/Cut/Uniform/Reference/FirstRequest.lean) | `RAM.Numerical.Board.Loaded`, `RAM.Hierarchy.loaded` | Prepare the initial occupation vector and checked request with the game's parameters. |
-| [Algorithms.Cut.Uniform.Solver.Assembly.Request](../Algorithms/Cut/Uniform/Solver/Assembly/Request.lean) | `RAM.Assembly.request_spec` | Use the current occupation and half-degrees to prepare a rate solve. |
+| [Applications.Cut.Uniform.Score.List](../Applications/Cut/Uniform/Score/List.lean) | `RAM.scoreList_work` | Valid listed side on n vertices and m edges. Build membership and score in O(n+m+1). [Example](../Tests/Cut/Uniform/Cuts.lean). |
+| [Applications.Cut.Uniform.LocalSearch.PassWork](../Applications/Cut/Uniform/LocalSearch/PassWork.lean) | `RAM.Improve.call`, `RAM.Improve.run` | One in-place pass on a valid cut, 17m+6n+32+n(17m+6n+44). |
+| [Applications.Cut.Uniform.LocalSearch.Work](../Applications/Cut/Uniform/LocalSearch/Work.lean) | `RAM.Improve.correct`, `RAM.Improve.Search.run`, `RAM.Improve.Search.work` | Repeat to local optimality. For r improving passes and P=n(17m+6n+44)+4, pay 17m+6n+31+P+r(P+2). [Client](../Tests/Cut/Uniform/LocalSearch.lean). |
+| [Applications.Cut.Uniform.Reference.Theory.Generated](../Applications/Cut/Uniform/Reference/Theory/Generated.lean) | `Work.generated` | Randomized preparation and the fast controller. [Probability and quality bounds](CONGESTION.md#randomized-construction). |
+| [Applications.Cut.Uniform.Reference.Theory.BottomUp](../Applications/Cut/Uniform/Reference/Theory/BottomUp.lean) | `Work.bottomUp` | Polylogarithmic round bound from the graph hypotheses. Setup cost is conditional. [Examples](../Tests/Cut/Uniform/Congestion.lean). |
+| [Applications.Cut.Uniform.Reference.TurnInputs](../Applications/Cut/Uniform/Reference/TurnInputs.lean) | `RAM.Numerical.Board.Pending.generate_spec` | Connect adaptive solves, walk weights, solver tickets and independent probes to the numerical input law. |
+| [Applications.Cut.Uniform.Solver.Walk.Sketch](../Applications/Cut/Uniform/Solver/Walk/Sketch.lean) | `RAM.Walk.sketch_spec` | Compute the numerical game’s median vector from Cauchy rows and shared tickets. |
+| [Applications.Cut.Uniform.Solver.Walk.Loop](../Applications/Cut/Uniform/Solver/Walk/Loop.lean) | `RAM.Walk.powerLoop_spec` | Test centered rounded vectors in order using one solver table. |
+| [Applications.Cut.Uniform.Solver.Walk.Call](../Applications/Cut/Uniform/Solver/Walk/Call.lean) | `RAM.Walk.call_spec` | Run another checked walk solve while preserving the shared tickets. |
+| [Applications.Cut.Uniform.Trials.Decoder.Online](../Applications/Cut/Uniform/Trials/Decoder/Online.lean) | `Grid.Coordinates.Decoder.batch_spec` | Draw and decode a Gaussian row and the Cauchy rows in live memory. |
+| [Applications.Cut.Uniform.Reference.Power](../Applications/Cut/Uniform/Reference/Power.lean) | `RAM.Numerical.Board.Sampled.power` | Identify the first passing vector and keep all probes for the sketch branch. |
+| [Applications.Cut.Uniform.Reference.Branch](../Applications/Cut/Uniform/Reference/Branch.lean) | `RAM.Numerical.Board.Pending.turn` | Update the mask or the live weights according to the first-hit test. |
+| [Applications.Cut.Uniform.Fixed.Verified](../Applications/Cut/Uniform/Fixed/Verified.lean) | `RAM.Fixed.verified_simple`, `RAM.Fixed.verified`, `RAM.Fixed.Correct` | Verify a single fair-bit program with constant register count, logarithmic word width and nearly linear time and workspace across all dimensions. |
+| [Applications.Cut.Uniform.Family.Bounds](../Applications/Cut/Uniform/Family/Bounds.lean) | `RAM.Family.verified_simple`, `RAM.Family.verified`, `RAM.Family.program_length`, `RAM.Family.word_width` | Bound the dimension-indexed reference program by O(log² n) instructions including halt and logarithmic word width. |
+| [Applications.Cut.Uniform.Family.Run](../Applications/Cut/Uniform/Family/Run.lean) | `RAM.Family.correct`, `RAM.Family.time_le` | Run the dimension-indexed program on the original graph through the halt that returns the winning mask. |
+| [Applications.Cut.Uniform.Reference.Complete](../Applications/Cut/Uniform/Reference/Complete.lean) | `RAM.Hierarchy.complete` | Verify the complete game for the branch specialized to the measured hierarchy scale. |
+| [Applications.Cut.Uniform.Reference.Controller](../Applications/Cut/Uniform/Reference/Controller.lean) | `RAM.Numerical.Board.Playing.run` | Repeat the numerical game until the labels are exhausted, charging risk only for the turns reached. |
+| [Applications.Cut.Uniform.Reference.FirstTurn](../Applications/Cut/Uniform/Reference/FirstTurn.lean) | `RAM.Hierarchy.firstTurn`, `RAM.Hierarchy.firstTurnTime_le` | Run the original input through one complete numerical turn with one fair-bit source and one clock. |
+| [Applications.Cut.Uniform.Reference.Rated](../Applications/Cut/Uniform/Reference/Rated.lean) | `RAM.Numerical.Board.Pending.continue_rates` | Retain the priced board and the final occupation vector for a continuation. |
+| [Applications.Cut.Uniform.Solver.Iterations](../Applications/Cut/Uniform/Solver/Iterations.lean) | `RAM.RateLoop.iterations_spec` | Feed rounded outputs into successive checked requests in one region. |
+| [Applications.Cut.Uniform.Reference.PreparedGame](../Applications/Cut/Uniform/Reference/PreparedGame.lean) | `RAM.Hierarchy.numerical`, `RAM.Hierarchy.deadline_le` | Run from the original graph through preparation of the first checked solver request and apply the numerical guarantee to the same partitions. |
+| [Applications.Cut.Uniform.Reference.FirstRequest](../Applications/Cut/Uniform/Reference/FirstRequest.lean) | `RAM.Numerical.Board.Loaded`, `RAM.Hierarchy.loaded` | Prepare the initial occupation vector and checked request with the game's parameters. |
+| [Applications.Cut.Uniform.Solver.Assembly.Request](../Applications/Cut/Uniform/Solver/Assembly/Request.lean) | `RAM.Assembly.request_spec` | Use the current occupation and half-degrees to prepare a rate solve. |
 | [Algorithms.Laplacian.Variants.Grid.Restore](../Algorithms/Laplacian/Variants/Grid/Restore.lean) | `Elim.Incidence.Machine.Stream.restore_spec` | Restore a checked solver’s private pool from an immutable source. |
 | [Algorithms.Graph.Sweep.Resident](../Algorithms/Graph/Sweep/Resident.lean) | `Sweep.resident_spec` | Use a private ordered sweep to replace a cut mask. |
 | [Algorithms.Graph.Incidence.Rayleigh](../Algorithms/Graph/Incidence/Rayleigh.lean) | `Edges.rayleigh_spec` | Compute energy and squared norm from resident arrays. |
 | [Algorithms.Graph.Incidence.WeightedAt](../Algorithms/Graph/Incidence/WeightedAt.lean) | `Edges.weightedAt_spec` | Compute weighted sums or differences of the endpoint values. |
-| [Algorithms.Laplacian.Variants.Grid.Request](../Algorithms/Laplacian/Variants/Grid/Request.lean) | `Elim.Incidence.Machine.Stream.storeRequest_spec` | Encode a checked shifted system from resident columns using the [record writer](../Algorithms/Machine/Record/Prefix.lean). |
-| [Algorithms.Cut.Uniform.Reference.Physical](../Algorithms/Cut/Uniform/Reference/Physical.lean) | `RAM.Numerical.Board.Live.first`, `RAM.Numerical.Board.Live.prices` | The index and prices returned by the online machine agree with the game in memory order. |
-| [Algorithms.Cut.Uniform.Game.Pricing](../Algorithms/Cut/Uniform/Game/Pricing.lean) | `RAM.Numerical.Board.price` | Normalize and price any turn without overwriting its live weights. |
-| [Algorithms.Cut.Uniform.SparseTests.Owners.Incumbent](../Algorithms/Cut/Uniform/SparseTests/Owners/Incumbent.lean) | `SparseTests.Owners.choose_spec` | Score the numbered tests and retain the first minimum, its value and its mask. [Example](../Tests/Cut/Uniform/OwnerRows.lean). |
-| [Algorithms.Cut.Uniform.Reference.Hierarchy](../Algorithms/Cut/Uniform/Reference/Hierarchy.lean) | `RAM.Hierarchy.build` | One RAM execution through setup and halt, retaining the original graph, clipped weights and fallback mask. |
-| [Algorithms.Cut.Uniform.Routing.PackRows](../Algorithms/Cut/Uniform/Routing/PackRows.lean) | `Routing.Partitions.number_rows`, `Routing.Partitions.packRows_spec` | Number proper blocks in physical order and build packed pricing coordinates. |
-| [Algorithms.Cut.Uniform.Rounding.Run](../Algorithms/Cut/Uniform/Rounding/Run.lean) | `RAM.preprocess_run` | Compute threshold, fallback and both capacity arrays in O((n+m) bits(n)) instructions. |
-| [Algorithms.Cut.Uniform.Solver.Stream](../Algorithms/Cut/Uniform/Solver/Stream.lean) | `RAM.binary_checked`, `RAM.stream_eq` | Fair bits through the shifted solver's residual verdict and agreement with the indexed solve. |
-| [Algorithms.Cut.Uniform.Rounding.Scales](../Algorithms/Cut/Uniform/Rounding/Scales.lean) | `RAM.Scales.spec`, `RealCut.factor_le` | Compute rational scales within the original logarithmic approximation factor. |
-| [Algorithms.Cut.Uniform.Rounding.Counters](../Algorithms/Cut/Uniform/Rounding/Counters.lean) | `RAM.Counters.labels_spec`, `RAM.Counters.fuel_spec`, `RAM.Counters.iterations_spec` | Compute update, sweep and occupation limits. |
-| [Algorithms.Cut.Uniform.Solver.Occupation](../Algorithms/Cut/Uniform/Solver/Occupation.lean) | `RAM.RateLoop.next_occupation`, `SDD.rate_rounded` | Round the occupation vector in place with a verified energy error. |
-| [Algorithms.Cut.Uniform.Trials.Theory.ProbeLaw](../Algorithms/Cut/Uniform/Trials/Theory/ProbeLaw.lean) | `Grid.Coordinates.probes_risk` | Control the risk of independent coordinate searches at the current walk. |
-| [Algorithms.Cut.Uniform.Reference.ProbeBudget](../Algorithms/Cut/Uniform/Reference/ProbeBudget.lean) | `RAM.probe_source`, `RAM.probe_budget` | Generate and decode the Gaussian and Cauchy buffer with a counted halt. |
-| [Algorithms.Cut.Uniform.Reference.Tickets](../Algorithms/Cut/Uniform/Reference/Tickets.lean) | `RAM.ticket_source`, `RAM.stream_width`, `RAM.ticket_and_solve` | Random word law and combined source and consumer budgets for each solver call. |
-| [Algorithms.Cut.Uniform.Reference.Numerical](../Algorithms/Cut/Uniform/Reference/Numerical.lean) | `RAM.numerical`, `RAM.solverReservation_le` | Online hierarchy and adaptive numerical game. The returned cut meets both original-graph guarantees with failure at most n⁻³. |
-| [Algorithms.Cut.Uniform.Game.NumericalRisk](../Algorithms/Cut/Uniform/Game/NumericalRisk.lean) | `RAM.Numerical.controller`, `RAM.Numerical.risk` | Iterate timed solves, sweeps and weight updates with fresh probe batches. |
-| [Algorithms.Cut.Uniform.Reference.Deadline](../Algorithms/Cut/Uniform/Reference/Deadline.lean) | `RAM.priced`, `RAM.solveDeadline_le` | Measured reference game with the online hierarchy, finite draw buffer and checked solve deadline. Failure including solver allowance is at most n⁻³. |
-| [Algorithms.Cut.Uniform.Solver.Schedule](../Algorithms/Cut/Uniform/Solver/Schedule.lean) | `RAM.PricedState.schedule`, `RAM.PricedState.turn` | Bound the risk of numerical failures over the game cap using the sparse price pass. |
-| [Algorithms.Cut.Uniform.Solver.RoundedWalk](../Algorithms/Cut/Uniform/Solver/RoundedWalk.lean) | `RAM.WalkCall.Branches.original` | Combine input rounding and solve errors in both branches of a walk. |
-| [Algorithms.Cut.Uniform.Solver.RateCall](../Algorithms/Cut/Uniform/Solver/RateCall.lean) | `RAM.RateLoop.call`, `RAM.Adaptive.solves` | Adaptive rate solves and one shared walk supply for both numerical branches. |
-| [Algorithms.Cut.Uniform.Rounding.Capacity](../Algorithms/Cut/Uniform/Rounding/Capacity.lean) | `RAM.capacity_call` | Clip and round one edge given the clipping thresholds. |
-| [Algorithms.Cut.Uniform.Reference.Generated](../Algorithms/Cut/Uniform/Reference/Generated.lean) | `RAM.generated`, `RAM.controllerRisk` | Sample a hierarchy, run the controller, compare on original weights. Failure including timeouts is at most 2⁻ᵇ + n⁻ᶜ. |
-| [Algorithms.Cut.Uniform.Reference.Scheduled](../Algorithms/Cut/Uniform/Reference/Scheduled.lean) | `RAM.scheduled` | Supply the computed solver and the sign generator. The setup budget retains a local preparation price. |
-| [Algorithms.Cut.Uniform.Reference.Policy](../Algorithms/Cut/Uniform/Reference/Policy.lean) | `RAM.reference` | Connected positive loop-free input, n≥2, m≤n². O(√log n) approximation with failure ≤ n⁻ᶜ. The policy limit ≤ 5n³⁹ counts rounds. |
-| [Algorithms.Cut.Uniform.Game.MeasuredWork](../Algorithms/Cut/Uniform/Game/MeasuredWork.lean) | `Game.verified` | Conditional work of the fast reduction under routing, setup and solve hypotheses. The general planner and continuous draws remain outside the RAM costs. |
-| [Algorithms.Cut.Uniform.Solver.NearLinearWork](../Algorithms/Cut/Uniform/Solver/NearLinearWork.lean) | `RAM.expected_near`, `RAM.nearWork` | Positive shifts and supplied tickets under the specified law. Expected checked trial ≤ 16,000,000 times `nearWork`. [Examples](../Tests/Cut/Uniform/NearLinear.lean). |
-| [Algorithms.Cut.Uniform.Complexity.Theory.Capped](../Algorithms/Cut/Uniform/Complexity/Theory/Capped.lean) | `Work.capped` | Transfer to a causal approximate randomized solver under its numerical, success and time hypotheses. A tail bound alone does not implement a timeout. |
+| [Algorithms.Laplacian.Variants.Grid.Request](../Algorithms/Laplacian/Variants/Grid/Request.lean) | `Elim.Incidence.Machine.Stream.storeRequest_spec` | Encode a checked shifted system from resident columns using the [record writer](../Computation/Record/Prefix.lean). |
+| [Applications.Cut.Uniform.Reference.Physical](../Applications/Cut/Uniform/Reference/Physical.lean) | `RAM.Numerical.Board.Live.first`, `RAM.Numerical.Board.Live.prices` | The index and prices returned by the online machine agree with the game in memory order. |
+| [Applications.Cut.Uniform.Game.Pricing](../Applications/Cut/Uniform/Game/Pricing.lean) | `RAM.Numerical.Board.price` | Normalize and price any turn without overwriting its live weights. |
+| [Applications.Cut.Uniform.SparseTests.Owners.Incumbent](../Applications/Cut/Uniform/SparseTests/Owners/Incumbent.lean) | `SparseTests.Owners.choose_spec` | Score the numbered tests and retain the first minimum, its value and its mask. [Example](../Tests/Cut/Uniform/OwnerRows.lean). |
+| [Applications.Cut.Uniform.Reference.Hierarchy](../Applications/Cut/Uniform/Reference/Hierarchy.lean) | `RAM.Hierarchy.build` | One RAM execution through setup and halt, retaining the original graph, clipped weights and fallback mask. |
+| [Applications.Cut.Uniform.Routing.PackRows](../Applications/Cut/Uniform/Routing/PackRows.lean) | `Routing.Partitions.number_rows`, `Routing.Partitions.packRows_spec` | Number proper blocks in physical order and build packed pricing coordinates. |
+| [Applications.Cut.Uniform.Rounding.Run](../Applications/Cut/Uniform/Rounding/Run.lean) | `RAM.preprocess_run` | Compute threshold, fallback and both capacity arrays in O((n+m) bits(n)) instructions. |
+| [Applications.Cut.Uniform.Solver.Stream](../Applications/Cut/Uniform/Solver/Stream.lean) | `RAM.binary_checked`, `RAM.stream_eq` | Fair bits through the shifted solver's residual verdict and agreement with the indexed solve. |
+| [Applications.Cut.Uniform.Rounding.Scales](../Applications/Cut/Uniform/Rounding/Scales.lean) | `RAM.Scales.spec`, `RealCut.factor_le` | Compute rational scales within the original logarithmic approximation factor. |
+| [Applications.Cut.Uniform.Rounding.Counters](../Applications/Cut/Uniform/Rounding/Counters.lean) | `RAM.Counters.labels_spec`, `RAM.Counters.fuel_spec`, `RAM.Counters.iterations_spec` | Compute update, sweep and occupation limits. |
+| [Applications.Cut.Uniform.Solver.Occupation](../Applications/Cut/Uniform/Solver/Occupation.lean) | `RAM.RateLoop.next_occupation`, `SDD.rate_rounded` | Round the occupation vector in place with a verified energy error. |
+| [Applications.Cut.Uniform.Trials.Theory.ProbeLaw](../Applications/Cut/Uniform/Trials/Theory/ProbeLaw.lean) | `Grid.Coordinates.probes_risk` | Control the risk of independent coordinate searches at the current walk. |
+| [Applications.Cut.Uniform.Reference.ProbeBudget](../Applications/Cut/Uniform/Reference/ProbeBudget.lean) | `RAM.probe_source`, `RAM.probe_budget` | Generate and decode the Gaussian and Cauchy buffer with a counted halt. |
+| [Applications.Cut.Uniform.Reference.Tickets](../Applications/Cut/Uniform/Reference/Tickets.lean) | `RAM.ticket_source`, `RAM.stream_width`, `RAM.ticket_and_solve` | Random word law and combined source and consumer budgets for each solver call. |
+| [Applications.Cut.Uniform.Reference.Numerical](../Applications/Cut/Uniform/Reference/Numerical.lean) | `RAM.numerical`, `RAM.solverReservation_le` | Online hierarchy and adaptive numerical game. The returned cut meets both original-graph guarantees with failure at most n⁻³. |
+| [Applications.Cut.Uniform.Game.NumericalRisk](../Applications/Cut/Uniform/Game/NumericalRisk.lean) | `RAM.Numerical.controller`, `RAM.Numerical.risk` | Iterate timed solves, sweeps and weight updates with fresh probe batches. |
+| [Applications.Cut.Uniform.Reference.Deadline](../Applications/Cut/Uniform/Reference/Deadline.lean) | `RAM.priced`, `RAM.solveDeadline_le` | Measured reference game with the online hierarchy, finite draw buffer and checked solve deadline. Failure including solver allowance is at most n⁻³. |
+| [Applications.Cut.Uniform.Solver.Schedule](../Applications/Cut/Uniform/Solver/Schedule.lean) | `RAM.PricedState.schedule`, `RAM.PricedState.turn` | Bound the risk of numerical failures over the game cap using the sparse price pass. |
+| [Applications.Cut.Uniform.Solver.RoundedWalk](../Applications/Cut/Uniform/Solver/RoundedWalk.lean) | `RAM.WalkCall.Branches.original` | Combine input rounding and solve errors in both branches of a walk. |
+| [Applications.Cut.Uniform.Solver.RateCall](../Applications/Cut/Uniform/Solver/RateCall.lean) | `RAM.RateLoop.call`, `RAM.Adaptive.solves` | Adaptive rate solves and one shared walk supply for both numerical branches. |
+| [Applications.Cut.Uniform.Rounding.Capacity](../Applications/Cut/Uniform/Rounding/Capacity.lean) | `RAM.capacity_call` | Clip and round one edge given the clipping thresholds. |
+| [Applications.Cut.Uniform.Reference.Generated](../Applications/Cut/Uniform/Reference/Generated.lean) | `RAM.generated`, `RAM.controllerRisk` | Sample a hierarchy, run the controller, compare on original weights. Failure including timeouts is at most 2⁻ᵇ + n⁻ᶜ. |
+| [Applications.Cut.Uniform.Reference.Scheduled](../Applications/Cut/Uniform/Reference/Scheduled.lean) | `RAM.scheduled` | Supply the computed solver and the sign generator. The setup budget retains a local preparation price. |
+| [Applications.Cut.Uniform.Reference.Policy](../Applications/Cut/Uniform/Reference/Policy.lean) | `RAM.reference` | Connected positive loop-free input, n≥2, m≤n². O(√log n) approximation with failure ≤ n⁻ᶜ. The policy limit ≤ 5n³⁹ counts rounds. |
+| [Applications.Cut.Uniform.Game.MeasuredWork](../Applications/Cut/Uniform/Game/MeasuredWork.lean) | `Game.verified` | Conditional work of the fast reduction under routing, setup and solve hypotheses. The general planner and continuous draws remain outside the RAM costs. |
+| [Applications.Cut.Uniform.Solver.NearLinearWork](../Applications/Cut/Uniform/Solver/NearLinearWork.lean) | `RAM.expected_near`, `RAM.nearWork` | Positive shifts and supplied tickets under the specified law. Expected checked trial ≤ 16,000,000 times `nearWork`. [Examples](../Tests/Cut/Uniform/NearLinear.lean). |
+| [Applications.Cut.Uniform.Complexity.Theory.Capped](../Applications/Cut/Uniform/Complexity/Theory/Capped.lean) | `Work.capped` | Transfer to a causal approximate randomized solver under its numerical, success and time hypotheses. A tail bound alone does not implement a timeout. |
 
 For nonuniform cut open `SC`. Here m counts
-trials. See [the reduction guide](../Algorithms/Cut/Nonuniform/README.md) for the
+trials. See [the reduction guide](../Applications/Cut/Nonuniform/README.md) for the
 input-height measure U, demand conditions and precision.
 
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
-| [Algorithms.Cut.Nonuniform.Reduction.Theory.EndToEnd](../Algorithms/Cut/Nonuniform/Reduction/Theory/EndToEnd.lean) | `freeCut`, `fromBits`, `run`, `rounding_reduction` | Check components before rounding. Without a free cut, need a certified rational SDP point and fair bits for the guarantee. [Path trial](../Tests/Cut/Nonuniform/Rounding.lean). |
-| [Algorithms.Cut.Nonuniform.Components.Work](../Algorithms/Cut/Nonuniform/Components/Work.lean) | `Scores.Component.work` | Find a free cut from weight matrices, O(n⁴+1). [Disconnected input](../Tests/Cut/Nonuniform/Components.lean). |
-| [Algorithms.Cut.Nonuniform.Score.Work](../Algorithms/Cut/Nonuniform/Score/Work.lean) | `Scores.work` | Select the best eligible threshold from m score rows in 21+12n+m(17+21n+18n³). [Ties](../Tests/Cut/Nonuniform/Score.lean). |
-| [Algorithms.Cut.Nonuniform.Batch.Work](../Algorithms/Cut/Nonuniform/Batch/Work.lean) | `BatchRAM.work` | Raw rational Gram data, entry bound, weights and tape. For symmetric PSD input at the stated height, ≤ 2000(U+1)⁶. [Batch example](../Tests/Cut/Nonuniform/Batch.lean). |
-| [Algorithms.Cut.Nonuniform.Supply.Reduction](../Algorithms/Cut/Nonuniform/Supply/Reduction.lean) | `Tapes.reduction` | Conditional reduction with confidence t and failure ≤ 2⁻ᵗ. Add 6k+7 for k fair bits. Excludes SDP optimization and transfer between machines. |
+| [Applications.Cut.Nonuniform.Reduction.Theory.EndToEnd](../Applications/Cut/Nonuniform/Reduction/Theory/EndToEnd.lean) | `freeCut`, `fromBits`, `run`, `rounding_reduction` | Check components before rounding. Without a free cut, need a certified rational SDP point and fair bits for the guarantee. [Path trial](../Tests/Cut/Nonuniform/Rounding.lean). |
+| [Applications.Cut.Nonuniform.Components.Work](../Applications/Cut/Nonuniform/Components/Work.lean) | `Scores.Component.work` | Find a free cut from weight matrices, O(n⁴+1). [Disconnected input](../Tests/Cut/Nonuniform/Components.lean). |
+| [Applications.Cut.Nonuniform.Score.Work](../Applications/Cut/Nonuniform/Score/Work.lean) | `Scores.work` | Select the best eligible threshold from m score rows in 21+12n+m(17+21n+18n³). [Ties](../Tests/Cut/Nonuniform/Score.lean). |
+| [Applications.Cut.Nonuniform.Batch.Work](../Applications/Cut/Nonuniform/Batch/Work.lean) | `BatchRAM.work` | Raw rational Gram data, entry bound, weights and tape. For symmetric PSD input at the stated height, ≤ 2000(U+1)⁶. [Batch example](../Tests/Cut/Nonuniform/Batch.lean). |
+| [Applications.Cut.Nonuniform.Supply.Reduction](../Applications/Cut/Nonuniform/Supply/Reduction.lean) | `Tapes.reduction` | Conditional reduction with confidence t and failure ≤ 2⁻ᵗ. Add 6k+7 for k fair bits. Excludes SDP optimization and transfer between machines. |
 
 ## Matrix discrepancy
 
-Open `MatrixDiscrepancy`. The [signing theorem](../Algorithms/Discrepancy/Signing/Theory/Existence.lean)
-is independent of the implementation. The [arithmetic guide](../Algorithms/Discrepancy/README.md#what-is-timed)
+Open `MatrixDiscrepancy`. The [signing theorem](../Applications/Discrepancy/Signing/Theory/Existence.lean)
+is independent of the implementation. The [arithmetic guide](../Applications/Discrepancy/README.md#what-is-timed)
 lists the operands of each timed call.
 
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
-| [Algorithms.Discrepancy.Rounding.RoundWork](../Algorithms/Discrepancy/Rounding/RoundWork.lean) | `Algorithm.Input.round_correct`, `Algorithm.Input.round_calls`, `Algorithm.Input.polynomial` | Gaussian-rational rounding. The stated search and update budget is polynomial in the algorithm limit. Trajectory data, potential evaluation and sign reconstruction are separate obligations. |
-| [Algorithms.Discrepancy.Rounding.TrialTest](../Algorithms/Discrepancy/Rounding/TrialTest.lean) | `Algorithm.TrialTest.run`, `Algorithm.TrialTest.work` | Compare three supplied ordered-field operands in ≤ 12 steps. [Equality and rejection](../Tests/Discrepancy/TrialTest.lean). |
-| [Algorithms.Discrepancy.Gaussian.Determinant.Work](../Algorithms/Discrepancy/Gaussian/Determinant/Work.lean) | `Gaussian.Exact.RAM.determinant_work` | Exact Gaussian-rational determinant, 16n³+35n+17. [Checks](../Tests/Discrepancy/Determinant.lean). |
-| [Algorithms.Discrepancy.Gaussian.Inverse.Work](../Algorithms/Discrepancy/Gaussian/Inverse/Work.lean) | `Gaussian.Exact.RAM.Double.inverse_work` | Total inverse via doubled real dimension, 384n³+204n²+46n+46. |
-| [Algorithms.Discrepancy.Gaussian.Interpolation.Work](../Algorithms/Discrepancy/Gaussian/Interpolation/Work.lean) | `Gaussian.Exact.RAM.Interpolation.coefficients_work` | Characteristic polynomial from raw entries in O(n⁴+1). |
-| [Algorithms.Discrepancy.Gaussian.Taylor.Work](../Algorithms/Discrepancy/Gaussian/Taylor/Work.lean) | `Gaussian.Exact.RAM.Translate.decides`, `Gaussian.Exact.RAM.Translate.psd_work` | PSD decision on Hermitian input using the polynomial and quadratic translation. [Checks](../Tests/Discrepancy/Taylor.lean). |
-| [Algorithms.Discrepancy.Gaussian.Dyadic.Work](../Algorithms/Discrepancy/Gaussian/Dyadic/Work.lean) | `Gaussian.Exact.RAM.Dyadic.execute`, `Gaussian.Exact.RAM.Dyadic.approximates` | Dyadic search, O(1+n⁴+H(n²+1)+H²) at height H. Approximation requires nonzero PSD input. |
+| [Applications.Discrepancy.Rounding.RoundWork](../Applications/Discrepancy/Rounding/RoundWork.lean) | `Algorithm.Input.round_correct`, `Algorithm.Input.round_calls`, `Algorithm.Input.polynomial` | Gaussian-rational rounding. The stated search and update budget is polynomial in the algorithm limit. Trajectory data, potential evaluation and sign reconstruction are separate obligations. |
+| [Applications.Discrepancy.Rounding.TrialTest](../Applications/Discrepancy/Rounding/TrialTest.lean) | `Algorithm.TrialTest.run`, `Algorithm.TrialTest.work` | Compare three supplied ordered-field operands in ≤ 12 steps. [Equality and rejection](../Tests/Discrepancy/TrialTest.lean). |
+| [Applications.Discrepancy.Gaussian.Determinant.Work](../Applications/Discrepancy/Gaussian/Determinant/Work.lean) | `Gaussian.Exact.RAM.determinant_work` | Exact Gaussian-rational determinant, 16n³+35n+17. [Checks](../Tests/Discrepancy/Determinant.lean). |
+| [Applications.Discrepancy.Gaussian.Inverse.Work](../Applications/Discrepancy/Gaussian/Inverse/Work.lean) | `Gaussian.Exact.RAM.Double.inverse_work` | Total inverse via doubled real dimension, 384n³+204n²+46n+46. |
+| [Applications.Discrepancy.Gaussian.Interpolation.Work](../Applications/Discrepancy/Gaussian/Interpolation/Work.lean) | `Gaussian.Exact.RAM.Interpolation.coefficients_work` | Characteristic polynomial from raw entries in O(n⁴+1). |
+| [Applications.Discrepancy.Gaussian.Taylor.Work](../Applications/Discrepancy/Gaussian/Taylor/Work.lean) | `Gaussian.Exact.RAM.Translate.decides`, `Gaussian.Exact.RAM.Translate.psd_work` | PSD decision on Hermitian input using the polynomial and quadratic translation. [Checks](../Tests/Discrepancy/Taylor.lean). |
+| [Applications.Discrepancy.Gaussian.Dyadic.Work](../Applications/Discrepancy/Gaussian/Dyadic/Work.lean) | `Gaussian.Exact.RAM.Dyadic.execute`, `Gaussian.Exact.RAM.Dyadic.approximates` | Dyadic search, O(1+n⁴+H(n²+1)+H²) at height H. Approximation requires nonzero PSD input. |
 
 ## Bit complexity
 
@@ -581,114 +583,116 @@ include conversion from the other.
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
 | [Algorithms.Matrix.DotProduct.Theory.IntegerDot](../Algorithms/Matrix/DotProduct/Theory/IntegerDot.lean) | `IntegerDot.Small`, `IntegerDot.partialSum`, `IntegerDot.fits` | Magnitudes < 2ᵇ. Signed partial sums fit 2b+⌈log₂(n+1)⌉+2 bits. |
-| [Algorithms.Foundations.Arithmetic.Fraction](../Algorithms/Foundations/Arithmetic/Fraction.lean) | `Fraction.Fits.div_bound`, `Fraction.growth_bits` | Unreduced division uses b+c bits for b- and c-bit operands. [Total division](../Tests/Bits/Fractions.lean). |
+| [Foundations.Arithmetic.Fraction](../Foundations/Arithmetic/Fraction.lean) | `Fraction.Fits.div_bound`, `Fraction.growth_bits` | Unreduced division uses b+c bits for b- and c-bit operands. [Total division](../Tests/Bits/Fractions.lean). |
 | [Algorithms.Matrix.DotProduct.Streaming.TapeDot](../Algorithms/Matrix/DotProduct/Streaming/TapeDot.lean) | `Bit.tapeDot` | Signed stream and six blank work tapes, ≤ 146(n+1)(b+⌈log₂(n+2)⌉)² ticks. |
-| [Algorithms.Machine.Compilation.RAM.SizeBound](../Algorithms/Machine/Compilation/RAM/SizeBound.lean) | `Wire.RAM.transfer`, `Wire.RAM.table_time` | Simulate a successful rational execution. The structural bound includes store lengths, wire sizes and execution length. [Wire examples](../Tests/Bits/Wire.lean). |
+| [Computation.Bits.Compilation.RAM.SizeBound](../Computation/Bits/Compilation/RAM/SizeBound.lean) | `Wire.RAM.transfer`, `Wire.RAM.table_time` | Simulate a successful rational execution. The structural bound includes store lengths, wire sizes and execution length. [Wire examples](../Tests/Bits/Wire.lean). |
 | [Algorithms.Matrix.DotProduct.Time](../Algorithms/Matrix/DotProduct/Time.lean) | `Wire.RAM.compiledDot`, `Wire.RAM.twoMachines` | Raw encoded vectors, time `dotTime n b` including lookup and halt. |
 
 ## Machine proofs
 
-Open `RAMLib`. Follow [negation](../Algorithms/Machine/Algebraic/Negation.lean) for a
-first proof and the [RAM guide](../Algorithms/Machine/README.md) for scratch, width,
+Open `RAMLib`. Follow [negation](../Computation/Algebraic/Negation.lean) for a
+first proof and the [RAM guide](../Computation/README.md) for scratch, width,
 sampler and register conventions.
 
 | Module | Try with `#check` | Meaning and cost |
 |---|---|---|
-| [Algorithms.Machine.Algebraic.Negation](../Algorithms/Machine/Algebraic/Negation.lean) | `Algebraic.Negation.program_spec`, `Algebraic.Negation.opposite_work` | Load, negate, store and halt. Four instructions. |
-| [Algorithms.Machine.Traversal.BucketInsert](../Algorithms/Machine/Traversal/BucketInsert.lean) | `Algebraic.BucketTable.Holds.insert` | Insert a fresh three-cell record at the head of one linked stack. |
-| [Algorithms.Machine.Traversal.BuildBuckets](../Algorithms/Machine/Traversal/BuildBuckets.lean) | `Algebraic.BucketTable.Building.insert`, `Algebraic.BucketTable.Building.finish` | Build linked stacks in uninitialized storage with a single advancing cursor. |
-| [Algorithms.Machine.Algebraic.ColumnScatter](../Algorithms/Machine/Algebraic/ColumnScatter.lean) | `Algebraic.Column.scatter_spec` | Scatter a sparse vector and keep its keys as a stack. |
-| [Algorithms.Machine.Algebraic.WordScatter](../Algorithms/Machine/Algebraic/WordScatter.lean) | `Algebraic.WordScatter.scatter_spec` | Install an indexed word column from records while preserving other cells. |
-| [Algorithms.Machine.Algebraic.Journal.Invoke](../Algorithms/Machine/Algebraic/Journal/Invoke.lean) | `Algebraic.Journal.invoke`, `Algebraic.Journal.call_size` | Execute a subroutine on ten registers and undo writes to its protected memory prefix. |
-| [Algorithms.Machine.Algebraic.Exchange.Invoke](../Algorithms/Machine/Algebraic/Exchange/Invoke.lean) | `Algebraic.Exchange.run`, `Algebraic.Exchange.invoke` | Swap the addresses of two RAM ranges and borrow a protected prefix for a subroutine. |
-| [Algorithms.Machine.Algebraic.Credit](../Algorithms/Machine/Algebraic/Credit.lean) | `Algebraic.Column.credit_spec` | Add a field value to an indexed entry while preserving the other keys. |
-| [Algorithms.Machine.Parameters.Compile](../Algorithms/Machine/Parameters/Compile.lean) | `Parameters.Template.compile` | Replace varying word and rational literals by fixed code that reads parameters from registers. |
-| [Algorithms.Machine.Parameters.Counter](../Algorithms/Machine/Parameters/Counter.lean) | `Parameters.Uniform.sequence` | Compile a variable number of adaptive calls to one counted loop with a runtime index. |
-| [Algorithms.Machine.Record.Interleave](../Algorithms/Machine/Record/Interleave.lean) | `Algebraic.Record.Prefix.interleave_spec` | Combine three columns into a sequence of triples. |
-| [Algorithms.Machine.Record.Index](../Algorithms/Machine/Record/Index.lean) | `Algebraic.Record.atIndex` | Access a record in a contiguous slice with fixed stride. |
-| [Algorithms.Machine.Record.Prepend](../Algorithms/Machine/Record/Prepend.lean) | `Algebraic.Record.prepend_spec` | Extend a slice backwards with a fixed record. |
-| [Algorithms.Machine.Traversal.Link](../Algorithms/Machine/Traversal/Link.lean) | `Algebraic.Record.link_spec` | Push a record of word and field registers into a linked list. |
-| [Algorithms.Machine.Traversal.LinkScan](../Algorithms/Machine/Traversal/LinkScan.lean) | `Algebraic.LinkTable.scan_spec` | Build linked lists of fixed-width records while preserving other regions. |
-| [Algorithms.Machine.Traversal.DiscoveryLoop](../Algorithms/Machine/Traversal/DiscoveryLoop.lean) | `Algebraic.Discovery.Ready.walk` | Expand each key once, with optional reporting in reverse order and 36 instructions per item. |
-| [Algorithms.Machine.RAM.Invoke](../Algorithms/Machine/RAM/Invoke.lean) | `Registers.invokeWith_spec` | Pass arguments from saved registers to a subroutine on shared memory. |
-| [Algorithms.Machine.RAM.AccessSet](../Algorithms/Machine/RAM/AccessSet.lean) | `AtOps.imp`, `WritesIn.seq` | Compose instruction invariants and combine the sets of possible writes across two blocks. |
-| [Algorithms.Machine.RAM.AccessFrame](../Algorithms/Machine/RAM/AccessFrame.lean) | `AtOps.invariant`, `WritesIn.frame` | Derive exit invariants and memory preservation from the operations reached at runtime. |
-| [Algorithms.Machine.RAM.Counted](../Algorithms/Machine/RAM/Counted.lean) | `Clock.counted` | Bound execution time and peak changed memory from an indexed invariant and a frame for each iteration. |
-| [Algorithms.Machine.Algebraic.Select](../Algorithms/Machine/Algebraic/Select.lean) | `Algebraic.selectField_spec`, `Algebraic.setBitIf_spec` | Select a field value or conditionally set a bit in fixed time. |
-| [Algorithms.Machine.Algebraic.WordProduct](../Algorithms/Machine/Algebraic/WordProduct.lean) | `Algebraic.wordProduct_spec` | Multiply a word by positive register values. A bound on the final product protects every intermediate result. |
-| [Algorithms.Machine.RAM.Nested](../Algorithms/Machine/RAM/Nested.lean) | `Clock.Checked.counted`, `Clock.Checked.advancing` | Nest loops with a peak space bound independent of both iteration counts. |
-| [Algorithms.Machine.Algebraic.Checked](../Algorithms/Machine/Algebraic/Checked.lean) | `Algebraic.slice.checked`, `Algebraic.checkedCells` | Return an encoded slice and retain the peak space guarantee through halt. |
-| [Algorithms.Machine.Record.VariableFold](../Algorithms/Machine/Record/VariableFold.lean) | `Algebraic.Record.fold_spec`, `Algebraic.Record.foldWithin_spec` | Process variable-length records with exact or bounded cost per record and a proof that unread records survive. |
-| [Algorithms.Machine.Record.FixedFold](../Algorithms/Machine/Record/FixedFold.lean) | `Algebraic.Record.fixed_spec` | Read a fixed number of cells per step, with exact cost and a frame for the entire fold. |
-| [Algorithms.Machine.Algebraic.PairCredit](../Algorithms/Machine/Algebraic/PairCredit.lean) | `Algebraic.Column.pairCredit_spec` | Credit two endpoints when their keys differ. Collisions take the same time. |
-| [Algorithms.Machine.Record.Select](../Algorithms/Machine/Record/Select.lean) | `Algebraic.Record.select_spec` | Emit only records that pass a test, with a frame for the exact output length. |
-| [Algorithms.Machine.Record.Gather](../Algorithms/Machine/Record/Gather.lean) | `Algebraic.Record.gather_spec` | Package indexed selection as a writer and check the protected registers once for the loop body. |
-| [Algorithms.Machine.Record.Transform](../Algorithms/Machine/Record/Transform.lean) | `Algebraic.Record.transform_spec`, `Algebraic.Record.transformFrame_spec` | Reuse scratch outside protected streams. Transform a stream of nonempty records into variable-length outputs in a disjoint region on either side of the input. |
-| [Algorithms.Machine.Record.Broadcast](../Algorithms/Machine/Record/Broadcast.lean) | `Algebraic.Record.broadcast_spec` | Pair each value with the first entry of its stream and skip empty inputs. |
-| [Algorithms.Machine.Record.Writer](../Algorithms/Machine/Record/Writer.lean) | `Algebraic.Record.Writer.seq`, `Algebraic.Record.Writer.emit` | Compose output blocks and their memory frames by concatenating slices and adding costs. |
-| [Algorithms.Machine.Record.Bookmark](../Algorithms/Machine/Record/Bookmark.lean) | `Algebraic.Record.Writer.bookmark` | Save the boundary between two variable-length streams in a register. |
-| [Algorithms.Machine.Record.RepeatWriter](../Algorithms/Machine/Record/RepeatWriter.lean) | `Algebraic.Record.Writer.pattern`, `Algebraic.Record.repeat_spec` | Repeat a fixed mixed record, computing the loop endpoint from the output cursor. |
-| [Algorithms.Machine.Record.Project](../Algorithms/Machine/Record/Project.lean) | `Algebraic.Record.Projection.project_spec` | Copy one column from fixed-width records with a runtime stride and column index. |
-| [Algorithms.Machine.Record.Build](../Algorithms/Machine/Record/Build.lean) | `Algebraic.Record.tabulate_spec`, `Algebraic.Record.appendScan_spec` | Write fixed-size records from an indexed loop with a shared cursor, cost bound and memory frame. |
-| [Algorithms.Machine.Record.Fold](../Algorithms/Machine/Record/Fold.lean) | `Algebraic.Record.collect_spec`, `Algebraic.Record.collectDisjoint_spec` | Read packed records with a moving cursor and write to disjoint ranges before or after the input. |
-| [Algorithms.Machine.Record.Template](../Algorithms/Machine/Record/Template.lean) | `Algebraic.Record.Template.write_spec` | Generate records of word sums, rational literals and scaled counters from runtime parameters. |
-| [Algorithms.Machine.Record.ScanRight](../Algorithms/Machine/Record/ScanRight.lean) | `Algebraic.Record.scanr_spec`, `Algebraic.Record.scanr_frame` | Scan fixed-width records from right to left in place, preserving the processed suffix. |
-| [Algorithms.Machine.Traversal.BucketRead](../Algorithms/Machine/Traversal/BucketRead.lean) | `Algebraic.BucketTable.Holds.fetch` | Read the head record from an indexed collection of linked lists. |
-| [Algorithms.Machine.Traversal.BucketFold](../Algorithms/Machine/Traversal/BucketFold.lean) | `Algebraic.BucketTable.Holds.fold` | Accumulate labels and weights along a linked list without changing any memory. |
-| [Algorithms.Machine.Traversal.BucketTransform](../Algorithms/Machine/Traversal/BucketTransform.lean) | `Algebraic.BucketTable.Holds.transform` | Write a variable number of cells per linked node while preserving the table and all memory outside the output. |
-| [Algorithms.Machine.Algebraic.Debit](../Algorithms/Machine/Algebraic/Debit.lean) | `Algebraic.Column.deduct` | Subtract a field value at an indexed address while preserving the other entries. |
-| [Algorithms.Machine.Sequence.PathInstall](../Algorithms/Machine/Sequence/PathInstall.lean) | `Algebraic.PathLookup.fuse`, `Algebraic.PathLookup.chop` | Install encoded parent-table logs for balanced paths, with checked addresses and exact costs. |
-| [Algorithms.Machine.Sequence.PathQuery](../Algorithms/Machine/Sequence/PathQuery.lean) | `Algebraic.PathLookup.query` | Apply a log and return the new root address and leaf position. |
-| [Algorithms.Machine.Sequence.Flush](../Algorithms/Machine/Sequence/Flush.lean) | `Algebraic.PathNode.publishTwo`, `Algebraic.PathNode.publishThree` | Generate and install parent records from child addresses, counts and minima. |
-| [Algorithms.Machine.Sequence.Branches](../Algorithms/Machine/Sequence/Branches.lean) | `Algebraic.PathNode.binary_spec`, `Algebraic.PathNode.ternary_spec` | Build and index a balanced branch given two or three child pointers in 98 or 130 instructions. |
-| [Algorithms.Machine.Sequence.OpenNode](../Algorithms/Machine/Sequence/OpenNode.lean) | `Algebraic.PathNode.open_spec` | Load the children and propagate a pending weight change in 39 or 49 instructions. |
-| [Algorithms.Machine.Sequence.PathTop](../Algorithms/Machine/Sequence/PathTop.lean) | `Algebraic.PathNode.findRoot_spec`, `Algebraic.PathNode.top_spec` | Reach the root and rank from a vertex pointer, then descend to the rightmost leaf. |
-| [Algorithms.Machine.Sequence.PathShift](../Algorithms/Machine/Sequence/PathShift.lean) | `Algebraic.PathNode.shift_spec` | Add a scalar to all weights on a balanced path in ten instructions. |
-| [Algorithms.Machine.Record.Basic](../Algorithms/Machine/Record/Basic.lean) | `Algebraic.Record.emit_spec`, `Algebraic.Record.read_spec` | Transfer a fixed record of words and field elements, two instructions per cell. |
-| [Algorithms.Machine.Sequence.SpineJoin](../Algorithms/Machine/Sequence/SpineJoin.lean) | `Algebraic.Spine.join_spec`, `Algebraic.Spine.stack_fit` | Join two nonempty indexed paths given root pointers. At most 275b instructions and 2b stack cells for fewer than 2ᵇ distinct vertices. |
-| [Algorithms.Machine.Sequence.Concat](../Algorithms/Machine/Sequence/Concat.lean) | `Algebraic.Spine.cat_spec` | Concatenate indexed paths, including empty inputs, while preserving unrelated records and bounding stack writes. |
-| [Algorithms.Machine.Sequence.PathSplit](../Algorithms/Machine/Sequence/PathSplit.lean) | `Algebraic.PathCut.splitPath_spec`, `Algebraic.Spine.stack_room` | Split at a given rank in at most 800b²+4 instructions and 4b stack cells. Both outputs retain valid parent tables. |
-| [Algorithms.Machine.Sequence.ShelfSplice](../Algorithms/Machine/Sequence/ShelfSplice.lean) | `Algebraic.PathStore.Live.splice_run` | Replace one prefix with another indexed path. The detached prefix and all unrelated paths remain accessible. |
-| [Algorithms.Machine.Sequence.PathAdjust](../Algorithms/Machine/Sequence/PathAdjust.lean) | `Algebraic.PathStore.Live.adjust_run` | Charge a prefix up to its minimum and return the rejoined path, winning leaf and both minimum values. |
-| [Algorithms.Machine.Traversal.Stack](../Algorithms/Machine/Traversal/Stack.lean) | `Algebraic.Stack.Holds.peek`, `Algebraic.Stack.Holds.drop`, `Algebraic.Stack.Holds.push` | Inspect and update a stack of encoded words or field elements with a next-free cursor. |
-| [Algorithms.Machine.Traversal.Records](../Algorithms/Machine/Traversal/Records.lean) | `Algebraic.Stack.Records.push`, `Algebraic.Stack.Records.pop` | Move variable-width records between registers and a contiguous stack in forward field order. |
-| [Algorithms.Machine.Traversal.Worklist](../Algorithms/Machine/Traversal/Worklist.lean) | `Algebraic.Stack.visit_spec` | Run a worklist from a contiguous stack with the cost of loading each record included. |
-| [Algorithms.Machine.RAM.Iterations](../Algorithms/Machine/RAM/Iterations.lean) | `Clock.Iterations.check`, `Clock.Checked.finish` | Derive time and peak storage for an assembled loop from a trace with a fixed set of persistent cells. |
-| [Algorithms.Machine.RAM.Prefix](../Algorithms/Machine/RAM/Prefix.lean) | `Registers.invokeWithin` | Call a smaller routine in the first registers, preserving all caller registers above them. |
-| [Algorithms.Machine.Record.Header](../Algorithms/Machine/Record/Header.lean) | `Algebraic.Header.load_spec` | Load a fixed register header after variable-length input data, restoring the first cell. |
-| [Algorithms.Machine.Record.Pop](../Algorithms/Machine/Record/Pop.lean) | `Algebraic.Record.pop_spec` | Restore a mixed record from the stack in two instructions per field, including pointer updates. |
-| [Algorithms.Machine.Record.WithSaved](../Algorithms/Machine/Record/WithSaved.lean) | `Algebraic.Record.withSaved_spec`, `Algebraic.Record.withSavedAt_spec` | Save selected registers in a stack frame and restore them after a measured subroutine. |
-| [Algorithms.Machine.Program.Unwind](../Algorithms/Machine/Program/Unwind.lean) | `Unwind.Trace.execute` | Compile a recursive descent and return into two loops, with separate checks for the successful and rejecting guards. |
-| [Algorithms.Machine.Program.Worklist](../Algorithms/Machine/Program/Worklist.lean) | `Worklist.execute` | Bound a stack loop from the charges for the items it visits, including guard costs. |
-| [Algorithms.Machine.Algebraic.Play](../Algorithms/Machine/Algebraic/Play.lean) | `Algebraic.play_spec` | Keep the countdown in an extra register while iterating a checked routine along a tape. |
-| [Algorithms.Machine.Algebraic.Literal](../Algorithms/Machine/Algebraic/Literal.lean) | `Algebraic.exec_rational` | Load any rational literal in a characteristic-zero field. |
-| [Algorithms.Machine.Algebraic.Routine](../Algorithms/Machine/Algebraic/Routine.lean) | `Routine.andThen`, `Routine.via`, `Routine.run`, `Routine.work` | For compatible representations, add costs on successive values. Charge adapters separately. One final halt. |
-| [Algorithms.Machine.RAM.Loop](../Algorithms/Machine/RAM/Loop.lean) | `Realizes.loop`, `Realizes.foldRange` | Supply invariant and step contract. Charge actual step prices, tests and back jumps. |
-| [Algorithms.Machine.RAM.FoldList](../Algorithms/Machine/RAM/FoldList.lean) | `foldList` | Run a left fold with a suffix invariant for inputs spread across multiple streams. |
-| [Algorithms.Machine.RAM.PlayIndexed](../Algorithms/Machine/RAM/PlayIndexed.lean) | `playIndexed` | Iterate an adaptive process over a fixed tape with a program-specific guard and counter. |
-| [Algorithms.Machine.RAM.Recursion](../Algorithms/Machine/RAM/Recursion.lean) | `Realizes.tailRec` | Strict rank decrease, block budget sums step+2 then adds 2 for exit. |
-| [Algorithms.Machine.IntegerSearch.FieldBits](../Algorithms/Machine/IntegerSearch/FieldBits.lean) | `Algebraic.fieldBits_spec`, `bitWidth_eq_clog` | Return the positive bit width of a nonnegative field element rounded upward. |
-| [Algorithms.Machine.IntegerSearch.FieldLog](../Algorithms/Machine/IntegerSearch/FieldLog.lean) | `Algebraic.fieldClog_spec` | Count doublings to a field threshold. Only the exponent must fit a word. |
-| [Algorithms.Machine.IntegerSearch.Rounded](../Algorithms/Machine/IntegerSearch/Rounded.lean) | `Algebraic.IntegerSearch.ceil_spec`, `Algebraic.IntegerSearch.sqrt_spec` | Natural ceiling or integer square root of a natural input. Exact block costs `ceilCost` and `sqrtCost` logarithmic in the result plus two. |
-| [Algorithms.Machine.Denominator.Work](../Algorithms/Machine/Denominator/Work.lean) | `Algebraic.Denominator.work` | Reduced denominator from one rational cell. O((b+1)²) for b=⌈log₂ max(⌈abs(x)⌉,den(x))⌉. |
-| [Algorithms.Machine.Randomness.Online.Expectation](../Algorithms/Machine/Randomness/Online/Expectation.lean) | `Online.Contract`, `Online.expected`, `Online.AverageTime.expected` | [Clocked execution and limiting costs](EXACT_RANDOMNESS.md#clocked-execution) with independent random requests. |
-| [Algorithms.Machine.Randomness.Online.Event](../Algorithms/Machine/Randomness/Online/Event.lean) | `Online.Contract.event`, `Online.Contract.coins` | Transfer a success predicate through the deadline, counting missing output as failure. |
-| [Algorithms.Machine.Randomness.Online.Buffer](../Algorithms/Machine/Randomness/Online/Buffer.lean) | `Online.Bound.batch`, `Online.Buffer.fill_spec`, `Online.Buffer.contract` | Draw a table directly in algebraic RAM. The continuation sees the table and the caller’s other memory. |
-| [Algorithms.Machine.Randomness.Online.Prefill](../Algorithms/Machine/Randomness/Online/Prefill.lean) | `Online.Contract.prepend`, `Online.Buffer.after_contract` | Run deterministic setup before filling a random table. Charge its time without adding queries. |
-| [Algorithms.Machine.Randomness.Online.Extend](../Algorithms/Machine/Randomness/Online/Extend.lean) | `Online.Flat.Placed.extend` | Replace a final halt with a continuation while charging prefix failure and timeout. |
-| [Algorithms.Machine.Randomness.Online.WordTable](../Algorithms/Machine/Randomness/Online/WordTable.lean) | `Online.WordTable.generate_spec` | Pack fair bits directly into an array of independent words. |
-| [Algorithms.Machine.Randomness.Online.Tape](../Algorithms/Machine/Randomness/Online/Tape.lean) | `Online.Bound.tape` | Run state-dependent random draws under a common deadline. |
-| [Algorithms.Machine.Algebraic.Spill.Slice](../Algorithms/Machine/Algebraic/Spill/Slice.lean) | `Algebraic.Spill.runAt_spec` | Invoke a private subroutine whose outputs stay at known offsets. |
-| [Algorithms.Machine.Algebraic.FirstHit](../Algorithms/Machine/Algebraic/FirstHit.lean) | `Algebraic.scanUntil` | Stop at the first hit and certify failure of every earlier test. |
-| [Algorithms.Machine.Algebraic.CopyAt](../Algorithms/Machine/Algebraic/CopyAt.lean) | `Algebraic.copyAt_spec` | Copy admissible cells between fixed addresses with a frame around the destination. |
-| [Algorithms.Machine.Randomness.Online.Pipeline](../Algorithms/Machine/Randomness/Online/Pipeline.lean) | `Online.Buffer.pipeline_coins` | Run a deterministic continuation after sampling. Bound the deadline on successful tapes and queries on all tapes. |
-| [Algorithms.Machine.Randomness.Online.View](../Algorithms/Machine/Randomness/Online/View.lean) | `Online.Buffer.Input.lift`, `Online.Buffer.Prefix.restrict` | Use the same sample buffer through an injective register renaming. |
-| [Algorithms.Machine.Randomness.Online.Weighted.Cost](../Algorithms/Machine/Randomness/Online/Weighted/Cost.lean) | `Online.Weighted.contract`, `Online.Weighted.probability` | Exact weighted choice from a cumulative array, with variable consumption and a finite deadline bound. |
-| [Algorithms.Machine.Randomness.Sampling.SharedTape](../Algorithms/Machine/Randomness/Sampling/SharedTape.lean) | `Tape.supply`, `Tape.delivered` | Starting with zero register and length k at address zero, produce k shared fair bits in 6k+7. |
-| [Algorithms.Machine.Randomness.Sampling.Words.Client](../Algorithms/Machine/Randomness/Sampling/Words/Client.lean) | `Words.Client.verify`, `Words.Client.event` | [Randomized RAM guide](DISCRETE_RANDOMNESS.md). Packed source, clocked program, joint failure, mean time and query count. |
-| [Algorithms.Machine.Randomness.Sampling.Words.Layout](../Algorithms/Machine/Randomness/Sampling/Words/Layout.lean) | `Words.Layout.rows`, `Words.Layout.coins` | Uniform row-major tables and nested arrays of fair bits from the verified word source. |
-| [Algorithms.Machine.Randomness.Sampling.Prefix](../Algorithms/Machine/Randomness/Sampling/Prefix.lean) | `Adaptive.law`, `Random.Partition.draw_exact`, `Random.Partition.expected_queries` | Adaptive sampling with an actual query counter. |
-| [Algorithms.Machine.Randomness.Sampling.Weighted.Law](../Algorithms/Machine/Randomness/Sampling/Weighted/Law.lean) | `Weighted.runs`, `Weighted.exhaustion`, `Weighted.exact_law` | Weighted sampling from generated words with explicit exhaustion. |
-| [Algorithms.Machine.Memory.Peak](../Algorithms/Machine/Memory/Peak.lean) | `Clock.loop`, `Clock.Local.finish` | Peak storage in assembled programs, including temporary writes. |
-| [Algorithms.Machine.Memory.Protected](../Algorithms/Machine/Memory/Protected.lean) | `Frame.savedList` | Check that a block preserves a list of registers across branches, loops and stores. |
-| [Algorithms.Machine.Randomness.Sampling.Law](../Algorithms/Machine/Randomness/Sampling/Law.lean) | `Sampler.realization`, `Sampler.failure_bound`, `Sampler.expected_time` | Positive range and enough uniform bits for k attempts. Failure ≤ 2⁻ᵏ. Expected consumer budget ≤ 36+18·width(n). [Examples](../Tests/Foundations/Sampling.lean). |
+| [Computation.RAM.Composition](../Computation/RAM/Composition.lean) | `Solves` | Choose one permitted answer for all admitted widths and scratch states. |
+| [Computation.RAM.Realization](../Computation/RAM/Realization.lean) | `Realizes.view` | Read an existing output through a different representation with the same code, instruction budget and effects. |
+| [Computation.Algebraic.Negation](../Computation/Algebraic/Negation.lean) | `Algebraic.Negation.program_spec`, `Algebraic.Negation.opposite_work` | Load, negate, store and halt. Four instructions. |
+| [Algorithms.Structures.Traversal.BucketInsert](../Algorithms/Structures/Traversal/BucketInsert.lean) | `Algebraic.BucketTable.Holds.insert` | Insert a fresh three-cell record at the head of one linked stack. |
+| [Algorithms.Structures.Traversal.BuildBuckets](../Algorithms/Structures/Traversal/BuildBuckets.lean) | `Algebraic.BucketTable.Building.insert`, `Algebraic.BucketTable.Building.finish` | Build linked stacks in uninitialized storage with a single advancing cursor. |
+| [Algorithms.Structures.ColumnScatter](../Algorithms/Structures/ColumnScatter.lean) | `Algebraic.Column.scatter_spec` | Scatter a sparse vector and keep its keys as a stack. |
+| [Algorithms.Streams.WordScatter](../Algorithms/Streams/WordScatter.lean) | `Algebraic.WordScatter.scatter_spec` | Install an indexed word column from records while preserving other cells. |
+| [Computation.Storage.Journal.Invoke](../Computation/Storage/Journal/Invoke.lean) | `Algebraic.Journal.invoke`, `Algebraic.Journal.call_size` | Execute a subroutine on ten registers and undo writes to its protected memory prefix. |
+| [Computation.Storage.Exchange.Invoke](../Computation/Storage/Exchange/Invoke.lean) | `Algebraic.Exchange.run`, `Algebraic.Exchange.invoke` | Swap the addresses of two RAM ranges and borrow a protected prefix for a subroutine. |
+| [Computation.Algebraic.Credit](../Computation/Algebraic/Credit.lean) | `Algebraic.Column.credit_spec` | Add a field value to an indexed entry while preserving the other keys. |
+| [Computation.Parameters.Compile](../Computation/Parameters/Compile.lean) | `Parameters.Template.compile` | Replace varying word and rational literals by fixed code that reads parameters from registers. |
+| [Computation.Parameters.Counter](../Computation/Parameters/Counter.lean) | `Parameters.Uniform.sequence` | Compile a variable number of adaptive calls to one counted loop with a runtime index. |
+| [Algorithms.Streams.Interleave](../Algorithms/Streams/Interleave.lean) | `Algebraic.Record.Prefix.interleave_spec` | Combine three columns into a sequence of triples. |
+| [Computation.Record.Index](../Computation/Record/Index.lean) | `Algebraic.Record.atIndex` | Access a record in a contiguous slice with fixed stride. |
+| [Computation.Record.Prepend](../Computation/Record/Prepend.lean) | `Algebraic.Record.prepend_spec` | Extend a slice backwards with a fixed record. |
+| [Algorithms.Structures.Traversal.Link](../Algorithms/Structures/Traversal/Link.lean) | `Algebraic.Record.link_spec` | Push a record of word and field registers into a linked list. |
+| [Algorithms.Structures.Traversal.LinkScan](../Algorithms/Structures/Traversal/LinkScan.lean) | `Algebraic.LinkTable.scan_spec` | Build linked lists of fixed-width records while preserving other regions. |
+| [Algorithms.Structures.Traversal.DiscoveryLoop](../Algorithms/Structures/Traversal/DiscoveryLoop.lean) | `Algebraic.Discovery.Ready.walk` | Expand each key once, with optional reporting in reverse order and 36 instructions per item. |
+| [Computation.RAM.Invoke](../Computation/RAM/Invoke.lean) | `Registers.invokeWith_spec` | Pass arguments from saved registers to a subroutine on shared memory. |
+| [Computation.RAM.AccessSet](../Computation/RAM/AccessSet.lean) | `AtOps.imp`, `WritesIn.seq` | Compose instruction invariants and combine the sets of possible writes across two blocks. |
+| [Computation.RAM.AccessFrame](../Computation/RAM/AccessFrame.lean) | `AtOps.invariant`, `WritesIn.frame` | Derive exit invariants and memory preservation from the operations reached at runtime. |
+| [Computation.RAM.Counted](../Computation/RAM/Counted.lean) | `Clock.counted` | Bound execution time and peak changed memory from an indexed invariant and a frame for each iteration. |
+| [Computation.Algebraic.Select](../Computation/Algebraic/Select.lean) | `Algebraic.selectField_spec`, `Algebraic.setBitIf_spec` | Select a field value or conditionally set a bit in fixed time. |
+| [Computation.Algebraic.WordProduct](../Computation/Algebraic/WordProduct.lean) | `Algebraic.wordProduct_spec` | Multiply a word by positive register values. A bound on the final product protects every intermediate result. |
+| [Computation.RAM.Nested](../Computation/RAM/Nested.lean) | `Clock.Checked.counted`, `Clock.Checked.advancing` | Nest loops with a peak space bound independent of both iteration counts. |
+| [Computation.Algebraic.Checked](../Computation/Algebraic/Checked.lean) | `Algebraic.slice.checked`, `Algebraic.checkedCells` | Return an encoded slice and retain the peak space guarantee through halt. |
+| [Computation.Record.VariableFold](../Computation/Record/VariableFold.lean) | `Algebraic.Record.fold_spec`, `Algebraic.Record.foldWithin_spec` | Process variable-length records with exact or bounded cost per record and a proof that unread records survive. |
+| [Computation.Record.FixedFold](../Computation/Record/FixedFold.lean) | `Algebraic.Record.fixed_spec` | Read a fixed number of cells per step, with exact cost and a frame for the entire fold. |
+| [Computation.Algebraic.PairCredit](../Computation/Algebraic/PairCredit.lean) | `Algebraic.Column.pairCredit_spec` | Credit two endpoints when their keys differ. Collisions take the same time. |
+| [Algorithms.Streams.Select](../Algorithms/Streams/Select.lean) | `Algebraic.Record.select_spec` | Emit only records that pass a test, with a frame for the exact output length. |
+| [Algorithms.Streams.Gather](../Algorithms/Streams/Gather.lean) | `Algebraic.Record.gather_spec` | Package indexed selection as a writer and check the protected registers once for the loop body. |
+| [Computation.Record.Transform](../Computation/Record/Transform.lean) | `Algebraic.Record.transform_spec`, `Algebraic.Record.transformFrame_spec` | Reuse scratch outside protected streams. Transform a stream of nonempty records into variable-length outputs in a disjoint region on either side of the input. |
+| [Algorithms.Streams.Broadcast](../Algorithms/Streams/Broadcast.lean) | `Algebraic.Record.broadcast_spec` | Pair each value with the first entry of its stream and skip empty inputs. |
+| [Computation.Record.Writer](../Computation/Record/Writer.lean) | `Algebraic.Record.Writer.seq`, `Algebraic.Record.Writer.emit` | Compose output blocks and their memory frames by concatenating slices and adding costs. |
+| [Computation.Record.Bookmark](../Computation/Record/Bookmark.lean) | `Algebraic.Record.Writer.bookmark` | Save the boundary between two variable-length streams in a register. |
+| [Computation.Record.RepeatWriter](../Computation/Record/RepeatWriter.lean) | `Algebraic.Record.Writer.pattern`, `Algebraic.Record.repeat_spec` | Repeat a fixed mixed record, computing the loop endpoint from the output cursor. |
+| [Algorithms.Streams.Project](../Algorithms/Streams/Project.lean) | `Algebraic.Record.Projection.project_spec` | Copy one column from fixed-width records with a runtime stride and column index. |
+| [Computation.Record.Build](../Computation/Record/Build.lean) | `Algebraic.Record.tabulate_spec`, `Algebraic.Record.appendScan_spec` | Write fixed-size records from an indexed loop with a shared cursor, cost bound and memory frame. |
+| [Computation.Record.Fold](../Computation/Record/Fold.lean) | `Algebraic.Record.collect_spec`, `Algebraic.Record.collectDisjoint_spec` | Read packed records with a moving cursor and write to disjoint ranges before or after the input. |
+| [Computation.Record.Template](../Computation/Record/Template.lean) | `Algebraic.Record.Template.write_spec` | Generate records of word sums, rational literals and scaled counters from runtime parameters. |
+| [Computation.Record.ScanRight](../Computation/Record/ScanRight.lean) | `Algebraic.Record.scanr_spec`, `Algebraic.Record.scanr_frame` | Scan fixed-width records from right to left in place, preserving the processed suffix. |
+| [Algorithms.Structures.Traversal.BucketRead](../Algorithms/Structures/Traversal/BucketRead.lean) | `Algebraic.BucketTable.Holds.fetch` | Read the head record from an indexed collection of linked lists. |
+| [Algorithms.Structures.Traversal.BucketFold](../Algorithms/Structures/Traversal/BucketFold.lean) | `Algebraic.BucketTable.Holds.fold` | Accumulate labels and weights along a linked list without changing any memory. |
+| [Algorithms.Structures.Traversal.BucketTransform](../Algorithms/Structures/Traversal/BucketTransform.lean) | `Algebraic.BucketTable.Holds.transform` | Write a variable number of cells per linked node while preserving the table and all memory outside the output. |
+| [Computation.Algebraic.Debit](../Computation/Algebraic/Debit.lean) | `Algebraic.Column.deduct` | Subtract a field value at an indexed address while preserving the other entries. |
+| [Algorithms.Structures.Sequence.PathInstall](../Algorithms/Structures/Sequence/PathInstall.lean) | `Algebraic.PathLookup.fuse`, `Algebraic.PathLookup.chop` | Install encoded parent-table logs for balanced paths, with checked addresses and exact costs. |
+| [Algorithms.Structures.Sequence.PathQuery](../Algorithms/Structures/Sequence/PathQuery.lean) | `Algebraic.PathLookup.query` | Apply a log and return the new root address and leaf position. |
+| [Algorithms.Structures.Sequence.Flush](../Algorithms/Structures/Sequence/Flush.lean) | `Algebraic.PathNode.publishTwo`, `Algebraic.PathNode.publishThree` | Generate and install parent records from child addresses, counts and minima. |
+| [Algorithms.Structures.Sequence.Branches](../Algorithms/Structures/Sequence/Branches.lean) | `Algebraic.PathNode.binary_spec`, `Algebraic.PathNode.ternary_spec` | Build and index a balanced branch given two or three child pointers in 98 or 130 instructions. |
+| [Algorithms.Structures.Sequence.OpenNode](../Algorithms/Structures/Sequence/OpenNode.lean) | `Algebraic.PathNode.open_spec` | Load the children and propagate a pending weight change in 39 or 49 instructions. |
+| [Algorithms.Structures.Sequence.PathTop](../Algorithms/Structures/Sequence/PathTop.lean) | `Algebraic.PathNode.findRoot_spec`, `Algebraic.PathNode.top_spec` | Reach the root and rank from a vertex pointer, then descend to the rightmost leaf. |
+| [Algorithms.Structures.Sequence.PathShift](../Algorithms/Structures/Sequence/PathShift.lean) | `Algebraic.PathNode.shift_spec` | Add a scalar to all weights on a balanced path in ten instructions. |
+| [Computation.Record.Basic](../Computation/Record/Basic.lean) | `Algebraic.Record.emit_spec`, `Algebraic.Record.read_spec` | Transfer a fixed record of words and field elements, two instructions per cell. |
+| [Algorithms.Structures.Sequence.SpineJoin](../Algorithms/Structures/Sequence/SpineJoin.lean) | `Algebraic.Spine.join_spec`, `Algebraic.Spine.stack_fit` | Join two nonempty indexed paths given root pointers. At most 275b instructions and 2b stack cells for fewer than 2ᵇ distinct vertices. |
+| [Algorithms.Structures.Sequence.Concat](../Algorithms/Structures/Sequence/Concat.lean) | `Algebraic.Spine.cat_spec` | Concatenate indexed paths, including empty inputs, while preserving unrelated records and bounding stack writes. |
+| [Algorithms.Structures.Sequence.PathSplit](../Algorithms/Structures/Sequence/PathSplit.lean) | `Algebraic.PathCut.splitPath_spec`, `Algebraic.Spine.stack_room` | Split at a given rank in at most 800b²+4 instructions and 4b stack cells. Both outputs retain valid parent tables. |
+| [Algorithms.Structures.Sequence.ShelfSplice](../Algorithms/Structures/Sequence/ShelfSplice.lean) | `Algebraic.PathStore.Live.splice_run` | Replace one prefix with another indexed path. The detached prefix and all unrelated paths remain accessible. |
+| [Algorithms.Structures.Sequence.PathAdjust](../Algorithms/Structures/Sequence/PathAdjust.lean) | `Algebraic.PathStore.Live.adjust_run` | Charge a prefix up to its minimum and return the rejoined path, winning leaf and both minimum values. |
+| [Algorithms.Structures.Traversal.Stack](../Algorithms/Structures/Traversal/Stack.lean) | `Algebraic.Stack.Holds.peek`, `Algebraic.Stack.Holds.drop`, `Algebraic.Stack.Holds.push` | Inspect and update a stack of encoded words or field elements with a next-free cursor. |
+| [Algorithms.Structures.Traversal.Records](../Algorithms/Structures/Traversal/Records.lean) | `Algebraic.Stack.Records.push`, `Algebraic.Stack.Records.pop` | Move variable-width records between registers and a contiguous stack in forward field order. |
+| [Algorithms.Structures.Traversal.Worklist](../Algorithms/Structures/Traversal/Worklist.lean) | `Algebraic.Stack.visit_spec` | Run a worklist from a contiguous stack with the cost of loading each record included. |
+| [Computation.RAM.Iterations](../Computation/RAM/Iterations.lean) | `Clock.Iterations.check`, `Clock.Checked.finish` | Derive time and peak storage for an assembled loop from a trace with a fixed set of persistent cells. |
+| [Computation.RAM.Prefix](../Computation/RAM/Prefix.lean) | `Registers.invokeWithin` | Call a smaller routine in the first registers, preserving all caller registers above them. |
+| [Computation.Record.Header](../Computation/Record/Header.lean) | `Algebraic.Header.load_spec` | Load a fixed register header after variable-length input data, restoring the first cell. |
+| [Computation.Record.Pop](../Computation/Record/Pop.lean) | `Algebraic.Record.pop_spec` | Restore a mixed record from the stack in two instructions per field, including pointer updates. |
+| [Computation.Record.WithSaved](../Computation/Record/WithSaved.lean) | `Algebraic.Record.withSaved_spec`, `Algebraic.Record.withSavedAt_spec` | Save selected registers in a stack frame and restore them after a measured subroutine. |
+| [Computation.Program.Unwind](../Computation/Program/Unwind.lean) | `Unwind.Trace.execute` | Compile a recursive descent and return into two loops, with separate checks for the successful and rejecting guards. |
+| [Computation.Program.Worklist](../Computation/Program/Worklist.lean) | `Worklist.execute` | Bound a stack loop from the charges for the items it visits, including guard costs. |
+| [Computation.Algebraic.Play](../Computation/Algebraic/Play.lean) | `Algebraic.play_spec` | Keep the countdown in an extra register while iterating a checked routine along a tape. |
+| [Computation.Algebraic.Literal](../Computation/Algebraic/Literal.lean) | `Algebraic.exec_rational` | Load any rational literal in a characteristic-zero field. |
+| [Computation.Algebraic.Routine](../Computation/Algebraic/Routine.lean) | `Routine.andThen`, `Routine.via`, `Routine.run`, `Routine.work` | For compatible representations, add costs on successive values. Charge adapters separately. One final halt. |
+| [Computation.RAM.Loop](../Computation/RAM/Loop.lean) | `Realizes.loop`, `Realizes.foldRange` | Supply invariant and step contract. Charge actual step prices, tests and back jumps. |
+| [Computation.RAM.FoldList](../Computation/RAM/FoldList.lean) | `foldList` | Run a left fold with a suffix invariant for inputs spread across multiple streams. |
+| [Computation.RAM.PlayIndexed](../Computation/RAM/PlayIndexed.lean) | `playIndexed` | Iterate an adaptive process over a fixed tape with a program-specific guard and counter. |
+| [Computation.RAM.Recursion](../Computation/RAM/Recursion.lean) | `Realizes.tailRec` | Strict rank decrease, block budget sums step+2 then adds 2 for exit. |
+| [Computation.IntegerSearch.FieldBits](../Computation/IntegerSearch/FieldBits.lean) | `Algebraic.fieldBits_spec`, `bitWidth_eq_clog` | Return the positive bit width of a nonnegative field element rounded upward. |
+| [Computation.IntegerSearch.FieldLog](../Computation/IntegerSearch/FieldLog.lean) | `Algebraic.fieldClog_spec` | Count doublings to a field threshold. Only the exponent must fit a word. |
+| [Computation.IntegerSearch.Rounded](../Computation/IntegerSearch/Rounded.lean) | `Algebraic.IntegerSearch.ceil_spec`, `Algebraic.IntegerSearch.sqrt_spec` | Natural ceiling or integer square root of a natural input. Exact block costs `ceilCost` and `sqrtCost` logarithmic in the result plus two. |
+| [Algorithms.Numerics.Denominator.Work](../Algorithms/Numerics/Denominator/Work.lean) | `Algebraic.Denominator.work` | Reduced denominator from one rational cell. O((b+1)²) for b=⌈log₂ max(⌈abs(x)⌉,den(x))⌉. |
+| [Computation.Random.Online.Expectation](../Computation/Random/Online/Expectation.lean) | `Online.Contract`, `Online.expected`, `Online.AverageTime.expected` | [Clocked execution and limiting costs](EXACT_RANDOMNESS.md#clocked-execution) with independent random requests. |
+| [Computation.Random.Online.Event](../Computation/Random/Online/Event.lean) | `Online.Contract.event`, `Online.Contract.coins` | Transfer a success predicate through the deadline, counting missing output as failure. |
+| [Computation.Random.Online.Buffer](../Computation/Random/Online/Buffer.lean) | `Online.Bound.batch`, `Online.Buffer.fill_spec`, `Online.Buffer.contract` | Draw a table directly in algebraic RAM. The continuation sees the table and the caller’s other memory. |
+| [Computation.Random.Online.Prefill](../Computation/Random/Online/Prefill.lean) | `Online.Contract.prepend`, `Online.Buffer.after_contract` | Run deterministic setup before filling a random table. Charge its time without adding queries. |
+| [Computation.Random.Online.Extend](../Computation/Random/Online/Extend.lean) | `Online.Flat.Placed.extend` | Replace a final halt with a continuation while charging prefix failure and timeout. |
+| [Computation.Random.Online.WordTable](../Computation/Random/Online/WordTable.lean) | `Online.WordTable.generate_spec` | Pack fair bits directly into an array of independent words. |
+| [Computation.Random.Online.Tape](../Computation/Random/Online/Tape.lean) | `Online.Bound.tape` | Run state-dependent random draws under a common deadline. |
+| [Computation.Algebraic.Spill.Slice](../Computation/Algebraic/Spill/Slice.lean) | `Algebraic.Spill.runAt_spec` | Invoke a private subroutine whose outputs stay at known offsets. |
+| [Computation.Algebraic.FirstHit](../Computation/Algebraic/FirstHit.lean) | `Algebraic.scanUntil` | Stop at the first hit and certify failure of every earlier test. |
+| [Computation.Algebraic.CopyAt](../Computation/Algebraic/CopyAt.lean) | `Algebraic.copyAt_spec` | Copy admissible cells between fixed addresses with a frame around the destination. |
+| [Computation.Random.Online.Pipeline](../Computation/Random/Online/Pipeline.lean) | `Online.Buffer.pipeline_coins` | Run a deterministic continuation after sampling. Bound the deadline on successful tapes and queries on all tapes. |
+| [Computation.Random.Online.View](../Computation/Random/Online/View.lean) | `Online.Buffer.Input.lift`, `Online.Buffer.Prefix.restrict` | Use the same sample buffer through an injective register renaming. |
+| [Computation.Random.Online.Weighted.Cost](../Computation/Random/Online/Weighted/Cost.lean) | `Online.Weighted.contract`, `Online.Weighted.probability` | Exact weighted choice from a cumulative array, with variable consumption and a finite deadline bound. |
+| [Computation.Random.Sampling.SharedTape](../Computation/Random/Sampling/SharedTape.lean) | `Tape.supply`, `Tape.delivered` | Starting with zero register and length k at address zero, produce k shared fair bits in 6k+7. |
+| [Computation.Random.Sampling.Words.Client](../Computation/Random/Sampling/Words/Client.lean) | `Words.Client.verify`, `Words.Client.event` | [Randomized RAM guide](DISCRETE_RANDOMNESS.md). Packed source, clocked program, joint failure, mean time and query count. |
+| [Computation.Random.Sampling.Words.Layout](../Computation/Random/Sampling/Words/Layout.lean) | `Words.Layout.rows`, `Words.Layout.coins` | Uniform row-major tables and nested arrays of fair bits from the verified word source. |
+| [Computation.Random.Sampling.Prefix](../Computation/Random/Sampling/Prefix.lean) | `Adaptive.law`, `Random.Partition.draw_exact`, `Random.Partition.expected_queries` | Adaptive sampling with an actual query counter. |
+| [Computation.Random.Sampling.Weighted.Law](../Computation/Random/Sampling/Weighted/Law.lean) | `Weighted.runs`, `Weighted.exhaustion`, `Weighted.exact_law` | Weighted sampling from generated words with explicit exhaustion. |
+| [Computation.Memory.Peak](../Computation/Memory/Peak.lean) | `Clock.loop`, `Clock.Local.finish` | Peak storage in assembled programs, including temporary writes. |
+| [Computation.Memory.Protected](../Computation/Memory/Protected.lean) | `Frame.savedList` | Check that a block preserves a list of registers across branches, loops and stores. |
+| [Computation.Random.Sampling.Law](../Computation/Random/Sampling/Law.lean) | `Sampler.realization`, `Sampler.failure_bound`, `Sampler.expected_time` | Positive range and enough uniform bits for k attempts. Failure ≤ 2⁻ᵏ. Expected consumer budget ≤ 36+18·width(n). [Examples](../Tests/Foundations/Sampling.lean). |

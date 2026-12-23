@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Vector
+import Computation.Algebraic.Vector
 import Algorithms.Graph.Congestion.EngineStep
 
 /-! The controller tests the source stack. The proof uses a decreasing credit bound. The RAM receives no fuel or event stream. -/

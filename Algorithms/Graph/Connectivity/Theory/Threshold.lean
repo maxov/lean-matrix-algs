@@ -1,5 +1,5 @@
 import Algorithms.Graph.Connectivity.Theory.Adjacency
-import Algorithms.Foundations.Sequence.Closure
+import Foundations.Sequence.Closure
 
 /-! Explore the component of one root using only edges strictly heavier
 than a threshold. Each search uses at most 1 + 2m discovery tickets. -/

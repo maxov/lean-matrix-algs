@@ -1,7 +1,7 @@
 import Algorithms.Matrix.Sparse.MulVec.Kernel
 import Algorithms.Matrix.Sparse.Encoding
 import Algorithms.Matrix.Core.Copy
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Apply one square COO matrix at a moving pointer. The input vector
 is updated in place using a single separate scratch vector. -/

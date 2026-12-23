@@ -1,6 +1,6 @@
 import Algorithms.Graph.Incidence.Compress
-import Algorithms.Machine.IntegerSearch.FieldBits
-import Algorithms.Machine.Record.Prepend
+import Computation.IntegerSearch.FieldBits
+import Computation.Record.Prepend
 
 /-! Compute the bit width of the vertex and capacity budget by a sum
 and field doubling. No power of two needs to fit in a word. -/

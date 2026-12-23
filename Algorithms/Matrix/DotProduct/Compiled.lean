@@ -1,5 +1,5 @@
 import Algorithms.Matrix.DotProduct.Streaming.Agreement
-import Algorithms.Machine.Compilation.RAM.FirstCell
+import Computation.Bits.Compilation.RAM.FirstCell
 
 /-! The compiled dot kernel takes the same tagged cells as the
 Frontier program, with signed integer values in the field cells. -/

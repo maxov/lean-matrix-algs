@@ -1,41 +1,97 @@
-"""Build the subject map from the project imports in Lean's compiled catalog."""
-from collections import Counter, defaultdict
+"""Validate compiled imports before projecting them onto the subject diagram."""
 import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
 import sys
 
-from roots import ROOT, SUBJECTS
+from roots import DIRECTORIES, ROOT, SUBJECTS, subject
+
+# Same-branch imports and pure prerequisites are always allowed.
+CORE = {"Algebraic", "IntegerSearch", "Memory", "Program", "RAM", "Rational"}
+BRANCH_DEPS = {
+    "Core": set(),
+    "Record": {"Core"},
+    "Storage": {"Core", "Record"},
+    "Random": {"Core"},
+    "Bits": {"Core"},
+    "Parameters": {"Core", "Record", "Storage", "Random"},
+}
 
 
-def subject(module):
-    prefix, _, name = module.partition(".")
-    return name.split(".")[0] if prefix == "Algorithms" else prefix
+def owner(module):
+    if module == "Theory":
+        return "Theory"
+    root = subject(module)
+    if root == "Computation" and module != root:
+        family = module.split(".")[1]
+        if family in CORE:
+            return "Core"
+        if family in BRANCH_DEPS and family != "Core":
+            return family
+        raise ValueError(f"Unknown Computation family in {module}")
+    if root is None:
+        raise ValueError(f"Unowned module {module}")
+    return root
+
+
+def check_boundaries(graph):
+    """Checking every direct edge also prevents indirect imports of higher layers."""
+    owners = {module: owner(module) for module in graph}
+    for module, deps in graph.items():
+        src = owners[module]
+        for dep in deps:
+            if dep not in owners:
+                if dep.partition(".")[0] in (*DIRECTORIES, "Theory"):
+                    raise ValueError(f"Missing module {dep} imported by {module}")
+                continue  # Mathlib, Frontier and other external libraries
+            dst = owners[dep]
+            if module == "Theory":
+                allowed = dep == "Foundations" or dep.endswith(".Theory")
+            elif dep in SUBJECTS or dep == "Theory":
+                allowed = False
+            elif dep == "Computation.Record" and module != "Computation":
+                allowed = False
+            elif dst == "Foundations":
+                allowed = True
+            elif src == "Foundations":
+                allowed = False
+            elif src == "Computation":
+                allowed = dst in BRANCH_DEPS
+            elif src in BRANCH_DEPS:
+                allowed = dst == src or dst in BRANCH_DEPS[src]
+            else:
+                allowed = not (src.startswith("Algorithms.") and dst.startswith("Applications."))
+            if not allowed:
+                raise ValueError(f"Forbidden import {module} ({src}) → {dep} ({dst})")
 
 
 def render(lines):
+    graph = {}
+    for line in lines:
+        if line.startswith("M\t"):
+            _, module, imports = line.rstrip("\n").split("\t")
+            graph[module] = imports.split()
+    check_boundaries(graph)
     counts = Counter()
     edges = defaultdict(set)
-    for line in lines:
-        if not line.startswith("M\t"):
-            continue
-        _, module, imports = line.rstrip("\n").split("\t")
+    for module, imports in graph.items():
         src = subject(module)
-        if src not in SUBJECTS:
+        if src is None:  # Theory is the cross-subject pure entry point.
             continue
         counts[src] += 1
-        for dep in imports.split():
+        for dep in imports:
             dst = subject(dep)
-            if dst in SUBJECTS and dst != src:
+            if dst and dst != src:
                 edges[src].add(dst)
-    if set(counts) != set(SUBJECTS):
+    if not set(SUBJECTS).issubset(graph):
         raise ValueError("Expected the full production catalog. See docs/NAVIGATION.md")
 
     yield "# Subject dependencies\n"
-    yield "An arrow points from a prerequisite to its user. The diagram omits edges"
-    yield "already implied by a longer path. The table lists every direct dependency"
-    yield "and counts modules including each subject root.\n"
+    yield ("Arrows point from prerequisites to users. The diagram omits edges implied\n"
+           "by longer paths. The table includes every direct dependency and counts\n"
+           "each subject root.\n")
     yield "```mermaid"
     yield "flowchart LR"
-    # The audit requires the subjects to be in dependency order.
     closure = {}
     for src in SUBJECTS:
         if not edges[src] <= closure.keys():
@@ -43,13 +99,14 @@ def render(lines):
         indirect = set().union(*(closure[dst] for dst in edges[src]))
         closure[src] = edges[src] | indirect
         for dst in sorted(edges[src] - indirect):
-            yield f"    {dst} --> {src}"
+            yield f"    {dst.split('.')[-1]} --> {src.split('.')[-1]}"
     yield "```\n"
     yield "| Subject guide | Modules | Direct prerequisites |"
     yield "|---|---:|---|"
     for name in SUBJECTS:
         deps = ", ".join(s for s in SUBJECTS if s in edges[name]) or "None"
-        yield f"| [{name}](../Algorithms/{name}/README.md) | {counts[name]} | {deps} |"
+        path = Path(*name.split(".")).as_posix()
+        yield f"| [{name}](../{path}/README.md) | {counts[name]} | {deps} |"
     yield "\n[Independent mathematics](THEORY.md) · [Interfaces](DEPENDENCIES.md) · [Regenerate this page](NAVIGATION.md#regeneration)"
 
 

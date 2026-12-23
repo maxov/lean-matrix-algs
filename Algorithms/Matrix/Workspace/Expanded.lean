@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Indexed.ScatterBuffer
 import Algorithms.Matrix.Indexed.GatherScatter
 import Algorithms.Matrix.Workspace.Report

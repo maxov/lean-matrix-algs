@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Fold
+import Computation.Record.Fold
 import Algorithms.Graph.Congestion.AddIncidence
 
 /-! Convert a length-prefixed graph to adjacency lists in one scan,

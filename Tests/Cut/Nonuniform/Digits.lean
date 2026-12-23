@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Digits.Work
+import Applications.Cut.Nonuniform.Digits.Work
 
 namespace SC.Digits
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

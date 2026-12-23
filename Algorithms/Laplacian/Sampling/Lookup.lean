@@ -1,7 +1,7 @@
-import Algorithms.Machine.Algebraic.Stride
+import Computation.Algebraic.Stride
 import Algorithms.Laplacian.Elimination.Theory.Incidence.ScanTail
 import Algorithms.Laplacian.Sampling.Quantile.Bucket.Run
-import Algorithms.Machine.Randomness.Online.Weighted.Cost
+import Computation.Random.Online.Weighted.Cost
 import Mathlib.Algebra.Order.Floor.Semifield
 
 /-! Use the existing equal-mass table for the first random digit. The

@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Reduction.Theory.EndToEnd
+import Applications.Cut.Nonuniform.Reduction.Theory.EndToEnd
 
 -- One deterministic draw on a three-vertex path.
 namespace SC.Examples

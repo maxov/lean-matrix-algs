@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Select
+import Computation.Algebraic.Select
 import Algorithms.Matrix.Sparse.Theory.Groups
 import Algorithms.Matrix.Order.CutLevel
 import Algorithms.Matrix.Workspace.Pointwise

@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.Header
+import Computation.Record.Header
 import Algorithms.Graph.Congestion.EngineImage
 
 /-! A fixed-size header after the input arrays. The machine restores the first leaf before making any forest call. -/

@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Select
-import Algorithms.Machine.Algebraic.Equality
+import Algorithms.Streams.Select
+import Computation.Algebraic.Equality
 import Algorithms.Matrix.Indexed.BoundaryLevel
 import Algorithms.Matrix.Sparse.Theory.OwnerScan
 

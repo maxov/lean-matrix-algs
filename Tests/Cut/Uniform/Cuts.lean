@@ -1,5 +1,5 @@
 import Tests.Graph.Cut
-import Algorithms.Cut.Uniform.Score.List
+import Applications.Cut.Uniform.Score.List
 
 /-! Regression checks for the list and finite-set representations of a cut. -/
 namespace UniformCut.Checks

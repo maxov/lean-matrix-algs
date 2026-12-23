@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Graph.Congestion.EnginePatternWriter
 
 /-! Build the shared empty forest with a single sequential write pass.

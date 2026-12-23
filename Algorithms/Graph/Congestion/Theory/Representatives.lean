@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Theory.Estimate
-import Algorithms.Foundations.Sequence.LastMatch
+import Foundations.Sequence.LastMatch
 
 /-! Refinements with concrete vertex representatives. The choice of names
 does not affect the demand inequalities, including empty fibres. -/

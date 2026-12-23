@@ -1,4 +1,4 @@
-import Algorithms.Machine.RAM.Counted
+import Computation.RAM.Counted
 import Algorithms.Matrix.Workspace.Batch
 
 /-! Run a prescribed number of iterations, independent of the address width. The counter is an exact real and is never used as an address. -/

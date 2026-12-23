@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.IncidenceRecords
-import Algorithms.Machine.Algebraic.Array
+import Computation.Algebraic.Array
 
 /-! Ordinary edges and all three spokes use the same table lookup
 and the same two tests for emitting a live coordinate triple. -/

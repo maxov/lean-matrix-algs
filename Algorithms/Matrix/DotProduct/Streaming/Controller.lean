@@ -1,4 +1,4 @@
-import Algorithms.Machine.Turing.StackStep
+import Computation.Bits.Turing.StackStep
 import Algorithms.Matrix.DotProduct.Streaming.Dot
 
 /-! A finite transition table for signed streaming multiplication.

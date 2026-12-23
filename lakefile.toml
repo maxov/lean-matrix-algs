@@ -1,7 +1,7 @@
 name = "lean-matrix-algs"
 version = "0.1.0"
 allowNonModules = true
-defaultTargets = ["Foundations", "Machine", "Matrix", "Solvers", "Graph", "Laplacian", "Discrepancy", "Cut", "Theory", "Tests", "Examples", "Compatibility"]
+defaultTargets = ["Foundations", "Computation", "Streams", "Structures", "Numerics", "Matrix", "Solvers", "Graph", "Laplacian", "Common", "Discrepancy", "Cut", "Theory", "Tests", "Examples", "Compatibility"]
 
 # Preserve elaboration of dependent indices in the original matrix proofs.
 moreLeanArgs = ["-Dbackward.isDefEq.respectTransparency=false",
@@ -19,11 +19,23 @@ rev = "552d1a36b4bb772c8cdf26274efcee06ea9d190d"
 
 [[lean_lib]]
 name = "Foundations"
-roots = ["Algorithms.Foundations"]
+roots = ["Foundations"]
 
 [[lean_lib]]
-name = "Machine"
-roots = ["Algorithms.Machine"]
+name = "Computation"
+roots = ["Computation"]
+
+[[lean_lib]]
+name = "Streams"
+roots = ["Algorithms.Streams"]
+
+[[lean_lib]]
+name = "Structures"
+roots = ["Algorithms.Structures"]
+
+[[lean_lib]]
+name = "Numerics"
+roots = ["Algorithms.Numerics"]
 
 [[lean_lib]]
 name = "Matrix"
@@ -42,16 +54,20 @@ name = "Laplacian"
 roots = ["Algorithms.Laplacian"]
 
 [[lean_lib]]
+name = "Common"
+roots = ["Algorithms.Cut.Common"]
+
+[[lean_lib]]
 name = "Discrepancy"
-roots = ["Algorithms.Discrepancy"]
+roots = ["Applications.Discrepancy"]
 
 [[lean_lib]]
 name = "Cut"
-roots = ["Algorithms.Cut"]
+roots = ["Applications.Cut"]
 
 [[lean_lib]]
 name = "Theory"
-roots = ["Algorithms.Theory"]
+roots = ["Theory"]
 
 [[lean_lib]]
 name = "Tests"

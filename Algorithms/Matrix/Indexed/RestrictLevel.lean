@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Template
-import Algorithms.Machine.RAM.AccessFrame
+import Computation.Record.Template
+import Computation.RAM.AccessFrame
 import Algorithms.Matrix.Indexed.GroupLabels
 import Algorithms.Matrix.Indexed.Identity
 

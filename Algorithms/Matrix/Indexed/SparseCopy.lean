@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.Stable
-import Algorithms.Machine.Algebraic.WordScatter
+import Algorithms.Streams.WordScatter
 
 /-! Copy or reset an indexed subarray, charging only the keys in the
 stream. The source and destination columns need not be adjacent. -/

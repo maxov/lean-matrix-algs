@@ -1,5 +1,5 @@
-import Algorithms.Cut.Uniform.Solver.Exact
-import Algorithms.Cut.Uniform.Examples.Theory.Chain
+import Applications.Cut.Uniform.Solver.Exact
+import Applications.Cut.Uniform.Examples.Theory.Chain
 import Algorithms.Graph.Examples.Theory.Path
 import Algorithms.Laplacian.Schur.Theory.Clique
 import Algorithms.Laplacian.Schur.Theory.Graph

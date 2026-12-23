@@ -1,6 +1,6 @@
-import Algorithms.Discrepancy.Projection.Theory.ColumnScan
-import Algorithms.Discrepancy.Gaussian.Theory.Charpoly
-import Algorithms.Discrepancy.Analysis.Theory.Snap
+import Applications.Discrepancy.Projection.Theory.ColumnScan
+import Applications.Discrepancy.Gaussian.Theory.Charpoly
+import Applications.Discrepancy.Analysis.Theory.Snap
 
 /-! Executable regression tests for the rational primitives. -/
 namespace MatrixDiscrepancy.Examples

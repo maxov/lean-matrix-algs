@@ -1,8 +1,8 @@
 import Algorithms.Matrix.RowMajor.Product
 import Algorithms.Matrix.Elimination.Inverse
 import Algorithms.Matrix.Core.Copy
-import Algorithms.Machine.Algebraic.Routine
-import Algorithms.Machine.Memory.Scratch
+import Computation.Algebraic.Routine
+import Computation.Memory.Scratch
 
 /-! One inverse, an arbitrary number of right-hand sides. Preparation
 overwrites the coefficient entries with the inverse. The following query

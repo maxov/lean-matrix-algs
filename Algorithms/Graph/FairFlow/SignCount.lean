@@ -1,7 +1,7 @@
 import Algorithms.Graph.FairFlow.Bits
-import Algorithms.Machine.Algebraic.WordProduct
+import Computation.Algebraic.WordProduct
 import Algorithms.Graph.Incidence.Budget
-import Algorithms.Machine.Randomness.Online.Prefill
+import Computation.Random.Online.Prefill
 
 /-! Read the sampling budget, vertex count and retained edge count
 from the prepared graph. The random table starts just beyond it. -/

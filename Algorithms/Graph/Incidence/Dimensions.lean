@@ -1,5 +1,5 @@
 import Algorithms.Graph.Incidence.Degree
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Read both dimensions of an encoded graph. The first length is
 the edge count. The vertex count follows three columns of length m,

@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Freivalds.Law
-import Algorithms.Machine.Randomness.Sampling.SharedTape
+import Computation.Random.Sampling.SharedTape
 
 /-! Freivalds on a shared word buffer. The supplier runs first and fills
 the entire tape. Early stopping saves arithmetic and tape reads only. -/

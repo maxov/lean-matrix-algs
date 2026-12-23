@@ -1,5 +1,5 @@
-import Algorithms.Machine.RAM.Prefix
-import Algorithms.Machine.Sequence.PathEdit
+import Computation.RAM.Prefix
+import Algorithms.Structures.Sequence.PathEdit
 import Algorithms.Graph.DynamicForest.PathExpose
 
 /-! Keep the optional link edit in two extra registers while exposing the parent endpoint. -/

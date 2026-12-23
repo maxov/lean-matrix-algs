@@ -1,6 +1,6 @@
 import Algorithms.Laplacian.Variants.Grid.Resident
-import Algorithms.Machine.Randomness.Online.WordTable
-import Algorithms.Machine.Record.Fold
+import Computation.Random.Online.WordTable
+import Computation.Record.Fold
 
 /-! Fill a checked solver's compact pool in place using a live
 one-bit source. The distribution holds for every continuation. -/

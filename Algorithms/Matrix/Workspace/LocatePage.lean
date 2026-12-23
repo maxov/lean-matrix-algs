@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Workspace.Segment
 
 /-! Recover a page address in a caller's registers after a virtual

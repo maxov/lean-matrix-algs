@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.LevelSegment
-import Algorithms.Machine.Record.Template
+import Computation.Record.Template
 
 /-! A common header for solvers with complete level tables.
 Only the dimensions, page stride and bit length depend on the call. -/

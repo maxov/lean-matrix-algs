@@ -90,13 +90,13 @@ For preparation time P and query time Q, [Solver.refinement](Solve/Solver/Work.l
 
 ## Sparse refinement
 
-[Supplied factors](Solve/Refinement/SparseCost.lean) and [degree preconditioning](Solve/Refinement/LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](Solve/Shift.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [Algorithms.Cut.Uniform](../Cut/Uniform/Solver/Sparse.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../../docs/history/SPARSE_SOLVER.md) gives the full budgets through halt.
+[Supplied factors](Solve/Refinement/SparseCost.lean) and [degree preconditioning](Solve/Refinement/LocalSolve.lean) support logarithmic word widths. Each of the 4p iterations directly applies the [shifted Laplacian](Solve/Shift.lean) and costs at most 58n + 38m + 34q + 77 for q edits. [Applications.Cut.Uniform](../../Applications/Cut/Uniform/Solver/Sparse.lean) derives the relative energy guarantee and uniform search theorems. The [solver guide](../../docs/history/SPARSE_SOLVER.md) gives the full budgets through halt.
 
 ## Sparsification and elimination
 
 [Exact compression](Schur/Coalesce/Work.lean) combines the two orientations of every unordered vertex pair and drops loops and zero totals. With z output edges, the result preserves every quadratic form and satisfies $z\le\min(m,n(n-1)/2)$. It costs at most $52+20n^2+17m+14z$ including halt. The algorithm uses quadratic space. The edge bound can be attained on a complete graph.
 
-[Schur elimination](Schur/Machine/Work.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../Cut/Uniform/Solver/Exact.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
+[Schur elimination](Schur/Machine/Work.lean) builds a reusable factor from the three edge arrays and a diagonal. [The cut library](../../Applications/Cut/Uniform/Solver/Exact.lean) specializes it to positive shifts and to unshifted, possibly disconnected Laplacians with consistent demand.
 
 The [discrete solver](Variants/Grid/Public.lean) generates uniform random words or fair bits, verifies factor construction and refinement, and counts queries, time and peak storage. See the [framework guide](../../docs/DISCRETE_RANDOMNESS.md).
 

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Numbering
+import Foundations.Sequence.Numbering
 import Mathlib.Data.Fintype.Option
 
 /-! Number the singleton first, then ordinary rows in the tie-breaking

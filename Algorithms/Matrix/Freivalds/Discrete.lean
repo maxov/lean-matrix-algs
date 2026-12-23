@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Freivalds.Supply
-import Algorithms.Machine.Randomness.Sampling.Words.Shared
+import Computation.Random.Sampling.Words.Shared
 
 /-! Independent client of the packed source. Freivalds needs one bit
 per cell, and may stop before reading all generated cells. -/

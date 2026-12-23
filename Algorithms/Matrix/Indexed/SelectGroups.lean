@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Indexed.GroupLabels
 
 /-! Select the group keys and per-row capacities for just the requested

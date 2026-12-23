@@ -1,4 +1,4 @@
-import Algorithms.Machine.Traversal.BucketRead
+import Algorithms.Structures.Traversal.BucketRead
 import Algorithms.Graph.Congestion.Theory.FastExtract
 import Algorithms.Graph.DynamicForest.PathAssign
 import Algorithms.Graph.DynamicForest.PathSubtract

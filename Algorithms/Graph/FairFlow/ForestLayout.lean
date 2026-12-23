@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.Theory.Traversal
-import Algorithms.Machine.Traversal.DiscoveryLoop
-import Algorithms.Machine.Traversal.LinkScan
+import Algorithms.Structures.Traversal.DiscoveryLoop
+import Algorithms.Structures.Traversal.LinkScan
 import Algorithms.Graph.FairFlow.TreeMoves
 
 /-! Materialize each oriented edge in a six-cell record. Keep the root records and their stack in separate pages so the same scan works on disconnected graphs. -/

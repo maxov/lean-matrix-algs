@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.ApproximatorCost
-import Algorithms.Machine.Randomness.Online.Risk
+import Computation.Random.Online.Risk
 
 /-! The distribution of actual exits and their memory, for clients
 that continue from the stored partition rows. -/

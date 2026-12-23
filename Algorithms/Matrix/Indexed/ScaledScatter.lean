@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.WeightedScatter
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Rescale an update stream and scatter to a fresh vector. The scalar
 follows the destination length. Its address is reused for the output

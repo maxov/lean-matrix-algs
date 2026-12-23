@@ -2,20 +2,36 @@
 
 [Generated subject graph](IMPORTS.md) · [Theory imports](THEORY.md) · [Topic index](TOPICS.md)
 
-The [audit](../Audit.lean) checks the compiled dependencies. Foundations
-is independent of machines. Machine adds execution models. Matrix supplies
-operators for Solvers, Graph and Discrepancy. Laplacian combines Graph and
-Solvers. Cut may use graph primitives and Laplacian results. The two cut
-branches share [Common](../Algorithms/Cut/Common/) and cannot import one
-another. Tests and worked examples can depend on production code. Production code cannot import either client library.
+The [audit](../Audit.lean) checks subject dependencies, internal interfaces,
+coverage and axioms. The [import checker](../scripts/import_graph.py)
+examines compiled module imports before grouping them by subject. Both
+include private imports.
+
+| Producer | What a consumer can use |
+|---|---|
+| [Foundations](../Foundations/README.md) | Pure mathematics without a machine model |
+| [Computation](../Computation/README.md) | Generic verification rules for existing Frontier executions |
+| [Algorithms](../Algorithms/README.md) | Verified data structures, priced operators, graph contracts and solver results |
+| [Applications](../Applications/README.md) | Reductions, end-to-end pricing and failure budgets |
+
+Within Computation, the basic RAM, program, field and memory modules
+support Record, Storage, Random, Bits and Parameters. Storage can also
+use Record. Parameters can use Record, Storage and Random. Bits and Random
+remain independent. Journal uses record operations to log overwritten
+cells. Stable selection on records belongs to [Streams](../Algorithms/Streams/).
+Matrix owns pages and offsets. Graph decides which objects stay live there.
+
+The cut applications share [Common](../Algorithms/Cut/Common/) and cannot
+import one another. Tests and examples consume production libraries.
+Keep the reverse direction closed.
 
 ## From definitions to programs
 
 * **Independent mathematics.** [Core.Types](../Algorithms/Matrix/Core/Theory/Types.lean) defines
   `Vec n = Fin n → ℝ` and length-indexed pairs. The [pure entry points](TOPICS.md#mathematics)
   include elimination, convergence, graph cuts and signing. The mathematical
-  recursion in `Algorithms.Foundations.Recursion.TailRec` and probability lemmas in `Algorithms.Foundations.Probability.Rejection`
-  are independent of machine semantics. In particular, `Algorithms.Cut.Uniform.LocalSearch.Theory.Minimum`
+  recursion in `Foundations.Recursion.TailRec` and probability lemmas in `Foundations.Probability.Rejection`
+  are independent of machine semantics. In particular, `Applications.Cut.Uniform.LocalSearch.Theory.Minimum`
   and `Algorithms.Matrix.Freivalds.Theory` use those modules without a RAM interpreter.
 * **Algorithm interfaces.** `Scalar` certifies a two-input computation.
   `Routine` bundles a representation change, code, a price and an effect.
@@ -28,7 +44,7 @@ another. Tests and worked examples can depend on production code. Production cod
   [bilinear forms](../Algorithms/Matrix/Sparse/Bilinear.lean) and
   [graph degree](../Algorithms/Graph/Incidence/Degree.lean). Only the product client
   needs its particular output placement.
-* **Applications.** [Operator.Normal](../Algorithms/Matrix/Operator/Normal.lean)
+* **Operator composition.** [Operator.Normal](../Algorithms/Matrix/Operator/Normal.lean)
   combines plans with a common representation. The [coordinate](../Algorithms/Solvers/Richardson/NormalWork.lean)
   and [graph](../Algorithms/Laplacian/Solve/Solver/ShiftedLaplacian.lean) instances separately prove
   the action and cost. Both use `Solver.diagonal_time`. The operator API
@@ -36,7 +52,7 @@ another. Tests and worked examples can depend on production code. Production cod
 * **Tests.** [Tests](../Tests.lean) imports regression
   proofs, [client files](../Tests/Matrix.lean) and
   [alias checks](../Tests/Matrix/Aliases.lean). The graph and
-  uniform-cut `Examples` directories in `Algorithms.Theory` contain reusable
+  uniform-cut `Examples` directories in `Theory` contain reusable
   named results. Their regression clients live in `Tests`.
 
 The [audit](../Audit.lean) checks these dependencies using Lean's module
@@ -55,15 +71,15 @@ names of compiler-generated equations.
 | Apply and compose linear maps | [Operator.Plans](../Algorithms/Matrix/Operator/Plans.lean) | [Operator.Family](../Algorithms/Matrix/Operator/Family.lean) has a stronger output-only write guarantee. [Operator.Application](../Algorithms/Matrix/Operator/Application.lean) uses a compact single-leaf layout. A plan allows private scratch and stack cells. |
 | Solve or bound error | [Plans.Richardson](../Algorithms/Solvers/Richardson/Program.lean) | Use [Preconditioned.Diagonal](../Algorithms/Solvers/Preconditioning/Diagonal.lean) for explicit buffer reuse and leaf history. Use [Dense.Work](../Algorithms/Solvers/Richardson/Dense/Work.lean) for the specialized dense program. [Projected.Work](../Algorithms/Solvers/ProjectedGradient/Work.lean) takes an accuracy request and computes its own step count. |
 | Reuse a matrix | [Elimination.BatchSolve](../Algorithms/Matrix/Elimination/BatchSolve.lean) prepares one inverse | [Operator.Shared](../Algorithms/Matrix/Operator/Shared.lean) reuses one product, [Operator.Service](../Algorithms/Matrix/Operator/Service.lean) retains stored data between calls, and [Operator.Adjoint](../Algorithms/Matrix/Operator/Adjoint.lean) changes the COO view. Input replacement and physical transposition have their own costs. |
-| Graph quadratic form | [Energy.Work](../Algorithms/Graph/Energy/Work.lean) scans interleaved triples | [Edges.Layout](../Algorithms/Graph/Incidence/Layout.lean) stores three separate arrays for operator queries. [Score.List](../Algorithms/Cut/Uniform/Score/List.lean) pays to build membership from a vertex list. |
-| Verify a matrix product | [Freivalds.Law](../Algorithms/Matrix/Freivalds/Law.lean) for supplied bits | [Freivalds.Supply](../Algorithms/Matrix/Freivalds/Supply.lean) includes the supplier on a shared word port. The [sampled graph solver](../Algorithms/Cut/Uniform/Solver/NearLinearTrial.lean) instead consumes exact-real tickets under a finite law. |
+| Graph quadratic form | [Energy.Work](../Algorithms/Graph/Energy/Work.lean) scans interleaved triples | [Edges.Layout](../Algorithms/Graph/Incidence/Layout.lean) stores three separate arrays for operator queries. [Score.List](../Applications/Cut/Uniform/Score/List.lean) pays to build membership from a vertex list. |
+| Verify a matrix product | [Freivalds.Law](../Algorithms/Matrix/Freivalds/Law.lean) for supplied bits | [Freivalds.Supply](../Algorithms/Matrix/Freivalds/Supply.lean) includes the supplier on a shared word port. The [sampled graph solver](../Applications/Cut/Uniform/Solver/NearLinearTrial.lean) instead consumes exact-real tickets under a finite law. |
 
 ## Reading a guarantee
 
 1. **Model and representation.** The exact-real RAM stores tagged words and
    field elements together. Rational programs use the ordered rational
    instance. Both charge one field operation as a unit. Invalid tags, address
-   overflow or an unguarded zero divisor can fault. [Checked division](../Algorithms/Machine/Algebraic/Arithmetic.lean)
+   overflow or an unguarded zero divisor can fault. [Checked division](../Computation/Algebraic/Arithmetic.lean)
    implements Mathlib's total convention. Bit lengths and multitape ticks
    belong to [Algorithms.Matrix.DotProduct](../Algorithms/Matrix/DotProduct/README.md).
 2. **Entry and exit.** `Exec` specifies an exact number of block steps.

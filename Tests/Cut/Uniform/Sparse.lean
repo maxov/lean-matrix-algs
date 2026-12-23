@@ -1,5 +1,5 @@
-import Algorithms.Cut.Uniform.Examples.Theory.Chain
-import Algorithms.Cut.Uniform.Solver.Sparse
+import Applications.Cut.Uniform.Examples.Theory.Chain
+import Applications.Cut.Uniform.Solver.Sparse
 import Algorithms.Graph.Examples.Theory.Path
 
 /-! Two query paths with different assumptions, including actual RAM budgets. -/

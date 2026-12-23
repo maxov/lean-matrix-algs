@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.BuildTables
-import Algorithms.Machine.Record.WithSaved
+import Computation.Record.WithSaved
 
 /-! Save the traversal header immediately before the global test tables
 and restore it after construction. These three cells can be reused by

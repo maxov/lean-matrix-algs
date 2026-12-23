@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Reciprocal
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! Vector calls with fixed source and destination addresses.
 Outputs may replace the input or use a separate allocation. -/

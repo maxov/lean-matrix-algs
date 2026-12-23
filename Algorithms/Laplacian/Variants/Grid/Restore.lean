@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Variants.Grid.Online
-import Algorithms.Machine.Algebraic.CopyAt
+import Computation.Algebraic.CopyAt
 
 /-! A single ticket table can supply several checked solves. Restore
 the private copy before each solve and keep the original intact. -/

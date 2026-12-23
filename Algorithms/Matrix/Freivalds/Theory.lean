@@ -1,5 +1,5 @@
 import Algorithms.Matrix.RowMajor.Theory
-import Algorithms.Foundations.Probability.Rejection
+import Foundations.Probability.Rejection
 import CslibFrontier.Algorithms.Lean.Freivalds
 import CslibFrontier.Foundations.Data.BitString.List
 

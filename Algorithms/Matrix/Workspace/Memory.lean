@@ -1,5 +1,5 @@
-import Algorithms.Machine.RAM.Invoke
-import Algorithms.Machine.Algebraic.Region
+import Computation.RAM.Invoke
+import Computation.Algebraic.Region
 import Algorithms.Matrix.Vector.Kernel
 
 /-! A fixed register file for repeated kernel calls. The first 24

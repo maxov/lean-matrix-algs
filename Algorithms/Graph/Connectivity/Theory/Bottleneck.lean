@@ -1,5 +1,5 @@
 import Algorithms.Graph.Connectivity.Theory.Threshold
-import Algorithms.Foundations.Arithmetic.Bisection
+import Foundations.Arithmetic.Bisection
 import Algorithms.Matrix.Order.Theory.Measured
 
 /-! The maximum connectivity threshold and a witnessing cut by measured

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Splice
+import Foundations.Sequence.Splice
 import Algorithms.Graph.DynamicForest.Theory.Records
 
 /-! One preferred-child update. Split the record containing v just before v

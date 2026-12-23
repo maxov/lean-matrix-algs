@@ -1,5 +1,5 @@
 import Algorithms.Matrix.RowMajor.Layout
-import Algorithms.Machine.Randomness.Online.Contract
+import Computation.Random.Online.Contract
 
 /-! Estimate the trace from a single, exactly uniform diagonal position.
 Only one matrix entry is read, even on paths that need multiple digits. -/

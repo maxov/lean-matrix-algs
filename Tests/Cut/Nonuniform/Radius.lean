@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Radius.Work
+import Applications.Cut.Nonuniform.Radius.Work
 
 namespace SC.Radii
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

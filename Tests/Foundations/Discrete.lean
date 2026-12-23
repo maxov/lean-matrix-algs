@@ -1,5 +1,5 @@
-import Algorithms.Machine.Randomness.Sampling.Prefix
-import Algorithms.Machine.Randomness.Sampling.Weighted.Law
+import Computation.Random.Sampling.Prefix
+import Computation.Random.Sampling.Weighted.Law
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases

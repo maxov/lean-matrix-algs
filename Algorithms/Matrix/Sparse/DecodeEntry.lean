@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.WordIndex
+import Computation.Algebraic.WordIndex
 import Algorithms.Matrix.Sparse.RecordColumn
 
 /-! Decode interleaved coordinates represented by addresses in an

@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Gaussian.Interpolation.Work
+import Applications.Discrepancy.Gaussian.Interpolation.Work
 import Tests.Discrepancy.Rational
 
 namespace MatrixDiscrepancy.Gaussian.Exact.RAM.Interpolation

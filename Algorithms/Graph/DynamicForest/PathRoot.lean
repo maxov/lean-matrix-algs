@@ -1,5 +1,5 @@
 import Algorithms.Graph.DynamicForest.Theory.Replay
-import Algorithms.Machine.Sequence.PathTop
+import Algorithms.Structures.Sequence.PathTop
 
 /-! Read the root of an exposed forest path from the same memory that
 stores the path index. The vertex address given to the RAM is the

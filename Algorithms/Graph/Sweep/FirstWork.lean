@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Search
+import Computation.Algebraic.Search
 import Algorithms.Graph.Sweep.FirstScan
 import Algorithms.Graph.Sweep.Scan
 

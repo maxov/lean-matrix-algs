@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Arithmetic.PowerBound
+import Foundations.Arithmetic.PowerBound
 import Algorithms.Graph.FairFlow.Theory.Fee
 
 /-! Collect the polynomial degree of the measured solver price.

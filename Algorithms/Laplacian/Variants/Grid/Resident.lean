@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Variants.Grid.Agreement
-import Algorithms.Machine.Algebraic.Spill.Slice
+import Computation.Algebraic.Spill.Slice
 
 /-! A checked shifted solve inside a caller's live memory. The private
 region starts with 25 register slots, followed by the request, scratch

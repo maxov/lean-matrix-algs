@@ -1,4 +1,4 @@
-import Algorithms.Machine.Record.VariableFold
+import Computation.Record.VariableFold
 import Algorithms.Matrix.Indexed.MarkLevel
 
 /-! Fold all levels from a single packed input and return the updated flags in place. -/

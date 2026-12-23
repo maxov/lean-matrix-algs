@@ -1,6 +1,6 @@
 import Algorithms.Matrix.Sparse.Encoding
-import Algorithms.Machine.Record.Writer
-import Algorithms.Machine.Memory.Protected
+import Computation.Record.Writer
+import Computation.Memory.Protected
 
 /-! Stream a symmetrized, normalized COO operator into the gap
 between a vector of row masses and a square coordinate table. -/

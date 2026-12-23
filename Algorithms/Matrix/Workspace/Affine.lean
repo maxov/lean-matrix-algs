@@ -1,5 +1,5 @@
-import Algorithms.Machine.Algebraic.Winner
-import Algorithms.Machine.Algebraic.Equality
+import Computation.Algebraic.Winner
+import Computation.Algebraic.Equality
 import Algorithms.Matrix.Workspace.Pointwise
 
 /-! Pointwise affine operations and scaling by a key-dependent coefficient. -/

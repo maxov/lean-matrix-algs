@@ -5,16 +5,33 @@ from pathlib import Path
 from migrate_imports import IMPORT, header_code
 
 ROOT = Path(__file__).resolve().parents[1]
-SUBJECTS = ("Foundations", "Machine", "Matrix", "Solvers", "Graph", "Laplacian", "Discrepancy", "Cut")
-# Focused convenience imports. Each remains within its own subject.
+# Dependency order. Keep the single pure entry point separate from subject roots.
+SUBJECTS = ("Foundations", "Computation", "Algorithms.Streams", "Algorithms.Structures",
+            "Algorithms.Numerics", "Algorithms.Matrix", "Algorithms.Solvers", "Algorithms.Graph",
+            "Algorithms.Laplacian", "Algorithms.Cut.Common", "Applications.Discrepancy", "Applications.Cut")
 PUBLIC_TOPICS = ("Foundations.Probability", "Foundations.Sequence", "Foundations.Optimization",
-                 "Machine.Parameters", "Machine.Record", "Machine.Sequence", "Machine.Traversal")
-TOPICS = (*PUBLIC_TOPICS, "Matrix.DotProduct", "Matrix.Sparse", "Matrix.Vector", "Matrix.Workspace",
-          "Matrix.Operator", "Matrix.Dense", "Matrix.Elimination", "Matrix.Freivalds",
-          "Solvers.Richardson", "Graph.Energy", "Graph.Congestion", "Graph.DynamicForest",
-          "Graph.FairFlow", "Laplacian.Results", "Cut.Common")
-THEORY = ("Matrix.DotProduct", "Cut.Uniform", "Cut.Nonuniform", "Matrix", "Solvers",
-          "Graph.Congestion", "Graph.DynamicForest", "Graph.FairFlow", "Graph", "Laplacian", "Discrepancy", "Cut")
+                 "Computation.Parameters", "Computation.Record",
+                 "Algorithms.Structures.Sequence", "Algorithms.Structures.Traversal")
+TOPICS = (*PUBLIC_TOPICS, *("Algorithms." + name for name in (
+    "Matrix.DotProduct", "Matrix.Sparse", "Matrix.Vector", "Matrix.Workspace",
+    "Matrix.Operator", "Matrix.Dense", "Matrix.Elimination", "Matrix.Freivalds",
+    "Solvers.Richardson", "Graph.Energy", "Graph.Congestion", "Graph.DynamicForest",
+    "Graph.FairFlow", "Laplacian.Results")))
+PURE_SUBJECTS = ("Algorithms.Matrix", "Algorithms.Solvers", "Algorithms.Graph",
+                 "Algorithms.Laplacian", "Applications.Discrepancy", "Applications.Cut")
+THEORY = ("Algorithms.Matrix.DotProduct", "Applications.Cut.Uniform", "Applications.Cut.Nonuniform",
+          "Algorithms.Graph.Congestion", "Algorithms.Graph.DynamicForest", "Algorithms.Graph.FairFlow",
+          *PURE_SUBJECTS)
+DIRECTORIES = ("Foundations", "Computation", "Algorithms", "Applications")
+
+
+def subject(name):
+    return next((root for root in SUBJECTS if name == root or name.startswith(root + ".")), None)
+
+
+def production_files():
+    for folder in DIRECTORIES:
+        yield from sorted((ROOT / folder).rglob("*.lean"))
 
 
 def source(name):
@@ -33,14 +50,14 @@ def imports(path):
 
 
 def generate():
-    roots = [f"Algorithms.{name}" for name in (*TOPICS, *SUBJECTS)]
-    theories = [f"Algorithms.{name}.Theory" for name in THEORY]
-    generated = {*roots, *theories, "Algorithms.Theory"}
+    roots = [*TOPICS, *SUBJECTS]
+    theories = [f"{name}.Theory" for name in THEORY]
+    generated = {*roots, *theories, "Theory"}
     deps = {}
-    for path in sorted((ROOT / "Algorithms").rglob("*.lean")):
+    for path in production_files():
         name = ".".join(path.relative_to(ROOT).with_suffix("").parts)
         if name not in generated:
-            if name.split(".")[1] not in SUBJECTS:
+            if not subject(name):
                 raise ValueError(f"Unowned source {name}")
             deps[name] = set(imports(path))
 
@@ -53,13 +70,13 @@ def generate():
         if not leaves:
             raise ValueError(f"No entry points for {name}")
         deps[name] = leaves
-        public = name.removeprefix("Algorithms.") in PUBLIC_TOPICS
+        public = name in PUBLIC_TOPICS or name in ("Algorithms.Streams", "Algorithms.Structures")
         head = "module\n\n" if public else ""
         keyword = "public import" if public else "import"
         yield name, head + "".join(f"{keyword} {m}\n" for m in sorted(leaves))
-    yield "Algorithms.Theory", "".join(
-        "import Algorithms." + subject + ("" if subject == "Foundations" else ".Theory") + "\n"
-        for subject in SUBJECTS if subject != "Machine")
+    yield "Theory", "".join(f"import {name}\n" for name in [
+        "Foundations", *(name + ".Theory" for name in PURE_SUBJECTS)
+    ])
 
 
 if __name__ == "__main__":

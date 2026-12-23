@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Trajectory
+import Foundations.Probability.Trajectory
 import Algorithms.Graph.Congestion.Theory.Reduction
 import Algorithms.Graph.Congestion.Charges
 

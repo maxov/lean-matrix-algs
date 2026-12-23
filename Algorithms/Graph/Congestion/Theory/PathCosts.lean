@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Trajectory
+import Foundations.Probability.Trajectory
 import Algorithms.Graph.Congestion.Theory.Scans
 
 /-! Indexed preferred-path splices on the same

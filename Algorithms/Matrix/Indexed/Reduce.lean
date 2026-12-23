@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.Kernel
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Group an index stream into a fresh table. Count occurrences or
 sum values gathered by a second index stream. The inputs can occupy

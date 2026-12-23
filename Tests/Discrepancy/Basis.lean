@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Projection.Basis.Work
+import Applications.Discrepancy.Projection.Basis.Work
 import Tests.Discrepancy.Rational
 
 namespace MatrixDiscrepancy.RationalProjector.RowSelect.RAM

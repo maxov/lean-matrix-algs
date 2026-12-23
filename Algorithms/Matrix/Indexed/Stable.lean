@@ -1,7 +1,7 @@
-import Algorithms.Machine.Record.Transform
-import Algorithms.Machine.Record.Build
-import Algorithms.Machine.Memory.Scratch
-import Algorithms.Machine.Algebraic.Order
+import Computation.Record.Transform
+import Computation.Record.Build
+import Computation.Memory.Scratch
+import Computation.Algebraic.Order
 import Algorithms.Matrix.Core.Memory
 
 /-! Stable partition of a vertex list by a field mask. The two

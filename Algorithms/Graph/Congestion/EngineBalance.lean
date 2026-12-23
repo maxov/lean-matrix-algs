@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.ColumnScatter
+import Algorithms.Structures.ColumnScatter
 import Algorithms.Graph.Congestion.EngineScatter
 
 /-! Load a sparse balance column and collect its keys on the active stack. -/

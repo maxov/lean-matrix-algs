@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Theory.IncidenceOrder
-import Algorithms.Machine.Traversal.BuildBuckets
+import Algorithms.Structures.Traversal.BuildBuckets
 
 /-! One head word per vertex and two three-cell nodes per input
 edge. Both incidences are inserted, including when they share a head. -/

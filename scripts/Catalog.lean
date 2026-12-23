@@ -3,7 +3,7 @@ import Lean
 /-!
 Find declarations and their defining modules in the compiled public roots.
 Use `lake env lean --run scripts/Catalog.lean mulVec` for a substring search.
-Use `--math` to search just Algorithms.Theory, or `--tests`
+Use `--math` to search just Theory, or `--tests`
 to add Tests and Examples to the public roots.
 With `--tsv` emit module rows (M, name, direct imports) and declaration rows
 (D, module, full name, kind, type hash). Hashes are a change detector within
@@ -15,9 +15,11 @@ open Lean
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let libs := #[`Algorithms.Foundations, `Algorithms.Machine, `Algorithms.Matrix, `Algorithms.Solvers,
-    `Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Discrepancy, `Algorithms.Cut,
-    `Algorithms.Theory, `Tests, `Examples]
+  let libs := #[`Foundations, `Computation, `Algorithms.Streams,
+    `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
+    `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Theory, `Tests, `Examples]
   let math := args.contains "--math"
   let tests := args.contains "--tests"
   if math && tests then
@@ -27,9 +29,9 @@ def main (args : List String) : IO Unit := do
   let visible (n : Name) := args.contains "--all" ||
     !(n.isInternal || isPrivateName n || n.hasMacroScopes)
   let queries := args.filter (!·.startsWith "--")
-  let roots := if math then #[`Algorithms.Theory]
+  let roots := if math then #[`Theory]
     else if tests then libs
-    else libs.filter (fun m => m.getRoot == `Algorithms)
+    else libs.filter (fun m => m != `Tests && m != `Examples)
   let env ← importModules (roots.map fun n => { module := n }) {}
   let mut localNames : NameSet := {}
   if refs then

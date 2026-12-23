@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Sparse.RecordColumn
-import Algorithms.Machine.Algebraic.Equality
+import Computation.Algebraic.Equality
 
 /-! Append a nonzero coordinate triple when its column is in range.
 A sentinel column can discard an entry without accessing its value

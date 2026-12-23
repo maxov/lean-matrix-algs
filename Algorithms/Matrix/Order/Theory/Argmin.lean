@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Minimum
+import Foundations.Sequence.Minimum
 import Algorithms.Matrix.Core.Theory.Types
 import Mathlib.Data.List.OfFn
 

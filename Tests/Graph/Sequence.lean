@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Table
+import Foundations.Sequence.Table
 import Mathlib.Tactic.NormNum
 
 /-! Regression checks for dynamic path fragments in a shared table. -/

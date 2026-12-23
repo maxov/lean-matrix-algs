@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.Execution
-import Algorithms.Machine.Randomness.Online.Buffer
-import Algorithms.Machine.Randomness.Online.Event
+import Computation.Random.Online.Buffer
+import Computation.Random.Online.Event
 
 /-! Install the signs directly in the algebraic machine. Use the same
 online source, deadline and private workspace model as the low-degree

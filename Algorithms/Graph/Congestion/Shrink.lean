@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.RegionLoop
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! Determine both child depths from their parent and the exact weight
 of the right child. Equality in the shrink test permits recursion. -/

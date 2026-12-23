@@ -1,4 +1,4 @@
-import Algorithms.Machine.Randomness.Online.Weighted.Cost
+import Computation.Random.Online.Weighted.Cost
 
 /-! Three outcomes from independent three-bit words or single-bit requests.
 A fixed one-word table cannot realize this probability. -/

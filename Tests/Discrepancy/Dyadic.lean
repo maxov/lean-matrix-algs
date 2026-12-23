@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Gaussian.Dyadic.Work
+import Applications.Discrepancy.Gaussian.Dyadic.Work
 
 namespace MatrixDiscrepancy.Gaussian.Exact.RAM.Dyadic
 open MatrixDiscrepancy.Scale Cslib.GenericRAM RAMLib.Algebraic

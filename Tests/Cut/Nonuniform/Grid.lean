@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Grid.Work
+import Applications.Cut.Nonuniform.Grid.Work
 
 namespace SC.Compressed
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

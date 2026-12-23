@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Indexed.ScatterPairs
-import Algorithms.Machine.Algebraic.Order
+import Computation.Algebraic.Order
 
 /-! A compact flag selects either the entry of a global word array
 at the current key or a sentinel. Only the listed keys are visited. -/

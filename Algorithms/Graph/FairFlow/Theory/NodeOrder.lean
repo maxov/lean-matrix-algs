@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Theory.LocalFamilies
-import Algorithms.Foundations.Sequence.ScanOrder
+import Foundations.Sequence.ScanOrder
 
 /-! The local solver uses the selected leaf order followed by the root,
 source and sink. The same three ordinals index the matching spokes. -/

@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Numbering
+import Foundations.Sequence.Numbering
 import Algorithms.Graph.Congestion.Theory.Flow
 
 /-! Group the two orientations of every edge by their starting vertex. -/

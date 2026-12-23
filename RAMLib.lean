@@ -1,32 +1,32 @@
 module
 
-public import Algorithms.Foundations.Probability
-public import Algorithms.Foundations.Recursion.TailRec
-public import Algorithms.Machine.Algebraic.Allocation
-public import Algorithms.Machine.Algebraic.Negation
-public import Algorithms.Machine.Algebraic.Region
-public import Algorithms.Machine.Algebraic.Routine
-public import Algorithms.Machine.Algebraic.Search
-public import Algorithms.Machine.Algebraic.Stride
-public import Algorithms.Machine.Algebraic.Transfer
-public import Algorithms.Machine.Denominator.Work
-public import Algorithms.Machine.RAM.Bounds
-public import Algorithms.Machine.Memory.Footprint
-public import Algorithms.Machine.Memory.Peak
-public import Algorithms.Machine.RAM.Recursion
-public import Algorithms.Machine.RAM.Registers
-public import Algorithms.Machine.Randomness.Online.Tally
-public import Algorithms.Machine.Randomness.Online.Rejection
-public import Algorithms.Machine.Randomness.Online.Space
-public import Algorithms.Machine.Randomness.Online.Expectation
-public import Algorithms.Machine.IntegerSearch.Floor
-public import Algorithms.Machine.IntegerSearch.Count
-public import Algorithms.Machine.Rational.Block
-public import Algorithms.Machine.Randomness.Sampling.Law
-public import Algorithms.Machine.Randomness.Sampling.Prefix
-public import Algorithms.Machine.Randomness.Sampling.SharedTape
-public import Algorithms.Machine.Randomness.Sampling.Words.Client
-public import Algorithms.Machine.Randomness.Sampling.Weighted.Law
+public import Foundations.Probability
+public import Foundations.Recursion.TailRec
+public import Computation.Algebraic.Allocation
+public import Computation.Algebraic.Negation
+public import Computation.Algebraic.Region
+public import Computation.Algebraic.Routine
+public import Computation.Algebraic.Search
+public import Computation.Algebraic.Stride
+public import Computation.Algebraic.Transfer
+public import Algorithms.Numerics.Denominator.Work
+public import Computation.RAM.Bounds
+public import Computation.Memory.Footprint
+public import Computation.Memory.Peak
+public import Computation.RAM.Recursion
+public import Computation.RAM.Registers
+public import Computation.Random.Online.Tally
+public import Computation.Random.Online.Rejection
+public import Computation.Random.Online.Space
+public import Computation.Random.Online.Expectation
+public import Computation.IntegerSearch.Floor
+public import Computation.IntegerSearch.Count
+public import Computation.Rational.Block
+public import Computation.Random.Sampling.Law
+public import Computation.Random.Sampling.Prefix
+public import Computation.Random.Sampling.SharedTape
+public import Computation.Random.Sampling.Words.Client
+public import Computation.Random.Sampling.Weighted.Law
 
 /-!
 # Verified programs on CSLib Frontier

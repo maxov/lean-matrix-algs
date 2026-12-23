@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.LocalSearch.Work
+import Applications.Cut.Uniform.LocalSearch.Work
 import Algorithms.Graph.Examples.Theory.Path
 
 /-! The first pass rejects an empty cut, then accepts vertex 1.

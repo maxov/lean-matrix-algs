@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Index
-import Algorithms.Machine.Traversal.StackInput
+import Computation.Record.Index
+import Algorithms.Structures.Traversal.StackInput
 import Algorithms.Matrix.Workspace.BlockInput
 import Algorithms.Graph.FairFlow.ForestLayout
 

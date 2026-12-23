@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Mesh.Work
+import Applications.Cut.Nonuniform.Mesh.Work
 
 namespace SC.MeshRAM
 open Cslib.GenericRAM Cslib.GenericRAM.Algebraic RAMLib.Algebraic

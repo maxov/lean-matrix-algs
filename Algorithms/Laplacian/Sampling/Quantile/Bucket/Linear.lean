@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Seek
+import Computation.Algebraic.Seek
 import Algorithms.Laplacian.Sampling.Quantile.Theory.Bucket
 import Algorithms.Laplacian.Sampling.Quantile.Cumulative
 

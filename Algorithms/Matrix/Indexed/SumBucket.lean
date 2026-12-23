@@ -1,4 +1,4 @@
-import Algorithms.Machine.Traversal.BucketFold
+import Algorithms.Structures.Traversal.BucketFold
 import Algorithms.Matrix.Indexed.Boundary
 
 /-! Accumulate the weights of incident entries whose other endpoint

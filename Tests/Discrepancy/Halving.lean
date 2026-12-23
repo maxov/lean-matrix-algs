@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Rounding.Halving.Work
+import Applications.Discrepancy.Rounding.Halving.Work
 
 namespace MatrixDiscrepancy.StepCount.Halving
 open Cslib.GenericRAM

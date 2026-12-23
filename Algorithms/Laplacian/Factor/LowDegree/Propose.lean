@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Factor.LowDegree.Test
-import Algorithms.Machine.Randomness.Online.Rejection
+import Computation.Random.Online.Rejection
 
 /-! Run the uniform sampler inside the rejection loop. A rejected
 proposal preserves the entire memory and the pool header. -/

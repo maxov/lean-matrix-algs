@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Kernel
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 /-! Divide the square of each entry by a scaled second vector. Division
 is total, including when either denominator factor vanishes. -/

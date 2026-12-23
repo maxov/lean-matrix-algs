@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Core.Memory
-import Algorithms.Machine.Record.Arrays
+import Computation.Record.Arrays
 
 /-! Append the entries of a resident vector without its length word.
 This is the payload shared by vector encodings and sparse records. -/

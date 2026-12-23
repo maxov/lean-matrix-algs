@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.Theory.Flow
-import Algorithms.Foundations.Sequence.Buckets
+import Foundations.Sequence.Buckets
 
 /-! Scanning an edge appends two incidences to the bucket stacks.
 Their order depends only on the supplied edge numbering. -/

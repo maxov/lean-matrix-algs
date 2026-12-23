@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Reference.Numerical
+import Applications.Cut.Uniform.Reference.Numerical
 
 /-! Threshold ties, signed tape codes and the checked solver deadline. -/
 noncomputable section

@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.EmitSource
 import Algorithms.Graph.Congestion.ScanEdges
-import Algorithms.Machine.Traversal.BucketTransform
+import Algorithms.Structures.Traversal.BucketTransform
 
 /-! Visit each incidence exactly once, appending at most one
 record per node. The directory and local numbering are read-only. -/

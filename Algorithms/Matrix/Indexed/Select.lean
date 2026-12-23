@@ -1,8 +1,8 @@
 import Algorithms.Matrix.Indexed.Theory.Select
 import Algorithms.Matrix.Vector.Update
-import Algorithms.Machine.Algebraic.Equality
-import Algorithms.Machine.Record.Select
-import Algorithms.Machine.Memory.Scratch
+import Computation.Algebraic.Equality
+import Algorithms.Streams.Select
+import Computation.Memory.Scratch
 
 /-! Filter a column of words or field values by a real mask. With no
 source column the same scan returns original indices. -/

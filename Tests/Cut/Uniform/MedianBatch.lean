@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Game.MedianBatch
+import Applications.Cut.Uniform.Game.MedianBatch
 
 namespace UniformCut.Metered
 open MatrixAlgorithms Tournament Work

@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Order.Theory.Argmin
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Vector.Kernel
 
 /-! Return the index of the first minimum, with left-biased comparisons on equal keys. -/

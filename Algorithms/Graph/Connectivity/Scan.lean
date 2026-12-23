@@ -1,5 +1,5 @@
 import Algorithms.Graph.Connectivity.Visit
-import Algorithms.Machine.RAM.FoldList
+import Computation.RAM.FoldList
 
 /-! Visit the tournament permutation backwards, reusing its rank and
 tree workspace for the forest. The order array survives for another scan. -/

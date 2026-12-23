@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Execution.Setup.Header
-import Algorithms.Machine.IntegerSearch.FieldLog
+import Computation.IntegerSearch.FieldLog
 
 /-! Round the confidence and reciprocal factor accuracy upwards. Double
 a field value for the solver precision to avoid an exponential word. -/

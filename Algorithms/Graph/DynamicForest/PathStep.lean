@@ -1,5 +1,5 @@
 import Algorithms.Graph.DynamicForest.Theory.Replay
-import Algorithms.Machine.Sequence.PathTail
+import Algorithms.Structures.Sequence.PathTail
 
 /-! One preferred-child change, from the new attachment point to the next parent. -/
 noncomputable section

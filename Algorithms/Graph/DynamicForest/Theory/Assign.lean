@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Singleton
+import Foundations.Sequence.Singleton
 import Algorithms.Graph.DynamicForest.Theory.Maintain
 
 /-! Before linking a root to a parent, clear the preference at the

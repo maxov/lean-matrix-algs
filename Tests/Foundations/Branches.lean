@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Sequence.PathSplit
+import Algorithms.Structures.Sequence.PathSplit
 
 /-! Construct a ternary branch from three singleton records and an
 empty parent table. The tied minimum must retain the leftmost key. -/

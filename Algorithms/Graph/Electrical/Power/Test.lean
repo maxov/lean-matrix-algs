@@ -1,6 +1,6 @@
 import Algorithms.Graph.Electrical.Theory.Power.Basic
 import Algorithms.Graph.Electrical.Work
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 
 namespace GraphAlgorithms.Electrical.Power
 open MatrixAlgorithms MatrixAlgorithms.Kernel LapMatrix

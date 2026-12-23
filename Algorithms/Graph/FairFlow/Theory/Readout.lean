@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Theory.Response
-import Algorithms.Foundations.Optimization.Weights
+import Foundations.Optimization.Weights
 
 /-! Signed normalized imbalance tests and their transpose. Zero
 boundaries have zero readout. The range proof ensures the original

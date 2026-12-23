@@ -1,11 +1,11 @@
-import Algorithms.Machine.Algebraic.Allocation
-import Algorithms.Machine.Algebraic.Arithmetic
-import Algorithms.Machine.Algebraic.Array
-import Algorithms.Machine.Algebraic.Width
-import Algorithms.Machine.Algebraic.Order
-import Algorithms.Machine.Algebraic.Scan
+import Computation.Algebraic.Allocation
+import Computation.Algebraic.Arithmetic
+import Computation.Algebraic.Array
+import Computation.Algebraic.Width
+import Computation.Algebraic.Order
+import Computation.Algebraic.Scan
 import Algorithms.Matrix.Core.Theory.Types
-import Algorithms.Machine.Algebraic.Vector
+import Computation.Algebraic.Vector
 
 /-!
 # Common layouts for exact-real linear algebra

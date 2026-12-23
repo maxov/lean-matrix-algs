@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Compiler
-import Algorithms.Machine.Parameters.Exchange
+import Computation.Parameters.Exchange
 
 /-! At a positive vertex count, the hierarchy layout can be computed
 from the two dimensions and the measured scale. -/

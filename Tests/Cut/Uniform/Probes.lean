@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Reference.ProbeBudget
+import Applications.Cut.Uniform.Reference.ProbeBudget
 
 /-! The boundary bins include both tails, and the two kinds of probes
 share a contiguous buffer. -/

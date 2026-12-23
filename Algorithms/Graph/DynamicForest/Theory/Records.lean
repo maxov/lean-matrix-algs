@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Boundary
+import Foundations.Sequence.Boundary
 import Algorithms.Graph.DynamicForest.Theory.Paths
 
 /-! A shared parent table and root records for preferred paths. A

@@ -1,8 +1,8 @@
 import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Vector.Fold
-import Algorithms.Machine.Algebraic.Equality
-import Algorithms.Machine.Algebraic.Select
-import Algorithms.Machine.Memory.Scratch
+import Computation.Algebraic.Equality
+import Computation.Algebraic.Select
+import Computation.Memory.Scratch
 
 /-! Fold over a resident vector. The nonzero minimum uses zero for
 the empty support and needs no out-of-range sentinel. -/

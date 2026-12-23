@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Algebraic.Journal.Invoke
+import Computation.Storage.Journal.Invoke
 
 /-! Overwrite cell zero twice, with the address as the first source.
 The adjacent unprotected cell keeps its new value. -/

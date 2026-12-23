@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Workspace.Memory
 
 /-! Pointwise passes with two scalar parameters. Inputs may be updated in place. -/

@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Reference.Theory.Generated
+import Applications.Cut.Uniform.Reference.Theory.Generated
 
 /-! Clients of the bottom-up hierarchy and its sparse layout. -/
 noncomputable section

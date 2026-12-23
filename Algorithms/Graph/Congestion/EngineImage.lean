@@ -1,5 +1,5 @@
-import Algorithms.Machine.Traversal.BucketInput
-import Algorithms.Machine.Traversal.StackInput
+import Algorithms.Structures.Traversal.BucketInput
+import Algorithms.Structures.Traversal.StackInput
 import Algorithms.Graph.DynamicForest.PathInput
 import Algorithms.Graph.Congestion.EngineSpace
 

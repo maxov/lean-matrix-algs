@@ -1,6 +1,6 @@
-import Algorithms.Cut.Uniform.Rounding.Counters
-import Algorithms.Cut.Uniform.Rounding.Scales
-import Algorithms.Cut.Uniform.Solver.Occupation
+import Applications.Cut.Uniform.Rounding.Counters
+import Applications.Cut.Uniform.Rounding.Scales
+import Applications.Cut.Uniform.Solver.Occupation
 
 /-! Sharp boundaries for schedule parameters and occupation updates. -/
 noncomputable section

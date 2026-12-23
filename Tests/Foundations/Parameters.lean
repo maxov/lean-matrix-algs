@@ -1,4 +1,4 @@
-import Algorithms.Machine.Parameters
+import Computation.Parameters
 
 /-! Compile a sequence whose length and instruction operands both vary.
 This includes n = 0 and n = 1, when the body must be skipped. -/

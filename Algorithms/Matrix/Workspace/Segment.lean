@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Spill.Invoke
+import Computation.Algebraic.Spill.Invoke
 import Algorithms.Matrix.Workspace.Output
 
 /-! Place a workspace inside the memory of another RAM program.

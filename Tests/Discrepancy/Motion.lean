@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Rounding.Motion.Trial
+import Applications.Discrepancy.Rounding.Motion.Trial
 
 namespace MatrixDiscrepancy.Algorithm.Motion
 open Cslib.GenericRAM

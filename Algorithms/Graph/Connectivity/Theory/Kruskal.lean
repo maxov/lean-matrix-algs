@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.DisjointSets
+import Foundations.Sequence.DisjointSets
 import Algorithms.Graph.Basic.Theory
 
 /-! A descending Kruskal scan records the weight of its last successful

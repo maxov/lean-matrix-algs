@@ -1,8 +1,8 @@
-import Algorithms.Machine.Record.FieldAt
+import Computation.Record.FieldAt
 import Algorithms.Graph.FairFlow.ForestRecords
 import Algorithms.Graph.FairFlow.BalanceStep
 import Algorithms.Graph.FairFlow.RegionColumn
-import Algorithms.Machine.Record.Gather
+import Algorithms.Streams.Gather
 
 /-! Select nonzero balance rows in vertex order. Both passes share
 their input columns and may be composed as record writers. -/

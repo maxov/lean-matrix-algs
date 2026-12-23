@@ -1,6 +1,6 @@
 import Algorithms.Matrix.RowMajor.Layout
 import Algorithms.Matrix.Elimination.Theory.GaussJordan
-import Algorithms.Machine.Rational.Transfer
+import Computation.Rational.Transfer
 
 /-! Rational matrix inputs have the same length headers and row order.
 Casting a result preserves singular outputs as well as ordinary solutions. -/

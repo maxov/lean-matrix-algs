@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Sequence.Suborder
+import Foundations.Sequence.Suborder
 
 /-! Each recursive region inherits the vertex order of the original
 graph. Filtering a parent region again gives the child's own indices. -/

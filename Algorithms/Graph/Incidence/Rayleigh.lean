@@ -1,5 +1,5 @@
 import Algorithms.Graph.Incidence.EnergyAt
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 
 /-! Compute the numerator and denominator of a graph Rayleigh
 quotient without dividing. The two scalars can also test the zero case. -/

@@ -1,4 +1,4 @@
-import Algorithms.Machine.Parameters.Calls
+import Computation.Parameters.Calls
 import Algorithms.Laplacian.Variants.Grid.Online
 import Algorithms.Laplacian.Variants.Grid.Request
 

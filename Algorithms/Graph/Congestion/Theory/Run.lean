@@ -1,4 +1,4 @@
-import Algorithms.Foundations.Probability.Decay
+import Foundations.Probability.Decay
 import Algorithms.Graph.Congestion.Theory.Position
 
 /-! Iterating the matching game on a uniform tape. A strategy is

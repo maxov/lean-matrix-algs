@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.BalanceValue
-import Algorithms.Machine.Algebraic.WordIndex
-import Algorithms.Machine.Algebraic.Equality
+import Computation.Algebraic.WordIndex
+import Computation.Algebraic.Equality
 
 /-! Read a row of four unprefixed columns. Compute its leaf address
 from the original index so that zero rows can be skipped. -/

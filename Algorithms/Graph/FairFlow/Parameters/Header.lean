@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Parameters.Addresses
-import Algorithms.Machine.Parameters.Record
+import Computation.Parameters.Record
 
 /-! Compute the fair-flow schedule, precision and capacity factors
 before writing the corresponding slots of the solver header. -/

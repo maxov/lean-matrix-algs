@@ -1,5 +1,5 @@
-import Algorithms.Machine.Record.Build
-import Algorithms.Machine.Algebraic.Arithmetic
+import Computation.Record.Build
+import Computation.Algebraic.Arithmetic
 import Algorithms.Matrix.Workspace.Output
 
 /-! Initialize fixed-width records with indices, strided pointers and constants. The target page can contain arbitrary old data. -/

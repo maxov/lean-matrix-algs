@@ -1,5 +1,5 @@
 import Algorithms.Graph.FairFlow.Apply
-import Algorithms.Machine.Randomness.Sampling.Words.Layout
+import Computation.Random.Sampling.Words.Layout
 
 /-! One fair bit for each level, recursion depth, game round and vertex.
 The row for a given depth is shared by all disjoint calls at that depth. -/

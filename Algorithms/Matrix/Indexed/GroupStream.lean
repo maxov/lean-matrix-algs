@@ -1,6 +1,6 @@
-import Algorithms.Machine.Record.Broadcast
-import Algorithms.Machine.Memory.Scratch
-import Algorithms.Foundations.Sequence.BlockLabels
+import Algorithms.Streams.Broadcast
+import Computation.Memory.Scratch
+import Foundations.Sequence.BlockLabels
 import Algorithms.Matrix.Core.Memory
 
 /-! Broadcast the first index in each length-prefixed group. The result

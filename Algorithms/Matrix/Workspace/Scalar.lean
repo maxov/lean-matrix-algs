@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Vector.Dot
 import Algorithms.Matrix.Workspace.Reserved
 

@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.EngineExtent
-import Algorithms.Machine.Algebraic.Exchange.Invoke
+import Computation.Storage.Exchange.Invoke
 
 /-! Keep the empty forest at a fixed address across calls. The caller
 supplies a local header and sparse records after the virtual prefix. -/

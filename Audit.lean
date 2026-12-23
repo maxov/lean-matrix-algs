@@ -1,12 +1,16 @@
-import Algorithms.Foundations
-import Algorithms.Machine
+import Foundations
+import Computation
+import Algorithms.Streams
+import Algorithms.Structures
+import Algorithms.Numerics
 import Algorithms.Matrix
 import Algorithms.Solvers
 import Algorithms.Graph
 import Algorithms.Laplacian
-import Algorithms.Discrepancy
-import Algorithms.Cut
-import Algorithms.Theory
+import Algorithms.Cut.Common
+import Applications.Discrepancy
+import Applications.Cut
+import Theory
 import Tests
 import Examples
 import AlgorithmMath
@@ -29,24 +33,30 @@ import Lean.Elab.Command
 open Lean in
 run_cmd do
   let env ← getEnv
-  let roots := #[`Algorithms.Foundations, `Algorithms.Machine, `Algorithms.Matrix, `Algorithms.Solvers,
-    `Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Discrepancy, `Algorithms.Cut,
-    `Algorithms.Theory, `Tests, `Examples]
+  let roots := #[`Foundations, `Computation, `Algorithms.Streams,
+    `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
+    `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Theory, `Tests, `Examples]
   let compat := #[`AlgorithmMath, `RAMLib, `MatrixKernels, `LinearSolvers,
     `GraphAlgorithms, `BitComplexity, `Discrepancy, `SparsestCut,
     `MatrixAlgorithms, `UniformCut, `NonuniformCut, `AlgorithmTests]
   let owner (mod : Name) := roots.find? (·.isPrefixOf mod)
-  let theory (mod : Name) := (`Algorithms.Foundations).isPrefixOf mod ||
+  let theory (mod : Name) := (`Foundations).isPrefixOf mod ||
     mod.components.contains `Theory
+  let client (src : Name) := #[`Tests, `Examples].contains src
   let uses (src dst : Name) :=
-    src == dst || src == `Algorithms.Theory ||
-    (#[`Tests, `Examples].contains src && dst.getRoot == `Algorithms) ||
-    (dst == `Algorithms.Foundations && src.getRoot == `Algorithms) ||
-    (dst == `Algorithms.Machine && src.getRoot == `Algorithms && src != `Algorithms.Foundations) ||
+    src == dst || src == `Theory ||
+    (client src && !client dst) ||
+    dst == `Foundations ||
+    (dst == `Computation && src != `Foundations) ||
+    (#[`Algorithms.Streams, `Algorithms.Structures].contains dst &&
+      #[`Algorithms.Matrix, `Algorithms.Graph].contains src) ||
+    (dst == `Algorithms.Numerics && #[`Applications.Discrepancy, `Applications.Cut].contains src) ||
     (dst == `Algorithms.Matrix && #[`Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
-      `Algorithms.Discrepancy, `Algorithms.Cut].contains src) ||
+      `Applications.Discrepancy, `Applications.Cut].contains src) ||
     (src == `Algorithms.Laplacian && #[`Algorithms.Graph, `Algorithms.Solvers].contains dst) ||
-    (src == `Algorithms.Cut && #[`Algorithms.Graph, `Algorithms.Laplacian].contains dst)
+    (src == `Applications.Cut && #[`Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Cut.Common].contains dst)
   let internalModule (mod : Name) :=
     (`Algorithms.Matrix.Operator.Internal).isPrefixOf mod ||
     #[`Algorithms.Solvers.Richardson.Invoke, `Algorithms.Solvers.Richardson.Step,
@@ -72,7 +82,7 @@ run_cmd do
         throwError "{mod} depends on the uniform pivot implementation"
     for i in data.imports do
       let dep := i.module
-      if compat.contains dep || (roots.contains dep && mod != `Algorithms.Theory) then
+      if compat.contains dep || (roots.contains dep && mod != `Theory) then
         throwError "Use a focused import in {mod} instead of {dep}"
       let some dst := owner dep | continue
       if internalModule dep && src != dst then
@@ -84,21 +94,21 @@ run_cmd do
         throwError "Mathematical module {mod} imports implementation {dep}"
       if !uses src dst then
         throwError "Unexpected dependency from {mod} to {dep}"
-      if src == `Algorithms.Cut && dst == src then
-        for branch in #[`Algorithms.Cut.Uniform, `Algorithms.Cut.Nonuniform] do
+      if src == `Applications.Cut && dst == src then
+        for branch in #[`Applications.Cut.Uniform, `Applications.Cut.Nonuniform] do
           if branch.isPrefixOf dep && !branch.isPrefixOf mod &&
-              !#[src, `Algorithms.Cut.Theory].contains mod then
-            throwError "Use Cut.Common in {mod} instead of {dep}"
+              !#[src, `Applications.Cut.Theory].contains mod then
+            throwError "Use Algorithms.Cut.Common in {mod} instead of {dep}"
 
   -- Every source must be reachable within its own subject. Check coverage
   -- of the independent mathematics entry point separately.
   let mut reachable : Std.HashSet Name := {}
-  let mut math : Std.HashSet Name := {`Algorithms.Theory}
+  let mut math : Std.HashSet Name := {`Theory}
   for root in roots do reachable := reachable.insert root
   for mod in env.header.moduleNames.reverse do
     let some src := owner mod | continue
     let some idx := env.getModuleIdx? mod | throwError "Missing {mod}"
-    if theory mod && !math.contains mod then throwError "Algorithms.Theory omits {mod}"
+    if theory mod && !math.contains mod then throwError "Theory omits {mod}"
     for i in env.header.moduleData[idx]!.imports do
       if reachable.contains mod && owner i.module == some src then
         reachable := reachable.insert i.module
@@ -108,7 +118,7 @@ run_cmd do
   for root in roots ++ compat do
     let some rootIdx := env.getModuleIdx? root | throwError "Missing library {root}"
     names := names ++ env.header.moduleData[rootIdx]!.constNames
-    if compat.contains root || root == `Algorithms.Theory then continue
+    if compat.contains root || root == `Theory then continue
     let mut modules : Nat := 0
     let before := names.size
     for file in ← System.FilePath.walkDir (root.toString.replace "." "/") do

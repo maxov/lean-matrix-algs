@@ -1,4 +1,4 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Laplacian.Factor.Storage.Rows.Buffer
 
 namespace GraphAlgorithms.Elim.Incidence.Machine

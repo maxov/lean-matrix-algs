@@ -1,5 +1,5 @@
 import Algorithms.Laplacian.Factor.Storage.Rows.Append
-import Algorithms.Machine.Algebraic.Order
+import Computation.Algebraic.Order
 
 /-! Each positive conductance contributes r copies in list order. -/
 namespace GraphAlgorithms.Elim.Incidence.Machine

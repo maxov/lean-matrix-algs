@@ -1,6 +1,6 @@
 import Algorithms.Graph.FairFlow.RegionalStream
 import Algorithms.Matrix.Indexed.Stable
-import Algorithms.Machine.Memory.Protected
+import Computation.Memory.Protected
 import Algorithms.Matrix.Sparse.EmitLive
 
 /-! The sentinel is the global vertex count, so the same lookup

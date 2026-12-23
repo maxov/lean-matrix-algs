@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Select
+import Computation.Algebraic.Select
 import Algorithms.Matrix.Workspace.Reduce
 
 /-! Reduce the positive parts of coordinate differences. A zero result certifies every inequality. -/

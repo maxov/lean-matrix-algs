@@ -1,5 +1,5 @@
 module
-import Algorithms.Machine.Algebraic.Exchange.Invoke
+import Computation.Storage.Exchange.Invoke
 
 /-! Read from a borrowed cell, clear it and return its original value
 in the adjacent local output. The load overwrites the address. -/

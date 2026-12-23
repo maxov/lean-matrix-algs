@@ -1,4 +1,4 @@
-import Algorithms.Machine.Algebraic.Winner
+import Computation.Algebraic.Winner
 import Algorithms.Matrix.Workspace.Band
 
 /-! Field arithmetic on saved registers. The destination can also be either input. -/

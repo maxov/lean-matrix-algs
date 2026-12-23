@@ -1,4 +1,4 @@
-import Algorithms.Discrepancy.Rounding.Freeze.Trial
+import Applications.Discrepancy.Rounding.Freeze.Trial
 
 namespace MatrixDiscrepancy.Algorithm.Near
 open Cslib.GenericRAM

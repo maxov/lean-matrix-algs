@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Trial.Row
+import Applications.Cut.Nonuniform.Trial.Row
 import Tests.Cut.Nonuniform.Examples
 
 namespace SC.TrialRAM

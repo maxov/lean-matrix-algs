@@ -1,4 +1,4 @@
-import Algorithms.Cut.Uniform.Solver.NearLinearWork
+import Applications.Cut.Uniform.Solver.NearLinearWork
 import Tests.Cut.Uniform.Trial
 
 /-! Check the new schedule at both small and large dimensions. These

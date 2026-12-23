@@ -1,5 +1,5 @@
 import Algorithms.Matrix.Vector.Axpy
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! In-place operations on adjacent rows. Both operations move the
 cursor to the next row and preserve the row length. -/

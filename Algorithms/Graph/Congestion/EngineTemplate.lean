@@ -1,5 +1,5 @@
 import Algorithms.Graph.Congestion.EngineInitialize
-import Algorithms.Machine.Record.Template
+import Computation.Record.Template
 
 /-! Write the fourteen static fields of the sparse extractor and the
 three dynamic end offsets from the record scans. -/

@@ -1,5 +1,5 @@
 import Algorithms.Solvers.Preconditioning.Prepared
-import Algorithms.Machine.Memory.Peak
+import Computation.Memory.Peak
 
 /-! Storage for a preconditioned iteration is independent of the
 number of iterations. At most three vectors change across a back edge. -/

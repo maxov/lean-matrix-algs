@@ -1,4 +1,4 @@
-import Algorithms.Cut.Nonuniform.Components.Work
+import Applications.Cut.Nonuniform.Components.Work
 import Tests.Cut.Nonuniform.Examples
 
 namespace SC.Scores.Component

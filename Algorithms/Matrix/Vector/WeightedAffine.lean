@@ -1,6 +1,6 @@
-import Algorithms.Machine.Memory.Scratch
+import Computation.Memory.Scratch
 import Algorithms.Matrix.Vector.Kernel
-import Algorithms.Machine.Algebraic.Literal
+import Computation.Algebraic.Literal
 
 /-! A weighted affine combination of two columns, evaluated in one
 pass. The coefficients are rational constants in the program. -/

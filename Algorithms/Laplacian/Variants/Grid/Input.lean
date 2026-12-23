@@ -1,7 +1,7 @@
 import Algorithms.Laplacian.Variants.Grid.Decode
 import Algorithms.Laplacian.Variants.Tickets.Radix.Build
 import Algorithms.Laplacian.Variants.Tickets.Laplacian.Input
-import Algorithms.Machine.Randomness.Sampling.Words.Shared
+import Computation.Random.Sampling.Words.Shared
 
 /-! Initial memory contains the graph, demand, four integer parameters
 and the output of the random word generator at the future pool address. -/

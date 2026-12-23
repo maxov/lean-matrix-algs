@@ -27,17 +27,17 @@ replay of all nine libraries. The updated guides passed checks for
 
 ## Sampling mathematics
 
-Use [Weighted](../Algorithms/Foundations/Probability/Weighted.lean)
+Use [Weighted](../Foundations/Probability/Weighted.lean)
 for uniform and nonnegative weighted choices with positive total mass.
 For a partition of the unit interval into d bins, each b-bit prefix
 represents a cell of width 2⁻ᵇ. A sample is certified once the entire
 cell lies in a bin. Every longer prefix returns the same answer.
 
-- [Dyadic](../Algorithms/Foundations/Probability/Dyadic.lean) proves
+- [Dyadic](../Foundations/Probability/Dyadic.lean) proves
   convergence to the exact law and exhaustion probability at most 2d/2ᵇ.
-- [Consumption](../Algorithms/Foundations/Probability/Consumption.lean)
+- [Consumption](../Foundations/Probability/Consumption.lean)
   proves the sampler needs at most ⌈log₂ d⌉ + 4 bits in expectation at any cap.
-- [Transfer](../Algorithms/Foundations/Probability/Transfer.lean)
+- [Transfer](../Foundations/Probability/Transfer.lean)
   bounds the effect of finite resolution on a bounded continuation,
   including batches of independent choices.
 - [Tests](../Tests/Foundations/Discrete.lean) check probability
@@ -52,7 +52,7 @@ uniform grid cells. The proof charges at most 1/k for the change of
 law across all adaptive decisions, in addition to 3/k for elimination.
 In particular this argument does not require a bound on weight ratios.
 
-The [stream rules](../Algorithms/Foundations/Probability/Stream.lean)
+The [stream rules](../Foundations/Probability/Stream.lean)
 split off fresh blocks and discard unused suffixes. The proof examines
 a full worst-case stream. Only the first n+1 pivot slots and two words
 per budgeted draw are needed for the guarantee. The draw cursor, scans
@@ -60,7 +60,7 @@ and error refer to the same elimination trajectory.
 
 ## Packed Frontier sources
 
-[Words.supply](../Algorithms/Machine/Randomness/Sampling/Words/Supply.lean) proves a uniform law
+[Words.supply](../Computation/Random/Sampling/Words/Supply.lean) proves a uniform law
 on the complete function space of n words of b bits. Both flat WordRAM
 programs use 11 registers and write n words in a shared buffer. They
 include the final halt in their time budgets.
@@ -70,7 +70,7 @@ include the final halt in their time budgets.
 | `.word` | n | Uniform from 0 through 2ᵇ−1 | 6n+3 |
 | `.bit` | bn | Uniform from 0 through 1 | (6b+9)n+3 |
 
-[Words.payoff](../Algorithms/Machine/Randomness/Sampling/Words/Shared.lean) transfers an arbitrary
+[Words.payoff](../Computation/Random/Sampling/Words/Shared.lean) transfers an arbitrary
 real payoff to the actual program. [Freivalds.discrete](../Algorithms/Matrix/Freivalds/Discrete.lean)
 uses the shared buffer for matrix-product verification, including early
 termination, both halts and the 2⁻ᵏ false-positive bound.
@@ -94,14 +94,14 @@ four instructions per pivot and retains the charge for each bucket scan.
 ## End-to-end contracts
 
 For a new algorithm, describe its deterministic input, program, fuel,
-buffer address, count and bit width in a [Client](../Algorithms/Machine/Randomness/Sampling/Words/Client.lean).
+buffer address, count and bit width in a [Client](../Computation/Random/Sampling/Words/Client.lean).
 Prove an event on uniform buffers, then show that each buffer satisfying
 the event makes the client halt within fuel with a valid output.
 `Client.verify` transfers the event to the random program. It charges
 generation of the entire buffer even if the client terminates early.
 
-[Meter](../Algorithms/Machine/Randomness/Sampling/Meter.lean) records actual queries. Erasing
-the counter recovers the original program. [Clock](../Algorithms/Machine/RAM/Clock.lean)
+[Meter](../Computation/Random/Sampling/Meter.lean) records actual queries. Erasing
+the counter recovers the original program. [Clock](../Computation/RAM/Clock.lean)
 charges the full instruction budget if Frontier reports a fault or
 timeout. At every prefix it bounds changed cells relative to the input,
 including temporary writes. This counts sparse working storage, so
@@ -138,9 +138,9 @@ This unconditional bound includes faults and timeouts.
 [solve_space](../Algorithms/Laplacian/Variants/Grid/Public.lean) strengthens
 the joint guarantee. With probability at least 1 − 4/k the answer meets
 the tolerance and the whole solve uses at most 22U additional cells
-at every step, independent of p. [Checkpoints](../Algorithms/Machine/Memory/Checkpoint.lean)
+at every step, independent of p. [Checkpoints](../Computation/Memory/Checkpoint.lean)
 locate iteration boundaries in assembled programs.
-[Peak](../Algorithms/Machine/Memory/Peak.lean) bounds transient storage by
+[Peak](../Computation/Memory/Peak.lean) bounds transient storage by
 one iteration's time plus the cells retained between iterations.
 [Preconditioned.loop_peak](../Algorithms/Solvers/Preconditioning/Space.lean)
 shows that three vectors suffice at those boundaries.
@@ -150,7 +150,7 @@ accounts for addresses including unused gaps and intermediate word products.
 
 ## Executable weighted sampling
 
-[Weighted.runs](../Algorithms/Machine/Randomness/Sampling/Weighted/Law.lean) takes the weights
+[Weighted.runs](../Computation/Random/Sampling/Weighted/Law.lean) takes the weights
 themselves and a packed word from either source. The first pass sums
 the weights. The second pass locates the first cumulative sum reaching
 the cell's right endpoint and checks the left endpoint against the
@@ -162,16 +162,16 @@ At finite width, none means a larger prefix is needed.
 `Weighted.exhaustion` bounds this event and `Weighted.exact_law` proves
 convergence of each outcome probability to its normalized weight.
 Conditioning on acceptance at a fixed width can change the distribution.
-The [uniform rejection sampler](../Algorithms/Machine/Randomness/Sampling/Law.lean) additionally
+The [uniform rejection sampler](../Computation/Random/Sampling/Law.lean) additionally
 provides conditional uniformity at a finite cap.
 
 ## Stopping early
 
-[Adaptive.law](../Algorithms/Machine/Randomness/Sampling/Adaptive.lean) takes a prefix test and
+[Adaptive.law](../Computation/Random/Sampling/Adaptive.lean) takes a prefix test and
 a proof that extending an accepted prefix cannot change the result. It
 transfers any payoff of the output and the actual query count to a
 uniform full tape. After the test succeeds no further queries occur.
-[Prefix](../Algorithms/Machine/Randomness/Sampling/Prefix.lean) applies the rule to interval
+[Prefix](../Computation/Random/Sampling/Prefix.lean) applies the rule to interval
 partitions. In this adaptive probabilistic program the expected fair-bit
 count is at most ⌈log₂ d⌉ + 4, and the chance of using more than j bits
 is at most 2d/2ʲ. The fixed-width RAM routine charges for all generated
