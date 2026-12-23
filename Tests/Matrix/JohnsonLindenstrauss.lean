@@ -1,4 +1,4 @@
-import Algorithms.Matrix.JohnsonLindenstrauss.Fixed
+import Algorithms.Matrix.JohnsonLindenstrauss.Automatic
 
 open MatrixAlgorithms.JL SC
 
@@ -60,5 +60,41 @@ example (A : Dense.Mat 2 2) :
     Batch.Fixed.Verified Batch.Fixed.list (Batch.front A 224) 128 30979 A 224 (1/2) (1/10) :=
   Batch.Fixed.project_all A (by norm_num) (by norm_num) (by norm_num) enough
     (by decide : Batch.width 2 2 224 ≤ 128)
+
+-- From ε = 1 and δ = 1/2 the field loop stops after 23 updates.
+open Dimension in
+example (A : Dense.Mat 2 2) :
+    Batch.Fixed.Verified Batch.Automatic.list (Batch.Automatic.input A 1 (1/2))
+      128 3493 A 24 1 (1/2) := by
+  have he : (0:ℝ) < 1 := zero_lt_one
+  have hd : (0:ℝ) < 1/2 := by norm_num
+  have dim : count (2^2) he le_rfl hd = 24 := by
+    have rate_ge : 1 ≤ rate 1 := by norm_num [rate]
+    have lo := pass (2^2) he le_rfl hd
+    by_contra neq
+    rcases lt_or_gt_of_ne neq with h|h
+    · have bound := mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ rate_ge (Nat.le_of_lt_succ h)) hd.le
+      norm_num [rate] at lo bound
+      linarith
+    unfold count at h
+    have early := before (2^2) he le_rfl hd (i := 23) (by omega)
+    norm_num [rate] at early
+  have h := Batch.Automatic.exact he le_rfl hd A
+    (show Batch.width 2 2 (count (2^2) he le_rfl hd) ≤ 128 by rw [dim]; decide)
+  rw [dim] at h
+  exact h
+
+-- A zero-row table still returns a well-formed header at positive dimension.
+open Dimension in
+example (A : Dense.Mat 0 3) :
+    Batch.Fixed.Verified Batch.Automatic.list (Batch.Automatic.input A 1 (1/2))
+      64 164 A 1 1 (1/2) := by
+  have h : upper (0^2) 1 (1/2) = 1 := by simp [upper]
+  obtain ⟨k,lo,hi,run⟩ := Batch.Automatic.project_all zero_lt_one le_rfl (by norm_num) A
+    (show Batch.width 0 3 (upper (0^2) 1 (1/2)) ≤ 64 by rw [h]; decide)
+  have eq : k = 1 := (hi.trans_eq h).antisymm ((rows_pos _ _ _).trans_le lo)
+  subst k
+  exact run
 
 end Tests.GeneratedProjection

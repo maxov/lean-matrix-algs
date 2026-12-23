@@ -63,6 +63,14 @@ clock uses at most nk fair-bit queries. The checked peak bound is T+9
 changed cells across both memories. The law holds for the entire table,
 with zero additional timeout loss.
 
+[JL.Batch.Automatic.project_all](JohnsonLindenstrauss/Automatic.lean) takes the
+same table followed by the field values ε and δ. It computes the first
+positive k satisfying δ(1+ε²/8)ᵏ ≥ 2m². This adds 4k+18 instructions,
+including the final dimension write. The output header carries k. The
+[dimension proof](JohnsonLindenstrauss/Theory/Dimension.lean) bounds k
+between `JL.rows (m^2) ε δ` and max(1, ⌈9 log(2m²/δ)/ε²⌉) for m > 0.
+An empty point cloud gets k = 1.
+
 ## Vector operations
 
 | Function | Input in memory | Result | Instructions including halt |
