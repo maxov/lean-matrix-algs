@@ -110,5 +110,54 @@ theorem simultaneous (v : Q → I → ℝ) (hε : 0 < ε) (he : ε ≤ 1) (hk : 
       Fintype.card Q * (2 * Real.exp (-(k : ℝ) * ε^2 / 8)) :=
   risk_forall fun q => single (v q) hε he hk
 
+/-- Sufficient number of rows for failure at most `δ` across `q` queries.
+The minimum of one row keeps the denominator in `estimate` positive even
+for an empty family. -/
+def rows (q : ℕ) (ε δ : ℝ) : ℕ :=
+  max 1 ⌈8 * Real.log (2 * q / δ) / ε^2⌉₊
+
+theorem rows_pos (q : ℕ) (ε δ : ℝ) : 0 < rows q ε δ :=
+  lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
+
+theorem tail_le {q : ℕ} (hε : 0 < ε) (hδ : 0 < δ) (hk : rows q ε δ ≤ k) :
+    q * (2 * Real.exp (-(k : ℝ) * ε^2 / 8)) ≤ δ := by
+  rcases Nat.eq_zero_or_pos q with rfl | hq
+  · simpa using hδ.le
+  have h : 8 * Real.log (2 * q / δ) / ε^2 ≤ k :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right _ _).trans hk))
+  have he : 2 * q / δ ≤ Real.exp (k * ε^2 / 8) :=
+    (Real.log_le_iff_le_exp (by positivity)).mp (by
+      linarith [(div_le_iff₀ (by positivity : 0 < ε^2)).mp h])
+  rw [neg_mul, neg_div, Real.exp_neg, ← mul_assoc, ← div_eq_mul_inv]
+  rw [div_le_iff₀ (Real.exp_pos _)]
+  linarith [(div_le_iff₀ hδ).mp he]
+
+/-- Logarithmic dimension for any fixed family of vectors. -/
+theorem simultaneous_le (v : Q → I → ℝ) (hε : 0 < ε) (he : ε ≤ 1) (hδ : 0 < δ)
+    (hk : rows (Fintype.card Q) ε δ ≤ k) :
+    risk (fun ω : Fin k → I → Bool =>
+      ∀ q, |estimate ω (v q) - energy (v q)| ≤ ε * energy (v q)) ≤ δ :=
+  (simultaneous v hε he ((rows_pos _ _ _).trans_le hk)).trans (tail_le hε hδ hk)
+
+/-- The Johnson–Lindenstrauss guarantee for squared Euclidean distances.
+Equal points incur exactly zero error for every draw. -/
+theorem pairwise (x : Q → I → ℝ) (hε : 0 < ε) (he : ε ≤ 1) (hδ : 0 < δ)
+    (hk : rows (Fintype.card Q ^ 2) ε δ ≤ k) :
+    risk (fun ω : Fin k → I → Bool => ∀ i j,
+      |energy (embed ω (x i) - embed ω (x j)) - energy (x i - x j)| ≤
+        ε * energy (x i - x j)) ≤ δ := by
+  have hk' : rows (Fintype.card (Q × Q)) ε δ ≤ k := by
+    simpa only [Fintype.card_prod, sq] using hk
+  simpa only [← map_sub, energy_embed, Prod.forall] using
+    simultaneous_le (fun ij : Q × Q => x ij.1 - x ij.2) hε he hδ hk'
+
+/-- Probabilistic method. The witness is a concrete table of signs. -/
+theorem exists_embedding (x : Q → I → ℝ) (hε : 0 < ε) (he : ε ≤ 1)
+    (hk : rows (Fintype.card Q ^ 2) ε (1/2) ≤ k) :
+    ∃ ω : Fin k → I → Bool, ∀ i j,
+      |energy (embed ω (x i) - embed ω (x j)) - energy (x i - x j)| ≤
+        ε * energy (x i - x j) :=
+  risk_exists ((pairwise x hε he (by norm_num) hk).trans_lt (by norm_num))
+
 end
 end MatrixAlgorithms.JL
