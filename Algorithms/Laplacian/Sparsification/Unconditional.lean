@@ -21,10 +21,8 @@ private theorem extra_poly : Growth.Polynomial Dimensions.size extra := by
   obtain ⟨hn,hm,_,hy⟩ := Dimensions.args
   have hs := Dimensions.scores_word
   have hj := Dimensions.requested_word
-  have code : Growth.Polynomial Dimensions.size (fun d => d.body.size) :=
-    Growth.Polynomial.const (Dimensions.body ⟨0,0,0,0⟩).size
   unfold extra
-  apply ((Growth.Polynomial.const _).add code).add
+  apply ((Growth.Polynomial.const _).add Dimensions.code_poly).add
   apply Parameters.Word.poly (E := Dimensions.bank)
   unfold factor Augmentation.start bound output firstTicket COO.width COO.height COO.weights COO.columns
   parameter_arith
@@ -50,17 +48,17 @@ def scale (G : Graph n m) (Y : ℕ) := factor n m Y * Request.spread G
 def Correct (code : Flat.Program r) (w T : ℕ) (G : Graph n m) (K Y : ℕ) (ε : ℝ) :=
   Request.Checked code w T G K Y (Result G (draws (n+1) (m+n) K (2*Y)) w ε) (7/K)
 
-/-- A single instruction list for every finite graph. The intensity of
-the anchor star is computed internally and no connectivity test is needed. -/
-theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
+theorem sized_reference (length i : ℕ) : ∃ D,
     ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
       let d : Dimensions := ⟨n,m,K,Y⟩
       let W := scale G Y
-      Correct code (Parameters.width ((expanded d).scale W) D) (Request.Driver.clock d i (fuel d W))
-        G K Y ε := by
-  obtain ⟨r,i,P,compiled⟩ := Request.Driver.compile uniform
-  obtain ⟨D,rooms⟩ := Dimensions.rooms_with P i extra_poly
-  refine ⟨r,P.list 21,D,i,?_⟩
+      let w := Parameters.width ((expanded d).scale W) D
+      n < 2^w ∧ K < 2^w ∧ Y < 2^w ∧ COO.width m+2 < 2^w ∧ (program d).size < 2^w ∧
+      Parameters.width d.size i ≤ w ∧ length < 2^w ∧ ∃ two : 2^1 < 2^w,
+        (Trial.check (program d) 21 (Result G (expanded d).requested w ε) 0).risk
+          (Source.coin w two) (fuel d W) (0,initialState 32 (request G K Y)) ≤ 7/K := by
+  obtain ⟨D,rooms⟩ := Dimensions.rooms_with length i extra_poly
+  refine ⟨D,?_⟩
   intro n m K Y G ε hk he small inv
   let d : Dimensions := ⟨n,m,K,Y⟩
   let W := scale G Y
@@ -86,8 +84,26 @@ theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
     omega
   have cap : COO.width d.m+2 < 2^w := lt_of_le_of_lt (Nat.le_add_right ..) sp.room
   have two : 2^1 < 2^w := sp.inner.small.1
+  exact ⟨Nat.lt_of_succ_lt sp.inner.small.2.1,sp.inner.confidence,acc,cap,sp.fit,enough,pc,two,
+    reference d G sp hk hy he small inv ratio two⟩
+
+/-- A single instruction list for every finite graph. The intensity of
+the anchor star is computed internally and no connectivity test is needed. -/
+theorem verified : ∃ (r : ℕ) (code : Flat.Program r) (D i : ℕ),
+    ∀ {n m K Y : ℕ} (G : Graph n m) (ε : ℝ), 0 < K → 0 < ε → ε ≤ 1 → 1/ε ≤ Y →
+      let d : Dimensions := ⟨n,m,K,Y⟩
+      let W := scale G Y
+      Correct code (Parameters.width ((expanded d).scale W) D) (Request.Driver.clock d i (fuel d W))
+        G K Y ε := by
+  obtain ⟨r,i,P,compiled⟩ := Request.Driver.compile uniform
+  obtain ⟨D,ref⟩ := sized_reference P.code.size i
+  refine ⟨r,P.list 21,D,i,?_⟩
+  intro n m K Y G ε hk he small inv
+  let d : Dimensions := ⟨n,m,K,Y⟩
+  let W := scale G Y
+  let w := Parameters.width ((expanded d).scale W) D
+  obtain ⟨hn,key,acc,cap,src,enough,pc,two,proof⟩ := ref G ε hk he small inv
   exact Request.Driver.correct P d G 21 (Result G (expanded d).requested w ε) (fuel d W)
-    compiled (Nat.lt_of_succ_lt sp.inner.small.2.1) sp.inner.confidence acc cap sp.fit enough pc
-    two (reference d G sp hk hy he small inv ratio two)
+    compiled hn key acc cap src enough pc two proof
 
 end GraphAlgorithms.Graph.Sparsification.Machine.General

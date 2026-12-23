@@ -27,13 +27,14 @@ def required :=
   d.body.size + d.K + d.Y + (d.arena+24+2^d.localWidth+1+4*d.n) + d.count +
     (9*(bits d.m 2+1)+16) + 2^drawBits d.m d.requested d.K + bound d.scores d.m d.requested
 
+theorem code_poly : Polynomial size (fun d => d.body.size) :=
+  Polynomial.const (body ⟨0,0,0,0⟩).size
+
 private theorem poly : Polynomial size required := by
   have n := args.1
   have m := args.2.1
   have k := args.2.2.1
   have y := args.2.2.2
-  have sizeOfCode : Polynomial size (fun d => d.body.size) := by
-    exact Polynomial.const (body ⟨0,0,0,0⟩).size
   have high : Polynomial size (fun d => d.arena+24+2^d.localWidth+1+4*d.n) :=
     (((arena_word.poly.add (.const 24)).add local_log.pow_two).add (.const 1)).add
       ((Polynomial.const 4).mul n.poly)
@@ -47,7 +48,7 @@ private theorem poly : Polynomial size required := by
     have hj := requested_word
     unfold bound output firstTicket COO.width COO.height COO.weights COO.columns
     parameter_arith
-  exact (((((((sizeOfCode.add k.poly).add y.poly).add high).add count_word.poly).add
+  exact (((((((code_poly.add k.poly).add y.poly).add high).add count_word.poly).add
     countFits.poly).add radix).add top.poly)
 
 theorem space_of_required (hw : d.required < 2^w) (roots : prepareBits W (1/2)+1 < 2^w) :
@@ -65,15 +66,15 @@ theorem space_of_required (hw : d.required < 2^w) (roots : prepareBits W (1/2)+1
 It is a cost parameter only. -/
 def scale (W : ℝ) := d.size + (prepareBits W (1/2)+1)
 
-theorem rooms_with (P : Driver r) (i : ℕ) {extra : Dimensions → ℕ}
+theorem rooms_with (length i : ℕ) {extra : Dimensions → ℕ}
     (size : Polynomial Dimensions.size extra) :
     ∃ D, ∀ (d : Dimensions) (W : ℝ),
       let w := width (d.scale W) D
-      width d.size i ≤ w ∧ P.code.size < 2^w ∧ extra d < 2^w ∧ d.Space w W := by
+      width d.size i ≤ w ∧ length < 2^w ∧ extra d < 2^w ∧ d.Space w W := by
   obtain ⟨c,cap⟩ := Parameters.fits (poly.add size)
-  refine ⟨c+i+1+(P.code.size.log2+1),?_⟩
+  refine ⟨c+i+1+(length.log2+1),?_⟩
   intro d W
-  let D := c+i+1+(P.code.size.log2+1)
+  let D := c+i+1+(length.log2+1)
   let w := width (d.scale W) D
   have mono : d.size.log2 ≤ (d.scale W).log2 := by
     simp only [Nat.log2_eq_log_two]
@@ -81,8 +82,8 @@ theorem rooms_with (P : Driver r) (i : ℕ) {extra : Dimensions → ℕ}
   have room (k : ℕ) (h : k ≤ D) : width d.size k ≤ w := by
     exact Nat.mul_le_mul h (Nat.succ_le_succ mono)
   have small : (d.scale W).log2+1 ≤ w := Nat.le_mul_of_pos_left _ (by unfold D; omega)
-  have pc : P.code.size.log2+1 ≤ w :=
-    (show P.code.size.log2+1 ≤ D by unfold D; omega).trans (Nat.le_mul_of_pos_right _ (by omega))
+  have pc : length.log2+1 ≤ w :=
+    (show length.log2+1 ≤ D by unfold D; omega).trans (Nat.le_mul_of_pos_right _ (by omega))
   have enough : d.required + extra d < 2^w := cap d w (room c (by unfold D; omega))
   refine ⟨room i (by unfold D; omega),Nat.lt_log2_self.trans_le
     (Nat.pow_le_pow_right (by decide) pc),(Nat.le_add_left ..).trans_lt enough,
@@ -94,7 +95,7 @@ theorem rooms (P : Driver r) (i : ℕ) :
     ∃ D, ∀ (d : Dimensions) (W : ℝ),
       let w := width (d.scale W) D
       width d.size i ≤ w ∧ P.code.size < 2^w ∧ d.Space w W := by
-  obtain ⟨D,ok⟩ := rooms_with P i (Polynomial.const 0)
+  obtain ⟨D,ok⟩ := rooms_with P.code.size i (Polynomial.const 0)
   exact ⟨D,fun d W => ⟨(ok d W).1,(ok d W).2.1,(ok d W).2.2.2⟩⟩
 
 end Dimensions
