@@ -14,6 +14,25 @@ def State.step (e : State d) (a : Fin d → ℚ) : State d :=
   let g := direction (a ᵥ* e.factor)
   ⟨e.center - rate d • (e.factor *ᵥ g), e.factor * shape (rate d) g⟩
 
+/-- Materialize each state once in compiled code. Otherwise a coordinate
+lookup can recursively evaluate the entire history of earlier factors. -/
+@[noinline] def State.fromRows (c : Vector ℚ d) (F : Vector (Vector ℚ d) d) : State d :=
+  ⟨fun i => c.get i, Matrix.of fun i j => (F.get i).get j⟩
+
+def State.storedStep (e : State d) (a : Fin d → ℚ) : State d :=
+  let g := Vector.ofFn (direction (a ᵥ* e.factor))
+  let F := e.factor * shape (rate d) g.get
+  fromRows (Vector.ofFn (e.center - rate d • (e.factor *ᵥ g.get)))
+    (Vector.ofFn fun i => Vector.ofFn (F i))
+
+@[csimp] theorem State.step_eq_storedStep : @State.step = @State.storedStep := by
+  funext d e a
+  have eq {α : Type} (f : Fin d → α) : (Vector.ofFn f).get = f := by
+    funext i
+    simp [Vector.get]
+  simp only [State.step,State.storedStep,State.fromRows,eq]
+  rfl
+
 def run (oracle : Oracle d) : ℕ → State d → Option (Fin d → ℚ)
   | 0, _ => none
   | k+1, e => match oracle e.center with

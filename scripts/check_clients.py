@@ -13,6 +13,7 @@ REQUIRED = {
     "Examples.Freivalds": {"Matrix.Freivalds.complete"},
     "Examples.Laplacian": {"Laplacian.solve", "Laplacian.LowDegree.factor_sparse"},
     "Examples.Sparse": {"Matrix.Sparse.mulVec_correct", "Matrix.Sparse.mulVec_run"},
+    "Examples.SDP": {"MatrixAlgorithms.SDP.Pencil.checkGap_sound", "MatrixAlgorithms.SDP.Pencil.exactPoint_checked"},
     "Tests.Graph.MatchingRound": {NETWORK + "Traversal.RoundFrame.turn", NETWORK + "match_transfers"},
 }
 # The batch guarantee observes success in an online run. The Laplacian
