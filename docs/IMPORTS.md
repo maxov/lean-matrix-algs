@@ -26,7 +26,7 @@ flowchart LR
 | Subject guide | Modules | Direct prerequisites |
 |---|---:|---|
 | [Foundations](../Foundations/README.md) | 85 | None |
-| [Computation](../Computation/README.md) | 275 | Foundations |
+| [Computation](../Computation/README.md) | 277 | Foundations |
 | [Algorithms.Streams](../Algorithms/Streams/README.md) | 7 | Computation |
 | [Algorithms.Structures](../Algorithms/Structures/README.md) | 91 | Foundations, Computation |
 | [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 12 | Foundations, Computation |

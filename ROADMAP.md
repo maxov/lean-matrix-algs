@@ -59,6 +59,8 @@ SDP namespace, the corrected focused imports passed independently.
 | Sampling | `42e3ea6`, `498c414`, `64b68de`, `67aef1f` | One machine including both handoffs, physical coin costs, output and failure |
 | RAM client | `bc2622d` | Separate calls with computed point, height, widths and clocks |
 | Query bound | `8ab9982`, `dc2092e` | 256d²(b+1) queries, focused replay of 168 modules |
+| Binary cells | `64d2a65`, `a1e6748` | Unary prefix decoding, reduced arithmetic and successful instruction agreement |
+| Lean evaluation | `6a9a7c8` | Materialized factors, 256-update regression and registered example |
 
 ## Integration
 
@@ -77,7 +79,14 @@ graph relaxations, point, clock, sampler and implicit oracle. The
 supervisor integrated these with the native randomized solver.
 The separate RAM specialization does not provide cross-model transfers.
 
-Acceptance requires a clean `bash scripts/verify.sh` on the integrated
+A one-variable correlation test timed out at 150 seconds in direct Lean
+evaluation. Storing each iterate with a proved compiler equality yielded
+a checked result in about 11 seconds. The binary execution bounds use
+their own multitape semantics. Spectral reviewed the substitution and
+binary cell proofs from Routing (`codex/bit-cell`) and the supervisor.
+
+The build at `a1e6748` passed all targets and the audit of 67,397
+declarations. Acceptance requires a clean `bash scripts/verify.sh` on the integrated
 commit, including regenerated imports, public clients and fresh kernel
 replay. Retain all work locally until new authorization.
 

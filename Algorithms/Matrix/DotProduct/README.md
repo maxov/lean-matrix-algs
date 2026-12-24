@@ -43,8 +43,11 @@ ticks. Work tapes 2 and 3 hold the positive and negative accumulators in little-
 parses one legacy unary cell and preserves the unread suffix.
 [BinaryCell](../../../Computation/Bits/Compilation/RAM/BinaryCell.lean)
 reduces its fraction and proves agreement of every word and field
-operation and comparison. The conversion cost is polynomial in the
-incoming wire length. Subsequent scalar operations run in polynomial
+operation and comparison with the total Wire functions. Agreement with a
+Frontier instruction assumes a successful typed evaluation. The helpers
+alone do not detect invalid tags, word overflow or division faults.
+A pair uses Frontier's framed product encoding. The conversion cost is
+polynomial in the incoming wire length. Subsequent scalar operations run in polynomial
 time and space in the binary operand lengths. A sequence of scalar
 operations still needs bounds on intermediate lengths.
 
