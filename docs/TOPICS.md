@@ -645,6 +645,7 @@ include conversion from the other.
 | [Foundations.Arithmetic.Fraction](../Foundations/Arithmetic/Fraction.lean) | `Fraction.Fits.div_bound`, `Fraction.growth_bits` | Unreduced division uses b+c bits for b- and c-bit operands. [Total division](../Tests/Bits/Fractions.lean). |
 | [Algorithms.Matrix.DotProduct.Streaming.TapeDot](../Algorithms/Matrix/DotProduct/Streaming/TapeDot.lean) | `Bit.tapeDot` | Signed stream and six blank work tapes, ≤ 146(n+1)(b+⌈log₂(n+2)⌉)² ticks. |
 | [Computation.Bits.Compilation.RAM.SizeBound](../Computation/Bits/Compilation/RAM/SizeBound.lean) | `Wire.RAM.transfer`, `Wire.RAM.table_time` | Simulate a successful rational execution. The structural bound includes store lengths, wire sizes and execution length. [Wire examples](../Tests/Bits/Wire.lean). |
+| [Computation.Bits.Compilation.RAM.BinaryCell](../Computation/Bits/Compilation/RAM/BinaryCell.lean) | `Wire.RAM.Binary.step_polyTime`, `Wire.RAM.Binary.wire_step_polyTime`, `Wire.RAM.Binary.reduce_test` | Binary words, reduced rational arithmetic and conversion of framed unary cell inputs. [Tests](../Tests/Bits/BinaryCell.lean). |
 | [Algorithms.Matrix.DotProduct.Time](../Algorithms/Matrix/DotProduct/Time.lean) | `Wire.RAM.compiledDot`, `Wire.RAM.twoMachines` | Raw encoded vectors, time `dotTime n b` including lookup and halt. |
 
 ## Machine proofs

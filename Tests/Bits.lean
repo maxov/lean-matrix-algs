@@ -1,3 +1,4 @@
+import Tests.Bits.BinaryCell
 import Tests.Bits.Conditional
 import Tests.Bits.Controller
 import Tests.Bits.CutRAM
@@ -8,6 +9,7 @@ import Tests.Bits.Equations
 import Tests.Bits.Fractions
 import Tests.Bits.Moments
 import Tests.Bits.RationalMatrix
+import Tests.Bits.ReadCell
 import Tests.Bits.SDPBounded
 import Tests.Bits.SDPEquations
 import Tests.Bits.SDPFind

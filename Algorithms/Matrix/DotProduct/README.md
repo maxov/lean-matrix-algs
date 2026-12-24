@@ -37,6 +37,22 @@ ticks. Work tapes 2 and 3 hold the positive and negative accumulators in little-
 
 [Arithmetic.Fraction](../../../Foundations/Arithmetic/Fraction.lean) tracks unreduced integer numerators and positive denominators, including the total inverse convention at zero. Its size lemmas apply to the displayed arithmetic rules. Repeatedly squaring 2 for k steps needs 2^k + 1 numerator bits even with denominator one. A Frontier field cell has no such height bound.
 
+## Binary arithmetic
+
+[ReadCell](../../../Computation/Bits/Compilation/RAM/ReadCell.lean)
+parses one legacy unary cell and preserves the unread suffix.
+[BinaryCell](../../../Computation/Bits/Compilation/RAM/BinaryCell.lean)
+reduces its fraction and proves agreement of every word and field
+operation and comparison. The conversion cost is polynomial in the
+incoming wire length. Subsequent scalar operations run in polynomial
+time and space in the binary operand lengths. A sequence of scalar
+operations still needs bounds on intermediate lengths.
+
+The [ellipsoid proof](../../Solvers/Ellipsoid/README.md) supplies those
+bounds for an entire solver and uses Frontier's binary transducers
+directly. The general Wire dispatch theorem below retains its original
+unary input convention.
+
 ## Wire execution
 
 A [prefix code](../../../Computation/Bits/Compilation/Basic.lean) represents products by concatenation, and lists and unary naturals with a tag before each item and a final zero. A scan routes each bit to zero, one or two temporary tapes. Rewinding restores the selected values in order. [The compiler](../../../Computation/Bits/Compilation/Compiler/Control.lean) gives each fixed scan, branch and loop finitely many labels. The [transition proof](../../../Computation/Bits/Compilation/Compiler/Translate.lean) includes the final tag and all scratch-tape motion.
