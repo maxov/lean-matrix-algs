@@ -1,3 +1,4 @@
+import CslibFrontier.Languages.Probabilistic.QueryCount
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Probabilistic.PairSampler.Composition
 import CslibFrontier.Computability.Machines.Turing.MultiTape.ResourceBounds.Polynomial.Automation
@@ -9,6 +10,37 @@ open Cslib Turing Turing.MultiTapeTM
 
 variable {α β : Type} {e : α ↪ List Bool} {out : β ↪ List Bool}
 
+/-- The native semantics draws a bit at every live transition, including
+those that ignore it. Charge all these draws against the clock. -/
+private theorem coin_paths {k : ℕ} {State : Type} {x : List Bool}
+    (M : MultiTapePTM k Bool State) (n : ℕ) (cfg : MultiTapeMachine.Config k Bool State Empty x) :
+    let p := M.runFrom (ProbComp.uniform Bool) (fun e => e.elim) n cfg
+    p.IsQueryBounded n ∧ OracleComp.QueriesSatisfy (· = 1) p := by
+  induction n generalizing cfg with
+  | zero => exact ⟨.pure _ _,.pure _⟩
+  | succ n ih =>
+    dsimp only
+    rw [MultiTapePTM.runFrom_succ]
+    cases hs : cfg.tapes.state with
+    | none => exact ⟨.pure _ _,.pure _⟩
+    | some s =>
+      have cost : (ProbComp.uniform Bool).IsQueryBounded 1 :=
+        .liftBind 1 _ 0 (fun _ => .pure _ _)
+      have bit : OracleComp.QueriesSatisfy (· = 1) (ProbComp.uniform Bool) :=
+        (OracleComp.QueriesSatisfy.liftBind_iff).mpr ⟨rfl,fun _ => .pure _⟩
+      rw [Nat.add_comm n 1]
+      refine ⟨cost.bind ?_,bit.bind ?_⟩
+      · intro b
+        split
+        · exact (ih _).1
+        · rename_i op _ _
+          exact op.elim
+      · intro b
+        split
+        · exact (ih _).2
+        · rename_i op _ _
+          exact op.elim
+
 /-- A single machine for all inputs. The time bound certifies halting on
 every path. The space bound includes every prefix before halt. -/
 def SamplesInPolyTime (law : α → PMF (List Bool)) (input : α ↪ List Bool) : Prop :=
@@ -18,7 +50,10 @@ def SamplesInPolyTime (law : α → PMF (List Bool)) (input : α ↪ List Bool) 
       (∀ final ∈ (ProbComp.eval (M.runClosedConfigFrom (time a)
         (M.initialConfig (input a)))).support, final.tapes.state = none) ∧
       ProbComp.eval (M.runClosed (time a) (input a)) = law a ∧
-      M.toNTM.RunsInSpace (input a) (space a)
+      M.toNTM.RunsInSpace (input a) (space a) ∧
+      (M.runClosed (time a) (input a)).IsQueryBounded (time a) ∧
+      OracleComp.QueriesSatisfy (· = 1) (M.runClosed (time a) (input a)) ∧
+      ∀ y ∈ (law a).support, y.length ≤ time a
 
 /-- Frame the input, compute the exact coin count, generate unbiased
 bits and replay a deterministic algorithm. Both handoffs are charged. -/
@@ -47,10 +82,14 @@ theorem sample_polyTime {budget : α → ℕ} {f : α × List Bool → β}
     growth_poly
   · infer_instance
   · intro a
-    refine MultiTapePTM.comp_pairSampler_of_computesInTimeAndSpace prep replay
+    let M := MultiTapePTM.sampleAndReplay prep replay
+    have spec := MultiTapePTM.comp_pairSampler_of_computesInTimeAndSpace prep replay
       (budget := budget a) (y := e a) (tr := tr (width a)) (sr := sr (width a))
-      (f := fun w => out (f (a,w))) (hp a) ?_
-    intro w eq
-    simpa only [encProd_apply,encBits_apply,List.length_append,eq,width] using hr (a,w)
+      (f := fun w => out (f (a,w))) (hp a) (by
+        intro w eq
+        simpa only [encProd_apply,encBits_apply,List.length_append,eq,width] using hr (a,w))
+    have draw := coin_paths M (time a) (M.initialConfig (e a))
+    exact ⟨spec.1,spec.2.1,spec.2.2,draw.1,draw.2,fun y h =>
+      M.length_output_eval_runClosed_le (time a) (e a) y (spec.2.1.symm ▸ h)⟩
 
 end BitComplexity.Binary
