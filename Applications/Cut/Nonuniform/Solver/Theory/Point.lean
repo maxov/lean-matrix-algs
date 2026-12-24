@@ -10,6 +10,17 @@ variable {n : ℕ} (C D : Fin n → Fin n → ℚ)
 
 def point := (solve C D (bound C D) (precision C D)).getD 0
 
+/-- Even when the optimization hypotheses fail, the fallback matrix and
+all points read from the symmetric parameterization are symmetric. -/
+theorem point_symmetric (i j : Fin n) : point C D i j = point C D j i := by
+  unfold point solve
+  cases MatrixAlgorithms.SDP.System.maximize _ _ _ _ _ with
+  | none => rfl
+  | some z =>
+    simp only [Option.map_some,Option.getD_some,normalizeGram]
+    congr 1
+    simp [MatrixAlgorithms.SDP.Pattern.read,gram,add_comm]
+
 private theorem compare (hc : ∀ i j, 0 ≤ C i j) (hd : ∀ i j, 0 ≤ D i j)
     (hD : ∃ i j, i ≠ j ∧ 0 < D i j)
     (M : Fin n → Fin n → ℝ) (hf : matrixFeasible (realWeights D) M) :
