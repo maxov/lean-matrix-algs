@@ -1,0 +1,43 @@
+# Optimization using rational separation oracles
+
+Open `MatrixAlgorithms.Ellipsoid`. Supply a function on rational centers.
+Return `none` to accept and `some a` to cut. A [valid central cut](Theory/Basic.lean)
+keeps all target points on the nonpositive side of the central hyperplane.
+A zero normal can satisfy this contract only for an empty target.
+
+## Guarantees
+
+* [solve_sound](Theory/Run.lean) requires no geometric hypotheses.
+  A successful result passed the oracle. [solve_complete](Theory/Complete.lean)
+  requires positive dimension and a retained ball of radius ρ inside the
+  initial radius R. For R ≤ 2ᵇρ the budget is 2048d²(b+d+1) queries.
+  Timeout excludes such a ball. It leaves emptiness undecided.
+* [Weak optimization](Theory/Forward.lean) compares to centers whose entire
+  closed ε-ball lies in the target. Its output can lie ε outside the target.
+  See [Contracts](Theory/Contracts.lean) for the exact norms and allowances.
+* [Reverse reduction](Theory/Reverse.lean) uses an optimizer at ε/6 to
+  implement weak separation at ε. The proof uses a convex set inside a
+  ball of radius R and 4(R+ε) ≤ 2ᵇε. No inner radius is required.
+* [Strong optimization](Theory/Strong.lean) uses convexity, inner and outer
+  radii and an exact oracle. The output belongs to the target and compares
+  with every real competitor. A bound on objective spread can improve the
+  iteration budget.
+
+## Arithmetic
+
+The [grid](Theory/Grid.lean) approximates the normalized cut in coordinates
+of the current ellipsoid. Clearing its fixed denominator once per step
+gives a [common denominator](Theory/Size.lean) for the center and factor.
+No rounding of the factor is necessary. [Two preimages per axis](Theory/Interior.lean)
+give a determinant lower bound for any retained ball.
+
+[Binary execution](Binary/Solve.lean) takes a single polynomial-time oracle
+transducer across dimensions. It handles arbitrary lists and agrees with
+the mathematical oracle on dimension-correct inputs. Time and space cover
+the query, result, iteration and final output. Dimensions and the exponent b
+are unary. The radius and vector entries are reduced binary rationals.
+See the [binary regressions](../../../Tests/Bits/Ellipsoid.lean).
+
+The [GLS treatment of oracle reductions](https://www.mpi-inf.mpg.de/fileadmin/inf/d1/ellipsoid-lovasz.pdf)
+motivates the interfaces. The grid, constants and determinant proof are
+specific to this implementation.

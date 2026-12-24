@@ -1,0 +1,37 @@
+# Rational semidefinite programming
+
+Use `MatrixAlgorithms.SDP`. [Pencil](Theory/Pencil.lean) represents
+A₀ + ∑ xᵢ Aᵢ with symmetric rational data. A [System](Theory/Separation.lean)
+is a list of pencils with a common variable dimension and independent block
+orders. [Form.ge](Theory/Form.lean) turns a nonnegative affine expression
+into a scalar constraint. A rejected block supplies a negative quadratic
+form and therefore a cut valid for every real feasible point.
+
+[System.find](Theory/Find.lean) searches from coordinate bound B and margin r.
+Completeness needs a real witness in the box with each block at least rI,
+for r positive. The algorithm computes a radius using the sum of the
+absolute entries of the coefficient matrices. This is a sufficient
+conditioning hypothesis. A feasible problem can fail it.
+
+## Bounded certificates
+
+For a minimization problem on a box, [Certificate](Theory/Certificate.lean)
+records x, slack t ≥ 0, a PSD multiplier Y of trace at most S, and an
+additive gap. The lower bound minimizes the Lagrangian over the box and
+charges the absolute stationarity residuals. A large enough S ensures
+either t ≤ δ or a proof that the original constraints have no solution
+in the specified box. A shift by δI bounds a matrix violation. It gives
+no general distance bound to the feasible set.
+
+The [compact game](Theory/Game.lean) has a real saddle point even for an
+infeasible original pencil. The [joint constraints](Theory/Joint.lean)
+encode its penalized gap. [Repair](Theory/Repair.lean) uses a supplied
+strict rational point to obtain an exactly feasible rational vector.
+A general rational SDP need not have a rational feasible point. For
+example the PSD blocks with rows (2,x), (x,1) and (x,1), (1,x/2)
+together force x = √2.
+
+See [de Klerk and Vallentin](https://arxiv.org/pdf/1507.03549#page=2)
+for a related bounded-interior guarantee. The [binary encoding](Binary/Encoding.lean)
+stores the dimension and explicit coefficient tables. [Tests](../../../Tests/Bits/SDPOracle.lean)
+include empty blocks, a singular boundary and early rejection.

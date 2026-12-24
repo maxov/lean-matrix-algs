@@ -42,10 +42,19 @@ preparation, copies and output. Count precision and geometric bounds in bits.
 
 | Lane | Local commits | Checked result | Next step |
 |---|---|---|---|
-| Ellipsoid | `cab5336`, `c27cb3b`, `0fa1960` | Rounded direction, determinant bound, retained ball, common grid | Weak reductions and exact optimization |
-| Binary | `59b5815`, `25b6a66` | `Tests.Bits.Ellipsoid` and rational matrix clients | Price both reductions |
-| PSD | `97c4444`, `e725825`, `54dd429` | `Tests.Matrix.Separation` and `SeparationBinary` | Compose block oracles and eliminate affine equations |
-| SDP | `db2082b`, `c68fb4b` | Sion saddle, dual certificate and exact rational repair | Compile the joint constraints and bound their interior |
+| Ellipsoid | `cab5336`, `c27cb3b`, `0fa1960` | Rounded direction, determinant bound, retained ball, common grid | Finish automatic schedules and specialize to SDP |
+| Binary | `59b5815`, `25b6a66` | `Tests.Bits.Ellipsoid` and rational matrix clients | Compose automatic precision choices and price system setup |
+| PSD | `97c4444`, `e725825`, `54dd429` | `Tests.Matrix.Separation` and `SeparationBinary` | Use the block oracle and eliminate affine equations |
+| SDP | `db2082b`, `c68fb4b` | Sion saddle, dual certificate and exact rational repair | Prove strict margin of the joint system and compile |
+
+The full build and dependency audit passed at the first integration
+snapshot (65,754 declarations). The [forward](Algorithms/Solvers/Ellipsoid/Theory/Forward.lean)
+and [reverse](Algorithms/Solvers/Ellipsoid/Theory/Reverse.lean) reductions
+landed in `ac1c405` and `fc06a62`. The reverse construction uses an
+optimizer at ε/6 with a budget independent of the separation query.
+See `6bffd1c` for nested oracle costs, `772f0ff` for arbitrary block lists,
+`128cdb3` for searching with a margin, and `179e55b` for the first
+joint constraints. Sketch is continuing on `codex/sdp-maximize`.
 
 A central cut may return a zero normal only for an empty target. The
 geometric theorem needs no global outer bound if the retained ball is

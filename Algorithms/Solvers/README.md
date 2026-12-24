@@ -13,6 +13,8 @@ for just the mathematics, and [the iteration client](../../Tests/Solvers/Iterati
 | Accelerate a solve | [Chebyshev](Chebyshev/) uses two stored operators, a spectral interval and a relative tolerance. |
 | Minimize error over a Krylov subspace | [Conjugate gradient](ConjugateGradient/) solves consistent systems in at most rank(BA) iterations. |
 | Use a supplied factor | [Factor](Factorization/) applies a sequence of sparse edits. |
+| Optimize using separation | [Ellipsoid](Ellipsoid/) uses rational central cuts and proves geometric and binary complexity guarantees separately. |
+| Check affine matrix constraints | [SDP](SDP/) provides rational pencils, a separation oracle and a feasibility search. |
 | Solve a box-simplex game | [BoxSimplex](BoxSimplex/) bounds the primal-dual gap under controlled exponential errors. |
 | Optimize on a box | [Projected](ProjectedGradient/) computes a step count from an accuracy request. |
 

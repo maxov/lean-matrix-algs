@@ -7,8 +7,10 @@ import Tests.Solvers.ConjugateGradient
 import Tests.Solvers.ConjugateGradientRAM
 import Tests.Solvers.Convergence
 import Tests.Solvers.Dense
+import Tests.Solvers.Ellipsoid
 import Tests.Solvers.Factor
 import Tests.Solvers.Iteration
 import Tests.Solvers.Normal
 import Tests.Solvers.Preconditioned
 import Tests.Solvers.Projected
+import Tests.Solvers.SDP

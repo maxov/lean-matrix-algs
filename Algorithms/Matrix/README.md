@@ -12,6 +12,7 @@ For focused imports, see the [topic index](../../docs/TOPICS.md#vectors-and-orde
 | Process a vector | [Vector](Vector/) covers binary kernels, scalar compilation, reductions and pipelines. [Indexed](Indexed/) handles gathers and scatter-adds. [Order](Order/) handles sorting and medians. |
 | Reuse data across iterations | [Workspace](Workspace/) stores vectors and packed matrices on disjoint pages. It provides [operator calls](Workspace/Operator.lean), [pointwise updates](Workspace/Pointwise.lean), [counted loops](Workspace/Counter.lean) and [vector output](Workspace/Return.lean). |
 | Choose a matrix layout | Use [COO](Sparse/) for coordinate lists, [Dense](Dense/) for length-prefixed rows or [RowMajor](RowMajor/) for one contiguous table. |
+| Separate a matrix | [Separation](Separation/) checks positive semidefiniteness over the reals and returns a rational negative witness. The [binary implementation](Separation/Binary/Work.lean) uses a uniform multitape machine. |
 | Compare bit costs | [DotProduct](DotProduct/) compares a streaming tape algorithm with a compiled RAM program. |
 | Estimate a trace | [Dense.SampleTrace](RowMajor/SampleTrace.lean) proves unbiased estimation from a single uniformly chosen diagonal entry, including rejection, random generation and halt. |
 | Compose and query | [Operator](Operator/) contains [leaf families](Operator/Family.lean), [plans](Operator/Plans.lean) and a persistent [service](Operator/Service.lean). The [internal modules](Operator/Internal/) implement register and stack conventions. |

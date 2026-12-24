@@ -8,6 +8,8 @@ import Tests.Matrix.JohnsonLindenstrauss
 import Tests.Matrix.Operator.Composite
 import Tests.Matrix.Operator.Service
 import Tests.Matrix.Operator.Shared
+import Tests.Matrix.Separation
+import Tests.Matrix.SeparationBinary
 import Tests.Matrix.Product.Bilinear
 import Tests.Matrix.Product.Dense
 import Tests.Matrix.Product.DenseCases

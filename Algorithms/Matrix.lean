@@ -39,6 +39,7 @@ import Algorithms.Matrix.RowMajor.Backfill
 import Algorithms.Matrix.RowMajor.SampleTrace
 import Algorithms.Matrix.RowMajor.Trace
 import Algorithms.Matrix.RowMajor.Transfer
+import Algorithms.Matrix.Separation.Binary.Work
 import Algorithms.Matrix.Sparse
 import Algorithms.Matrix.Theory
 import Algorithms.Matrix.Vector

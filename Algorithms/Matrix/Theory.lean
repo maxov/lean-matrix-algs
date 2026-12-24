@@ -2,7 +2,6 @@ import Algorithms.Matrix.Core.Theory.Pseudoinverse
 import Algorithms.Matrix.Core.Theory.RationalVector
 import Algorithms.Matrix.Dense.Theory
 import Algorithms.Matrix.DotProduct.Theory
-import Algorithms.Matrix.Elimination.Theory.GaussJordan
 import Algorithms.Matrix.Elimination.Theory.Rank
 import Algorithms.Matrix.Freivalds.Theory
 import Algorithms.Matrix.JohnsonLindenstrauss.Theory.Dimension
@@ -14,6 +13,7 @@ import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Order.Theory.Packed
 import Algorithms.Matrix.Order.Theory.Padding
 import Algorithms.Matrix.Order.Theory.Tournament
+import Algorithms.Matrix.Separation.Theory.Height
 import Algorithms.Matrix.Sparse.Theory.Compress
 import Algorithms.Matrix.Sparse.Theory.NonnegativeStream
 import Algorithms.Matrix.Sparse.Theory.OwnerScan

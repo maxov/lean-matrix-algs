@@ -29,8 +29,8 @@ flowchart LR
 | [Algorithms.Streams](../Algorithms/Streams/README.md) | 7 | Computation |
 | [Algorithms.Structures](../Algorithms/Structures/README.md) | 91 | Foundations, Computation |
 | [Algorithms.Numerics](../Algorithms/Numerics/README.md) | 12 | Foundations, Computation |
-| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 330 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
-| [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 81 | Foundations, Computation, Algorithms.Matrix |
+| [Algorithms.Matrix](../Algorithms/Matrix/README.md) | 347 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures |
+| [Algorithms.Solvers](../Algorithms/Solvers/README.md) | 120 | Foundations, Computation, Algorithms.Matrix |
 | [Algorithms.Graph](../Algorithms/Graph/README.md) | 753 | Foundations, Computation, Algorithms.Streams, Algorithms.Structures, Algorithms.Matrix, Algorithms.Solvers |
 | [Algorithms.Laplacian](../Algorithms/Laplacian/README.md) | 381 | Foundations, Computation, Algorithms.Numerics, Algorithms.Matrix, Algorithms.Solvers, Algorithms.Graph |
 | [Algorithms.Cut.Common](../Algorithms/Cut/Common/README.md) | 4 | None |
