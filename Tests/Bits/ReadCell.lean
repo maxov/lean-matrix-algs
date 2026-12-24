@@ -10,10 +10,10 @@ example : readWithRest [false,true,false,true,true,false,true,false,false,true] 
 example : readPrefix [] = (false,0,(0,0),0) := by decide +kernel
 example : readPrefix [true,false,true,true] = (true,0,(2,0),0) := by decide +kernel
 
-example (a b : Cell) : readWithRest (encode a ++ encode b) = (a,encode b) :=
+theorem neighboring_cells (a b : Cell) : readWithRest (encode a ++ encode b) = (a,encode b) :=
   readWithRest_append _ _
 
-example : ComputableInPolyTime (fun c : Cell => c.2.2.1.2) encWire encNat :=
+theorem negativePart_polyTime : ComputableInPolyTime (fun c : Cell => c.2.2.1.2) encWire encNat :=
   ofWire_polyTime.snd'.snd'.fst'.snd'
 
 end BitComplexity.Wire.RAM.Cell

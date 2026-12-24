@@ -14,9 +14,9 @@ open Turing.MultiTapeTM
 #guard step .wordMod (word (2^512+5)) (word (2^256)) == word 5
 #guard test .lt (field (-1/3)) (field (-1/4))
 
-example : ComputableInPolyTime (fun p : Cell × Cell => reduce (scalar .mul p.1 p.2))
+theorem multiply_polyTime : ComputableInPolyTime (fun p : Cell × Cell => reduce (scalar .mul p.1 p.2))
     (encProd Cell.encWire Cell.encWire) enc := wire_step_polyTime .mul
-example : ComputableInPolyTime (fun p : Cell × Cell => RAM.compare .wordLt p.1 p.2)
+theorem compareWords_polyTime : ComputableInPolyTime (fun p : Cell × Cell => RAM.compare .wordLt p.1 p.2)
     (encProd Cell.encWire Cell.encWire) encBool := wire_test_polyTime .wordLt
 
 end Tests.Bits.BinaryCell
