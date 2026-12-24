@@ -13,6 +13,7 @@ import Algorithms.Matrix.Order.Theory.Nonzero
 import Algorithms.Matrix.Order.Theory.Packed
 import Algorithms.Matrix.Order.Theory.Padding
 import Algorithms.Matrix.Order.Theory.Tournament
+import Algorithms.Matrix.Rational.Theory.EquationBounds
 import Algorithms.Matrix.Separation.Theory.Height
 import Algorithms.Matrix.Sparse.Theory.Compress
 import Algorithms.Matrix.Sparse.Theory.NonnegativeStream

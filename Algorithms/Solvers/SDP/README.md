@@ -35,3 +35,22 @@ See [de Klerk and Vallentin](https://arxiv.org/pdf/1507.03549#page=2)
 for a related bounded-interior guarantee. The [binary encoding](Binary/Encoding.lean)
 stores the dimension and explicit coefficient tables. [Tests](../../../Tests/Bits/SDPOracle.lean)
 include empty blocks, a singular boundary and early rejection.
+
+## Choosing the guarantee
+
+* [Pencil.bounded](Theory/Solve.lean) minimizes a linear objective over a
+  pencil in a box of radius R > 0. Supply positive tolerances ε for the
+  objective and δ for the matrix shift. The output includes the primal
+  vector, nonnegative shift and PSD multiplier. [Binary.minimize_polyTime](Binary/Solve.lean)
+  covers a uniform binary transducer from explicit tables through output.
+  The result is an existence proof of polynomial bounds. It does not give
+  a practical runtime estimate.
+* [Pencil.exactPoint](Theory/Solve.lean) requires a rational point with
+  shift margin σ > 0 inside the box. It achieves true feasibility and an
+  additive dual gap of at most ε.
+* [Equations.maximize](Theory/Relative.lean) accepts multiple blocks,
+  equality constraints and an inner ball within those equations. The
+  caller needs the radii only. The [binary proof](Binary/Relative.lean)
+  includes [Bareiss elimination](../../Matrix/Rational/Theory/Equations.lean)
+  and a bound on the expansion of the parameterization.
+  See the [graph clients](../../../Applications/SDP/README.md).

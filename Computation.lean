@@ -16,6 +16,7 @@ import Computation.Algebraic.SetSlice
 import Computation.Algebraic.Stride
 import Computation.Algebraic.WordProduct
 import Computation.Bits.Compilation.RAM.FirstCell
+import Computation.Bits.Rational
 import Computation.IntegerSearch.FieldBits
 import Computation.IntegerSearch.Floor
 import Computation.IntegerSearch.Quantize

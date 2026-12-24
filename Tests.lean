@@ -5,6 +5,7 @@ import Tests.Graph
 import Tests.Laplacian
 import Tests.Solvers
 import Tests.Matrix
+import Tests.SDP
 import Tests.Cut.Nonuniform
 import Tests.Cut.Uniform
 

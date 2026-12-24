@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Dependency order. Keep the single pure entry point separate from subject roots.
 SUBJECTS = ("Foundations", "Computation", "Algorithms.Streams", "Algorithms.Structures",
             "Algorithms.Numerics", "Algorithms.Matrix", "Algorithms.Solvers", "Algorithms.Graph",
-            "Algorithms.Laplacian", "Algorithms.Cut.Common", "Applications.Discrepancy", "Applications.Cut")
+            "Algorithms.Laplacian", "Algorithms.Cut.Common", "Applications.Discrepancy", "Applications.Cut", "Applications.SDP")
 PUBLIC_TOPICS = ("Foundations.Probability", "Foundations.Sequence", "Foundations.Optimization",
                  "Computation.Parameters", "Computation.Record",
                  "Algorithms.Structures.Sequence", "Algorithms.Structures.Traversal")
@@ -18,7 +18,7 @@ TOPICS = (*PUBLIC_TOPICS, *("Algorithms." + name for name in (
     "Solvers.Richardson", "Graph.Energy", "Graph.Congestion", "Graph.DynamicForest",
     "Graph.FairFlow", "Laplacian.Results")))
 PURE_SUBJECTS = ("Algorithms.Matrix", "Algorithms.Solvers", "Algorithms.Graph",
-                 "Algorithms.Laplacian", "Applications.Discrepancy", "Applications.Cut")
+                 "Algorithms.Laplacian", "Applications.Discrepancy", "Applications.Cut", "Applications.SDP")
 THEORY = ("Algorithms.Matrix.DotProduct", "Applications.Cut.Uniform", "Applications.Cut.Nonuniform",
           "Algorithms.Graph.Congestion", "Algorithms.Graph.DynamicForest", "Algorithms.Graph.FairFlow",
           *PURE_SUBJECTS)

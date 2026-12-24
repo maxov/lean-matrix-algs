@@ -10,6 +10,7 @@ import Algorithms.Laplacian
 import Algorithms.Cut.Common
 import Applications.Discrepancy
 import Applications.Cut
+import Applications.SDP
 import Theory
 import Tests
 import Examples
@@ -24,7 +25,7 @@ run_cmd do
   let roots := #[`Foundations, `Computation, `Algorithms.Streams,
     `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
     `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
-    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut, `Applications.SDP,
     `Theory, `Tests, `Examples]
   let owner (mod : Name) := roots.find? (·.isPrefixOf mod)
   let theory (mod : Name) := (`Foundations).isPrefixOf mod ||
@@ -41,6 +42,7 @@ run_cmd do
     (dst == `Algorithms.Matrix && #[`Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
       `Applications.Discrepancy, `Applications.Cut].contains src) ||
     (src == `Algorithms.Laplacian && #[`Algorithms.Graph, `Algorithms.Solvers].contains dst) ||
+    (src == `Applications.SDP && #[`Algorithms.Solvers, `Algorithms.Matrix].contains dst) ||
     (src == `Applications.Cut && #[`Algorithms.Graph, `Algorithms.Laplacian, `Algorithms.Cut.Common].contains dst)
   let internalModule (mod : Name) :=
     (`Algorithms.Matrix.Operator.Internal).isPrefixOf mod ||

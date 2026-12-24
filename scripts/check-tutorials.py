@@ -29,7 +29,7 @@ NAMESPACES = {
     "Algorithms.Matrix": "MatrixAlgorithms", "Algorithms.Solvers": "MatrixAlgorithms",
     "Algorithms.Graph": "GraphAlgorithms", "Algorithms.Laplacian": "GraphAlgorithms",
     "Applications.Discrepancy": "MatrixDiscrepancy", "Applications.Cut.Nonuniform": "SC",
-    "Applications.Cut": "UniformCut",
+    "Applications.Cut": "UniformCut", "Applications.SDP": "MatrixAlgorithms.SDP",
 }
 
 
@@ -103,6 +103,7 @@ def public_examples():
         "Algorithms.Laplacian": ["Laplacian.solve", "Laplacian.LowDegree.factor_sparse"],
         "Applications.Discrepancy": ["MatrixDiscrepancy.signing_operatorNorm"],
         "Applications.Cut": ["UniformCut.RAM.reference", "SC.Tapes.reduction"],
+        "Applications.SDP": ["MatrixAlgorithms.SDP.MaxCut.solve_spec", "MatrixAlgorithms.SDP.Theta.solve_spec"],
         "Theory": ["MatrixAlgorithms.Richardson.convergence", "SC.graph_integrality_gap"],
     }
     expected = {root for lib in PACKAGE["lean_lib"] if lib["name"] not in ("Tests", "Examples")

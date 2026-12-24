@@ -15,6 +15,7 @@ operation it exercises. No production library imports this library.
 | [Foundations](Foundations/) | [Sampling contracts](Foundations/Sampling.lean) |
 | [Matrix](Matrix/) | [Vector reductions](Matrix/Vector/Reduction.lean), [operators](Matrix/Operator/Composite.lean), [Freivalds](Matrix/Randomized.lean) |
 | [Solvers](Solvers/) | [Iteration](Solvers/Iteration.lean) and [preconditioning](Solvers/Preconditioned.lean) |
+| [SDP](SDP/) | [Graph relaxations](SDP/Graph.lean) |
 | [Laplacian](Laplacian/) | [Online solver and pivot tests](Laplacian/Online.lean) |
 | [Graph](Graph/) | [Sparse products](Graph/Edges.lean) and [energy](Graph/Energy.lean) |
 | [Bits](Bits/) | [Fraction sizes](Bits/Fractions.lean) and [streaming](Bits/Streaming.lean) |

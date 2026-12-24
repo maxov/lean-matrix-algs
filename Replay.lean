@@ -14,12 +14,12 @@ def main (args : List String) : IO Unit := do
   let roots := #[`Foundations, `Computation, `Algorithms.Streams,
     `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
     `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
-    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut, `Applications.SDP,
     `Theory, `Tests, `Examples]
   let targets := #[`Foundations, `Computation, `Streams,
     `Structures, `Numerics, `Matrix,
     `Solvers, `Graph, `Laplacian,
-    `Common, `Discrepancy, `Cut,
+    `Common, `Discrepancy, `Cut, `SDP,
     `Theory, `Tests, `Examples]
   let target := args.headD "all"
   let imports := if target == "all" then roots

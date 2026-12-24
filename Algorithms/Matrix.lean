@@ -31,6 +31,7 @@ import Algorithms.Matrix.Order.MaskedSplit
 import Algorithms.Matrix.Order.MedianAt
 import Algorithms.Matrix.Order.MedianTail
 import Algorithms.Matrix.Order.SplitOrder
+import Algorithms.Matrix.Rational.Binary.Equations
 import Algorithms.Matrix.Rational.Pair
 import Algorithms.Matrix.Rational.Product
 import Algorithms.Matrix.RowMajor.Arithmetic

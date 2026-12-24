@@ -18,7 +18,7 @@ def main (args : List String) : IO Unit := do
   let libs := #[`Foundations, `Computation, `Algorithms.Streams,
     `Algorithms.Structures, `Algorithms.Numerics, `Algorithms.Matrix,
     `Algorithms.Solvers, `Algorithms.Graph, `Algorithms.Laplacian,
-    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut,
+    `Algorithms.Cut.Common, `Applications.Discrepancy, `Applications.Cut, `Applications.SDP,
     `Theory, `Tests, `Examples]
   let math := args.contains "--math"
   let tests := args.contains "--tests"
