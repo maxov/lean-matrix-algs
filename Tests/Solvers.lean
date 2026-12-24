@@ -14,3 +14,4 @@ import Tests.Solvers.Normal
 import Tests.Solvers.Preconditioned
 import Tests.Solvers.Projected
 import Tests.Solvers.SDP
+import Tests.Solvers.SDPCertificate

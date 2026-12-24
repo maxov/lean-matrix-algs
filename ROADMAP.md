@@ -40,36 +40,37 @@ preparation, copies and output. Count precision and geometric bounds in bits.
 
 ## Evidence on the integration branch
 
-| Lane | Local commits | Checked result | Next step |
-|---|---|---|---|
-| Ellipsoid | `cab5336`, `c27cb3b`, `0fa1960` | Rounded direction, determinant bound, retained ball, common grid | Finish automatic schedules and specialize to SDP |
-| Binary | `59b5815`, `25b6a66` | `Tests.Bits.Ellipsoid` and rational matrix clients | Compose automatic precision choices and price system setup |
-| PSD | `97c4444`, `e725825`, `54dd429` | `Tests.Matrix.Separation` and `SeparationBinary` | Use the block oracle and eliminate affine equations |
-| SDP | `db2082b`, `c68fb4b` | Sion saddle, dual certificate and exact rational repair | Prove strict margin of the joint system and compile |
+The first snapshot at `cda595d` passed `bash scripts/verify.sh` with
+65,754 declarations audited, 589 focused imports and fresh replay of
+2,901 local modules. Later commits still require the same gate.
 
-The full build and dependency audit passed at the first integration
-snapshot (65,754 declarations). The [forward](Algorithms/Solvers/Ellipsoid/Theory/Forward.lean)
-and [reverse](Algorithms/Solvers/Ellipsoid/Theory/Reverse.lean) reductions
-landed in `ac1c405` and `fc06a62`. The reverse construction uses an
-optimizer at ε/6 with a budget independent of the separation query.
-See `6bffd1c` for nested oracle costs, `772f0ff` for arbitrary block lists,
-`128cdb3` for searching with a margin, and `179e55b` for the first
-joint constraints. Sketch is continuing on `codex/sdp-maximize`.
-
-A central cut may return a zero normal only for an empty target. The
-geometric theorem needs no global outer bound if the retained ball is
-inside the initial ellipsoid. The binary iteration theorem assumes a
-uniform implementation of the oracle on lists. Its state bound is
-independent of the magnitudes of the normals. The saddle proof constructs
-a real solution of the **penalized** game. A rational output requires the
-separate interior and execution proofs.
+| Lane | Selected local commits | Evidence |
+|---|---|---|
+| Ellipsoid | `cab5336`, `c27cb3b`, `0fa1960`, `6bffd1c` | Factored update, determinant, retained ball, oracle and fraction costs |
+| Weak reductions | `ac1c405`, `fc06a62`, `26535c4`, `e359a3c` | Both directions in binary, including the precision schedule |
+| Separation | `97c4444`, `e725825`, `54dd429`, `772f0ff` | Rational negative witnesses, zero pivots and lists of blocks |
+| SDP | `8ff61c7`, `09e8597`, `82a33c7`, `c84ced8`, `71d2161` | Relative interior, exact repair, bounded residuals and binary checking |
+| Graph SDPs | `eb5d0e6`, `5e2463e` | MaxCut and theta bounds with derived parameters |
+| Moments | `34b2395`, `5a8ac75` | Explicit supports or a fixed level, including support generation |
+| NonuniformCut | `bbfe9a6`, `007c555`, `c531197`, `feff2aa` | Point, height, factorization, sufficient coins and binary scores |
 
 ## Integration
 
-The baseline is verified. All four new lanes are in progress. Cross-review
-proofs, refresh generated roots and import maps, run focused tests and run
-`bash scripts/verify.sh` for the full build, audits and fresh kernel replay
-before accepting each integrated milestone. Keep commits local.
+A failed ellipsoid search excludes a retained ball. Only a separate
+certificate proves infeasibility in the box. The bounded affine guarantee
+keeps the equations exact and controls both block shifts and box overflow.
+It makes no claim about distance to the feasible set. Binary polynomial
+bounds cover encoded inputs and do not estimate practical running time.
+
+Sketch on `codex/sdp-factor` is proving the free-cut search, then an
+implicit client. Spectral on `codex/sdp-affine` is pricing threshold
+selection. Routing on `codex/sdp-round` is composing trials with that
+selection. Routing independently reviewed the game, graph clients,
+Gaussian comparison, point and factorization. The supervisor is combining
+the binary preparation and replay machines with Frontier's native fair-bit
+sampler, including both transfers, then checking the output distribution.
+Cross-review remaining clients, refresh roots and import maps and rerun
+`bash scripts/verify.sh` on the integrated commit. Keep all commits local.
 
 ## Backlog after the general solver
 

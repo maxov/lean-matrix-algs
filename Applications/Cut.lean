@@ -1,4 +1,8 @@
 import Applications.Cut.Nonuniform
+import Applications.Cut.Nonuniform.Solver.Binary.Accuracy
+import Applications.Cut.Nonuniform.Solver.Binary.Factor.Work
+import Applications.Cut.Nonuniform.Solver.Binary.Round.Tape
+import Applications.Cut.Nonuniform.Solver.Binary.Select.Cost
 import Applications.Cut.Theory
 import Applications.Cut.Uniform
 import Applications.Cut.Uniform.Reference.Scheduled

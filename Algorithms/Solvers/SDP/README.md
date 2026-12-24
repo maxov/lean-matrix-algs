@@ -54,3 +54,16 @@ include empty blocks, a singular boundary and early rejection.
   includes [Bareiss elimination](../../Matrix/Rational/Theory/Equations.lean)
   and a bound on the expansion of the parameterization.
   See the [graph clients](../../../Applications/SDP/README.md).
+* [Equations.bounded](Theory/Bounded.lean) handles an arbitrary list of
+  blocks and affine equations in a box of radius R ≥ 0. For positive ε
+  and δ, the answer either proves infeasibility within the box or gives an
+  exact solution of the equations with a common slack t in [0, δ]. The
+  box can expand to R + t and each PSD block can shift by tI. Compare the
+  objective against all exact feasible points in the original box. At
+  R = 0 the algorithm checks the origin exactly.
+
+[Check](Theory/Check.lean) verifies independently proposed gap and
+infeasibility witnesses for a pencil. For the affine solver use
+[inspect](Binary/Inspect.lean) with the same encoded task as the
+solver. [Tests](../../../Tests/Bits/SDPBounded.lean) exercise both valid
+and invalid witnesses.

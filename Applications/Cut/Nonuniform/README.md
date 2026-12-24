@@ -6,7 +6,7 @@ For a pair of [weighted edge lists](../../../Algorithms/Graph/Basic/Theory.lean)
 
 [Relaxation/Graph.lean](Relaxation/Theory/Graph.lean) uses the sparse matrix representation to sum parallel entries in their stored orientation. The theorem `SC.graph_cut_cost` identifies the ordered-pair cost with `GraphAlgorithms.Cut.capacity`. With a supplied membership vector, [`SC.graph_cut_work`](Score/Graph.lean) gives O(m + 1) on Frontier. For a subroutine call, `SC.graph_cut_spec` handles every side, including an empty or full side. It accepts a destination in register 11 and writes only that cell in at most $17m + 13$ instructions. This includes initializing two registers that are already zero on a fresh machine. The block leaves the pointer ready to return. A standalone halt adds one instruction.
 
-The main proofs are [Relaxation.Gap](Relaxation/Theory/Gap.lean), [Embedding.Euclidean](Embedding/Theory/Euclidean.lean), [Rounding.Tape](Rounding/Theory/Tape.lean) and [Reduction.EndToEnd](Reduction/Theory/EndToEnd.lean). The gap proof needs no SDP solver. The executable reduction takes a certified rational matrix when no zero-cost cut exists.
+The main proofs are [Relaxation.Gap](Relaxation/Theory/Gap.lean), [Embedding.Euclidean](Embedding/Theory/Euclidean.lean), [Rounding.Tape](Rounding/Theory/Tape.lean) and [Reduction.EndToEnd](Reduction/Theory/EndToEnd.lean). The gap proof needs no SDP solver. Use [Solver](Solver/) to compute the rational matrix from the two weight tables.
 
 ## Source map
 
@@ -139,7 +139,7 @@ For a new instance, use rational capacities and demands on a finite, linearly or
 
 1. Call `SC.freeCut C D`. A returned component is an optimal cut of zero cost.
 2. If there is no such cut, the required solver tolerance is `SC.tolerance C D`. It is the minimum of 1 and the positive capacities, divided by total demand. [Relaxation.Zero](Relaxation/Theory/Zero.lean) proves this is a lower bound on the SDP value by applying coarea to distance from each demand endpoint.
-3. Provide a symmetric rational PSD matrix $Q$ with exact triangles, $D[d_Q]=1$ and objective at most the real SDP value plus this tolerance. This is the specification `SC.SolverPoint C D Q`. The library does not solve the SDP.
+3. Use `Q := SC.Solver.point C D` for vertices indexed by `Fin n`. The [point theorem](Solver/Theory/Point.lean) gives a symmetric rational PSD matrix $Q$ with exact triangles, $D[d_Q]=1$ and objective at most the real SDP value plus this tolerance. This is the specification `SC.SolverPoint C D Q`.
 4. Supply independent fair bits as `w : Fin m → Fin (SC.tapeLength Q) → Bool`. Call `SC.run C D Q w` for the combined procedure or `SC.fromBits Q C D w` for rounding alone. A trial without an admissible threshold returns the empty set. The best-trial routine discards such a failure whenever it has a positive-demand alternative.
 
 In the three-vertex path example the capacities on the two edges are 1 and 4. The demand is one unit between the endpoints. The optimum cuts off vertex 0. On the unnormalized path Gram matrix the three all-positive bits give scores $0,1/64,1/32$. The sweep returns $\{1,2\}$. Switching one coordinate sign makes the endpoints tie, so no threshold has positive demand. The example checks both outcomes.
@@ -158,4 +158,4 @@ lake env lean -DwarningAsError=true Audit.lean
 
 For a focused build including the examples, use `lake build Applications.Cut.Nonuniform Tests.Cut.Nonuniform`.
 
-**Scope.** This is a discrete variant of the smoothing proof, with finite sign averages and discrete radius grids. It does not formalize the Gaussian coupling, the stronger random-zero-set statements, or the matching lower bound. The formalization covers existence of a rational solver point, pivot size, grid compression, generation of a finite tape and the success guarantee for the executed rounding algorithm. The SDP optimization algorithm, a polynomial bound on the size of its returned point in the original graph input, and a complete bit-operation count for the code remain outside the formalization. Randomness comes from Frontier’s fair-bit oracle.
+**Scope.** This is a discrete variant of the smoothing proof, with finite sign averages and discrete radius grids. It does not formalize the Gaussian coupling, the stronger random-zero-set statements, or the matching lower bound. The [binary solver](Solver/Binary/Accuracy.lean) computes the required point, an entry bit bound and a sufficient coin allocation from the weights and confidence parameter. The analytic compression of a competitor in [Cap](Solver/Theory/Cap.lean) bounds the search without computing real exponentials. The older rational RAM estimates above cover separately initialized calls.

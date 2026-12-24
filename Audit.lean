@@ -98,7 +98,9 @@ run_cmd do
       -- Maximum flow specializes the general sparse box-simplex solver.
       let saddle := (`Algorithms.Graph.MaxFlow).isPrefixOf mod &&
         (`Algorithms.Solvers.BoxSimplex).isPrefixOf dep
-      if !uses src dst && !saddle then
+      let cutSolver := (`Applications.Cut.Nonuniform.Solver).isPrefixOf mod &&
+        (`Algorithms.Solvers.SDP).isPrefixOf dep
+      if !uses src dst && !saddle && !cutSolver then
         throwError "Unexpected dependency from {mod} to {dep}"
       if src == `Applications.Cut && dst == src then
         for branch in #[`Applications.Cut.Uniform, `Applications.Cut.Nonuniform] do

@@ -1,7 +1,9 @@
 import Tests.Cut.Nonuniform.Batch
+import Tests.Cut.Nonuniform.BinaryFactor
 import Tests.Cut.Nonuniform.Components
 import Tests.Cut.Nonuniform.Digits
 import Tests.Cut.Nonuniform.Gram
+import Tests.Cut.Nonuniform.GramSolver
 import Tests.Cut.Nonuniform.Grid
 import Tests.Cut.Nonuniform.Mesh
 import Tests.Cut.Nonuniform.Projection

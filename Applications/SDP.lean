@@ -1,3 +1,4 @@
+import Applications.SDP.Binary.Moments.Solve
 import Applications.SDP.Binary.Work
 import Applications.SDP.Theory
 
