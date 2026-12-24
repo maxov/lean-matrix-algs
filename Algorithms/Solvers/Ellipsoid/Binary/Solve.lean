@@ -28,14 +28,19 @@ theorem reachable {q : Query} {oracle : Oracle d}
       | some a => exact ⟨false, e.step a, k+1, Nat.succ_le_succ hk, hb.step _, rfl⟩
     · exact ⟨true, e, k, hk.step, hb, advance_done _ _⟩
 
+theorem length_bounded_pack {R : ℚ} {e : State d} {k N : ℕ}
+    (done : Bool) (hb : e.Bounded R k) (hk : k ≤ N) :
+    (encData (pack done e)).length ≤ stateBits d (entryBits R d (radix d) N) :=
+  length_pack_le done e _
+    (fun j => length_entry_le hk (hb.1 j).1 (hb.1 j).2)
+    (fun j l => length_entry_le hk (hb.2 j l).1 (hb.2 j l).2)
+
 theorem length_iterate_le {q : Query} {oracle : Oracle d}
     (hq : ∀ z, q (List.ofFn z) = (oracle z).map List.ofFn) (R : ℚ) {i N : ℕ} (hi : i ≤ N) :
     (encData ((advance q)^[i] (start d R))).length ≤ stateBits d (entryBits R d (radix d) N) := by
   obtain ⟨done,e,k,hk,hb,he⟩ := reachable hq R i
   rw [he]
-  exact length_pack_le done e _
-    (fun j => length_entry_le (hk.trans hi) (hb.1 j).1 (hb.1 j).2)
-    (fun j l => length_entry_le (hk.trans hi) (hb.2 j l).1 (hb.2 j l).2)
+  exact length_bounded_pack done hb (hk.trans hi)
 
 /-- Each coordinate of a returned point has polynomial bit length, including
 its sign and reduced denominator. The bound also applies to early acceptance. -/
