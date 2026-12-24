@@ -8,6 +8,15 @@ an independent optimizer for the reverse reduction. -/
 namespace Tests.Ellipsoid
 open MatrixAlgorithms.Ellipsoid
 
+/-- The retained-ball guarantee uses a quadratic budget at any fixed scale. -/
+example {d b : ℕ} {R : ℚ} {ρ : ℝ} {K : (Fin d → ℝ) → Prop}
+    {v : Fin d → ℝ} {oracle : Oracle d}
+    (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
+    (scale : (R:ℝ) ≤ 2^b * ρ) (sep : Separates oracle K)
+    (inside : ∀ x, (x-v) ⬝ᵥ (x-v) ≤ ρ^2 → K x ∧ x ⬝ᵥ x ≤ (R:ℝ)^2) :
+    ∃ c, solve oracle R (2048 * d * d * (b + 1)) = some c :=
+  solve_complete hd pos rp scale sep inside
+
 #guard tick 10 25 3 == 6
 #guard direction ![-3,4] 0 == -307/512
 #guard direction ![-3,4] 1 == 409/512

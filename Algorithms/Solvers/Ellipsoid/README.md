@@ -10,7 +10,7 @@ A zero normal can satisfy this contract only for an empty target.
 * [solve_sound](Theory/Run.lean) requires no geometric hypotheses.
   A successful result passed the oracle. [solve_complete](Theory/Complete.lean)
   requires positive dimension and a retained ball of radius ρ inside the
-  initial radius R. For R ≤ 2ᵇρ the budget is 2048d²(b+d+1) queries.
+  initial radius R. For R ≤ 2ᵇρ the budget is 2048d²(b+1) queries.
   Timeout excludes such a ball. It leaves emptiness undecided.
 * [Weak optimization](Theory/Forward.lean) compares to centers whose entire
   closed ε-ball lies in the target. Its output can lie ε outside the target.
@@ -28,8 +28,16 @@ A zero normal can satisfy this contract only for an empty target.
 The [grid](Theory/Grid.lean) approximates the normalized cut in coordinates
 of the current ellipsoid. Clearing its fixed denominator once per step
 gives a [common denominator](Theory/Size.lean) for the center and factor.
-No rounding of the factor is necessary. [Two preimages per axis](Theory/Interior.lean)
-give a determinant lower bound for any retained ball.
+No rounding of the factor is necessary.
+
+The [determinant bound](Theory/Interior.lean) is sharp. If the ellipsoid
+with positive-determinant factor F contains a ball of radius ρ, every unit
+vector w has a preimage of ρw under F of norm at most one. Take half the
+difference of preimages of opposite points in the ball to cancel the center.
+Repeating this argument on each axis yields a matrix U with column norms
+at most one and FᵏU = ρᵏI. Thus (ρᵈ / det F)ᵏ ≤ d! for every k, forcing
+det F ≥ ρᵈ. These preimages only enter the proof. The solver uses fewer
+iterations without any additional matrix operations.
 
 [Binary execution](Binary/Solve.lean) takes a single polynomial-time oracle
 transducer across dimensions. It handles arbitrary lists and agrees with

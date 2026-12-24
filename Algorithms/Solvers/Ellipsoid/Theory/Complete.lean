@@ -22,10 +22,10 @@ theorem run_failure (hd : 0 < d) (pos : 0 < e.linear.det) (rp : 0 < ρ)
     (inside : ∀ x, (x-v) ⬝ᵥ (x-v) ≤ ρ^2 → K x ∧ e.Contains x)
     (miss : run oracle N e = none) :
     (d:ℝ) * Real.log ρ + N * ((rate d : ℝ)/16) ≤
-      (d:ℝ) * d + Real.log e.linear.det := by
+      Real.log e.linear.det := by
   induction N generalizing e with
   | zero =>
-    simpa using State.log_lower hd pos rp (v := v) fun x hx => (inside x hx).2
+    simpa using State.log_lower pos rp (v := v) fun x hx => (inside x hx).2
   | succ n ih =>
     rw [run] at miss
     cases cut : oracle e.center with
@@ -43,7 +43,7 @@ theorem run_failure (hd : 0 < d) (pos : 0 < e.linear.det) (rp : 0 < ρ)
 
 private theorem enough (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
     (scale : (R:ℝ) ≤ 2^b * ρ) :
-    (d:ℝ)*d + Real.log (initial d R).linear.det <
+    Real.log (initial d R).linear.det <
       (d:ℝ)*Real.log ρ + iterations d b * ((rate d : ℝ)/16) := by
   have dp : 0 < (d:ℝ) := by exact_mod_cast hd
   have half : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
@@ -51,7 +51,7 @@ private theorem enough (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
   rw [Real.log_mul (by positivity) rp.ne',Real.log_pow] at hs
   have hb := mul_le_mul_of_nonneg_left half (Nat.cast_nonneg (α := ℝ) b)
   have hl := mul_le_mul_of_nonneg_left (show Real.log (R:ℝ) ≤ b + Real.log ρ by linarith) dp.le
-  have pay : (iterations d b : ℝ) * ((rate d : ℝ)/16) = (d:ℝ)*(b+d+1) := by
+  have pay : (iterations d b : ℝ) * ((rate d : ℝ)/16) = (d:ℝ)*(b+1) := by
     unfold iterations rate denominator
     push_cast
     field_simp
