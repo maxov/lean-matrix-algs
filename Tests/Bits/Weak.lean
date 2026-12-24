@@ -49,4 +49,10 @@ example (o : Oracle 0) (δ : ℝ) : ¬WeakSeparation o (fun _ => False) δ := by
   intro h
   simpa using h.dim_or_nonempty
 
+-- Large rational inputs near a power of two should use the geometric exponent.
+example : scaleBits 0 1 = 0 := by decide +kernel
+example : scaleBits 1024 128 = 3 := by decide +kernel
+example : scaleBits 1025 128 = 4 := by decide +kernel
+example : scaleBits (1048577/1048576) 1 = 1 := by decide +kernel
+
 end WeakOracleTests
