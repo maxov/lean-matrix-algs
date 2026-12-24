@@ -25,14 +25,10 @@ variable {α : Type} {e : α ↪ List Bool} {T : α → RatTable} {n i j k : α 
     ComputableInPolyTime (fun a => coeff cut (T a) (k a) (i a) (j a)) e encRat := by
   polytime [coeff]
 
-@[local fun_prop] private theorem box_polyTime :
-    ComputableInPolyTime box encUnary (encList encData) := by
-  polytime [box, Pattern.cap, encData, scalar, tab]
-
 @[local fun_prop] private theorem core_polyTime (cut : Bool)
     (hT : ComputableInPolyTime T e RatTable.enc) :
     ComputableInPolyTime (fun a => core cut (T a)) e (encList encData) := by
-  polytime [core, encData, tab]
+  polytime [core, encData, tab, Pattern.cap]
 
 @[local fun_prop] private theorem thetaBlocks_polyTime :
     ComputableInPolyTime thetaBlocks RatTable.enc (encList encData) := by

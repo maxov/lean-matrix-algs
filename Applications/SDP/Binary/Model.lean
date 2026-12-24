@@ -1,6 +1,6 @@
 import Applications.SDP.Theory.MaxCut
 import Applications.SDP.Theory.Theta
-import Algorithms.Solvers.SDP.Binary.Forms
+import Algorithms.Solvers.SDP.Binary.Pattern
 
 /-! Encode both graph programs by tabulating scalar coefficients.
 The input table stores ordered weights for MaxCut and an adjacency
@@ -14,19 +14,10 @@ def free (cut : Bool) (A : RatTable) (i j : ℕ) :=
   if cut then decide (i ≠ j) else decide (i = j ∨ (A.entry i j = 0 ∧ A.entry j i = 0))
 
 def coeff (cut : Bool) (A : RatTable) (k i j : ℕ) : ℚ :=
-  if free cut A i j then
-    (1/2)*((if k = j+A.numRows*i+1 then 1 else 0) + (if k = i+A.numRows*j+1 then 1 else 0))
-  else if k = 0 then if i = j then if cut then 1 else 0 else 0 else 0
-
-def box (n : ℕ) : List Data :=
-  let d := n*n
-  (List.range d).map (fun i => scalar d (fun k =>
-    (if k = 0 then Pattern.cap n else 0) - (if k = i+1 then 1 else 0))) ++
-  (List.range d).map (fun i => scalar d (fun k =>
-    (if k = 0 then Pattern.cap n else 0) + (if k = i+1 then 1 else 0)))
+  Mask.coeff A.numRows (if cut then 1 else 0) (free cut A i j) k i j
 
 def core (cut : Bool) (A : RatTable) : List Data :=
-  tab (A.numRows*A.numRows) A.numRows (coeff cut A) :: box A.numRows
+  tab (A.numRows*A.numRows) A.numRows (coeff cut A) :: Mask.box A.numRows (Pattern.cap A.numRows)
 
 def thetaBlocks (A : RatTable) : List Data :=
   scalar (A.numRows*A.numRows) (fun k =>
@@ -40,9 +31,7 @@ def score (cut : Bool) (A : RatTable) : List ℚ :=
 
 def matrix (cut : Bool) (A : RatTable) (x : List ℚ) : RatTable :=
   RowTable.tabulate A.numRows A.numRows fun i j =>
-    if free cut A i j then
-      (1/2) * (x.getD (j+A.numRows*i) 0 + x.getD (i+A.numRows*j) 0)
-    else if i = j then if cut then 1 else 0 else 0
+    Mask.read A.numRows (if cut then 1 else 0) (free cut A i j) x i j
 
 def fill (M : RatTable) : RatTable :=
   let r := (1 - sumQ M.numRows fun i => M.entry i i) / M.numRows
@@ -61,20 +50,14 @@ theorem free_eq (i j : Fin n) :
 theorem coeff_eq (k : Fin (n*n+1)) (i j : Fin n) :
     coeff cut (RowTable.ofMatrix A) k.val i.val j.val =
       slot ((model cut A).entry i j) k := by
-  rw [coeff,free_eq,Pattern.entry,RowTable.numRows_ofMatrix]
-  split
-  · simp [Pattern.field,mul_add,mul_ite]
-  · rw [slot_const]
-    cases cut <;> simp [model,MaxCut.pattern,Theta.pattern,Fin.val_inj]
-
-theorem box_eq (m : ℕ) : box m = blocks (Pattern.box m) := by
-  simp only [box,blocks,Pattern.box,List.map_append,List.map_ofFn,List.map_range_eq_ofFn,
-    Function.comp_def]
-  congr 1 <;> apply congrArg List.ofFn <;> ext i : 1 <;> apply scalar_eq <;> intro k <;> simp
+  rw [coeff,free_eq,RowTable.numRows_ofMatrix]
+  have hd : (if cut then 1 else 0 : ℚ) = (model cut A).diag := by cases cut <;> rfl
+  rw [hd,Mask.coeff_eq]
 
 theorem core_eq : core cut (RowTable.ofMatrix A) = blocks (model cut A).core := by
-  simp only [core,RowTable.numRows_ofMatrix,box_eq,Pattern.core,blocks,List.map_cons]
+  simp only [core,RowTable.numRows_ofMatrix,Mask.box_eq,Pattern.core,blocks,List.map_cons]
   rw [tab_eq _ _ (Pattern.symmetric _) (coeff_eq cut A)]
+  cases cut <;> rfl
 
 theorem thetaBlocks_eq : thetaBlocks (RowTable.ofMatrix A) = blocks (Theta.system A) := by
   rw [thetaBlocks,core_eq,RowTable.numRows_ofMatrix]
@@ -110,14 +93,9 @@ theorem matrix_eq (v : Pattern.Array n ℚ) :
   rw [matrix,RowTable.numRows_ofMatrix]
   apply tabulate_ofMatrix
   intro i j
-  rw [free_eq,Pattern.read,Matrix.of_apply]
-  split
-  · have get (a b : Fin n) :
-        (List.ofFn v).getD (b.val+n*a.val) 0 = v (Pattern.field a b) := by
-      change (List.ofFn v).getD (Pattern.field a b).val 0 = _
-      simp [List.getD_eq_getElem?_getD]
-    rw [get i j,get j i]
-  · cases cut <;> simp [model,MaxCut.pattern,Theta.pattern,Fin.val_inj]
+  rw [free_eq]
+  have hd : (if cut then 1 else 0 : ℚ) = (model cut A).diag := by cases cut <;> rfl
+  rw [hd,Mask.read_eq]
 
 theorem fill_eq :
     fill (RowTable.ofMatrix A) = RowTable.ofMatrix (Theta.fill A) := by

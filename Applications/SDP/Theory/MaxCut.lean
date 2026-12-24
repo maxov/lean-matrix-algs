@@ -1,4 +1,4 @@
-import Applications.SDP.Theory.Gram
+import Algorithms.Solvers.SDP.Theory.Pattern
 
 /-! The correlation SDP for maximum cut. Each stored ordered weight
 contributes once when its endpoints are on opposite sides. To count an
@@ -9,7 +9,7 @@ open Ellipsoid Matrix Form Pattern
 variable {n : ℕ}
 
 def pattern (n : ℕ) : Pattern n :=
-  ⟨fun i j => decide (i ≠ j),fun i j => by simp [ne_comm],1⟩
+  ⟨fun i j => decide (i ≠ j),fun i j => by simp [ne_comm],1,cap n⟩
 
 def objective (C : Block n ℚ) : Form (n*n) :=
   ∑ i, ∑ j, (C i j / 2) • (Form.const 1 - (pattern n).entry i j)
@@ -37,7 +37,7 @@ theorem seed (n : ℕ) : System.Margin (pattern n).core 1 0 := by
     ext i j
     by_cases h : i = j <;> simp [Pattern.read,pattern,Matrix.one_apply,h]
   rw [eq,one_smul,sub_self]
-  exact ⟨PosSemidef.zero,fun i => by simp [cap]⟩
+  exact ⟨PosSemidef.zero,fun i => by simp [pattern,cap]⟩
 
 theorem recover {M : Block n ℝ} (h : Feasible M) : (pattern n).read (flatten M) = M := by
   apply read_flatten _ h.1
@@ -58,7 +58,7 @@ theorem solve_spec (C : Block n ℚ) {ε : ℚ} (ep : 0 < ε) :
       ∀ M, Feasible M → value C M ≤ value C (Q.map (Rat.castHom ℝ)) + ε := by
   let P := pattern n
   have outer : OuterBound (System.Feasible P.core) (((cap n ^ 2 : ℚ)):ℝ) := by
-    simpa only [Rat.cast_pow] using P.outer
+    simpa only [Rat.cast_pow,pow_two,P,pattern,Rat.cast_mul] using P.outer
   obtain ⟨z,ok,good,best⟩ := System.maximize_margin P.core (objective C).2
     (pow_pos (cap_pos n) 2) zero_lt_one ep outer (by simpa using seed n : System.Margin P.core ((1:ℚ):ℝ) 0)
   refine ⟨P.read z,?_,?_⟩

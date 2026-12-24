@@ -1,4 +1,4 @@
-import Applications.SDP.Theory.Gram
+import Algorithms.Solvers.SDP.Theory.Pattern
 
 /-! The Lovász theta number via trace-one matrices. A nonzero entry
 in either orientation marks an edge between distinct vertices. Input
@@ -12,7 +12,7 @@ def edge (i j : Fin n) : Prop := i ≠ j ∧ (A i j ≠ 0 ∨ A j i ≠ 0)
 
 def pattern : Pattern n :=
   ⟨fun i j => decide (i = j ∨ (A i j = 0 ∧ A j i = 0)),
-    fun i j => by simp only [eq_comm (a := j) (b := i),and_comm],0⟩
+    fun i j => by simp only [eq_comm (a := j) (b := i),and_comm],0,cap n⟩
 
 theorem blocked (i j : Fin n) : (pattern A).free i j = false ↔ edge A i j := by
   simp only [pattern,decide_eq_false_iff_not,not_or,not_and_or,edge,ne_eq]
@@ -137,6 +137,7 @@ theorem solve_spec {ε : ℚ} (ep : 0 < ε) :
   have outer : OuterBound (System.Feasible (system A)) (((cap n ^ 2 : ℚ)):ℝ) := by
     intro x hx
     rw [Rat.cast_pow]
+    rw [pow_two (cap n:ℝ)]
     exact (pattern A).outer x ((system_spec A _).mp hx).2
   obtain ⟨_,start⟩ := seed A
   obtain ⟨z,ok,good,best⟩ := System.maximize_margin (system A) (objective A).2

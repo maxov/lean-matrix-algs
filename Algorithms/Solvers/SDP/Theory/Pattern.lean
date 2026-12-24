@@ -12,6 +12,7 @@ structure Pattern (n : ℕ) where
   free : Fin n → Fin n → Bool
   symm : ∀ i j, free j i = free i j
   diag : ℚ
+  bound : ℚ
 
 namespace Pattern
 variable {n : ℕ} (P : Pattern n)
@@ -56,16 +57,16 @@ theorem val_entry (x : Array n ℝ) (i j : Fin n) :
 
 def cap (n : ℕ) := (n:ℚ)+1
 
-def box (n : ℕ) : System (n*n) :=
-  List.ofFn (fun i => ge (Form.const (cap n) - coord i)) ++
-  List.ofFn (fun i => ge (Form.const (cap n) + coord i))
+def box (n : ℕ) (B : ℚ) : System (n*n) :=
+  List.ofFn (fun i => ge (Form.const B - coord i)) ++
+  List.ofFn (fun i => ge (Form.const B + coord i))
 
-def core : System (n*n) := block P.entry P.symmetric :: box n
+def core : System (n*n) := block P.entry P.symmetric :: box n P.bound
 
 theorem margin (x : Array n ℝ) (r : ℝ) :
     System.Margin P.core r x ↔
       (P.read x - r • (1 : Block n ℝ)).PosSemidef ∧
-      ∀ i, |x i| + r ≤ (cap n:ℝ) := by
+      ∀ i, |x i| + r ≤ (P.bound:ℝ) := by
   simp only [core,box,System.Margin,List.mem_cons,List.mem_append,or_imp,forall_and,
     forall_eq,List.forall_mem_ofFn_iff,ge_margin,val_add,val_const,val_sub,val_coord]
   simp only [Pencil.Margin,block_value,val_entry]
@@ -77,13 +78,13 @@ theorem margin (x : Array n ℝ) (r : ℝ) :
   rfl
 
 theorem feasible (x : Array n ℝ) :
-    System.Feasible P.core x ↔ (P.read x).PosSemidef ∧ InBox (cap n) x := by
+    System.Feasible P.core x ↔ (P.read x).PosSemidef ∧ InBox P.bound x := by
   have h : System.Feasible P.core x ↔ System.Margin P.core 0 x := by
     simp [System.Feasible,System.Margin,Pencil.margin_zero]
   rw [h,margin]
   simp [InBox]
 
-theorem contains {M : Block n ℝ} (pos : M.PosSemidef) (tr : M.trace ≤ (cap n:ℝ))
+theorem contains {M : Block n ℝ} (pos : M.PosSemidef) (tr : M.trace ≤ (P.bound:ℝ))
     (fixed : ∀ i j, P.free i j = false → M i j = if i = j then (P.diag:ℝ) else 0) :
     System.Feasible P.core (flatten M) := by
   rw [feasible,read_flatten P pos fixed]
@@ -91,16 +92,16 @@ theorem contains {M : Block n ℝ} (pos : M.PosSemidef) (tr : M.trace ≤ (cap n
 
 theorem cap_pos (n : ℕ) : 0 < cap n := by unfold cap; positivity
 
-theorem outer : OuterBound (System.Feasible P.core) ((cap n:ℝ)^2) := by
+theorem outer : OuterBound (System.Feasible P.core) ((cap n:ℝ)*P.bound) := by
   intro x hx
   obtain ⟨_,small⟩ := (P.feasible x).mp hx
   calc
-    _ ≤ ∑ _ : Fin (n*n), (cap n:ℝ)^2 := Finset.sum_le_sum fun i _ => by
+    _ ≤ ∑ _ : Fin (n*n), (P.bound:ℝ)^2 := Finset.sum_le_sum fun i _ => by
       rw [←sq,←sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) (small i) 2
     _ ≤ _ := by
       rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,
-        sq ((cap n:ℝ)^2)]
+        mul_pow]
       refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
       unfold cap
       push_cast
