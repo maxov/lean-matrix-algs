@@ -64,7 +64,7 @@ theorem reduced_inner {z : Fin d → ℝ} (hi : RelativeInner A b L ρ z) :
   have h := liftReal_ball A b _ _ hy
   rwa [liftReal_project A b hi.1] at h
 
-private theorem objective (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
+theorem objective (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
     (c : Fin d → ℚ) (y : Fin (k A) → ℝ) :
     embed c ⬝ᵥ liftReal A b y = embed c ⬝ᵥ embed (offset A b) + embed (c ᵥ* N A) ⬝ᵥ y := by
   rw [liftReal,dotProduct_add,dotProduct_mulVec]
