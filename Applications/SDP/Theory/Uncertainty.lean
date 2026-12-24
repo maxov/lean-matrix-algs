@@ -164,7 +164,8 @@ theorem inner (ha : 0 < α) : Inner (Feasible A α) (↑((width A α)⁻¹) : �
   linarith only [eq,rp]
 
 /-- Only the matrix, weight, objective and tolerance are supplied. The
-algorithm returns a feasible rational point within ε of every real point. -/
+algorithm returns a feasible rational point whose objective is at most ε
+below the value of any real feasible competitor. -/
 theorem solve_spec (p : Fin d → ℚ) (ha : 0 < α) {ε : ℚ} (he : 0 < ε) :
     ∃ z, solve A α p ε = some z ∧ Feasible A α (embed z) ∧
       ∀ x, Feasible A α x → embed p ⬝ᵥ x ≤ embed p ⬝ᵥ embed z + ε :=

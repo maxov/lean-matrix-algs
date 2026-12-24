@@ -42,7 +42,9 @@ preparation, copies and output. Count precision and geometric bounds in bits.
 
 The first snapshot at `cda595d` passed `bash scripts/verify.sh` with
 65,754 declarations audited, 589 focused imports and fresh replay of
-2,901 local modules. Later commits still require the same gate.
+2,901 local modules. The expanded build at `bd3aa1e` passed the audit of
+67,315 declarations. After the guide check at `d2bb979` exposed a missing
+SDP namespace, the corrected focused imports passed independently.
 
 | Lane | Selected local commits | Evidence |
 |---|---|---|
@@ -53,6 +55,10 @@ The first snapshot at `cda595d` passed `bash scripts/verify.sh` with
 | Graph SDPs | `eb5d0e6`, `5e2463e` | MaxCut and theta bounds with derived parameters |
 | Moments | `34b2395`, `5a8ac75` | Explicit supports or a fixed level, including support generation |
 | NonuniformCut | `bbfe9a6`, `007c555`, `c531197`, `feff2aa` | Point, height, factorization, sufficient coins and binary scores |
+| Implicit oracle | `f3da557`, `59d4aaa` | Exact sign separation with derived radii, binary optimization |
+| Sampling | `42e3ea6`, `498c414`, `64b68de`, `67aef1f` | One machine including both handoffs, physical coin costs, output and failure |
+| RAM client | `bc2622d` | Separate calls with computed point, height, widths and clocks |
+| Query bound | `8ab9982`, `dc2092e` | 256d²(b+1) queries, focused replay of 168 modules |
 
 ## Integration
 
@@ -62,15 +68,18 @@ keeps the equations exact and controls both block shifts and box overflow.
 It makes no claim about distance to the feasible set. Binary polynomial
 bounds cover encoded inputs and do not estimate practical running time.
 
-Sketch on `codex/sdp-factor` is proving the free-cut search, then an
-implicit client. Spectral on `codex/sdp-affine` is pricing threshold
-selection. Routing on `codex/sdp-round` is composing trials with that
-selection. Routing independently reviewed the game, graph clients,
-Gaussian comparison, point and factorization. The supervisor is combining
-the binary preparation and replay machines with Frontier's native fair-bit
-sampler, including both transfers, then checking the output distribution.
-Cross-review remaining clients, refresh roots and import maps and rerun
-`bash scripts/verify.sh` on the integrated commit. Keep all commits local.
+Sketch (`codex/sdp-implicit`) completed the implicit application and
+reviewed moments, PSD, relative optimization and sampling. Spectral
+(`codex/sdp-radius`) reviewed the weak reductions and trial scoring, then
+sharpened the determinant proof. Routing (`codex/sdp-cut-ram`) completed
+the RAM specialization and reviewed the game, affine certificates,
+graph relaxations, point, clock, sampler and implicit oracle. The
+supervisor integrated these with the native randomized solver.
+The separate RAM specialization does not provide cross-model transfers.
+
+Acceptance requires a clean `bash scripts/verify.sh` on the integrated
+commit, including regenerated imports, public clients and fresh kernel
+replay. Retain all work locally until new authorization.
 
 ## Backlog after the general solver
 
