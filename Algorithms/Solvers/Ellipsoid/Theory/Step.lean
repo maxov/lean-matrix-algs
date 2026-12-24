@@ -29,7 +29,7 @@ private theorem normal_ne (pos : 0 < e.linear.det) (ha : a ≠ 0) : a ᵥ* e.fac
 
 theorem State.progress (hd : 0 < d) (pos : 0 < e.linear.det) (ha : a ≠ 0) :
     0 < (e.step a).linear.det ∧
-      Real.log (e.step a).linear.det ≤ Real.log e.linear.det - (rate d : ℝ)/16 := by
+      Real.log (e.step a).linear.det ≤ Real.log e.linear.det - 3*(rate d : ℝ)/8 := by
   obtain ⟨hp,hq,_⟩ := direction_spec hd (normal_ne pos ha)
   obtain ⟨rp,rs,scale⟩ := rate_spec hd
   obtain ⟨p,l⟩ := contraction rp rs scale hp hq

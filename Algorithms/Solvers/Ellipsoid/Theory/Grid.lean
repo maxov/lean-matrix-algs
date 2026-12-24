@@ -134,7 +134,7 @@ private theorem dot_error (hd : 0 < d) {g u x : Fin d → ℝ}
 at most one step of error against every vector of norm at most one. -/
 theorem direction_spec {r : Fin d → ℚ} (hd : 0 < d) (ne : r ≠ 0) :
     let g := embed (direction r)
-    1/4 ≤ g ⬝ᵥ g ∧ g ⬝ᵥ g ≤ 1 ∧
+    63/64 ≤ g ⬝ᵥ g ∧ g ⬝ᵥ g ≤ 1 ∧
       ∀ x : Fin d → ℝ, x ⬝ᵥ x ≤ 1 → embed r ⬝ᵥ x ≤ 0 → g ⬝ᵥ x ≤ (rate d : ℝ) := by
   let s := r ⬝ᵥ r
   have sp : 0 < s := lt_of_le_of_ne (sum_nonneg fun _ _ => mul_self_nonneg _)

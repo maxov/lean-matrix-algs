@@ -21,7 +21,7 @@ theorem run_failure (hd : 0 < d) (pos : 0 < e.linear.det) (rp : 0 < ρ)
     (sep : Separates oracle K)
     (inside : ∀ x, (x-v) ⬝ᵥ (x-v) ≤ ρ^2 → K x ∧ e.Contains x)
     (miss : run oracle N e = none) :
-    (d:ℝ) * Real.log ρ + N * ((rate d : ℝ)/16) ≤
+    (d:ℝ) * Real.log ρ + N * (3*(rate d : ℝ)/8) ≤
       Real.log e.linear.det := by
   induction N generalizing e with
   | zero =>
@@ -44,14 +44,18 @@ theorem run_failure (hd : 0 < d) (pos : 0 < e.linear.det) (rp : 0 < ρ)
 private theorem enough (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
     (scale : (R:ℝ) ≤ 2^b * ρ) :
     Real.log (initial d R).linear.det <
-      (d:ℝ)*Real.log ρ + iterations d b * ((rate d : ℝ)/16) := by
+      (d:ℝ)*Real.log ρ + iterations d b * (3*(rate d : ℝ)/8) := by
   have dp : 0 < (d:ℝ) := by exact_mod_cast hd
-  have half : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+  have log_two : Real.log 2 ≤ 3/4 := by
+    have h := Real.log_le_log (by norm_num : (0:ℝ) < 2) (show (2:ℝ) ≤ (9/8)^6 by norm_num)
+    rw [Real.log_pow] at h
+    norm_num at h
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<9/8)]
   have hs := Real.log_le_log (Rat.cast_pos.mpr pos) scale
   rw [Real.log_mul (by positivity) rp.ne',Real.log_pow] at hs
-  have hb := mul_le_mul_of_nonneg_left half (Nat.cast_nonneg (α := ℝ) b)
-  have hl := mul_le_mul_of_nonneg_left (show Real.log (R:ℝ) ≤ b + Real.log ρ by linarith) dp.le
-  have pay : (iterations d b : ℝ) * ((rate d : ℝ)/16) = (d:ℝ)*(b+1) := by
+  have hb := mul_le_mul_of_nonneg_left log_two (Nat.cast_nonneg (α := ℝ) b)
+  have hl := mul_le_mul_of_nonneg_left (show Real.log (R:ℝ) ≤ b * (3/4) + Real.log ρ by linarith) dp.le
+  have pay : (iterations d b : ℝ) * (3*(rate d : ℝ)/8) = 3*(d:ℝ)*(b+1)/4 := by
     unfold iterations rate denominator
     push_cast
     field_simp
@@ -72,7 +76,7 @@ theorem solve_no_ball (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
   have h := run_failure hd ip rp sep (v := v) (N := N) (fun x hx =>
     ⟨(inside x hx).1,initial_contains pos (inside x hx).2⟩) miss
   have bp := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ) |>.mpr budget)
-    (div_nonneg (rate_spec hd).1.le (by norm_num : (0:ℝ) ≤ 16))
+    (show 0 ≤ 3*(rate d : ℝ)/8 by have := (rate_spec hd).1; positivity)
   exact (not_lt_of_ge (le_trans (add_le_add_right bp _) h)) (enough hd pos rp scale)
 
 /-- A target containing the indicated ball is accepted in a number

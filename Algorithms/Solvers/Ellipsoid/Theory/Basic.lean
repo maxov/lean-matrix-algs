@@ -22,7 +22,7 @@ def initial (d : ℕ) (R : ℚ) : State d := ⟨0,R • 1⟩
 
 /-- Accuracy is measured by the exponent in the ratio of the outer and
 inner radii. -/
-def iterations (d b : ℕ) := 2048 * d * d * (b + 1)
+def iterations (d b : ℕ) := 256 * d * d * (b + 1)
 
 noncomputable section
 

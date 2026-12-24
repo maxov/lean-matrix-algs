@@ -14,7 +14,7 @@ example {d b : ℕ} {R : ℚ} {ρ : ℝ} {K : (Fin d → ℝ) → Prop}
     (hd : 0 < d) (pos : 0 < R) (rp : 0 < ρ)
     (scale : (R:ℝ) ≤ 2^b * ρ) (sep : Separates oracle K)
     (inside : ∀ x, (x-v) ⬝ᵥ (x-v) ≤ ρ^2 → K x ∧ x ⬝ᵥ x ≤ (R:ℝ)^2) :
-    ∃ c, solve oracle R (2048 * d * d * (b + 1)) = some c :=
+    ∃ c, solve oracle R (256 * d * d * (b + 1)) = some c :=
   solve_complete hd pos rp scale sep inside
 
 #guard tick 10 25 3 == 6

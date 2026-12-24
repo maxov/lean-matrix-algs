@@ -91,21 +91,21 @@ private theorem determinant (g : Fin d → ℝ) (η : ℝ) :
   ring
 
 /-- Multiplication by the factor of a rounded central cut has positive
-determinant and decreases the log determinant by at least η/16. -/
+determinant and decreases the log determinant by at least 3*η/8. -/
 theorem contraction (pos : 0 < η) (small : η ≤ 1/128) (scale : d*η = 1/128)
-    (lo : 1/4 ≤ g ⬝ᵥ g) (hi : g ⬝ᵥ g ≤ 1) :
-    0 < (shape η g).det ∧ Real.log (shape η g).det ≤ -(η/16) := by
+    (lo : 63/64 ≤ g ⬝ᵥ g) (hi : g ⬝ᵥ g ≤ 1) :
+    0 < (shape η g).det ∧ Real.log (shape η g).det ≤ -(3*η/8) := by
   let a := 1+4*η^2
   have low : 1 ≤ a := by unfold a; nlinarith
-  have high : a ≤ 4/3 := by unfold a; nlinarith
+  have high : a ≤ 9/8 := by unfold a; nlinarith
   have ap : 0 < a := by linarith
   let s := η/2 * (g ⬝ᵥ g) / a
   have s1 : s < 1 := by unfold s; rw [div_lt_iff₀ ap]; nlinarith
-  have s2 : 3*η/32 ≤ s := by unfold s; rw [le_div_iff₀ ap]; nlinarith
+  have s2 : 13*η/32 ≤ s := by unfold s; rw [le_div_iff₀ ap]; nlinarith
   have sp := sub_pos.mpr s1
   have dp : 0 < a^d := by positivity
   rw [determinant]
-  change 0 < a^d * (1-s) ∧ Real.log (a^d * (1-s)) ≤ -(η/16)
+  change 0 < a^d * (1-s) ∧ Real.log (a^d * (1-s)) ≤ -(3*η/8)
   refine ⟨mul_pos dp sp,?_⟩
   rw [Real.log_mul dp.ne' sp.ne',Real.log_pow]
   have h := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos ap)

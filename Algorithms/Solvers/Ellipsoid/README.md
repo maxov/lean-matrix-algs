@@ -10,7 +10,7 @@ A zero normal can satisfy this contract only for an empty target.
 * [solve_sound](Theory/Run.lean) requires no geometric hypotheses.
   A successful result passed the oracle. [solve_complete](Theory/Complete.lean)
   requires positive dimension and a retained ball of radius ρ inside the
-  initial radius R. For R ≤ 2ᵇρ the budget is 2048d²(b+1) queries.
+  initial radius R. For R ≤ 2ᵇρ the budget is 256d²(b+1) queries.
   Timeout excludes such a ball. It leaves emptiness undecided.
 * [Weak optimization](Theory/Forward.lean) compares to centers whose entire
   closed ε-ball lies in the target. Its output can lie ε outside the target.
@@ -28,7 +28,10 @@ A zero normal can satisfy this contract only for an empty target.
 The [grid](Theory/Grid.lean) approximates the normalized cut in coordinates
 of the current ellipsoid. Clearing its fixed denominator once per step
 gives a [common denominator](Theory/Size.lean) for the center and factor.
-No rounding of the factor is necessary.
+No rounding of the factor is necessary. For any nonzero cut with a
+positive-determinant factor, the [rounded normal](Theory/Grid.lean) has
+squared length at least 63/64. The [update](Theory/Step.lean) decreases
+the log determinant by at least 3/(1024d).
 
 The [determinant bound](Theory/Interior.lean) is sharp. If the ellipsoid
 with positive-determinant factor F contains a ball of radius ρ, every unit
