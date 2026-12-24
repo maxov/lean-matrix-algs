@@ -35,3 +35,11 @@ rows is the sum of the first k + 1 binomial coefficients in row n.
 The polynomial time guarantee from n and the coefficient data holds for
 each fixed k. [Tests](../../Tests/Bits/Moments.lean) include repeated and
 empty supports.
+
+## Implicit separation
+
+[Uncertainty](Theory/Uncertainty.lean) maximizes a linear objective on
+α‖x‖₁ + ‖Ax‖₁ ≤ 1 for a rectangular rational matrix and α > 0.
+The [binary oracle](Binary/Uncertainty.lean) chooses the signs of x and
+Ax at a query. This checks the worst of exponentially many inequalities
+without listing them. The proof computes both radii and includes every query.

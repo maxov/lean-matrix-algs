@@ -8,6 +8,30 @@ For a pair of [weighted edge lists](../../../Algorithms/Graph/Basic/Theory.lean)
 
 The main proofs are [Relaxation.Gap](Relaxation/Theory/Gap.lean), [Embedding.Euclidean](Embedding/Theory/Euclidean.lean), [Rounding.Tape](Rounding/Theory/Tape.lean) and [Reduction.EndToEnd](Reduction/Theory/EndToEnd.lean). The gap proof needs no SDP solver. Use [Solver](Solver/) to compute the rational matrix from the two weight tables.
 
+## From weights to an encoded cut
+
+[Request.machine](Solver/Binary/Machine.lean) gives one probabilistic
+multitape machine across all sizes. Its [input](Solver/Binary/Request.lean)
+consists of two square rational tables on the same vertex set and a unary
+confidence parameter t. It returns a list of rational zeroes and ones in
+vertex order. With nonnegative weights and a positive off-diagonal demand,
+the probability of a positive-demand cut of sparsity at most
+$2K\sqrt{\ln n}\,\mathrm{SDP}$ is at least $1-2^{-t}$. Here
+$K=2{,}415{,}919{,}104$. Failure includes a returned cut of zero demand.
+
+[Point](Solver/Theory/Point.lean) removes the SDP witness assumption.
+[Accuracy](Solver/Binary/Accuracy.lean) derives a sufficient height from
+the computed matrix. The binary algorithm can compute the exact tape
+length from the factor. The [sampler](../../../Computation/Bits/Sampling.lean)
+charges the computation of the coin allocation, framing, fair bits, both
+transfers and replay on the original input and tape. The native machine draws one fair bit for each live
+transition. Its clock bounds all such draws, including ignored bits.
+The budget counts only the bits used in the rounding distribution. At
+t = 0 the success lower bound is zero. Time and workspace
+are polynomial in the encoded length even on paths that fail. This bound
+allows recomputing the point and factor during replay. The large worst-case
+iteration counts limit practical use. See the [two-vertex regression](../../../Tests/Cut/Nonuniform/Machine.lean).
+
 ## Source map
 
 [Elimination](Elimination/) · [Embedding](Embedding/) · [Reduction](Reduction/) · [Relaxation](Relaxation/) · [Rounding](Rounding/)
@@ -33,7 +57,7 @@ Within a trial the least threshold breaks ties. Across trials the earliest trial
 
 For a symmetric positive semidefinite Gram matrix with absolute numerators and denominators bounded by $2^b$, put $U=n+2\cdot\mathrm{minorBits}(n,b)+1+8b+30+m+k$, where $k$ is the supplied tape length. The program takes at most $2000(U+1)^6$ instructions through halt with word width `logWidth 11 U`. [BatchRAM.time](Batch/Run.lean) gives the more precise bound. [Elimination.BatchHeight](Elimination/Theory/BatchHeight.lean) and [Elimination.BatchScale](Elimination/Theory/BatchScale.lean) control the mesh and grid arithmetic using $b$. The bound is polynomial even for a grid with exponentially many positions.
 
-[SC.Tapes.reduction](Supply/Reduction.lean) first checks for a free cut. If that search fails, the theorem assumes a rational solver point. For confidence parameter $t$, it uses $m=67{,}108{,}864\,t$ trials and $k=m\cdot\mathrm{bitBound}(n,b)$ fair bits. Frontier's randomized WordRAM generates the bits in at most $6k+7$ steps through halt, with at most $k$ one-bit queries. [Tapes.Certified](Supply/BatchTrial.lean) proves that the rational program halts on every generated tape and that its returned cut meets the original target with probability at least $1-2^{-t}$. It reads the raw words produced by the generator, with contiguous trials and an unused suffix. The component search, bit source and rounding are separately initialized calls. The bounds exclude the external SDP solve and transfer between machines.
+[SC.Tapes.reduction](Supply/Reduction.lean) first checks for a free cut. If that search fails, the theorem assumes a rational solver point. For confidence parameter $t$, it uses $m=67{,}108{,}864\,t$ trials and $k=m\cdot\mathrm{bitBound}(n,b)$ fair bits. Frontier's randomized WordRAM generates the bits in at most $6k+7$ steps through halt, with at most $k$ one-bit queries. [Tapes.Certified](Supply/BatchTrial.lean) proves that the rational program halts on every generated tape and that its returned cut meets the original target with probability at least $1-2^{-t}$. It reads the raw words produced by the generator, with contiguous trials and an unused suffix. The component search, bit source and rounding are separately initialized calls. [Solver.RAM.reduction](Solver/Binary/RAM.lean) supplies the computed point and height, including the word widths and instruction bounds. These separate RAM estimates exclude the SDP solve and cross-machine transfers. The unified binary machine above charges its own transfers.
 
 ## What is proved
 

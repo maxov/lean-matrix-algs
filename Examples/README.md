@@ -3,6 +3,7 @@
 Each file imports one public operation. Run `lake build Examples` or open a
 single proof after building its dependencies.
 
+* [A correlation SDP](SDP.lean) proves an upper bound from rational witnesses and runs the same check on an optimized point.
 * [A product solver](Composition.lean) combines three operator prices into an execution bound for Richardson iteration.
 * [Alternating corrections](Alternating.lean) builds a solver with two preconditioners, proves its paired error estimate and counts instructions through halt.
 * [A forward and transpose pair](Queries.lean) proves the adjoint identity and a routing guarantee for two answers from one online execution.

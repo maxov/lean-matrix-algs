@@ -1,5 +1,8 @@
 # Rational semidefinite programming
 
+For a first example, [optimize a correlation](../../../Examples/SDP.lean)
+and certify an upper bound on every feasible real competitor.
+
 Use `MatrixAlgorithms.SDP`. [Pencil](Theory/Pencil.lean) represents
 A₀ + ∑ xᵢ Aᵢ with symmetric rational data. A [System](Theory/Separation.lean)
 is a list of pencils with a common variable dimension and independent block
@@ -67,3 +70,26 @@ infeasibility witnesses for a pencil. For the affine solver use
 [inspect](Binary/Inspect.lean) with the same encoded task as the
 solver. [Tests](../../../Tests/Bits/SDPBounded.lean) exercise both valid
 and invalid witnesses.
+
+## Interpreting a result
+
+A small slack is compatible with infeasibility of the original constraints.
+The objective comparison is one-sided. An infeasible candidate can improve
+on the optimum. The verifier checks the proposed vector and multiplier at
+the declared dimensions, filling missing entries with zero and ignoring
+excess entries. It certifies that decoded proposal only.
+
+For exact optimization the inner ball in [Relative](Theory/Relative.lean)
+is measured **inside the supplied equations**, in the Euclidean norm of
+the original variables. An additional equality implicit in the PSD blocks
+can make this radius zero. The outer ball is centered at zero. An unknown
+center of the inner ball suffices. The rational radius bounds and tolerance
+are encoded inputs.
+
+[De Klerk and Vallentin, Theorem 1.1](https://arxiv.org/pdf/1507.03549#page=2)
+use a supplied feasible matrix and Frobenius radii. When applying this
+library, interpret a relative ball as feasible points of the form X₀ + H
+where H solves the homogeneous equations and has norm at most r. Count
+the center only once. The Lean statement uses a difference from the
+center directly. It does not require strict positivity of a matrix that
+is singular throughout that affine space.

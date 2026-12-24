@@ -1,4 +1,4 @@
-# Linear solvers
+# Linear solvers and optimization
 
 Open `MatrixAlgorithms`. Use [Richardson on plans](Richardson/Program.lean)
 for an iteration count supplied with the input, [the error estimate](Richardson/Theory.lean)
@@ -14,11 +14,11 @@ for just the mathematics, and [the iteration client](../../Tests/Solvers/Iterati
 | Minimize error over a Krylov subspace | [Conjugate gradient](ConjugateGradient/) solves consistent systems in at most rank(BA) iterations. |
 | Use a supplied factor | [Factor](Factorization/) applies a sequence of sparse edits. |
 | Optimize using separation | [Ellipsoid](Ellipsoid/) uses rational central cuts and proves geometric and binary complexity guarantees separately. |
-| Check affine matrix constraints | [SDP](SDP/) provides rational pencils, a separation oracle and a feasibility search. |
+| Optimize over affine matrix constraints | [SDP](SDP/) handles exact equations, PSD blocks, relative interior and controlled residuals. |
 | Solve a box-simplex game | [BoxSimplex](BoxSimplex/) bounds the primal-dual gap under controlled exponential errors. |
 | Optimize on a box | [Projected](ProjectedGradient/) computes a step count from an accuracy request. |
 
-[Mathematics](../Matrix/Theory.lean) · [Tests](../../Tests/Solvers/) · [Project index](../../docs/TOPICS.md)
+[Mathematics](Theory.lean) · [Tests](../../Tests/Solvers/) · [Project index](../../docs/TOPICS.md)
 
 ## Preconditioned Chebyshev iteration
 

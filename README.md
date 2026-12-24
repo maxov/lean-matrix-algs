@@ -27,6 +27,11 @@ For the [Laplacian solver](Algorithms/Laplacian/README.md), start with
 The uniform solver builds a factor once and reuses it. The low-degree
 factorization gives a size bound on every output.
 
+For [general semidefinite programming](Algorithms/Solvers/SDP/README.md),
+choose between exact feasibility under quantitative interior bounds
+and controlled residuals in a box. The [applications](Applications/SDP/README.md)
+derive the bounds for MaxCut, Lovász theta and Boolean moments.
+
 ## Library guides
 
 The four directories answer different questions. Keep the theorem about

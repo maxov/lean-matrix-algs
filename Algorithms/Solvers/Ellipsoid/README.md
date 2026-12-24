@@ -49,3 +49,18 @@ See the [binary regressions](../../../Tests/Bits/Ellipsoid.lean).
 The [GLS treatment of oracle reductions](https://www.mpi-inf.mpg.de/fileadmin/inf/d1/ellipsoid-lovasz.pdf)
 motivates the interfaces. The grid, constants and determinant proof are
 specific to this implementation.
+
+## How to select an oracle
+
+[Weak](Theory/Weak.lean) takes an outer bound and positive ε. Separation
+at ε/4 gives optimization at ε, with additive error measured on the
+original objective. Optimization at ε/6 gives separation at ε for convex
+sets of positive dimension or nonempty sets in dimension zero. Here
+dimension means the number of ambient coordinates. An empty target in
+dimension zero admits no unit normal. These reductions use a closed
+ball for erosion and an actual nearby point for acceptance.
+
+For exact acceptance, [maximize](Theory/Maximize.lean) takes an inner
+radius, outer radius and additive tolerance. The center of the inner
+ball can be unknown. The [implicit example](../../../Applications/SDP/Theory/Uncertainty.lean)
+derives these bounds from a rectangular matrix.

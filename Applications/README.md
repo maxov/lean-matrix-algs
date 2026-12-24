@@ -3,10 +3,11 @@
 | Reduction | Input and guarantee |
 |---|---|
 | [Uniform sparsest cut](Cut/Uniform/README.md) | Start from weighted edges. The fixed-program theorem includes preparation, randomness, execution through halt and the probability of failure. |
-| [Nonuniform sparsest cut](Cut/Nonuniform/README.md) | Supply capacities, demands and the required relaxation point. The rounding theorem states its assumptions on that point. |
+| [Nonuniform sparsest cut](Cut/Nonuniform/README.md) | Supply the two weight tables and confidence. The probabilistic machine includes the SDP, randomness and rounding. |
 | [Matrix discrepancy](Discrepancy/README.md) | Follow the signing procedure from its projection and rounding lemmas to the operator-norm guarantee. |
+| [Semidefinite relaxations](SDP/README.md) | MaxCut, Lovász theta, Boolean moments and a client with implicit separation. |
 
-Use `lake build Cut` or `lake build Discrepancy`. The independent
+Use `lake build Cut`, `lake build SDP` or `lake build Discrepancy`. The independent
 [cut mathematics](../Algorithms/Cut/Common/README.md) is available to
 both cut applications.
 

@@ -10,7 +10,7 @@ denominator of the cut score. The two interfaces have different hypotheses.
 | Task | Mathematics | Executable programs |
 |---|---|---|
 | Compare capacity with the smaller side size | [Applications.Cut.Uniform.Theory](Uniform/Theory.lean) | [Applications.Cut.Uniform](Uniform.lean) · [Pricing walks and solver costs](Uniform/) |
-| Compare separated capacity with separated demand | [Applications.Cut.Nonuniform.Theory](Nonuniform/Theory.lean) | [Applications.Cut.Nonuniform](Nonuniform.lean) · [Rounding a supplied SDP point](Nonuniform/) |
+| Compare separated capacity with separated demand | [Applications.Cut.Nonuniform.Theory](Nonuniform/Theory.lean) | [Applications.Cut.Nonuniform](Nonuniform.lean) · [From weight tables to a cut](Nonuniform/) |
 
 [RAM.Fixed.verified_simple](Uniform/Fixed/Verified.lean) verifies one fair-bit
 exact-real RAM program for all connected simple graphs with positive edge

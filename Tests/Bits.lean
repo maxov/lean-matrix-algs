@@ -1,5 +1,7 @@
 import Tests.Bits.Conditional
 import Tests.Bits.Controller
+import Tests.Bits.CutRAM
+import Tests.Bits.CutRound
 import Tests.Bits.CutTape
 import Tests.Bits.Ellipsoid
 import Tests.Bits.Equations

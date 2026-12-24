@@ -39,7 +39,7 @@ Choose an individual module below for a smaller dependency tree.
 | [Algorithms.Matrix.DotProduct.Theory](../Algorithms/Matrix/DotProduct/Theory.lean) | `IntegerDot.fits` | Signed arithmetic |
 | [Applications.Discrepancy.Theory](../Applications/Discrepancy/Theory.lean) | `signing_operatorNorm`, `Algorithm.Input.round_correct` | Signing, directions and search counts |
 | [Applications.Cut.Uniform.Theory](../Applications/Cut/Uniform/Theory.lean) | `RAM.Improve.correct`, `Work.measured` | Local search and conditional work estimates |
-| [Applications.Cut.Nonuniform.Theory](../Applications/Cut/Nonuniform/Theory.lean) | `graph_integrality_gap`, `rounding_reduction` | Relaxation, embedding and conditional rounding |
+| [Applications.Cut.Nonuniform.Theory](../Applications/Cut/Nonuniform/Theory.lean) | `graph_integrality_gap`, `rounding_reduction` | Relaxation, embedding, SDP solution and rounding |
 
 ### Focused mathematics
 
@@ -276,8 +276,9 @@ a contraction. Positive definiteness plays no role in the execution proof.
 | [Applications.SDP.Theory.MaxCut](../Applications/SDP/Theory/MaxCut.lean) | `MaxCut.solve_spec`, `MaxCut.upper_certificate` | Ordered weights and diagonal-one PSD matrices. |
 | [Applications.SDP.Theory.Theta](../Applications/SDP/Theory/Theta.lean) | `Theta.solve_spec`, `Theta.dominates` | Trace-one matrices with edge entries fixed to zero. |
 | [Applications.SDP.Binary.Work](../Applications/SDP/Binary/Work.lean) | `GraphBinary.encoded_maxCut_polyTime`, `GraphBinary.encoded_theta_polyTime` | Includes computation of geometric bounds. |
-| [Algorithms.Solvers.SDP.Binary.Inspect](../Algorithms/Solvers/SDP/Binary/Inspect.lean) | `Equations.Binary.minimize_checked`, `Equations.Binary.inspect_sound` | Allow bounded residuals with exact equations or certify infeasibility inside the box. |
+| [Algorithms.Solvers.SDP.Binary.Inspect](../Algorithms/Solvers/SDP/Binary/Inspect.lean) | `SDP.Equations.Binary.minimize_checked`, `SDP.Equations.Binary.inspect_sound` | Allow bounded residuals with exact equations or certify infeasibility inside the box. |
 | [Applications.SDP.Binary.Moments.Solve](../Applications/SDP/Binary/Moments/Solve.lean) | `Moments.Binary.encoded_solve_polyTime`, `Moments.Binary.level_solve_polyTime` | Explicit supports or fixed level Boolean moments. |
+| [Applications.SDP.Binary.Uncertainty](../Applications/SDP/Binary/Uncertainty.lean) | `Uncertainty.Binary.encoded_solve_polyTime` | Rectangular matrix, positive weight and tolerance, implicit sign inequalities. |
 | [Algorithms.Solvers.ProjectedGradient.Work](../Algorithms/Solvers/ProjectedGradient/Work.lean) | `Projected.Problem.accurate`, `Projected.Problem.work`, `Projected.sparse` | Box-constrained quadratic, L, ε positive. Feasible start and curvature give ε accuracy. Includes computing k, 10n+39+k(T+50n+42). [COO proof](../Tests/Solvers/Box.lean). |
 | [Algorithms.Matrix.Elimination.Inverse](../Algorithms/Matrix/Elimination/Inverse.lean) | `Elimination.invert`, `Elimination.inverse_time`, `Elimination.inverse_cubic` | Total inverse of a flat square table, 48n³+23n²+23n+36. [Singular case](../Tests/Matrix/Elimination/Inverse.lean). |
 | [Algorithms.Matrix.Elimination.SolveWork](../Algorithms/Matrix/Elimination/SolveWork.lean) | `Elimination.solution`, `Elimination.solve_cubic` | A⁻¹b, 48n³+37n²+27n+41. |
@@ -613,6 +614,8 @@ input-height measure U, demand conditions and precision.
 | [Applications.Cut.Nonuniform.Score.Work](../Applications/Cut/Nonuniform/Score/Work.lean) | `Scores.work` | Select the best eligible threshold from m score rows in 21+12n+m(17+21n+18n³). [Ties](../Tests/Cut/Nonuniform/Score.lean). |
 | [Applications.Cut.Nonuniform.Batch.Work](../Applications/Cut/Nonuniform/Batch/Work.lean) | `BatchRAM.work` | Raw rational Gram data, entry bound, weights and tape. For symmetric PSD input at the stated height, ≤ 2000(U+1)⁶. [Batch example](../Tests/Cut/Nonuniform/Batch.lean). |
 | [Applications.Cut.Nonuniform.Supply.Reduction](../Applications/Cut/Nonuniform/Supply/Reduction.lean) | `Tapes.reduction` | Conditional reduction with confidence t and failure ≤ 2⁻ᵗ. Add 6k+7 for k fair bits. Excludes SDP optimization and transfer between machines. |
+| [Applications.Cut.Nonuniform.Solver.Theory.Point](../Applications/Cut/Nonuniform/Solver/Theory/Point.lean) | `Solver.point_spec`, `Solver.success` | Compute a rational point satisfying the rounding theorem from the weight tables. |
+| [Applications.Cut.Nonuniform.Solver.Binary.Machine](../Applications/Cut/Nonuniform/Solver/Binary/Machine.lean) | `Solver.Request.machine` | Polynomial binary time and space including the solver, fair bits, transfers and output. |
 
 ## Matrix discrepancy
 

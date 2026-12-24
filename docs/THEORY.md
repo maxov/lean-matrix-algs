@@ -26,6 +26,7 @@ and the [separate program](../Algorithms/Solvers/Richardson/Program.lean).
 | [Algorithms.Graph.Theory](../Algorithms/Graph/Theory.lean) | `GraphAlgorithms` | [Weighted graphs, cuts and electrical identities](../Algorithms/Graph/) |
 | [Algorithms.Matrix.DotProduct.Theory](../Algorithms/Matrix/DotProduct/Theory.lean) | `BitComplexity` | [Bit lengths and signed products](../Algorithms/Matrix/DotProduct/Theory/) |
 | [Applications.Discrepancy.Theory](../Applications/Discrepancy/Theory.lean) | `MatrixDiscrepancy` | [Signing, curvature, rational search and progress](../Applications/Discrepancy/) |
+| [Applications.SDP.Theory](../Applications/SDP/Theory.lean) | `MatrixAlgorithms.SDP` | [Graph relaxations, moments and implicit separation](../Applications/SDP/) |
 | [Applications.Cut.Uniform.Theory](../Applications/Cut/Uniform/Theory.lean) | `UniformCut` | [Pricing walks, sweep and conditional estimates](../Applications/Cut/Uniform/) |
 | [Applications.Cut.Nonuniform.Theory](../Applications/Cut/Nonuniform/Theory.lean) | `SC` | [SDP relaxation, rational factorization, embedding and rounding](../Applications/Cut/Nonuniform/) |
 
