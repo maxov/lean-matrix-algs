@@ -1,3 +1,4 @@
+import Computation.Bits.Rational
 import Algorithms.Solvers.Ellipsoid.Theory.Normal
 import Algorithms.Solvers.Ellipsoid.Binary.Oracle
 
@@ -47,17 +48,17 @@ variable {α : Type} {enc : α ↪ List Bool} {d N : α → ℕ}
 
 attribute [local irreducible] encRat
 
-@[local fun_prop] private theorem rat_abs :
-    ComputableInPolyTime (fun x : ℚ => |x|) encRat encRat := by
-  exact (ComputableInPolyTime.rat_max.comp
-    (ComputableInPolyTime.id'.prod ComputableInPolyTime.rat_neg)).of_enc_eq
-      fun x => congrArg encRat (show |x| = max x (-x) from abs_eq_max_neg)
-
 @[local fun_prop] private theorem largest_polyTime :
     ComputableInPolyTime largest (encList encRat) encRat :=
   ComputableInPolyTime.rat_listMaxD.comp
     (show ComputableInPolyTime (fun v : List ℚ => ((0:ℚ), v.map fun x => |x|))
       (encList encRat) (encProd encRat (encList encRat)) by polytime)
+
+@[fun_prop] theorem maximum_polyTime {v : ∀ x, Fin (d x) → ℚ}
+    (hv : ComputableInPolyTime (fun x => List.ofFn (v x)) enc (encList encRat)) :
+    ComputableInPolyTime (fun x => Ellipsoid.maximum (v x)) enc encRat := by
+  refine (largest_polyTime.comp hv).of_enc_eq fun x => ?_
+  simp [largest, Ellipsoid.maximum, List.map_ofFn, Function.comp_def]
 
 @[fun_prop] theorem unit_polyTime :
     ComputableInPolyTime unit (encList encRat) (encList encRat) := by
