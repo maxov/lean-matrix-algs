@@ -38,6 +38,23 @@ preparation, copies and output. Count precision and geometric bounds in bits.
    assumptions, including transfers and rounding. Exercise implicit separation
    and a bounded moment relaxation with explicit degree and conditioning.
 
+## Evidence on the integration branch
+
+| Lane | Local commits | Checked result | Next step |
+|---|---|---|---|
+| Ellipsoid | `cab5336`, `c27cb3b`, `0fa1960` | Rounded direction, determinant bound, retained ball, common grid | Weak reductions and exact optimization |
+| Binary | `59b5815`, `25b6a66` | `Tests.Bits.Ellipsoid` and rational matrix clients | Price both reductions |
+| PSD | `97c4444`, `e725825`, `54dd429` | `Tests.Matrix.Separation` and `SeparationBinary` | Compose block oracles and eliminate affine equations |
+| SDP | `db2082b`, `c68fb4b` | Sion saddle, dual certificate and exact rational repair | Compile the joint constraints and bound their interior |
+
+A central cut may return a zero normal only for an empty target. The
+geometric theorem needs no global outer bound if the retained ball is
+inside the initial ellipsoid. The binary iteration theorem assumes a
+uniform implementation of the oracle on lists. Its state bound is
+independent of the magnitudes of the normals. The saddle proof constructs
+a real solution of the **penalized** game. A rational output requires the
+separate interior and execution proofs.
+
 ## Integration
 
 The baseline is verified. All four new lanes are in progress. Cross-review
