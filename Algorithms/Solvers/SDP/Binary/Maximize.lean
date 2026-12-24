@@ -22,7 +22,7 @@ private theorem budget_polyTime {p : α → ℚ}
     (hε : ComputableInPolyTime ε e encRat) :
     ComputableInPolyTime (fun x =>
       if d x = 0 then 1 else Ellipsoid.iterations (d x)
-        (scaleBits (B x) ((ε x / (ε x + 2 * B x * (((d x : ℚ) + 1) * p x))) * ρ x)))
+        (Ellipsoid.scaleBits (B x) ((ε x / (ε x + 2 * B x * (((d x : ℚ) + 1) * p x))) * ρ x)))
       e encUnary := by
   polytime
 

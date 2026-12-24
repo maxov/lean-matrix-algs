@@ -1,6 +1,6 @@
 import Algorithms.Solvers.SDP.Binary.Oracle
 import Algorithms.Solvers.SDP.Theory.Find
-import Computation.Bits.Rational
+import Algorithms.Solvers.Ellipsoid.Binary.Scale
 
 /-! Binary complexity of feasibility search. The iteration budget is
 computed from the supplied binary bounds and the actual coefficients of
@@ -60,11 +60,6 @@ variable {α : Type} {e : α ↪ List Bool} {d n : α → ℕ}
     ComputableInPolyTime (fun x => System.weight (L x)) e encRat :=
   (totalWeight_polyTime.comp hL).of_enc_eq fun x => congrArg encRat (totalWeight_eq (L x)).symm
 
-@[fun_prop] theorem scaleBits_polyTime
-    (hB : ComputableInPolyTime B e encRat) (hr : ComputableInPolyTime r e encRat) :
-    ComputableInPolyTime (fun x => scaleBits (B x) (r x)) e encUnary := by
-  polytime [scaleBits]
-
 @[fun_prop] theorem outer_polyTime
     (hd : ComputableInPolyTime d e encUnary)
     (hB : ComputableInPolyTime B e encRat) (hr : ComputableInPolyTime r e encRat) :
@@ -81,7 +76,7 @@ theorem find_polyTime (hd : ComputableInPolyTime d e encUnary)
       e (encSilentOption (encList encRat)) := by
   have hρ := ComputableInPolyTime.rat_div' hr (weight_polyTime hL)
   have hR := outer_polyTime hd hB hρ
-  have hb := scaleBits_polyTime hR hρ
+  have hb := Ellipsoid.Binary.scaleBits_polyTime hR hρ
   have hN := Ellipsoid.Binary.iterations_polyTime hd hb
   exact Ellipsoid.Binary.solve_polyTime hd hR
     (ComputableInPolyTime.unary_add' hN (.const 1)) (oracle_polyTime hL)
